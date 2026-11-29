@@ -49,12 +49,7 @@ export function TermsDialog({
     source: termsRepository.source(query),
     sink: termsRepository.sink(query),
   }[kind];
-  // A 404 means terms are off on this instance: an answer, not worth retrying.
-  const terms = useQuery({
-    ...options,
-    enabled: open,
-    retry: (failures: number, error: unknown) => readApiError(error).status !== 404 && failures < 3,
-  });
+  const terms = useQuery({ ...options, enabled: open });
   const [accepted, setAccepted] = useState<ReadonlySet<string>>(new Set());
   const statementIds = (terms.data?.statements ?? []).map((statement) => statement.id);
   // A self-hosted instance with terms switched off answers 404: nothing to accept.

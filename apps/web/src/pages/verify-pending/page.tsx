@@ -16,7 +16,7 @@ export function VerifyPendingPage(): ReactElement {
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const me = useQuery({ ...authRepository.me(), retry: false });
+  const me = useQuery(authRepository.me());
   const logout = useMutation({
     ...authRepository.logout(),
     onSuccess: async () => {

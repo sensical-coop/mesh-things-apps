@@ -9,7 +9,7 @@ import { isOwnerSession } from "@/features/auth/session";
 import { LoginForm } from "./form";
 
 export function LoginPage(): ReactElement {
-  const me = useQuery({ ...authRepository.me(), retry: false });
+  const me = useQuery(authRepository.me());
   if (isOwnerSession(me)) return <Navigate to={routes.meshes} />;
   if (me.isSuccess && !me.data.is_active) return <Navigate to={routes.verifyPending} />;
 
