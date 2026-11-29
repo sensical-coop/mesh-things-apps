@@ -5,10 +5,10 @@ import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { type MouseEvent, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { DocumentationActions } from "@/components/actions";
-import { BrandMark } from "@/components/brand";
+import { BrandMark } from "@mtt/ui/components/brand";
 import { DocumentationHeader } from "@/components/header";
 import { useDocsTranslations } from "@/hooks/use-docs-translations";
-import { useLocale } from "@/hooks/use-locale";
+import { useLocale } from "@mtt/ui/hooks/use-locale";
 import { docsSource } from "@/lib/source";
 import { webAppUrl } from "@/lib/web-app-url";
 
@@ -80,7 +80,7 @@ function DocumentationLayout() {
           nav={{
             title: (props) => (
               <a href={webAppUrl} {...props} className={cx("inline-flex items-center gap-2", props.className)}>
-                <BrandMark className="h-3" />
+                <BrandMark className="h-3" base={import.meta.env.BASE_URL} />
                 <span>{formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}</span>
               </a>
             ),

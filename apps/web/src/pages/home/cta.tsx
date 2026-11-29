@@ -1,4 +1,4 @@
-import { SITE } from "@/components/brand";
+import { SITE } from "@/lib/site";
 import { ButtonLink } from "@mtt/ui/components/base/buttons/button";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";

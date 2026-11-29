@@ -1,4 +1,5 @@
-import { BrandMark, SITE } from "@/components/brand";
+import { BrandMark } from "@mtt/ui/components/brand";
+import { SITE } from "@/lib/site";
 import { routes } from "@/router";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement } from "react";

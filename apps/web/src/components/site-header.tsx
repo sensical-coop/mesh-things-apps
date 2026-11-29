@@ -1,5 +1,5 @@
-import { BrandMark } from "@/components/brand";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { BrandMark } from "@mtt/ui/components/brand";
+import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { routes } from "@/router";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { toggleTheme } from "@mtt/ui/theme";
@@ -8,7 +8,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactElement, useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { useTheme } from "@/hooks/use-theme";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 
 /**
  * Sticky top bar for standalone content pages (terms, etc.) that don't have

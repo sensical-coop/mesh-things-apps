@@ -7,15 +7,16 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
-import { BrandMark, pageWidth } from "@/components/brand";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { BrandMark } from "@mtt/ui/components/brand";
+import { pageWidth } from "@/lib/site";
+import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { routes } from "@/router";
 import { useMe } from "@/features/auth/use-me";
 import { AutomationMenu } from "@/components/automation-menu";
 import { DataMenu } from "@/components/data-menu";
 import { ManagementMenu } from "@/components/management-menu";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { useTheme } from "@/hooks/use-theme";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 
 const headerLinkClass =
   "rounded-full px-3 py-1 text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring";
