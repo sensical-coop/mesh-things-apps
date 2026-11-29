@@ -1,0 +1,105 @@
+import { http, HttpResponse } from "msw";
+import type { DeviceRead, Export, Mesh, OperatorRequestAdmin } from "@mtt/contracts";
+
+import { API, server } from "./server.ts";
+
+/** What the console shell asks for on every page, for an owner with these meshes. */
+export function serveShell(meshes: Mesh[] = []) {
+  server.use(
+    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
+  );
+}
+
+export const MESH_ID = "10000000-0000-4000-8000-000000000001";
+export const OTHER_MESH_ID = "10000000-0000-4000-8000-000000000002";
+export const OWNER_ID = "00000000-0000-4000-8000-000000000001";
+export const STRANGER_ID = "00000000-0000-4000-8000-0000000000ff";
+
+export function mesh(overrides: Partial<Mesh> = {}): Mesh {
+  return {
+    id: MESH_ID,
+    channel_id: "LongFast",
+    label: "Garden",
+    owner_id: OWNER_ID,
+    protocol_status: "current",
+    protocol_sunset: null,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+export function device(overrides: Partial<DeviceRead> = {}): DeviceRead {
+  return {
+    uuid: "20000000-0000-4000-8000-000000000001",
+    node_id: 101,
+    mesh_id: MESH_ID,
+    label: null,
+    is_gateway: false,
+    is_allowed: true,
+    latitude: null,
+    longitude: null,
+    location_overridden: false,
+    name: "Roof sensor",
+    short_name: null,
+    hardware_type: null,
+    role: null,
+    nodeinfo_overridden: false,
+    reading_interval_seconds: null,
+    publish_interval_seconds: null,
+    absence_detection_enabled: false,
+    last_seen: null,
+    discovered_at: null,
+    protocol: "2.7",
+    observed_protocol: null,
+    observed_protocol_at: null,
+    firmware_version: null,
+    firmware_protocol: null,
+    firmware_seen_at: null,
+    region: null,
+    modem_preset: null,
+    protocol_mismatch: false,
+    telemetry_variant_ids: [],
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+export function exportRow(overrides: Partial<Export> = {}): Export {
+  return {
+    id: "30000000-0000-4000-8000-000000000001",
+    mesh_id: MESH_ID,
+    format: "csv",
+    start: "2026-06-01",
+    stop: "2026-06-03",
+    node_ids: null,
+    status: "ready",
+    days_done: 3,
+    days_total: 3,
+    size: 2048,
+    error: null,
+    created_at: "2026-06-04T10:00:00Z",
+    finished_at: "2026-06-04T10:01:00Z",
+    expires_at: "2026-06-05T10:01:00Z",
+    filename: "garden.zip",
+    url: "http://files.test/garden.zip",
+    ...overrides,
+  };
+}
+
+export function operatorRequest(overrides: Partial<OperatorRequestAdmin> = {}): OperatorRequestAdmin {
+  return {
+    id: "40000000-0000-4000-8000-000000000001",
+    reason: "Bridge the town broker",
+    status: "pending",
+    decision_note: "",
+    decided_at: null,
+    created_at: "2026-06-10T09:00:00Z",
+    owner_id: STRANGER_ID,
+    owner_name: "Ada",
+    owner_email: "ada@example.test",
+    decided_by_id: null,
+    ...overrides,
+  };
+}

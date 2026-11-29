@@ -28,11 +28,11 @@ Sigue [CONTRIBUTING.md](./CONTRIBUTING.md): mensajes de commit, descripción de 
 | TypeScript | [docs/typescript-guidelines.md](./docs/typescript-guidelines.md) | MarsBased |
 | React | [docs/react-guidelines.md](./docs/react-guidelines.md) | MarsBased |
 
-Orden de verdad para **producto y HTTP**: architecture + ui-stories + OpenAPI. Login mock: Better Auth cookie + `/login` (email/password). El contrato es `docs/openapi.json`, copia del snapshot de la API: se trae con `pnpm openapi:sync`, nunca se edita a mano.
+Orden de verdad para **producto y HTTP**: architecture + ui-stories + OpenAPI. Login: cookie de sesión de la API + `/login` (email/password). El contrato es `docs/openapi.json`, copia del snapshot de la API: se trae con `pnpm openapi:sync`, nunca se edita a mano.
 
 Orden de verdad para **UI**: OA Design (look) → BoardUI (nombres de token y primitivas) → shadcn / ReUI (piezas extra). Si un componente BoardUI choca con OA (p. ej. `rounded-3xl` vs squircle), gana OA: `oa-squircle` / `oa-squircle-inset`, pills en acciones, peso ≤ 500.
 
-**Mapa de ficheros** (chrome, `router/`, `pages/`, `features/`, dónde cae shadcn, ciclo Layout/Shell): [docs/architecture.md](./docs/architecture.md) — secciones *Features (web + api-mock)* y *UI (`packages/ui`)*. No improvisar `app.tsx` / `shell.tsx` / `chrome/` / primitivas bajo `apps/web/src`.
+**Mapa de ficheros** (chrome, `router/`, `pages/`, `features/`, dónde cae shadcn, ciclo Layout/Shell): [docs/architecture.md](./docs/architecture.md) — secciones *Features (web)* y *UI (`packages/ui`)*. No improvisar `app.tsx` / `shell.tsx` / `chrome/` / primitivas bajo `apps/web/src`.
 
 ## Monorepo (fase 1 de diseño ya montada)
 
@@ -44,9 +44,8 @@ pnpm + Turborepo. Scope npm `@mtt/*`.
 | `packages/ui` | BoardUI + shadcn + ReUI + EvilCharts + mapcn. Destino de `pnpm shadcn`. Árbol en architecture. |
 | `apps/web` | Vite + React 19. Landing y consola. Ver tabla siguiente. |
 | `apps/docs` | TanStack Start + Fumadocs. Docs de producto en `apps/docs/content/docs`. La app se construye con base `/docs` (`/docs/overview`) y Caddy le pasa el `/docs` del sitio. El logo del header enlaza a `VITE_WEB_URL`. |
-| `packages/contracts` | Orval + Zod 4.6 generado, y el formato de filtros de lista (`@mtt/contracts/list-filter`, `?campo=operador:v1\|v2`) que comparten web y mock. Solo borde HTTP. |
-| `packages/domain` | Vertical slices (sin Zod) |
-| `apps/api-mock` | HTTP in-memory; repos en `src/features/<name>/repository.ts`; parsea bodies con los schemas de `@mtt/contracts` |
+| `packages/contracts` | Orval + Zod 4.6 generado, y el formato de filtros de lista (`@mtt/contracts/list-filter`, `?campo=operador:v1\|v2`) que usa la web. Solo borde HTTP. |
+| `packages/domain` | Vertical slices por entidad (sin Zod): `status.ts` con objetos `const`, reglas puras que consume la web. Sin barrels; imports relativos con extensión `.ts`. |
 
 ### `apps/web` — dónde va cada cosa
 
@@ -63,9 +62,9 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | `src/lib/` | Helpers sin JSX (`format`, `page-heading`, `dialog-actions`). |
 | `src/features/<name>/` | Entidades de negocio: `repository.ts`, opcional `queries.ts` (hooks de lectura) / `model.ts` / `ui/`. Sin rutas. |
 | `src/pages/` | Rutas (`home`, `login`, `meshes`, `devices`, `blueprints`). `route.ts` + `page.tsx`; componen features. Leen con `features/<name>/queries.ts` y escriben desde `features/<name>/ui/` (o un hook `features/<name>/use-*.ts` compartido): no importan `repository` ni `@tanstack/react-query`. |
-| `test/` | `node:test`. Prohibido `*.test.ts` bajo `src/`. |
+| `test/` | vitest. `*.test.ts` para models y helpers; `*.test.tsx` para páginas con `renderApp(path)` (jsdom + Testing Library) y MSW (`test/server.ts`) en lugar de la API. Prohibido `*.test.ts` bajo `src/`. |
 
-Web **no** importa domain. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).
+Web importa de `@mtt/domain` solo reglas puras (funciones, constantes, objetos `const` de status, tipos), desde `features/<name>/model.ts` o su `ui/`; nunca entidades ni puertos. Una regla de negocio vive una vez, en domain: la web no guarda copia. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).
 
 ## Diseño visual
 
@@ -105,11 +104,16 @@ Docs BoardUI: [installation](https://www.boardui.com/installation).
 - Sin casts; Zod en el borde HTTP.
 - Resolver `null`/`undefined` pronto.
 
+## Ejecutar y validar el frontend
+
+- El frontend se ejecuta y se valida siempre con `pnpm dev:remote`, contra la API desplegada. Son datos de producción: no crear, cambiar ni borrar nada sin aprobación del usuario.
+- El comportamiento lo cubren los tests vitest; el navegador solo sirve para la revisión visual.
+
 ## React
 
 - Funciones nombradas, hooks, TypeScript.
-- Servidor (mock) como fuente de verdad vía Query cuando exista el cliente.
-- Fase 1: login cookie (Better Auth). Sin register ni API keys.
+- Servidor como fuente de verdad vía Query cuando exista el cliente.
+- Fase 1: login cookie de sesión. Sin register ni API keys.
 - **Un componente por fichero.** Un `.tsx` exporta un componente. Prohibido barrels tipo `widgets.tsx`. Helpers sin UI → `src/lib/`. Excepción documentada: `src/layout.tsx` (`Layout` + `Shell`).
 
 ## OpenSpec

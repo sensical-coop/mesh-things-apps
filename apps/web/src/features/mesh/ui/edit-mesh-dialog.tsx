@@ -14,10 +14,13 @@ import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useMe } from "@/features/auth/use-me";
 import { meshRepository } from "@/features/mesh/repository";
-import { DEFAULT_BROKER, discoveryNeedsOperator, meshTitle } from "@/features/mesh/model";
+import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
+import { DEFAULT_BROKER, meshTitle } from "@/features/mesh/model";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
-import { termsLocale, termsStanding } from "@/features/terms/model";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { TermsStanding } from "@mtt/domain/terms/status";
+import { termsLocale } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -129,15 +132,14 @@ export function EditMeshDialog({
     ...termsRepository.mesh({ locale: termsLocale(locale) }),
     enabled: enforced === true && canPickSource && currentSource !== null,
   });
-  const termsCurrent = ["ok", "expiring"].includes(
-    termsStanding({
-      acceptedVersion: mesh.terms_accepted_version ?? null,
-      expiresAt: mesh.terms_expires_at ?? null,
-      pausedAt: null,
-      currentVersion: meshTerms.data?.version,
-      now: new Date(),
-    }),
-  );
+  const standing = termsStanding({
+    acceptedVersion: mesh.terms_accepted_version ?? null,
+    expiresAt: mesh.terms_expires_at ?? null,
+    pausedAt: null,
+    currentVersion: meshTerms.data?.version,
+    now: new Date(),
+  });
+  const termsCurrent = standing === TermsStanding.Ok || standing === TermsStanding.Expiring;
   const [awaitingTerms, setAwaitingTerms] = useState<Parameters<typeof update.mutate>[0] | null>(null);
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {

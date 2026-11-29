@@ -1,4 +1,4 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Outlet, redirect, type RouterHistory } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import type { ReactNode } from "react";
 import { landingHomePage } from "@/pages/home/route";
@@ -200,15 +200,21 @@ const routeTree = rootRoute.addChildren([
   ]),
 ]);
 
-export const router = createRouter({
-  routeTree,
-  // A page that throws while rendering (bad data from a node, say) fails on its
-  // own, inside the Shell, instead of taking the whole console down.
-  defaultErrorComponent: RouteError,
-  InnerWrap: function InnerWrap({ children }: { children: ReactNode }) {
-    return <NuqsAdapter>{children}</NuqsAdapter>;
-  },
-});
+/** The app's router; tests pass a memory history. */
+export function createAppRouter(history?: RouterHistory) {
+  return createRouter({
+    routeTree,
+    history,
+    // A page that throws while rendering (bad data from a node, say) fails on its
+    // own, inside the Shell, instead of taking the whole console down.
+    defaultErrorComponent: RouteError,
+    InnerWrap: function InnerWrap({ children }: { children: ReactNode }) {
+      return <NuqsAdapter>{children}</NuqsAdapter>;
+    },
+  });
+}
+
+export const router = createAppRouter();
 
 declare module "@tanstack/react-router" {
   interface Register {

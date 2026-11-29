@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { isOwnerSession } from "../src/features/auth/session.ts";
 
 test("stale me data after a failed refetch is not a session", () => {

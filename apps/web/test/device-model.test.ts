@@ -1,18 +1,11 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import type { DeviceRead } from "@mtt/contracts";
 import {
-  compareProtocols,
   deviceLastSeen,
-  deviceProtocolMismatch,
   devicePosition,
   deviceRoleLabel,
-  deviceSilent,
   deviceTitle,
-  formatNodeId,
-  parseCoordinate,
-  parseNodeId,
-  roundCoordinate,
 } from "../src/features/device/model.ts";
 
 const device = {
@@ -60,67 +53,11 @@ test("deviceRoleLabel sentence-cases the mesh role", () => {
   assert.equal(deviceRoleLabel({ role: null, is_gateway: true }), "Gateway");
 });
 
-test("parseCoordinate keeps decimals whatever the separator", () => {
-  assert.deepEqual(parseCoordinate("41.3851", 90), { ok: true, value: 41.3851 });
-  assert.deepEqual(parseCoordinate(" 41,3851 ", 90), { ok: true, value: 41.3851 });
-  assert.deepEqual(parseCoordinate("-2.17", 180), { ok: true, value: -2.17 });
-  assert.deepEqual(parseCoordinate(".5", 90), { ok: true, value: 0.5 });
-});
-
-test("parseCoordinate treats blank as no value", () => {
-  assert.deepEqual(parseCoordinate("", 90), { ok: true, value: null });
-  assert.deepEqual(parseCoordinate("   ", 180), { ok: true, value: null });
-});
-
-test("parseCoordinate rejects garbage and out-of-range values", () => {
-  assert.deepEqual(parseCoordinate("abc", 90), { ok: false });
-  assert.deepEqual(parseCoordinate("1.234.567", 90), { ok: false });
-  assert.deepEqual(parseCoordinate("1e3", 180), { ok: false });
-  assert.deepEqual(parseCoordinate("90.0001", 90), { ok: false });
-  assert.deepEqual(parseCoordinate("-181", 180), { ok: false });
-  assert.deepEqual(parseCoordinate("180", 180), { ok: true, value: 180 });
-});
-
-test("roundCoordinate trims to six decimals", () => {
-  assert.equal(roundCoordinate(41.38512345), 41.385123);
-  assert.equal(roundCoordinate(-2.1700004), -2.17);
-});
-
-test("parseNodeId reads decimal and hex, with or without the !", () => {
-  assert.equal(parseNodeId("2130636288", "decimal"), 2130636288);
-  assert.equal(parseNodeId("!7efeee00", "hex"), 2130636288);
-  assert.equal(parseNodeId("7EFEEE00", "hex"), 2130636288);
-  assert.equal(parseNodeId("0x7efeee00", "hex"), 2130636288);
-  assert.equal(parseNodeId(" !ffffffff ", "hex"), 4294967295);
-});
-
-test("parseNodeId rejects empty, malformed, and out-of-range ids", () => {
-  assert.equal(parseNodeId("", "decimal"), null);
-  assert.equal(parseNodeId("!", "hex"), null);
-  assert.equal(parseNodeId("!7efeee0g", "hex"), null);
-  assert.equal(parseNodeId("!100000000", "hex"), null);
-  assert.equal(parseNodeId("4294967296", "decimal"), null);
-  assert.equal(parseNodeId("12.5", "decimal"), null);
-  assert.equal(parseNodeId("-1", "decimal"), null);
-});
-
-test("formatNodeId writes Meshtastic's !hex form", () => {
-  assert.equal(formatNodeId(2130636288, "hex"), "!7efeee00");
-  assert.equal(formatNodeId(255, "hex"), "!000000ff");
-  assert.equal(formatNodeId(255, "decimal"), "255");
-});
-
 test("deviceLastSeen falls back to discovery until the gateway's own packets arrive", () => {
   const discovered = { ...device, discovered_at: "2026-01-02T00:00:00Z" };
   assert.equal(deviceLastSeen(discovered), "2026-01-02T00:00:00Z");
   assert.equal(deviceLastSeen({ ...discovered, last_seen: "2026-01-03T00:00:00Z" }), "2026-01-03T00:00:00Z");
   assert.equal(deviceLastSeen(device), null);
-});
-
-test("deviceSilent counts a just discovered gateway as heard", () => {
-  const now = Date.parse("2026-01-02T00:01:00Z");
-  assert.equal(deviceSilent(device, now), true);
-  assert.equal(deviceSilent({ ...device, discovered_at: "2026-01-02T00:00:00Z" }, now), false);
 });
 
 test("devicePosition drops missing and out-of-range coordinates", () => {
@@ -129,22 +66,4 @@ test("devicePosition drops missing and out-of-range coordinates", () => {
   assert.equal(devicePosition({ latitude: 413_851_000, longitude: 21_734_000 }), null);
   assert.equal(devicePosition({ latitude: 41.38, longitude: 190 }), null);
   assert.equal(devicePosition({ latitude: Number.NaN, longitude: 2.17 }), null);
-});
-
-test("compareProtocols orders versions by their numbers", () => {
-  assert.ok(compareProtocols("2.10", "2.8") > 0);
-  assert.ok(compareProtocols("2.7", "2.8") < 0);
-  assert.equal(compareProtocols("2.8", "2.8"), 0);
-});
-
-test("deviceProtocolMismatch tells a newer device from an older firmware", () => {
-  const base = { protocol: "2.7", observed_protocol: null, firmware_protocol: null, protocol_mismatch: true } as const;
-  assert.equal(deviceProtocolMismatch({ ...base, protocol_mismatch: false }), null);
-  assert.deepEqual(deviceProtocolMismatch({ ...base, observed_protocol: "2.8" }), { kind: "ahead", version: "2.8" });
-  assert.deepEqual(deviceProtocolMismatch({ ...base, firmware_protocol: "2.8" }), { kind: "ahead", version: "2.8" });
-  assert.deepEqual(deviceProtocolMismatch({ ...base, observed_protocol: "unsupported" }), { kind: "unsupported" });
-  assert.deepEqual(deviceProtocolMismatch({ ...base, protocol: "2.8", firmware_protocol: "2.7" }), {
-    kind: "behind",
-    version: "2.7",
-  });
 });

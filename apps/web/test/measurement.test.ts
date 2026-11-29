@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { channelShortName, isChartableMeasurement, isDerivedMeasurement } from "../src/lib/measurement.ts";
 
 test("derived channels chart, quality ones don't — both come with origin computed", () => {

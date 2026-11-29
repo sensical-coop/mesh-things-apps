@@ -1,34 +1,7 @@
-import type {
-  Algorithm,
-  AlgorithmParam,
-  BlueprintVersion,
-  OwnerProfile,
-  PostprocessingBlueprint,
-  PostprocessingStep,
-} from "@mtt/contracts";
-
-// The registry's naming rules for slots, step keys and derived fields (api/registry/postprocessing.py).
-export const NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
-export const PREFIX_PATTERN = /^[a-z0-9_]*$/;
-const SLOT_REF = "slot:";
-const STEP_REF = "step:";
-
-export function canEditBlueprint(
-  blueprint: Pick<PostprocessingBlueprint, "owner_id">,
-  me: Pick<OwnerProfile, "id" | "is_superuser"> | undefined,
-): boolean {
-  if (!me) return false;
-  return me.is_superuser === true || (blueprint.owner_id !== null && blueprint.owner_id === me.id);
-}
-
-/** The registry's attach rule: the device's mesh owner's own blueprints, and public ones. */
-export function canAttachBlueprint(
-  blueprint: Pick<PostprocessingBlueprint, "owner_id" | "is_public">,
-  meshOwnerId: string,
-  me: Pick<OwnerProfile, "is_superuser"> | undefined,
-): boolean {
-  return me?.is_superuser === true || blueprint.is_public || blueprint.owner_id === meshOwnerId;
-}
+import type { Algorithm, BlueprintVersion, PostprocessingStep } from "@mtt/contracts";
+import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
+import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
+import { type VersionProblem, versionProblems } from "@mtt/domain/blueprint/validateVersion";
 
 /** A step's `inputs` / `outputs`: `{ name: string }`, which the schema leaves untyped. */
 export function stringMap(value: unknown): Record<string, string> {
@@ -42,37 +15,9 @@ export function valueMap(value: unknown): Record<string, unknown> {
   return { ...value };
 }
 
-export type StepRef = { kind: "slot"; slot: string } | { kind: "step"; key: string; output: string };
-
-/** `slot:<slot>` or `step:<key>.<output>`; null for anything else. */
-export function parseRef(ref: string): StepRef | null {
-  if (ref.startsWith(SLOT_REF)) return { kind: "slot", slot: ref.slice(SLOT_REF.length) };
-  if (!ref.startsWith(STEP_REF)) return null;
-  const [key, output] = ref.slice(STEP_REF.length).split(".");
-  return key && output ? { kind: "step", key, output } : null;
-}
-
-export function slotRef(slot: string): string {
-  return `${SLOT_REF}${slot}`;
-}
-
-export function stepRef(key: string, output: string): string {
-  return `${STEP_REF}${key}.${output}`;
-}
-
-export function configParams(algorithm: Pick<Algorithm, "params"> | undefined): AlgorithmParam[] {
-  return (algorithm?.params ?? []).filter((param) => !param.calibration);
-}
-
-export function calibrationParams(algorithm: Pick<Algorithm, "params"> | undefined): AlgorithmParam[] {
-  return (algorithm?.params ?? []).filter((param) => param.calibration);
-}
-
 /** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): string[] {
-  return [...version.steps]
-    .sort((a, b) => a.order - b.order)
-    .flatMap((step) => Object.values(stringMap(step.outputs)));
+  return outputFieldsOf({ steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })) });
 }
 
 /** One slot of a version being edited. `id` only keys the row in the form. */
@@ -183,59 +128,21 @@ export function versionBody(draft: BlueprintDraft): { inputs: { slot: string; de
   };
 }
 
-export type DraftProblem =
-  | { kind: "noSteps" }
-  | { kind: "slotName"; slot: string }
-  | { kind: "slotTwice"; slot: string }
-  | { kind: "slotUnused"; slot: string }
-  | { kind: "stepKey"; key: string }
-  | { kind: "stepKeyTwice"; key: string }
-  | { kind: "inputUnset"; key: string; input: string }
-  | { kind: "paramRequired"; key: string; param: string }
-  | { kind: "noOutput"; key: string }
-  | { kind: "fieldName"; key: string; field: string }
-  | { kind: "fieldTwice"; field: string };
-
-/** What the registry would refuse, found before sending. The API stays the judge. */
-export function draftProblems(draft: BlueprintDraft, algorithms: readonly Algorithm[]): DraftProblem[] {
-  const found: DraftProblem[] = [];
-  if (!draft.steps.length) found.push({ kind: "noSteps" });
-  const slots = draft.slots.map((slot) => slot.slot.trim());
-  for (const [i, slot] of slots.entries()) {
-    if (!NAME_PATTERN.test(slot)) found.push({ kind: "slotName", slot });
-    else if (slots.indexOf(slot) !== i) found.push({ kind: "slotTwice", slot });
-  }
-  const used = new Set<string>();
-  const keys: string[] = [];
-  const fields: string[] = [];
-  for (const [index, step] of draft.steps.entries()) {
-    const key = step.key.trim();
-    if (!NAME_PATTERN.test(key)) found.push({ kind: "stepKey", key });
-    else if (keys.includes(key)) found.push({ kind: "stepKeyTwice", key });
-    keys.push(key);
-    const algorithm = algorithms.find((candidate) => candidate.name === step.functionName);
-    const choices = refChoices(draft, index).map((choice) => choice.value);
-    for (const input of algorithm?.inputs ?? []) {
-      const ref = step.inputs[input] ?? "";
-      if (!choices.includes(ref)) found.push({ kind: "inputUnset", key, input });
-      const parsed = parseRef(ref);
-      if (parsed?.kind === "slot") used.add(parsed.slot);
-    }
-    for (const param of configParams(algorithm)) {
-      if (param.required && !step.params[param.name]?.trim()) found.push({ kind: "paramRequired", key, param: param.name });
-    }
-    const outputs = Object.values(step.outputs).map((field) => field.trim()).filter(Boolean);
-    if (!outputs.length) found.push({ kind: "noOutput", key });
-    for (const field of outputs) {
-      if (!NAME_PATTERN.test(field)) found.push({ kind: "fieldName", key, field });
-      else if (fields.includes(field)) found.push({ kind: "fieldTwice", field });
-      fields.push(field);
-    }
-  }
-  for (const slot of slots) {
-    if (NAME_PATTERN.test(slot) && !used.has(slot)) found.push({ kind: "slotUnused", slot });
-  }
-  return found;
+/** What the registry would refuse, found before sending: the version the draft would send, against the domain rules. */
+export function draftProblems(draft: BlueprintDraft, algorithms: readonly Algorithm[]): VersionProblem[] {
+  const { inputs, steps } = versionBody(draft);
+  return versionProblems(
+    inputs,
+    steps.map((step) => ({
+      key: step.key,
+      order: step.order,
+      functionName: step.function_name,
+      inputs: stringMap(step.inputs),
+      params: valueMap(step.params),
+      outputs: stringMap(step.outputs),
+    })),
+    algorithms,
+  );
 }
 
 /** Every message in an error body, however DRF nested it (`{steps: [{function_name: [...]}]}`, or a bare list). */

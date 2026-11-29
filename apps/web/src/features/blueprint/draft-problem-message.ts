@@ -1,7 +1,7 @@
 import type { IntlShape } from "react-intl";
-import type { DraftProblem } from "@/features/blueprint/model";
+import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
 
-export function draftProblemMessage(problem: DraftProblem, formatMessage: IntlShape["formatMessage"]): string {
+export function draftProblemMessage(problem: VersionProblem, formatMessage: IntlShape["formatMessage"]): string {
   switch (problem.kind) {
     case "noSteps":
       return formatMessage({ id: "feature.blueprint.problem.noSteps", defaultMessage: "Add at least one step." });
@@ -35,6 +35,16 @@ export function draftProblemMessage(problem: DraftProblem, formatMessage: IntlSh
       return formatMessage(
         { id: "feature.blueprint.problem.stepKeyTwice", defaultMessage: "Two steps are called “{key}”." },
         { key: problem.key },
+      );
+    case "unknownAlgorithm":
+      return formatMessage(
+        { id: "feature.blueprint.problem.unknownAlgorithm", defaultMessage: "Step “{key}”: “{name}” is not an available algorithm." },
+        { key: problem.key, name: problem.name },
+      );
+    case "notPointwise":
+      return formatMessage(
+        { id: "feature.blueprint.problem.notPointwise", defaultMessage: "Step “{key}”: “{name}” can't run in a blueprint." },
+        { key: problem.key, name: problem.name },
       );
     case "inputUnset":
       return formatMessage(

@@ -1,5 +1,5 @@
 import type { Algorithm, BlueprintVersion, DeviceMeasurement, StepCalibration } from "@mtt/contracts";
-import { calibrationParams } from "@/features/blueprint/model";
+import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
 
 /** Channels a slot can be bound to: any of the device's, except what this postprocessing derives itself. */
 export function bindableChannels(measurements: readonly DeviceMeasurement[], postprocessingId?: string): DeviceMeasurement[] {

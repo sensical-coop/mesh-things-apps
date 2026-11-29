@@ -13,8 +13,6 @@ import { authRepository } from "@/features/auth/repository";
 import { useRefreshMe } from "@/features/auth/queries";
 import { readApiError } from "@/lib/api-errors";
 
-const MOCK_API_DISABLED = import.meta.env.VITE_DISABLE_MOCK_API === "true";
-
 type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
 
 function loginErrorMessage(status: number | undefined, formatMessage: FormatMessage): string {
@@ -102,7 +100,6 @@ export function LoginForm(): ReactElement {
                 type="email"
                 required
                 autoComplete="username"
-                defaultValue={MOCK_API_DISABLED ? undefined : "owner@sensical.test"}
               />
             </FormField>
             <FormField
@@ -115,7 +112,6 @@ export function LoginForm(): ReactElement {
                 type="password"
                 required
                 autoComplete="current-password"
-                defaultValue={MOCK_API_DISABLED ? undefined : "mesh-owner-12"}
               />
             </FormField>
           </FieldGroup>
@@ -132,15 +128,6 @@ export function LoginForm(): ReactElement {
               : formatMessage({ id: "page.login.form.signIn", defaultMessage: "Sign in" })}
           </Button>
         </form>
-        {MOCK_API_DISABLED ? null : (
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "page.login.form.mockAccounts",
-              defaultMessage:
-                "Mock accounts: owner@sensical.test (Hill), river@sensical.test (River), admin@sensical.test (all meshes), staff@sensical.test (read, no PSK). Password mesh-owner-12, except admin mesh-admin-12 and staff mesh-staff-12.",
-            })}
-          </p>
-        )}
         <p className="text-caption-1-regular text-text-tertiary">
           <FormattedMessage
             id="page.login.form.noAccount"

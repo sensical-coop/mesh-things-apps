@@ -1,3 +1,4 @@
+import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
 import { useMutation } from "@tanstack/react-query";
@@ -109,7 +110,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="new_password"
                 type="password"
                 required
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>
@@ -125,7 +126,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="confirm_password"
                 type="password"
                 required
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>

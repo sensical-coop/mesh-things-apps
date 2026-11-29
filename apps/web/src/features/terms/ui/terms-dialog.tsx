@@ -7,7 +7,8 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { allStatementsAccepted, termsLocale, type TermsAcceptance, type TermsKind } from "@/features/terms/model";
+import type { TermsKind } from "@mtt/domain/terms/Terms";
+import { allStatementsAccepted, termsLocale, type TermsAcceptance } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsChecklist } from "@/features/terms/ui/terms-checklist";
 

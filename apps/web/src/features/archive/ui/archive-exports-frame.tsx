@@ -7,7 +7,9 @@ import { type FormEvent, type ReactElement, type ReactNode, useState } from "rea
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { EXPORT_MAX_DAYS, pollInterval, rangeProblem, requestOf, shiftDay } from "@/features/export/model";
+import { pollInterval, requestOf, shiftDay } from "@/features/export/model";
+import { EXPORT_MAX_DAYS, rangeProblem } from "@mtt/domain/export/Export";
+import { ExportFormat } from "@mtt/domain/export/status";
 import { exportRepository } from "@/features/export/repository";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { ExportHistoryHeading } from "@/features/export/ui/export-history-heading";
@@ -42,12 +44,12 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
     ...exportRepository.meshList(meshId),
     refetchInterval: (query) => pollInterval(query.state.data),
   });
-  const rows = (exports.data ?? []).filter((row) => row.format === "parquet");
+  const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Parquet);
   const empty = manifest != null && manifest.partitions.length === 0;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (rangeProblem(range.start, range.stop) === null) requested.request(meshId, { format: "parquet", ...range });
+    if (rangeProblem(range.start, range.stop) === null) requested.request(meshId, { format: ExportFormat.Parquet, ...range });
   }
 
   return (

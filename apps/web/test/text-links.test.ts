@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { splitLinks } from "../src/lib/text-links.ts";
 
 test("splitLinks leaves text without URLs whole", () => {

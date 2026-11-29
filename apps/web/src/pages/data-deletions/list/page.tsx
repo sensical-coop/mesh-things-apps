@@ -1,3 +1,5 @@
+import { isOverdue } from "@mtt/domain/data-deletion/DataDeletion";
+import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import type { DataDeletion } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
@@ -10,7 +12,6 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import {
   DATA_DELETION_STATUSES,
-  isOverdue,
   type DataDeletionStatusFilter,
 } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
@@ -30,7 +31,7 @@ export function DataDeletionsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { ownerName } = useOwnerDirectory();
-  const [status, setStatus] = useState<DataDeletionStatusFilter>("pending");
+  const [status, setStatus] = useState<DataDeletionStatusFilter>(DataDeletionStatus.Pending);
   const deletions = useDataDeletionsQuery({ status });
   // Names for meshes and sources that still exist; a deleted mesh shows its id.
   const meshes = useMeshesQuery();
@@ -39,9 +40,9 @@ export function DataDeletionsPage(): ReactElement {
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
   const statusLabels: Record<DataDeletionStatusFilter, string> = {
-    pending: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
-    done: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
-    cancelled: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
+    [DataDeletionStatus.Pending]: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
+    [DataDeletionStatus.Done]: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
+    [DataDeletionStatus.Cancelled]: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
     all: formatMessage({ id: "page.dataDeletions.filter.all", defaultMessage: "All" }),
   };
   const reasonLabels = useMemo<Record<DataDeletion["reason"], string>>(
@@ -134,11 +135,14 @@ export function DataDeletionsPage(): ReactElement {
           const row = info.row.original;
           return (
             <span className="flex flex-col items-start gap-1">
-              <DataDeletionStatusChip status={row.status} overdue={isOverdue(row, new Date())} />
+              <DataDeletionStatusChip
+                status={row.status}
+                overdue={isOverdue({ status: row.status, deleteAfter: row.delete_after }, Date.now())}
+              />
               {row.completed_at ? (
                 <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>
               ) : null}
-              {row.attempts > 0 && row.status === "pending" ? (
+              {row.attempts > 0 && row.status === DataDeletionStatus.Pending ? (
                 <span className="max-w-xs text-caption-1-regular text-text-tertiary">
                   {formatMessage(
                     {
@@ -212,7 +216,7 @@ export function DataDeletionsPage(): ReactElement {
               nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
               pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
               empty={
-                status === "pending"
+                status === DataDeletionStatus.Pending
                   ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
                   : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
               }

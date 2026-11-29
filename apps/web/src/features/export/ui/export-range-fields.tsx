@@ -2,7 +2,9 @@ import { Input } from "@mtt/ui/components/ui/input";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { EXPORT_MAX_DAYS, daysInRange, rangeProblem, utcToday } from "@/features/export/model";
+import { utcToday } from "@/features/export/model";
+import { EXPORT_MAX_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
+import { RangeProblem } from "@mtt/domain/export/status";
 
 export type ExportRange = { start: string; stop: string };
 
@@ -20,9 +22,9 @@ export function ExportRangeFields({ idPrefix, value, onChange, error }: ExportRa
   const problem = rangeProblem(value.start, value.stop);
   const today = utcToday();
   const hint =
-    problem === "reversed"
+    problem === RangeProblem.Reversed
       ? formatMessage({ id: "feature.export.range.reversed", defaultMessage: "The last day comes before the first." })
-      : problem === "tooLong"
+      : problem === RangeProblem.TooLong
         ? formatMessage(
             {
               id: "feature.export.range.tooLong",

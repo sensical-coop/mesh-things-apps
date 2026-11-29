@@ -1,5 +1,6 @@
 import type { DeviceRead, MeshTraffic, Point, RfLink } from "@mtt/contracts";
-import { devicePosition, isValidLngLat } from "../device/model.ts";
+import { isValidLngLat } from "@mtt/domain/device/Coordinate";
+import { devicePosition } from "../device/model.ts";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];

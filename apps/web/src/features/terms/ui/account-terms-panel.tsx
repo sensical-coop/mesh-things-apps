@@ -3,6 +3,7 @@ import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
+import { TermsStanding } from "@mtt/domain/terms/status";
 import { useMe } from "@/features/auth/use-me";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
@@ -17,14 +18,14 @@ export function AccountTermsPanel(): ReactElement | null {
   const [open, setOpen] = useState(false);
   if (!standing) return null;
 
-  const accepted = standing !== "none" && me?.terms_accepted_version;
+  const accepted = standing !== TermsStanding.None && me?.terms_accepted_version;
   const notice =
-    standing === "outdated"
+    standing === TermsStanding.Outdated
       ? formatMessage({
           id: "feature.terms.account.outdated",
           defaultMessage: "The Terms of Use or Privacy Policy changed since you accepted them. Accept the new version.",
         })
-      : standing === "none"
+      : standing === TermsStanding.None
         ? formatMessage({
             id: "feature.terms.account.none",
             defaultMessage: "There's no acceptance of the terms on record for this account.",

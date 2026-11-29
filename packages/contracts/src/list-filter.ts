@@ -1,5 +1,5 @@
 // The list-filter wire of the API's list routes: `?field=operator:v1|v2`. Web filters loaded rows
-// with it and the mock filters its store with it, so both read the query the same way.
+// with it and the API filters server-side, so both read the query the same way.
 
 export const listFilterOperators = [
   "is",

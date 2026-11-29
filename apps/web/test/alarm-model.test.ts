@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { type AlarmMeasurement, alarmVariantGroups } from "../src/features/alarm/model.ts";
 
 function measurement(

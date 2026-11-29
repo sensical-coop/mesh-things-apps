@@ -17,7 +17,9 @@ import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-cred
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
-import { termsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { TermsStanding } from "@mtt/domain/terms/status";
+import type { TermsAcceptance } from "@/features/terms/model";
 import { useSinkTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
@@ -130,7 +132,7 @@ export function SinksPage(): ReactElement {
                     </span>
                     <TermsStandingChip standing={standing} />
                     {/* Only the operator who created a sink accepts its terms. */}
-                    {standing !== "ok" && row.created_by_id === meId ? (
+                    {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSinkToRenew(row)}>
                         {formatMessage({ id: "page.sinks.list.renew", defaultMessage: "Renew" })}
                       </Button>

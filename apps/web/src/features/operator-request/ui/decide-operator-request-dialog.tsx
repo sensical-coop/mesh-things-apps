@@ -12,8 +12,7 @@ import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { authRepository } from "@/features/auth/repository";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
-
-export type OperatorRequestDecision = "approve" | "reject";
+import { OperatorRequestDecision } from "@mtt/domain/operator-request/status";
 
 export type DecideOperatorRequestDialogProps = {
   request: Pick<OperatorRequestAdmin, "id" | "owner_name" | "owner_email" | "reason"> | null;
@@ -43,7 +42,7 @@ export function DecideOperatorRequestDialog({
     },
     onError: (error) => setErrors(readApiError(error).fields),
   });
-  const approving = decision === "approve";
+  const approving = decision === OperatorRequestDecision.Approve;
   const conflict = decide.error ? readApiError(decide.error).status === 409 : false;
 
   function close() {

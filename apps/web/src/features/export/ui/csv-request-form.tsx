@@ -8,7 +8,8 @@ import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { deviceTitle } from "@/features/device/model";
-import { rangeProblem } from "@/features/export/model";
+import { ExportFormat } from "@mtt/domain/export/status";
+import { rangeProblem } from "@mtt/domain/export/Export";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { ExportRangeFields, type ExportRange } from "@/features/export/ui/export-range-fields";
 import { meshTitle } from "@/features/mesh/model";
@@ -50,7 +51,7 @@ export function CsvRequestForm({ meshes, initial, requested }: CsvRequestFormPro
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!meshId || problem !== null || noneChosen) return;
-    requested.request(meshId, { format: "csv", ...range, ...(nodeIds ? { node_ids: nodeIds } : {}) });
+    requested.request(meshId, { format: ExportFormat.Csv, ...range, ...(nodeIds ? { node_ids: nodeIds } : {}) });
   }
 
   return (

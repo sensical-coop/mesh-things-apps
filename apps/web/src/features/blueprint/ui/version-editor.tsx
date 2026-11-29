@@ -7,15 +7,8 @@ import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import {
-  draftId,
-  parseRef,
-  slotRef,
-  stepForAlgorithm,
-  stepRef,
-  type BlueprintDraft,
-  type StepDraft,
-} from "@/features/blueprint/model";
+import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
+import { draftId, stepForAlgorithm, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
 import { StepEditor } from "@/features/blueprint/ui/step-editor";
 
 export type VersionEditorProps = {

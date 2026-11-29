@@ -2,7 +2,7 @@
 
 Monorepo (Turborepo + pnpm) para un dashboard Vite sobre la **Mesh Things API**. Su OpenAPI, copiado del repo de la API, es la fuente de verdad del hilo HTTP. La lógica de negocio no vive en React.
 
-Esto **anula** el “no generar Zod al inicio” del briefing frontend: web y mock comparten schemas Zod **generados** por Orval.
+Esto **anula** el “no generar Zod al inicio” del briefing frontend: la web usa schemas Zod **generados** por Orval.
 
 ---
 
@@ -10,16 +10,14 @@ Esto **anula** el “no generar Zod al inicio” del briefing frontend: web y mo
 
 ```
 mesh-things (snapshot) --> docs/openapi.json --> packages/contracts (Orval)
-apps/web --> packages/ui + packages/contracts
-apps/api-mock --> packages/domain + packages/contracts
+apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas puras)
 ```
 
 | Package / app | Qué es | Qué no es |
 |---|---|---|
 | `packages/contracts` | Output de Orval: cliente fetch (`apiFetch`), tipos, **Zod** por componente, `get*QueryOptions` / `get*MutationOptions`. | Código a mano. Se regenera con `pnpm openapi:sync`. |
-| `packages/domain` | Vertical slices (`mesh`, `device`, `readings`, `measurement`, `authz`). Entidades, invariantes, puertos de repo. Como `@taller/domain`. | Tipos generados. No fetch. No React. |
-| `apps/api-mock` | Servidor HTTP que implementa las rutas de fase 1. Datos en memoria. Sesión Better Auth + cookie. Parsea bodies con Zod de contracts; mapea domain → JSON del OpenAPI. | Backend real. Persistencia. |
-| `apps/web` | Vite + React + TanStack. Chrome de consola (`layout`/`header`/`footer`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de malla/device. |
+| `packages/domain` | Vertical slices por entidad (lista en [Domain](#domain-vertical-slicing)). Reglas puras, constantes y status que consume la web. Como `@torqo/domain` en taller. | Tipos generados. No fetch. No React. No `process.env`. |
+| `apps/web` | Vite + React + TanStack. Chrome de consola (`layout`/`header`/`footer`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de negocio propias: las importa de `@mtt/domain`. |
 | `packages/ui` | Tokens OA/BoardUI y **todas** las primitivas instaladas (BoardUI, shadcn, ReUI, EvilCharts, mapcn). Destino del CLI `pnpm shadcn`. | Páginas, fetch, features, chrome de consola. |
 
 `packages/tsconfig` compartido, mismo patrón que taller.
@@ -29,33 +27,32 @@ apps/api-mock --> packages/domain + packages/contracts
 ## Dirección de dependencias
 
 ```
-web        -->  ui, contracts
-api-mock   -->  contracts, domain
+web        -->  ui, contracts, domain (funciones puras, constantes, status)
 domain     -->  (nada de apps ni contracts)
 ui         -->  (React, tokens; no domain)
 contracts  -->  (solo runtime generado: fetch client, zod)
 ```
 
-Domain no importa `@meshtastic-things/contracts`. Los DTO del YAML y el modelo de dominio son dos capas: el mock traduce.
+Domain no importa `@meshtastic-things/contracts`. Los DTO del YAML y las reglas de dominio son dos capas: `model.ts` de cada feature adapta el DTO a la firma de domain.
 
-La web **no** importa `packages/domain`. Consume JSON ya validado (SDK con `validator: true` sobre Zod) y pinta.
+Domain lo consume solo la web: reglas puras, sin puertos ni entidades. La web importa de `packages/domain`: funciones, constantes, objetos `const` de status y tipos de firma plana (permisos, validaciones, estados derivados). Nunca entidades (clases) ni puertos de repositorio. Las importa desde `features/<name>/model.ts` (o su `ui/`); las páginas siguen componiendo features. Los DTO siguen siendo los tipos generados de `@mtt/contracts`: el `model.ts` adapta el DTO a la firma de domain (p. ej. `principalOf(me)` en `features/auth/principal.ts` para los permisos). Una regla vive una vez, en domain; la web no guarda copia.
 
 ---
 
-## Features (web + api-mock)
+## Features (web)
 
-Cada entidad de negocio vive en `features/<name>/` en el lado que la necesita. Las rutas viven en `apps/web/src/pages/` y solo componen features (`queries`, `model`, `ui/`). El HTTP generado no se llama desde las páginas: sale del `repository` de la feature. Las páginas leen con los hooks de `features/<name>/queries.ts` y escriben a través de componentes de `features/<name>/ui/`; no importan el `repository` ni `@tanstack/react-query`.
+Cada entidad de negocio vive en `features/<name>/`. Las rutas viven en `apps/web/src/pages/` y solo componen features (`queries`, `model`, `ui/`). El HTTP generado no se llama desde las páginas: sale del `repository` de la feature. Las páginas leen con los hooks de `features/<name>/queries.ts` y escriben a través de componentes de `features/<name>/ui/`; no importan el `repository` ni `@tanstack/react-query`.
 
-| Feature | Web | api-mock |
-|---|---|---|
-| `auth` | `repository` + `queries` + `session` + `ui/` (forms de login, alta, reset, perfil) | Better Auth en `auth.ts` (no hay `features/auth`) |
-| `mesh` | `repository` + `queries` + `model` + `ui/` | `repository.ts` |
-| `device` | `repository` + `queries` + `model` + `ui/` badges | `repository.ts` |
-| `readings` | `repository` + `queries` (lo consume device) | `repository.ts` |
-| `blueprint` | `repository` + `queries` + `model` + `ui/` (editor de versiones) | `repository.ts` + `validate.ts` (sin puerto de domain) |
-| `postprocessing` | `repository` + `model` + `ui/` (panel del device) | `repository.ts` (filas, `problems`) |
-| `algorithm` | — (vía `blueprint/repository`) | `catalog.ts`, copia de `GET /algorithms` |
-| `measurement` | — | `repository.ts` |
+| Feature | Web |
+|---|---|
+| `auth` | `repository` + `queries` + `session` + `ui/` (forms de login, alta, reset, perfil) |
+| `mesh` | `repository` + `queries` + `model` + `ui/` |
+| `device` | `repository` + `queries` + `model` + `ui/` badges |
+| `readings` | `repository` + `queries` (lo consume device) |
+| `blueprint` | `repository` + `queries` + `model` + `ui/` (editor de versiones) |
+| `postprocessing` | `repository` + `model` + `ui/` (panel del device) |
+| `algorithm` | — (vía `blueprint/repository`) |
+| `measurement` | — |
 
 ### Cliente (`apps/web`) — mapa de ficheros
 
@@ -98,7 +95,7 @@ apps/web/
       devices/list|detail
       blueprints/list|detail
         # cada carpeta de ruta: route.ts + page.tsx
-  test/                    # *.test.ts — node:test
+  test/                    # *.test.ts(x) — vitest + jsdom + Testing Library + MSW
 ```
 
 Arranque (para no ciclar `layout` ↔ `app-router`):
@@ -120,7 +117,7 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 | Format | `src/lib/format.ts` | Fechas, duraciones, números. |
 | Shader login | `src/pages/login/shader-backdrop.tsx` | Cinta WebGL detrás de la tarjeta. **No** es `DialogOverlay` (`@mtt/ui/components/ui/dialog`). |
 | Feature HTTP | `src/features/<name>/repository.ts` | Único sitio de esa feature que importa `@mtt/contracts/query` (y SDK auth). |
-| Presentación | `src/features/<name>/model.ts` | Títulos, silent, role label. Sin fetch. |
+| Presentación | `src/features/<name>/model.ts` | Títulos, etiquetas, orden de pintado. Adapta el DTO y llama a las reglas de `@mtt/domain`. Sin fetch. |
 | UI de feature | `src/features/<name>/ui/` | Solo si se reutiliza en varias rutas (badges de device). Piezas de una sola página van junto a `page.tsx`. |
 | Página | `src/pages/<ruta>/` | Mismo nivel que `features/`. `home/`, `login/`, `meshes/`, `devices/`, `blueprints/`. `route.ts` + `page.tsx`. Extra de detalle (p. ej. `chart-range.ts`) vive en esa carpeta. La landing no es una feature. |
 | Tests | `apps/web/test/` | `format`, `router`, `device-model`, `chart-range`. Importan `../src/…`. |
@@ -128,12 +125,6 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 **Un componente por fichero.** Un `.tsx` de app exporta **un** componente React. Tipos y helpers de ese componente pueden ir al mismo fichero; un segundo componente va a otro archivo. Helpers sin JSX → `src/lib/` (o un `.ts` colocalizado si solo lo usa esa carpeta).
 
 Excepción: `layout.tsx` exporta `Layout` y `Shell` (eran `app.tsx` + `shell.tsx`). No reintroducir `app.tsx`, `shell.tsx`, `widgets.tsx`, `form-fields.tsx`, ni `chrome/`.
-
-### Servidor (`apps/api-mock/src`)
-
-`features/<name>/repository.ts` implementa el puerto de domain (`MemoryMeshes` → `IMeshRepository`, etc.). `store.ts` solo siembra IDs y llama a esas clases. Blueprints y postprocesados no tienen puerto de domain: `BlueprintRow` / `PostprocessingRow` viven en sus features; la validación replica `postprocessing.py` y `common/algorithms` del backend.
-
-Controllers (`app.ts`) siguen mapeando HTTP → repo → JSON OpenAPI.
 
 ---
 
@@ -149,8 +140,7 @@ El OpenAPI de la API es el contrato. Zod **no se escribe a mano** para shapes Op
 | `@mtt/contracts/api` | Funciones fetch, `get*QueryOptions`, `get*QueryKey`, `get*MutationOptions`. Solo en `features/<name>/repository.ts`. |
 | `@mtt/contracts/runtime` | `apiFetch`, el mutator de Orval: base URL (`VITE_API_URL`), cookie, cabecera CSRF, `parse` de la respuesta, error DRF con `status`. |
 | `apps/web` forms | `safeParse` del schema del body |
-| `apps/api-mock` | `safeParse` del mismo schema en POST; 400 con `error.issues` |
-| `packages/domain` | Nada de Zod. Entidades propias; el mock traduce DTO ↔ domain |
+| `packages/domain` | Nada de Zod. Funciones sobre formas planas; el `model.ts` de la web adapta el DTO |
 
 Runtime: **Zod 4.6** (`zod@^4.6.5` en `@mtt/contracts`). Sincronizar: `pnpm openapi:sync` (rama de la API con `OPENAPI_REF`; por defecto la de `packages/contracts/scripts/sync-openapi.ts`). Solo regenerar sin descargar: `pnpm openapi:generate`.
 
@@ -158,9 +148,9 @@ Qué usar de 4.6 en este repo (y qué no):
 
 | Feature 4.6 | En el borde MTT |
 |---|---|
-| `safeParse` + issues | **Sí.** Forms y mock necesitan mensajes. El error map es **lazy**: leer `result.error` en el mismo tick que el parse, no después de un `z.config()`. |
+| `safeParse` + issues | **Sí.** Los forms necesitan mensajes. El error map es **lazy**: leer `result.error` en el mismo tick que el parse, no después de un `z.config()`. |
 | `parse` de la respuesta en `apiFetch` | **Sí.** Hay que devolver el output tipado, no un boolean. |
-| `.validate()` | **No** en forms/mock/SDK. No construye issues ni output. Solo si algún día hace falta un gate “¿es JSON válido?” sin enseñar errores. |
+| `.validate()` | **No** en forms/SDK. No construye issues ni output. Solo si algún día hace falta un gate “¿es JSON válido?” sin enseñar errores. |
 | `z.compile()` / `z.withParser()` | **No** hasta CSP (`new Function`) o coste medido. Orval no emite parsers compilados. |
 | `z.fromJSONSchema()` | **No.** Duplicaría Orval. Si el YAML gana `minProperties` / `uniqueItems` / `contains`, regenerar; Orval los traduce. |
 | `z.iban()`, `@zod/mini` | **No.** El OpenAPI no tiene IBANs; Mini no es lo que emite Orval. |
@@ -168,11 +158,11 @@ Qué usar de 4.6 en este repo (y qué no):
 
 Evolución, en este orden:
 
-1. Cambia la API (y su snapshot) → `pnpm openapi:sync`. Web y mock siguen importando los mismos schemas.
+1. Cambia la API (y su snapshot) → `pnpm openapi:sync`. La web sigue importando los mismos schemas.
 2. Constraint extra (max length, uuid, enum) → en la API, no `.refine()` a mano encima del gen.
 3. Invariante de negocio (PSK, disallow antes de mover) → `packages/domain`, no Zod.
 4. Cuando los POST dejen de ser dos formularios y haya TanStack Form: el schema sigue siendo el `*Request` generado.
-5. Compilar schemas (`z.compile`) solo si el mock o el cliente parsean payloads grandes (series de lecturas) y un profiler lo pide. Entonces un wrapper **fuera** de `generated/`, no parcheando el gen.
+5. Compilar schemas (`z.compile`) solo si el cliente parsea payloads grandes (series de lecturas) y un profiler lo pide. Entonces un wrapper **fuera** de `generated/`, no parcheando el gen.
 
 Config Orval (`packages/contracts/orval.config.ts`):
 
@@ -188,53 +178,47 @@ Uso en web:
 - Mutaciones: dentro de `features/<name>/ui/` (o un hook `features/<name>/use-*.ts` cuando lo comparten varias pantallas, como `useLogout`), `...meshRepository.create()` + invalidar query keys del mismo repository
 - Forms: `MeshCreateRequest` / `DeviceCreateRequest` con `safeParse` (hoy); el mismo schema si pasa a TanStack Form
 
-Uso en mock:
-
-- Mismo schema Zod de request para rechazar 400
-- Respuestas construidas para pasar el schema de response (el cliente web las volverá a parsear)
-
 ---
 
 ## Domain (vertical slicing)
 
-Un slice = carpeta. Export en `package.json` por slice (`./mesh/*`, `./device/*`, …), como taller.
+Un slice = carpeta `src/<slice>/`. Export en `package.json` por slice (`./mesh/*`, `./device/*`, …), como taller. Sin barrels: se importa el fichero (`@mtt/domain/export/Export`). Dentro de domain, los imports relativos llevan extensión `.ts`. Domain solo guarda reglas que la web usa: sin puertos ni entidades sin consumidor.
 
-Por slice, el mínimo:
+Por slice:
 
-- Entidad (invariantes en constructor / métodos)
-- Tipos create/update propios del dominio
-- `IXxxRepository` (puerto)
-- Tests unitarios del slice (vitest)
+- `<Entity>.ts`: reglas puras (validaciones, transiciones, permisos derivados)
+- `status.ts`: status y motivos como objeto `const` + tipo del mismo nombre (`ExportStatus.Ready`). El literal solo aparece en la definición
+- Reglas grandes en su propio fichero (`blueprint/validateVersion.ts`)
+- El reloj entra como `now`; nada de `process.env`
+- Tests vitest en `tests/<slice>/`
 
-Fase 1:
+| Slice | Ficheros | Reglas |
+|---|---|---|
+| `authz` | `authz.ts` | `Principal`, `roleFromFlags`, permisos de lectura y escritura por entidad |
+| `mesh` | `protocol.ts`, `psk.ts` | Versiones de protocolo elegibles y desajuste; discovery que pide operador |
+| `device` | `Coordinate.ts`, `NodeId.ts` | Parseo y validación de coordenadas; formato y parseo de node id |
+| `source` | `Source.ts`, `status.ts` | `host:port`, topic plano, blocklist |
+| `sink` | `Sink.ts` | Streams en orden canónico, al menos uno |
+| `measurement` | `detectors.ts` | `valid_min`/`valid_max` juntos |
+| `blueprint` | `Blueprint.ts`, `refs.ts`, `validateVersion.ts` | Nombre y prefijo, refs `slot:`/`step:`, validación de versión (copia de `postprocessing.py` del backend) |
+| `postprocessing` | `status.ts` | Status de backfill |
+| `algorithm` | `Algorithm.ts` | Parámetros de calibración y de configuración del catálogo |
+| `terms` | `Terms.ts`, `status.ts` | Vigencia (`termsStanding`), tipos y locales |
+| `data-deletion` | `DataDeletion.ts`, `status.ts` | Vencida, filtro de status |
+| `operator-request` | `status.ts` | Status y decisiones |
+| `owner` | `password.ts`, `verification.ts` | Longitud mínima de contraseña, cooldown de reenvío |
+| `export` | `Export.ts`, `status.ts` | Rango y límite de días, exportación activa, formatos |
+| `shared` | `silence.ts` | Silencio de un device |
 
-| Slice | Reglas que no van en la UI |
-|---|---|
-| `mesh` | Owner implícito; PSK no se lista al público; update de PSK es redistribuir (mock: aplicar a gateways allowed o fallar atómico) |
-| `device` | `node_id` + `mesh_id` fijos al crear; `is_gateway` + `is_allowed` controlan decodificación; mover de malla exige disallow previo |
-| `readings` | Series por `device_uuid` + canal; latest plano; window/agg |
-| `measurement` | Catálogo de unidades / `quantity_kind` / display name (lectura) |
-
-Owner de fase 1: slice `authz` (`role`: owner / staff / superuser). Flags OpenAPI `is_superuser` / `is_staff` se derivan del rol. Better Auth (memory adapter) emite la cookie `mtt_session`; `POST /owners/login` y `/api/auth/*` son la misma sesión.
+Owner de fase 1: slice `authz` (`role`: owner / staff / superuser). Flags OpenAPI `is_superuser` / `is_staff` se derivan del rol. La sesión es la cookie de Django (`POST /owners/login`).
 
 ---
 
-## api-mock
+## RBAC
 
-- Proceso propio (`pnpm --filter api-mock dev`), CORS abierto al Vite.
-- Store: seed en `store.ts`; repos in-memory en `features/*/repository.ts`.
-- Implementa **solo** las operaciones de las UI stories de fase 1. El resto del YAML puede 501.
-- Cookie de sesión Better Auth. El briefing de API keys espera.
+Matriz: [roles.md](./roles.md). Código: `packages/domain/src/authz/authz.ts`.
 
----
-
-## RBAC (mock)
-
-Matriz y seed: [roles.md](./roles.md). Código: `packages/domain/src/authz/authz.ts`.
-
-Login web: `/login` (shader OA + Frame), email/password. No OAuth ni magic link en el mock.
-
-Repos in-memory implementan los puertos de domain. Controllers: Zod request → comando domain → serialize a forma OpenAPI.
+Login web: `/login` (shader OA + Frame), email/password. No OAuth ni magic link.
 
 ---
 
@@ -305,8 +289,9 @@ No lanzar shadcn “a pelo” contra `apps/web/src/components`. Si un add deja f
 
 | Dónde | Runner | Qué |
 |---|---|---|
-| `apps/web/test/*.test.ts` | `node --test` (`pnpm --filter web test`) | Router, format, models de presentación. **Prohibido** `*.test.ts` bajo `apps/web/src/`. |
-| `packages/domain/tests/<slice>/` | vitest | Invariantes de dominio. |
+| `apps/web/test/*.test.ts` | vitest (`pnpm --filter web test`) | Router, format, models de presentación. **Prohibido** `*.test.ts` bajo `apps/web/src/`. Las reglas importadas de domain se prueban en domain. |
+| `apps/web/test/*.test.tsx` | vitest + jsdom + Testing Library + MSW | Comportamiento de páginas: `renderApp(path)` monta la app entera; MSW (`test/server.ts`) responde como la API y falla ante cualquier ruta no declarada. Lo que se envía, lo que ve el usuario, adónde navega. El navegador (`pnpm dev:remote`) queda para lo visual. |
+| `packages/domain/tests/<slice>/` | vitest | Validaciones y permisos de domain. |
 
 No meter tests de UI/primitivas en `packages/ui` salvo que el propio paquete gane un runner.
 
@@ -322,9 +307,9 @@ El contenido vive en `apps/docs/content/docs/en` y `apps/docs/content/docs/es`. 
 
 Rutas: constantes en `apps/web/src/router/router.ts` (historias en [ui-stories.md](./ui-stories.md)). Landing pública en `/`. Login en `/login`. Inventario autenticado bajo `/console`. Fetch con `credentials: include`.
 
-`VITE_API_URL` apunta al mock (compile-time; mismo ARG en `docker/Dockerfile`). CSRF cookie no-op en el mock.
+`VITE_API_URL` apunta a la API (compile-time; mismo ARG en `docker/Dockerfile`).
 
-Imagen frontend: `docker build -f docker/Dockerfile .` — `vite build` con plugin `nitro()`, runtime `node .output/server/index.mjs` (puerto 80). No incluye `api-mock`. Vite no es el proceso de producción. Nginx, si existe, solo como reverse proxy.
+Imagen frontend: `docker build -f docker/Dockerfile .` — `vite build` con plugin `nitro()`, runtime `node .output/server/index.mjs` (puerto 80). Vite no es el proceso de producción. Nginx, si existe, solo como reverse proxy.
 
 ---
 
@@ -332,6 +317,8 @@ Imagen frontend: `docker build -f docker/Dockerfile .` — `vite build` con plug
 
 - Editar ficheros generados en `packages/contracts`
 - Duplicar tipos del OpenAPI en domain o en componentes
+- Copiar en la web una regla que ya está en `packages/domain` (importarla)
+- Importar en la web una entidad o un puerto de domain (solo funciones puras, constantes y tipos)
 - Zod escrito a mano para bodies que el gen ya emite
 - Meter reglas de “disallow antes de mover” en un `useEffect`
 - Persistir API keys en el navegador (cuando llegue US-43)
@@ -347,7 +334,7 @@ Imagen frontend: `docker build -f docker/Dockerfile .` — `vite build` con plug
 
 ## Orden de montaje
 
-Hecho: workspace, `packages/ui`, `packages/contracts` (Hey API + Zod), `packages/domain`, `apps/api-mock`, web Query contra `GET /meshes`.
+Hecho: workspace, `packages/ui`, `packages/contracts` (Hey API + Zod), `packages/domain`, web Query contra `GET /meshes`.
 
 Pantallas US-11–31 siguen abiertas.
 
@@ -355,7 +342,7 @@ Pantallas US-11–31 siguen abiertas.
 pnpm dev
 ```
 
-Arranca Vite (`5173`) y el mock (`8787`). `VITE_API_URL` por defecto `http://localhost:8787`. Sincronizar el contrato: `pnpm openapi:sync`.
+Arranca Vite (`5173`) contra el backend local que lee `apps/web/.env` (`VITE_API_URL`, por defecto `http://localhost`). Contra la API desplegada: `pnpm dev:remote`. El frontend se ejecuta y valida siempre con `pnpm dev:remote`; el comportamiento lo cubren los tests vitest y el navegador solo sirve para revisión visual. Sincronizar el contrato: `pnpm openapi:sync`.
 
 `GET /meshes` sigue el schema OpenAPI `Mesh` (incluye `psk_b64`). La UI no lo pinta; `Mesh.toListItem()` es la forma de dominio sin PSK.
 

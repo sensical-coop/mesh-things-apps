@@ -8,7 +8,9 @@ import { pageHeadingClass } from "@/lib/page-heading";
 import { useMe } from "@/features/auth/use-me";
 import { useDevicesQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
-import { daysInRange, lastDays, requestOf, shiftDay, utcToday } from "@/features/export/model";
+import { lastDays, requestOf, shiftDay, utcToday } from "@/features/export/model";
+import { daysInRange } from "@mtt/domain/export/Export";
+import { ExportFormat } from "@mtt/domain/export/status";
 import { useExportsQuery } from "@/features/export/queries";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { CsvRequestForm, type CsvRequestDraft } from "@/features/export/ui/csv-request-form";
@@ -38,7 +40,7 @@ export function CsvDownloadsPage(): ReactElement {
     () => new Map((devices.data ?? []).map((device) => [`${device.mesh_id}:${device.node_id}`, deviceTitle(device)])),
     [devices.data],
   );
-  const rows = (exports.data ?? []).filter((row) => row.format === "csv");
+  const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Csv);
   const requested = useRequestExport();
   const requestedAgain = useRequestExport();
   const formRef = useRef<HTMLDivElement>(null);

@@ -16,7 +16,9 @@ import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
-import { devicesByMesh, orderStreams, SINK_STREAMS, singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
+import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
+import { canEditMesh } from "@/features/mesh/model";
+import { devicesByMesh, singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -60,7 +62,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
   const meshes = useMeshesQuery(undefined, open);
   const devices = useQuery({ ...deviceRepository.list(), enabled: open });
   const eligibleMeshes = useMemo(
-    () => (meshes.data ?? []).filter((mesh) => me && (me.is_superuser === true || mesh.owner_id === me.id)),
+    () => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)),
     [meshes.data, me],
   );
   // One list: each mesh, then its devices. Ticking a mesh sends all of them, so they show as included.

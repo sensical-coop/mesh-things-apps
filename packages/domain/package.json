@@ -9,9 +9,16 @@
     "./mesh/*": "./src/mesh/*.ts",
     "./device/*": "./src/device/*.ts",
     "./measurement/*": "./src/measurement/*.ts",
-    "./readings/*": "./src/readings/*.ts",
     "./source/*": "./src/source/*.ts",
-    "./sink/*": "./src/sink/*.ts"
+    "./sink/*": "./src/sink/*.ts",
+    "./algorithm/*": "./src/algorithm/*.ts",
+    "./blueprint/*": "./src/blueprint/*.ts",
+    "./postprocessing/*": "./src/postprocessing/*.ts",
+    "./terms/*": "./src/terms/*.ts",
+    "./data-deletion/*": "./src/data-deletion/*.ts",
+    "./operator-request/*": "./src/operator-request/*.ts",
+    "./owner/*": "./src/owner/*.ts",
+    "./export/*": "./src/export/*.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

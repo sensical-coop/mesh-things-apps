@@ -96,4 +96,4 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | `SITE_ADDRESS` in `.env` | nothing: `docker compose up -d caddy` |
 
 > **Note**
-> `VITE_API_URL`, `VITE_DISABLE_MOCK_API` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.
+> `VITE_API_URL` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.

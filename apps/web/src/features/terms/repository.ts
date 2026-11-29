@@ -9,7 +9,7 @@ import {
   getSourcesTermsRetrieveQueryOptions,
   getTermsRetrieveQueryOptions,
 } from "@mtt/contracts/api";
-import type { TermsLocale } from "@/features/terms/model";
+import type { TermsLocale } from "@mtt/domain/terms/Terms";
 
 type TermsFields = { terms_version: string; terms_locale: TermsLocale };
 

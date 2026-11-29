@@ -1,3 +1,4 @@
+import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
@@ -86,7 +87,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
               name="new_password"
               type="password"
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </FormField>
@@ -100,7 +101,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
               name="confirm_password"
               type="password"
               required
-              minLength={8}
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </FormField>

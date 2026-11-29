@@ -2,7 +2,7 @@ import { type QueryKey, useMutation, useQueryClient } from "@tanstack/react-quer
 import { type ReactElement } from "react";
 import { defineMessages, type MessageDescriptor, useIntl } from "react-intl";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
-import type { TermsLocale } from "@/features/terms/model";
+import type { TermsLocale } from "@mtt/domain/terms/Terms";
 import { termsRepository, type RenewKind, type TermsRenewed } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 

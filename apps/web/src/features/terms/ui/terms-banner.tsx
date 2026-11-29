@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { TermsStanding } from "@mtt/domain/terms/status";
 import { useMe } from "@/features/auth/use-me";
 import { meshTermsStanding } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -30,7 +31,7 @@ export function TermsBanner(): ReactElement | null {
   });
   const now = new Date();
   const lapsed = (enforced ? (owned.data ?? []) : []).filter(
-    (mesh) => meshTermsStanding(mesh, meshTerms.data?.version, now) === "lapsed",
+    (mesh) => meshTermsStanding(mesh, meshTerms.data?.version, now) === TermsStanding.Lapsed,
   ).length;
 
   const shown =
@@ -47,7 +48,7 @@ export function TermsBanner(): ReactElement | null {
           action: formatMessage({ id: "feature.terms.banner.openMeshes", defaultMessage: "Open meshes" }),
           href: routes.meshes,
         }
-      : account === "outdated"
+      : account === TermsStanding.Outdated
         ? {
             message: formatMessage({
               id: "feature.terms.banner.accountOutdated",

@@ -1,7 +1,7 @@
 import type { ZodType } from "zod";
 
-/** Where requests go. Vite inlines `VITE_API_URL` at build; local dev falls back to the mock. */
-export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost:8787";
+/** Where requests go. Vite inlines `VITE_API_URL` at build; local dev falls back to the local backend behind Caddy. */
+export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost";
 
 const CSRF_COOKIE_NAME = "csrftoken";
 const CSRF_HEADER_NAME = "X-CSRFToken";

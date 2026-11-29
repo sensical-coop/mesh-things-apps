@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
-import type { TermsStanding } from "@/features/terms/model";
+import { TermsStanding } from "@mtt/domain/terms/status";
 import { meshTitle } from "@/features/mesh/model";
 import { meshRepository } from "@/features/mesh/repository";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
@@ -21,7 +21,7 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const [open, setOpen] = useState(false);
-  if (standing === "ok") return null;
+  if (standing === TermsStanding.Ok) return null;
   const message = {
     lapsed: formatMessage({
       id: "feature.mesh.terms.lapsed",

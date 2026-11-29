@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import type { Algorithm } from "@mtt/contracts";
 import {
-  canAttachBlueprint,
-  canEditBlueprint,
   draftFromVersion,
   draftProblems,
   emptyDraft,
   errorMessages,
   paramValues,
-  parseRef,
   refChoices,
   stepForAlgorithm,
   versionBody,
@@ -65,12 +62,6 @@ const NO2_V2 = {
   ],
 };
 
-test("parseRef reads slot and step references", () => {
-  assert.deepEqual(parseRef("slot:working"), { kind: "slot", slot: "working" });
-  assert.deepEqual(parseRef("step:ppb.concentration_ppb"), { kind: "step", key: "ppb", output: "concentration_ppb" });
-  assert.equal(parseRef("ads1115.channel_0"), null);
-});
-
 test("a version round-trips through a draft, steps in order", () => {
   const draft = draftFromVersion(NO2_V2);
   assert.deepEqual(draft.steps.map((step) => step.key), ["ppb", "ugm3"]);
@@ -124,15 +115,4 @@ test("typed params: blank falls back to the default, JSON parses, text stays tex
 test("errorMessages flattens DRF's nested and bare-list bodies", () => {
   assert.deepEqual(errorMessages({ steps: [{}, { function_name: ["bad input"] }], status: 400 }), ["bad input"]);
   assert.deepEqual(errorMessages({ non_field_errors: ["cycle"], status: 400 }), ["cycle"]);
-});
-
-test("blueprint access mirrors the registry", () => {
-  const mine = { owner_id: "me", is_public: false };
-  const orphan = { owner_id: null, is_public: true };
-  assert.equal(canEditBlueprint(mine, { id: "me", is_superuser: false }), true);
-  assert.equal(canEditBlueprint(orphan, { id: "me", is_superuser: false }), false);
-  assert.equal(canEditBlueprint(orphan, { id: "admin", is_superuser: true }), true);
-  assert.equal(canAttachBlueprint(mine, "me", { is_superuser: false }), true);
-  assert.equal(canAttachBlueprint(mine, "someone-else", { is_superuser: false }), false);
-  assert.equal(canAttachBlueprint(orphan, "someone-else", { is_superuser: false }), true);
 });

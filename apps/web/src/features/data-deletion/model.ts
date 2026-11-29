@@ -1,18 +1,17 @@
-import type { DataDeletion, OwnerProfile } from "@mtt/contracts";
+import { canSeeDataDeletions as canSee } from "@mtt/domain/authz/authz";
+import { DataDeletionFilter, DataDeletionStatus } from "@mtt/domain/data-deletion/status";
+import { principalOf } from "../auth/principal.ts";
 
-export const DATA_DELETION_STATUSES = ["pending", "done", "cancelled", "all"] as const;
+/** Pending, done, cancelled, then everything: the order the filter shows them. */
+export const DATA_DELETION_STATUSES = [
+  DataDeletionStatus.Pending,
+  DataDeletionStatus.Done,
+  DataDeletionStatus.Cancelled,
+  DataDeletionFilter.All,
+] as const;
 
 export type DataDeletionStatusFilter = (typeof DATA_DELETION_STATUSES)[number];
 
-/** Mirrors the API: superusers only. */
-export function canSeeDataDeletions(me: Pick<OwnerProfile, "is_superuser"> | undefined): boolean {
-  return me?.is_superuser === true;
-}
-
-/**
- * Still pending past its date: the lifecycle job has tried (see `attempts` and
- * `last_error`) or hasn't run yet. Worth a superuser's look.
- */
-export function isOverdue(row: Pick<DataDeletion, "status" | "delete_after">, now: Date): boolean {
-  return row.status === "pending" && new Date(row.delete_after).getTime() <= now.getTime();
+export function canSeeDataDeletions(me: Parameters<typeof principalOf>[0] | undefined): boolean {
+  return me ? canSee(principalOf(me)) : false;
 }

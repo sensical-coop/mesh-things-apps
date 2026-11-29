@@ -1,3 +1,4 @@
+import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { Link, notFound, useParams } from "@tanstack/react-router";
@@ -7,10 +8,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useOperatorRequestQuery } from "@/features/operator-request/queries";
-import {
-  DecideOperatorRequestDialog,
-  type OperatorRequestDecision,
-} from "@/features/operator-request/ui/decide-operator-request-dialog";
+import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
@@ -45,12 +43,12 @@ export function OperatorRequestPage(): ReactElement {
             {row ? <OperatorRequestStatusChip status={row.status} /> : null}
           </div>
         </div>
-        {row?.status === "pending" ? (
+        {row?.status === OperatorRequestStatus.Pending ? (
           <div className="flex gap-2">
-            <Button type="button" size="small" variant="secondary" onClick={() => setDecision("reject")}>
+            <Button type="button" size="small" variant="secondary" onClick={() => setDecision(OperatorRequestDecision.Reject)}>
               {formatMessage({ id: "page.operatorRequest.reject", defaultMessage: "Reject" })}
             </Button>
-            <Button type="button" size="small" onClick={() => setDecision("approve")}>
+            <Button type="button" size="small" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
               {formatMessage({ id: "page.operatorRequest.approve", defaultMessage: "Approve" })}
             </Button>
           </div>
@@ -115,7 +113,7 @@ export function OperatorRequestPage(): ReactElement {
       </Frame>
       <DecideOperatorRequestDialog
         request={decision && row ? row : null}
-        decision={decision ?? "approve"}
+        decision={decision ?? OperatorRequestDecision.Approve}
         onClose={() => setDecision(null)}
       />
     </>
