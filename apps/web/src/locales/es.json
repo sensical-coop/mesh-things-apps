@@ -252,6 +252,8 @@
   "page.meshes.detail.psk.copied": "Copiado",
   "page.meshes.detail.psk.copy": "Copiar",
   "page.meshes.detail.fleet.title": "Flota",
+  "page.meshes.detail.fleet.fullScreen": "Pantalla completa",
+  "page.meshes.detail.fleet.close": "Cerrar",
   "page.meshes.detail.fleet.noCoords": "Todavía no hay coordenadas en esta malla.",
   "page.meshes.detail.fleet.noneToPlot": "Registra coordenadas en un dispositivo para representar la malla.",
   "page.meshes.detail.devices.title": "Dispositivos",

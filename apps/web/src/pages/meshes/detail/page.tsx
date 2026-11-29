@@ -1,13 +1,10 @@
 import { type DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { cx } from "@mtt/ui/utils/cx";
 import {
   RiAddLine,
   RiBroadcastLine,
   RiCheckboxCircleLine,
-  RiCollapseDiagonalLine,
   RiDeleteBinLine,
-  RiExpandDiagonalLine,
   RiMapPin2Line,
   RiRouterLine,
   RiTimeLine,
@@ -18,16 +15,12 @@ import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
-import { Map, MapControls, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
-import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceMapLegend } from "@/features/device/ui/map-legend";
-import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { deviceLastSeen, devicePosition, deviceTitle } from "@/features/device/model";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -58,7 +51,8 @@ import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useSourcesQuery } from "@/features/source/queries";
-import { MapUnsupported } from "@/components/map-unsupported";
+import { FleetMap } from "@/features/mesh/ui/fleet-map";
+import { FleetMapDialog } from "@/features/mesh/ui/fleet-map-dialog";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
@@ -72,7 +66,6 @@ import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialo
 const col = legacyCreateColumnHelper<DeviceRead>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
-const FLEET_MAP_SIZES = ["large"] as const;
 
 export function MeshDetailPage(): ReactElement {
   const { formatMessage, locale } = useIntl();
@@ -80,9 +73,6 @@ export function MeshDetailPage(): ReactElement {
   const navigate = useNavigate();
   const { meshId } = useParams({ from: routes.mesh });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(MESH_TABS).withDefault("overview"));
-  // Its own key, so the Topology tab's larger view does not enlarge this one too.
-  const [fleetSize, setFleetSize] = useQueryState("fleet", parseAsStringLiteral(FLEET_MAP_SIZES));
-  const fleetLarge = fleetSize === "large";
   const mesh = useMeshQuery(meshId);
   useBreadcrumbLabel(mesh.data ? meshTitle(mesh.data) : undefined);
   const tableLabels = useDataTableLabels();
@@ -362,54 +352,16 @@ export function MeshDetailPage(): ReactElement {
               }
               action={
                 plotted.length ? (
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="secondary"
-                    className="shrink-0"
-                    leadingIcon={fleetLarge ? RiCollapseDiagonalLine : RiExpandDiagonalLine}
-                    onClick={() => void setFleetSize(fleetLarge ? null : "large")}
-                  >
-                    {fleetLarge
-                      ? formatMessage({ id: "page.meshes.detail.network.links.smaller", defaultMessage: "Smaller view" })
-                      : formatMessage({ id: "page.meshes.detail.network.links.larger", defaultMessage: "Larger view" })}
-                  </Button>
+                  <FleetMapDialog
+                    title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
+                    points={plotted}
+                  />
                 ) : undefined
               }
-              // The larger map takes the whole row; the channel panel drops below it.
-              className={cx("bg-background-secondary-default", fleetLarge ? "lg:col-span-3" : "lg:col-span-2")}
+              className="bg-background-secondary-default lg:col-span-2"
             >
               {plotted.length ? (
-                <div
-                  // Remounts the map at the new height rather than leaving MapLibre at the old one.
-                  key={fleetLarge ? "large" : "small"}
-                  className={cx(
-                    "oa-arrive oa-squircle-inset relative overflow-hidden",
-                    fleetLarge ? "h-[70vh] min-h-96" : "h-80",
-                  )}
-                >
-                  <DeviceMapLegend />
-                  <Map
-                    center={[plotted[0]!.lng, plotted[0]!.lat]}
-                    zoom={12}
-                    unsupported={<MapUnsupported />}
-                    className="h-full w-full"
-                  >
-                    <MapControls />
-                    <FitToPoints points={plotted} />
-                    {plotted.map(({ device, lng, lat }) => (
-                      <MapMarker key={device.uuid} longitude={lng} latitude={lat}>
-                        <MarkerContent>
-                          <DeviceMapPin
-                            isGateway={device.is_gateway}
-                            label={deviceTitle(device)}
-                            deviceUuid={device.uuid}
-                          />
-                        </MarkerContent>
-                      </MapMarker>
-                    ))}
-                  </Map>
-                </div>
+                <FleetMap points={plotted} className="h-96" />
               ) : (
                 !devices.isPending && (
                   <StatusCopy>

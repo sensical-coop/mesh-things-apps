@@ -18,6 +18,15 @@ export function DeviceMapLegend(): ReactElement {
           {formatMessage({ id: "feature.device.kindBadge.node", defaultMessage: "Node" })}
         </span>
       </li>
+      <li className="flex items-center gap-1.5">
+        <span className="relative flex size-3 items-center justify-center" aria-hidden>
+          <span className="absolute size-4 animate-ping rounded-full bg-text-tertiary opacity-40 motion-reduce:hidden" />
+          <span className="relative size-2 rounded-full bg-text-tertiary" />
+        </span>
+        <span className="text-caption-1-medium text-text-primary">
+          {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
+        </span>
+      </li>
     </ul>
   );
 }
