@@ -1,15 +1,15 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
 import { useMutation } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { FormField } from "@/components/form/form-field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { routes } from "@/router";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
+import { InvalidLinkPanel } from "./invalid-link-panel";
+import { SuccessPanel } from "./success-panel";
 
 type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
 
@@ -42,57 +42,6 @@ function formatResetError(error: unknown, formatMessage: FormatMessage): { messa
       defaultMessage: "Something went wrong. Check the details and try again.",
     }),
   };
-}
-
-function InvalidLinkPanel(): ReactElement {
-  const { formatMessage } = useIntl();
-  return (
-    <Frame className="shadow-card w-full" spacing="lg">
-      <FramePanel className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium tracking-tight text-text-primary">
-            {formatMessage({ id: "page.resetPassword.invalidLink.title", defaultMessage: "Invalid link" })}
-          </h1>
-          <StatusCopy>
-            {formatMessage({
-              id: "page.resetPassword.invalidLink.body",
-              defaultMessage: "This password reset link is invalid or has expired.",
-            })}
-          </StatusCopy>
-        </div>
-        <Link
-          to={routes.forgotPassword}
-          className="text-body-medium text-text-primary underline underline-offset-2"
-        >
-          {formatMessage({ id: "page.resetPassword.invalidLink.requestNew", defaultMessage: "Request a new link" })}
-        </Link>
-      </FramePanel>
-    </Frame>
-  );
-}
-
-function SuccessPanel(): ReactElement {
-  const { formatMessage } = useIntl();
-  return (
-    <Frame className="shadow-card w-full" spacing="lg">
-      <FramePanel className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium tracking-tight text-text-primary">
-            {formatMessage({ id: "page.resetPassword.success.title", defaultMessage: "Password updated" })}
-          </h1>
-          <StatusCopy>
-            {formatMessage({
-              id: "page.resetPassword.success.body",
-              defaultMessage: "Your password has been changed. Sign in with your new password.",
-            })}
-          </StatusCopy>
-        </div>
-        <Link to={routes.login} className="text-body-medium text-text-primary underline underline-offset-2">
-          {formatMessage({ id: "page.resetPassword.success.goToSignIn", defaultMessage: "Go to sign in" })}
-        </Link>
-      </FramePanel>
-    </Frame>
-  );
 }
 
 export function ResetPasswordForm({ token }: { token: string | null }): ReactElement {
