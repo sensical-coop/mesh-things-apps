@@ -52,7 +52,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
       return;
     }
     setErrors({});
-    change.mutate({ body: { current_password: currentPassword, new_password: newPassword } }, { onSuccess: close });
+    change.mutate({ data: { current_password: currentPassword, new_password: newPassword } }, { onSuccess: close });
   }
 
   return (

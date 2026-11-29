@@ -1,5 +1,3 @@
-import { client } from "@mtt/contracts/client";
-import { attachCsrfHeader, attachErrorStatus } from "@mtt/contracts/runtime";
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -8,16 +6,9 @@ import { AppProviders } from "./app-providers";
 import { Layout } from "./layout";
 import { authRepository } from "@/features/auth/repository";
 import { router } from "@/router/app-router";
-import { API_URL } from "@/lib/api-url";
 import { readApiError } from "@/lib/api-errors";
 import "./styles.css";
 
-client.setConfig({
-  baseUrl: API_URL,
-  credentials: "include",
-});
-client.interceptors.request.use(attachCsrfHeader);
-client.interceptors.error.use(attachErrorStatus);
 // csrftoken cookie for a returning user with valid session
 void authRepository.csrf().catch(() => {});
 

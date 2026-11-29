@@ -1,5 +1,4 @@
-import type { Mesh } from "@mtt/contracts";
-import { zMeshesUpdateData } from "@mtt/contracts/zod";
+import { MeshUpdate, type Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
@@ -105,15 +104,15 @@ export function EditMeshDialog({
   };
   const update = useMutation({
     ...meshRepository.update(),
-    onSuccess: async (_saved, { body }) => {
+    onSuccess: async (_saved, { data }) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: meshRepository.listKey() }),
-        queryClient.invalidateQueries({ queryKey: meshRepository.retrieveKey({ path: { mesh_id: mesh.id } }) }),
+        queryClient.invalidateQueries({ queryKey: meshRepository.retrieveKey(mesh.id) }),
         // The mesh's protocol decides every device's `protocol_mismatch`.
-        ...(body?.protocol === undefined
+        ...(data?.protocol === undefined
           ? []
           : [
-              queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey({ path: { mesh_id: mesh.id } }) }),
+              queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(mesh.id) }),
               queryClient.invalidateQueries({
                 predicate: (query) => String((query.queryKey[0] as { _id?: unknown })?._id ?? "").startsWith("devices"),
               }),
@@ -130,7 +129,7 @@ export function EditMeshDialog({
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   const meshTerms = useQuery({
-    ...termsRepository.mesh({ query: { locale: termsLocale(locale) } }),
+    ...termsRepository.mesh({ locale: termsLocale(locale) }),
     enabled: enforced === true && canPickSource && currentSource !== null,
   });
   const termsCurrent = ["ok", "expiring"].includes(
@@ -179,17 +178,17 @@ export function EditMeshDialog({
       // Only a change moves the gateways, so an unchanged source isn't resent.
       if (sourceId !== currentSource) body.source_id = sourceId;
     }
-    const parsed = zMeshesUpdateData.safeParse({ path: { mesh_id: mesh.id }, body });
+    const parsed = MeshUpdate.safeParse(body);
     if (!parsed.success) {
       setErrors(issueErrors(parsed.error.issues));
       return;
     }
     setErrors({});
-    if (termsEnforced && currentSource !== null && parsed.data.body?.source_id === null && !termsCurrent) {
-      setAwaitingTerms(parsed.data);
+    if (termsEnforced && currentSource !== null && parsed.data.source_id === null && !termsCurrent) {
+      setAwaitingTerms({ meshId: mesh.id, data: parsed.data });
       return;
     }
-    update.mutate(parsed.data);
+    update.mutate({ meshId: mesh.id, data: parsed.data });
   }
 
   return (
@@ -359,7 +358,7 @@ export function EditMeshDialog({
             acceptance
               ? {
                   ...awaitingTerms,
-                  body: { ...awaitingTerms.body, terms_version: acceptance.version, terms_locale: acceptance.locale },
+                  data: { ...awaitingTerms.data, terms_version: acceptance.version, terms_locale: acceptance.locale },
                 }
               : awaitingTerms,
           );

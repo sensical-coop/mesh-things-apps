@@ -42,7 +42,7 @@ export function TermsDialog({
   error = null,
 }: TermsDialogProps): ReactElement {
   const { formatMessage, locale } = useIntl();
-  const query = { query: { locale: termsLocale(locale) } };
+  const query = { locale: termsLocale(locale) };
   const options = {
     account: termsRepository.account(query),
     mesh: termsRepository.mesh(query),

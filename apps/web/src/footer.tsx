@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { routes } from "@/router";
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from "@mtt/contracts/runtime";
 import { BrandMark, SITE, pageWidth } from "@/components/brand";
 
 const socials = [

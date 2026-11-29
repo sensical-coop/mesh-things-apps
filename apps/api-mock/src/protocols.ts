@@ -1,4 +1,4 @@
-import type { Protocol } from "@mtt/contracts/types";
+import type { Protocol } from "@mtt/contracts";
 
 /** The versions the API decodes, as `GET /protocols` lists them. */
 export const PROTOCOLS: Protocol[] = [
