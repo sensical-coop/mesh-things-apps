@@ -1,4 +1,5 @@
 import type { RemixiconComponentType } from "@remixicon/react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/components/ui/tooltip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { KpiPanel } from "@/components/kpi/kpi-panel";
@@ -42,7 +43,7 @@ export function HistogramPanel({
             const height = `${(column.value / max) * 100}%`;
             const text = `${column.label}: ${formatNumber(column.value)}`;
             return (
-              <li key={column.key} className="relative mt-5 min-w-0" title={text}>
+              <li key={column.key} className="relative mt-5 min-w-0">
                 <span className="sr-only">{text}</span>
                 {labelled && column.value ? (
                   <span
@@ -53,7 +54,16 @@ export function HistogramPanel({
                     {formatNumber(column.value, { notation: "compact" })}
                   </span>
                 ) : null}
-                <div aria-hidden className="absolute inset-x-0 bottom-0 rounded-t-sm bg-accent-500" style={{ height }} />
+                <Tooltip>
+                  {/* The whole column height triggers it, so short bars are easy to hover. */}
+                  <TooltipTrigger delay={0} render={<div aria-hidden className="group absolute inset-0" />}>
+                    <div
+                      className="absolute inset-x-0 bottom-0 rounded-t-sm bg-accent-500 transition-opacity group-hover:opacity-80"
+                      style={{ height }}
+                    />
+                  </TooltipTrigger>
+                  <TooltipContent sideOffset={6}>{text}</TooltipContent>
+                </Tooltip>
               </li>
             );
           })}
