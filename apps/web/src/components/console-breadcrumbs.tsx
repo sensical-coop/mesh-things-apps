@@ -11,18 +11,19 @@ import { RiSideBarLine } from "@remixicon/react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Fragment, type ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { type BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
 
 export type ConsoleBreadcrumbsProps = {
-  /** The record a detail page shows, named by `useBreadcrumbLabel`. */
-  recordLabel?: string;
+  /** The record a detail page shows, set by `useBreadcrumbLabel`. */
+  record?: BreadcrumbRecord;
   /** Opens the navigation sheet; the button only shows below `md`. */
   onOpenNav: () => void;
 };
 
-/** The bar atop the console card: brand / section / record. Below `md`, the menu button and the last crumb. */
-export function ConsoleBreadcrumbs({ recordLabel, onOpenNav }: ConsoleBreadcrumbsProps): ReactElement {
+/** The bar atop the console card: brand / section (or the record's own trail) / record. Below `md`, the menu button and the last crumb. */
+export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProps): ReactElement {
   const { formatMessage } = useIntl();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const pages = [
@@ -30,12 +31,12 @@ export function ConsoleBreadcrumbs({ recordLabel, onOpenNav }: ConsoleBreadcrumb
     { to: routes.profile, title: formatMessage({ id: "console.header.profile", defaultMessage: "Profile" }) },
   ];
   const section = pages.find((page) => pathname === page.to || pathname.startsWith(`${page.to}/`));
-  const crumbs = section
-    ? [
-        { to: section.to, label: section.title },
-        ...(pathname === section.to ? [] : [{ to: pathname, label: recordLabel ?? "…" }]),
-      ]
-    : [];
+  const current = { to: pathname, label: record?.label ?? "…" };
+  const crumbs = record?.trail
+    ? [...record.trail, current]
+    : section
+      ? [{ to: section.to, label: section.title }, ...(pathname === section.to ? [] : [current])]
+      : [];
 
   return (
     <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-2 bg-background-full md:h-12 md:gap-3">

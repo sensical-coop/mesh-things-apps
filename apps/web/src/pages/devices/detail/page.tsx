@@ -12,7 +12,7 @@ import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMe } from "@/features/auth/use-me";
 import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
 import { isNotFoundError } from "@/lib/not-found";
-import { routes } from "@/router";
+import { href, routes } from "@/router";
 import { canArchiveDevice } from "@/features/archive/model";
 import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
@@ -37,9 +37,18 @@ export function DeviceDetailPage(): ReactElement {
   const { deviceUuid } = useParams({ from: routes.device });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("status"));
   const device = useDeviceQuery(deviceUuid);
-  useBreadcrumbLabel(device.data ? deviceTitle(device.data) : undefined);
   if (isNotFoundError(device.error)) throw notFound();
   const mesh = useMeshQuery(device.data?.mesh_id);
+  useBreadcrumbLabel(
+    device.data ? deviceTitle(device.data) : undefined,
+    device.data
+      ? [
+          { to: routes.meshes, label: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }) },
+          { to: href(routes.mesh, { meshId: device.data.mesh_id }), label: mesh.data ? meshTitle(mesh.data) : "…" },
+          { to: routes.devices, label: formatMessage({ id: "console.footer.devices", defaultMessage: "Devices" }) },
+        ]
+      : undefined,
+  );
   const catalog = useReadingsCatalogQuery();
   const seen = useDeviceMeasurementsQuery(deviceUuid);
   const variants = useDeviceTelemetryVariantsQuery(deviceUuid);

@@ -13,7 +13,7 @@ import { routes } from "@/router";
 import { ConsoleBreadcrumbs } from "@/components/console-breadcrumbs";
 import { ConsoleSidebar } from "@/components/console-sidebar";
 import { RouteError } from "@/components/route-error";
-import { BreadcrumbLabelContext } from "@/hooks/use-breadcrumb-label";
+import { BreadcrumbLabelContext, type BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { readApiError } from "@/lib/api-errors";
 
 export function Layout({ router }: ComponentProps<typeof RouterProvider>): ReactElement {
@@ -24,7 +24,7 @@ export function Shell(): ReactElement {
   const { formatMessage } = useIntl();
   const me = useQuery(authRepository.me());
   const [navOpen, setNavOpen] = useState(false);
-  const [recordLabel, setRecordLabel] = useState<string>();
+  const [record, setRecord] = useState<BreadcrumbRecord>();
 
   if (me.isPending) {
     return <div className="min-h-svh bg-background-full" />;
@@ -69,9 +69,9 @@ export function Shell(): ReactElement {
         className="flex min-w-0 flex-1 flex-col bg-background-full [--page-gutter:--spacing(4)] md:my-2 md:me-2 md:ms-1 md:overflow-y-auto md:rounded-xl md:border md:border-separator-border md:[--page-gutter:--spacing(6)]"
       >
         <div className="mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
-          <ConsoleBreadcrumbs recordLabel={recordLabel} onOpenNav={() => setNavOpen(true)} />
+          <ConsoleBreadcrumbs record={record} onOpenNav={() => setNavOpen(true)} />
           <main id="main-content" tabIndex={-1} className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24">
-            <BreadcrumbLabelContext value={setRecordLabel}>
+            <BreadcrumbLabelContext value={setRecord}>
               <TermsBanner />
               <Outlet />
             </BreadcrumbLabelContext>
