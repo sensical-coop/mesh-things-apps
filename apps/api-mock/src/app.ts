@@ -693,6 +693,10 @@ export async function createApp(store?: Store, auth: MockAuth = createMockAuth()
     if (Object.keys(termsError).length) return c.json(termsError, 400);
     const nextError = returnPathError(parsed.data.next);
     if (Object.keys(nextError).length) return c.json(nextError, 400);
+    // As the API: an email that already has an owner is a conflict, not a bad request.
+    if ([...db.actors.values()].some((actor) => actor.email === email)) {
+      return c.json({ detail: `Owner with email ${email} already exists` }, 409);
+    }
     let result;
     try {
       result = await auth.api.signUpEmail({
