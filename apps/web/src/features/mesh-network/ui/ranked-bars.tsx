@@ -19,7 +19,8 @@ export function RankedBars({ rows, label }: { rows: RankedBar[]; label: string }
             <span className="min-w-0 truncate text-text-primary">{row.label}</span>
             <span className="shrink-0 tabular-nums text-text-secondary">{row.display}</span>
           </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-background-secondary-default" aria-hidden>
+          {/* Separator grey shows on white and on grey panels alike. */}
+          <div className="h-1.5 overflow-hidden rounded-full bg-separator-border" aria-hidden>
             <div className="h-full rounded-full bg-accent-500" style={{ width: `${(row.value / max) * 100}%` }} />
           </div>
         </li>

@@ -9,10 +9,9 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { cx } from "@mtt/ui/utils";
 import { fillHops, fillSignalBuckets, windowMs } from "../model";
 import { type HistogramColumn, HistogramPanel } from "./histogram-panel";
-import { BusiestNodesTable } from "./busiest-nodes-table";
-import { GatewayPairsTable } from "./gateway-pairs-table";
-import { GatewaysTable } from "./gateways-table";
-import { PacketTypesTable } from "./packet-types-table";
+import { BusiestNodesPanel } from "./busiest-nodes-panel";
+import { GatewaysFrame } from "./gateways-frame";
+import { PacketTypesPanel } from "./packet-types-panel";
 import { StatsSection } from "./stats-section";
 import { TrafficTypesChart } from "./traffic-types-chart";
 
@@ -212,21 +211,15 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.transmitters", defaultMessage: "Who transmits" })}
         description={hourly}
       >
-        <div className="grid items-start gap-6 xl:grid-cols-2">
-          <PacketTypesTable traffic={stats.traffic} receptions={summary.receptions} />
-          <BusiestNodesTable nodes={stats.nodes} byUuid={byUuid} />
+        <div className="grid gap-3 lg:grid-cols-2">
+          <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
+          <BusiestNodesPanel nodes={stats.nodes} byUuid={byUuid} />
         </div>
-        <GatewaysTable gateways={stats.gateways} byUuid={byUuid} />
       </StatsSection>
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
         description={hourly}
       >
-        <GatewayPairsTable
-          pairs={stats.gateway_pairs}
-          receptions={new Map(stats.gateways.map((row) => [row.node_id, row.receptions]))}
-          byUuid={byUuid}
-        />
         <div className="grid gap-3 lg:grid-cols-3">
           <HistogramPanel
             icon={RiRouteLine}
@@ -256,6 +249,7 @@ export function NetworkFigures({
             columns={signalColumns(stats.signal.rssi, RSSI_STEP, "dBm")}
           />
         </div>
+        <GatewaysFrame stats={stats} byUuid={byUuid} />
       </StatsSection>
     </>
   );
