@@ -18,7 +18,7 @@ import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels"
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { routes } from "@/router";
 import { pageHeadingClass } from "@/lib/page-heading";
-import { listQueryBoolean, matchesListQuery } from "@/lib/list-filter";
+import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
