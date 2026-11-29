@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
@@ -8,7 +7,7 @@ import { pageHeadingClass } from "@/lib/page-heading";
 import { readApiError } from "@/lib/api-errors";
 import { useMe } from "@/features/auth/use-me";
 import { canUseArchive, summarizeArchive } from "@/features/archive/model";
-import { archiveRepository } from "@/features/archive/repository";
+import { useArchiveManifestQuery } from "@/features/archive/queries";
 import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
 import { ArchiveConnectFrame } from "@/features/archive/ui/archive-connect-frame";
 import { ArchiveExportsFrame } from "@/features/archive/ui/archive-exports-frame";
@@ -16,7 +15,7 @@ import { ArchiveFilesFrame } from "@/features/archive/ui/archive-files-frame";
 import { ArchiveMeshSummary } from "@/features/archive/ui/archive-mesh-summary";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { useRequestExport } from "@/features/export/use-request-export";
-import { deviceRepository } from "@/features/device/repository";
+import { useDevicesQuery } from "@/features/device/queries";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
@@ -26,7 +25,7 @@ export function ArchivePage(): ReactElement {
   const { me, meId } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
   const meshes = useMeshesQuery();
-  const devices = useQuery(deviceRepository.list());
+  const devices = useDevicesQuery();
 
   // An operator's own meshes; a superuser's too, plus every mesh that already archives something.
   const archivedByMesh = useMemo(() => {
@@ -50,12 +49,7 @@ export function ArchivePage(): ReactElement {
     archivable.find((mesh) => (archivedByMesh.get(mesh.id)?.archived ?? 0) > 0) ??
     archivable[0];
   // Only the chosen mesh's file list: one request, however many meshes there are.
-  const currentManifest = useQuery({
-    ...archiveRepository.manifest(current?.id ?? "00000000-0000-4000-8000-000000000000"),
-    enabled: current != null,
-    // A 404 on one's own mesh means the instance runs no archive; asking again won't help.
-    retry: false,
-  });
+  const currentManifest = useArchiveManifestQuery(current?.id);
   const noArchive = readApiError(currentManifest.error).status === 404;
   const access = useArchiveCredentials(current?.id);
   const requested = useRequestExport();

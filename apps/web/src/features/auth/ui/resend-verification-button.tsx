@@ -1,14 +1,15 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { secondsUntilResendAllowed } from "./resend-cooldown";
+import { useRefreshMe } from "@/features/auth/queries";
+import { secondsUntilResendAllowed } from "@/features/auth/resend-cooldown";
 
-export function ResendButton({ sentAt }: { sentAt: string | null }): ReactElement {
+export function ResendVerificationButton({ sentAt }: { sentAt: string | null }): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
+  const refreshMe = useRefreshMe();
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
@@ -21,7 +22,7 @@ export function ResendButton({ sentAt }: { sentAt: string | null }): ReactElemen
     ...authRepository.resendVerification(),
     onSuccess: async () => {
       setError(null);
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+      await refreshMe();
     },
     onError: async () => {
       setError(
@@ -30,7 +31,7 @@ export function ResendButton({ sentAt }: { sentAt: string | null }): ReactElemen
           defaultMessage: "We couldn't resend the email. Check back in a moment.",
         }),
       );
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+      await refreshMe();
     },
   });
 

@@ -2,7 +2,6 @@ import type { OperatorRequestAdmin } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
@@ -12,7 +11,7 @@ import {
   OPERATOR_REQUEST_STATUSES,
   type OperatorRequestStatusFilter,
 } from "@/features/operator-request/model";
-import { operatorRequestRepository } from "@/features/operator-request/repository";
+import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import {
   DecideOperatorRequestDialog,
   type OperatorRequestDecision,
@@ -28,7 +27,7 @@ export function OperatorRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const [status, setStatus] = useState<OperatorRequestStatusFilter>("pending");
-  const requests = useQuery(operatorRequestRepository.list({ status }));
+  const requests = useOperatorRequestsQuery({ status });
   const [deciding, setDeciding] = useState<{ request: OperatorRequestAdmin; decision: OperatorRequestDecision } | null>(
     null,
   );

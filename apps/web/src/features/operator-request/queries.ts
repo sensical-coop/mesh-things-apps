@@ -1,0 +1,11 @@
+import type { OperatorRequestsListParams } from "@mtt/contracts";
+import { useQuery } from "@tanstack/react-query";
+import { operatorRequestRepository } from "./repository";
+
+export function useOperatorRequestsQuery(params?: OperatorRequestsListParams) {
+  return useQuery(operatorRequestRepository.list(params));
+}
+
+export function useOperatorRequestQuery(requestId: string) {
+  return useQuery(operatorRequestRepository.retrieve(requestId));
+}

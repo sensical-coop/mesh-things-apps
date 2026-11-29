@@ -8,7 +8,6 @@ import {
   FrameTitle,
 } from "@mtt/ui/reui/frame";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -17,7 +16,7 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
 import { sourceTitle } from "@/features/source/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceRepository } from "@/features/device/repository";
+import { useDevicesQuery } from "@/features/device/queries";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
@@ -29,8 +28,7 @@ import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } 
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
 import { CreateMeshDialog, type CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
-import { termsLocale } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { useMeshTermsQuery } from "@/features/terms/queries";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
@@ -38,7 +36,7 @@ import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
 import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
-import { sourceRepository } from "@/features/source/repository";
+import { useSourcesQuery } from "@/features/source/queries";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { canUseArchive, meshArchiveState } from "@/features/archive/model";
 import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
@@ -54,9 +52,9 @@ export function MeshesPage(): ReactElement {
   // Every visible mesh loads at once and the filters run on the rows, so they can cover
   // what the table derives (status, device count) as well as what the API returns.
   const meshes = useMeshesQuery();
-  const devices = useQuery(deviceRepository.list());
+  const devices = useDevicesQuery();
   const { me, isSuperuser, isOperator, meId, ownerName } = useOwnerDirectory();
-  const sources = useQuery({ ...sourceRepository.list(), enabled: isOperator });
+  const sources = useSourcesQuery(isOperator);
   // Creating a mesh: operators with sources first pick where its traffic comes from;
   // the default broker then asks for the mesh terms, accepted anew for each mesh.
   const [originOpen, setOriginOpen] = useState(false);
@@ -73,10 +71,7 @@ export function MeshesPage(): ReactElement {
   // Flows treat "unknown" as enforced; the version lookup waits for a definite yes.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
-  const meshTerms = useQuery({
-    ...termsRepository.mesh({ locale: termsLocale(locale) }),
-    enabled: enforced === true,
-  });
+  const meshTerms = useMeshTermsQuery(locale, enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<MeshRow | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<MeshRow | null>(null);
   const rows = useMemo<MeshRow[]>(() => {

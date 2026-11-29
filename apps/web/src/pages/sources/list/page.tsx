@@ -3,7 +3,6 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { RiAddLine, RiDeleteBinLine, RiRestartLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -13,12 +12,12 @@ import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
-import { sourceRepository } from "@/features/source/repository";
+import { sourcesQueryKey, useSourcesQuery } from "@/features/source/queries";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
-import { termsLocale, termsStanding, type TermsAcceptance } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { termsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { useSourceTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
@@ -40,11 +39,8 @@ export function SourcesPage(): ReactElement {
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   // The current version, to tell a source accepted under older terms.
-  const currentTerms = useQuery({
-    ...termsRepository.source({ locale: termsLocale(locale) }),
-    enabled: enforced === true,
-  });
-  const sources = useQuery(sourceRepository.list());
+  const currentTerms = useSourceTermsQuery(locale, enforced === true);
+  const sources = useSourcesQuery();
   const meshes = useMeshesQuery();
   const [termsOpen, setTermsOpen] = useState(false);
   // Accepted anew for every source added, and dropped when the add dialog closes.
@@ -280,7 +276,7 @@ export function SourcesPage(): ReactElement {
       <RenewTermsDialog
         kind="source"
         entity={sourceToRenew && { id: sourceToRenew.id, name: sourceTitle(sourceToRenew) }}
-        refresh={[sourceRepository.listKey()]}
+        refresh={[sourcesQueryKey()]}
         onClose={() => setSourceToRenew(null)}
         onRenewed={(source) => setSaved({ source, action: "updated" })}
       />

@@ -6,7 +6,6 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -22,7 +21,7 @@ import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceRepository } from "@/features/device/repository";
+import { useDevicesQuery } from "@/features/device/queries";
 import { deviceLastSeen, deviceTitle } from "@/features/device/model";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
@@ -154,10 +153,8 @@ export function DevicesPage(): ReactElement {
   // The API only takes bare values, and rows don't say whether a blueprint is attached,
   // so that one filter goes to the server; the rest run on the loaded rows, like meshes.
   const hasPostprocessing = listQueryBoolean(filters.queryString, "has_postprocessing");
-  const devices = useQuery(
-    deviceRepository.list(
-      hasPostprocessing === undefined ? undefined : { has_postprocessing: hasPostprocessing },
-    ),
+  const devices = useDevicesQuery(
+    hasPostprocessing === undefined ? undefined : { has_postprocessing: hasPostprocessing },
   );
   const meshNames = new Map((meshes.data ?? []).map((m) => [m.id, meshTitle(m)]));
   const meshOwners = new Map((meshes.data ?? []).map((m) => [m.id, m.owner_id]));

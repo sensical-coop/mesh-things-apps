@@ -1,7 +1,6 @@
 import type { MeasurementTypeRead } from "@mtt/contracts";
 import { buttonStyles } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { RiArrowLeftLine } from "@remixicon/react";
@@ -11,14 +10,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/
 import { useMeshQuery } from "@/features/mesh/queries";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMe } from "@/features/auth/use-me";
-import { readingsRepository } from "@/features/readings/repository";
+import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
 import { isNotFoundError } from "@/lib/not-found";
 import { routes } from "@/router";
 import { canArchiveDevice } from "@/features/archive/model";
 import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { SettingsButton } from "@/components/settings-button";
-import { deviceRepository } from "@/features/device/repository";
+import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
 import { DeviceRoleBadge } from "@/features/device/ui/role-badge";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -36,14 +35,14 @@ export function DeviceDetailPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { deviceUuid } = useParams({ from: routes.device });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("status"));
-  const device = useQuery(deviceRepository.retrieve(deviceUuid));
+  const device = useDeviceQuery(deviceUuid);
   if (isNotFoundError(device.error)) throw notFound();
   const mesh = useMeshQuery(device.data?.mesh_id);
-  const catalog = useQuery(readingsRepository.catalog());
-  const seen = useQuery(deviceRepository.measurements(deviceUuid));
-  const variants = useQuery(deviceRepository.telemetryVariants(deviceUuid));
-  const latest = useQuery(readingsRepository.latest(deviceUuid));
-  const quality = useQuery(readingsRepository.quality(deviceUuid, { start: "-24h" }));
+  const catalog = useReadingsCatalogQuery();
+  const seen = useDeviceMeasurementsQuery(deviceUuid);
+  const variants = useDeviceTelemetryVariantsQuery(deviceUuid);
+  const latest = useLatestReadingsQuery(deviceUuid);
+  const quality = useReadingsQualityQuery(deviceUuid, { start: "-24h" });
   const names = useMemo(
     () => new globalThis.Map((catalog.data ?? []).map((m: MeasurementTypeRead) => [m.channel, m])),
     [catalog.data],

@@ -6,13 +6,12 @@ import {
   FrameTitle,
 } from "@mtt/ui/reui/frame";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
-import { useQuery } from "@tanstack/react-query";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
-import { deviceRepository } from "@/features/device/repository";
+import { useVariantCatalogQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
@@ -45,7 +44,7 @@ export function AlarmsPage(): ReactElement {
   const current = editableMeshes.find((mesh) => mesh.id === selected) ?? editableMeshes[0];
   const devices = useMeshDevicesQuery(current?.id);
   // One catalog request names every variant, instead of one per device.
-  const variants = useQuery({ ...deviceRepository.variantCatalog(), enabled: me != null, retry: false });
+  const variants = useVariantCatalogQuery(me != null);
 
   const variantOptions = useTelemetryVariantOptions();
   const specs = useMemo<FilterSpec[]>(

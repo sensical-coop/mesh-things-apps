@@ -1,6 +1,5 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
 import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
@@ -9,10 +8,10 @@ import { StatusCopy } from "@/components/status-copy";
 import { alarmVariantGroups } from "@/features/alarm/model";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { deviceTitle } from "@/features/device/model";
-import { deviceRepository } from "@/features/device/repository";
+import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { routes } from "@/router";
-import { DeviceAbsenceToggle } from "./device-absence-toggle";
+import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
@@ -27,10 +26,7 @@ export type DeviceAlarmsRowProps = {
  */
 export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: DeviceAlarmsRowProps): ReactElement {
   const { formatMessage } = useIntl();
-  const measurements = useQuery({
-    ...deviceRepository.measurements(device.uuid),
-    enabled: expanded,
-  });
+  const measurements = useDeviceMeasurementsQuery(device.uuid, expanded);
   const groups = useMemo(
     () => alarmVariantGroups(measurements.data ?? [], variants),
     [measurements.data, variants],

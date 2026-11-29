@@ -1,6 +1,5 @@
 import type { OwnerProfile } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
-import { authRepository } from "@/features/auth/repository";
+import { useMeQuery } from "@/features/auth/queries";
 import { canManageSources } from "@/features/source/model";
 
 /** The signed-in owner and its roles, from the one shared `GET /owners/me` query. */
@@ -10,7 +9,7 @@ export function useMe(): {
   isOperator: boolean;
   meId: string | undefined;
 } {
-  const me = useQuery(authRepository.me());
+  const me = useMeQuery();
   return {
     me: me.data,
     isSuperuser: me.data?.is_superuser === true,

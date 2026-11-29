@@ -3,7 +3,6 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { RiAddLine, RiDeleteBinLine, RiKey2Line } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -12,14 +11,14 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
-import { sinkRepository } from "@/features/sink/repository";
+import { sinksQueryKey, useSinksQuery } from "@/features/sink/queries";
 import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
 import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-credentials-dialog";
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
-import { termsLocale, termsStanding, type TermsAcceptance } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { termsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { useSinkTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
@@ -37,11 +36,8 @@ export function SinksPage(): ReactElement {
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
-  const currentTerms = useQuery({
-    ...termsRepository.sink({ locale: termsLocale(locale) }),
-    enabled: enforced === true,
-  });
-  const sinks = useQuery(sinkRepository.list());
+  const currentTerms = useSinkTermsQuery(locale, enforced === true);
+  const sinks = useSinksQuery();
   // No broker API on this instance: every sink route answers 404.
   const unavailable = sinks.error ? readApiError(sinks.error).status === 404 : false;
   const [termsOpen, setTermsOpen] = useState(false);
@@ -288,7 +284,7 @@ export function SinksPage(): ReactElement {
       <RenewTermsDialog
         kind="sink"
         entity={sinkToRenew && { id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
-        refresh={[sinkRepository.listKey()]}
+        refresh={[sinksQueryKey()]}
         onClose={() => setSinkToRenew(null)}
         onRenewed={setSaved}
       />

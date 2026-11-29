@@ -1,13 +1,12 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { operatorRequestRepository } from "@/features/operator-request/repository";
+import { useOperatorRequestQuery } from "@/features/operator-request/queries";
 import {
   DecideOperatorRequestDialog,
   type OperatorRequestDecision,
@@ -24,7 +23,7 @@ export function OperatorRequestPage(): ReactElement {
   const { formatWhen } = useFormatters();
   const { ownerName } = useOwnerDirectory();
   const { requestId } = useParams({ from: routes.operatorRequest });
-  const request = useQuery(operatorRequestRepository.retrieve(requestId));
+  const request = useOperatorRequestQuery(requestId);
   if (isNotFoundError(request.error)) throw notFound();
   const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
 

@@ -1,29 +1,21 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Navigate, useNavigate } from "@tanstack/react-router";
+import { Navigate } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
-import { authRepository } from "@/features/auth/repository";
+import { useMeQuery } from "@/features/auth/queries";
+import { useLogout } from "@/features/auth/use-logout";
 import { isOwnerSession } from "@/features/auth/session";
+import { ResendVerificationButton } from "@/features/auth/ui/resend-verification-button";
 import { routes } from "@/router";
-import { ResendButton } from "./resend-button";
 
 export function VerifyPendingPage(): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
-  const navigate = useNavigate();
-  const me = useQuery(authRepository.me());
-  const logout = useMutation({
-    ...authRepository.logout(),
-    onSuccess: async () => {
-      queryClient.clear();
-      await navigate({ to: routes.login });
-    },
-  });
+  const me = useMeQuery();
+  const logout = useLogout();
 
   if (me.isPending) return <div className="min-h-svh bg-background-full" />;
   if (me.error) return <Navigate to={routes.signup} />;
@@ -53,7 +45,7 @@ export function VerifyPendingPage(): ReactElement {
                 />
               </StatusCopy>
             </div>
-            <ResendButton sentAt={me.data.email_verification_sent_at} />
+            <ResendVerificationButton sentAt={me.data.email_verification_sent_at} />
             <Button
               type="button"
               size="small"
