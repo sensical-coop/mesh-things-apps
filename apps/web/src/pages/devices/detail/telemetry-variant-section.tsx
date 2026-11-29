@@ -1,14 +1,19 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils/cx";
 import { type ReactElement } from "react";
+import { RiAlarmWarningLine, RiDatabase2Line, RiInformationLine, RiPriceTag3Line, RiPulseLine, RiText, RiTimeLine } from "@remixicon/react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 import { StatusCopy } from "@/components/status-copy";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { ComputedFlag } from "@/components/computed-flag";
+import { TableCard } from "@/components/table-card";
 import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
 import { chartAnchorId } from "./device-detail";
+
+const headClass =
+  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 
 export function TelemetryVariantSection({
   variant,
@@ -79,47 +84,68 @@ export function TelemetryVariantSection({
         ) : null}
       </div>
       {measurements.length ? (
-        <div className="oa-arrive overflow-x-auto">
+        <TableCard className="oa-arrive">
           <table
             className={cx(
-              "w-full table-fixed caption-bottom text-left text-body-2-regular",
+              "w-full table-fixed caption-bottom text-left text-body-2-regular tabular-nums",
               canArchive ? "min-w-[57rem]" : "min-w-[52rem]",
             )}
           >
             <thead>
               <tr>
-                <th className="h-8 w-72 px-3.5 text-left align-middle text-caption-1-medium break-words text-text-secondary">
-                  {formatMessage({
-                    id: "page.devices.detail.variants.columns.measurement",
-                    defaultMessage: "Measurement",
-                  })}
+                <th className={cx(headClass, "w-72 break-words")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RiText aria-hidden className="size-3.5 shrink-0" />
+                    {formatMessage({
+                      id: "page.devices.detail.variants.columns.measurement",
+                      defaultMessage: "Measurement",
+                    })}
+                  </span>
                 </th>
-                <th className="h-8 w-16 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                  {formatMessage({ id: "page.devices.detail.variants.columns.unit", defaultMessage: "Unit" })}
+                <th className={cx(headClass, "w-16")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RiPriceTag3Line aria-hidden className="size-3.5 shrink-0" />
+                    {formatMessage({ id: "page.devices.detail.variants.columns.unit", defaultMessage: "Unit" })}
+                  </span>
                 </th>
-                <th className="h-8 w-32 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                  {formatMessage({
-                    id: "page.devices.detail.variants.columns.range",
-                    defaultMessage: "Valid range",
-                  })}
+                <th className={cx(headClass, "w-32")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RiInformationLine aria-hidden className="size-3.5 shrink-0" />
+                    {formatMessage({
+                      id: "page.devices.detail.variants.columns.range",
+                      defaultMessage: "Valid range",
+                    })}
+                  </span>
                 </th>
-                <th className="h-8 w-64 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                  {formatMessage({
-                    id: "page.devices.detail.variants.columns.lastSeen",
-                    defaultMessage: "Last seen",
-                  })}
+                <th className={cx(headClass, "w-64")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RiTimeLine aria-hidden className="size-3.5 shrink-0" />
+                    {formatMessage({
+                      id: "page.devices.detail.variants.columns.lastSeen",
+                      defaultMessage: "Last seen",
+                    })}
+                  </span>
                 </th>
-                <th className="h-8 w-28 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                  {formatMessage({ id: "page.devices.detail.variants.columns.chart", defaultMessage: "Chart" })}
+                <th className={cx(headClass, "w-28")}>
+                  <span className="inline-flex items-center gap-1.5">
+                    <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
+                    {formatMessage({ id: "page.devices.detail.variants.columns.chart", defaultMessage: "Chart" })}
+                  </span>
                 </th>
                 {canEdit ? (
-                  <th className="h-8 w-16 px-3.5 text-right align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                    {formatMessage({ id: "page.devices.detail.variants.columns.alarms", defaultMessage: "Alarms" })}
+                  <th className={cx(headClass, "w-16 text-end")}>
+                    <span className="inline-flex w-full items-center justify-end gap-1.5">
+                      <RiAlarmWarningLine aria-hidden className="size-3.5 shrink-0" />
+                      {formatMessage({ id: "page.devices.detail.variants.columns.alarms", defaultMessage: "Alarms" })}
+                    </span>
                   </th>
                 ) : null}
                 {canArchive ? (
-                  <th className="h-8 w-20 px-3.5 text-right align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                    {formatMessage({ id: "page.devices.detail.variants.columns.archive", defaultMessage: "S3 storage" })}
+                  <th className={cx(headClass, "w-20 text-end")}>
+                    <span className="inline-flex w-full items-center justify-end gap-1.5">
+                      <RiDatabase2Line aria-hidden className="size-3.5 shrink-0" />
+                      {formatMessage({ id: "page.devices.detail.variants.columns.archive", defaultMessage: "S3 storage" })}
+                    </span>
                   </th>
                 ) : null}
               </tr>
@@ -182,7 +208,7 @@ export function TelemetryVariantSection({
               })}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       ) : (
         <StatusCopy>
           {formatMessage({

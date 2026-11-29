@@ -60,7 +60,7 @@ export function CsvDownloadsPage(): ReactElement {
     <>
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
+          <h1 className="min-w-0 text-title-2-semibold text-text-primary">
             {formatMessage({ id: "page.csvDownloads.title", defaultMessage: "CSV downloads" })}
           </h1>
         </div>

@@ -31,7 +31,7 @@ export function ProfilePage(): ReactElement {
   return (
     <>
       <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
+        <h1 className="min-w-0 text-title-2-semibold text-text-primary">
           {formatMessage({ id: "page.profile.title", defaultMessage: "Profile" })}
         </h1>
       </div>

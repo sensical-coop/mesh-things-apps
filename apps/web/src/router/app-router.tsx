@@ -205,6 +205,8 @@ export function createAppRouter(history?: RouterHistory) {
   return createRouter({
     routeTree,
     history,
+    // On md+ the console scrolls inside its card, not the window.
+    scrollToTopSelectors: ["#console-scroll"],
     // A page that throws while rendering (bad data from a node, say) fails on its
     // own, inside the Shell, instead of taking the whole console down.
     defaultErrorComponent: RouteError,

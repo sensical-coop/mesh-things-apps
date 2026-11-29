@@ -20,6 +20,7 @@
     "check-messages": "formatjs extract 'src/**/*.{ts,tsx}' '../../packages/ui/src/**/*.{ts,tsx}' --flatten | node --experimental-strip-types scripts/check-messages.ts"
   },
   "dependencies": {
+    "@fontsource-variable/figtree": "^5.3.0",
     "@fontsource-variable/inter-tight": "^5.2.8",
     "@fontsource/geist-mono": "^5.2.7",
     "@mtt/contracts": "workspace:*",

@@ -17,7 +17,7 @@ apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas pur
 |---|---|---|
 | `packages/contracts` | Output de Orval: cliente fetch (`apiFetch`), tipos, **Zod** por componente, `get*QueryOptions` / `get*MutationOptions`. | Código a mano. Se regenera con `pnpm openapi:sync`. |
 | `packages/domain` | Vertical slices por entidad (lista en [Domain](#domain-vertical-slicing)). Reglas puras, constantes y status que consume la web. Como `@torqo/domain` en taller. | Tipos generados. No fetch. No React. No `process.env`. |
-| `apps/web` | Vite + React + TanStack. Chrome de consola (`layout`/`header`/`footer`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de negocio propias: las importa de `@mtt/domain`. |
+| `apps/web` | Vite + React + TanStack. Chrome de consola (`layout` + `components/console-*`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de negocio propias: las importa de `@mtt/domain`. |
 | `packages/ui` | Tokens OA/BoardUI y **todas** las primitivas instaladas (BoardUI, shadcn, ReUI, EvilCharts, mapcn). Destino del CLI `pnpm shadcn`. | Páginas, fetch, features, chrome de consola. |
 
 `packages/tsconfig` compartido, mismo patrón que taller.
@@ -65,7 +65,6 @@ apps/web/
     main.tsx               # QueryClient + TooltipProvider + <Layout router={router} />
     styles.css             # Tailwind; @source de @mtt/ui
     layout.tsx             # Layout (RouterProvider) + Shell (consola)
-    header.tsx
     footer.tsx
     router/
       router.ts            # paths + href()
@@ -109,8 +108,8 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 | Paths | `src/router/router.ts` | `Object.freeze` de rutas absolutas y `consoleChild`. `href(path, params)` sustituye `$param`. Nadie pega `"/console/…"` en JSX. Import de paths: `@/router`. |
 | Árbol | `src/router/app-router.tsx` | `createRootRoute` → landing `/`, login `/login`, consola `/console` (`Shell`) + hijos. El fichero se llama `app-router.tsx` **a propósito**: Darwin no admite `router.ts` y `router.tsx` en el mismo directorio. |
 | Instance | `export const router` en `app-router.tsx` | Solo `main.tsx` lo monta. `index.ts` no lo reexporta. |
-| Layout | `src/layout.tsx` | `Layout` = `RouterProvider` (prop `router`). `Shell` = auth gate (`authRepository.me`) + `Header` + `<Outlet />` + `Footer`. Única excepción a “un componente por fichero”. |
-| Header / Footer | `src/header.tsx`, `src/footer.tsx` | Mismo nivel que `layout.tsx` / `main.tsx`. No hay carpeta `chrome/`. |
+| Layout | `src/layout.tsx` | `Layout` = `RouterProvider` (prop `router`). `Shell` = auth gate (`authRepository.me`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + una columna de ancho único (`max-w-360`) con `ConsoleBreadcrumbs`, `main#main-content` con `<Outlet />` y `Footer`. Las páginas no fijan ancho. Única excepción a “un componente por fichero”. |
+| Chrome de consola | `src/components/console-*.tsx`, `src/hooks/use-console-nav.ts`, `src/hooks/use-breadcrumb-label.ts` | Rail, navegación, breadcrumb, preferencias y cuenta. El look (Figtree, grises Fresh) cuelga de `data-console-shell` en `styles.css`. No hay carpeta `chrome/`. |
 | Brand | `src/components/brand.tsx` | Logo y `pageWidth`. |
 | KPI / series | `src/components/kpi/`, `src/components/series/` | Un componente por `.tsx`. Helpers sin UI en `.ts` junto al KPI. |
 | Forms de app | `src/components/form/` | Wrappers de producto. Inputs shadcn en `@mtt/ui`. |

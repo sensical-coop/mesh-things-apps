@@ -1,5 +1,4 @@
 import { ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { cx } from "@mtt/ui/utils";
 import { RiGithubLine, RiLinkedinLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
@@ -7,7 +6,7 @@ import { useIntl } from "react-intl";
 import { routes } from "@/router";
 import { API_URL } from "@mtt/contracts/runtime";
 import { BrandMark } from "@mtt/ui/components/brand";
-import { pageWidth, SITE } from "@/lib/site";
+import { SITE } from "@/lib/site";
 
 const socials = [
   { href: "https://github.com/sensical-coop/", label: "GitHub", icon: RiGithubLine },
@@ -33,12 +32,7 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 export function Footer(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <footer
-      className={cx(
-        pageWidth,
-        "mt-auto flex flex-col gap-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]",
-      )}
-    >
+    <footer className="mt-auto flex flex-col gap-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]">
       <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between sm:gap-16">
         <div className="flex max-w-sm flex-col gap-3">
           <a

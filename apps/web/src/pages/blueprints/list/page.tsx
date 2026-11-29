@@ -1,8 +1,7 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { RiAddLine } from "@remixicon/react";
+import { RiAddLine, RiFileList3Line, RiFlowChart, RiHashtag, RiLock2Line, RiRouterLine, RiUserLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
@@ -12,7 +11,8 @@ import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
@@ -23,11 +23,13 @@ export function BlueprintsPage(): ReactElement {
   const { meId, ownerName } = useOwnerDirectory();
   const blueprints = useBlueprintsQuery();
   const [creating, setCreating] = useState(false);
+  const tableLabels = useDataTableLabels();
 
   const columns = useMemo(
     () => [
       col.accessor("name", {
         header: formatMessage({ id: "page.blueprints.list.columns.name", defaultMessage: "Blueprint" }),
+        meta: { icon: RiFileList3Line },
         cell: (info) => (
           <Link
             to={routes.blueprint}
@@ -40,10 +42,12 @@ export function BlueprintsPage(): ReactElement {
       }),
       col.accessor("is_public", {
         header: formatMessage({ id: "page.blueprints.list.columns.access", defaultMessage: "Access" }),
+        meta: { icon: RiLock2Line },
         cell: (info) => <BlueprintAccessChip blueprint={info.row.original} />,
       }),
       col.accessor("owner_id", {
         header: formatMessage({ id: "page.blueprints.list.columns.owner", defaultMessage: "Owner" }),
+        meta: { icon: RiUserLine },
         cell: (info) => {
           const ownerId = info.getValue();
           return (
@@ -60,6 +64,7 @@ export function BlueprintsPage(): ReactElement {
       col.accessor((row) => row.latest_version.number, {
         id: "version",
         header: formatMessage({ id: "page.blueprints.list.columns.version", defaultMessage: "Latest version" }),
+        meta: { icon: RiHashtag },
         cell: (info) => <span className="text-text-secondary tabular-nums">v{info.getValue()}</span>,
       }),
       col.accessor(
@@ -71,12 +76,14 @@ export function BlueprintsPage(): ReactElement {
         {
           id: "steps",
           header: formatMessage({ id: "page.blueprints.list.columns.steps", defaultMessage: "Steps" }),
+          meta: { icon: RiFlowChart },
           cell: (info) => <span className="font-mono text-caption-1-regular text-text-secondary">{info.getValue()}</span>,
         },
       ),
       col.accessor((row) => row.latest_version.device_count, {
         id: "devices",
         header: formatMessage({ id: "page.blueprints.list.columns.devices", defaultMessage: "Devices on latest" }),
+        meta: { icon: RiRouterLine },
         cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
     ],
@@ -85,48 +92,40 @@ export function BlueprintsPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.blueprints.list.title", defaultMessage: "Blueprints" })}
-        </h1>
-        <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
-          {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
-        </Button>
-      </div>
-      <Frame className="shadow-card">
-        <FrameHeader>
-          <FrameTitle>{formatMessage({ id: "page.blueprints.list.panel.title", defaultMessage: "Recipes" })}</FrameTitle>
-          <FrameDescription>
-            {blueprints.error
-              ? formatMessage({
-                  id: "page.blueprints.list.panel.error",
-                  defaultMessage: "Blueprints didn't load. Check your connection and try again.",
-                })
-              : formatMessage({
-                  id: "page.blueprints.list.panel.description",
-                  defaultMessage:
-                    "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
-                })}
-          </FrameDescription>
-        </FrameHeader>
-        <FramePanel>
-          {blueprints.isPending ? <SkeletonRows /> : null}
-          {blueprints.error || blueprints.isPending ? null : (
-            <DataTable
-              data={blueprints.data}
-              columns={columns}
-              getRowId={(row) => row.id}
-              previousPageLabel={formatMessage({ id: "common.dataTable.previousPage", defaultMessage: "Previous page" })}
-              nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-              pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
-              empty={formatMessage({
-                id: "page.blueprints.list.none",
-                defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
-              })}
-            />
-          )}
-        </FramePanel>
-      </Frame>
+      <ListFrame
+        title={formatMessage({ id: "page.blueprints.list.title", defaultMessage: "Blueprints" })}
+        description={
+          blueprints.error
+            ? formatMessage({
+                id: "page.blueprints.list.panel.error",
+                defaultMessage: "Blueprints didn't load. Check your connection and try again.",
+              })
+            : formatMessage({
+                id: "page.blueprints.list.panel.description",
+                defaultMessage:
+                  "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
+              })
+        }
+        action={
+          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
+            {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
+          </Button>
+        }
+      >
+        {blueprints.isPending ? <SkeletonRows /> : null}
+        {blueprints.error || blueprints.isPending ? null : (
+          <DataTable
+            {...tableLabels}
+            data={blueprints.data}
+            columns={columns}
+            getRowId={(row) => row.id}
+            empty={formatMessage({
+              id: "page.blueprints.list.none",
+              defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
+            })}
+          />
+        )}
+      </ListFrame>
       {creating ? (
         <BlueprintDialog
           onClose={() => setCreating(false)}

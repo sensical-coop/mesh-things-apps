@@ -1,6 +1,7 @@
+import { TableCard } from "@/components/table-card";
 import type { Export } from "@mtt/contracts";
 import { Button, ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { RiCalendarScheduleLine, RiDownloadLine, RiRefreshLine } from "@remixicon/react";
+import { RiCalendarLine, RiCalendarScheduleLine, RiDownloadLine, RiHardDrive3Line, RiNodeTree, RiPulseLine, RiRefreshLine, RiRouterLine, RiTimeLine } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -23,7 +24,8 @@ export type ExportsTableProps = {
   requesting: boolean;
 };
 
-const headClass = "h-8 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary";
+const headClass =
+  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 const cellClass = "px-3.5 py-2.5 align-middle";
 
 /** Downloads, newest first: what each holds, how it's going, and what can be done with it. */
@@ -50,21 +52,49 @@ export function ExportsTable({
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[44rem] text-left text-body-2-regular">
+    <TableCard>
+      <table className="w-full min-w-[44rem] text-left text-body-2-regular tabular-nums">
         <thead>
           <tr>
             {meshTitles ? (
-              <th className={headClass}>{formatMessage({ id: "feature.export.table.mesh", defaultMessage: "Mesh" })}</th>
+              <th className={headClass}>
+                <span className="inline-flex items-center gap-1.5">
+                  <RiNodeTree aria-hidden className="size-3.5 shrink-0" />
+                  {formatMessage({ id: "feature.export.table.mesh", defaultMessage: "Mesh" })}
+                </span>
+              </th>
             ) : null}
-            <th className={headClass}>{formatMessage({ id: "feature.export.table.devices", defaultMessage: "Devices" })}</th>
-            <th className={headClass}>{formatMessage({ id: "feature.export.table.days", defaultMessage: "Days (UTC)" })}</th>
-            <th className={headClass}>{formatMessage({ id: "feature.export.table.status", defaultMessage: "Status" })}</th>
-            <th className={headClass}>{formatMessage({ id: "feature.export.table.size", defaultMessage: "Size" })}</th>
             <th className={headClass}>
-              {formatMessage({ id: "feature.export.table.available", defaultMessage: "Available until" })}
+              <span className="inline-flex items-center gap-1.5">
+                <RiRouterLine aria-hidden className="size-3.5 shrink-0" />
+                {formatMessage({ id: "feature.export.table.devices", defaultMessage: "Devices" })}
+              </span>
             </th>
-            <th className={cn(headClass, "text-right")}>
+            <th className={headClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <RiCalendarLine aria-hidden className="size-3.5 shrink-0" />
+                {formatMessage({ id: "feature.export.table.days", defaultMessage: "Days (UTC)" })}
+              </span>
+            </th>
+            <th className={headClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
+                {formatMessage({ id: "feature.export.table.status", defaultMessage: "Status" })}
+              </span>
+            </th>
+            <th className={headClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
+                {formatMessage({ id: "feature.export.table.size", defaultMessage: "Size" })}
+              </span>
+            </th>
+            <th className={headClass}>
+              <span className="inline-flex items-center gap-1.5">
+                <RiTimeLine aria-hidden className="size-3.5 shrink-0" />
+                {formatMessage({ id: "feature.export.table.available", defaultMessage: "Available until" })}
+              </span>
+            </th>
+            <th className={cn(headClass, "text-end")}>
               <span className="sr-only">{formatMessage({ id: "feature.export.table.actions", defaultMessage: "Actions" })}</span>
             </th>
           </tr>
@@ -157,6 +187,6 @@ export function ExportsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   );
 }

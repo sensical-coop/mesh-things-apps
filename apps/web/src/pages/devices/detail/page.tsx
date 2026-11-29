@@ -12,13 +12,14 @@ import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMe } from "@/features/auth/use-me";
 import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
 import { isNotFoundError } from "@/lib/not-found";
-import { routes } from "@/router";
+import { href, routes } from "@/router";
 import { canArchiveDevice } from "@/features/archive/model";
 import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { SettingsButton } from "@/components/settings-button";
 import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { DeviceRoleBadge } from "@/features/device/ui/role-badge";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
@@ -38,6 +39,16 @@ export function DeviceDetailPage(): ReactElement {
   const device = useDeviceQuery(deviceUuid);
   if (isNotFoundError(device.error)) throw notFound();
   const mesh = useMeshQuery(device.data?.mesh_id);
+  useBreadcrumbLabel(
+    device.data ? deviceTitle(device.data) : undefined,
+    device.data
+      ? [
+          { to: routes.meshes, label: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }) },
+          { to: href(routes.mesh, { meshId: device.data.mesh_id }), label: mesh.data ? meshTitle(mesh.data) : "…" },
+          { to: routes.devices, label: formatMessage({ id: "console.footer.devices", defaultMessage: "Devices" }) },
+        ]
+      : undefined,
+  );
   const catalog = useReadingsCatalogQuery();
   const seen = useDeviceMeasurementsQuery(deviceUuid);
   const variants = useDeviceTelemetryVariantsQuery(deviceUuid);
@@ -183,7 +194,7 @@ export function DeviceDetailPage(): ReactElement {
                 </p>
               ) : null}
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <h1 className="min-w-0 text-title-2-medium tracking-tight text-balance break-words text-text-primary">
+                <h1 className="min-w-0 text-title-2-semibold text-balance break-words text-text-primary">
                   {device.data
                     ? deviceTitle(device.data)
                     : formatMessage({ id: "page.devices.detail.fallbackTitle", defaultMessage: "Device" })}

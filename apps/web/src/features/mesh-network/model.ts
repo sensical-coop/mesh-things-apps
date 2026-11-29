@@ -1,4 +1,4 @@
-import type { DeviceRead, MeshTraffic, Point, RfLink } from "@mtt/contracts";
+import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { devicePosition } from "../device/model.ts";
 
@@ -13,15 +13,70 @@ export function windowMs(window: string): number | null {
   return match ? Number(match[1]) * UNIT_MS[match[2]!]! : null;
 }
 
-/** Receptions per bucket across every payload kind, oldest first. */
-export function totalTraffic(traffic: MeshTraffic[]): Point[] {
-  const byTime = new Map<string, number>();
-  for (const row of traffic) {
+/** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
+export type StackedTraffic = {
+  /** `name` is the portnum's Meshtastic name, or null for the summed rest. */
+  series: { key: string; name: string | null }[];
+  rows: Record<string, string | number>[];
+};
+
+// A 30-day range at its 6h window is 120 buckets; this only guards a bad window.
+const MAX_TRAFFIC_ROWS = 2_000;
+
+/**
+ * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
+ * Buckets nobody was heard in are omitted by the API; with `stepMs` they come back as 0 so time keeps its width.
+ */
+export function stackedTraffic(traffic: MeshTraffic[], top: number, stepMs: number | null): StackedTraffic {
+  const ranked = [...traffic].sort((a, b) => b.receptions - a.receptions);
+  const series: StackedTraffic["series"] = ranked.slice(0, top).map((row, index) => ({ key: `s${index}`, name: row.name }));
+  if (ranked.length > top) series.push({ key: "other", name: null });
+  const byTime = new Map<number, Record<string, string | number>>();
+  ranked.forEach((row, index) => {
+    const key = series[Math.min(index, top)]!.key;
     for (const point of row.points) {
-      byTime.set(point.time, (byTime.get(point.time) ?? 0) + (typeof point.value === "number" ? point.value : 0));
+      const at = Date.parse(point.time);
+      const bucket = byTime.get(at) ?? { time: point.time };
+      bucket[key] = ((bucket[key] as number | undefined) ?? 0) + (typeof point.value === "number" ? point.value : 0);
+      byTime.set(at, bucket);
     }
+  });
+  const times = [...byTime.keys()].sort((a, b) => a - b);
+  const first = times[0];
+  const last = times.at(-1);
+  if (stepMs && first !== undefined && last !== undefined && (last - first) / stepMs < MAX_TRAFFIC_ROWS) {
+    times.length = 0;
+    for (let at = first; at <= last; at += stepMs) times.push(at);
   }
-  return [...byTime].sort(([a], [b]) => Date.parse(a) - Date.parse(b)).map(([time, value]) => ({ time, value }));
+  const rows = times.map((at) => {
+    const bucket = byTime.get(at) ?? { time: new Date(at).toISOString() };
+    for (const { key } of series) bucket[key] ??= 0;
+    return bucket;
+  });
+  return { series, rows };
+}
+
+/** Signal buckets from the weakest heard to the strongest, the empty `step`s between them as 0. */
+export function fillSignalBuckets(buckets: MeshSignalBucket[], step: number): MeshSignalBucket[] {
+  const sorted = [...buckets].sort((a, b) => a.bucket - b.bucket);
+  const first = sorted[0];
+  const last = sorted.at(-1);
+  if (!first || !last) return [];
+  const heard = new Map(sorted.map((row) => [row.bucket.toFixed(2), row.receptions]));
+  const steps = Math.round((last.bucket - first.bucket) / step);
+  return Array.from({ length: steps + 1 }, (_, index) => {
+    const bucket = first.bucket + index * step;
+    return { bucket, receptions: heard.get(bucket.toFixed(2)) ?? 0 };
+  });
+}
+
+/** Hop counts from direct to the farthest heard, missing ones as 0, unreported last. */
+export function fillHops(hops: MeshHops[]): MeshHops[] {
+  const known = new Map(hops.flatMap((row) => (row.hops == null ? [] : [[row.hops, row.packets] as const])));
+  const farthest = Math.max(-1, ...known.keys());
+  const filled = Array.from({ length: farthest + 1 }, (_, hops) => ({ hops, packets: known.get(hops) ?? 0 }));
+  const unreported = hops.find((row) => row.hops == null);
+  return unreported ? [...filled, unreported] : filled;
 }
 
 /** `TEXT_MESSAGE_APP` -> `text message`: Meshtastic's portnum name without the shouting. */

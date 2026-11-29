@@ -30,7 +30,7 @@ Sigue [CONTRIBUTING.md](./CONTRIBUTING.md): mensajes de commit, descripción de 
 
 Orden de verdad para **producto y HTTP**: architecture + ui-stories + OpenAPI. Login: cookie de sesión de la API + `/login` (email/password). El contrato es `docs/openapi.json`, copia del snapshot de la API: se trae con `pnpm openapi:sync`, nunca se edita a mano.
 
-Orden de verdad para **UI**: OA Design (look) → BoardUI (nombres de token y primitivas) → shadcn / ReUI (piezas extra). Si un componente BoardUI choca con OA (p. ej. `rounded-3xl` vs squircle), gana OA: `oa-squircle` / `oa-squircle-inset`, pills en acciones, peso ≤ 500.
+Orden de verdad para **UI**: OA Design (look) → BoardUI (nombres de token y primitivas) → shadcn / ReUI (piezas extra). Si un componente BoardUI choca con OA (p. ej. `rounded-3xl` vs squircle), gana OA: `oa-squircle` / `oa-squircle-inset`, pills en acciones, peso ≤ 500. Excepción: dentro de `/console` manda el look de consola descrito en *Diseño visual*.
 
 **Mapa de ficheros** (chrome, `router/`, `pages/`, `features/`, dónde cae shadcn, ciclo Layout/Shell): [docs/architecture.md](./docs/architecture.md) — secciones *Features (web)* y *UI (`packages/ui`)*. No improvisar `app.tsx` / `shell.tsx` / `chrome/` / primitivas bajo `apps/web/src`.
 
@@ -54,8 +54,9 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | Sitio | Contenido |
 |---|---|
 | `src/main.tsx` | Providers + `<Layout router={router} />`. El instance sale de `@/router/app-router`. |
-| `src/layout.tsx` | `Layout` (`RouterProvider`) y `Shell` (auth + header + outlet + footer). Única excepción a un componente por fichero. |
-| `src/header.tsx`, `src/footer.tsx` | Chrome de consola, mismo nivel que `layout.tsx`. |
+| `src/layout.tsx` | `Layout` (`RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
+| `src/footer.tsx` | Footer de consola, mismo nivel que `layout.tsx`. |
+| `src/components/console-*.tsx` | Chrome de consola: `console-sidebar` (rail), `console-nav`, `console-breadcrumbs`, `console-prefs`, `console-profile-menu`. Páginas del rail en `hooks/use-console-nav.ts`. |
 | `src/router/router.ts` | Paths + `href()`. Import `@/router`. |
 | `src/router/app-router.tsx` | Árbol TanStack. No llamar al fichero `router.tsx` (choque Darwin con `router.ts`). |
 | `src/components/` | Producto: `form/`, `kpi/`, `series/`, brand, flag, modal, … Un `.tsx` = un componente. |
@@ -77,6 +78,15 @@ Look: **superficies blancas con esquinas de curvatura continua, sobre un escenar
 - Copy: sentence case; el botón dice lo que ocurre. Ver `_copy.md` en el skill.
 - Iconos BoardUI: `@remixicon/react` como referencia (`leadingIcon={RiAddLine}`), no como elemento.
 - Clases: `cx` / `cn` de `@mtt/ui/utils` (o `@mtt/ui/utils/cx`).
+
+### Consola (`/console`)
+
+La consola copia el admin de taller (tema Fresh): el `Shell` monta `data-console-shell` y `styles.css` cambia, solo mientras está montado, a Figtree, títulos semibold (`text-title-2-semibold`) y grises Fresh. El coral sigue siendo el único acento; Geist Mono para código. Las páginas públicas (landing, login, terms, dpa) siguen en OA / Inter Tight.
+
+- Navegación: rail lateral a toda altura (`ConsoleSidebar`), plegado a iconos por defecto, ⌘B / Ctrl+B o el asa del borde; en móvil, `Sheet`. Una página nueva de consola se añade en `use-console-nav.ts`.
+- Breadcrumb: marca / sección / registro. Una página de detalle nombra su registro con `useBreadcrumbLabel(title)`.
+- Contenido: tarjeta blanca con scroll propio (`#console-scroll`). Breadcrumb, página y footer van en una sola columna (`max-w-360` + `--page-gutter`) que pone el `Shell`: una página no fija su propio ancho. Una lista va en `ListFrame` (título, descripción, acción, toolbar de filtros y tabla en una sola plate).
+- Tablas: `DataTable` con `meta: { icon: RiX }` en cada columna (cabecera con icono, filas alternas, paginación numerada) y `{...useDataTableLabels()}`. Una tabla a mano copia la cabecera de `DataTable`. Ninguna tabla flota con aire alrededor: una tabla que es una sección de una página de detalle va en `ListFrame heading="h2"` (`"h3"` si cuelga de una sección con su propio `h2`, como en la pestaña Tráfico de una malla); una tabla dentro de un panel con más contenido va en `TableCard`.
 
 Instalar primitivas:
 

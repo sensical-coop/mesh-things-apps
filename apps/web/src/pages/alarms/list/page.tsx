@@ -1,10 +1,3 @@
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement, useMemo } from "react";
@@ -20,7 +13,7 @@ import { useMe } from "@/features/auth/use-me";
 import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 
@@ -105,24 +98,14 @@ export function AlarmsPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.alarms.list.title", defaultMessage: "Alarms" })}
-        </h1>
-      </div>
-      <Frame className="shadow-card">
-        <FrameHeader>
-          <FrameTitle>
-            {formatMessage({ id: "page.alarms.list.panel.title", defaultMessage: "Configured alarms" })}
-          </FrameTitle>
-          <FrameDescription>
-            {formatMessage({
-              id: "page.alarms.list.panel.descriptionByMesh",
-              defaultMessage: "Select a mesh to configure the alarms on each channel.",
-            })}
-          </FrameDescription>
-        </FrameHeader>
-        <FramePanel className="flex flex-col gap-6">
+      <ListFrame
+        title={formatMessage({ id: "page.alarms.list.title", defaultMessage: "Alarms" })}
+        description={formatMessage({
+          id: "page.alarms.list.panel.descriptionByMesh",
+          defaultMessage: "Select a mesh to configure the alarms on each channel.",
+        })}
+      >
+        <div className="flex flex-col gap-6 p-4">
           {meshesLoading ? <SkeletonRows rows={3} /> : null}
           {meshes.isError ? (
             <StatusCopy>
@@ -177,8 +160,8 @@ export function AlarmsPage(): ReactElement {
               ) : null}
             </>
           ) : null}
-        </FramePanel>
-      </Frame>
+        </div>
+      </ListFrame>
     </>
   );
 }

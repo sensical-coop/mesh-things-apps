@@ -22,13 +22,14 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: D
   const byUuid = useMemo(() => new Map(devices.map((device) => [device.uuid, device])), [devices]);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <StatsRangeBar
         description={formatMessage({
           id: "page.meshes.detail.network.scope",
           defaultMessage:
             "Statistics for packets in this mesh's gateways (including text, routing and packets that could not be decrypted).",
         })}
+        updatedAt={stats.data?.generated_at}
       />
       {stats.isPending ? (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>

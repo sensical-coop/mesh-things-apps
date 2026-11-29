@@ -266,7 +266,7 @@ test("a viewer of someone else's public mesh cannot edit the device", async () =
   renderApp(`/console/devices/${DEVICE_ID}`);
 
   expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
-  expect(await screen.findByRole("link", { name: "LongFast" })).toBeTruthy();
+  expect(await within(screen.getByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Set location" })).toBeNull();

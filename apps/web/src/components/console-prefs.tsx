@@ -1,0 +1,51 @@
+import { useTheme } from "@mtt/ui/hooks/use-theme";
+import { useLocale } from "@mtt/ui/hooks/use-locale";
+import { SUPPORTED_LOCALES } from "@mtt/ui/lib/locale";
+import { toggleTheme } from "@mtt/ui/theme";
+import { cx } from "@mtt/ui/utils";
+import { RiMoonLine, RiScales3Line, RiSunLine } from "@remixicon/react";
+import { Link } from "@tanstack/react-router";
+import { type ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { routes } from "@/router";
+
+const prefClass =
+  "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-secondary outline-hidden transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring";
+
+/** Terms, theme and language: a row of icons above the account, a column when the rail is folded. */
+export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): ReactElement {
+  const { formatMessage } = useIntl();
+  const theme = useTheme();
+  const [locale, setLocale] = useLocale();
+  const nextLocale = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length] ?? locale;
+
+  return (
+    <div className="flex items-center gap-1 group-data-[collapsed=true]/sidebar:flex-col">
+      <Link
+        to={routes.terms}
+        onClick={onNavigate}
+        className={prefClass}
+        aria-label={formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" })}
+        title={formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" })}
+      >
+        <RiScales3Line aria-hidden className="size-4" />
+      </Link>
+      <button
+        type="button"
+        className={prefClass}
+        aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}
+        onClick={() => toggleTheme()}
+      >
+        {theme === "dark" ? <RiSunLine aria-hidden className="size-4" /> : <RiMoonLine aria-hidden className="size-4" />}
+      </button>
+      <button
+        type="button"
+        className={cx(prefClass, "text-caption-1-medium uppercase")}
+        aria-label={formatMessage({ id: "common.languageSwitcher.label", defaultMessage: "Change language" })}
+        onClick={() => setLocale(nextLocale)}
+      >
+        {locale}
+      </button>
+    </div>
+  );
+}

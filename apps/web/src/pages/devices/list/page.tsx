@@ -1,11 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
+import { RiBroadcastLine, RiCheckboxCircleLine, RiCpuLine, RiNodeTree, RiRouterLine, RiTimeLine, RiUserLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -16,7 +10,8 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { routes } from "@/router";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -43,6 +38,7 @@ export function DevicesPage(): ReactElement {
   const { formatLastSeen, formatWhen, toRelative } = useFormatters();
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
+  const tableLabels = useDataTableLabels();
   const [settingsDevice, setSettingsDevice] = useState<DeviceRow | null>(null);
   const { me, isOperator, isSuperuser, meId, ownerName } = useOwnerDirectory();
   const meshes = useMeshesQuery();
@@ -196,6 +192,7 @@ export function DevicesPage(): ReactElement {
       col.accessor((row) => deviceTitle(row), {
         id: "device",
         header: formatMessage({ id: "page.devices.list.columns.device", defaultMessage: "Device" }),
+        meta: { icon: RiRouterLine },
         cell: (info) => (
           <Link
             to={routes.device}
@@ -208,19 +205,23 @@ export function DevicesPage(): ReactElement {
       }),
       col.accessor("meshLabel", {
         header: formatMessage({ id: "page.devices.list.columns.mesh", defaultMessage: "Mesh" }),
+        meta: { icon: RiNodeTree },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.devices.list.columns.role", defaultMessage: "Role" }),
+        meta: { icon: RiCpuLine },
         cell: (info) => <DeviceKindBadge isGateway={info.getValue()} />,
       }),
       col.accessor("is_allowed", {
         header: formatMessage({ id: "page.devices.list.columns.allowed", defaultMessage: "Allowed" }),
+        meta: { icon: RiCheckboxCircleLine },
         cell: (info) => <DeviceAllowedBadge allowed={info.getValue()} />,
       }),
       col.display({
         id: "radio",
         header: formatMessage({ id: "page.devices.list.columns.radio", defaultMessage: "Radio" }),
+        meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
       }),
       ...(showOwner
@@ -228,6 +229,7 @@ export function DevicesPage(): ReactElement {
             col.accessor("ownerId", {
               id: "owner",
               header: formatMessage({ id: "page.devices.list.columns.owner", defaultMessage: "Owner" }),
+              meta: { icon: RiUserLine },
               cell: (info) => (
                 <span className="text-text-secondary">
                   {info.getValue() === meId
@@ -244,6 +246,7 @@ export function DevicesPage(): ReactElement {
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.devices.list.columns.lastSeen", defaultMessage: "Last seen" }),
+        meta: { icon: RiTimeLine },
         // Relative only, to keep the row narrow; the exact time is in the tooltip.
         cell: (info) => {
           const seen = info.getValue();
@@ -257,13 +260,14 @@ export function DevicesPage(): ReactElement {
       col.display({
         id: "open",
         enableSorting: false,
+        meta: { align: "end" },
         header: () => (
-          <span className="block text-end">
+          <span className="sr-only">
             {formatMessage({ id: "page.devices.list.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
         cell: ({ row }) => (
-          <div className="flex justify-start gap-2 whitespace-nowrap">
+          <div className="flex justify-end gap-2 whitespace-nowrap">
             <RouterButtonLink to={routes.device} params={{ deviceUuid: row.original.uuid }} size="xs" variant="secondary">
               {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
             </RouterButtonLink>
@@ -283,63 +287,44 @@ export function DevicesPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
-        </h1>
-      </div>
-      <div className="flex flex-col gap-6">
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>
-              {formatMessage({ id: "page.devices.list.inventory.title", defaultMessage: "Inventory" })}
-            </FrameTitle>
-            <FrameDescription>
-              {devices.isPending
-                ? formatMessage({ id: "page.devices.list.inventory.loading", defaultMessage: "Loading devices." })
-                : devices.error
-                  ? formatMessage({
-                      id: "page.devices.list.inventory.error",
-                      defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
-                    })
-                  : formatMessage({
-                      id: "page.devices.list.inventory.description",
-                      defaultMessage: "Filter, then open a device for readings.",
-                    })}
-            </FrameDescription>
-          </FrameHeader>
-          <FramePanel>
-            <div className="mb-4">
-              <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
-            </div>
-            {devices.isPending ? <SkeletonRows /> : null}
-            {devices.error ? null : devices.isPending ? null : (
-              <DataTable
-                data={shownRows}
-                columns={columns}
-                getRowId={(row) => row.uuid}
-                previousPageLabel={formatMessage({
-                  id: "common.dataTable.previousPage",
-                  defaultMessage: "Previous page",
-                })}
-                nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-                pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
-                empty={
-                  filters.active
-                    ? formatMessage({
-                        id: "page.devices.list.empty.filtered",
-                        defaultMessage: "No devices match these filters.",
-                      })
-                    : formatMessage({
-                        id: "page.devices.list.empty.default",
-                        defaultMessage: "No devices yet. Register a device in a Mesh.",
-                      })
-                }
-              />
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
+      <ListFrame
+        title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
+        description={
+          devices.isPending
+            ? formatMessage({ id: "page.devices.list.inventory.loading", defaultMessage: "Loading devices." })
+            : devices.error
+              ? formatMessage({
+                  id: "page.devices.list.inventory.error",
+                  defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
+                })
+              : formatMessage({
+                  id: "page.devices.list.inventory.description",
+                  defaultMessage: "Filter, then open a device for readings.",
+                })
+        }
+        toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
+      >
+        {devices.isPending ? <SkeletonRows /> : null}
+        {devices.error ? null : devices.isPending ? null : (
+          <DataTable
+            {...tableLabels}
+            data={shownRows}
+            columns={columns}
+            getRowId={(row) => row.uuid}
+            empty={
+              filters.active
+                ? formatMessage({
+                    id: "page.devices.list.empty.filtered",
+                    defaultMessage: "No devices match these filters.",
+                  })
+                : formatMessage({
+                    id: "page.devices.list.empty.default",
+                    defaultMessage: "No devices yet. Register a device in a Mesh.",
+                  })
+            }
+          />
+        )}
+      </ListFrame>
       {settingsDevice ? (
         <DeviceSettingsDialog device={settingsDevice} open onClose={() => setSettingsDevice(null)} />
       ) : null}
