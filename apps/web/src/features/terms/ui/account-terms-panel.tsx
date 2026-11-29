@@ -1,11 +1,12 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { type ReactElement, type ReactNode, useState } from "react";
+import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
+import { TermsRow } from "@/features/terms/ui/terms-row";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 
 /** Profile: the account terms accepted at signup. Mesh and source terms live on each mesh and source. */
@@ -73,14 +74,5 @@ export function AccountTermsPanel(): ReactElement | null {
       </Frame>
       <AcceptAccountTermsDialog open={open} onClose={() => setOpen(false)} />
     </>
-  );
-}
-
-function TermsRow({ label, value }: { label: string; value: ReactNode }): ReactElement {
-  return (
-    <div className="flex flex-col gap-1">
-      <dt className="text-caption-1-medium text-text-secondary">{label}</dt>
-      <dd className="min-w-0 text-body-medium break-words text-text-primary">{value}</dd>
-    </div>
   );
 }

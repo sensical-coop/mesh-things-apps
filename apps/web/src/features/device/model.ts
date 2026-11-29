@@ -1,5 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
 
+export type LngLat = { lng: number; lat: number };
+
 export function deviceTitle(device: DeviceRead): string {
   return device.name?.trim() || device.label?.trim() || `Node ${device.node_id}`;
 }

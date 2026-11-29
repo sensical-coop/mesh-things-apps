@@ -1,7 +1,6 @@
 import { Calendar } from "@mtt/ui/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/components/ui/popover";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { cx } from "@mtt/ui/utils/cx";
 import { RiCalendarLine } from "@remixicon/react";
 import { type ReactElement, useEffect, useState } from "react";
 import type { DateRange } from "react-day-picker";
@@ -13,37 +12,12 @@ import {
   customRangeFromDates,
   customRangeSelection,
 } from "./chart-range";
+import { RangeRow } from "./range-row";
 
 type DeviceChartRangePickerProps = {
   value: DeviceChartRange;
   onChange: (range: DeviceChartRange) => void;
 };
-
-function RangeRow({
-  selected,
-  onClick,
-  children,
-}: {
-  selected: boolean;
-  onClick: () => void;
-  children: string;
-}): ReactElement {
-  return (
-    <button
-      type="button"
-      className={cx(
-        "flex h-8 w-full items-center rounded-lg px-3 text-left text-body-regular text-text-primary outline-hidden",
-        "hover:bg-background-primary-hover",
-        "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-        selected && "bg-background-secondary-default",
-      )}
-      aria-current={selected || undefined}
-      onClick={onClick}
-    >
-      {children}
-    </button>
-  );
-}
 
 export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePickerProps): ReactElement {
   const { formatMessage } = useIntl();
