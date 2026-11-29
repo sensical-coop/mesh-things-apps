@@ -77,8 +77,8 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
         aria-label="Mesh Things"
         className="flex items-center gap-2 rounded-2lg p-1 outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0"
       >
-        <img src="/brand/snscl-b-p-square.svg" alt="" aria-hidden className="size-8 shrink-0 rounded-lg dark:hidden" />
-        <img src="/brand/snscl-w-p-square.svg" alt="" aria-hidden className="hidden size-8 shrink-0 rounded-lg dark:block" />
+        <img src="/brand/snscl-b-p-square.svg" alt="" aria-hidden className="size-8 shrink-0 rounded-xl dark:hidden" />
+        <img src="/brand/snscl-w-p-square.svg" alt="" aria-hidden className="hidden size-8 shrink-0 rounded-xl dark:block" />
         <SidebarLabel>
           <span className="text-body-medium whitespace-nowrap text-text-primary">Mesh Things</span>
         </SidebarLabel>
