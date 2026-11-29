@@ -62,6 +62,15 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
     const confirmPassword = String(form.get("confirm_password") ?? "");
     setError(null);
 
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setError(
+        formatMessage(
+          { id: "page.resetPassword.form.error.tooShort", defaultMessage: "Use at least {min} characters for the password." },
+          { min: MIN_PASSWORD_LENGTH },
+        ),
+      );
+      return;
+    }
     if (newPassword !== confirmPassword) {
       setError(
         formatMessage({ id: "page.resetPassword.form.error.mismatch", defaultMessage: "Passwords don't match." }),
@@ -110,7 +119,6 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="new_password"
                 type="password"
                 required
-                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>
@@ -126,7 +134,6 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="confirm_password"
                 type="password"
                 required
-                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>

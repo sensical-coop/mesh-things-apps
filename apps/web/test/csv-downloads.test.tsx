@@ -184,3 +184,14 @@ test("while one download is being prepared, requesting another again is blocked"
   await userEvent.setup().click(again);
   expect(sent).toEqual([]);
 });
+
+test("while any download is being prepared, Prepare CSV is blocked and says why", async () => {
+  const sent = serve([exportRow({ format: "parquet", status: "queued", url: null, size: null, days_done: 0 })]);
+  renderApp("/console/csv-downloads");
+
+  const prepare = (await submit()) as HTMLButtonElement;
+  expect(await screen.findByText("You already have a download being prepared. Request this one once it's ready.")).toBeTruthy();
+  expect(prepare.disabled).toBe(true);
+  await userEvent.setup().click(prepare);
+  expect(sent).toEqual([]);
+});

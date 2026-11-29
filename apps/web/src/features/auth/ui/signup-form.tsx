@@ -131,6 +131,15 @@ export function SignupForm(): ReactElement {
       );
       return;
     }
+    if (String(form.get("password") ?? "").length < MIN_PASSWORD_LENGTH) {
+      setError(
+        formatMessage(
+          { id: "page.signup.form.error.tooShort", defaultMessage: "Use at least {min} characters for the password." },
+          { min: MIN_PASSWORD_LENGTH },
+        ),
+      );
+      return;
+    }
     if (form.get("password") !== form.get("confirm_password")) {
       setError(mismatchMessage);
       return;
@@ -200,7 +209,6 @@ export function SignupForm(): ReactElement {
                 name="password"
                 type="password"
                 required
-                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 onChange={(event) => onCredential("password", event.currentTarget.value)}
               />
@@ -215,7 +223,6 @@ export function SignupForm(): ReactElement {
                 name="confirm_password"
                 type="password"
                 required
-                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 aria-invalid={passwordMismatch || undefined}
                 onChange={(event) => onCredential("confirm", event.currentTarget.value)}
