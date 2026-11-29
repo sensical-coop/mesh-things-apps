@@ -11,7 +11,8 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { deviceRepository } from "@/features/device/repository";
-import { deviceTitle, parseCoordinate } from "@/features/device/model";
+import { parseCoordinate } from "@mtt/domain/device/Coordinate";
+import { deviceTitle } from "@/features/device/model";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 

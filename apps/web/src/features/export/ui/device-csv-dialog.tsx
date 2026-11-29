@@ -10,7 +10,9 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { formatBytes } from "@/features/archive/model";
 import { deviceTitle } from "@/features/device/model";
-import { isActive, lastDays, pollInterval, progressOf, rangeProblem, requestOf } from "@/features/export/model";
+import { lastDays, pollInterval, progressOf, requestOf } from "@/features/export/model";
+import { isActive, rangeProblem } from "@mtt/domain/export/Export";
+import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { exportRepository } from "@/features/export/repository";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { ExportLimits } from "@/features/export/ui/export-limits";
@@ -24,7 +26,7 @@ export type DeviceCsvDialogProps = {
 };
 
 function isThisDevice(row: Export, device: DeviceRead): boolean {
-  return row.format === "csv" && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
+  return row.format === ExportFormat.Csv && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
 }
 
 /** Ask for one device's readings as CSV over some days, and follow that download until it's ready. */
@@ -40,7 +42,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
 
-  function submit(body: ExportRequest = { format: "csv", ...range, node_ids: [device.node_id] }) {
+  function submit(body: ExportRequest = { format: ExportFormat.Csv, ...range, node_ids: [device.node_id] }) {
     requested.request(device.mesh_id, body);
   }
 
@@ -112,29 +114,29 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                         },
                         { done: latest.days_done, total: latest.days_total },
                       )
-                    : latest.status === "ready"
+                    : latest.status === ExportStatus.Ready
                       ? formatMessage(
                           { id: "feature.export.device.readyUntil", defaultMessage: "{size}, available until {when}." },
                           { size: formatBytes(latest.size ?? 0, locale), when: formatWhen(latest.expires_at) },
                         )
-                      : latest.status === "failed"
+                      : latest.status === ExportStatus.Failed
                         ? (latest.error ?? "")
                         : formatMessage({
                             id: "feature.export.device.expired",
                             defaultMessage: "The file was deleted. Request it again to rebuild it.",
                           })}
                 </p>
-                {latest.status === "running" ? (
+                {latest.status === ExportStatus.Running ? (
                   <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-background-tertiary-default">
                     <div className="h-full rounded-full bg-accent-500 transition-[width]" style={{ width: `${progressOf(latest) * 100}%` }} />
                   </div>
                 ) : null}
               </div>
-              {latest.status === "ready" && latest.url ? (
+              {latest.status === ExportStatus.Ready && latest.url ? (
                 <ButtonLink href={latest.url} size="small" leadingIcon={RiDownloadLine} className="shrink-0">
                   {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
                 </ButtonLink>
-              ) : latest.status === "expired" || latest.status === "failed" ? (
+              ) : latest.status === ExportStatus.Expired || latest.status === ExportStatus.Failed ? (
                 <Button
                   type="button"
                   size="small"

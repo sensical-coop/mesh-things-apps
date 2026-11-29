@@ -1,0 +1,186 @@
+import { fireEvent, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { Export, ExportRequest } from "@mtt/contracts";
+import { http, HttpResponse } from "msw";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh } from "./fixtures-data.ts";
+import { ownerProfile } from "./fixtures.ts";
+import { renderApp } from "./render.tsx";
+import { API, server } from "./server.ts";
+
+beforeEach(() => {
+  // The form opens on the last 7 days up to today (UTC).
+  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+});
+afterEach(() => vi.useRealTimers());
+
+/** The page's routes; returns the bodies POSTed to the mesh's exports. */
+function serve(exports: Export[] = [], post?: () => Response) {
+  const sent: ExportRequest[] = [];
+  server.use(
+    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
+    http.get(`${API}/meshes`, () => HttpResponse.json([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })])),
+    http.get(`${API}/devices`, () => HttpResponse.json([])),
+    http.get(`${API}/meshes/${MESH_ID}/devices`, () =>
+      HttpResponse.json([device(), device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 102, name: "Cellar sensor" })]),
+    ),
+    http.get(`${API}/readings/exports`, () => HttpResponse.json(exports)),
+    http.post(`${API}/readings/meshes/${MESH_ID}/exports`, async ({ request }) => {
+      sent.push((await request.json()) as ExportRequest);
+      return post?.() ?? HttpResponse.json(exportRow({ status: "queued", url: null }), { status: 201 });
+    }),
+  );
+  return sent;
+}
+
+const submit = () => screen.findByRole("button", { name: "Prepare CSV" });
+const setDay = (label: string, value: string) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+test("prepares a CSV of every device for the last 7 days by default", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+
+  await userEvent.setup().click(await submit());
+
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-06-09", stop: "2026-06-15" }]);
+});
+
+test("sends only the chosen devices", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("checkbox", { name: "Every device of the mesh" }));
+  await user.click(await screen.findByRole("checkbox", { name: "Cellar sensor" }));
+  await user.click(await submit());
+
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-06-09", stop: "2026-06-15", node_ids: [102] }]);
+});
+
+test("asks for at least one device and blocks the request while none is ticked", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+
+  await userEvent.setup().click(await screen.findByRole("checkbox", { name: "Every device of the mesh" }));
+
+  expect(await screen.findByText("Choose at least one device.")).toBeTruthy();
+  expect(((await submit()) as HTMLButtonElement).disabled).toBe(true);
+  expect(sent).toEqual([]);
+});
+
+test("a range over the limit explains itself and blocks the request", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+  await submit();
+
+  setDay("First day", "2025-01-01");
+
+  expect(await screen.findByText("531 days selected. A download covers at most 366 days.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Prepare CSV" }) as HTMLButtonElement).disabled).toBe(true);
+  expect(sent).toEqual([]);
+});
+
+test("a last day before the first blocks the request", async () => {
+  serve();
+  renderApp("/console/csv-downloads");
+  await submit();
+
+  setDay("Last day", "2026-06-01");
+
+  expect(await screen.findByText("The last day comes before the first.")).toBeTruthy();
+  expect((screen.getByRole("button", { name: "Prepare CSV" }) as HTMLButtonElement).disabled).toBe(true);
+});
+
+test("a full year is still accepted", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+  await submit();
+
+  setDay("First day", "2025-06-15");
+  await userEvent.setup().click(screen.getByRole("button", { name: "Prepare CSV" }));
+
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2025-06-15", stop: "2026-06-15" }]);
+});
+
+test("tells the user a download is already being prepared when the API refuses with 429", async () => {
+  serve([], () => HttpResponse.json({ detail: "Throttled" }, { status: 429 }));
+  renderApp("/console/csv-downloads");
+
+  await userEvent.setup().click(await submit());
+
+  expect(await screen.findByText("You already have a download being prepared. Request this one once it's ready.")).toBeTruthy();
+});
+
+test("shows a field error from the API", async () => {
+  serve([], () => HttpResponse.json({ stop: ["Cannot be in the future."] }, { status: 400 }));
+  renderApp("/console/csv-downloads");
+
+  await userEvent.setup().click(await submit());
+
+  expect(await screen.findByText("Cannot be in the future.")).toBeTruthy();
+});
+
+test("lists only own meshes in the form", async () => {
+  serve();
+  renderApp("/console/csv-downloads");
+  await submit();
+
+  expect(screen.queryByText("Theirs")).toBeNull();
+});
+
+test("says so when the user owns no mesh", async () => {
+  serve();
+  server.use(http.get(`${API}/meshes`, () => HttpResponse.json([mesh({ owner_id: STRANGER_ID })])));
+  renderApp("/console/csv-downloads");
+
+  expect(await screen.findByText(/You don't own any yet/)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Prepare CSV" })).toBeNull();
+});
+
+test("a ready download links to its file; failed and expired ones show why and can be asked again", async () => {
+  serve([
+    exportRow({ id: "30000000-0000-4000-8000-000000000001" }),
+    exportRow({ id: "30000000-0000-4000-8000-000000000002", status: "failed", error: "Disk full", url: null, size: null }),
+    exportRow({ id: "30000000-0000-4000-8000-000000000003", status: "expired", url: null }),
+  ]);
+  renderApp("/console/csv-downloads");
+
+  const link = await screen.findByRole("link", { name: "Download" });
+  expect(link.getAttribute("href")).toBe("http://files.test/garden.zip");
+  expect(screen.getByText("Ready")).toBeTruthy();
+  expect(screen.getByText("Failed")).toBeTruthy();
+  expect(screen.getByText("Disk full")).toBeTruthy();
+  expect(screen.getByText("Expired")).toBeTruthy();
+  expect(screen.getAllByRole("button", { name: "Request again" })).toHaveLength(2);
+});
+
+test("only CSV exports are listed on this page", async () => {
+  serve([exportRow({ format: "parquet", filename: "p.zip" })]);
+  renderApp("/console/csv-downloads");
+
+  expect(await screen.findByText("No downloads yet.")).toBeTruthy();
+});
+
+test("requesting an expired download again repeats its range and devices", async () => {
+  const sent = serve([exportRow({ status: "expired", url: null, node_ids: [102] })]);
+  renderApp("/console/csv-downloads");
+
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Request again" }));
+
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-06-01", stop: "2026-06-03", node_ids: [102] }]);
+});
+
+test("while one download is being prepared, requesting another again is blocked", async () => {
+  const sent = serve([
+    exportRow({ id: "30000000-0000-4000-8000-000000000001", status: "running", url: null, size: null, days_done: 1 }),
+    exportRow({ id: "30000000-0000-4000-8000-000000000002", status: "expired", url: null }),
+  ]);
+  renderApp("/console/csv-downloads");
+
+  const again = (await screen.findByRole("button", { name: "Request again" })) as HTMLButtonElement;
+  expect(screen.getByText("Preparing")).toBeTruthy();
+  expect(again.disabled).toBe(true);
+  await userEvent.setup().click(again);
+  expect(sent).toEqual([]);
+});

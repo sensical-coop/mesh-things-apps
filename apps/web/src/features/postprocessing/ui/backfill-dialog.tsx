@@ -9,6 +9,7 @@ import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { BackfillStatus } from "@mtt/domain/postprocessing/status";
 import { errorMessages } from "@/features/blueprint/model";
 import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -22,7 +23,12 @@ export type BackfillDialogProps = {
   onClose: () => void;
 };
 
-const STATUS_COLOR = { pending: "neutral", running: "blue", done: "lime", failed: "rose" } as const;
+const STATUS_COLOR = {
+  [BackfillStatus.Pending]: "neutral",
+  [BackfillStatus.Running]: "blue",
+  [BackfillStatus.Done]: "lime",
+  [BackfillStatus.Failed]: "rose",
+} as const;
 
 /** Recompute stored history: a new postprocessing or a corrected calibration only affects live readings. */
 export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }: BackfillDialogProps): ReactElement {
@@ -33,7 +39,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
     ...postprocessingRepository.backfills(deviceUuid, postprocessing.id),
     // Keep an eye on the worker while something is queued or running.
     refetchInterval: (query) =>
-      query.state.data?.some((row) => row.status === "pending" || row.status === "running") ? 5000 : false,
+      query.state.data?.some((row) => row.status === BackfillStatus.Pending || row.status === BackfillStatus.Running) ? 5000 : false,
   });
   const [messages, setMessages] = useState<string[]>([]);
   const request = useMutation({
@@ -45,10 +51,10 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
     onError: (error) => setMessages(errorMessages(error)),
   });
   const statusLabel = {
-    pending: formatMessage({ id: "feature.postprocessing.backfill.pending", defaultMessage: "Queued" }),
-    running: formatMessage({ id: "feature.postprocessing.backfill.running", defaultMessage: "Running" }),
-    done: formatMessage({ id: "feature.postprocessing.backfill.done", defaultMessage: "Done" }),
-    failed: formatMessage({ id: "feature.postprocessing.backfill.failed", defaultMessage: "Failed" }),
+    [BackfillStatus.Pending]: formatMessage({ id: "feature.postprocessing.backfill.pending", defaultMessage: "Queued" }),
+    [BackfillStatus.Running]: formatMessage({ id: "feature.postprocessing.backfill.running", defaultMessage: "Running" }),
+    [BackfillStatus.Done]: formatMessage({ id: "feature.postprocessing.backfill.done", defaultMessage: "Done" }),
+    [BackfillStatus.Failed]: formatMessage({ id: "feature.postprocessing.backfill.failed", defaultMessage: "Failed" }),
   };
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {

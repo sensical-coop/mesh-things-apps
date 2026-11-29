@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { formatSecondsAsHms } from "../src/lib/format.ts";
 
 test("formatSecondsAsHms splits a duration into hours, minutes, and seconds", () => {

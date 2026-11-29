@@ -6,13 +6,8 @@ import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import {
-  calibrationParams,
-  configParams,
-  refChoices,
-  type BlueprintDraft,
-  type StepDraft,
-} from "@/features/blueprint/model";
+import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
+import { refChoices, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
 
 export type StepEditorProps = {
   draft: BlueprintDraft;

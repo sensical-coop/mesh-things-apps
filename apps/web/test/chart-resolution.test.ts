@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { availableResolutions } from "../src/pages/devices/detail/chart-resolution.ts";
 
 test("a 24h span offers fine-grained resolutions but not 1 day", () => {

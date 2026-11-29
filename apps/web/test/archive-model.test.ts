@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import {
   canArchiveDevice,
   devicesToSwitch,
@@ -15,9 +15,10 @@ import {
   summarizeArchive,
 } from "../src/features/archive/model.ts";
 
-const operator = { id: "op", is_superuser: false, role: "operator" as const };
-const member = { id: "ada", is_superuser: false, role: "member" as const };
-const admin = { id: "admin", is_superuser: true, role: "member" as const };
+const flags = { is_staff: false, is_active: true };
+const operator = { id: "op", is_superuser: false, role: "operator" as const, ...flags };
+const member = { id: "ada", is_superuser: false, role: "member" as const, ...flags };
+const admin = { id: "admin", is_superuser: true, role: "member" as const, ...flags };
 
 const credentials = {
   access_key_id: "KEY",

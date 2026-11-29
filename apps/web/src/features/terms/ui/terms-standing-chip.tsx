@@ -1,7 +1,7 @@
 import { Chip } from "@mtt/ui/components/base/badges/chip";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
-import type { TermsStanding } from "@/features/terms/model";
+import { TermsStanding } from "@mtt/domain/terms/status";
 
 export type TermsStandingChipProps = {
   standing: TermsStanding;
@@ -10,7 +10,7 @@ export type TermsStandingChipProps = {
 /** Nothing when the terms are in order; otherwise why they need accepting again. */
 export function TermsStandingChip({ standing }: TermsStandingChipProps): ReactElement | null {
   const { formatMessage } = useIntl();
-  if (standing === "ok") return null;
+  if (standing === TermsStanding.Ok) return null;
   const shown = {
     expiring: {
       color: "yellow",

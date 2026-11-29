@@ -5,7 +5,9 @@ import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formatBytes } from "@/features/archive/model";
-import { isActive, progressOf } from "@/features/export/model";
+import { progressOf } from "@/features/export/model";
+import { isActive } from "@mtt/domain/export/Export";
+import { ExportStatus } from "@mtt/domain/export/status";
 import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
 import { cn } from "@mtt/ui/utils";
 
@@ -78,7 +80,7 @@ export function ExportsTable({
               <td className={cellClass}>
                 <div className="flex min-w-[9rem] flex-col items-start gap-1">
                   <ExportStatusChip status={row.status} />
-                  {row.status === "running" ? (
+                  {row.status === ExportStatus.Running ? (
                     <div
                       className="h-1 w-full overflow-hidden rounded-full bg-background-tertiary-default"
                       role="progressbar"
@@ -93,7 +95,7 @@ export function ExportsTable({
                       <div className="h-full rounded-full bg-accent-500 transition-[width]" style={{ width: `${progressOf(row) * 100}%` }} />
                     </div>
                   ) : null}
-                  {row.status === "failed" && row.error ? (
+                  {row.status === ExportStatus.Failed && row.error ? (
                     <span className="text-caption-1-regular text-text-secondary">{row.error}</span>
                   ) : null}
                 </div>
@@ -102,16 +104,16 @@ export function ExportsTable({
                 {row.size != null ? formatBytes(row.size, locale) : dash}
               </td>
               <td className={cn(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}>
-                {row.status === "ready" ? formatWhen(row.expires_at) : dash}
+                {row.status === ExportStatus.Ready ? formatWhen(row.expires_at) : dash}
               </td>
               <td className={cn(cellClass, "text-right")}>
                 <div className="flex justify-end gap-1.5">
-                  {row.status === "ready" && row.url ? (
+                  {row.status === ExportStatus.Ready && row.url ? (
                     <ButtonLink href={row.url} size="xs" leadingIcon={RiDownloadLine}>
                       {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
                     </ButtonLink>
                   ) : null}
-                  {row.status === "expired" || row.status === "failed" ? (
+                  {row.status === ExportStatus.Expired || row.status === ExportStatus.Failed ? (
                     <Button
                       type="button"
                       size="xs"

@@ -1,9 +1,9 @@
 /** True when last_seen is older than `missed` publish intervals. Never-seen is silent. */
 export function isSilent(
   lastSeen: string | null,
-  publishIntervalSeconds: number | null,
+  publishIntervalSeconds: number | null | undefined,
   nowMs = Date.now(),
-  missed = 3,
+  missed = 5,
 ): boolean {
   if (!lastSeen) return true;
   const intervalMs = (publishIntervalSeconds && publishIntervalSeconds > 0 ? publishIntervalSeconds : 300) * 1000;

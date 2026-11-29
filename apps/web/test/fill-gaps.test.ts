@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { fillTimeGaps, parseWindowMs } from "../src/components/series/fill-gaps.ts";
 
 test("parseWindowMs reads number+unit windows", () => {

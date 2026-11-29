@@ -13,7 +13,8 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { sourceTitle, validateSourceFields } from "@/features/source/model";
+import { validateSource } from "@mtt/domain/source/Source";
+import { sourceTitle } from "@/features/source/model";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { sourceRepository } from "@/features/source/repository";
@@ -158,7 +159,7 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
       topic: String(form.get("topic") ?? "").trim(),
       qos: Number(form.get("qos") ?? 1),
     };
-    const checks = validateSourceFields(body);
+    const checks = validateSource(body);
     setFormError(null);
     if (editing) {
       const parsed = SourceUpdateRequest.safeParse(body);

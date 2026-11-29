@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { issueErrors, readApiError } from "../src/lib/api-errors.ts";
 
 test("readApiError maps DRF field errors to their first message", () => {

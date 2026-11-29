@@ -3,7 +3,7 @@ import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import { formatNodeId, type NodeIdFormat, parseNodeId } from "@/features/device/model";
+import { formatNodeId, type NodeIdFormat, parseNodeId } from "@mtt/domain/device/NodeId";
 
 export type NodeIdFieldProps = {
   id: string;

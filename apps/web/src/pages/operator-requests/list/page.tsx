@@ -1,3 +1,4 @@
+import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import type { OperatorRequestAdmin } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
@@ -12,10 +13,7 @@ import {
   type OperatorRequestStatusFilter,
 } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
-import {
-  DecideOperatorRequestDialog,
-  type OperatorRequestDecision,
-} from "@/features/operator-request/ui/decide-operator-request-dialog";
+import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
 import { useFormatters } from "@/hooks/use-formatters";
 import { pageHeadingClass } from "@/lib/page-heading";
@@ -26,15 +24,15 @@ const col = legacyCreateColumnHelper<OperatorRequestAdmin>();
 export function OperatorRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const [status, setStatus] = useState<OperatorRequestStatusFilter>("pending");
+  const [status, setStatus] = useState<OperatorRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = useOperatorRequestsQuery({ status });
   const [deciding, setDeciding] = useState<{ request: OperatorRequestAdmin; decision: OperatorRequestDecision } | null>(
     null,
   );
   const statusLabels: Record<OperatorRequestStatusFilter, string> = {
-    pending: formatMessage({ id: "page.operatorRequests.filter.pending", defaultMessage: "Pending" }),
-    approved: formatMessage({ id: "page.operatorRequests.filter.approved", defaultMessage: "Approved" }),
-    rejected: formatMessage({ id: "page.operatorRequests.filter.rejected", defaultMessage: "Rejected" }),
+    [OperatorRequestStatus.Pending]: formatMessage({ id: "page.operatorRequests.filter.pending", defaultMessage: "Pending" }),
+    [OperatorRequestStatus.Approved]: formatMessage({ id: "page.operatorRequests.filter.approved", defaultMessage: "Approved" }),
+    [OperatorRequestStatus.Rejected]: formatMessage({ id: "page.operatorRequests.filter.rejected", defaultMessage: "Rejected" }),
     all: formatMessage({ id: "page.operatorRequests.filter.all", defaultMessage: "All" }),
   };
 
@@ -73,12 +71,12 @@ export function OperatorRequestsPage(): ReactElement {
         header: formatMessage({ id: "page.operatorRequests.columns.actions", defaultMessage: "Actions" }),
         enableSorting: false,
         cell: ({ row }) =>
-          row.original.status === "pending" ? (
+          row.original.status === OperatorRequestStatus.Pending ? (
             <div className="flex justify-start gap-2">
               <Button
                 type="button"
                 size="xs"
-                onClick={() => setDeciding({ request: row.original, decision: "approve" })}
+                onClick={() => setDeciding({ request: row.original, decision: OperatorRequestDecision.Approve })}
               >
                 {formatMessage({ id: "page.operatorRequests.approve", defaultMessage: "Approve" })}
               </Button>
@@ -86,7 +84,7 @@ export function OperatorRequestsPage(): ReactElement {
                 type="button"
                 size="xs"
                 variant="secondary"
-                onClick={() => setDeciding({ request: row.original, decision: "reject" })}
+                onClick={() => setDeciding({ request: row.original, decision: OperatorRequestDecision.Reject })}
               >
                 {formatMessage({ id: "page.operatorRequests.reject", defaultMessage: "Reject" })}
               </Button>
@@ -146,7 +144,7 @@ export function OperatorRequestsPage(): ReactElement {
               nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
               pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
               empty={
-                status === "pending"
+                status === OperatorRequestStatus.Pending
                   ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
                   : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
               }
@@ -156,7 +154,7 @@ export function OperatorRequestsPage(): ReactElement {
       </Frame>
       <DecideOperatorRequestDialog
         request={deciding?.request ?? null}
-        decision={deciding?.decision ?? "approve"}
+        decision={deciding?.decision ?? OperatorRequestDecision.Approve}
         onClose={() => setDeciding(null)}
       />
     </>

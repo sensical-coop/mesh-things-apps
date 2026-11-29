@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { href, routes } from "../src/router/router.ts";
 
 test("href fills $params from the frozen route map", () => {

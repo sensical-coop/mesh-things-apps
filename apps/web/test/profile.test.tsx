@@ -1,0 +1,257 @@
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import type { OwnerProfile, OwnerWithApiKey } from "@mtt/contracts";
+import { http, HttpResponse } from "msw";
+import { expect, test } from "vitest";
+import { ownerProfile } from "./fixtures.ts";
+import { renderApp } from "./render.tsx";
+import { API, server, signedOut } from "./server.ts";
+
+const CURRENT = "current-passphrase";
+const NEXT = "next-passphrase-1";
+
+/** An operator on the profile page (members would also be offered the operator-request panel). */
+function signedInOperator(owner: OwnerProfile = ownerProfile({ role: "operator" })) {
+  let session: OwnerProfile | null = owner;
+  server.use(
+    http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
+    http.get(`${API}/owners`, () => HttpResponse.json([])),
+  );
+  return { endSession: () => (session = null) };
+}
+
+async function openChangePassword(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Change password" }));
+  return screen.findByRole("dialog");
+}
+
+async function fillPasswords(user: ReturnType<typeof userEvent.setup>, current: string, next: string, confirm = next) {
+  await user.type(await screen.findByLabelText("Current password"), current);
+  await user.type(screen.getByLabelText("New password"), next);
+  await user.type(screen.getByLabelText("Confirm new password"), confirm);
+}
+
+const dialogSubmit = () => screen.getAllByRole("button", { name: "Change password" }).at(-1)!;
+
+test("changing the password sends the current and new one and closes the dialog", async () => {
+  signedInOperator();
+  const sent: unknown[] = [];
+  server.use(
+    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ detail: "changed" });
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, CURRENT, NEXT);
+  await user.click(dialogSubmit());
+
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+  expect(sent).toEqual([{ current_password: CURRENT, new_password: NEXT }]);
+});
+
+test("a new password equal to the current one is refused before any request", async () => {
+  signedInOperator();
+  const sent: unknown[] = [];
+  server.use(
+    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ detail: "changed" });
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, CURRENT, CURRENT);
+  await user.click(dialogSubmit());
+
+  expect(await screen.findByText("The new password must be different from the current one.")).toBeTruthy();
+  expect(sent).toEqual([]);
+});
+
+test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
+  signedInOperator();
+  const sent: unknown[] = [];
+  server.use(
+    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ detail: "changed" });
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, CURRENT, NEXT, `${NEXT}x`);
+  await user.click(dialogSubmit());
+
+  expect(await screen.findByText("Passwords don't match.")).toBeTruthy();
+  expect(sent).toEqual([]);
+});
+
+test("a wrong current password shows the API's message on its field and the dialog stays open", async () => {
+  signedInOperator();
+  server.use(
+    http.post(`${API}/owners/me/change-password`, () =>
+      HttpResponse.json({ current_password: ["Current password is incorrect."] }, { status: 400 }),
+    ),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, "wrong-passphrase", NEXT);
+  await user.click(dialogSubmit());
+
+  expect(await screen.findByText("Current password is incorrect.")).toBeTruthy();
+  expect(screen.getByText("The password was not changed. Check the fields and try again.")).toBeTruthy();
+  expect(screen.getByRole("dialog")).toBeTruthy();
+});
+
+test("a too-weak new password shows the API's reason on the new-password field", async () => {
+  signedInOperator();
+  server.use(
+    http.post(`${API}/owners/me/change-password`, () =>
+      HttpResponse.json({ new_password: ["This password is too common."] }, { status: 400 }),
+    ),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, CURRENT, NEXT);
+  await user.click(dialogSubmit());
+
+  expect(await screen.findByText("This password is too common.")).toBeTruthy();
+});
+
+test("generating a new API key shows the key the API returned", async () => {
+  signedInOperator();
+  let rotations = 0;
+  server.use(
+    http.post(`${API}/owners/me/rotate-key`, () => {
+      rotations += 1;
+      const rotated: OwnerWithApiKey = { ...ownerProfile({ role: "operator" }), api_key: "mtt_brand_new_key" };
+      return HttpResponse.json(rotated);
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Generate new key" }));
+  await screen.findByRole("dialog");
+  expect(rotations).toBe(0);
+  await user.click(screen.getAllByRole("button", { name: "Generate new key" }).at(-1)!);
+
+  expect(await screen.findByText("mtt_brand_new_key")).toBeTruthy();
+  expect(rotations).toBe(1);
+});
+
+test("a failed rotation says the current key still works", async () => {
+  signedInOperator();
+  server.use(http.post(`${API}/owners/me/rotate-key`, () => HttpResponse.json({}, { status: 500 })));
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Generate new key" }));
+  await screen.findByRole("dialog");
+  const buttons = screen.getAllByRole("button", { name: "Generate new key" });
+  await user.click(buttons.at(-1)!);
+
+  expect(await screen.findByText("No new key was generated. The current one still works. Try again.")).toBeTruthy();
+});
+
+test("saving the profile sends the edited name and email", async () => {
+  signedInOperator();
+  const sent: unknown[] = [];
+  server.use(
+    http.put(`${API}/owners/me`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json(ownerProfile({ role: "operator", name: "Olu B" }));
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  const name = await screen.findByLabelText("Name");
+  await user.clear(name);
+  await user.type(name, "Olu B");
+  await user.click(screen.getAllByRole("button", { name: /^Save/ })[0]!);
+
+  await expect.poll(() => sent).toEqual([{ name: "Olu B", email: "olu@example.test" }]);
+});
+
+test("a taken email is reported on the email field", async () => {
+  signedInOperator();
+  server.use(
+    http.put(`${API}/owners/me`, () => HttpResponse.json({ email: ["That email is already in use."] }, { status: 400 })),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await screen.findByLabelText("Name");
+  await user.click(screen.getAllByRole("button", { name: /^Save/ })[0]!);
+
+  expect(await screen.findByText("That email is already in use.")).toBeTruthy();
+});
+
+test("deleting the account sends the request and leaves the console for the login page", async () => {
+  const api = signedInOperator();
+  let deleted = 0;
+  server.use(
+    http.delete(`${API}/owners/me`, () => {
+      deleted += 1;
+      api.endSession();
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const { router } = renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Delete account" }));
+  await screen.findByRole("dialog");
+  expect(deleted).toBe(0);
+  await user.click(screen.getAllByRole("button", { name: "Delete account" }).at(-1)!);
+
+  await expect.poll(() => router.state.location.pathname).toBe("/login");
+  expect(deleted).toBe(1);
+});
+
+test("cancelling the delete dialog sends nothing", async () => {
+  signedInOperator();
+  let deleted = 0;
+  server.use(
+    http.delete(`${API}/owners/me`, () => {
+      deleted += 1;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  const { router } = renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Delete account" }));
+  await screen.findByRole("dialog");
+  await user.click(screen.getByRole("button", { name: "Cancel" }));
+
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+  expect(deleted).toBe(0);
+  expect(router.state.location.pathname).toBe("/console/profile");
+});
+
+test("a failed deletion keeps the account and the owner in the console", async () => {
+  signedInOperator();
+  server.use(http.delete(`${API}/owners/me`, () => HttpResponse.json({}, { status: 500 })));
+  const { router } = renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Delete account" }));
+  await screen.findByRole("dialog");
+  await user.click(screen.getAllByRole("button", { name: "Delete account" }).at(-1)!);
+
+  expect(await screen.findByText("The account was not deleted. Try again.")).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/console/profile");
+});

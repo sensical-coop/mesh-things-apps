@@ -8,6 +8,7 @@ import { Kpi } from "@/components/kpi/kpi";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { formatBytes, groupByDay, summarizeArchive } from "@/features/archive/model";
+import { ExportFormat } from "@mtt/domain/export/status";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { ArchiveDayRow } from "@/features/archive/ui/archive-day-row";
 import { cn } from "@mtt/ui/utils";
@@ -136,7 +137,7 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
                           onToggle={() => toggle(day.dt)}
                           exporting={requested.pending}
                           onExport={() => {
-                            requested.request(meshId, { format: "parquet", start: day.dt, stop: day.dt });
+                            requested.request(meshId, { format: ExportFormat.Parquet, start: day.dt, stop: day.dt });
                             document.getElementById("archive-exports")?.scrollIntoView({ behavior: "smooth", block: "start" });
                           }}
                         />

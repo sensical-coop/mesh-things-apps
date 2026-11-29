@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useIntl } from "react-intl";
 import { useMe } from "@/features/auth/use-me";
-import { termsLocale, termsStanding, type TermsStanding } from "@/features/terms/model";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import type { TermsStanding } from "@mtt/domain/terms/status";
+import { termsLocale } from "@/features/terms/model";
 import { accountTermsQuery } from "@/features/terms/repository";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 

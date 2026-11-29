@@ -4,7 +4,7 @@ import { Field, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { useIntl } from "react-intl";
-import type { TermsKind } from "@/features/terms/model";
+import type { TermsKind } from "@mtt/domain/terms/Terms";
 import { splitLinks } from "@/lib/text-links";
 import { routes } from "@/router";
 

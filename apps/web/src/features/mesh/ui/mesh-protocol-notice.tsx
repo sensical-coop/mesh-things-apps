@@ -1,5 +1,6 @@
 import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
+import { ProtocolStatus } from "@mtt/domain/mesh/protocol";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { WarningBanner } from "@/components/warning-banner";
@@ -42,7 +43,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
       </WarningBanner>,
     );
   }
-  if (mesh.protocol_status === "deprecated") {
+  if (mesh.protocol_status === ProtocolStatus.Deprecated) {
     banners.push(
       <WarningBanner
         key="deprecated"
@@ -69,7 +70,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
       </WarningBanner>,
     );
   }
-  if (mesh.protocol_status === "sunset") {
+  if (mesh.protocol_status === ProtocolStatus.Sunset) {
     banners.push(
       <WarningBanner
         key="sunset"

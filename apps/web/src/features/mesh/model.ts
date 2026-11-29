@@ -1,24 +1,15 @@
 import type { Mesh, OwnerProfile } from "@mtt/contracts";
-import { termsStanding, type TermsStanding } from "../terms/model.ts";
+import { canWriteMesh } from "@mtt/domain/authz/authz";
+import { SourceStatus } from "@mtt/domain/source/status";
+import { principalOf } from "../auth/principal.ts";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { TermsStanding } from "@mtt/domain/terms/status";
 
 /** Select value for "no source": the instance's own broker. */
 export const DEFAULT_BROKER = "default";
 
 export function meshTitle(mesh: Pick<Mesh, "channel_id" | "label">): string {
   return mesh.label?.trim() || mesh.channel_id;
-}
-
-/**
- * Mirrors the API's write rule: only the mesh's owner (or a superuser) may
- * change it. Public meshes are read-only for everyone else. An
- * unknown caller can't edit, so write affordances stay hidden while `me` loads.
- */
-export function canEditMesh(
-  mesh: Pick<Mesh, "owner_id">,
-  me: Pick<OwnerProfile, "id" | "is_superuser"> | undefined,
-): boolean {
-  if (!me) return false;
-  return me.is_superuser === true || mesh.owner_id === me.id;
 }
 
 /**
@@ -75,25 +66,30 @@ export function meshStatus(
 ): MeshStatus {
   if (mesh.source_id === undefined) return { kind: "hidden" };
   if (mesh.source_id !== null) {
-    if (context.sourceStatus === "paused") return { kind: "sourcePaused" };
-    if (context.sourceStatus === "disconnected") return { kind: "sourceDisconnected" };
-    if (context.sourceStatus === "connected") return { kind: "active" };
+    if (context.sourceStatus === SourceStatus.Paused) return { kind: "sourcePaused" };
+    if (context.sourceStatus === SourceStatus.Disconnected) return { kind: "sourceDisconnected" };
+    if (context.sourceStatus === SourceStatus.Connected) return { kind: "active" };
     return { kind: "sourceUnknown" };
   }
   if (!context.termsEnforced) return { kind: "active" };
   const standing = meshTermsStanding(mesh, context.currentTermsVersion, context.now);
   switch (standing) {
-    case "lapsed":
+    case TermsStanding.Lapsed:
       return { kind: "scheduledForDeletion", since: mesh.paused_at ?? mesh.terms_expires_at ?? null };
-    case "outdated":
+    case TermsStanding.Outdated:
       return { kind: "termsChanged" };
-    case "expiring":
+    case TermsStanding.Expiring:
       return { kind: "renewSoon", expiresAt: mesh.terms_expires_at ?? "" };
-    case "none":
+    case TermsStanding.None:
       return { kind: "termsNotAccepted" };
     default:
       return { kind: "active" };
   }
+}
+
+/** Whether the caller may change the mesh; unknown while `me` loads, so write affordances stay hidden. */
+export function canEditMesh(mesh: Pick<Mesh, "owner_id">, me: OwnerProfile | undefined): boolean {
+  return me !== undefined && canWriteMesh(principalOf(me), { ownerId: mesh.owner_id });
 }
 
 /** For sorting the Status column: most urgent first. */
@@ -108,27 +104,3 @@ export const MESH_STATUS_RANK: Record<MeshStatus["kind"], number> = {
   active: 7,
   hidden: 8,
 };
-
-/**
- * Whether a PSK is blank or a one-byte index key such as `AQ==`, which anyone can decrypt.
- * Mirrors the API, which allows gateway discovery on such a key only for operators.
- */
-export function isWellKnownPsk(pskB64: string | null | undefined): boolean {
-  if (!pskB64) return true;
-  try {
-    return atob(pskB64).length <= 1;
-  } catch {
-    return false;
-  }
-}
-
-/**
- * Whether turning on gateway discovery would be refused for someone who is not an operator.
- * `typedPsk` is the PSK field ("" keeps the current key); `currentPsk` is undefined when not loaded,
- * in which case the API decides.
- */
-export function discoveryNeedsOperator(discover: boolean, typedPsk: string, currentPsk: string | null | undefined): boolean {
-  if (!discover) return false;
-  if (typedPsk !== "") return isWellKnownPsk(typedPsk);
-  return currentPsk !== undefined && isWellKnownPsk(currentPsk);
-}

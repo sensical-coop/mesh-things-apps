@@ -1,15 +1,13 @@
-import type { ArchiveCredentials, ArchivePartition, DeviceRead, OwnerProfile } from "@mtt/contracts";
+import type { ArchiveCredentials, ArchivePartition, DeviceRead } from "@mtt/contracts";
+import { canReadArchive } from "@mtt/domain/authz/authz";
+import { principalOf } from "../auth/principal.ts";
 
-/**
- * Mirrors the API: the archive of a mesh is read by its owner while an operator, and by
- * superusers; devices are archived only there. Unknown while `me` loads.
- */
-export function canUseArchive(
-  me: Pick<OwnerProfile, "id" | "is_superuser" | "role"> | undefined,
-  meshOwnerId: string | undefined,
-): boolean {
+type Me = Parameters<typeof principalOf>[0];
+
+/** Unknown while `me` loads. */
+export function canUseArchive(me: Me | undefined, meshOwnerId: string | undefined): boolean {
   if (!me || !meshOwnerId) return false;
-  return me.is_superuser === true || (me.role === "operator" && meshOwnerId === me.id);
+  return canReadArchive(principalOf(me), { ownerId: meshOwnerId });
 }
 
 /**
@@ -18,7 +16,7 @@ export function canUseArchive(
  */
 export function canArchiveDevice(
   device: Pick<DeviceRead, "archive_enabled">,
-  me: Pick<OwnerProfile, "id" | "is_superuser" | "role"> | undefined,
+  me: Me | undefined,
   meshOwnerId: string | undefined,
 ): boolean {
   return device.archive_enabled !== undefined && canUseArchive(me, meshOwnerId);

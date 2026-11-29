@@ -1,22 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { isHostPort, isPlainTopic, validateSource } from "../../src/source/Source";
+import { validateSource } from "../../src/source/Source.ts";
 
 describe("source", () => {
   it("accepts host:port and refuses anything else", () => {
-    expect(isHostPort("mqtt.meshtastic.org:1883")).toBe(true);
-    expect(isHostPort("[::1]:8883")).toBe(true);
-    expect(isHostPort("mqtt.meshtastic.org")).toBe(false);
-    expect(isHostPort(":1883")).toBe(false);
-    expect(isHostPort("host:0")).toBe(false);
-    expect(isHostPort("host:65536")).toBe(false);
-    expect(isHostPort("host:88a")).toBe(false);
+    const server = (value: string) => validateSource({ server: value }).server;
+    expect(server("mqtt.meshtastic.org:1883")).toBeUndefined();
+    expect(server("[::1]:8883")).toBeUndefined();
+    for (const bad of ["mqtt.meshtastic.org", ":1883", "host:0", "host:65536", "host:88a"]) expect(server(bad)).toBeDefined();
   });
 
   it("refuses $share and $SYS topics", () => {
-    expect(isPlainTopic("msh/EU_868/2/e/MyChannel/#")).toBe(true);
-    expect(isPlainTopic("$SYS/#")).toBe(false);
-    expect(isPlainTopic("$share/g/msh/#")).toBe(false);
-    expect(isPlainTopic("")).toBe(false);
+    const topic = (value: string) => validateSource({ topic: value }).topic;
+    expect(topic("msh/EU_868/2/e/MyChannel/#")).toBeUndefined();
+    for (const bad of ["$SYS/#", "$share/g/msh/#", ""]) expect(topic(bad)).toBeDefined();
   });
 
   it("reports each bad field with the API's message", () => {

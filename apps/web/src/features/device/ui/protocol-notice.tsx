@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { WarningBanner } from "@/components/warning-banner";
-import { deviceProtocolMismatch } from "../model";
+import { protocolMismatch } from "@mtt/domain/mesh/protocol";
 
 export type DeviceProtocolNoticeProps = {
   device: Pick<DeviceRead, "protocol" | "observed_protocol" | "firmware_protocol" | "protocol_mismatch">;
@@ -14,7 +14,12 @@ export type DeviceProtocolNoticeProps = {
 /** On the device page while its readings are lost or misread under its mesh's protocol. */
 export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNoticeProps): ReactElement | null {
   const { formatMessage } = useIntl();
-  const mismatch = deviceProtocolMismatch(device);
+  const mismatch = protocolMismatch({
+    protocol: device.protocol,
+    observedProtocol: device.observed_protocol,
+    firmwareProtocol: device.firmware_protocol,
+    mismatch: device.protocol_mismatch,
+  });
   if (!mismatch) return null;
   const message = {
     unsupported: formatMessage(

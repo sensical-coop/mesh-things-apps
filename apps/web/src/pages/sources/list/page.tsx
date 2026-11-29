@@ -16,7 +16,9 @@ import { sourcesQueryKey, useSourcesQuery } from "@/features/source/queries";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
-import { termsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { TermsStanding } from "@mtt/domain/terms/status";
+import type { TermsAcceptance } from "@/features/terms/model";
 import { useSourceTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
@@ -121,7 +123,7 @@ export function SourcesPage(): ReactElement {
                   </span>
                   <TermsStandingChip standing={standing} />
                   {/* Only the operator who created a source accepts its terms. */}
-                  {standing !== "ok" && row.created_by_id === meId ? (
+                  {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
                     <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
                       {formatMessage({ id: "page.sources.list.renew", defaultMessage: "Renew" })}
                     </Button>

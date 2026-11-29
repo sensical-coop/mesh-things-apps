@@ -5,7 +5,7 @@ import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { useRefreshMe } from "@/features/auth/queries";
-import { secondsUntilResendAllowed } from "@/features/auth/resend-cooldown";
+import { secondsUntilResendAllowed } from "@mtt/domain/owner/verification";
 
 export function ResendVerificationButton({ sentAt }: { sentAt: string | null }): ReactElement {
   const { formatMessage } = useIntl();

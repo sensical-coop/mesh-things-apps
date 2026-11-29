@@ -1,3 +1,4 @@
+import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { OperatorRequestCreate } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
@@ -35,9 +36,9 @@ export function OperatorRolePanel(): ReactElement | null {
     ...operatorRequestRepository.mine(),
     enabled: canRequest,
     retry: false,
-    refetchInterval: (query) => (query.state.data?.status === "pending" ? 30_000 : false),
+    refetchInterval: (query) => (query.state.data?.status === OperatorRequestStatus.Pending ? 30_000 : false),
   });
-  const approved = mine.data?.status === "approved";
+  const approved = mine.data?.status === OperatorRequestStatus.Approved;
   useEffect(() => {
     // Approved: the role changed, so refresh `me` and the Sources tab appears.
     if (approved && !isOperator) void queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
@@ -77,7 +78,7 @@ export function OperatorRolePanel(): ReactElement | null {
 
   const request = mine.data;
   const neverAsked = mine.data === null;
-  const canAskAgain = neverAsked || request?.status === "rejected";
+  const canAskAgain = neverAsked || request?.status === OperatorRequestStatus.Rejected;
   const createStatus = create.error ? readApiError(create.error).status : undefined;
 
   return (
@@ -115,7 +116,7 @@ export function OperatorRolePanel(): ReactElement | null {
                   )}
                   <OperatorRequestStatusChip status={request.status} />
                 </p>
-                {request.status === "pending" ? (
+                {request.status === OperatorRequestStatus.Pending ? (
                   <StatusCopy>
                     {formatMessage({
                       id: "feature.operatorRequest.panel.pending",

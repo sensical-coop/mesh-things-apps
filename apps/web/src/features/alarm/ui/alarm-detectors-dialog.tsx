@@ -1,4 +1,5 @@
 import { DetectorEnum } from "@mtt/contracts";
+import { validRangeIsPair } from "@mtt/domain/measurement/detectors";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,7 +64,9 @@ export function AlarmDetectorsDialog({
     });
     const min = String(form.get("valid_min") ?? "").trim();
     const max = String(form.get("valid_max") ?? "").trim();
-    if ((min === "") !== (max === "")) {
+    const validMin = min === "" ? null : Number(min);
+    const validMax = max === "" ? null : Number(max);
+    if (!validRangeIsPair(validMin, validMax)) {
       setError(
         formatMessage({
           id: "feature.alarm.detectorsDialog.rangePairError",
@@ -80,8 +83,8 @@ export function AlarmDetectorsDialog({
         measurementId: row.id,
         data: {
           enabled_detectors: enabledDetectors,
-          valid_min: min === "" ? null : Number(min),
-          valid_max: max === "" ? null : Number(max),
+          valid_min: validMin,
+          valid_max: validMax,
         },
       });
       await queryClient.invalidateQueries({ queryKey: deviceRepository.measurementsKey(deviceUuid) });

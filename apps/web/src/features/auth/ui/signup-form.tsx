@@ -1,3 +1,4 @@
+import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
@@ -199,7 +200,7 @@ export function SignupForm(): ReactElement {
                 name="password"
                 type="password"
                 required
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 onChange={(event) => onCredential("password", event.currentTarget.value)}
               />
@@ -214,7 +215,7 @@ export function SignupForm(): ReactElement {
                 name="confirm_password"
                 type="password"
                 required
-                minLength={8}
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 aria-invalid={passwordMismatch || undefined}
                 onChange={(event) => onCredential("confirm", event.currentTarget.value)}
