@@ -1,13 +1,12 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { useQuery } from "@tanstack/react-query";
-import { Link, Navigate, notFound, useParams } from "@tanstack/react-router";
+import { Link, notFound, useParams } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { canDecideOperatorRequests } from "@/features/operator-request/model";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 import {
   DecideOperatorRequestDialog,
@@ -23,17 +22,11 @@ import { routes } from "@/router";
 export function OperatorRequestPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const { me, ownerName } = useOwnerDirectory();
-  const allowed = canDecideOperatorRequests(me);
+  const { ownerName } = useOwnerDirectory();
   const { requestId } = useParams({ from: routes.operatorRequest });
-  const request = useQuery({
-    ...operatorRequestRepository.retrieve(requestId),
-    enabled: allowed,
-  });
+  const request = useQuery(operatorRequestRepository.retrieve(requestId));
   if (isNotFoundError(request.error)) throw notFound();
   const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
-
-  if (me && !allowed) return <Navigate to={routes.meshes} replace />;
 
   const row = request.data;
   return (

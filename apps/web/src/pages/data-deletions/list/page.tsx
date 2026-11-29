@@ -4,14 +4,13 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { Link, Navigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import {
   DATA_DELETION_STATUSES,
-  canSeeDataDeletions,
   isOverdue,
   type DataDeletionStatusFilter,
 } from "@/features/data-deletion/model";
@@ -31,13 +30,12 @@ const col = legacyCreateColumnHelper<DataDeletion>();
 export function DataDeletionsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const { me, ownerName } = useOwnerDirectory();
-  const allowed = canSeeDataDeletions(me);
+  const { ownerName } = useOwnerDirectory();
   const [status, setStatus] = useState<DataDeletionStatusFilter>("pending");
-  const deletions = useQuery({ ...dataDeletionRepository.list({ status }), enabled: allowed });
+  const deletions = useQuery(dataDeletionRepository.list({ status }));
   // Names for meshes and sources that still exist; a deleted mesh shows its id.
-  const meshes = useQuery({ ...meshRepository.list(), enabled: allowed });
-  const sources = useQuery({ ...sourceRepository.list(), enabled: allowed });
+  const meshes = useQuery(meshRepository.list());
+  const sources = useQuery(sourceRepository.list());
   const meshById = useMemo(() => new Map((meshes.data ?? []).map((mesh) => [mesh.id, mesh])), [meshes.data]);
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
@@ -160,8 +158,6 @@ export function DataDeletionsPage(): ReactElement {
     ],
     [formatMessage, formatWhen, meshById, sourceById, ownerName, reasonLabels],
   );
-
-  if (me && !allowed) return <Navigate to={routes.meshes} replace />;
 
   return (
     <>
