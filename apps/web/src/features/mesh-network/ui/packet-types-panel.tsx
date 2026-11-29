@@ -23,6 +23,7 @@ export function PacketTypesPanel({ traffic, receptions }: { traffic: MeshTraffic
     >
       <ShareDonut
         label={title}
+        unit={formatMessage({ id: "page.meshes.detail.network.types.unit", defaultMessage: "receptions" })}
         slices={traffic.map((row) => ({ name: portnumLabel(row.name), value: row.receptions }))}
         total={receptions}
       />

@@ -34,6 +34,7 @@ export function BusiestNodesPanel({
       {nodes.length ? (
         <ShareDonut
           label={title}
+          unit={formatMessage({ id: "page.meshes.detail.network.nodes.unit", defaultMessage: "packets" })}
           slices={nodes.map((row) => ({ name: trafficNodeLabel(row, byUuid, deviceTitle), value: row.packets }))}
           total={packets}
         />
