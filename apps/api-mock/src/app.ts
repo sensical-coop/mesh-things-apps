@@ -30,14 +30,14 @@ import {
   StepCalibrationRequest,
   TelemetryVariantMeasurementUpdate,
 } from "@mtt/contracts";
-import { matchesDeviceFilter, type Device } from "@mtt/domain/device/Device";
+import { deviceFilterValue, type Device } from "@mtt/domain/device/Device";
 import {
   matchesTelemetryVariantFilter,
   parseTelemetryVariantFilter,
   type TelemetryVariantFilter,
 } from "@mtt/domain/device/TelemetryVariantFilter";
 import type { MeasurementType } from "@mtt/domain/measurement/Measurement";
-import { DEFAULT_PROTOCOL, type Mesh } from "@mtt/domain/mesh/Mesh";
+import { DEFAULT_PROTOCOL, meshFilterValue, type Mesh } from "@mtt/domain/mesh/Mesh";
 import { PROTOCOLS, protocolError } from "./protocols";
 import {
   canDecideOperatorRequests,
@@ -75,7 +75,7 @@ import {
   type TermsKind,
   type TermsLocale,
 } from "./features/terms/terms";
-import { parseListFilters } from "@mtt/domain/shared/list-filter";
+import { matchesListFilters, parseListFilters, type ListFilter } from "@mtt/contracts/list-filter";
 import { NIL_UUID, newId, nowIso } from "@mtt/domain/shared/ids";
 import { Hono, type Context } from "hono";
 import { cors } from "hono/cors";
@@ -273,8 +273,10 @@ function applySetCookie(c: Context, headers: Headers) {
   if (single) c.header("Set-Cookie", single, { append: true });
 }
 
-async function visibleMeshes(store: Store, actor: Actor, filters?: Parameters<Store["meshes"]["list"]>[0]) {
-  return (await store.meshes.list(filters)).filter((mesh) => canReadMesh(actor, mesh));
+async function visibleMeshes(store: Store, actor: Actor, filters: ListFilter[] = []) {
+  return (await store.meshes.list()).filter(
+    (mesh) => canReadMesh(actor, mesh) && matchesListFilters((field) => meshFilterValue(mesh, field), filters),
+  );
 }
 
 /** A rejected registration is the mesh owner's business, not a viewer's. */
@@ -1092,9 +1094,10 @@ export async function createApp(store?: Store, auth: MockAuth = createMockAuth()
     if ("error" in variants) return c.json(variants.error, 400);
     const devices = (await devicesFor(db, actor)).filter(
       (device) =>
-        matchesDeviceFilter(device, {
-          extra: queryFilters(c, ["mesh_id", "is_gateway", "is_allowed", "has_postprocessing", "label"]),
-        }) && reportsVariants(device, variants.filter),
+        matchesListFilters(
+          (field) => deviceFilterValue(device, field),
+          queryFilters(c, ["mesh_id", "is_gateway", "is_allowed", "has_postprocessing", "label"]),
+        ) && reportsVariants(device, variants.filter),
     );
     return c.json(await devicesJson(actor, devices));
   });

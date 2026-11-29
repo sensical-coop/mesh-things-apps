@@ -20,7 +20,7 @@ import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMe } from "@/features/auth/use-me";
 import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { matchesListQuery } from "@/lib/list-filter";
+import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";

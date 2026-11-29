@@ -1,16 +1,13 @@
-import { Mesh, meshFilterValue } from "@mtt/domain/mesh/Mesh";
+import { Mesh } from "@mtt/domain/mesh/Mesh";
 import type { MeshCreate } from "@mtt/domain/mesh/Mesh";
 import type { IMeshRepository } from "@mtt/domain/mesh/IMeshRepository";
 import { newId, nowIso } from "@mtt/domain/shared/ids";
-import { matchesListFilters, type ListFilter } from "@mtt/domain/shared/list-filter";
 
 export class MemoryMeshes implements IMeshRepository {
   readonly items = new Map<string, Mesh>();
 
-  async list(filters?: ListFilter[]): Promise<Mesh[]> {
-    const items = [...this.items.values()];
-    if (!filters?.length) return items;
-    return items.filter((mesh) => matchesListFilters((field) => meshFilterValue(mesh, field), filters));
+  async list(): Promise<Mesh[]> {
+    return [...this.items.values()];
   }
 
   async get(id: string): Promise<Mesh | null> {

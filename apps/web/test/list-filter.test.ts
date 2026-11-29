@@ -1,9 +1,30 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { listQueryBoolean, matchesListQuery, parseListQuery } from "../src/lib/list-filter.ts";
+import {
+  listQueryBoolean,
+  matchesListFilters,
+  matchesListQuery,
+  parseListFilters,
+  parseListFilterValue,
+  parseListQuery,
+} from "@mtt/contracts/list-filter";
 
 const hill: Record<string, string> = { label: "Hill", status: "active", source: "default", devices: "true" };
 const get = (field: string) => hill[field];
+
+test("parseListFilterValue reads unknown operators and bare values as is, and drops an empty scalar", () => {
+  assert.deepEqual(parseListFilterValue("contains:Hill"), { operator: "contains", values: ["Hill"] });
+  assert.deepEqual(parseListFilterValue("true"), { operator: "is", values: ["true"] });
+  assert.deepEqual(parseListFilterValue("nope:x"), { operator: "is", values: ["nope:x"] });
+  assert.deepEqual(parseListFilterValue("empty:"), { operator: "empty", values: [] });
+  assert.equal(parseListFilterValue("contains:"), null);
+});
+
+test("matchesListFilters filters store rows from a parsed query", () => {
+  const filters = parseListFilters({ label: "contains:ill", channel_id: undefined });
+  assert.equal(matchesListFilters(get, filters), true);
+  assert.equal(matchesListFilters((field) => (field === "label" ? "River" : undefined), filters), false);
+});
 
 test("parseListQuery reads the smart-filter wire", () => {
   assert.deepEqual(parseListQuery("label=contains%3Ahi&status=is_any_of%3Aactive%7CrenewSoon"), [

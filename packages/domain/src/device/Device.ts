@@ -1,5 +1,3 @@
-import { matchesListFilters, type ListFilter } from "../shared/list-filter";
-
 export type DeviceProps = {
   uuid: string;
   nodeId: number;
@@ -47,7 +45,6 @@ export type DeviceListFilter = {
   isGateway?: boolean;
   isAllowed?: boolean;
   hasPostprocessing?: boolean;
-  extra?: ListFilter[];
 };
 
 export class Device implements DeviceProps {
@@ -152,9 +149,6 @@ export function matchesDeviceFilter(device: Device, filters?: DeviceListFilter):
   if (filters.isAllowed !== undefined && device.isAllowed !== filters.isAllowed) return false;
   if (filters.hasPostprocessing !== undefined && device.hasPostprocessing() !== filters.hasPostprocessing) {
     return false;
-  }
-  if (filters.extra?.length) {
-    return matchesListFilters((field) => deviceFilterValue(device, field), filters.extra);
   }
   return true;
 }
