@@ -1,4 +1,4 @@
-import type { DeviceRead, MeshSignalBucket, MeshTraffic, Point, RfLink } from "@mtt/contracts";
+import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { devicePosition } from "../device/model.ts";
 
@@ -68,6 +68,15 @@ export function fillSignalBuckets(buckets: MeshSignalBucket[], step: number): Me
     const bucket = first.bucket + index * step;
     return { bucket, receptions: heard.get(bucket.toFixed(2)) ?? 0 };
   });
+}
+
+/** Hop counts from direct to the farthest heard, missing ones as 0, unreported last. */
+export function fillHops(hops: MeshHops[]): MeshHops[] {
+  const known = new Map(hops.flatMap((row) => (row.hops == null ? [] : [[row.hops, row.packets] as const])));
+  const farthest = Math.max(-1, ...known.keys());
+  const filled = Array.from({ length: farthest + 1 }, (_, hops) => ({ hops, packets: known.get(hops) ?? 0 }));
+  const unreported = hops.find((row) => row.hops == null);
+  return unreported ? [...filled, unreported] : filled;
 }
 
 /** `TEXT_MESSAGE_APP` -> `text message`: Meshtastic's portnum name without the shouting. */

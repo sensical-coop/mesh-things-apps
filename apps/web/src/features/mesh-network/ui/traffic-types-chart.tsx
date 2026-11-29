@@ -36,6 +36,7 @@ export function TrafficTypesChart({
 
   return (
     <KpiPanel
+      className="bg-background-secondary-default"
       icon={RiStackLine}
       label={formatMessage({ id: "page.meshes.detail.network.trafficChart", defaultMessage: "Receptions over time" })}
       hint={formatMessage(

@@ -1,5 +1,5 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
-import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
+import { RiBaseStationLine, RiBroadcastLine, RiNodeTree, RiPulseLine, RiRouteLine, RiSignalTowerLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
@@ -7,9 +7,8 @@ import { SeriesChart } from "@/components/series/series-chart";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { cx } from "@mtt/ui/utils";
-import { fillSignalBuckets, windowMs } from "../model";
-import type { RankedBar } from "./ranked-bars";
-import { BarsFrame } from "./bars-frame";
+import { fillHops, fillSignalBuckets, windowMs } from "../model";
+import { type HistogramColumn, HistogramPanel } from "./histogram-panel";
 import { BusiestNodesTable } from "./busiest-nodes-table";
 import { GatewayPairsTable } from "./gateway-pairs-table";
 import { GatewaysTable } from "./gateways-table";
@@ -18,6 +17,8 @@ import { StatsSection } from "./stats-section";
 import { TrafficTypesChart } from "./traffic-types-chart";
 
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
+// Panels float on the white console card, like the KPIs above them.
+const PANEL = "bg-background-secondary-default";
 // The API's signal bucket sizes (`SIGNAL_STEPS` in the backend's mesh_stats).
 const SNR_STEP = 2.5;
 const RSSI_STEP = 10;
@@ -45,8 +46,9 @@ export function NetworkFigures({
     { start: formatWhen(stats.hourly_start) },
   );
 
-  const hopRows: RankedBar[] = stats.hops.map((row) => ({
+  const hopColumns: HistogramColumn[] = fillHops(stats.hops).map((row) => ({
     key: String(row.hops),
+    tick: row.hops == null ? "?" : String(row.hops),
     label:
       row.hops == null
         ? formatMessage({ id: "page.meshes.detail.network.hops.unknown", defaultMessage: "Not reported" })
@@ -57,18 +59,17 @@ export function NetworkFigures({
               { count: row.hops },
             ),
     value: row.packets,
-    display: formatNumber(row.packets),
   }));
-  // A bucket is its lower bound; the label names the whole step it covers.
-  const signalRows = (buckets: MeshStatsResponse["signal"]["snr"], step: number, unit: string): RankedBar[] =>
+  // A bucket is its lower bound; the tick shows it, the label names the whole step.
+  const signalColumns = (buckets: MeshStatsResponse["signal"]["snr"], step: number, unit: string): HistogramColumn[] =>
     fillSignalBuckets(buckets, step).map((row) => ({
       key: String(row.bucket),
+      tick: formatNumber(row.bucket),
       label: formatMessage(
         { id: "page.meshes.detail.network.signal.range", defaultMessage: "{from} to {to} {unit}" },
         { from: formatNumber(row.bucket), to: formatNumber(row.bucket + step), unit },
       ),
       value: row.receptions,
-      display: formatNumber(row.receptions),
     }));
 
   if (summary.receptions === 0) {
@@ -84,12 +85,9 @@ export function NetworkFigures({
 
   return (
     <>
-      <div
-        className="oa-arrive grid gap-px overflow-hidden rounded-xl border border-separator-border bg-separator-border sm:grid-cols-2 lg:grid-cols-4"
-        role="group"
-      >
+      <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
         <Kpi
-          className="rounded-none!"
+          className={PANEL}
           icon={RiStackLine}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.packets", defaultMessage: "Packets" })}
           value={formatNumber(summary.packets)}
@@ -111,7 +109,7 @@ export function NetworkFigures({
           )}
         />
         <Kpi
-          className="rounded-none!"
+          className={PANEL}
           icon={RiBroadcastLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.perPacket",
@@ -128,7 +126,7 @@ export function NetworkFigures({
           })}
         />
         <Kpi
-          className="rounded-none!"
+          className={PANEL}
           icon={RiNodeTree}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.activeNodes", defaultMessage: "Active nodes" })}
           value={formatNumber(summary.active_nodes)}
@@ -154,7 +152,7 @@ export function NetworkFigures({
             .join(" · ")}
         />
         <Kpi
-          className="rounded-none!"
+          className={PANEL}
           icon={RiPulseLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.utilization",
@@ -176,8 +174,9 @@ export function NetworkFigures({
       </div>
       <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}>
         <TrafficTypesChart traffic={stats.traffic} windowMs={windowMs(stats.window)} window={stats.window} />
-        <div className={cx("grid gap-6", utilization && "lg:grid-cols-2")}>
+        <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
           <SeriesChart
+            className={PANEL}
             points={stats.activity.nodes}
             windowMs={windowMs(stats.activity_window)}
             icon={RiNodeTree}
@@ -193,6 +192,7 @@ export function NetworkFigures({
           {/* Not drawn when no node reports device metrics; the utilization KPI already says so. */}
           {utilization ? (
             <SeriesChart
+              className={PANEL}
               points={utilization.points}
               windowMs={windowMs(stats.window)}
               icon={RiPulseLine}
@@ -227,30 +227,33 @@ export function NetworkFigures({
           receptions={new Map(stats.gateways.map((row) => [row.node_id, row.receptions]))}
           byUuid={byUuid}
         />
-        <div className="grid items-start gap-6 lg:grid-cols-3">
-          <BarsFrame
+        <div className="grid gap-3 lg:grid-cols-3">
+          <HistogramPanel
+            icon={RiRouteLine}
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
-            description={formatMessage({
+            hint={formatMessage({
               id: "page.meshes.detail.network.hops.description",
-              defaultMessage: "Hops per packet until a gateway saw it.",
+              defaultMessage: "Hops per packet until a gateway saw it; 0 is direct.",
             })}
-            rows={hopRows}
+            columns={hopColumns}
           />
-          <BarsFrame
+          <HistogramPanel
+            icon={RiSignalTowerLine}
             title={formatMessage({ id: "page.meshes.detail.network.snr.title", defaultMessage: "SNR" })}
-            description={formatMessage({
+            hint={formatMessage({
               id: "page.meshes.detail.network.snr.description",
               defaultMessage: "Receptions heard over the air (every 2.5 dB).",
             })}
-            rows={signalRows(stats.signal.snr, SNR_STEP, "dB")}
+            columns={signalColumns(stats.signal.snr, SNR_STEP, "dB")}
           />
-          <BarsFrame
+          <HistogramPanel
+            icon={RiBaseStationLine}
             title={formatMessage({ id: "page.meshes.detail.network.rssi.title", defaultMessage: "RSSI" })}
-            description={formatMessage({
+            hint={formatMessage({
               id: "page.meshes.detail.network.rssi.description",
               defaultMessage: "Receptions heard over the air (every 10 dBm).",
             })}
-            rows={signalRows(stats.signal.rssi, RSSI_STEP, "dBm")}
+            columns={signalColumns(stats.signal.rssi, RSSI_STEP, "dBm")}
           />
         </div>
       </StatsSection>

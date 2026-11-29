@@ -329,7 +329,7 @@
   "page.meshes.detail.network.utilizationChart": "Utilización del canal (%)",
   "page.meshes.detail.network.utilizationChartHint": "Ch. Util media de los nodos que envían esa información.",
   "page.meshes.detail.network.hops.count": "{count, plural, one {# salto} other {# saltos}}",
-  "page.meshes.detail.network.hops.description": "Saltos por paquete hasta que un gateway lo recibió.",
+  "page.meshes.detail.network.hops.description": "Saltos por paquete hasta que un gateway lo recibió; 0 es directo.",
   "page.meshes.detail.network.hops.direct": "Directo",
   "page.meshes.detail.network.hops.title": "Saltos",
   "page.meshes.detail.network.hops.unknown": "Sin dato",

@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  fillHops,
   fillSignalBuckets,
   newDevices,
   nodeHex,
@@ -66,6 +67,22 @@ test("fillSignalBuckets runs from the weakest to the strongest bucket with no ga
     ],
   );
   assert.deepEqual(fillSignalBuckets([], 10), []);
+});
+
+test("fillHops counts every hop up to the farthest and keeps unreported last", () => {
+  assert.deepEqual(
+    fillHops([
+      { hops: null, packets: 4 },
+      { hops: 2, packets: 1 },
+      { hops: 0, packets: 9 },
+    ]),
+    [
+      { hops: 0, packets: 9 },
+      { hops: 1, packets: 0 },
+      { hops: 2, packets: 1 },
+      { hops: null, packets: 4 },
+    ],
+  );
 });
 
 test("portnumLabel turns the Meshtastic name into words", () => {

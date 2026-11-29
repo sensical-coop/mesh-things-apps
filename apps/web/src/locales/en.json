@@ -329,7 +329,7 @@
   "page.meshes.detail.network.utilizationChart": "Channel utilization (%)",
   "page.meshes.detail.network.utilizationChartHint": "Mean Ch. Util across nodes that report it.",
   "page.meshes.detail.network.hops.count": "{count,plural,one{# hop} other{# hops}}",
-  "page.meshes.detail.network.hops.description": "Hops per packet until a gateway saw it.",
+  "page.meshes.detail.network.hops.description": "Hops per packet until a gateway saw it; 0 is direct.",
   "page.meshes.detail.network.hops.direct": "Direct",
   "page.meshes.detail.network.hops.title": "Hops",
   "page.meshes.detail.network.hops.unknown": "Not reported",
