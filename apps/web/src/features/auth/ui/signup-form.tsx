@@ -131,6 +131,15 @@ export function SignupForm(): ReactElement {
       );
       return;
     }
+    if (String(form.get("password") ?? "").length < MIN_PASSWORD_LENGTH) {
+      setError(
+        formatMessage(
+          { id: "page.signup.form.error.tooShort", defaultMessage: "Use at least {min} characters for the password." },
+          { min: MIN_PASSWORD_LENGTH },
+        ),
+      );
+      return;
+    }
     if (form.get("password") !== form.get("confirm_password")) {
       setError(mismatchMessage);
       return;

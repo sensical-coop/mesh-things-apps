@@ -9,7 +9,7 @@ import { useMe } from "@/features/auth/use-me";
 import { useDevicesQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
 import { lastDays, requestOf, shiftDay, utcToday } from "@/features/export/model";
-import { daysInRange } from "@mtt/domain/export/Export";
+import { daysInRange, isActive } from "@mtt/domain/export/Export";
 import { ExportFormat } from "@mtt/domain/export/status";
 import { useExportsQuery } from "@/features/export/queries";
 import { useRequestExport } from "@/features/export/use-request-export";
@@ -91,7 +91,13 @@ export function CsvDownloadsPage(): ReactElement {
                 </StatusCopy>
               ) : null}
               {own.length ? (
-                <CsvRequestForm key={draft?.key ?? 0} meshes={own} initial={initial} requested={requested} />
+                <CsvRequestForm
+                  key={draft?.key ?? 0}
+                  meshes={own}
+                  initial={initial}
+                  requested={requested}
+                  busy={(exports.data ?? []).some((row) => isActive(row.status))}
+                />
               ) : null}
               <ExportHistoryHeading
                 description={formatMessage({

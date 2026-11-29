@@ -26,10 +26,12 @@ export type CsvRequestFormProps = {
   meshes: readonly Mesh[];
   initial: CsvRequestDraft;
   requested: RequestExportState;
+  /** One of the owner's downloads is still being built: the API takes one at a time. */
+  busy: boolean;
 };
 
 /** A new CSV download: which mesh, all of its devices or some, and which days. */
-export function CsvRequestForm({ meshes, initial, requested }: CsvRequestFormProps): ReactElement {
+export function CsvRequestForm({ meshes, initial, requested, busy }: CsvRequestFormProps): ReactElement {
   const { formatMessage } = useIntl();
   const [meshId, setMeshId] = useState(initial.meshId);
   const [nodeIds, setNodeIds] = useState<number[] | null>(initial.nodeIds);
@@ -127,9 +129,13 @@ export function CsvRequestForm({ meshes, initial, requested }: CsvRequestFormPro
           setRange(next);
         }}
       />
-      {requested.error ? (
+      {requested.error || busy ? (
         <p className="text-body-regular text-text-secondary" role="status">
-          {requested.error}
+          {requested.error ??
+            formatMessage({
+              id: "feature.export.error.busy",
+              defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
+            })}
         </p>
       ) : null}
       <div className="flex justify-end">
@@ -137,7 +143,7 @@ export function CsvRequestForm({ meshes, initial, requested }: CsvRequestFormPro
           type="submit"
           size="small"
           leadingIcon={RiDownloadLine}
-          disabled={requested.pending || !meshId || problem !== null || noneChosen}
+          disabled={busy || requested.pending || !meshId || problem !== null || noneChosen}
         >
           {requested.pending
             ? formatMessage({ id: "feature.export.device.requesting", defaultMessage: "Requesting" })

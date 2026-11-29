@@ -34,6 +34,15 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     const form = new FormData(event.currentTarget);
     const currentPassword = String(form.get("current_password") ?? "");
     const newPassword = String(form.get("new_password") ?? "");
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setErrors({
+        new_password: formatMessage(
+          { id: "page.profile.password.tooShort", defaultMessage: "Use at least {min} characters." },
+          { min: MIN_PASSWORD_LENGTH },
+        ),
+      });
+      return;
+    }
     if (newPassword === currentPassword) {
       setErrors({
         new_password: formatMessage({

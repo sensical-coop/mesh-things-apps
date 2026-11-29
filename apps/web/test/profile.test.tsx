@@ -93,6 +93,26 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
   expect(sent).toEqual([]);
 });
 
+test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
+  signedInOperator();
+  const sent: unknown[] = [];
+  server.use(
+    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ detail: "changed" });
+    }),
+  );
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await openChangePassword(user);
+  await fillPasswords(user, CURRENT, "short12", "short12");
+  await user.click(dialogSubmit());
+
+  expect(await screen.findByText("Use at least 8 characters.")).toBeTruthy();
+  expect(sent).toEqual([]);
+});
+
 test("a wrong current password shows the API's message on its field and the dialog stays open", async () => {
   signedInOperator();
   server.use(

@@ -14,6 +14,7 @@ import { lastDays, pollInterval, progressOf, requestOf } from "@/features/export
 import { isActive, rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { exportRepository } from "@/features/export/repository";
+import { useExportsQuery } from "@/features/export/queries";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportRangeFields, type ExportRange } from "@/features/export/ui/export-range-fields";
@@ -39,6 +40,8 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
     refetchInterval: (query) => pollInterval(query.state.data),
   });
   const requested = useRequestExport();
+  // The API builds one download per owner at a time, of any mesh.
+  const busy = useExportsQuery().data?.some((row) => isActive(row.status)) ?? false;
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
 
@@ -73,9 +76,13 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
               setRange(next);
             }}
           />
-          {requested.error ? (
+          {requested.error || busy ? (
             <p className="text-body-regular text-text-secondary" role="status">
-              {requested.error}
+              {requested.error ??
+                formatMessage({
+                  id: "feature.export.error.busy",
+                  defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
+                })}
             </p>
           ) : null}
           <div className={dialogActionsClass}>
@@ -83,7 +90,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
               type="submit"
               size="small"
               leadingIcon={RiDownloadLine}
-              disabled={requested.pending || rangeProblem(range.start, range.stop) !== null}
+              disabled={busy || requested.pending || rangeProblem(range.start, range.stop) !== null}
             >
               {requested.pending
                 ? formatMessage({ id: "feature.export.device.requesting", defaultMessage: "Requesting" })

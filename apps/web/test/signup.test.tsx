@@ -103,6 +103,19 @@ test("different passwords are flagged and nothing is sent", async () => {
   expect(router.state.location.pathname).toBe("/signup");
 });
 
+test("a password under 8 characters is refused before anything is sent", async () => {
+  const api = mockApi(() => HttpResponse.json({}));
+  renderApp("/signup");
+  const user = userEvent.setup();
+
+  await fillCredentials(user, "short12", "short12");
+  await acceptAll(user);
+  await user.click(submit());
+
+  expect(await screen.findByText("Use at least 8 characters for the password.")).toBeTruthy();
+  expect(api.sent).toEqual([]);
+});
+
 test("DRF field errors are shown to the user and keep them on the form", async () => {
   mockApi(() =>
     HttpResponse.json({ email: ["A user with that email already exists."], password: ["This password is too common."] }, { status: 400 }),

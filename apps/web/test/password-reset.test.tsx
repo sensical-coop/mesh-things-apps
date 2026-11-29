@@ -93,6 +93,25 @@ test("different confirmation sends nothing", async () => {
   expect(sent).toEqual([]);
 });
 
+test("a password under 8 characters is refused before anything is sent", async () => {
+  const sent: unknown[] = [];
+  server.use(
+    http.post(`${API}/owners/reset-password`, async ({ request }) => {
+      sent.push(await request.json());
+      return HttpResponse.json({ detail: "ok" });
+    }),
+  );
+  renderApp("/reset-password?token=tok-123");
+  const user = userEvent.setup();
+
+  await user.type(await screen.findByLabelText("New password"), "short12");
+  await user.type(screen.getByLabelText("Confirm password"), "short12");
+  await user.click(screen.getByRole("button", { name: "Reset password" }));
+
+  expect(await screen.findByText("Use at least 8 characters for the password.")).toBeTruthy();
+  expect(sent).toEqual([]);
+});
+
 test("a password the API refuses is explained and the form stays usable", async () => {
   server.use(
     http.post(`${API}/owners/reset-password`, () =>
