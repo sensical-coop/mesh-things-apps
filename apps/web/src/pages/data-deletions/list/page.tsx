@@ -2,7 +2,6 @@ import type { DataDeletion } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
@@ -14,12 +13,12 @@ import {
   isOverdue,
   type DataDeletionStatusFilter,
 } from "@/features/data-deletion/model";
-import { dataDeletionRepository } from "@/features/data-deletion/repository";
+import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { DataDeletionStatusChip } from "@/features/data-deletion/ui/data-deletion-status-chip";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
-import { sourceRepository } from "@/features/source/repository";
+import { useSourcesQuery } from "@/features/source/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
@@ -32,10 +31,10 @@ export function DataDeletionsPage(): ReactElement {
   const { formatWhen } = useFormatters();
   const { ownerName } = useOwnerDirectory();
   const [status, setStatus] = useState<DataDeletionStatusFilter>("pending");
-  const deletions = useQuery(dataDeletionRepository.list({ status }));
+  const deletions = useDataDeletionsQuery({ status });
   // Names for meshes and sources that still exist; a deleted mesh shows its id.
   const meshes = useMeshesQuery();
-  const sources = useQuery(sourceRepository.list());
+  const sources = useSourcesQuery();
   const meshById = useMemo(() => new Map((meshes.data ?? []).map((mesh) => [mesh.id, mesh])), [meshes.data]);
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 

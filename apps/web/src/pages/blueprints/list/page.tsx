@@ -3,14 +3,13 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { RiAddLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { blueprintRepository } from "@/features/blueprint/repository";
+import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { pageHeadingClass } from "@/lib/page-heading";
@@ -22,7 +21,7 @@ export function BlueprintsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const navigate = useNavigate();
   const { meId, ownerName } = useOwnerDirectory();
-  const blueprints = useQuery(blueprintRepository.list());
+  const blueprints = useBlueprintsQuery();
   const [creating, setCreating] = useState(false);
 
   const columns = useMemo(

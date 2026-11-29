@@ -1,16 +1,15 @@
 import type { Export } from "@mtt/contracts";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo, useRef, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { useMe } from "@/features/auth/use-me";
-import { deviceRepository } from "@/features/device/repository";
+import { useDevicesQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
-import { daysInRange, lastDays, pollInterval, requestOf, shiftDay, utcToday } from "@/features/export/model";
-import { exportRepository } from "@/features/export/repository";
+import { daysInRange, lastDays, requestOf, shiftDay, utcToday } from "@/features/export/model";
+import { useExportsQuery } from "@/features/export/queries";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { CsvRequestForm, type CsvRequestDraft } from "@/features/export/ui/csv-request-form";
 import { ExportHistoryHeading } from "@/features/export/ui/export-history-heading";
@@ -31,11 +30,8 @@ export function CsvDownloadsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();
   const meshes = useMeshesQuery();
-  const devices = useQuery(deviceRepository.list());
-  const exports = useQuery({
-    ...exportRepository.list(),
-    refetchInterval: (query) => pollInterval(query.state.data),
-  });
+  const devices = useDevicesQuery();
+  const exports = useExportsQuery();
   const own = useMemo(() => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)), [meshes.data, me]);
   const meshTitles = useMemo(() => new Map((meshes.data ?? []).map((mesh) => [mesh.id, meshTitle(mesh)])), [meshes.data]);
   const deviceTitles = useMemo(

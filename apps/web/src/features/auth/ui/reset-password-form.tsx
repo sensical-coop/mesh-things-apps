@@ -8,8 +8,8 @@ import { FormField } from "@/components/form/form-field";
 import { Input } from "@mtt/ui/components/ui/input";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { InvalidLinkPanel } from "./invalid-link-panel";
-import { SuccessPanel } from "./success-panel";
+import { InvalidLinkPanel } from "./reset-password-invalid-link-panel";
+import { SuccessPanel } from "./reset-password-success-panel";
 
 type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
 

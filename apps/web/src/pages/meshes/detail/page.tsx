@@ -14,7 +14,6 @@ import {
   RiDeleteBinLine,
   RiExpandDiagonalLine,
 } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
@@ -54,10 +53,9 @@ import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshProtocolChip } from "@/features/mesh/ui/mesh-protocol-chip";
 import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
 import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
-import { termsLocale } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { sourceRepository } from "@/features/source/repository";
+import { useSourcesQuery } from "@/features/source/queries";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { canArchiveDevice } from "@/features/archive/model";
@@ -86,7 +84,7 @@ export function MeshDetailPage(): ReactElement {
   const devices = useMeshDevicesQuery(meshId);
   const refreshMeshDevices = useRefreshMeshDevices();
   const { me, isOperator, ownerName } = useOwnerDirectory();
-  const sources = useQuery({ ...sourceRepository.list(), enabled: isOperator });
+  const sources = useSourcesQuery(isOperator);
   const [open, setOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
@@ -95,10 +93,7 @@ export function MeshDetailPage(): ReactElement {
   const canEdit = mesh.data != null && canEditMesh(mesh.data, me);
   // A self-hosted instance asks for no terms: no chip, no notice.
   const termsEnforced = useTermsEnforced() === true;
-  const meshTerms = useQuery({
-    ...termsRepository.mesh({ locale: termsLocale(locale) }),
-    enabled: termsEnforced,
-  });
+  const meshTerms = useMeshTermsQuery(locale, termsEnforced);
   const termsStanding =
     termsEnforced && mesh.data ? meshTermsStanding(mesh.data, meshTerms.data?.version, new Date()) : null;
   const meshState = mesh.data

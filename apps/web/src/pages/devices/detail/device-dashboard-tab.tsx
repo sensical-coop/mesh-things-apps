@@ -1,9 +1,8 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { useQueries } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
-import { readingsRepository } from "@/features/readings/repository";
+import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { parseWindowMs } from "@/components/series/fill-gaps";
 import { Kpi } from "@/components/kpi/kpi";
 import { KpiPanel } from "@/components/kpi/kpi-panel";
@@ -66,18 +65,12 @@ export function DeviceDashboardTab({
   }, [range.spanMs, resolution]);
 
   const windowMs = parseWindowMs(resolution);
-  const seriesQueries = useQueries({
-    queries: chartChannels.map((channel) => ({
-      ...readingsRepository.series(deviceUuid, {
-        channel,
-        start: rangeQuery.start,
-        stop: rangeQuery.stop,
-        window: resolution,
-        agg,
-      }),
-      enabled: ready,
-    })),
-  });
+  const seriesQueries = useReadingsSeriesQueries(
+    deviceUuid,
+    chartChannels,
+    { start: rangeQuery.start, stop: rangeQuery.stop, window: resolution, agg },
+    ready,
+  );
 
   useEffect(() => {
     if (!scrollToChannel || !chartChannels.includes(scrollToChannel)) return;

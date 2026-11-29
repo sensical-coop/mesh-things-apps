@@ -1,5 +1,4 @@
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement } from "react";
@@ -7,17 +6,13 @@ import { useIntl } from "react-intl";
 import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
-import { authRepository } from "@/features/auth/repository";
+import { useVerifyEmailQuery } from "@/features/auth/queries";
 import { routes } from "@/router";
 
 export function VerifyEmailPage(): ReactElement {
   const { formatMessage } = useIntl();
   const [token] = useQueryState("token", parseAsString);
-  const verify = useQuery({
-    ...authRepository.verifyEmail({ token: token ?? "" }),
-    enabled: Boolean(token),
-    retry: false,
-  });
+  const verify = useVerifyEmailQuery(token);
 
   return (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">

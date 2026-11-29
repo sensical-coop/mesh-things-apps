@@ -1,7 +1,7 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
 import { RiArrowDownSLine } from "@remixicon/react";
@@ -14,6 +14,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { readApiError } from "@/lib/api-errors";
 import { authRepository } from "@/features/auth/repository";
+import { useRefreshMe } from "@/features/auth/queries";
 import { allStatementsAccepted, termsLocale } from "@/features/terms/model";
 import { accountTermsQuery } from "@/features/terms/repository";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -102,7 +103,7 @@ export function SignupForm(): ReactElement {
       terms.data.statements.map((statement) => statement.id),
       accepted,
     ));
-  const queryClient = useQueryClient();
+  const refreshMe = useRefreshMe();
   const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const signup = useMutation({
@@ -110,7 +111,7 @@ export function SignupForm(): ReactElement {
     // Signup signs the new owner in with a session cookie; the api_key in the
     // response is for scripts and is not kept.
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+      await refreshMe();
       await navigate({ to: routes.verifyPending });
     },
   });

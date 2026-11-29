@@ -44,15 +44,15 @@ La web **no** importa `packages/domain`. Consume JSON ya validado (SDK con `vali
 
 ## Features (web + api-mock)
 
-Cada entidad de negocio vive en `features/<name>/` en el lado que la necesita. Las rutas viven en `apps/web/src/pages/` y solo componen features (`queries`, `model`, `ui/`). El HTTP generado no se llama desde las páginas: sale del `repository` de la feature. Las páginas leen con los hooks de `features/<name>/queries.ts` y escriben a través de componentes de `features/<name>/ui/`; no importan el `repository` ni `@tanstack/react-query`. Se migra feature a feature: `mesh` ya está; el resto aún usa el `repository` desde la página.
+Cada entidad de negocio vive en `features/<name>/` en el lado que la necesita. Las rutas viven en `apps/web/src/pages/` y solo componen features (`queries`, `model`, `ui/`). El HTTP generado no se llama desde las páginas: sale del `repository` de la feature. Las páginas leen con los hooks de `features/<name>/queries.ts` y escriben a través de componentes de `features/<name>/ui/`; no importan el `repository` ni `@tanstack/react-query`.
 
 | Feature | Web | api-mock |
 |---|---|---|
-| `auth` | `repository` + `session` | Better Auth en `auth.ts` (no hay `features/auth`) |
+| `auth` | `repository` + `queries` + `session` + `ui/` (forms de login, alta, reset, perfil) | Better Auth en `auth.ts` (no hay `features/auth`) |
 | `mesh` | `repository` + `queries` + `model` + `ui/` | `repository.ts` |
-| `device` | `repository` + `model` + `ui/` badges | `repository.ts` |
-| `readings` | solo `repository.ts` (lo consume device) | `repository.ts` |
-| `blueprint` | `repository` + `model` + `ui/` (editor de versiones) | `repository.ts` + `validate.ts` (sin puerto de domain) |
+| `device` | `repository` + `queries` + `model` + `ui/` badges | `repository.ts` |
+| `readings` | `repository` + `queries` (lo consume device) | `repository.ts` |
+| `blueprint` | `repository` + `queries` + `model` + `ui/` (editor de versiones) | `repository.ts` + `validate.ts` (sin puerto de domain) |
 | `postprocessing` | `repository` + `model` + `ui/` (panel del device) | `repository.ts` (filas, `problems`) |
 | `algorithm` | — (vía `blueprint/repository`) | `catalog.ts`, copia de `GET /algorithms` |
 | `measurement` | — | `repository.ts` |
@@ -185,7 +185,7 @@ Nadie reexporta tipos a mano “porque el gen es feo”. Si el YAML cambia: rege
 Uso en web:
 
 - Lecturas: hooks en `features/<name>/queries.ts` (`useMeshesQuery`, `useMeshQuery(id)`), que envuelven las `get*QueryOptions` del repository de la feature
-- Mutaciones: dentro de `features/<name>/ui/`, `...meshRepository.create()` + invalidar query keys del mismo repository
+- Mutaciones: dentro de `features/<name>/ui/` (o un hook `features/<name>/use-*.ts` cuando lo comparten varias pantallas, como `useLogout`), `...meshRepository.create()` + invalidar query keys del mismo repository
 - Forms: `MeshCreateRequest` / `DeviceCreateRequest` con `safeParse` (hoy); el mismo schema si pasa a TanStack Form
 
 Uso en mock:

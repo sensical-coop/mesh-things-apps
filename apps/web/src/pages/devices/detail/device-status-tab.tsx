@@ -1,9 +1,4 @@
-import type {
-  DeviceMeasurement,
-  DeviceQualityResponse,
-  DeviceRead,
-  DeviceTelemetryVariant,
-} from "@mtt/contracts";
+import type { DeviceQualityResponse } from "@mtt/contracts";
 import { Chip } from "@mtt/ui/components/base/badges/chip";
 import { cx } from "@mtt/ui/utils/cx";
 import {
@@ -13,8 +8,6 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import type { UseQueryResult } from "@tanstack/react-query";
-import type { ErrorType } from "@mtt/contracts/runtime";
 import { type ReactElement } from "react";
 import { type IntlShape, useIntl } from "react-intl";
 import { HintTooltip } from "@/components/hint-tooltip";
@@ -25,6 +18,8 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { deviceLastSeen, deviceTitle, formatNodeId } from "@/features/device/model";
+import type { DeviceMeasurementsQueryResult, DeviceQueryResult, DeviceTelemetryVariantsQueryResult } from "@/features/device/queries";
+import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { PostprocessingsPanel } from "@/features/postprocessing/ui/postprocessings-panel";
@@ -46,10 +41,10 @@ export function DeviceStatusTab({
   meshOwnerId,
   onViewChart,
 }: {
-  device: UseQueryResult<DeviceRead, ErrorType<unknown>>;
-  quality: UseQueryResult<DeviceQualityResponse, ErrorType<unknown>>;
-  variants: UseQueryResult<DeviceTelemetryVariant[], ErrorType<unknown>>;
-  seen: UseQueryResult<DeviceMeasurement[], ErrorType<unknown>>;
+  device: DeviceQueryResult;
+  quality: ReadingsQualityQueryResult;
+  variants: DeviceTelemetryVariantsQueryResult;
+  seen: DeviceMeasurementsQueryResult;
   names: NamesByChannel;
   canEdit: boolean;
   canArchive: boolean;

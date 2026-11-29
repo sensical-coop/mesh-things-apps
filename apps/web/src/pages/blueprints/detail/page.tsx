@@ -1,7 +1,6 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { RiDeleteBinLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
@@ -10,7 +9,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { canEditBlueprint } from "@/features/blueprint/model";
-import { blueprintRepository } from "@/features/blueprint/repository";
+import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
 import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
@@ -28,9 +27,9 @@ export function BlueprintPage(): ReactElement {
   const navigate = useNavigate();
   const { blueprintId } = useParams({ from: routes.blueprint });
   const { me, meId, ownerName } = useOwnerDirectory();
-  const blueprint = useQuery(blueprintRepository.retrieve(blueprintId));
+  const blueprint = useBlueprintQuery(blueprintId);
   if (isNotFoundError(blueprint.error)) throw notFound();
-  const versions = useQuery(blueprintRepository.versions(blueprintId));
+  const versions = useBlueprintVersionsQuery(blueprintId);
   const [editing, setEditing] = useState(false);
   const [addingVersion, setAddingVersion] = useState(false);
   const [deleting, setDeleting] = useState(false);

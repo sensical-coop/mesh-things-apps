@@ -1,4 +1,3 @@
-import { OwnerUpdate } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import {
   Frame,
@@ -7,59 +6,27 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
-import { FormField } from "@/components/form/form-field";
-import { SaveButton } from "@/components/form/save-button";
-import { pageHeadingClass } from "@/lib/page-heading";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { StatusCopy } from "@/components/status-copy";
+import { pageHeadingClass } from "@/lib/page-heading";
 import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { authRepository } from "@/features/auth/repository";
+import { useMeQuery } from "@/features/auth/queries";
 import { ApiKeyPanel } from "@/features/auth/ui/api-key-panel";
 import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog";
 import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
+import { ProfileForm } from "@/features/auth/ui/profile-form";
 import { routes } from "@/router";
 
 export function ProfilePage(): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const me = useQuery(authRepository.me());
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const me = useMeQuery();
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const update = useMutation({
-    ...authRepository.update(),
-    onSuccess: async () => {
-      setErrors({});
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
-    },
-    onError: (error) => setErrors(readApiError(error).fields),
-  });
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const parsed = OwnerUpdate.safeParse({
-      name: String(form.get("name") ?? "").trim(),
-      email: String(form.get("email") ?? "").trim(),
-    });
-    if (!parsed.success) {
-      setErrors(issueErrors(parsed.error.issues));
-      return;
-    }
-    setErrors({});
-    update.mutate({ data: parsed.data });
-  }
 
   return (
     <>
@@ -77,50 +44,7 @@ export function ProfilePage(): ReactElement {
             {me.isPending ? (
               <SkeletonRows />
             ) : (
-              <form key={me.data?.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
-                <FieldGroup className="grid gap-x-8 gap-y-5 md:grid-cols-2">
-                  <FormField
-                    id="profile-name"
-                    label={formatMessage({ id: "page.profile.name", defaultMessage: "Name" })}
-                    error={errors.name}
-                  >
-                    <Input id="profile-name" name="name" required autoComplete="name" defaultValue={me.data?.name} />
-                  </FormField>
-                  <FormField
-                    id="profile-email"
-                    label={formatMessage({ id: "page.profile.email", defaultMessage: "Email" })}
-                    hint={formatMessage({
-                      id: "page.profile.emailHint",
-                      defaultMessage: "Changing your email requires verification.",
-                    })}
-                    error={errors.email}
-                  >
-                    <Input
-                      id="profile-email"
-                      name="email"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      defaultValue={me.data?.email}
-                    />
-                  </FormField>
-                </FieldGroup>
-                {update.error ? (
-                  <StatusCopy>
-                    {formatMessage({
-                      id: "page.profile.error",
-                      defaultMessage: "The profile was not saved. Check the fields and try again.",
-                    })}
-                    {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
-                  </StatusCopy>
-                ) : null}
-                <div className={dialogActionsClass}>
-                  <Button type="button" variant="secondary" size="small" onClick={() => setPasswordOpen(true)}>
-                    {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
-                  </Button>
-                  <SaveButton pending={update.isPending} saved={update.isSuccess} savedKey={update.submittedAt} />
-                </div>
-              </form>
+              <ProfileForm key={me.data?.id} me={me.data} onChangePassword={() => setPasswordOpen(true)} />
             )}
           </FramePanel>
         </Frame>
