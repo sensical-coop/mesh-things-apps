@@ -15,11 +15,11 @@ import { meshRepository } from "@/features/mesh/repository";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
-import { RenewSourceTermsDialog } from "@/features/source/ui/renew-source-terms-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
 import { termsLocale, termsStanding, type TermsAcceptance } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
+import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -277,8 +277,10 @@ export function SourcesPage(): ReactElement {
           onSaved={(source) => setSaved({ source, action: "updated" })}
         />
       ) : null}
-      <RenewSourceTermsDialog
-        source={sourceToRenew}
+      <RenewTermsDialog
+        kind="source"
+        entity={sourceToRenew && { id: sourceToRenew.id, name: sourceTitle(sourceToRenew) }}
+        refresh={[sourceRepository.listKey()]}
         onClose={() => setSourceToRenew(null)}
         onRenewed={(source) => setSaved({ source, action: "updated" })}
       />

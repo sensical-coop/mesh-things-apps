@@ -4,7 +4,9 @@ import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import type { TermsStanding } from "@/features/terms/model";
-import { RenewMeshTermsDialog } from "@/features/mesh/ui/renew-mesh-terms-dialog";
+import { meshTitle } from "@/features/mesh/model";
+import { meshRepository } from "@/features/mesh/repository";
+import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { useFormatters } from "@/hooks/use-formatters";
 
 export type MeshTermsNoticeProps = {
@@ -50,7 +52,12 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
           {formatMessage({ id: "feature.mesh.terms.renew", defaultMessage: "Renew terms" })}
         </Button>
       ) : null}
-      <RenewMeshTermsDialog mesh={open ? mesh : null} onClose={() => setOpen(false)} />
+      <RenewTermsDialog
+        kind="mesh"
+        entity={open ? { id: mesh.id, name: meshTitle(mesh) } : null}
+        refresh={[meshRepository.listKey(), meshRepository.retrieveKey(mesh.id)]}
+        onClose={() => setOpen(false)}
+      />
     </div>
   );
 }

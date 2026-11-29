@@ -1,14 +1,28 @@
+import type { Mesh, SinkRead, SourceRead } from "@mtt/contracts";
 import {
-  getMeshesTermsAcceptanceCreateMutationOptions,
+  meshesTermsAcceptanceCreate,
   getMeshesTermsRetrieveQueryOptions,
   getOwnersMeTermsAcceptanceCreateMutationOptions,
-  getSinksTermsAcceptanceCreateMutationOptions,
+  sinksTermsAcceptanceCreate,
   getSinksTermsRetrieveQueryOptions,
-  getSourcesTermsAcceptanceCreateMutationOptions,
+  sourcesTermsAcceptanceCreate,
   getSourcesTermsRetrieveQueryOptions,
   getTermsRetrieveQueryOptions,
 } from "@mtt/contracts/api";
 import type { TermsLocale } from "@/features/terms/model";
+
+type TermsFields = { terms_version: string; terms_locale: TermsLocale };
+
+/** The mesh, source or sink a renewal answers with. */
+export type TermsRenewed = { mesh: Mesh; source: SourceRead; sink: SinkRead };
+export type RenewKind = keyof TermsRenewed;
+
+/** Accepting the current terms again for one mesh, source or sink, by its id. */
+const renew: { [K in RenewKind]: (id: string, data: TermsFields) => Promise<TermsRenewed[K]> } = {
+  mesh: meshesTermsAcceptanceCreate,
+  source: sourcesTermsAcceptanceCreate,
+  sink: sinksTermsAcceptanceCreate,
+};
 
 /** The API owns the terms: their text and version come from these routes. */
 export const termsRepository = {
@@ -21,9 +35,7 @@ export const termsRepository = {
   /** Sink terms, accepted per sink; operators only. */
   sink: getSinksTermsRetrieveQueryOptions,
   acceptAccount: getOwnersMeTermsAcceptanceCreateMutationOptions,
-  renewMesh: getMeshesTermsAcceptanceCreateMutationOptions,
-  renewSource: getSourcesTermsAcceptanceCreateMutationOptions,
-  renewSink: getSinksTermsAcceptanceCreateMutationOptions,
+  renew,
 };
 
 /**

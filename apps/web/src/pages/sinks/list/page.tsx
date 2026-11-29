@@ -14,13 +14,13 @@ import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
-import { RenewSinkTermsDialog } from "@/features/sink/ui/renew-sink-terms-dialog";
 import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-credentials-dialog";
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
 import { termsLocale, termsStanding, type TermsAcceptance } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
+import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -285,7 +285,13 @@ export function SinksPage(): ReactElement {
           setCredentials({ value: rotated, rotated: true });
         }}
       />
-      <RenewSinkTermsDialog sink={sinkToRenew} onClose={() => setSinkToRenew(null)} onRenewed={setSaved} />
+      <RenewTermsDialog
+        kind="sink"
+        entity={sinkToRenew && { id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
+        refresh={[sinkRepository.listKey()]}
+        onClose={() => setSinkToRenew(null)}
+        onRenewed={setSaved}
+      />
       <DeleteSinkDialog
         key={sinkToDelete?.id ?? "none"}
         sink={sinkToDelete}
