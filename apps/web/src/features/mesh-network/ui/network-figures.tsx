@@ -70,6 +70,7 @@ export function NetworkFigures({
       ),
       value: row.receptions,
     }));
+  const signalValue = formatMessage({ id: "page.meshes.detail.network.signal.value", defaultMessage: "Receptions" });
 
   if (summary.receptions === 0) {
     return (
@@ -228,6 +229,7 @@ export function NetworkFigures({
               id: "page.meshes.detail.network.hops.description",
               defaultMessage: "Hops per packet until a gateway saw it; 0 is direct.",
             })}
+            valueLabel={formatMessage({ id: "page.meshes.detail.network.hops.value", defaultMessage: "Packets" })}
             columns={hopColumns}
           />
           <HistogramPanel
@@ -237,6 +239,7 @@ export function NetworkFigures({
               id: "page.meshes.detail.network.snr.description",
               defaultMessage: "Receptions heard over the air (every 2.5 dB).",
             })}
+            valueLabel={signalValue}
             columns={signalColumns(stats.signal.snr, SNR_STEP, "dB")}
           />
           <HistogramPanel
@@ -246,6 +249,7 @@ export function NetworkFigures({
               id: "page.meshes.detail.network.rssi.description",
               defaultMessage: "Receptions heard over the air (every 10 dBm).",
             })}
+            valueLabel={signalValue}
             columns={signalColumns(stats.signal.rssi, RSSI_STEP, "dBm")}
           />
         </div>

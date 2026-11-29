@@ -3,13 +3,14 @@ import { RiRouterLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { KpiPanel } from "@/components/kpi/kpi-panel";
-import { RankedBars } from "./ranked-bars";
-import { TrafficNodeLink } from "./traffic-node-link";
+import { deviceTitle } from "@/features/device/model";
+import { trafficNodeLabel } from "../model";
+import { RankedBarChart } from "./ranked-bar-chart";
 
 // The API sends the top 20; ten keep the panel as tall as the packet types beside it.
 const TOP = 10;
 
-/** The nodes that sent the most packets, linked to their device when registered. */
+/** The nodes that sent the most packets, by device name when registered. */
 export function BusiestNodesPanel({
   nodes,
   byUuid,
@@ -31,11 +32,11 @@ export function BusiestNodesPanel({
       className="bg-background-secondary-default"
     >
       {nodes.length ? (
-        <RankedBars
+        <RankedBarChart
           label={title}
+          valueLabel={formatMessage({ id: "page.meshes.detail.network.nodes.packets", defaultMessage: "Packets sent" })}
           rows={nodes.slice(0, TOP).map((row) => ({
-            key: String(row.node_id),
-            label: <TrafficNodeLink node={row} byUuid={byUuid} />,
+            name: trafficNodeLabel(row, byUuid, deviceTitle),
             value: row.packets,
             display: formatNumber(row.packets),
           }))}
