@@ -54,7 +54,8 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | Sitio | Contenido |
 |---|---|
 | `src/main.tsx` | Providers + `<Layout router={router} />`. El instance sale de `@/router/app-router`. |
-| `src/layout.tsx` | `Layout` (`RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet). Única excepción a un componente por fichero. |
+| `src/layout.tsx` | `Layout` (`RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
+| `src/footer.tsx` | Footer de consola, mismo nivel que `layout.tsx`. |
 | `src/components/console-*.tsx` | Chrome de consola: `console-sidebar` (rail), `console-nav`, `console-breadcrumbs`, `console-prefs`, `console-profile-menu`. Páginas del rail en `hooks/use-console-nav.ts`. |
 | `src/router/router.ts` | Paths + `href()`. Import `@/router`. |
 | `src/router/app-router.tsx` | Árbol TanStack. No llamar al fichero `router.tsx` (choque Darwin con `router.ts`). |
@@ -84,7 +85,7 @@ La consola copia el admin de taller (tema Fresh): el `Shell` monta `data-console
 
 - Navegación: rail lateral a toda altura (`ConsoleSidebar`), plegado a iconos por defecto, ⌘B / Ctrl+B o el asa del borde; en móvil, `Sheet`. Una página nueva de consola se añade en `use-console-nav.ts`.
 - Breadcrumb: marca / sección / registro. Una página de detalle nombra su registro con `useBreadcrumbLabel(title)`.
-- Contenido: tarjeta blanca con scroll propio (`main#main-content`). Una lista va en `ListFrame` (título, descripción, acción, toolbar de filtros y tabla en una sola plate).
+- Contenido: tarjeta blanca con scroll propio (`#console-scroll`). Breadcrumb, página y footer van en una sola columna (`max-w-360` + `--page-gutter`) que pone el `Shell`: una página no fija su propio ancho. Una lista va en `ListFrame` (título, descripción, acción, toolbar de filtros y tabla en una sola plate).
 - Tablas: `DataTable` con `meta: { icon: RiX }` en cada columna (cabecera con icono, filas alternas, paginación numerada) y `{...useDataTableLabels()}`. Una tabla a mano copia la cabecera de `DataTable`.
 
 Instalar primitivas:

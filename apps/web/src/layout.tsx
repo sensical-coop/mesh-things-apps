@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Navigate, Outlet, RouterProvider } from "@tanstack/react-router";
 import { type ComponentProps, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
+import { Footer } from "@/footer";
 import { pageWidth } from "@/lib/site";
 import { TermsBanner } from "@/features/terms/ui/terms-banner";
 import { routes } from "@/router";
@@ -62,20 +63,21 @@ export function Shell(): ReactElement {
           <ConsoleSidebar mobile onClose={() => setNavOpen(false)} />
         </SheetContent>
       </Sheet>
-      <div className="flex min-w-0 flex-1 flex-col bg-background-full [--page-gutter:--spacing(4)] md:my-2 md:me-2 md:ms-1 md:overflow-hidden md:rounded-xl md:border md:border-separator-border md:[--page-gutter:--spacing(6)]">
-        <ConsoleBreadcrumbs recordLabel={recordLabel} onOpenNav={() => setNavOpen(true)} />
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="min-w-0 flex-1 px-(--page-gutter) pt-2 pb-16 outline-hidden md:overflow-y-auto md:pb-8"
-        >
-          <div className="mx-auto w-full max-w-360">
+      {/* The card scrolls on md+; one column sets the width of breadcrumb, page and footer alike. */}
+      <div
+        id="console-scroll"
+        className="flex min-w-0 flex-1 flex-col bg-background-full [--page-gutter:--spacing(4)] md:my-2 md:me-2 md:ms-1 md:overflow-y-auto md:rounded-xl md:border md:border-separator-border md:[--page-gutter:--spacing(6)]"
+      >
+        <div className="mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
+          <ConsoleBreadcrumbs recordLabel={recordLabel} onOpenNav={() => setNavOpen(true)} />
+          <main id="main-content" tabIndex={-1} className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24">
             <BreadcrumbLabelContext value={setRecordLabel}>
               <TermsBanner />
               <Outlet />
             </BreadcrumbLabelContext>
-          </div>
-        </main>
+          </main>
+          <Footer />
+        </div>
       </div>
     </div>
   );

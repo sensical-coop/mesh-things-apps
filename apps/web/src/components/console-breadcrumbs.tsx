@@ -38,7 +38,7 @@ export function ConsoleBreadcrumbs({ recordLabel, onOpenNav }: ConsoleBreadcrumb
     : [];
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-2 px-(--page-gutter) md:h-12 md:gap-3">
+    <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-2 bg-background-full md:h-12 md:gap-3">
       <button
         type="button"
         aria-label={formatMessage({ id: "console.nav.open", defaultMessage: "Open navigation" })}

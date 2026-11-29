@@ -65,6 +65,7 @@ apps/web/
     main.tsx               # QueryClient + TooltipProvider + <Layout router={router} />
     styles.css             # Tailwind; @source de @mtt/ui
     layout.tsx             # Layout (RouterProvider) + Shell (consola)
+    footer.tsx
     router/
       router.ts            # paths + href()
       app-router.tsx       # createRoute / createRouter
@@ -107,7 +108,7 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 | Paths | `src/router/router.ts` | `Object.freeze` de rutas absolutas y `consoleChild`. `href(path, params)` sustituye `$param`. Nadie pega `"/console/…"` en JSX. Import de paths: `@/router`. |
 | Árbol | `src/router/app-router.tsx` | `createRootRoute` → landing `/`, login `/login`, consola `/console` (`Shell`) + hijos. El fichero se llama `app-router.tsx` **a propósito**: Darwin no admite `router.ts` y `router.tsx` en el mismo directorio. |
 | Instance | `export const router` en `app-router.tsx` | Solo `main.tsx` lo monta. `index.ts` no lo reexporta. |
-| Layout | `src/layout.tsx` | `Layout` = `RouterProvider` (prop `router`). `Shell` = auth gate (`authRepository.me`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + `ConsoleBreadcrumbs` + `main#main-content` con `<Outlet />`. Única excepción a “un componente por fichero”. |
+| Layout | `src/layout.tsx` | `Layout` = `RouterProvider` (prop `router`). `Shell` = auth gate (`authRepository.me`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + una columna de ancho único (`max-w-360`) con `ConsoleBreadcrumbs`, `main#main-content` con `<Outlet />` y `Footer`. Las páginas no fijan ancho. Única excepción a “un componente por fichero”. |
 | Chrome de consola | `src/components/console-*.tsx`, `src/hooks/use-console-nav.ts`, `src/hooks/use-breadcrumb-label.ts` | Rail, navegación, breadcrumb, preferencias y cuenta. El look (Figtree, grises Fresh) cuelga de `data-console-shell` en `styles.css`. No hay carpeta `chrome/`. |
 | Brand | `src/components/brand.tsx` | Logo y `pageWidth`. |
 | KPI / series | `src/components/kpi/`, `src/components/series/` | Un componente por `.tsx`. Helpers sin UI en `.ts` junto al KPI. |
