@@ -14,6 +14,7 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 
 /** The page the "operator role requested" email links to. Superusers only. */
 export function OperatorRequestPage(): ReactElement {
@@ -22,6 +23,7 @@ export function OperatorRequestPage(): ReactElement {
   const { ownerName } = useOwnerDirectory();
   const { requestId } = useParams({ from: routes.operatorRequest });
   const request = useOperatorRequestQuery(requestId);
+  useBreadcrumbLabel(request.data?.owner_name);
   if (isNotFoundError(request.error)) throw notFound();
   const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
 
@@ -36,7 +38,7 @@ export function OperatorRequestPage(): ReactElement {
             </Link>
           </p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 break-words text-title-2-medium tracking-tight text-text-primary">
+            <h1 className="min-w-0 break-words text-title-2-semibold text-text-primary">
               {row?.owner_name ??
                 formatMessage({ id: "page.operatorRequest.fallbackTitle", defaultMessage: "Operator request" })}
             </h1>

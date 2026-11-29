@@ -1,8 +1,7 @@
 import type { SourceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { RiAddLine, RiDeleteBinLine, RiRestartLine } from "@remixicon/react";
+import { RiAddLine, RiDeleteBinLine, RiFileTextLine, RiHashtag, RiLinkM, RiLock2Line, RiNodeTree, RiPulseLine, RiRestartLine, RiServerLine, RiStackLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -26,7 +25,8 @@ import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useFormatters } from "@/hooks/use-formatters";
 import { DeleteSourceDialog } from "@/features/source/ui/delete-source-dialog";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 
 type SourceRow = SourceRead & { meshes: number };
 
@@ -44,6 +44,7 @@ export function SourcesPage(): ReactElement {
   const currentTerms = useSourceTermsQuery(locale, enforced === true);
   const sources = useSourcesQuery();
   const meshes = useMeshesQuery();
+  const tableLabels = useDataTableLabels();
   const [termsOpen, setTermsOpen] = useState(false);
   // Accepted anew for every source added, and dropped when the add dialog closes.
   const [addOpen, setAddOpen] = useState(false);
@@ -67,19 +68,23 @@ export function SourcesPage(): ReactElement {
       col.accessor((row) => sourceTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sources.list.columns.source", defaultMessage: "Source" }),
+        meta: { icon: RiLinkM },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor("server", {
         header: formatMessage({ id: "page.sources.list.columns.server", defaultMessage: "Server" }),
+        meta: { icon: RiServerLine },
         cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("topic", {
         header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
+        meta: { icon: RiHashtag },
         cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor((row) => row.ssl ?? true, {
         id: "ssl",
         header: formatMessage({ id: "page.sources.list.columns.ssl", defaultMessage: "TLS" }),
+        meta: { icon: RiLock2Line },
         cell: (info) => (
           <span className="text-text-secondary">
             {info.getValue()
@@ -91,10 +96,12 @@ export function SourcesPage(): ReactElement {
       col.accessor((row) => row.qos ?? 1, {
         id: "qos",
         header: formatMessage({ id: "page.sources.list.columns.qos", defaultMessage: "QoS" }),
+        meta: { icon: RiStackLine },
         cell: (info) => <span className="tabular-nums text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
+        meta: { icon: RiPulseLine },
         cell: (info) => <SourceStatusChip status={info.getValue()} />,
       }),
       ...(termsEnforced
@@ -102,6 +109,7 @@ export function SourcesPage(): ReactElement {
           col.accessor("terms_expires_at", {
             id: "terms",
             header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
+            meta: { icon: RiFileTextLine },
             cell: (info) => {
               const row = info.row.original;
               const standing = termsStanding({
@@ -136,14 +144,20 @@ export function SourcesPage(): ReactElement {
         : []),
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
+        meta: { icon: RiNodeTree },
         cell: (info) => <span className="tabular-nums text-text-secondary">{info.getValue()}</span>,
       }),
       col.display({
         id: "actions",
-        header: formatMessage({ id: "page.sources.list.columns.actions", defaultMessage: "Actions" }),
+        header: () => (
+          <span className="sr-only">
+            {formatMessage({ id: "page.sources.list.columns.actions", defaultMessage: "Actions" })}
+          </span>
+        ),
         enableSorting: false,
+        meta: { align: "end" },
         cell: ({ row }) => (
-          <div className="flex justify-start gap-2">
+          <div className="flex justify-end gap-2">
             <SettingsButton
               label={formatMessage({ id: "page.sources.list.edit", defaultMessage: "Edit source" })}
               onClick={() => setSourceToEdit(row.original)}
@@ -178,76 +192,63 @@ export function SourcesPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
-        </h1>
-        <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}>
-          {formatMessage({ id: "page.sources.list.addSource", defaultMessage: "Add source" })}
-        </Button>
-      </div>
-      <div className="flex flex-col gap-6">
+      <ListFrame
+        title={formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
+        description={
+          sources.error
+            ? formatMessage({
+                id: "page.sources.list.panel.error",
+                defaultMessage: "Sources didn't load. Check your connection to the API and try again.",
+              })
+            : undefined
+        }
+        action={
+          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}>
+            {formatMessage({ id: "page.sources.list.addSource", defaultMessage: "Add source" })}
+          </Button>
+        }
+      >
         {saved ? (
-          <StatusCopy>
-            {saved.action === "created"
-              ? formatMessage(
-                  {
-                    id: "page.sources.list.created",
-                    defaultMessage:
-                      "{source} was added. Bridge status: {status}. Attach it to a mesh from the mesh's edit dialog.",
-                  },
-                  { source: sourceTitle(saved.source), status: saved.source.status },
-                )
-              : formatMessage(
-                  saved.action === "restarted"
-                    ? {
-                        id: "page.sources.list.restarted",
-                        defaultMessage: "{source} was restarted. Bridge status: {status}.",
-                      }
-                    : {
-                        id: "page.sources.list.updated",
-                        defaultMessage: "{source} was saved. Bridge status: {status}.",
-                      },
-                  { source: sourceTitle(saved.source), status: saved.source.status },
-                )}
-          </StatusCopy>
+          <div className="px-4 pt-4">
+            <StatusCopy>
+              {saved.action === "created"
+                ? formatMessage(
+                    {
+                      id: "page.sources.list.created",
+                      defaultMessage:
+                        "{source} was added. Bridge status: {status}. Attach it to a mesh from the mesh's edit dialog.",
+                    },
+                    { source: sourceTitle(saved.source), status: saved.source.status },
+                  )
+                : formatMessage(
+                    saved.action === "restarted"
+                      ? {
+                          id: "page.sources.list.restarted",
+                          defaultMessage: "{source} was restarted. Bridge status: {status}.",
+                        }
+                      : {
+                          id: "page.sources.list.updated",
+                          defaultMessage: "{source} was saved. Bridge status: {status}.",
+                        },
+                    { source: sourceTitle(saved.source), status: saved.source.status },
+                  )}
+            </StatusCopy>
+          </div>
         ) : null}
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>
-              {formatMessage({ id: "page.sources.list.panel.title", defaultMessage: "Your sources" })}
-            </FrameTitle>
-            {sources.error ? (
-              <FrameDescription>
-                {formatMessage({
-                    id: "page.sources.list.panel.error",
-                    defaultMessage: "Sources didn't load. Check your connection to the API and try again.",
-                  })}
-              </FrameDescription>
-            ) : null}
-          </FrameHeader>
-          <FramePanel>
-            {sources.isPending ? <SkeletonRows /> : null}
-            {sources.error || sources.isPending ? null : (
-              <DataTable
-                data={rows}
-                columns={columns}
-                getRowId={(row) => row.id}
-                previousPageLabel={formatMessage({
-                  id: "common.dataTable.previousPage",
-                  defaultMessage: "Previous page",
-                })}
-                nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-                pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
-                empty={formatMessage({
-                  id: "page.sources.list.empty",
-                  defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
-                })}
-              />
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
+        {sources.isPending ? <SkeletonRows /> : null}
+        {sources.error || sources.isPending ? null : (
+          <DataTable
+            {...tableLabels}
+            data={rows}
+            columns={columns}
+            getRowId={(row) => row.id}
+            empty={formatMessage({
+              id: "page.sources.list.empty",
+              defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
+            })}
+          />
+        )}
+      </ListFrame>
       <TermsDialog
         open={termsOpen}
         kind="source"

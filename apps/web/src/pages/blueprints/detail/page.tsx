@@ -20,6 +20,7 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { isNotFoundError } from "@/lib/not-found";
 import { routes } from "@/router";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 
 /** One blueprint and its versions, newest first. Versions are immutable: changing steps adds one. */
 export function BlueprintPage(): ReactElement {
@@ -29,6 +30,7 @@ export function BlueprintPage(): ReactElement {
   const { blueprintId } = useParams({ from: routes.blueprint });
   const { me, meId, ownerName } = useOwnerDirectory();
   const blueprint = useBlueprintQuery(blueprintId);
+  useBreadcrumbLabel(blueprint.data?.name);
   if (isNotFoundError(blueprint.error)) throw notFound();
   const versions = useBlueprintVersionsQuery(blueprintId);
   const [editing, setEditing] = useState(false);
@@ -48,7 +50,7 @@ export function BlueprintPage(): ReactElement {
             </Link>
           </p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 break-words text-title-2-medium tracking-tight text-text-primary">
+            <h1 className="min-w-0 break-words text-title-2-semibold text-text-primary">
               {row?.name ?? formatMessage({ id: "page.blueprint.fallbackTitle", defaultMessage: "Blueprint" })}
             </h1>
             {row ? <BlueprintAccessChip blueprint={row} /> : null}

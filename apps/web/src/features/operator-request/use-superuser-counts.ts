@@ -7,7 +7,7 @@ import { dataDeletionRepository } from "@/features/data-deletion/repository";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 
 /**
- * What waits on a superuser, for the header: operator requests to decide, and
+ * What waits on a superuser, for the console nav: operator requests to decide, and
  * scheduled deletions past their date. Zero for everyone else, who never fetch them.
  */
 export function useSuperuserCounts(): { pendingRequests: number; overdueDeletions: number } {

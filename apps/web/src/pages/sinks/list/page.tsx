@@ -1,8 +1,7 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { RiAddLine, RiDeleteBinLine, RiKey2Line } from "@remixicon/react";
+import { RiAddLine, RiBroadcastLine, RiDeleteBinLine, RiFileTextLine, RiKey2Line, RiNodeTree, RiPulseLine, RiServerLine, RiUserLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -27,7 +26,8 @@ import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useFormatters } from "@/hooks/use-formatters";
 import { readApiError } from "@/lib/api-errors";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 
 const col = legacyCreateColumnHelper<SinkRead>();
 
@@ -42,6 +42,7 @@ export function SinksPage(): ReactElement {
   const sinks = useSinksQuery();
   // No broker API on this instance: every sink route answers 404.
   const unavailable = sinks.error ? readApiError(sinks.error).status === 404 : false;
+  const tableLabels = useDataTableLabels();
   const [termsOpen, setTermsOpen] = useState(false);
   // Accepted anew for every sink created, and dropped when the create dialog closes.
   const [createOpen, setCreateOpen] = useState(false);
@@ -67,16 +68,19 @@ export function SinksPage(): ReactElement {
       col.accessor((row) => sinkTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sinks.list.columns.sink", defaultMessage: "Sink" }),
+        meta: { icon: RiServerLine },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor((row) => row.streams.map((stream) => streamLabel[stream]).join(", "), {
         id: "streams",
         header: formatMessage({ id: "page.sinks.list.columns.streams", defaultMessage: "Sends" }),
+        meta: { icon: RiBroadcastLine },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor((row) => row.mesh_ids.length + row.device_ids.length, {
         id: "from",
         header: formatMessage({ id: "page.sinks.list.columns.from", defaultMessage: "From" }),
+        meta: { icon: RiNodeTree },
         cell: (info) => (
           <span className="text-text-secondary">
             {formatMessage(
@@ -97,6 +101,7 @@ export function SinksPage(): ReactElement {
       }),
       col.accessor("connections", {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
+        meta: { icon: RiUserLine },
         cell: (info) => (
           <span className="tabular-nums text-text-secondary">{info.getValue() ?? "—"}</span>
         ),
@@ -104,6 +109,7 @@ export function SinksPage(): ReactElement {
       col.accessor("paused_at", {
         id: "status",
         header: formatMessage({ id: "page.sinks.list.columns.status", defaultMessage: "Status" }),
+        meta: { icon: RiPulseLine },
         cell: (info) => <SinkStatusChip sink={info.row.original} />,
       }),
       ...(termsEnforced
@@ -111,6 +117,7 @@ export function SinksPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
+              meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
                 const standing = termsStanding({
@@ -145,10 +152,15 @@ export function SinksPage(): ReactElement {
         : []),
       col.display({
         id: "actions",
-        header: formatMessage({ id: "page.sinks.list.columns.actions", defaultMessage: "Actions" }),
+        header: () => (
+          <span className="sr-only">
+            {formatMessage({ id: "page.sinks.list.columns.actions", defaultMessage: "Actions" })}
+          </span>
+        ),
         enableSorting: false,
+        meta: { align: "end" },
         cell: ({ row }) => (
-          <div className="flex justify-start gap-2">
+          <div className="flex justify-end gap-2">
             <SettingsButton
               label={formatMessage({ id: "page.sinks.list.edit", defaultMessage: "Edit sink" })}
               onClick={() => setSinkToEdit(row.original)}
@@ -180,67 +192,58 @@ export function SinksPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.sinks.list.title", defaultMessage: "Sinks" })}
-        </h1>
-        {unavailable ? null : (
-          <Button
-            type="button"
-            size="small"
-            leadingIcon={RiAddLine}
-            onClick={() => (termsEnforced ? setTermsOpen(true) : setCreateOpen(true))}
-          >
-            {formatMessage({ id: "page.sinks.list.create", defaultMessage: "Create sink" })}
-          </Button>
-        )}
-      </div>
-      <div className="flex flex-col gap-6">
+      <ListFrame
+        title={formatMessage({ id: "page.sinks.list.title", defaultMessage: "Sinks" })}
+        description={
+          unavailable
+            ? formatMessage({
+                id: "page.sinks.list.panel.unavailable",
+                defaultMessage: "This instance doesn't offer sinks: it has no broker for third parties to subscribe to.",
+              })
+            : sinks.error
+              ? formatMessage({
+                  id: "page.sinks.list.panel.error",
+                  defaultMessage: "Sinks didn't load. Check your connection to the API and try again.",
+                })
+              : formatMessage({
+                  id: "page.sinks.list.panel.description",
+                  defaultMessage: "Each sink has its own credentials and topics.",
+                })
+        }
+        action={
+          unavailable ? undefined : (
+            <Button
+              type="button"
+              size="small"
+              leadingIcon={RiAddLine}
+              onClick={() => (termsEnforced ? setTermsOpen(true) : setCreateOpen(true))}
+            >
+              {formatMessage({ id: "page.sinks.list.create", defaultMessage: "Create sink" })}
+            </Button>
+          )
+        }
+      >
         {saved ? (
-          <StatusCopy>
-            {formatMessage({ id: "page.sinks.list.saved", defaultMessage: "{sink} was saved." }, { sink: sinkTitle(saved) })}
-          </StatusCopy>
+          <div className="px-4 pt-4">
+            <StatusCopy>
+              {formatMessage({ id: "page.sinks.list.saved", defaultMessage: "{sink} was saved." }, { sink: sinkTitle(saved) })}
+            </StatusCopy>
+          </div>
         ) : null}
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>{formatMessage({ id: "page.sinks.list.panel.title", defaultMessage: "Your sinks" })}</FrameTitle>
-            <FrameDescription>
-              {unavailable
-                ? formatMessage({
-                    id: "page.sinks.list.panel.unavailable",
-                    defaultMessage: "This instance doesn't offer sinks: it has no broker for third parties to subscribe to.",
-                  })
-                : sinks.error
-                  ? formatMessage({
-                      id: "page.sinks.list.panel.error",
-                      defaultMessage: "Sinks didn't load. Check your connection to the API and try again.",
-                    })
-                  : formatMessage({
-                      id: "page.sinks.list.panel.description",
-                      defaultMessage:
-                        "Each sink has its own credentials and topics.",
-                    })}
-            </FrameDescription>
-          </FrameHeader>
-          <FramePanel>
-            {sinks.isPending ? <SkeletonRows /> : null}
-            {sinks.error || sinks.isPending ? null : (
-              <DataTable
-                data={sinks.data}
-                columns={columns}
-                getRowId={(row) => row.id}
-                previousPageLabel={formatMessage({ id: "common.dataTable.previousPage", defaultMessage: "Previous page" })}
-                nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-                pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
-                empty={formatMessage({
-                  id: "page.sinks.list.empty",
-                  defaultMessage: "No sinks yet. Create one to publish readings for another service.",
-                })}
-              />
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
+        {sinks.isPending ? <SkeletonRows /> : null}
+        {sinks.error || sinks.isPending ? null : (
+          <DataTable
+            {...tableLabels}
+            data={sinks.data}
+            columns={columns}
+            getRowId={(row) => row.id}
+            empty={formatMessage({
+              id: "page.sinks.list.empty",
+              defaultMessage: "No sinks yet. Create one to publish readings for another service.",
+            })}
+          />
+        )}
+      </ListFrame>
       <TermsDialog
         open={termsOpen}
         kind="sink"

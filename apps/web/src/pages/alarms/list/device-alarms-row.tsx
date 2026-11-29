@@ -1,5 +1,6 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
-import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
+import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
+import { cx } from "@mtt/ui/utils/cx";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
@@ -12,6 +13,9 @@ import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { routes } from "@/router";
 import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
+
+const headClass =
+  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
@@ -85,17 +89,26 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                 {group.title ?? formatMessage({ id: "page.alarms.list.otherVariant", defaultMessage: "Other" })}
               </h4>
               <div className="oa-arrive overflow-x-auto">
-                <table className="w-full min-w-[32rem] table-fixed caption-bottom text-left text-body-2-regular">
+                <table className="w-full min-w-[32rem] table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
-                      <th className="h-8 w-72 px-3.5 text-left align-middle text-caption-1-medium break-words text-text-secondary">
-                        {formatMessage({ id: "page.alarms.list.columns.measurement", defaultMessage: "Measurement" })}
+                      <th className={cx(headClass, "w-72 break-words")}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <RiText aria-hidden className="size-3.5 shrink-0" />
+                          {formatMessage({ id: "page.alarms.list.columns.measurement", defaultMessage: "Measurement" })}
+                        </span>
                       </th>
-                      <th className="h-8 px-3.5 text-left align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                        {formatMessage({ id: "page.alarms.list.columns.detectors", defaultMessage: "Active detectors" })}
+                      <th className={headClass}>
+                        <span className="inline-flex items-center gap-1.5">
+                          <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
+                          {formatMessage({ id: "page.alarms.list.columns.detectors", defaultMessage: "Active detectors" })}
+                        </span>
                       </th>
-                      <th className="h-8 px-3.5 text-right align-middle text-caption-1-medium whitespace-nowrap text-text-secondary">
-                        {formatMessage({ id: "page.alarms.list.columns.actions", defaultMessage: "Actions" })}
+                      <th className={cx(headClass, "text-end")}>
+                        <span className="inline-flex w-full items-center justify-end gap-1.5">
+                          <RiAlarmWarningLine aria-hidden className="size-3.5 shrink-0" />
+                          {formatMessage({ id: "page.alarms.list.columns.actions", defaultMessage: "Actions" })}
+                        </span>
                       </th>
                     </tr>
                   </thead>

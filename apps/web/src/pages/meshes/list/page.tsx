@@ -1,13 +1,15 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
+  RiAddLine,
+  RiDeleteBinLine,
+  RiHashtag,
+  RiLoginBoxLine,
+  RiNodeTree,
+  RiPulseLine,
+  RiRouterLine,
+  RiUserLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -21,7 +23,8 @@ import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels"
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { routes } from "@/router";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } from "@/features/mesh/model";
@@ -49,6 +52,7 @@ export function MeshesPage(): ReactElement {
   const { formatMessage, locale } = useIntl();
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
+  const tableLabels = useDataTableLabels();
   // Every visible mesh loads at once and the filters run on the rows, so they can cover
   // what the table derives (status, device count) as well as what the API returns.
   const meshes = useMeshesQuery();
@@ -241,6 +245,7 @@ export function MeshesPage(): ReactElement {
       col.accessor((row) => meshTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.meshes.list.columns.mesh", defaultMessage: "Mesh" }),
+        meta: { icon: RiNodeTree },
         cell: (info) => (
           <span className="flex items-center gap-2">
             <Link
@@ -256,6 +261,7 @@ export function MeshesPage(): ReactElement {
       }),
       col.accessor("channel_id", {
         header: formatMessage({ id: "page.meshes.list.columns.channel", defaultMessage: "Channel" }),
+        meta: { icon: RiHashtag },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
       ...(showSource
@@ -263,6 +269,7 @@ export function MeshesPage(): ReactElement {
             col.accessor((row) => row.source_id ?? "", {
               id: "source",
               header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
+              meta: { icon: RiLoginBoxLine },
               cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
             }),
           ]
@@ -272,10 +279,12 @@ export function MeshesPage(): ReactElement {
         // Ranked most urgent first, so the first click lists what needs attention on top.
         sortDescFirst: false,
         header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
+        meta: { icon: RiPulseLine },
         cell: (info) => <MeshStatusChip status={statusOf(info.row.original)} />,
       }),
       col.accessor("devices", {
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
+        meta: { icon: RiRouterLine },
         cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
       ...(showOwner
@@ -283,6 +292,7 @@ export function MeshesPage(): ReactElement {
             col.accessor("owner_id", {
               id: "owner",
               header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
+              meta: { icon: RiUserLine },
               cell: (info) => (
                 <span className="text-text-secondary">
                   {info.getValue() === meId
@@ -299,10 +309,11 @@ export function MeshesPage(): ReactElement {
       col.display({
         id: "open",
         header: () => (
-          <span className="block text-end">
+          <span className="sr-only">
             {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
+        meta: { align: "end" },
         enableSorting: false,
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
@@ -310,7 +321,7 @@ export function MeshesPage(): ReactElement {
           const canArchive =
             canUseArchive(me, row.original.owner_id) && meshArchiveState(row.original.deviceRows).devices > 0;
           return (
-            <div className="flex justify-start gap-2 whitespace-nowrap">
+            <div className="flex justify-end gap-2 whitespace-nowrap">
               <RouterButtonLink to={routes.mesh} params={{ meshId: row.original.id }} size="xs" variant="secondary">
                 {formatMessage({ id: "page.meshes.list.open", defaultMessage: "Open" })}
               </RouterButtonLink>
@@ -345,66 +356,49 @@ export function MeshesPage(): ReactElement {
 
   return (
     <>
-      <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
-          {formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
-        </h1>
-        <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
-          {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
-        </Button>
-      </div>
-      <div className="flex flex-col gap-6">
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>
-              {formatMessage({ id: "page.meshes.list.panel.title", defaultMessage: "Your meshes" })}
-            </FrameTitle>
-            {meshes.isPending || meshes.error ? (
-              <FrameDescription>
-                {meshes.isPending
-                  ? formatMessage({
-                      id: "page.meshes.list.panel.loading",
-                      defaultMessage: "Loading meshes. This usually takes a few seconds.",
-                    })
-                  : formatMessage({
-                      id: "page.meshes.list.panel.error",
-                      defaultMessage: "Meshes didn't load. Check your connection or try again.",
-                    })}
-              </FrameDescription>
-            ) : null}
-          </FrameHeader>
-          <FramePanel>
-            <div className="mb-4">
-              <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
-            </div>
-            {meshes.isPending ? <SkeletonRows /> : null}
-            {meshes.error ? null : meshes.isPending ? null : (
-              <DataTable
-                data={shownRows}
-                columns={columns}
-                getRowId={(row) => row.id}
-                previousPageLabel={formatMessage({
-                  id: "common.dataTable.previousPage",
-                  defaultMessage: "Previous page",
-                })}
-                nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-                pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
-                empty={
-                  filters.active
-                    ? formatMessage({
-                        id: "page.meshes.list.empty.filtered",
-                        defaultMessage: "No meshes match these filters.",
-                      })
-                    : formatMessage({
-                        id: "page.meshes.list.empty.default",
-                        defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
-                      })
-                }
-              />
-            )}
-          </FramePanel>
-        </Frame>
-      </div>
+      <ListFrame
+        title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
+        description={
+          meshes.isPending
+            ? formatMessage({
+                id: "page.meshes.list.panel.loading",
+                defaultMessage: "Loading meshes. This usually takes a few seconds.",
+              })
+            : meshes.error
+              ? formatMessage({
+                  id: "page.meshes.list.panel.error",
+                  defaultMessage: "Meshes didn't load. Check your connection or try again.",
+                })
+              : undefined
+        }
+        action={
+          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
+            {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
+          </Button>
+        }
+        toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
+      >
+        {meshes.isPending ? <SkeletonRows /> : null}
+        {meshes.error ? null : meshes.isPending ? null : (
+          <DataTable
+            {...tableLabels}
+            data={shownRows}
+            columns={columns}
+            getRowId={(row) => row.id}
+            empty={
+              filters.active
+                ? formatMessage({
+                    id: "page.meshes.list.empty.filtered",
+                    defaultMessage: "No meshes match these filters.",
+                  })
+                : formatMessage({
+                    id: "page.meshes.list.empty.default",
+                    defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
+                  })
+            }
+          />
+        )}
+      </ListFrame>
       <MeshOriginDialog
         open={originOpen}
         sources={sources.data ?? []}

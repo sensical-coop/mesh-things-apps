@@ -58,7 +58,7 @@ export function ArchivePage(): ReactElement {
     <>
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="min-w-0 text-title-2-medium tracking-tight text-text-primary">
+          <h1 className="min-w-0 text-title-2-semibold text-text-primary">
             {formatMessage({ id: "page.archive.title", defaultMessage: "Archive" })}
           </h1>
           <p className="max-w-2xl text-body-regular text-text-secondary">

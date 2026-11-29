@@ -1,0 +1,22 @@
+import { useMemo } from "react";
+import { useIntl } from "react-intl";
+import type { DataTableProps } from "@mtt/ui/components/data-table";
+
+type DataTableLabels = Pick<
+  DataTableProps<unknown>,
+  "previousPageLabel" | "nextPageLabel" | "pageRangeOfLabel" | "paginationLabel"
+>;
+
+/** The pagination copy every `DataTable` takes, spread onto it. */
+export function useDataTableLabels(): DataTableLabels {
+  const { formatMessage } = useIntl();
+  return useMemo(
+    () => ({
+      previousPageLabel: formatMessage({ id: "common.dataTable.previousPage", defaultMessage: "Previous page" }),
+      nextPageLabel: formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" }),
+      pageRangeOfLabel: formatMessage({ id: "common.dataTable.of", defaultMessage: "of" }),
+      paginationLabel: formatMessage({ id: "common.dataTable.pagination", defaultMessage: "Pagination" }),
+    }),
+    [formatMessage],
+  );
+}

@@ -8,6 +8,7 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
+import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { type IntlShape, useIntl } from "react-intl";
 import { HintTooltip } from "@/components/hint-tooltip";
@@ -30,6 +31,9 @@ import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-fr
 import { Item } from "./item";
 import type { NamesByChannel } from "./device-detail";
 import { TelemetryVariantSection } from "./telemetry-variant-section";
+
+const headClass =
+  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 
 export function DeviceStatusTab({
   device,
@@ -294,23 +298,35 @@ export function DeviceStatusTab({
                     {formatMessage({ id: "page.devices.detail.quality.byChannel", defaultMessage: "By channel" })}
                   </p>
                   <div className="overflow-x-auto">
-                    <table className="w-full min-w-[20rem] text-left text-body-2-regular">
+                    <table className="w-full min-w-[20rem] text-left text-body-2-regular tabular-nums">
                       <thead>
                         <tr>
-                          <th className="h-8 pe-2 text-caption-1-medium text-text-secondary">
-                            {formatMessage({ id: "page.devices.detail.quality.columns.channel", defaultMessage: "Channel" })}
+                          <th className={headClass}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <RiHashtag aria-hidden className="size-3.5 shrink-0" />
+                              {formatMessage({ id: "page.devices.detail.quality.columns.channel", defaultMessage: "Channel" })}
+                            </span>
                           </th>
-                          <th className="h-8 px-2 text-caption-1-medium text-text-secondary">
-                            {formatMessage({ id: "page.devices.detail.quality.columns.complete", defaultMessage: "Complete" })}
+                          <th className={headClass}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <RiCheckboxCircleLine aria-hidden className="size-3.5 shrink-0" />
+                              {formatMessage({ id: "page.devices.detail.quality.columns.complete", defaultMessage: "Complete" })}
+                            </span>
                           </th>
-                          <th className="h-8 px-2 text-caption-1-medium text-text-secondary">
-                            {formatMessage({ id: "page.devices.detail.quality.columns.observed", defaultMessage: "Observed" })}
+                          <th className={headClass}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
+                              {formatMessage({ id: "page.devices.detail.quality.columns.observed", defaultMessage: "Observed" })}
+                            </span>
                           </th>
-                          <th className="h-8 ps-2 text-caption-1-medium text-text-secondary">
-                            {formatMessage({
-                              id: "page.devices.detail.quality.columns.largestGap",
-                              defaultMessage: "Largest gap",
-                            })}
+                          <th className={headClass}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <RiTimeLine aria-hidden className="size-3.5 shrink-0" />
+                              {formatMessage({
+                                id: "page.devices.detail.quality.columns.largestGap",
+                                defaultMessage: "Largest gap",
+                              })}
+                            </span>
                           </th>
                         </tr>
                       </thead>

@@ -5,14 +5,20 @@
 @import "@mtt/ui/boardui.css";
 @import "@mtt/ui/maplibre.css";
 @import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/figtree";
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 
 @source "../../../packages/ui/src";
 
-@theme inline {
+/* Not inline: utilities read the variables, so the console scope below can swap the family. */
+@theme {
   --font-heading: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+}
+
+@theme inline {
+  --color-rail: var(--oa-rail);
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-foreground: var(--color-text-primary);
   --color-background: var(--color-background-primary-default);
@@ -104,6 +110,41 @@
 
 .dark {
   --landing-plate-background: var(--color-background-primary-default);
+}
+
+/*
+ * Console look, after the taller admin (Fresh theme): Figtree, tighter semibold titles, cool greys
+ * and a grey rail. Keyed on the shell being mounted, so dialogs and menus portaled to <body> follow;
+ * the public pages keep Inter Tight. The coral accent stays: it is Sensical's.
+ */
+:root:has([data-console-shell]) {
+  --font-sans: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --font-heading: "Figtree Variable", "Figtree", system-ui, sans-serif;
+  --text-title-1-semibold--letter-spacing: -0.035em;
+  --text-title-2-semibold--letter-spacing: -0.03em;
+  --text-title-3-semibold--letter-spacing: -0.02em;
+}
+
+:root:not(.dark):has([data-console-shell]) {
+  --oa-stage: oklch(97.1% 0.003 286.4deg); /* #F5F5F7 */
+  --oa-rail: oklch(96% 0.005 286.3deg); /* #f1f1f5 */
+  --oa-secondary: oklch(92.3% 0.007 286.3deg); /* #E5E5EA */
+  --oa-muted-foreground: oklch(54% 0.008 286.1deg); /* #6E6E73: 5.1:1 on white */
+}
+
+.dark:has([data-console-shell]) {
+  --ink: oklch(95.5% 0.006 260deg); /* #eef0f4 */
+  --oa-stage: oklch(23.8% 0.014 260deg); /* #1b1f26 */
+  --oa-rail: oklch(20.5% 0.013 260deg); /* #14171d */
+  --oa-secondary: oklch(33.5% 0.016 260deg); /* #32373f */
+  --oa-muted-foreground: oklch(76.5% 0.014 260deg); /* #adb3bc: 6.96:1 on #242930 */
+  --color-background-full: var(--oa-stage);
+  --color-background-secondary-default: var(--oa-stage);
+  --color-background-tertiary-default: var(--oa-secondary);
+  --color-background-primary-default: oklch(27.8% 0.015 260deg); /* #242930 */
+  --color-background-inner-default: var(--color-background-primary-default);
+  --color-segmented-control-background: var(--oa-secondary);
+  --color-segmented-control-selected-background: var(--color-background-primary-default);
 }
 
 .oa-reveal {

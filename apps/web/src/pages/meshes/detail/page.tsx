@@ -10,9 +10,14 @@ import {
 } from "@mtt/ui/reui/frame";
 import {
   RiAddLine,
+  RiBroadcastLine,
+  RiCheckboxCircleLine,
   RiCollapseDiagonalLine,
   RiDeleteBinLine,
   RiExpandDiagonalLine,
+  RiRouterLine,
+  RiTimeLine,
+  RiUserStarLine,
 } from "@remixicon/react";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
@@ -35,6 +40,8 @@ import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
@@ -80,6 +87,8 @@ export function MeshDetailPage(): ReactElement {
   const [fleetSize, setFleetSize] = useQueryState("fleet", parseAsStringLiteral(FLEET_MAP_SIZES));
   const fleetLarge = fleetSize === "large";
   const mesh = useMeshQuery(meshId);
+  useBreadcrumbLabel(mesh.data ? meshTitle(mesh.data) : undefined);
+  const tableLabels = useDataTableLabels();
   if (isNotFoundError(mesh.error)) throw notFound();
   const devices = useMeshDevicesQuery(meshId);
   const refreshMeshDevices = useRefreshMeshDevices();
@@ -197,6 +206,7 @@ export function MeshDetailPage(): ReactElement {
       col.accessor((row) => deviceTitle(row), {
         id: "device",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.device", defaultMessage: "Device" }),
+        meta: { icon: RiRouterLine },
         cell: (info) => (
           <Link
             to={routes.device}
@@ -209,28 +219,37 @@ export function MeshDetailPage(): ReactElement {
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.role", defaultMessage: "Role" }),
+        meta: { icon: RiUserStarLine },
         cell: (info) => <DeviceKindBadge isGateway={info.getValue()} />,
       }),
       col.accessor("is_allowed", {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.allowed", defaultMessage: "Allowed" }),
+        meta: { icon: RiCheckboxCircleLine },
         cell: (info) => <DeviceAllowedBadge allowed={info.getValue()} />,
       }),
       col.display({
         id: "radio",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
+        meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
       }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.lastSeen", defaultMessage: "Last seen" }),
+        meta: { icon: RiTimeLine },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatLastSeen(info.getValue())}</span>,
       }),
       col.display({
         id: "actions",
         enableSorting: false,
-        header: formatMessage({ id: "page.meshes.detail.devices.columns.actions", defaultMessage: "Actions" }),
+        header: () => (
+          <span className="sr-only">
+            {formatMessage({ id: "page.meshes.detail.devices.columns.actions", defaultMessage: "Actions" })}
+          </span>
+        ),
+        meta: { align: "end" },
         cell: ({ row }) => (
-          <div className="flex justify-start gap-2">
+          <div className="flex justify-end gap-2">
             <RouterButtonLink to={routes.device} params={{ deviceUuid: row.original.uuid }} size="xs" variant="secondary">
               {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
             </RouterButtonLink>
@@ -258,7 +277,7 @@ export function MeshDetailPage(): ReactElement {
             </Link>
           </p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 text-title-2-medium tracking-tight break-words text-text-primary">
+            <h1 className="min-w-0 text-title-2-semibold break-words text-text-primary">
               {mesh.data
                 ? meshTitle(mesh.data)
                 : formatMessage({ id: "page.meshes.detail.fallbackTitle", defaultMessage: "Mesh" })}
@@ -493,12 +512,7 @@ export function MeshDetailPage(): ReactElement {
                   data={shownDevices}
                   columns={columns}
                   getRowId={(row) => row.uuid}
-                  previousPageLabel={formatMessage({
-                    id: "common.dataTable.previousPage",
-                    defaultMessage: "Previous page",
-                  })}
-                  nextPageLabel={formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" })}
-                  pageRangeOfLabel={formatMessage({ id: "common.dataTable.of", defaultMessage: "of" })}
+                  {...tableLabels}
                   empty={formatMessage({
                     id: "page.meshes.detail.devices.noMatch",
                     defaultMessage: "No devices on this mesh match these filters.",
