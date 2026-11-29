@@ -2,19 +2,13 @@ import { type DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
 import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import {
   RiAddLine,
   RiBroadcastLine,
   RiCheckboxCircleLine,
   RiCollapseDiagonalLine,
   RiDeleteBinLine,
   RiExpandDiagonalLine,
+  RiMapPin2Line,
   RiRouterLine,
   RiTimeLine,
   RiUserStarLine,
@@ -70,7 +64,9 @@ import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
-import { PskReveal } from "@/features/mesh/ui/psk-reveal";
+import { KpiPanel } from "@/components/kpi/kpi-panel";
+import { MeshChannelPanel } from "@/features/mesh/ui/mesh-channel-panel";
+import { MeshOverviewKpis } from "@/features/mesh/ui/mesh-overview-kpis";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 
 const col = legacyCreateColumnHelper<DeviceRead>();
@@ -354,63 +350,23 @@ export function MeshDetailPage(): ReactElement {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-6">
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <FrameTitle>
-                <span>{formatMessage({ id: "page.meshes.detail.psk.title", defaultMessage: "Channel ID" })}</span>
-                {mesh.data ? (
-                  <code className="rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-body-2-regular text-text-primary">
-                    {mesh.data.channel_id}
-                  </code>
-                ) : null}
-              </FrameTitle>
-            </FrameHeader>
-            <FramePanel>
-              {mesh.isPending ? <SkeletonRows rows={1} /> : null}
-              {mesh.error ? (
-                <StatusCopy>
-                  {formatMessage({
-                    id: "page.meshes.detail.psk.error",
-                    defaultMessage: "This mesh is not in the inventory, or the API is unreachable.",
-                  })}
-                </StatusCopy>
-              ) : null}
-              {mesh.data ? (
-                mesh.data.psk_b64 ? (
-                  <PskReveal value={mesh.data.psk_b64} />
-                ) : (
-                  <StatusCopy>
-                    {formatMessage({
-                      id: "page.meshes.detail.psk.notVisible",
-                      defaultMessage: "The pre-shared key isn't visible for this mesh.",
-                    })}
-                  </StatusCopy>
-                )
-              ) : null}
-            </FramePanel>
-          </Frame>
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <FrameTitle>
-                    {formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-                  </FrameTitle>
-                  {!plotted.length ? (
-                    <FrameDescription>
-                      {formatMessage({
-                          id: "page.meshes.detail.fleet.noCoords",
-                          defaultMessage: "No coordinates on this mesh yet.",
-                        })}
-                    </FrameDescription>
-                  ) : null}
-                </div>
-                {plotted.length ? (
+          <MeshOverviewKpis devices={devices.data} />
+          <div className="grid gap-3 lg:grid-cols-3">
+            <KpiPanel
+              icon={RiMapPin2Line}
+              label={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
+              hint={
+                plotted.length
+                  ? undefined
+                  : formatMessage({ id: "page.meshes.detail.fleet.noCoords", defaultMessage: "No coordinates on this mesh yet." })
+              }
+              action={
+                plotted.length ? (
                   <Button
                     type="button"
                     size="small"
                     variant="secondary"
-                    className="shrink-0 self-start"
+                    className="shrink-0"
                     leadingIcon={fleetLarge ? RiCollapseDiagonalLine : RiExpandDiagonalLine}
                     onClick={() => void setFleetSize(fleetLarge ? null : "large")}
                   >
@@ -418,10 +374,11 @@ export function MeshDetailPage(): ReactElement {
                       ? formatMessage({ id: "page.meshes.detail.network.links.smaller", defaultMessage: "Smaller view" })
                       : formatMessage({ id: "page.meshes.detail.network.links.larger", defaultMessage: "Larger view" })}
                   </Button>
-                ) : null}
-              </div>
-            </FrameHeader>
-            <FramePanel>
+                ) : undefined
+              }
+              // The larger map takes the whole row; the channel panel drops below it.
+              className={cx("bg-background-secondary-default", fleetLarge ? "lg:col-span-3" : "lg:col-span-2")}
+            >
               {plotted.length ? (
                 <div
                   // Remounts the map at the new height rather than leaving MapLibre at the old one.
@@ -463,8 +420,9 @@ export function MeshDetailPage(): ReactElement {
                   </StatusCopy>
                 )
               )}
-            </FramePanel>
-          </Frame>
+            </KpiPanel>
+            <MeshChannelPanel mesh={mesh.data} pending={mesh.isPending} failed={Boolean(mesh.error)} />
+          </div>
           <ListFrame
             heading="h2"
             title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}

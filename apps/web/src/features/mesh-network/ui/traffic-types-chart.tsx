@@ -7,11 +7,7 @@ import { KpiPanel } from "@/components/kpi/kpi-panel";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { portnumLabel, stackedTraffic } from "../model";
-
-/** Kinds drawn on their own; the rest stack as one "other" band. */
-const TOP_KINDS = 5;
-const KIND_COLORS = ["chart-1", "chart-4", "chart-3", "chart-5", "chart-2"].map((token) => `var(--color-${token})`);
-const OTHER_COLOR = "var(--color-chart-neutral)";
+import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "./series-colors";
 
 /** Receptions over time, stacked by payload kind, so a peak shows what caused it. */
 export function TrafficTypesChart({
@@ -25,11 +21,11 @@ export function TrafficTypesChart({
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatClock, formatWhen } = useFormatters();
-  const { series, rows } = useMemo(() => stackedTraffic(traffic, TOP_KINDS, windowMs), [traffic, windowMs]);
+  const { series, rows } = useMemo(() => stackedTraffic(traffic, TOP_SERIES, windowMs), [traffic, windowMs]);
   const other = formatMessage({ id: "page.meshes.detail.network.trafficChart.other", defaultMessage: "other" });
   const config: ChartConfig = Object.fromEntries(
     series.map(({ key, name }, index) => {
-      const color = name === null ? OTHER_COLOR : (KIND_COLORS[index] ?? OTHER_COLOR);
+      const color = name === null ? OTHER_SERIES_COLOR : (SERIES_COLORS[index] ?? OTHER_SERIES_COLOR);
       return [key, { label: name === null ? other : portnumLabel(name), colors: { light: [color], dark: [color] } }];
     }),
   );

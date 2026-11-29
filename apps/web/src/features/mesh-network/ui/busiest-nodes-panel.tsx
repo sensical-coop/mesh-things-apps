@@ -5,41 +5,37 @@ import { useIntl } from "react-intl";
 import { KpiPanel } from "@/components/kpi/kpi-panel";
 import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
-import { RankedBarChart } from "./ranked-bar-chart";
+import { ShareDonut } from "./share-donut";
 
-// The API sends the top 20; ten keep the panel as tall as the packet types beside it.
-const TOP = 10;
-
-/** The nodes that sent the most packets, by device name when registered. */
+/** The nodes that sent the most packets, against every packet sent on the mesh. */
 export function BusiestNodesPanel({
   nodes,
+  packets,
   byUuid,
 }: {
   nodes: MeshNodeTraffic[];
+  /** Every packet in the range, so the nodes outside the top add up to "other". */
+  packets: number;
   byUuid: Map<string, DeviceRead>;
 }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const title = formatMessage({ id: "page.meshes.detail.network.nodes.title", defaultMessage: "Busiest nodes" });
 
   return (
     <KpiPanel
       icon={RiRouterLine}
       label={title}
-      hint={formatMessage(
-        { id: "page.meshes.detail.network.nodes.description", defaultMessage: "The {count} nodes that sent the most packets." },
-        { count: TOP },
-      )}
+      hint={formatMessage({
+        id: "page.meshes.detail.network.nodes.description",
+        defaultMessage: "Share of all packets sent, by node.",
+      })}
       className="bg-background-secondary-default"
     >
       {nodes.length ? (
-        <RankedBarChart
+        <ShareDonut
           label={title}
-          valueLabel={formatMessage({ id: "page.meshes.detail.network.nodes.packets", defaultMessage: "Packets sent" })}
-          rows={nodes.slice(0, TOP).map((row) => ({
-            name: trafficNodeLabel(row, byUuid, deviceTitle),
-            value: row.packets,
-            display: formatNumber(row.packets),
-          }))}
+          slices={nodes.map((row) => ({ name: trafficNodeLabel(row, byUuid, deviceTitle), value: row.packets }))}
+          total={packets}
         />
       ) : (
         <p className="text-body-2-regular text-text-tertiary">

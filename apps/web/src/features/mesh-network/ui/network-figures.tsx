@@ -214,7 +214,7 @@ export function NetworkFigures({
       >
         <div className="grid gap-3 lg:grid-cols-2">
           <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
-          <BusiestNodesPanel nodes={stats.nodes} byUuid={byUuid} />
+          <BusiestNodesPanel nodes={stats.nodes} packets={summary.packets} byUuid={byUuid} />
         </div>
       </StatsSection>
       <StatsSection
