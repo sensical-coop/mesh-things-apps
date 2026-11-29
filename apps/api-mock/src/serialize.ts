@@ -12,6 +12,7 @@ import { latestVersion, type BlueprintRow, type BlueprintVersionRow } from "./fe
 import type { BackfillRow, CalibrationRow, PostprocessingRow } from "./features/postprocessing/repository";
 
 import { flagsForRole, roleFlag, type Actor } from "@mtt/domain/authz/authz";
+import type { AccountTerms } from "./store";
 
 /** `includeSource` is for the mesh's owner and superusers, as in the API. */
 export function meshJson(mesh: Mesh, includePsk: boolean, includeSource = includePsk) {
@@ -258,8 +259,8 @@ export function ownerPublicJson(actor: Actor) {
 export function ownerReadJson(
   actor: Actor,
   verification: { emailVerifiedAt: string | null; emailVerificationSentAt: string | null },
-  /** The account terms version this owner accepted; they don't lapse. */
-  accountTermsVersion: string | null = null,
+  /** The account terms this owner accepted, and when; they don't lapse. */
+  accountTerms: AccountTerms | null = null,
 ) {
   const flags = flagsForRole(actor.role);
   return {
@@ -277,7 +278,8 @@ export function ownerReadJson(
     alarm_email_cooldown_seconds: actor.alarmEmailCooldownSeconds,
     status_alerts_enabled: actor.statusAlertsEnabled,
     source_rate_alerts_enabled: actor.sourceRateAlertsEnabled,
-    terms_accepted_version: accountTermsVersion,
+    terms_accepted_version: accountTerms?.version ?? null,
+    terms_accepted_at: accountTerms?.acceptedAt ?? null,
   };
 }
 
@@ -285,10 +287,10 @@ export function ownerProfileJson(
   actor: Actor,
   devices: ReturnType<typeof deviceJson>[],
   verification: { emailVerifiedAt: string | null; emailVerificationSentAt: string | null },
-  accountTermsVersion: string | null = null,
+  accountTerms: AccountTerms | null = null,
 ) {
   return {
-    ...ownerReadJson(actor, verification, accountTermsVersion),
+    ...ownerReadJson(actor, verification, accountTerms),
     devices,
   };
 }
@@ -297,10 +299,10 @@ export function ownerWithApiKeyJson(
   actor: Actor,
   verification: { emailVerifiedAt: string | null; emailVerificationSentAt: string | null },
   apiKey: string,
-  accountTermsVersion: string | null = null,
+  accountTerms: AccountTerms | null = null,
 ) {
   return {
-    ...ownerReadJson(actor, verification, accountTermsVersion),
+    ...ownerReadJson(actor, verification, accountTerms),
     api_key: apiKey,
   };
 }

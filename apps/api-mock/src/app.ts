@@ -722,7 +722,7 @@ export async function createApp(store?: Store, auth: MockAuth = createMockAuth()
     db.actors.set(actor.id, actor);
     // Signing up accepts the current account terms; they don't lapse, as an account stores no mesh data.
     recordAcceptance("account", actor.id, termsLocale(parsed.data.body?.terms_locale));
-    if (TERMS_ENFORCED) db.accountTerms.set(actor.id, TERMS_VERSIONS.account);
+    if (TERMS_ENFORCED) db.accountTerms.set(actor.id, { version: TERMS_VERSIONS.account, acceptedAt: now });
     const token = newId();
     db.verificationTokens.set(token, actor.id);
     const verification = { emailVerifiedAt: null, emailVerificationSentAt: now };
@@ -1552,7 +1552,7 @@ export async function createApp(store?: Store, auth: MockAuth = createMockAuth()
     if (Object.keys(termsError).length) return c.json(termsError, 400);
     // Accepting changed account terms; nothing is paused by them.
     recordAcceptance("account", actor.id, termsLocale(parsed.data.body?.terms_locale));
-    if (TERMS_ENFORCED) db.accountTerms.set(actor.id, TERMS_VERSIONS.account);
+    if (TERMS_ENFORCED) db.accountTerms.set(actor.id, { version: TERMS_VERSIONS.account, acceptedAt: new Date().toISOString() });
     const verification = db.verifications.get(actor.id) ?? NO_VERIFICATION;
     return c.json(ownerReadJson(actor, verification, ownerTerms(actor.id)), 201);
   });
