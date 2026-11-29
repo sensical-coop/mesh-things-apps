@@ -10,7 +10,7 @@ export function useMe(): {
   isOperator: boolean;
   meId: string | undefined;
 } {
-  const me = useQuery({ ...authRepository.me(), retry: false });
+  const me = useQuery(authRepository.me());
   return {
     me: me.data,
     isSuperuser: me.data?.is_superuser === true,

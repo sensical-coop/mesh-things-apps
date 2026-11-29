@@ -8,7 +8,6 @@ import {
   getSourcesTermsRetrieveQueryOptions,
   getTermsRetrieveQueryOptions,
 } from "@mtt/contracts/api";
-import { readApiError } from "@/lib/api-errors";
 import type { TermsLocale } from "@/features/terms/model";
 
 /** The API owns the terms: their text and version come from these routes. */
@@ -29,13 +28,11 @@ export const termsRepository = {
 
 /**
  * The account terms, which also tell whether this instance asks for terms at all
- * (`GET /terms` answers 404 when it doesn't). One shared, long-lived query; a 404 is
- * an answer, not a failure, so it isn't retried.
+ * (`GET /terms` answers 404 when it doesn't). One shared, long-lived query.
  */
 export function accountTermsQuery(locale: TermsLocale) {
   return {
     ...getTermsRetrieveQueryOptions({ locale }),
-    retry: (failures: number, error: unknown) => readApiError(error).status !== 404 && failures < 3,
     staleTime: 5 * 60_000,
   };
 }
