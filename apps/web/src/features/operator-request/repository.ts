@@ -1,27 +1,27 @@
 import {
-  operatorRequestsListOptions,
-  operatorRequestsListQueryKey,
-  operatorRequestsRetrieveOptions,
-  operatorRequestsRetrieveQueryKey,
-  operatorRequestsUpdateMutation,
-  ownersMeOperatorRequestCreateMutation,
-  ownersMeOperatorRequestRetrieveQueryKey,
-} from "@mtt/contracts/query";
-import { ownersMeOperatorRequestRetrieve } from "@mtt/contracts";
+  getOperatorRequestsListQueryOptions,
+  getOperatorRequestsListQueryKey,
+  getOperatorRequestsRetrieveQueryOptions,
+  getOperatorRequestsRetrieveQueryKey,
+  getOperatorRequestsUpdateMutationOptions,
+  getOwnersMeOperatorRequestCreateMutationOptions,
+  getOwnersMeOperatorRequestRetrieveQueryKey,
+  ownersMeOperatorRequestRetrieve,
+} from "@mtt/contracts/api";
 import { queryOptions } from "@tanstack/react-query";
 import { readApiError } from "@/lib/api-errors";
 
 export const operatorRequestRepository = {
   /** The caller's latest request, or `null` when they never asked. */
   mine: myOperatorRequestQuery,
-  mineKey: ownersMeOperatorRequestRetrieveQueryKey,
-  create: ownersMeOperatorRequestCreateMutation,
+  mineKey: getOwnersMeOperatorRequestRetrieveQueryKey,
+  create: getOwnersMeOperatorRequestCreateMutationOptions,
   /** Superusers only. */
-  list: operatorRequestsListOptions,
-  listKey: operatorRequestsListQueryKey,
-  retrieve: operatorRequestsRetrieveOptions,
-  retrieveKey: operatorRequestsRetrieveQueryKey,
-  decide: operatorRequestsUpdateMutation,
+  list: getOperatorRequestsListQueryOptions,
+  listKey: getOperatorRequestsListQueryKey,
+  retrieve: getOperatorRequestsRetrieveQueryOptions,
+  retrieveKey: getOperatorRequestsRetrieveQueryKey,
+  decide: getOperatorRequestsUpdateMutationOptions,
 };
 
 /**
@@ -30,10 +30,10 @@ export const operatorRequestRepository = {
  */
 function myOperatorRequestQuery() {
   return queryOptions({
-    queryKey: ownersMeOperatorRequestRetrieveQueryKey(),
+    queryKey: getOwnersMeOperatorRequestRetrieveQueryKey(),
     queryFn: async ({ signal }) => {
       try {
-        const { data } = await ownersMeOperatorRequestRetrieve({ signal, throwOnError: true });
+        const data = await ownersMeOperatorRequestRetrieve({ signal });
         return data;
       } catch (error) {
         if (readApiError(error).status === 404) return null;

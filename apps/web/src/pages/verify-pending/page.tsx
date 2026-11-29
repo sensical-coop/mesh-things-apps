@@ -59,7 +59,7 @@ export function VerifyPendingPage(): ReactElement {
               size="small"
               variant="secondary"
               disabled={logout.isPending}
-              onClick={() => logout.mutate({})}
+              onClick={() => logout.mutate()}
             >
               {formatMessage({ id: "page.verifyPending.signOut", defaultMessage: "Not you? Sign out" })}
             </Button>

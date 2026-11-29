@@ -2,22 +2,22 @@
 
 Monorepo (Turborepo + pnpm) para un dashboard Vite sobre la **Mesh Things API**. Su OpenAPI, copiado del repo de la API, es la fuente de verdad del hilo HTTP. La lógica de negocio no vive en React.
 
-Esto **anula** el “no generar Zod al inicio” del briefing frontend: web y mock comparten schemas Zod **generados** por Hey API.
+Esto **anula** el “no generar Zod al inicio” del briefing frontend: web y mock comparten schemas Zod **generados** por Orval.
 
 ---
 
 ## Piezas
 
 ```
-mesh-things (snapshot) --> docs/openapi.json --> packages/contracts (Hey API)
+mesh-things (snapshot) --> docs/openapi.json --> packages/contracts (Orval)
 apps/web --> packages/ui + packages/contracts
 apps/api-mock --> packages/domain + packages/contracts
 ```
 
 | Package / app | Qué es | Qué no es |
 |---|---|---|
-| `packages/contracts` | Output de `@hey-api/openapi-ts`. SDK fetch, tipos, **Zod** (request + response), `*Options` / `*Mutation`. | Código a mano. Se regenera con `pnpm openapi:sync`. |
-| `packages/domain` | Vertical slices (`mesh`, `device`, `readings`, `measurement`, `authz`). Entidades, invariantes, puertos de repo. Como `@taller/domain`. | Tipos Hey API. No fetch. No React. |
+| `packages/contracts` | Output de Orval: cliente fetch (`apiFetch`), tipos, **Zod** por componente, `get*QueryOptions` / `get*MutationOptions`. | Código a mano. Se regenera con `pnpm openapi:sync`. |
+| `packages/domain` | Vertical slices (`mesh`, `device`, `readings`, `measurement`, `authz`). Entidades, invariantes, puertos de repo. Como `@taller/domain`. | Tipos generados. No fetch. No React. |
 | `apps/api-mock` | Servidor HTTP que implementa las rutas de fase 1. Datos en memoria. Sesión Better Auth + cookie. Parsea bodies con Zod de contracts; mapea domain → JSON del OpenAPI. | Backend real. Persistencia. |
 | `apps/web` | Vite + React + TanStack. Chrome de consola (`layout`/`header`/`footer`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de malla/device. |
 | `packages/ui` | Tokens OA/BoardUI y **todas** las primitivas instaladas (BoardUI, shadcn, ReUI, EvilCharts, mapcn). Destino del CLI `pnpm shadcn`. | Páginas, fetch, features, chrome de consola. |
@@ -137,57 +137,56 @@ Controllers (`app.ts`) siguen mapeando HTTP → repo → JSON OpenAPI.
 
 ---
 
-## Contratos (Hey API + Zod 4.6)
+## Contratos (Orval + Zod 4.6)
 
 El OpenAPI de la API es el contrato. Zod **no se escribe a mano** para shapes OpenAPI. Vive en un solo sitio y se usa **solo en el borde HTTP**.
 
 | Dónde | Qué hay |
 |---|---|
 | `docs/openapi.json` | Copia del snapshot que genera la API (`server/mesh_things/src/mesh_things/client/openapi.json` en mesh-things). No editar: `pnpm openapi:sync` lo trae y regenera el cliente. |
-| `packages/contracts/src/generated/` | Output Hey API. Incluye `zod.gen.ts`. No editar. |
-| `@mtt/contracts/zod` | Import de schemas (`zMeshesCreateData`, `zDeviceRead`, …) |
-| `apps/web` forms | `safeParse` del `*Data` (envelope `{ body }` / `{ path, query }`) |
-| `apps/web` SDK | `validator: true` → `parseAsync` de request/response |
-| `apps/api-mock` | `safeParse` del mismo `*Data` en POST; 400 con `error.issues` |
+| `packages/contracts/src/generated/` | Output Orval: `api.ts` (cliente + TanStack Query) y `model.zod.ts`. No editar. |
+| `@mtt/contracts` | Schema Zod y tipo con el nombre del componente (`MeshCreateRequest`, `DeviceRead`, …). Un body distinto de la respuesta tiene su `<Nombre>Request`. |
+| `@mtt/contracts/api` | Funciones fetch, `get*QueryOptions`, `get*QueryKey`, `get*MutationOptions`. Solo en `features/<name>/repository.ts`. |
+| `@mtt/contracts/runtime` | `apiFetch`, el mutator de Orval: base URL (`VITE_API_URL`), cookie, cabecera CSRF, `parse` de la respuesta, error DRF con `status`. |
+| `apps/web` forms | `safeParse` del schema del body |
+| `apps/api-mock` | `safeParse` del mismo schema en POST; 400 con `error.issues` |
 | `packages/domain` | Nada de Zod. Entidades propias; el mock traduce DTO ↔ domain |
 
-Runtime: **Zod 4.6** (`zod@^4.6.5` en `@mtt/contracts`). Sincronizar: `pnpm openapi:sync` (rama de la API con `OPENAPI_REF`; por defecto la de `packages/contracts/scripts/sync-openapi.ts`). Solo regenerar sin descargar: `pnpm openapi-ts`.
+Runtime: **Zod 4.6** (`zod@^4.6.5` en `@mtt/contracts`). Sincronizar: `pnpm openapi:sync` (rama de la API con `OPENAPI_REF`; por defecto la de `packages/contracts/scripts/sync-openapi.ts`). Solo regenerar sin descargar: `pnpm openapi:generate`.
 
 Qué usar de 4.6 en este repo (y qué no):
 
 | Feature 4.6 | En el borde MTT |
 |---|---|
 | `safeParse` + issues | **Sí.** Forms y mock necesitan mensajes. El error map es **lazy**: leer `result.error` en el mismo tick que el parse, no después de un `z.config()`. |
-| SDK `parseAsync` | **Sí.** Hay que devolver el output tipado, no un boolean. |
+| `parse` de la respuesta en `apiFetch` | **Sí.** Hay que devolver el output tipado, no un boolean. |
 | `.validate()` | **No** en forms/mock/SDK. No construye issues ni output. Solo si algún día hace falta un gate “¿es JSON válido?” sin enseñar errores. |
-| `z.compile()` / `z.withParser()` | **No** hasta CSP (`new Function`) o coste medido. El gen de Hey API no emite parsers compilados. |
-| `z.fromJSONSchema()` | **No.** Duplicaría Hey API. Si el YAML gana `minProperties` / `uniqueItems` / `contains`, regenerar; el plugin Zod los traduce. |
-| `z.iban()`, `@zod/mini` | **No.** El OpenAPI no tiene IBANs; Mini no es lo que emite Hey API. |
+| `z.compile()` / `z.withParser()` | **No** hasta CSP (`new Function`) o coste medido. Orval no emite parsers compilados. |
+| `z.fromJSONSchema()` | **No.** Duplicaría Orval. Si el YAML gana `minProperties` / `uniqueItems` / `contains`, regenerar; Orval los traduce. |
+| `z.iban()`, `@zod/mini` | **No.** El OpenAPI no tiene IBANs; Mini no es lo que emite Orval. |
 | `z.email()` / `z.url()` | Gratis en schemas ya generados (`Owner*`, `vocabulary_uri`). 4.6 rechaza URLs inválidas más barato y el patrón de email deja de usar lookaheads. |
 
 Evolución, en este orden:
 
-1. Cambia la API (y su snapshot) → `pnpm openapi:sync`. Web y mock siguen importando los mismos `z*`.
+1. Cambia la API (y su snapshot) → `pnpm openapi:sync`. Web y mock siguen importando los mismos schemas.
 2. Constraint extra (max length, uuid, enum) → en la API, no `.refine()` a mano encima del gen.
 3. Invariante de negocio (PSK, disallow antes de mover) → `packages/domain`, no Zod.
-4. Cuando los POST dejen de ser dos formularios y haya TanStack Form: el schema sigue siendo el `z*Data` / `z*Create` generado.
+4. Cuando los POST dejen de ser dos formularios y haya TanStack Form: el schema sigue siendo el `*Request` generado.
 5. Compilar schemas (`z.compile`) solo si el mock o el cliente parsean payloads grandes (series de lecturas) y un profiler lo pide. Entonces un wrapper **fuera** de `generated/`, no parcheando el gen.
 
-Config Hey API (`packages/contracts/openapi-ts.config.ts`):
+Config Orval (`packages/contracts/orval.config.ts`):
 
-- `@hey-api/client-fetch` + `runtimeConfigPath` (base URL, `credentials` cuando exista auth)
-- `@hey-api/typescript`
-- `@hey-api/sdk` con **`validator: true`** (valida request/response con Zod)
-- `@hey-api/zod` (requests y responses)
-- `@tanstack/react-query` (`queryOptions` + `mutationOptions`)
+- `client: "react-query"`, `httpClient: "fetch"`, mutator `apiFetch` de `src/api-runtime.ts`
+- `fetch.runtimeValidation`: la respuesta se valida con el Zod generado
+- Transformer `splitRequestSchemas`: drf-spectacular mezcla request y response en un componente (`readOnly` / `writeOnly`); el body distinto sale como `<Nombre>Request`
 
 Nadie reexporta tipos a mano “porque el gen es feo”. Si el YAML cambia: regenerar, no parchear `packages/contracts`.
 
 Uso en web:
 
-- Queries: `useQuery(deviceRepository.list({ query: { mesh_id } }))` (las `*Options` viven en el repository de la feature)
+- Queries: `useQuery(deviceRepository.list({ mesh_id }))` (las `get*QueryOptions` viven en el repository de la feature)
 - Mutaciones: `...deviceRepository.create()` + invalidar query keys del mismo repository
-- Forms: `zMeshesCreateData` / `zDevicesCreateData` con `safeParse` (hoy); el mismo schema si pasa a TanStack Form
+- Forms: `MeshCreateRequest` / `DeviceCreateRequest` con `safeParse` (hoy); el mismo schema si pasa a TanStack Form
 
 Uso en mock:
 

@@ -44,9 +44,9 @@ pnpm + Turborepo. Scope npm `@mtt/*`.
 | `packages/ui` | BoardUI + shadcn + ReUI + EvilCharts + mapcn. Destino de `pnpm shadcn`. Árbol en architecture. |
 | `apps/web` | Vite + React 19. Landing y consola. Ver tabla siguiente. |
 | `apps/docs` | TanStack Start + Fumadocs. Docs de producto en `apps/docs/content/docs`. La app se construye con base `/docs` (`/docs/overview`) y Caddy le pasa el `/docs` del sitio. El logo del header enlaza a `VITE_WEB_URL`. |
-| `packages/contracts` | Hey API + Zod 4.6 generado. Solo borde HTTP. |
+| `packages/contracts` | Orval + Zod 4.6 generado. Solo borde HTTP. |
 | `packages/domain` | Vertical slices (sin Zod) |
-| `apps/api-mock` | HTTP in-memory; repos en `src/features/<name>/repository.ts`; parsea bodies con `@mtt/contracts/zod` |
+| `apps/api-mock` | HTTP in-memory; repos en `src/features/<name>/repository.ts`; parsea bodies con los schemas de `@mtt/contracts` |
 
 ### `apps/web` — dónde va cada cosa
 
@@ -65,7 +65,7 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | `src/pages/` | Rutas (`home`, `login`, `meshes`, `devices`, `blueprints`). `route.ts` + `page.tsx`; invocan features. |
 | `test/` | `node:test`. Prohibido `*.test.ts` bajo `src/`. |
 
-Web **no** importa domain. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts/zod` (borde HTTP). No editar output de `openapi-ts`.
+Web **no** importa domain. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).
 
 ## Diseño visual
 
