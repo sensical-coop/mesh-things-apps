@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Navigate, useNavigate } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { LanguageSwitcher } from "@/components/language-switcher";
+import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";

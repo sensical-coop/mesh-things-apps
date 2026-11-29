@@ -353,6 +353,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.5
         version: 19.3.0(@types/react@19.3.0)
+      react-intl:
+        specifier: ^12.1.1
+        version: 12.1.1(@types/react@19.3.0)(react@19.3.0)
       typescript:
         specifier: ^5.8.3
         version: 5.9.3

@@ -4,7 +4,7 @@ import { cx } from "@mtt/ui/utils";
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, Outlet, RouterProvider } from "@tanstack/react-router";
 import { type ComponentProps, type ReactElement } from "react";
-import { pageWidth } from "@/components/brand";
+import { pageWidth } from "@/lib/site";
 import { TermsBanner } from "@/features/terms/ui/terms-banner";
 import { Footer } from "@/footer";
 import { Header } from "@/header";
