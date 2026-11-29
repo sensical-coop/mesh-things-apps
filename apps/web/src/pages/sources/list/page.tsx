@@ -5,7 +5,6 @@ import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@m
 import { RiAddLine, RiDeleteBinLine, RiRestartLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { Navigate } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { SettingsButton } from "@/components/settings-button";
@@ -27,7 +26,6 @@ import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useFormatters } from "@/hooks/use-formatters";
 import { DeleteSourceDialog } from "@/features/source/ui/delete-source-dialog";
 import { pageHeadingClass } from "@/lib/page-heading";
-import { routes } from "@/router";
 
 type SourceRow = SourceRead & { meshes: number };
 
@@ -36,7 +34,7 @@ const col = legacyCreateColumnHelper<SourceRow>();
 export function SourcesPage(): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
-  const { me, meId, isOperator } = useMe();
+  const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   // Flows treat "unknown" as enforced; the version lookup waits for a definite yes.
   const enforced = useTermsEnforced();
@@ -44,10 +42,10 @@ export function SourcesPage(): ReactElement {
   // The current version, to tell a source accepted under older terms.
   const currentTerms = useQuery({
     ...termsRepository.source({ locale: termsLocale(locale) }),
-    enabled: isOperator && enforced === true,
+    enabled: enforced === true,
   });
-  const sources = useQuery({ ...sourceRepository.list(), enabled: isOperator });
-  const meshes = useQuery({ ...meshRepository.list(), enabled: isOperator });
+  const sources = useQuery(sourceRepository.list());
+  const meshes = useQuery(meshRepository.list());
   const [termsOpen, setTermsOpen] = useState(false);
   // Accepted anew for every source added, and dropped when the add dialog closes.
   const [addOpen, setAddOpen] = useState(false);
@@ -179,9 +177,6 @@ export function SourcesPage(): ReactElement {
     ],
     [formatMessage, formatWhen, meId, currentTerms.data?.version, termsEnforced],
   );
-
-  // Wait for `me` before deciding; members never see this tab, and a typed URL goes back to meshes.
-  if (me && !isOperator) return <Navigate to={routes.meshes} replace />;
 
   return (
     <>

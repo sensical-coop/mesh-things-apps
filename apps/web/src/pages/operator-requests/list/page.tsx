@@ -4,14 +4,12 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { Link, Navigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { useMe } from "@/features/auth/use-me";
 import {
   OPERATOR_REQUEST_STATUSES,
-  canDecideOperatorRequests,
   type OperatorRequestStatusFilter,
 } from "@/features/operator-request/model";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
@@ -29,10 +27,8 @@ const col = legacyCreateColumnHelper<OperatorRequestAdmin>();
 export function OperatorRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const { me } = useMe();
-  const allowed = canDecideOperatorRequests(me);
   const [status, setStatus] = useState<OperatorRequestStatusFilter>("pending");
-  const requests = useQuery({ ...operatorRequestRepository.list({ status }), enabled: allowed });
+  const requests = useQuery(operatorRequestRepository.list({ status }));
   const [deciding, setDeciding] = useState<{ request: OperatorRequestAdmin; decision: OperatorRequestDecision } | null>(
     null,
   );
@@ -101,8 +97,6 @@ export function OperatorRequestsPage(): ReactElement {
     ],
     [formatMessage, formatWhen],
   );
-
-  if (me && !allowed) return <Navigate to={routes.meshes} replace />;
 
   return (
     <>

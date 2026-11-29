@@ -1,4 +1,3 @@
-import { Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement, useMemo } from "react";
@@ -21,14 +20,13 @@ import { deviceRepository } from "@/features/device/repository";
 import { meshRepository } from "@/features/mesh/repository";
 import { meshTitle } from "@/features/mesh/model";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
-import { routes } from "@/router";
 
 export function ArchivePage(): ReactElement {
   const { formatMessage } = useIntl();
-  const { me, meId, isOperator } = useMe();
+  const { me, meId } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
-  const meshes = useQuery({ ...meshRepository.list(), enabled: isOperator });
-  const devices = useQuery({ ...deviceRepository.list(), enabled: isOperator });
+  const meshes = useQuery(meshRepository.list());
+  const devices = useQuery(deviceRepository.list());
 
   // An operator's own meshes; a superuser's too, plus every mesh that already archives something.
   const archivedByMesh = useMemo(() => {
@@ -61,9 +59,6 @@ export function ArchivePage(): ReactElement {
   const noArchive = readApiError(currentManifest.error).status === 404;
   const access = useArchiveCredentials(current?.id);
   const requested = useRequestExport();
-
-  // Wait for `me` before deciding; members never see this page, and a typed URL goes back to meshes.
-  if (me && !isOperator) return <Navigate to={routes.meshes} replace />;
 
   return (
     <>

@@ -1,12 +1,14 @@
 import { createElement } from "react";
 import { NotFound } from "@/components/not-found";
+import { RequireRole } from "@/features/auth/ui/require-role";
+import { canDecideOperatorRequests } from "@/features/operator-request/model";
 import { requireUuid } from "@/lib/not-found";
 import { routes } from "@/router";
 import { OperatorRequestPage } from "./page";
 
 export const operatorRequestDetailPage = {
   path: routes.consoleChild.operatorRequest,
-  component: OperatorRequestPage,
+  component: () => createElement(RequireRole, { allow: canDecideOperatorRequests, children: createElement(OperatorRequestPage) }),
   beforeLoad: ({ params }: { params: { requestId: string } }) => requireUuid(params.requestId),
   notFoundComponent: () => createElement(NotFound, { kind: "operatorRequest" }),
 };

@@ -5,7 +5,6 @@ import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@m
 import { RiAddLine, RiDeleteBinLine, RiKey2Line } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { Navigate } from "@tanstack/react-router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { SettingsButton } from "@/components/settings-button";
@@ -28,22 +27,21 @@ import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useFormatters } from "@/hooks/use-formatters";
 import { readApiError } from "@/lib/api-errors";
 import { pageHeadingClass } from "@/lib/page-heading";
-import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<SinkRead>();
 
 export function SinksPage(): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
-  const { me, meId, isOperator } = useMe();
+  const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   const currentTerms = useQuery({
     ...termsRepository.sink({ locale: termsLocale(locale) }),
-    enabled: isOperator && enforced === true,
+    enabled: enforced === true,
   });
-  const sinks = useQuery({ ...sinkRepository.list(), enabled: isOperator });
+  const sinks = useQuery(sinkRepository.list());
   // No broker API on this instance: every sink route answers 404.
   const unavailable = sinks.error ? readApiError(sinks.error).status === 404 : false;
   const [termsOpen, setTermsOpen] = useState(false);
@@ -181,9 +179,6 @@ export function SinksPage(): ReactElement {
     ],
     [formatMessage, formatWhen, meId, currentTerms.data?.version, termsEnforced, streamLabel],
   );
-
-  // Wait for `me` before deciding; members never see this tab, and a typed URL goes back to meshes.
-  if (me && !isOperator) return <Navigate to={routes.meshes} replace />;
 
   return (
     <>
