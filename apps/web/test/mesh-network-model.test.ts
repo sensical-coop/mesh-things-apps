@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  fillSignalBuckets,
   newDevices,
   nodeHex,
   pairLinks,
   routeCoordinates,
   snrStrength,
   portnumLabel,
-  totalTraffic,
+  stackedTraffic,
   trafficNodeLabel,
   windowMs,
 } from "../src/features/mesh-network/model.ts";
@@ -19,30 +20,52 @@ test("windowMs reads the API's bucket sizes", () => {
   assert.equal(windowMs("soon"), null);
 });
 
-test("totalTraffic sums every payload kind per bucket, oldest first", () => {
+const kind = (name: string, receptions: number, points: [string, number][]) => ({
+  portnum: 1,
+  name,
+  packets: receptions,
+  receptions,
+  points: points.map(([time, value]) => ({ time, value })),
+});
+
+test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped buckets with 0", () => {
   const traffic = [
-    {
-      portnum: 67,
-      name: "TELEMETRY_APP",
-      packets: 5,
-      receptions: 5,
-      points: [
-        { time: "2026-10-01T01:00:00Z", value: 2 },
-        { time: "2026-10-01T00:00:00Z", value: 3 },
-      ],
-    },
-    {
-      portnum: 3,
-      name: "POSITION_APP",
-      packets: 1,
-      receptions: 1,
-      points: [{ time: "2026-10-01T00:00:00Z", value: 1 }],
-    },
+    kind("POSITION_APP", 1, [["2026-10-01T00:00:00Z", 1]]),
+    kind("TELEMETRY_APP", 9, [
+      ["2026-10-01T02:00:00Z", 4],
+      ["2026-10-01T00:00:00Z", 5],
+    ]),
+    kind("TEXT_MESSAGE_APP", 2, [["2026-10-01T02:00:00Z", 2]]),
   ];
-  assert.deepEqual(totalTraffic(traffic), [
-    { time: "2026-10-01T00:00:00Z", value: 4 },
-    { time: "2026-10-01T01:00:00Z", value: 2 },
+  const { series, rows } = stackedTraffic(traffic, 1, 3_600_000);
+  assert.deepEqual(series, [
+    { key: "s0", name: "TELEMETRY_APP" },
+    { key: "other", name: null },
   ]);
+  assert.deepEqual(rows, [
+    { time: "2026-10-01T00:00:00Z", s0: 5, other: 1 },
+    { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
+    { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
+  ]);
+});
+
+test("fillSignalBuckets runs from the weakest to the strongest bucket with no gaps", () => {
+  assert.deepEqual(
+    fillSignalBuckets(
+      [
+        { bucket: -5, receptions: 3 },
+        { bucket: -12.5, receptions: 1 },
+      ],
+      2.5,
+    ),
+    [
+      { bucket: -12.5, receptions: 1 },
+      { bucket: -10, receptions: 0 },
+      { bucket: -7.5, receptions: 0 },
+      { bucket: -5, receptions: 3 },
+    ],
+  );
+  assert.deepEqual(fillSignalBuckets([], 10), []);
 });
 
 test("portnumLabel turns the Meshtastic name into words", () => {

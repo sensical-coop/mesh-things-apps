@@ -1,21 +1,26 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
 import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
 import { SeriesChart } from "@/components/series/series-chart";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
-import { deviceTitle } from "@/features/device/model";
-import { routes } from "@/router";
-import { portnumLabel, totalTraffic, trafficNodeLabel, windowMs } from "../model";
+import { cx } from "@mtt/ui/utils";
+import { fillSignalBuckets, windowMs } from "../model";
 import type { RankedBar } from "./ranked-bars";
 import { BarsFrame } from "./bars-frame";
-import { GatewayOverlap } from "./gateway-overlap";
+import { BusiestNodesTable } from "./busiest-nodes-table";
+import { GatewayPairsTable } from "./gateway-pairs-table";
+import { GatewaysTable } from "./gateways-table";
+import { PacketTypesTable } from "./packet-types-table";
+import { StatsSection } from "./stats-section";
+import { TrafficTypesChart } from "./traffic-types-chart";
 
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
+// The API's signal bucket sizes (`SIGNAL_STEPS` in the backend's mesh_stats).
+const SNR_STEP = 2.5;
+const RSSI_STEP = 10;
 
 export function NetworkFigures({
   stats,
@@ -34,50 +39,12 @@ export function NetworkFigures({
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const percent = (value: number | null | undefined) =>
     value == null ? dash : formatNumber(value / 100, { style: "percent", maximumFractionDigits: 1 });
-  const bucketMs = windowMs(stats.window);
   const utilization = stats.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
-  const utilizationLabel = formatMessage({
-    id: "page.meshes.detail.network.utilizationChart",
-    defaultMessage: "Channel utilization (%)",
-  });
+  const hourly = formatMessage(
+    { id: "page.meshes.detail.network.hourlyNote", defaultMessage: "Counted per hour, from {start}." },
+    { start: formatWhen(stats.hourly_start) },
+  );
 
-  const nodeLabel = (entry: { node_id: number; device_uuid: string | null }) => {
-    const text = trafficNodeLabel(entry, byUuid, deviceTitle);
-    return entry.device_uuid ? (
-      <Link to={routes.device} params={{ deviceUuid: entry.device_uuid }} className="hover:text-accent-500">
-        {text}
-      </Link>
-    ) : (
-      text
-    );
-  };
-  const typeRows: RankedBar[] = stats.traffic.map((row) => ({
-    key: row.name,
-    label: portnumLabel(row.name),
-    value: row.packets,
-    display: formatNumber(row.packets),
-  }));
-  const nodeRows: RankedBar[] = stats.nodes.map((row) => ({
-    key: String(row.node_id),
-    label: nodeLabel(row),
-    value: row.packets,
-    display: formatNumber(row.packets),
-  }));
-  const gatewayRows: RankedBar[] = stats.gateways.map((row) => ({
-    key: String(row.node_id),
-    label: nodeLabel(row),
-    value: row.receptions,
-    display:
-      row.rx_snr_mean == null
-        ? formatNumber(row.share, { style: "percent", maximumFractionDigits: 0 })
-        : formatMessage(
-            { id: "page.meshes.detail.network.gateways.shareWithSnr", defaultMessage: "{share} · SNR {snr} dB" },
-            {
-              share: formatNumber(row.share, { style: "percent", maximumFractionDigits: 0 }),
-              snr: formatNumber(row.rx_snr_mean, { maximumFractionDigits: 1 }),
-            },
-          ),
-  }));
   const hopRows: RankedBar[] = stats.hops.map((row) => ({
     key: String(row.hops),
     label:
@@ -92,10 +59,14 @@ export function NetworkFigures({
     value: row.packets,
     display: formatNumber(row.packets),
   }));
-  const signalRows = (buckets: MeshStatsResponse["signal"]["snr"], unit: string): RankedBar[] =>
-    buckets.map((row) => ({
+  // A bucket is its lower bound; the label names the whole step it covers.
+  const signalRows = (buckets: MeshStatsResponse["signal"]["snr"], step: number, unit: string): RankedBar[] =>
+    fillSignalBuckets(buckets, step).map((row) => ({
       key: String(row.bucket),
-      label: `${formatNumber(row.bucket)} ${unit}`,
+      label: formatMessage(
+        { id: "page.meshes.detail.network.signal.range", defaultMessage: "{from} to {to} {unit}" },
+        { from: formatNumber(row.bucket), to: formatNumber(row.bucket + step), unit },
+      ),
       value: row.receptions,
       display: formatNumber(row.receptions),
     }));
@@ -113,8 +84,12 @@ export function NetworkFigures({
 
   return (
     <>
-      <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
+      <div
+        className="oa-arrive grid gap-px overflow-hidden rounded-xl border border-separator-border bg-separator-border sm:grid-cols-2 lg:grid-cols-4"
+        role="group"
+      >
         <Kpi
+          className="rounded-none!"
           icon={RiStackLine}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.packets", defaultMessage: "Packets" })}
           value={formatNumber(summary.packets)}
@@ -136,6 +111,7 @@ export function NetworkFigures({
           )}
         />
         <Kpi
+          className="rounded-none!"
           icon={RiBroadcastLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.perPacket",
@@ -152,6 +128,7 @@ export function NetworkFigures({
           })}
         />
         <Kpi
+          className="rounded-none!"
           icon={RiNodeTree}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.activeNodes", defaultMessage: "Active nodes" })}
           value={formatNumber(summary.active_nodes)}
@@ -177,6 +154,7 @@ export function NetworkFigures({
             .join(" · ")}
         />
         <Kpi
+          className="rounded-none!"
           icon={RiPulseLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.utilization",
@@ -196,117 +174,86 @@ export function NetworkFigures({
           }
         />
       </div>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <SeriesChart
-          points={totalTraffic(stats.traffic)}
-          windowMs={bucketMs}
-          icon={RiStackLine}
-          label={formatMessage({
-            id: "page.meshes.detail.network.trafficChart",
-            defaultMessage: "Receptions over time",
-          })}
-          hint={formatMessage(
-            { id: "page.meshes.detail.network.bucketHint", defaultMessage: "Per {window}" },
-            { window: stats.window },
-          )}
-        />
-        <SeriesChart
-          points={stats.activity.nodes}
-          windowMs={windowMs(stats.activity_window)}
-          icon={RiNodeTree}
-          label={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
-          hint={formatMessage(
-            {
-              id: "page.meshes.detail.network.activityChartHint",
-              defaultMessage: "Nodes that sent at least one packet, per {window}",
-            },
-            { window: stats.activity_window },
-          )}
-        />
-        <GatewayOverlap stats={stats} byUuid={byUuid} formatNumber={formatNumber} />
-        {utilization ? (
+      <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}>
+        <TrafficTypesChart traffic={stats.traffic} windowMs={windowMs(stats.window)} window={stats.window} />
+        <div className={cx("grid gap-6", utilization && "lg:grid-cols-2")}>
           <SeriesChart
-            points={utilization.points}
-            windowMs={bucketMs}
-            icon={RiPulseLine}
-            label={utilizationLabel}
-            hint={formatMessage({
-              id: "page.meshes.detail.network.utilizationChartHint",
-              defaultMessage: "Mean Ch. Util across nodes that report it.",
-            })}
+            points={stats.activity.nodes}
+            windowMs={windowMs(stats.activity_window)}
+            icon={RiNodeTree}
+            label={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
+            hint={formatMessage(
+              {
+                id: "page.meshes.detail.network.activityChartHint",
+                defaultMessage: "Nodes that sent at least one packet, per {window}",
+              },
+              { window: stats.activity_window },
+            )}
           />
-        ) : (
-          <KpiPanel icon={RiPulseLine} label={utilizationLabel}>
-            <div className="flex h-52 items-center justify-center rounded-lg bg-background-secondary-default">
-              <StatusCopy>
-                {formatMessage({
-                  id: "page.meshes.detail.network.utilizationNotReported",
-                  defaultMessage: "Not reported. No node on this mesh sends device metrics.",
-                })}
-              </StatusCopy>
-            </div>
-          </KpiPanel>
-        )}
-      </div>
-      <p className="text-caption-1-regular text-pretty text-text-tertiary">
-        {formatMessage(
-          {
-            id: "page.meshes.detail.network.hourlyNote",
-            defaultMessage: "Nodes, gateways, hops and signal are counted per hour, from {start}.",
-          },
-          { start: formatWhen(stats.hourly_start) },
-        )}
-      </p>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.types.title", defaultMessage: "Packet types" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.types.description",
-            defaultMessage: "Packets by Meshtastic port.",
-          })}
-          rows={typeRows}
+          {/* Not drawn when no node reports device metrics; the utilization KPI already says so. */}
+          {utilization ? (
+            <SeriesChart
+              points={utilization.points}
+              windowMs={windowMs(stats.window)}
+              icon={RiPulseLine}
+              label={formatMessage({
+                id: "page.meshes.detail.network.utilizationChart",
+                defaultMessage: "Channel utilization (%)",
+              })}
+              hint={formatMessage({
+                id: "page.meshes.detail.network.utilizationChartHint",
+                defaultMessage: "Mean Ch. Util across nodes that report it.",
+              })}
+            />
+          ) : null}
+        </div>
+      </StatsSection>
+      <StatsSection
+        title={formatMessage({ id: "page.meshes.detail.network.section.transmitters", defaultMessage: "Who transmits" })}
+        description={hourly}
+      >
+        <div className="grid items-start gap-6 xl:grid-cols-2">
+          <PacketTypesTable traffic={stats.traffic} receptions={summary.receptions} />
+          <BusiestNodesTable nodes={stats.nodes} byUuid={byUuid} />
+        </div>
+        <GatewaysTable gateways={stats.gateways} byUuid={byUuid} />
+      </StatsSection>
+      <StatsSection
+        title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
+        description={hourly}
+      >
+        <GatewayPairsTable
+          pairs={stats.gateway_pairs}
+          receptions={new Map(stats.gateways.map((row) => [row.node_id, row.receptions]))}
+          byUuid={byUuid}
         />
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.nodes.title", defaultMessage: "Busiest nodes" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.nodes.description",
-            defaultMessage: "Packets sent.",
-          })}
-          rows={nodeRows}
-        />
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.gateways.title", defaultMessage: "Gateway share" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.gateways.description",
-            defaultMessage: "Share of all receptions per gateway, and mean SNR.",
-          })}
-          rows={gatewayRows}
-        />
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.hops.description",
-            defaultMessage: "Hops per packet until a gateway saw it.",
-          })}
-          rows={hopRows}
-        />
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.snr.title", defaultMessage: "SNR" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.snr.description",
-            defaultMessage: "Receptions heard over the air (every 2.5 dB).",
-          })}
-          rows={signalRows(stats.signal.snr, "dB")}
-        />
-        <BarsFrame
-          title={formatMessage({ id: "page.meshes.detail.network.rssi.title", defaultMessage: "RSSI" })}
-          description={formatMessage({
-            id: "page.meshes.detail.network.rssi.description",
-            defaultMessage: "Receptions heard over the air (every 10 dBm).",
-          })}
-          rows={signalRows(stats.signal.rssi, "dBm")}
-        />
-      </div>
+        <div className="grid items-start gap-6 lg:grid-cols-3">
+          <BarsFrame
+            title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
+            description={formatMessage({
+              id: "page.meshes.detail.network.hops.description",
+              defaultMessage: "Hops per packet until a gateway saw it.",
+            })}
+            rows={hopRows}
+          />
+          <BarsFrame
+            title={formatMessage({ id: "page.meshes.detail.network.snr.title", defaultMessage: "SNR" })}
+            description={formatMessage({
+              id: "page.meshes.detail.network.snr.description",
+              defaultMessage: "Receptions heard over the air (every 2.5 dB).",
+            })}
+            rows={signalRows(stats.signal.snr, SNR_STEP, "dB")}
+          />
+          <BarsFrame
+            title={formatMessage({ id: "page.meshes.detail.network.rssi.title", defaultMessage: "RSSI" })}
+            description={formatMessage({
+              id: "page.meshes.detail.network.rssi.description",
+              defaultMessage: "Receptions heard over the air (every 10 dBm).",
+            })}
+            rows={signalRows(stats.signal.rssi, RSSI_STEP, "dBm")}
+          />
+        </div>
+      </StatsSection>
     </>
   );
 }

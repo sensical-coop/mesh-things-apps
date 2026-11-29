@@ -1,5 +1,5 @@
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import type { ReactElement } from "react";
+import { ListFrame } from "@/components/list-frame";
 import { RankedBars, type RankedBar } from "./ranked-bars";
 
 export function BarsFrame({
@@ -12,14 +12,10 @@ export function BarsFrame({
   rows: RankedBar[];
 }): ReactElement {
   return (
-    <Frame className="shadow-card">
-      <FrameHeader>
-        <FrameTitle>{title}</FrameTitle>
-        <FrameDescription>{description}</FrameDescription>
-      </FrameHeader>
-      <FramePanel>
+    <ListFrame heading="h3" title={title} description={description}>
+      <div className="p-4">
         <RankedBars rows={rows} label={title} />
-      </FramePanel>
-    </Frame>
+      </div>
+    </ListFrame>
   );
 }

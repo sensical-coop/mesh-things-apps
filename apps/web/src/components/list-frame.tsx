@@ -4,8 +4,8 @@ import { type ReactElement, type ReactNode } from "react";
 
 export type ListFrameProps = {
   title: ReactNode;
-  /** `h1` on a list page; `h2` for a table that is one section of a detail page. */
-  heading?: "h1" | "h2";
+  /** `h1` on a list page; `h2`/`h3` for a table that is one section of a detail page. */
+  heading?: "h1" | "h2" | "h3";
   description?: ReactNode;
   /** The title row's one control, e.g. "Create mesh". */
   action?: ReactNode;

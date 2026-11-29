@@ -86,7 +86,7 @@ La consola copia el admin de taller (tema Fresh): el `Shell` monta `data-console
 - Navegación: rail lateral a toda altura (`ConsoleSidebar`), plegado a iconos por defecto, ⌘B / Ctrl+B o el asa del borde; en móvil, `Sheet`. Una página nueva de consola se añade en `use-console-nav.ts`.
 - Breadcrumb: marca / sección / registro. Una página de detalle nombra su registro con `useBreadcrumbLabel(title)`.
 - Contenido: tarjeta blanca con scroll propio (`#console-scroll`). Breadcrumb, página y footer van en una sola columna (`max-w-360` + `--page-gutter`) que pone el `Shell`: una página no fija su propio ancho. Una lista va en `ListFrame` (título, descripción, acción, toolbar de filtros y tabla en una sola plate).
-- Tablas: `DataTable` con `meta: { icon: RiX }` en cada columna (cabecera con icono, filas alternas, paginación numerada) y `{...useDataTableLabels()}`. Una tabla a mano copia la cabecera de `DataTable`. Ninguna tabla flota con aire alrededor: una tabla que es una sección de una página de detalle va en `ListFrame heading="h2"`; una tabla dentro de un panel con más contenido va en `TableCard`.
+- Tablas: `DataTable` con `meta: { icon: RiX }` en cada columna (cabecera con icono, filas alternas, paginación numerada) y `{...useDataTableLabels()}`. Una tabla a mano copia la cabecera de `DataTable`. Ninguna tabla flota con aire alrededor: una tabla que es una sección de una página de detalle va en `ListFrame heading="h2"` (`"h3"` si cuelga de una sección con su propio `h2`, como en la pestaña Tráfico de una malla); una tabla dentro de un panel con más contenido va en `TableCard`.
 
 Instalar primitivas:
 
