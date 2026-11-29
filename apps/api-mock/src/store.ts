@@ -132,6 +132,8 @@ export type OwnerVerification = {
   emailVerificationSentAt: string | null;
 };
 
+export type AccountTerms = { version: string; acceptedAt: string };
+
 // Mirrors meshtastic-things' common/detectors.py DETECTOR_SPECS exactly — a
 // fixed catalog. "measurement" scoped kinds go in a
 // channel's enabled_detectors; the one "device" scoped kind (absence) hangs
@@ -191,8 +193,8 @@ export type Store = {
   sinks: MemorySinks;
   termsAcceptances: TermsAcceptance[];
   dataDeletions: DataDeletionRow[];
-  /** Account terms version per owner; none for accounts made outside signup (admin, staff). */
-  accountTerms: Map<string, string>;
+  /** Account terms accepted per owner; none for accounts made outside signup (admin, staff). */
+  accountTerms: Map<string, AccountTerms>;
   operatorRequests: OperatorRequestRow[];
   devices: MemoryDevices;
   archive: MemoryArchive;
@@ -586,10 +588,10 @@ export function createStore(owners: StoreOwners = {}): Store {
         completed: -12,
       }),
     ],
-    accountTerms: new Map<string, string>([
-      [adaId, TERMS_VERSIONS.account],
-      [boId, TERMS_VERSIONS.account],
-      [operatorId, TERMS_VERSIONS.account],
+    accountTerms: new Map<string, AccountTerms>([
+      [adaId, { version: TERMS_VERSIONS.account, acceptedAt: t0 }],
+      [boId, { version: TERMS_VERSIONS.account, acceptedAt: t0 }],
+      [operatorId, { version: TERMS_VERSIONS.account, acceptedAt: t0 }],
     ]),
     operatorRequests: [
       {
