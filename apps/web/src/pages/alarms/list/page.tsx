@@ -15,8 +15,8 @@ import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter
 import { deviceRepository } from "@/features/device/repository";
 import { deviceTitle } from "@/features/device/model";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
-import { meshRepository } from "@/features/mesh/repository";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
+import { useMeshDevicesQuery, useMeshesQuery } from "@/features/mesh/queries";
 import { useMe } from "@/features/auth/use-me";
 import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -33,7 +33,7 @@ export function AlarmsPage(): ReactElement {
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const { me } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   // Alarms are configuration, so public meshes someone else owns don't belong here.
   const editableMeshes = useMemo(
     () =>
@@ -43,10 +43,7 @@ export function AlarmsPage(): ReactElement {
     [meshes.data, me],
   );
   const current = editableMeshes.find((mesh) => mesh.id === selected) ?? editableMeshes[0];
-  const devices = useQuery({
-    ...meshRepository.devices(current?.id ?? "00000000-0000-4000-8000-000000000000"),
-    enabled: current != null,
-  });
+  const devices = useMeshDevicesQuery(current?.id);
   // One catalog request names every variant, instead of one per device.
   const variants = useQuery({ ...deviceRepository.variantCatalog(), enabled: me != null, retry: false });
 

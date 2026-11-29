@@ -55,7 +55,7 @@ import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshDevicesQuery, useMeshQuery, useRefreshMeshDevices } from "@/features/mesh/queries";
 import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
 import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
@@ -85,15 +85,15 @@ export function MeshDetailPage(): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatLastSeen } = useFormatters();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const { meshId } = useParams({ from: routes.mesh });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(MESH_TABS).withDefault("overview"));
   // Its own key, so the Topology tab's larger view does not enlarge this one too.
   const [fleetSize, setFleetSize] = useQueryState("fleet", parseAsStringLiteral(FLEET_MAP_SIZES));
   const fleetLarge = fleetSize === "large";
-  const mesh = useQuery(meshRepository.retrieve(meshId));
+  const mesh = useMeshQuery(meshId);
   if (isNotFoundError(mesh.error)) throw notFound();
-  const devices = useQuery(meshRepository.devices(meshId));
+  const devices = useMeshDevicesQuery(meshId);
+  const refreshMeshDevices = useRefreshMeshDevices();
   const { me, isOperator, ownerName } = useOwnerDirectory();
   const sources = useQuery({ ...sourceRepository.list(), enabled: isOperator });
   const [open, setOpen] = useState(false);
@@ -558,9 +558,7 @@ export function MeshDetailPage(): ReactElement {
           device={settingsDevice}
           open
           onClose={() => setSettingsDevice(null)}
-          onSaved={() =>
-            queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(meshId) })
-          }
+          onSaved={() => refreshMeshDevices(meshId)}
         />
       ) : null}
     </>
@@ -578,14 +576,13 @@ function RegisterDeviceDialog({
 }): ReactElement {
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
+  const refreshMeshDevices = useRefreshMeshDevices();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...deviceRepository.create(),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() });
-      await queryClient.invalidateQueries({
-        queryKey: meshRepository.devicesKey(meshId),
-      });
+      await refreshMeshDevices(meshId);
       onClose();
     },
     onError: (error) => setErrors(readApiError(error).fields),

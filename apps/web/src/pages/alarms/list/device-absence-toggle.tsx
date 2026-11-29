@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { deviceRepository } from "@/features/device/repository";
-import { meshRepository } from "@/features/mesh/repository";
+import { useRefreshMeshDevices } from "@/features/mesh/queries";
 
 export type DeviceAbsenceToggleProps = {
   device: DeviceRead;
@@ -18,6 +18,7 @@ export type DeviceAbsenceToggleProps = {
 export function DeviceAbsenceToggle({ device }: DeviceAbsenceToggleProps): ReactElement {
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
+  const refreshMeshDevices = useRefreshMeshDevices();
   const update = useMutation(deviceRepository.update());
 
   function onClick() {
@@ -29,7 +30,7 @@ export function DeviceAbsenceToggle({ device }: DeviceAbsenceToggleProps): React
       {
         onSuccess: () =>
           Promise.all([
-            queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(device.mesh_id) }),
+            refreshMeshDevices(device.mesh_id),
             queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() }),
           ]),
       },

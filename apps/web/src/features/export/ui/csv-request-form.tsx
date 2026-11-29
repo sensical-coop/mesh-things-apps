@@ -3,7 +3,6 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Checkbox } from "@mtt/ui/components/ui/checkbox";
 import { Field, FieldLabel } from "@mtt/ui/components/ui/field";
 import { RiDownloadLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -12,8 +11,8 @@ import { deviceTitle } from "@/features/device/model";
 import { rangeProblem } from "@/features/export/model";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { ExportRangeFields, type ExportRange } from "@/features/export/ui/export-range-fields";
-import { meshRepository } from "@/features/mesh/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { useMeshDevicesQuery } from "@/features/mesh/queries";
 
 export type CsvRequestDraft = {
   meshId: string;
@@ -28,15 +27,13 @@ export type CsvRequestFormProps = {
   requested: RequestExportState;
 };
 
-const NIL_MESH = "00000000-0000-4000-8000-000000000000";
-
 /** A new CSV download: which mesh, all of its devices or some, and which days. */
 export function CsvRequestForm({ meshes, initial, requested }: CsvRequestFormProps): ReactElement {
   const { formatMessage } = useIntl();
   const [meshId, setMeshId] = useState(initial.meshId);
   const [nodeIds, setNodeIds] = useState<number[] | null>(initial.nodeIds);
   const [range, setRange] = useState(initial.range);
-  const devices = useQuery({ ...meshRepository.devices(meshId || NIL_MESH), enabled: Boolean(meshId) });
+  const devices = useMeshDevicesQuery(meshId || undefined);
   const problem = rangeProblem(range.start, range.stop);
   const noneChosen = nodeIds !== null && nodeIds.length === 0;
 

@@ -17,15 +17,15 @@ import { ArchiveMeshSummary } from "@/features/archive/ui/archive-mesh-summary";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { deviceRepository } from "@/features/device/repository";
-import { meshRepository } from "@/features/mesh/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 
 export function ArchivePage(): ReactElement {
   const { formatMessage } = useIntl();
   const { me, meId } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   const devices = useQuery(deviceRepository.list());
 
   // An operator's own meshes; a superuser's too, plus every mesh that already archives something.

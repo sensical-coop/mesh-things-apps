@@ -27,7 +27,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useIntl, type IntlShape } from "react-intl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
 import { useFormatters, type Formatters } from "@/hooks/use-formatters";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshQuery } from "@/features/mesh/queries";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMe } from "@/features/auth/use-me";
 import { readingsRepository } from "@/features/readings/repository";
@@ -79,10 +79,7 @@ export function DeviceDetailPage(): ReactElement {
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("status"));
   const device = useQuery(deviceRepository.retrieve(deviceUuid));
   if (isNotFoundError(device.error)) throw notFound();
-  const mesh = useQuery({
-    ...meshRepository.retrieve(device.data?.mesh_id ?? "00000000-0000-4000-8000-000000000000"),
-    enabled: Boolean(device.data?.mesh_id),
-  });
+  const mesh = useMeshQuery(device.data?.mesh_id);
   const catalog = useQuery(readingsRepository.catalog());
   const seen = useQuery(deviceRepository.measurements(deviceUuid));
   const variants = useQuery(deviceRepository.telemetryVariants(deviceUuid));

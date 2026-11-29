@@ -11,7 +11,7 @@ import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
@@ -45,7 +45,7 @@ export function SourcesPage(): ReactElement {
     enabled: enforced === true,
   });
   const sources = useQuery(sourceRepository.list());
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   const [termsOpen, setTermsOpen] = useState(false);
   // Accepted anew for every source added, and dropped when the add dialog closes.
   const [addOpen, setAddOpen] = useState(false);

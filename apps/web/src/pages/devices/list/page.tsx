@@ -31,7 +31,7 @@ import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-vari
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { RouterButtonLink } from "@/components/router-button-link";
 
@@ -46,7 +46,7 @@ export function DevicesPage(): ReactElement {
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const [settingsDevice, setSettingsDevice] = useState<DeviceRow | null>(null);
   const { me, isOperator, isSuperuser, meId, ownerName } = useOwnerDirectory();
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   const meshOptions = useMemo(
     () => (meshes.data ?? []).map((mesh) => ({ value: mesh.id, label: meshTitle(mesh) })),
     [meshes.data],
