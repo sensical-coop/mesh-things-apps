@@ -1,8 +1,13 @@
 import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 
-// base: the app's Vite BASE_URL; each app serves the SVGs from its public/brand.
-export function BrandMark({ className, base = "/" }: { className?: string; base?: string }): ReactElement {
+export type BrandMarkProps = {
+  className?: string;
+  // The app's Vite BASE_URL; each app serves the SVGs from its public/brand.
+  base?: string;
+};
+
+export function BrandMark({ className, base = "/" }: BrandMarkProps): ReactElement {
   return (
     <>
       <img src={`${base}brand/snscl-b-t.svg`} alt="" className={cx("w-auto dark:hidden", className ?? "h-3")} aria-hidden />
