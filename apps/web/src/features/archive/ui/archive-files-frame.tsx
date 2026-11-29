@@ -7,6 +7,7 @@ import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { TableCard } from "@/components/table-card";
 import { formatBytes, groupByDay, summarizeArchive } from "@/features/archive/model";
 import { ExportFormat } from "@mtt/domain/export/status";
 import type { RequestExportState } from "@/features/export/use-request-export";
@@ -107,7 +108,7 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
             </div>
             {days.length ? (
               <div className="flex flex-col gap-3">
-                <div className="overflow-x-auto">
+                <TableCard>
                   <table className="w-full min-w-[40rem] text-left text-body-2-regular tabular-nums">
                     <thead>
                       <tr>
@@ -160,7 +161,7 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </TableCard>
                 {days.length > DAYS_SHOWN ? (
                   <Button type="button" size="xs" variant="secondary" className="self-start" onClick={() => setShowAll((all) => !all)}>
                     {showAll

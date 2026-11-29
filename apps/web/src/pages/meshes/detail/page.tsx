@@ -47,6 +47,7 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
 import { routes } from "@/router";
 import { pageHeadingClass } from "@/lib/page-heading";
+import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -464,11 +465,16 @@ export function MeshDetailPage(): ReactElement {
               )}
             </FramePanel>
           </Frame>
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <FrameTitle>{formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}</FrameTitle>
-              <FrameDescription>
-                {devices.isPending
+          <ListFrame
+            heading="h2"
+            title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}
+            toolbar={
+              devices.data?.length ? (
+                <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
+              ) : undefined
+            }
+            description={
+                devices.isPending
                   ? formatMessage({
                       id: "page.meshes.detail.devices.loading",
                       defaultMessage: "Loading devices on this mesh.",
@@ -497,15 +503,9 @@ export function MeshDetailPage(): ReactElement {
                       : formatMessage({
                           id: "page.meshes.detail.devices.none",
                           defaultMessage: "No devices registered on this mesh.",
-                        })}
-              </FrameDescription>
-            </FrameHeader>
-            <FramePanel>
-              {devices.data?.length ? (
-                <div className="mb-4">
-                  <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
-                </div>
-              ) : null}
+                        })
+            }
+          >
               {devices.isPending ? <SkeletonRows /> : null}
               {devices.data?.length ? (
                 <DataTable
@@ -519,7 +519,8 @@ export function MeshDetailPage(): ReactElement {
                   })}
                 />
               ) : null}
-              {devices.data && devices.data.length === 0 ? (
+            {devices.data && devices.data.length === 0 ? (
+              <div className="p-4">
                 <StatusCopy>
                   {canEdit
                     ? formatMessage({
@@ -531,9 +532,9 @@ export function MeshDetailPage(): ReactElement {
                         defaultMessage: "No devices on this mesh yet.",
                       })}
                 </StatusCopy>
-              ) : null}
-            </FramePanel>
-          </Frame>
+              </div>
+            ) : null}
+          </ListFrame>
         </TabsContent>
         <TabsContent value="traffic" className="mt-6">
           <MeshTrafficTab meshId={meshId} devices={devices.data ?? []} />

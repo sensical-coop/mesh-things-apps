@@ -1,3 +1,4 @@
+import { TableCard } from "@/components/table-card";
 import type { Export } from "@mtt/contracts";
 import { Button, ButtonLink } from "@mtt/ui/components/base/buttons/button";
 import { RiCalendarLine, RiCalendarScheduleLine, RiDownloadLine, RiHardDrive3Line, RiNodeTree, RiPulseLine, RiRefreshLine, RiRouterLine, RiTimeLine } from "@remixicon/react";
@@ -51,7 +52,7 @@ export function ExportsTable({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <TableCard>
       <table className="w-full min-w-[44rem] text-left text-body-2-regular tabular-nums">
         <thead>
           <tr>
@@ -186,6 +187,6 @@ export function ExportsTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableCard>
   );
 }

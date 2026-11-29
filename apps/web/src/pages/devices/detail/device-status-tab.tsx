@@ -17,6 +17,7 @@ import { Kpi } from "@/components/kpi/kpi";
 import { type Formatters, useFormatters } from "@/hooks/use-formatters";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { TableCard } from "@/components/table-card";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
 import { deviceLastSeen, deviceTitle } from "@/features/device/model";
@@ -297,7 +298,7 @@ export function DeviceStatusTab({
                   <p className="text-caption-1-medium text-text-secondary">
                     {formatMessage({ id: "page.devices.detail.quality.byChannel", defaultMessage: "By channel" })}
                   </p>
-                  <div className="overflow-x-auto">
+                  <TableCard>
                     <table className="w-full min-w-[20rem] text-left text-body-2-regular tabular-nums">
                       <thead>
                         <tr>
@@ -349,7 +350,7 @@ export function DeviceStatusTab({
                         ))}
                       </tbody>
                     </table>
-                  </div>
+                  </TableCard>
                 </div>
               ) : (
                 <StatusCopy>

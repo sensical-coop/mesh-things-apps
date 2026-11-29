@@ -6,6 +6,7 @@ import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { TableCard } from "@/components/table-card";
 import { alarmVariantGroups } from "@/features/alarm/model";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { deviceTitle } from "@/features/device/model";
@@ -88,7 +89,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
               <h4 className="min-w-0 text-caption-1-medium break-words text-text-secondary">
                 {group.title ?? formatMessage({ id: "page.alarms.list.otherVariant", defaultMessage: "Other" })}
               </h4>
-              <div className="oa-arrive overflow-x-auto">
+              <TableCard className="oa-arrive">
                 <table className="w-full min-w-[32rem] table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
@@ -128,7 +129,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                     ))}
                   </tbody>
                 </table>
-              </div>
+              </TableCard>
             </div>
           ))}
         </div>

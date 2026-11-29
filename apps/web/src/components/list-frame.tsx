@@ -1,9 +1,11 @@
 import { Frame, FrameDescription, FrameHeader, FramePanel } from "@mtt/ui/reui/frame";
+import { cx } from "@mtt/ui/utils";
 import { type ReactElement, type ReactNode } from "react";
 
 export type ListFrameProps = {
-  /** The page's h1. */
   title: ReactNode;
+  /** `h1` on a list page; `h2` for a table that is one section of a detail page. */
+  heading?: "h1" | "h2";
   description?: ReactNode;
   /** The title row's one control, e.g. "Create mesh". */
   action?: ReactNode;
@@ -12,14 +14,28 @@ export type ListFrameProps = {
   children: ReactNode;
 };
 
-/** A console list page: one dense plate with the title row on grey and the table flush on white. */
-export function ListFrame({ title, description, action, toolbar, children }: ListFrameProps): ReactElement {
+/** A console table plate: the title row on grey and the table flush on white, no inset around it. */
+export function ListFrame({
+  title,
+  heading: Heading = "h1",
+  description,
+  action,
+  toolbar,
+  children,
+}: ListFrameProps): ReactElement {
   return (
     <Frame dense spacing="sm" className="w-full min-w-0 overflow-hidden bg-background-secondary-default">
       <FrameHeader>
         <div className="flex w-full flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <h1 className="min-w-0 text-title-3-semibold text-text-primary">{title}</h1>
+            <Heading
+              className={cx(
+                "min-w-0 text-text-primary",
+                Heading === "h1" ? "text-title-3-semibold" : "text-body-medium",
+              )}
+            >
+              {title}
+            </Heading>
             {description ? <FrameDescription className="text-body-2-regular">{description}</FrameDescription> : null}
           </div>
           {action ? <div className="shrink-0">{action}</div> : null}

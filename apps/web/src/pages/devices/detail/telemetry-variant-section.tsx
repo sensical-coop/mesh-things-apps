@@ -8,6 +8,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { ComputedFlag } from "@/components/computed-flag";
+import { TableCard } from "@/components/table-card";
 import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
 import { chartAnchorId } from "./device-detail";
 
@@ -83,7 +84,7 @@ export function TelemetryVariantSection({
         ) : null}
       </div>
       {measurements.length ? (
-        <div className="oa-arrive overflow-x-auto">
+        <TableCard className="oa-arrive">
           <table
             className={cx(
               "w-full table-fixed caption-bottom text-left text-body-2-regular tabular-nums",
@@ -207,7 +208,7 @@ export function TelemetryVariantSection({
               })}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       ) : (
         <StatusCopy>
           {formatMessage({
