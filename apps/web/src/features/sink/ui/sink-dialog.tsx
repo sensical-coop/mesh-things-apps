@@ -15,7 +15,7 @@ import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { meshTitle } from "@/features/mesh/model";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { devicesByMesh, orderStreams, SINK_STREAMS, singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
@@ -57,7 +57,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
   const [formError, setFormError] = useState<string | null>(null);
 
   // Only meshes the caller may edit can be attached; the API also wants them owned by an operator.
-  const meshes = useQuery({ ...meshRepository.list(), enabled: open });
+  const meshes = useMeshesQuery(undefined, open);
   const devices = useQuery({ ...deviceRepository.list(), enabled: open });
   const eligibleMeshes = useMemo(
     () => (meshes.data ?? []).filter((mesh) => me && (me.is_superuser === true || mesh.owner_id === me.id)),

@@ -1,6 +1,6 @@
 import type { SourceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -11,7 +11,7 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { meshTitle } from "@/features/mesh/model";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { routes } from "@/router";
 
 export type DeleteSourceDialogProps = {
@@ -23,10 +23,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
   const { formatMessage } = useIntl();
   const queryClient = useQueryClient();
   // The API refuses to delete a source that meshes use, so list them up front.
-  const attached = useQuery({
-    ...meshRepository.list({ source_id: source?.id ?? "" }),
-    enabled: source !== null,
-  });
+  const attached = useMeshesQuery({ source_id: source?.id ?? "" }, source !== null);
   const attachedMeshes = attached.data ?? [];
   const destroy = useMutation({
     ...sourceRepository.destroy(),

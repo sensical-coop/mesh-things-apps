@@ -3,7 +3,7 @@ import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useMe } from "@/features/auth/use-me";
 import { meshTermsStanding } from "@/features/mesh/model";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { termsLocale } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
@@ -21,10 +21,7 @@ export function TermsBanner(): ReactElement | null {
   const account = useAccountTermsStanding();
   // Nothing lapses on an instance that asks for no terms.
   const enforced = useTermsEnforced() === true;
-  const owned = useQuery({
-    ...meshRepository.list({ owned: true }),
-    enabled: me !== undefined && enforced,
-  });
+  const owned = useMeshesQuery({ owned: true }, me !== undefined && enforced);
   const meshTerms = useQuery({
     ...termsRepository.mesh({ locale: termsLocale(locale) }),
     enabled: me !== undefined && enforced,

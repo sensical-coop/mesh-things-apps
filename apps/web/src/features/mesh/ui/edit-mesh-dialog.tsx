@@ -14,7 +14,7 @@ import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useMe } from "@/features/auth/use-me";
 import { meshRepository } from "@/features/mesh/repository";
-import { discoveryNeedsOperator, meshTitle } from "@/features/mesh/model";
+import { DEFAULT_BROKER, discoveryNeedsOperator, meshTitle } from "@/features/mesh/model";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { termsLocale, termsStanding } from "@/features/terms/model";
@@ -23,9 +23,6 @@ import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { ProtocolField } from "@/features/mesh/ui/protocol-field";
 import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
-
-/** Select value for "no source": the instance's own broker. */
-const DEFAULT_BROKER = "default";
 
 export function EditMeshDialog({
   mesh,

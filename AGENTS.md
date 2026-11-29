@@ -61,8 +61,8 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | `src/router/app-router.tsx` | Árbol TanStack. No llamar al fichero `router.tsx` (choque Darwin con `router.ts`). |
 | `src/components/` | Producto: `form/`, `kpi/`, `series/`, brand, flag, modal, … Un `.tsx` = un componente. |
 | `src/lib/` | Helpers sin JSX (`format`, `page-heading`, `dialog-actions`). |
-| `src/features/<name>/` | Entidades de negocio: `repository.ts`, opcional `model.ts` / `ui/`. Sin rutas. |
-| `src/pages/` | Rutas (`home`, `login`, `meshes`, `devices`, `blueprints`). `route.ts` + `page.tsx`; invocan features. |
+| `src/features/<name>/` | Entidades de negocio: `repository.ts`, opcional `queries.ts` (hooks de lectura) / `model.ts` / `ui/`. Sin rutas. |
+| `src/pages/` | Rutas (`home`, `login`, `meshes`, `devices`, `blueprints`). `route.ts` + `page.tsx`; componen features. Leen con `features/<name>/queries.ts` y escriben desde `features/<name>/ui/`: no importan `repository` ni `@tanstack/react-query` (migrado: `mesh`). |
 | `test/` | `node:test`. Prohibido `*.test.ts` bajo `src/`. |
 
 Web **no** importa domain. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).

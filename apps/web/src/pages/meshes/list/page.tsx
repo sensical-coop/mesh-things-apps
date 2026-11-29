@@ -1,4 +1,4 @@
-import { MeshCreateRequest, type DeviceRead, type Mesh } from "@mtt/contracts";
+import type { DeviceRead, Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import {
   Frame,
@@ -8,43 +8,33 @@ import {
   FrameTitle,
 } from "@mtt/ui/reui/frame";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type FormEvent, type ReactElement, useMemo, useState } from "react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { type ReactElement, useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { FormCheckbox } from "@/components/form/form-checkbox";
-import { FormField } from "@/components/form/form-field";
-import { FormSelect } from "@/components/form/form-select";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { sourceTitle } from "@/features/source/model";
-import { Input } from "@mtt/ui/components/ui/input";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceRepository } from "@/features/device/repository";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { routes } from "@/router";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { pageHeadingClass } from "@/lib/page-heading";
-import { Modal } from "@/components/modal";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { StatusCopy } from "@/components/status-copy";
-import { meshRepository } from "@/features/mesh/repository";
-import { MESH_STATUS_RANK, canEditMesh, discoveryNeedsOperator, meshStatus, meshTitle } from "@/features/mesh/model";
+import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } from "@/features/mesh/model";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
-import { termsLocale, type TermsAcceptance } from "@/features/terms/model";
+import { CreateMeshDialog, type CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
+import { termsLocale } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { ProtocolField } from "@/features/mesh/ui/protocol-field";
-import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
 import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
 import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
@@ -55,9 +45,6 @@ import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
 
 type MeshRow = Mesh & { devices: number; deviceRows: DeviceRead[] };
 
-/** Select value for "no source": the instance's own broker. */
-const DEFAULT_BROKER = "default";
-
 const col = legacyCreateColumnHelper<MeshRow>();
 
 export function MeshesPage(): ReactElement {
@@ -66,7 +53,7 @@ export function MeshesPage(): ReactElement {
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   // Every visible mesh loads at once and the filters run on the rows, so they can cover
   // what the table derives (status, device count) as well as what the API returns.
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   const devices = useQuery(deviceRepository.list());
   const { me, isSuperuser, isOperator, meId, ownerName } = useOwnerDirectory();
   const sources = useQuery({ ...sourceRepository.list(), enabled: isOperator });
@@ -452,228 +439,5 @@ export function MeshesPage(): ReactElement {
         onClose={() => setMeshToDelete(null)}
       />
     </>
-  );
-}
-
-/** How "Create mesh" was started: the traffic's origin, and the mesh terms if it's the default broker. */
-type CreateMeshStart = { sourceId: string | null; termsAcceptance: TermsAcceptance | null };
-
-function CreateMeshDialog({
-  start,
-  onClose,
-}: {
-  /** Open while set. */
-  start: CreateMeshStart | null;
-  onClose: () => void;
-}): ReactElement {
-  const open = start !== null;
-  const termsAcceptance = start?.termsAcceptance ?? null;
-  const termsEnforced = useTermsEnforced() !== false;
-  const { formatMessage } = useIntl();
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  // Only operators have sources to offer; everyone else's meshes use the default broker.
-  const { isOperator } = useOwnerDirectory();
-  const sources = useQuery({ ...sourceRepository.list(), enabled: open && isOperator });
-  const protocols = useQuery({ ...meshRepository.protocols(), enabled: open });
-  const [protocol, setProtocol] = useState<string | null>(null);
-  const [discover, setDiscover] = useState(false);
-  const [typedPsk, setTypedPsk] = useState("");
-  const discoveryBlocked = !isOperator && discoveryNeedsOperator(discover, typedPsk, null);
-  // The dialog stays mounted between sessions, so a pick from a cancelled one is dropped on close.
-  const close = () => {
-    setProtocol(null);
-    setDiscover(false);
-    setTypedPsk("");
-    onClose();
-  };
-  const sourceItems = [
-    {
-      label: formatMessage({ id: "page.meshes.list.createDialog.defaultBroker", defaultMessage: "Default broker" }),
-      value: DEFAULT_BROKER,
-    },
-    ...(sources.data ?? []).map((source) => ({ label: sourceTitle(source), value: source.id })),
-  ];
-  const create = useMutation({
-    ...meshRepository.create(),
-    onSuccess: async (mesh) => {
-      await queryClient.invalidateQueries({ queryKey: meshRepository.listKey() });
-      close();
-      void navigate({ to: routes.mesh, params: { meshId: mesh.id } });
-    },
-    onError: (error) => setErrors(readApiError(error).fields),
-  });
-  // Switching to the default broker in the form, after starting from a source, asks for the terms on save.
-  const [awaitingTerms, setAwaitingTerms] = useState<Parameters<typeof create.mutate>[0] | null>(null);
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const label = String(form.get("label") ?? "").trim();
-    const picked = String(form.get("source_id") ?? DEFAULT_BROKER);
-    if (discoveryBlocked) return;
-    const parsed = MeshCreateRequest.safeParse({
-      channel_id: String(form.get("channel_id") ?? "").trim(),
-      psk_b64: String(form.get("psk_b64") ?? ""),
-      label: label === "" ? null : label,
-      discover_gateways: form.get("discover_gateways") === "on",
-      ...(protocol !== null ? { protocol } : {}),
-      ...(isOperator && picked !== DEFAULT_BROKER ? { source_id: picked } : {}),
-      // Required on the default broker; a mesh on a source is covered by the source's terms.
-      ...(picked === DEFAULT_BROKER && termsAcceptance
-        ? { terms_version: termsAcceptance.version, terms_locale: termsAcceptance.locale }
-        : {}),
-    });
-    if (!parsed.success) {
-      setErrors(issueErrors(parsed.error.issues));
-      return;
-    }
-    setErrors({});
-    if (termsEnforced && picked === DEFAULT_BROKER && !termsAcceptance) {
-      setAwaitingTerms({ data: parsed.data });
-      return;
-    }
-    create.mutate({ data: parsed.data });
-  }
-
-  return (
-    <Modal
-      open={open}
-      title={formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}
-      onClose={close}
-    >
-      <form key={start ? `${start.sourceId ?? "default"}-${start.termsAcceptance?.version ?? "none"}` : "closed"} className="flex flex-col gap-5" onSubmit={onSubmit}>
-        <FieldGroup>
-          <FormField
-            id="mesh-label"
-            label={formatMessage({ id: "page.meshes.list.createDialog.label", defaultMessage: "Label" })}
-            hint={formatMessage({
-              id: "page.meshes.list.createDialog.labelHint",
-              defaultMessage: "Optional. Shown instead of the channel ID.",
-            })}
-            error={errors.label}
-          >
-            <Input id="mesh-label" name="label" autoComplete="off" />
-          </FormField>
-          <FormField
-            id="mesh-channel"
-            label={formatMessage({ id: "page.meshes.list.createDialog.channelId", defaultMessage: "Channel ID" })}
-            hint={formatMessage({
-              id: "page.meshes.list.createDialog.channelIdHint",
-              defaultMessage: "The Meshtastic channel name.",
-            })}
-            error={errors.channel_id}
-          >
-            <Input id="mesh-channel" name="channel_id" required autoComplete="off" />
-          </FormField>
-          <FormField
-            id="mesh-psk"
-            label={formatMessage({ id: "page.meshes.list.createDialog.psk", defaultMessage: "PSK" })}
-            hint={formatMessage({
-              id: "page.meshes.list.createDialog.pskHint",
-              defaultMessage: "In Base64.",
-            })}
-            error={errors.psk_b64}
-          >
-            <Input
-              id="mesh-psk"
-              name="psk_b64"
-              type="password"
-              required
-              autoComplete="new-password"
-              onChange={(event) => setTypedPsk(event.target.value)}
-            />
-          </FormField>
-          <div className="flex flex-col gap-1">
-            <FormCheckbox
-              id="mesh-discover-gateways"
-              name="discover_gateways"
-              label={formatMessage({
-                id: "page.meshes.list.createDialog.discoverGateways",
-                defaultMessage: "Add gateways automatically",
-              })}
-              onCheckedChange={setDiscover}
-            />
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
-              {formatMessage({
-                id: "page.meshes.list.createDialog.discoverGatewaysHint",
-                defaultMessage:
-                  "Register gateways automatically. Already discovered gateways are not removed if disabled.",
-              })}
-            </p>
-            {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
-          </div>
-          <ProtocolField
-            id="mesh-protocol"
-            protocols={protocols.data}
-            failed={protocols.isError}
-            onRetry={() => void protocols.refetch()}
-            current={null}
-            value={protocol}
-            onValueChange={setProtocol}
-            error={errors.protocol}
-          />
-          {isOperator ? (
-            <FormField
-              id="mesh-source"
-              label={formatMessage({ id: "page.meshes.list.createDialog.source", defaultMessage: "Source" })}
-              hint={formatMessage({
-                id: "page.meshes.list.createDialog.sourceHint",
-                defaultMessage: "Leave on the default broker unless this mesh is bridged from another broker.",
-              })}
-              error={errors.source_id}
-            >
-              <FormSelect
-                id="mesh-source"
-                name="source_id"
-                items={sourceItems}
-                defaultValue={start?.sourceId ?? DEFAULT_BROKER}
-              />
-            </FormField>
-          ) : null}
-        </FieldGroup>
-        {create.error ? (
-          <StatusCopy>
-            {formatMessage({
-              id: "page.meshes.list.createDialog.error",
-              defaultMessage: "The mesh was not created. Check the fields and try again.",
-            })}
-            {formLevelMessage(create.error) ? ` ${formLevelMessage(create.error)}` : ""}
-            {errors.terms_version
-              ? ` ${formatMessage({
-                  id: "page.meshes.list.createDialog.termsChanged",
-                  defaultMessage: "The mesh terms changed. Close this dialog and accept the current terms.",
-                })}`
-              : ""}
-          </StatusCopy>
-        ) : null}
-        <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
-            {formatMessage({ id: "page.meshes.list.createDialog.cancel", defaultMessage: "Cancel" })}
-          </Button>
-          <Button type="submit" size="small" disabled={create.isPending || discoveryBlocked}>
-            {create.isPending
-              ? formatMessage({ id: "page.meshes.list.createDialog.creating", defaultMessage: "Creating mesh" })
-              : formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}
-          </Button>
-        </div>
-      </form>
-      <TermsDialog
-        open={awaitingTerms !== null}
-        kind="mesh"
-        onClose={() => setAwaitingTerms(null)}
-        acceptLabel={formatMessage({ id: "page.meshes.list.createDialog.acceptAndCreate", defaultMessage: "Accept and create" })}
-        onAccepted={(acceptance) => {
-          if (!awaitingTerms) return;
-          create.mutate(
-            acceptance
-              ? { data: { ...awaitingTerms.data, terms_version: acceptance.version, terms_locale: acceptance.locale } }
-              : awaitingTerms,
-          );
-          setAwaitingTerms(null);
-        }}
-      />
-    </Modal>
   );
 }

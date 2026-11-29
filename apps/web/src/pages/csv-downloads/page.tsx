@@ -17,7 +17,7 @@ import { ExportHistoryHeading } from "@/features/export/ui/export-history-headin
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportsTable } from "@/features/export/ui/exports-table";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
-import { meshRepository } from "@/features/mesh/repository";
+import { useMeshesQuery } from "@/features/mesh/queries";
 
 /** The days just before a past download, of the same length, as a starting point for another interval. */
 function previousInterval(row: Export): CsvRequestDraft["range"] {
@@ -30,7 +30,7 @@ function previousInterval(row: Export): CsvRequestDraft["range"] {
 export function CsvDownloadsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();
-  const meshes = useQuery(meshRepository.list());
+  const meshes = useMeshesQuery();
   const devices = useQuery(deviceRepository.list());
   const exports = useQuery({
     ...exportRepository.list(),

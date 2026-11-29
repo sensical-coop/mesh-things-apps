@@ -8,6 +8,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { deviceTitle } from "@/features/device/model";
+import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { meshRepository } from "@/features/mesh/repository";
 import { routes } from "@/router";
 import { nodeHex } from "../model";
@@ -19,7 +20,7 @@ export function DeviceLinksFrame({ device }: { device: DeviceRead }): ReactEleme
   const links = useQuery(
     meshRepository.links(device.mesh_id, { since: "7d", node_id: String(device.node_id) }),
   );
-  const meshDevices = useQuery(meshRepository.devices(device.mesh_id));
+  const meshDevices = useMeshDevicesQuery(device.mesh_id);
   const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
 
   const sourceLabel: Record<RfLink["source"], string> = {
