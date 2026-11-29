@@ -1,5 +1,5 @@
 /**
- * Copies the API's OpenAPI snapshot into docs/openapi.json, the input of openapi-ts.
+ * Copies the API's OpenAPI snapshot into docs/openapi.json, the input of Orval.
  *
  * The snapshot is generated and committed by the API repo, so the contract is never
  * edited here. `OPENAPI_REF` picks the API branch, tag or commit to copy from.

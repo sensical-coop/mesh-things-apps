@@ -1,4 +1,4 @@
-/** What a failed request says, read from the body the client throws (see `attachErrorStatus`). */
+/** What a failed request says, read from the body the client throws (see `apiFetch`). */
 export type ApiError = {
   status: number | undefined;
   detail: string | undefined;

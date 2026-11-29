@@ -3,7 +3,7 @@ import { RiArrowDownSLine, RiArrowRightSLine, RiFolderZipLine } from "@remixicon
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
-import { API_URL } from "@/lib/api-url";
+import { API_URL } from "@mtt/contracts/runtime";
 import { formatBytes, partitionDownloadUrl, partitionLabel, type ArchiveDay } from "@/features/archive/model";
 import { cn } from "@mtt/ui/utils";
 
