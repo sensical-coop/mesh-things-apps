@@ -209,6 +209,7 @@ export function SignupForm(): ReactElement {
                 name="password"
                 type="password"
                 required
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 onChange={(event) => onCredential("password", event.currentTarget.value)}
               />
@@ -223,6 +224,7 @@ export function SignupForm(): ReactElement {
                 name="confirm_password"
                 type="password"
                 required
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
                 aria-invalid={passwordMismatch || undefined}
                 onChange={(event) => onCredential("confirm", event.currentTarget.value)}

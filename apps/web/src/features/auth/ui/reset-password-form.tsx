@@ -119,6 +119,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="new_password"
                 type="password"
                 required
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>
@@ -134,6 +135,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
                 name="confirm_password"
                 type="password"
                 required
+                minLength={MIN_PASSWORD_LENGTH}
                 autoComplete="new-password"
               />
             </FormField>

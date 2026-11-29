@@ -96,6 +96,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
               name="new_password"
               type="password"
               required
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </FormField>
@@ -109,6 +110,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
               name="confirm_password"
               type="password"
               required
+              minLength={MIN_PASSWORD_LENGTH}
               autoComplete="new-password"
             />
           </FormField>
