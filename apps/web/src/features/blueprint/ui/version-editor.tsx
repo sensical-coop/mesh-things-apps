@@ -10,6 +10,7 @@ import { FormSelect } from "@/components/form/form-select";
 import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { draftId, stepForAlgorithm, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
 import { StepEditor } from "@/features/blueprint/ui/step-editor";
+import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type VersionEditorProps = {
   draft: BlueprintDraft;
@@ -30,6 +31,7 @@ function renameRefs(steps: StepDraft[], rename: (ref: string) => string): StepDr
 /** The inputs a recipe reads (slots, bound per device) and the ordered steps computing from them. */
 export function VersionEditor({ draft, algorithms, onChange, withNotes = false }: VersionEditorProps): ReactElement {
   const { formatMessage } = useIntl();
+  const algorithmName = useAlgorithmName();
   const [adding, setAdding] = useState("");
   const pointwise = algorithms.filter((algorithm) => algorithm.mode === "pointwise");
 
@@ -185,7 +187,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
             name="add_step"
             value={adding}
             placeholder={formatMessage({ id: "feature.blueprint.editor.addStepPlaceholder", defaultMessage: "Choose an algorithm" })}
-            items={pointwise.map((algorithm) => ({ label: algorithm.name, value: algorithm.name }))}
+            items={pointwise.map((algorithm) => ({ label: algorithmName(algorithm.name), value: algorithm.name }))}
             onValueChange={addStep}
           />
         </FormField>

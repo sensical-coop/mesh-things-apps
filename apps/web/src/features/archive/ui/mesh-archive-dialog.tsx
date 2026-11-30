@@ -52,7 +52,7 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
     <Modal
       open={open}
       title={formatMessage(
-        { id: "feature.archive.meshDialog.title", defaultMessage: "S3 storage — {mesh}" },
+        { id: "feature.archive.meshDialog.title", defaultMessage: "S3 storage for {mesh}" },
         { mesh: meshTitle(mesh) },
       )}
       description={formatMessage(

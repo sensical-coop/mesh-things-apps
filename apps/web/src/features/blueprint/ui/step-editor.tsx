@@ -8,6 +8,8 @@ import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
 import { refChoices, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
+import { useAlgorithmName } from "@/hooks/use-algorithm-name";
+import { formatUnit } from "@mtt/domain/measurement/unit";
 
 export type StepEditorProps = {
   draft: BlueprintDraft;
@@ -21,6 +23,7 @@ export type StepEditorProps = {
 /** One step: its key, what feeds each algorithm input, its configuration, and the derived fields it writes. */
 export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemove }: StepEditorProps): ReactElement {
   const { formatMessage } = useIntl();
+  const algorithmName = useAlgorithmName();
   const step = draft.steps[index];
   if (!step) throw new Error(`No step ${index}`);
   const algorithm = algorithms.find((candidate) => candidate.name === step.functionName);
@@ -43,7 +46,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
           <p className="text-caption-1-medium text-text-tertiary">
             {formatMessage({ id: "feature.blueprint.step.number", defaultMessage: "Step {n}" }, { n: index + 1 })}
           </p>
-          <p className="truncate font-mono text-body-medium text-text-primary">{step.functionName}</p>
+          <p className="truncate text-body-medium text-text-primary">{algorithmName(step.functionName)}</p>
         </div>
         <div className="flex shrink-0 gap-1">
           <Button
@@ -127,7 +130,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
               <FormField
                 key={param.name}
                 id={`${id}-param-${param.name}`}
-                label={param.unit ? `${param.name} (${param.unit})` : param.name}
+                label={param.unit ? `${param.name} (${formatUnit(param.unit)})` : param.name}
                 hint={param.doc || undefined}
               >
                 <Input

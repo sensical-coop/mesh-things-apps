@@ -1,5 +1,14 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { RiBroadcastLine, RiCheckboxCircleLine, RiCpuLine, RiNodeTree, RiRouterLine, RiTimeLine, RiUserLine } from "@remixicon/react";
+import {
+  RiBroadcastLine,
+  RiCheckboxCircleLine,
+  RiCodeSSlashLine,
+  RiCpuLine,
+  RiNodeTree,
+  RiRouterLine,
+  RiTimeLine,
+  RiUserLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -22,6 +31,7 @@ import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
+import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
@@ -224,6 +234,11 @@ export function DevicesPage(): ReactElement {
         meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
       }),
+      col.accessor("firmware_version", {
+        header: formatMessage({ id: "page.devices.list.columns.firmware", defaultMessage: "Firmware" }),
+        meta: { icon: RiCodeSSlashLine },
+        cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
+      }),
       ...(showOwner
         ? [
             col.accessor("ownerId", {
@@ -297,10 +312,7 @@ export function DevicesPage(): ReactElement {
                   id: "page.devices.list.inventory.error",
                   defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
                 })
-              : formatMessage({
-                  id: "page.devices.list.inventory.description",
-                  defaultMessage: "Filter, then open a device for readings.",
-                })
+              : undefined
         }
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >

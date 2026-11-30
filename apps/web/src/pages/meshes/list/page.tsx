@@ -362,7 +362,7 @@ export function MeshesPage(): ReactElement {
           meshes.isPending
             ? formatMessage({
                 id: "page.meshes.list.panel.loading",
-                defaultMessage: "Loading meshes. This usually takes a few seconds.",
+                defaultMessage: "Loading meshes.",
               })
             : meshes.error
               ? formatMessage({

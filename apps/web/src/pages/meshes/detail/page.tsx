@@ -1,20 +1,11 @@
 import { type DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { cx } from "@mtt/ui/utils/cx";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
 import {
   RiAddLine,
   RiBroadcastLine,
   RiCheckboxCircleLine,
-  RiCollapseDiagonalLine,
+  RiCodeSSlashLine,
   RiDeleteBinLine,
-  RiExpandDiagonalLine,
   RiRouterLine,
   RiTimeLine,
   RiUserStarLine,
@@ -24,18 +15,17 @@ import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
-import { Map, MapControls, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
+import { createFilterQuery, createFilterRule } from "@mtt/ui/components/reui/filters/filters-query";
+import { isSilent } from "@mtt/domain/shared/silence";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
-import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceMapLegend } from "@/features/device/ui/map-legend";
-import { DeviceMapPin } from "@/features/device/ui/map-pin";
+import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
-import { deviceLastSeen, devicePosition, deviceTitle } from "@/features/device/model";
+import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
@@ -64,29 +54,33 @@ import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useSourcesQuery } from "@/features/source/queries";
-import { MapUnsupported } from "@/components/map-unsupported";
+import { FleetMap } from "@/features/mesh/ui/fleet-map";
+import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
-import { PskReveal } from "@/features/mesh/ui/psk-reveal";
+import { PanelFrame } from "@/components/panel-frame";
+import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
+import { MeshOverviewKpis } from "@/features/mesh/ui/mesh-overview-kpis";
+import { MeshAttentionPanel, type DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
+import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 
 const col = legacyCreateColumnHelper<DeviceRead>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
-const FLEET_MAP_SIZES = ["large"] as const;
+const MAP_RADIO = ["all", "live", "silent"] as const;
+type MapRadio = (typeof MAP_RADIO)[number];
 
 export function MeshDetailPage(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage, formatDate, locale } = useIntl();
   const { formatLastSeen } = useFormatters();
   const navigate = useNavigate();
   const { meshId } = useParams({ from: routes.mesh });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(MESH_TABS).withDefault("overview"));
-  // Its own key, so the Topology tab's larger view does not enlarge this one too.
-  const [fleetSize, setFleetSize] = useQueryState("fleet", parseAsStringLiteral(FLEET_MAP_SIZES));
-  const fleetLarge = fleetSize === "large";
   const mesh = useMeshQuery(meshId);
   useBreadcrumbLabel(mesh.data ? meshTitle(mesh.data) : undefined);
   const tableLabels = useDataTableLabels();
@@ -124,6 +118,41 @@ export function MeshDetailPage(): ReactElement {
         return position ? [{ device, lng: position[0], lat: position[1] }] : [];
       }),
     [devices.data],
+  );
+  const [mapRadio, setMapRadio] = useState<MapRadio>("live");
+  const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device)), [plotted]);
+  const mapCounts: Record<MapRadio, number> = { all: plotted.length, live: live.length, silent: plotted.length - live.length };
+  // A state left with no devices falls back to all, so the map (and this filter on it) never vanishes.
+  const shownRadio = mapCounts[mapRadio] ? mapRadio : "all";
+  const mapPoints = useMemo(
+    () =>
+      shownRadio === "all" ? plotted : shownRadio === "live" ? live : plotted.filter(({ device }) => !isDeviceLive(device)),
+    [shownRadio, plotted, live],
+  );
+  const mapRadioLabels: Record<MapRadio, string> = {
+    all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
+    live: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }),
+    silent: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
+  };
+  const mapFilter = (
+    <Tabs
+      value={shownRadio}
+      onValueChange={(value) => {
+        if ((MAP_RADIO as readonly string[]).includes(value as string)) setMapRadio(value as MapRadio);
+      }}
+    >
+      <TabsList
+        className="bg-background-tertiary-default p-1 shadow-card"
+        aria-label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
+      >
+        {MAP_RADIO.map((value) => (
+          <TabsTrigger key={value} value={value} disabled={!mapCounts[value]} className="gap-1.5 px-3 py-1">
+            {mapRadioLabels[value]}
+            <span className="text-text-tertiary tabular-nums">{mapCounts[value]}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 
   const filterLabels = useTranslatedFilterLabels();
@@ -170,6 +199,35 @@ export function MeshDetailPage(): ReactElement {
           },
         ],
       },
+      {
+        key: "radio",
+        urlKey: "radio",
+        label: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
+        type: "select",
+        options: [
+          { value: "live", label: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }) },
+          {
+            value: "silent",
+            label: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
+          },
+        ],
+      },
+      {
+        key: "protocol_mismatch",
+        urlKey: "protocol_mismatch",
+        label: formatMessage({ id: "page.meshes.detail.devices.filters.protocol", defaultMessage: "Protocol" }),
+        type: "select",
+        options: [
+          {
+            value: "false",
+            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolMesh", defaultMessage: "The mesh's" }),
+          },
+          {
+            value: "true",
+            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolOther", defaultMessage: "Another" }),
+          },
+        ],
+      },
       ...(variantOptions.length
         ? [
             {
@@ -194,6 +252,10 @@ export function MeshDetailPage(): ReactElement {
           return String(device.is_gateway);
         case "is_allowed":
           return String(device.is_allowed);
+        case "radio":
+          return isSilent(deviceLastSeen(device), device.publish_interval_seconds) ? "silent" : "live";
+        case "protocol_mismatch":
+          return String(device.protocol_mismatch);
         case "telemetry_variant":
           return device.telemetry_variant_ids;
         default:
@@ -201,6 +263,16 @@ export function MeshDetailPage(): ReactElement {
       }
     }, filters.queryString),
   );
+  const showInTable = (filter: DeviceFilter) => {
+    filters.onChange(
+      createFilterQuery(
+        Object.entries(filter).map(([key, value]) =>
+          createFilterRule({ id: `url-${key}`, path: [key], operator: "is", value }),
+        ),
+      ),
+    );
+    document.getElementById("mesh-devices")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const columns = useMemo(
     () => [
@@ -233,6 +305,11 @@ export function MeshDetailPage(): ReactElement {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
         meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
+      }),
+      col.accessor("firmware_version", {
+        header: formatMessage({ id: "page.meshes.detail.devices.columns.firmware", defaultMessage: "Firmware" }),
+        meta: { icon: RiCodeSSlashLine },
+        cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
       }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
@@ -289,35 +366,65 @@ export function MeshDetailPage(): ReactElement {
             {mesh.data?.source_id ? <MeshSourceLabel mesh={mesh.data} sources={sources.data ?? []} /> : null}
             {meshState && meshState.kind !== "hidden" ? <MeshStatusChip status={meshState} /> : null}
           </div>
-          {mesh.data && me && mesh.data.owner_id !== me.id ? (
-            <p className="text-caption-1-regular text-text-secondary">
-              {formatMessage(
-                { id: "page.meshes.detail.ownedBy", defaultMessage: "Owned by {name}" },
-                { name: ownerName(mesh.data.owner_id) },
-              )}
+          {mesh.data ? (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption-1-regular text-text-secondary">
+              {/* Without a label the title already is the channel ID. */}
+              {meshTitle(mesh.data) !== mesh.data.channel_id ? (
+                <span>
+                  {formatMessage({ id: "page.meshes.detail.channelId", defaultMessage: "Channel ID" })}{" "}
+                  <span className="font-mono break-all text-text-primary">{mesh.data.channel_id}</span>
+                </span>
+              ) : null}
+              <span>
+                {formatMessage(
+                  { id: "page.meshes.detail.createdOn", defaultMessage: "Created {date}" },
+                  { date: formatDate(mesh.data.created_at, { dateStyle: "medium" }) },
+                )}
+              </span>
+              {termsEnforced && mesh.data.terms_expires_at ? (
+                <span>
+                  {formatMessage(
+                    { id: "page.meshes.detail.termsUntil", defaultMessage: "Terms until {date}" },
+                    { date: formatDate(mesh.data.terms_expires_at, { dateStyle: "medium" }) },
+                  )}
+                </span>
+              ) : null}
+              {me && mesh.data.owner_id !== me.id ? (
+                <span>
+                  {formatMessage(
+                    { id: "page.meshes.detail.ownedBy", defaultMessage: "Owned by {name}" },
+                    { name: ownerName(mesh.data.owner_id) },
+                  )}
+                </span>
+              ) : null}
             </p>
           ) : null}
         </div>
-        {canEdit ? (
+        {canEdit || mesh.data?.psk_b64 ? (
           <div className="flex items-center gap-2">
-            <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
-              {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
-            </Button>
-            <SettingsButton
-              size="small"
-              label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
-              onClick={() => setEditOpen(true)}
-            />
-            <Button
-              type="button"
-              size="small"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-              title={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-              onClick={() => setDeleteOpen(true)}
-            />
+            {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
+            {canEdit ? (
+              <>
+                <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
+                  {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
+                </Button>
+                <SettingsButton
+                  size="small"
+                  label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
+                  onClick={() => setEditOpen(true)}
+                />
+                <Button
+                  type="button"
+                  size="small"
+                  variant="danger"
+                  iconOnly
+                  leadingIcon={RiDeleteBinLine}
+                  aria-label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                  title={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                  onClick={() => setDeleteOpen(true)}
+                />
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -353,106 +460,43 @@ export function MeshDetailPage(): ReactElement {
             {formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-6">
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <FrameTitle>
-                <span>{formatMessage({ id: "page.meshes.detail.psk.title", defaultMessage: "Channel ID" })}</span>
-                {mesh.data ? (
-                  <code className="rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-body-2-regular text-text-primary">
-                    {mesh.data.channel_id}
-                  </code>
-                ) : null}
-              </FrameTitle>
-            </FrameHeader>
-            <FramePanel>
-              {mesh.isPending ? <SkeletonRows rows={1} /> : null}
-              {mesh.error ? (
-                <StatusCopy>
-                  {formatMessage({
-                    id: "page.meshes.detail.psk.error",
-                    defaultMessage: "This mesh is not in the inventory, or the API is unreachable.",
-                  })}
-                </StatusCopy>
-              ) : null}
-              {mesh.data ? (
-                mesh.data.psk_b64 ? (
-                  <PskReveal value={mesh.data.psk_b64} />
-                ) : (
-                  <StatusCopy>
-                    {formatMessage({
-                      id: "page.meshes.detail.psk.notVisible",
-                      defaultMessage: "The pre-shared key isn't visible for this mesh.",
-                    })}
-                  </StatusCopy>
-                )
-              ) : null}
-            </FramePanel>
-          </Frame>
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <FrameTitle>
-                    {formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-                  </FrameTitle>
-                  {!plotted.length ? (
-                    <FrameDescription>
-                      {formatMessage({
-                          id: "page.meshes.detail.fleet.noCoords",
-                          defaultMessage: "No coordinates on this mesh yet.",
-                        })}
-                    </FrameDescription>
-                  ) : null}
-                </div>
-                {plotted.length ? (
-                  <Button
-                    type="button"
-                    size="small"
-                    variant="secondary"
-                    className="shrink-0 self-start"
-                    leadingIcon={fleetLarge ? RiCollapseDiagonalLine : RiExpandDiagonalLine}
-                    onClick={() => void setFleetSize(fleetLarge ? null : "large")}
+        <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-8">
+          {mesh.error ? (
+            <StatusCopy>
+              {formatMessage({
+                id: "page.meshes.detail.error",
+                defaultMessage: "This mesh is not in the inventory, or the API is unreachable.",
+              })}
+            </StatusCopy>
+          ) : null}
+          <StatsSection
+            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
+          >
+            <MeshOverviewKpis meshId={meshId} devices={devices.data} />
+          </StatsSection>
+          <div className="grid gap-3 lg:grid-cols-3">
+            <PanelFrame
+              title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
+              description={
+                plotted.length
+                  ? undefined
+                  : formatMessage({ id: "page.meshes.detail.fleet.noCoords", defaultMessage: "No coordinates on this mesh yet." })
+              }
+              action={
+                plotted.length ? (
+                  <FullScreenDialog
+                    title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
                   >
-                    {fleetLarge
-                      ? formatMessage({ id: "page.meshes.detail.network.links.smaller", defaultMessage: "Smaller view" })
-                      : formatMessage({ id: "page.meshes.detail.network.links.larger", defaultMessage: "Larger view" })}
-                  </Button>
-                ) : null}
-              </div>
-            </FrameHeader>
-            <FramePanel>
+                    <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="size-full" />
+                  </FullScreenDialog>
+                ) : undefined
+              }
+              className="lg:col-span-2"
+              flush={plotted.length > 0}
+            >
               {plotted.length ? (
-                <div
-                  // Remounts the map at the new height rather than leaving MapLibre at the old one.
-                  key={fleetLarge ? "large" : "small"}
-                  className={cx(
-                    "oa-arrive oa-squircle-inset relative overflow-hidden",
-                    fleetLarge ? "h-[70vh] min-h-96" : "h-80",
-                  )}
-                >
-                  <DeviceMapLegend />
-                  <Map
-                    center={[plotted[0]!.lng, plotted[0]!.lat]}
-                    zoom={12}
-                    unsupported={<MapUnsupported />}
-                    className="h-full w-full"
-                  >
-                    <MapControls />
-                    <FitToPoints points={plotted} />
-                    {plotted.map(({ device, lng, lat }) => (
-                      <MapMarker key={device.uuid} longitude={lng} latitude={lat}>
-                        <MarkerContent>
-                          <DeviceMapPin
-                            isGateway={device.is_gateway}
-                            label={deviceTitle(device)}
-                            deviceUuid={device.uuid}
-                          />
-                        </MarkerContent>
-                      </MapMarker>
-                    ))}
-                  </Map>
-                </div>
+                // Remount on a filter change so the map fits the points it now shows.
+                <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="min-h-112 flex-1" />
               ) : (
                 !devices.isPending && (
                   <StatusCopy>
@@ -463,9 +507,22 @@ export function MeshDetailPage(): ReactElement {
                   </StatusCopy>
                 )
               )}
-            </FramePanel>
-          </Frame>
+            </PanelFrame>
+            <MeshAttentionPanel devices={devices.data} onShow={showInTable} />
+          </div>
+          {devices.data?.length ? (
+            <StatsSection
+              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
+              description={formatMessage({
+                id: "page.meshes.detail.composition.description",
+                defaultMessage: "As each device last reported it.",
+              })}
+            >
+              <MeshComposition devices={devices.data} />
+            </StatsSection>
+          ) : null}
           <ListFrame
+            id="mesh-devices"
             heading="h2"
             title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}
             toolbar={

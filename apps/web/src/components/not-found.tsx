@@ -19,7 +19,7 @@ export function NotFound({ kind = "page" }: NotFoundProps): ReactElement {
       title: formatMessage({ id: "notFound.page.title", defaultMessage: "Page not found" }),
       description: formatMessage({
         id: "notFound.page.description",
-        defaultMessage: "Nothing lives at this address. Check the link, or head back to your meshes.",
+        defaultMessage: "Check the link, or go back to your meshes.",
       }),
       back: formatMessage({ id: "notFound.page.back", defaultMessage: "Back to meshes" }),
       to: routes.meshes,

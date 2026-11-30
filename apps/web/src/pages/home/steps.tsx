@@ -26,7 +26,7 @@ export function LandingSteps(): ReactElement {
         <h2 className="mx-auto max-w-2xl text-balance text-center text-title-1-medium tracking-tight text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.steps.heading"
-            defaultMessage="Get started in just three steps: <secondary>name your network, add your devices, and visualize your data. It's that simple.</secondary>"
+            defaultMessage="Get started in three steps. <secondary>Name your network, add your devices and visualize your data.</secondary>"
             values={richTextValues}
           />
         </h2>

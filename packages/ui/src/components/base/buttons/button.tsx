@@ -16,21 +16,18 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *   State    = Default | Hover | Active | Disabled        (CSS pseudo)
  *   OnlyIcon = false   | true
  *
- * Sizing (1:1 with Figma):
+ * Sizing (Medium from Figma; Small and Xs raised for legibility, two heights in all):
  *
  *                       Medium                    Small                     Xs
- *   container          h=36, p=8,   r=10         h=32, px=8 py=6, r=8      h=24, px=8, r=4
- *   gap                 2px                       2px                      1.33px→1
- *   icon                20×20                     18×18                    14×14
+ *   container          h=36, p=8,   r=10         h=36, px=10, r=8          h=32, px=8, r=8
+ *   gap                 2px                       2px                      2px
+ *   icon                20×20                     18×18                    16×16
  *   label wrapper       px=4                      px=2                     px=2
- *   text style          Body 1/Medium             Body 1/Medium            Caption 1/Semibold
- *   icon-only square    36×36 (content-derived)   32×32 (forced size)      24×24 (forced size)
+ *   text style          Body 1/Medium             Body 1/Medium            Body 2/Medium
+ *   icon-only square    36×36 (content-derived)   36×36 (forced size)      32×32 (forced size)
  *
- * `xs` is the smallest tier — first needed for the calendar template's
- * event-details modal ("Join" / edit-icon buttons, node 3920:10954), which
- * scales every dimension down by the same ~0.667 factor from Figma; the
- * table above rounds those to clean pixel values rather than reproducing
- * the fractional source numbers.
+ * Page and panel actions are 36 tall (Medium, Small); a table row's actions
+ * and the table's toolbar are 32 (Xs), so a row stays compact.
  *
  * Icons are rendered by the component itself via the `leadingIcon` /
  * `trailingIcon` props so the consumer can't pass the wrong size. Pass
@@ -85,26 +82,23 @@ const styles = sortCx({
   // Base shape per size (used when label is present OR medium icon-only).
   size: {
     medium: "h-9 rounded-2lg p-2 text-body-medium",
-    small:  "h-8 rounded-lg px-2 py-1.5 text-body-medium",
-    xs:     "h-6 rounded-sm px-2 text-caption-1-semibold",
+    small:  "h-9 rounded-lg px-2.5 text-body-medium",
+    xs:     "h-8 rounded-lg px-2 text-body-2-medium",
   },
 
   // Icon-only override:
   //   Medium → keep p-2; w expands from content (8+20+8 = 36) → square.
-  //   Small  → Figma forces 32×32 even though 8+18+8=34, so we hard-set size-8
-  //            and zero the padding; the inner flex centers the 18px icon.
-  //   Xs     → forces 24×24, content-centered — used for the calendar
-  //            template's edit-icon buttons (timezone/participants/reminder).
+  //   Small, Xs → forced square, padding zeroed; the inner flex centers the icon.
   iconOnlySize: {
-    medium: "",                // base size already produces 36×36 with a 20px icon
-    small:  "size-8 p-0",      // hard 32×32, content-centered
-    xs:     "size-6 p-0",      // hard 24×24, content-centered
+    medium: "",
+    small:  "size-9 p-0",      // 36×36
+    xs:     "size-8 p-0",      // 32×32
   },
 
   icon: {
     medium: "size-5 shrink-0",        // 20px
     small:  "size-[18px] shrink-0",   // 18px
-    xs:     "size-3.5 shrink-0",      // 14px
+    xs:     "size-4 shrink-0",        // 16px
   },
 
   label: {

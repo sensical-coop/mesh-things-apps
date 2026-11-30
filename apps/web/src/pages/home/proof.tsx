@@ -6,7 +6,6 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import { RiEarthLine, RiLockLine, RiPulseLine } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { richTextValues } from "@/lib/intl-tags";
@@ -69,7 +68,6 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
               <Frame className="h-full shadow-card">
                 <FrameHeader>
                   <FrameTitle>
-                    <RiPulseLine />
                     {formatMessage({ id: "page.home.proof.packets.title", defaultMessage: "Data packets" })}
                   </FrameTitle>
                   <FrameDescription>
@@ -88,7 +86,6 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
               <Frame className="h-full shadow-card">
                 <FrameHeader>
                   <FrameTitle>
-                    <RiEarthLine />
                     {formatMessage({ id: "page.home.proof.globe.title", defaultMessage: "Visualize your mesh" })}
                   </FrameTitle>
                   <FrameDescription>
@@ -107,13 +104,12 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
               <Frame className="h-full shadow-card">
                 <FrameHeader>
                   <FrameTitle>
-                    <RiLockLine />
                     {formatMessage({ id: "page.home.proof.lora.title", defaultMessage: "Deploy locally or on the cloud" })}
                   </FrameTitle>
                   <FrameDescription>
                     {formatMessage({
                       id: "page.home.proof.lora.description",
-                      defaultMessage: "Easily deployable on a Raspberry Pi, with forwarding options.",
+                      defaultMessage: "Deploy on a Raspberry Pi, with forwarding options.",
                     })}
                   </FrameDescription>
                 </FrameHeader>

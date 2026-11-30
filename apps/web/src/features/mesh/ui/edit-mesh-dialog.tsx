@@ -194,7 +194,7 @@ export function EditMeshDialog({
     <Modal
       open={open}
       title={formatMessage(
-        { id: "feature.mesh.editDialog.title", defaultMessage: "Edit mesh — {mesh}" },
+        { id: "feature.mesh.editDialog.title", defaultMessage: "Edit {mesh}" },
         { mesh: meshTitle(mesh) },
       )}
       onClose={close}
@@ -254,7 +254,7 @@ export function EditMeshDialog({
             <p className="pl-7 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.mesh.editDialog.publicNote",
-                defaultMessage: "Note: the PSK remains private, and only the owner can make changes to the mesh.",
+                defaultMessage: "The PSK stays private, and only the owner can change the mesh.",
               })}
             </p>
           </div>

@@ -77,7 +77,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
     <Modal
       open
       title={formatMessage(
-        { id: "feature.postprocessing.backfill.title", defaultMessage: "Recompute history — {name}" },
+        { id: "feature.postprocessing.backfill.title", defaultMessage: "Recompute history of {name}" },
         { name: postprocessing.blueprint_name },
       )}
       description={formatMessage({

@@ -135,7 +135,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
           </Select>
           <Button
             type="button"
-            size="small"
+            size="xs"
             variant={credentials ? "secondary" : "primary"}
             leadingIcon={RiKey2Line}
             className="shrink-0"

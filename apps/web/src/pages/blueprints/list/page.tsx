@@ -13,12 +13,14 @@ import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-ch
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { ListFrame } from "@/components/list-frame";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
 
 export function BlueprintsPage(): ReactElement {
   const { formatMessage } = useIntl();
+  const algorithmName = useAlgorithmName();
   const navigate = useNavigate();
   const { meId, ownerName } = useOwnerDirectory();
   const blueprints = useBlueprintsQuery();
@@ -71,13 +73,13 @@ export function BlueprintsPage(): ReactElement {
         (row) =>
           [...row.latest_version.steps]
             .sort((a, b) => a.order - b.order)
-            .map((step) => step.function_name)
+            .map((step) => algorithmName(step.function_name))
             .join(" → "),
         {
           id: "steps",
           header: formatMessage({ id: "page.blueprints.list.columns.steps", defaultMessage: "Steps" }),
           meta: { icon: RiFlowChart },
-          cell: (info) => <span className="font-mono text-caption-1-regular text-text-secondary">{info.getValue()}</span>,
+          cell: (info) => <span className="text-caption-1-regular text-text-secondary">{info.getValue()}</span>,
         },
       ),
       col.accessor((row) => row.latest_version.device_count, {
@@ -87,7 +89,7 @@ export function BlueprintsPage(): ReactElement {
         cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
     ],
-    [formatMessage, meId, ownerName],
+    [algorithmName, formatMessage, meId, ownerName],
   );
 
   return (

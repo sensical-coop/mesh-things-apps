@@ -3,6 +3,7 @@ import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { parseRef } from "@mtt/domain/blueprint/refs";
 import { formatParam, stringMap, valueMap } from "@/features/blueprint/model";
+import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type VersionSummaryProps = {
   version: Pick<BlueprintVersion, "inputs" | "steps">;
@@ -11,6 +12,7 @@ export type VersionSummaryProps = {
 /** What a version reads, and each step in order with what it reads and writes. */
 export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
   const { formatMessage } = useIntl();
+  const algorithmName = useAlgorithmName();
   const steps = [...version.steps].sort((a, b) => a.order - b.order);
 
   function refText(ref: string): string {
@@ -58,7 +60,7 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
                   <span className="tabular-nums text-text-tertiary">{index + 1}. </span>
                   <span className="font-mono">{step.key}</span>
                   <span className="text-text-tertiary"> · </span>
-                  <span className="font-mono text-text-secondary">{step.function_name}</span>
+                  <span className="text-text-secondary">{algorithmName(step.function_name)}</span>
                 </p>
                 <p className="min-w-0 break-words pl-4 text-caption-1-regular text-text-secondary">
                   {formatMessage(

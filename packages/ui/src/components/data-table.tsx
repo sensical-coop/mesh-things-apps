@@ -42,7 +42,7 @@ const FADE = "3rem";
 
 /** Header band: hairline below and between columns, as inset shadows so they never detach. */
 const headClass =
-  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 
 /** Which sides of a horizontally scrolling element have content clipped. */
 function useClippedEdges() {

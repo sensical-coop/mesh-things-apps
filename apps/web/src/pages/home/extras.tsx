@@ -28,9 +28,9 @@ const extras = [
   {
     id: "operators",
     titleId: "page.home.extras.operators.title",
-    titleDefault: "Built for everyone",
+    titleDefault: "Local or cloud",
     bodyId: "page.home.extras.operators.body",
-    bodyDefault: "Deployment is simple, and data is easily accessible.",
+    bodyDefault: "Keep data local or send it to a cloud server.",
   },
   {
     id: "identity",
@@ -58,7 +58,7 @@ const extras = [
     titleId: "page.home.extras.noBanner.title",
     titleDefault: "Trigger alarms",
     bodyId: "page.home.extras.noBanner.body",
-    bodyDefault: "Trigger alarms for sensor data in real time to any devices.",
+    bodyDefault: "Get an email when a channel leaves its valid range or a device goes silent.",
   },
   {
     id: "lora",
@@ -77,7 +77,7 @@ export function LandingExtras(): ReactElement {
         <h2 className="mx-auto max-w-2xl text-balance text-center text-title-1-medium tracking-tight text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.extras.heading"
-            defaultMessage="Choose your deployment type. <secondary>For your sensors and your platform.</secondary>"
+            defaultMessage="Store, process and access <secondary>your sensor data.</secondary>"
             values={richTextValues}
           />
         </h2>

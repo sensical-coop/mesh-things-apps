@@ -2,16 +2,18 @@ import type { ReactElement, ReactNode } from "react";
 
 /** One titled group of the Traffic tab: activity, who transmits, radio. */
 export function StatsSection({
+  id,
   title,
   description,
   children,
 }: {
+  id?: string;
   title: string;
   description?: string;
   children: ReactNode;
 }): ReactElement {
   return (
-    <section className="flex flex-col gap-4">
+    <section id={id} className="flex scroll-mt-6 flex-col gap-4">
       <div className="flex flex-col gap-0.5">
         <h2 className="text-title-3-semibold text-text-primary">{title}</h2>
         {description ? <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p> : null}

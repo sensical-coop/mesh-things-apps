@@ -34,6 +34,10 @@
   --color-destructive: var(--color-text-error-primary);
   --color-popover: var(--color-background-primary-default);
   --color-popover-foreground: var(--color-text-primary);
+
+  /* shadcn's highlight surface (menu rows under the pointer or keyboard), not the coral accent-500 scale. */
+  --color-accent: var(--color-background-primary-hover);
+  --color-accent-foreground: var(--color-text-primary);
 }
 
 /* EvilCharts probes these class names for axis/tooltip ink. */

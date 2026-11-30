@@ -1,85 +1,187 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Map, MapArc, MapControls, MapMarker, MapRoute, MarkerContent } from "@mtt/ui/components/ui/map";
+import {
+  Map,
+  MapArc,
+  MapClusterLayer,
+  type MapClusterView,
+  MapControls,
+  MapMarker,
+  MarkerContent,
+} from "@mtt/ui/components/ui/map";
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement, useMemo } from "react";
+import type { Feature, FeatureCollection, Point } from "geojson";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { deviceTitle } from "@/features/device/model";
+import { deviceTitle, isDeviceLive } from "@/features/device/model";
 import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceMapPin } from "@/features/device/ui/map-pin";
+import { DeviceMapLegend } from "@/features/device/ui/map-legend";
+import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
+import { DeviceStatePin } from "@/features/device/ui/state-pin";
 import { type LinkPair, snrStrength } from "../model";
 import { tokenColor } from "../token-color";
 
+type LinkNodeProps = { node: number };
+type Anchors = globalThis.Map<number, [number, number]>;
+const LINK_CURVATURE = 0.15;
+
 /**
- * Every positioned device, the links between them weighted by SNR, and an optional
- * highlighted route. Devices with no drawable link are faded.
+ * The positioned nodes that heard each other, and those links weighted by SNR. Nearby nodes merge
+ * into counted bubbles and their links into one line per pair of places, thicker for more links;
+ * links inside a bubble wait until it splits. A selected traceroute draws over it all.
  */
 export function LinksMap({
   pairs,
   positions,
   devices,
   route,
-  large = false,
+  className,
 }: {
   pairs: LinkPair[];
-  positions: globalThis.Map<number, [number, number]>;
+  positions: Anchors;
   devices: DeviceRead[];
   route: [number, number][] | null;
-  large?: boolean;
+  className?: string;
 }): ReactElement {
   // Links take the accent; a selected traceroute stands out in cyan over a light casing.
-  const accent = tokenColor("--oa-primary", "#ff495f");
-  const routeColor = tokenColor("--color-cyan-500", "#06b6d4");
-  const arcs = useMemo(
+  const colors = useMemo(
+    () => ({
+      accent: tokenColor("--oa-primary", "#ff495f"),
+      route: tokenColor("--color-cyan-500", "#06b6d4"),
+      cluster: tokenColor("--color-neutral-500", "#737373"),
+    }),
+    [],
+  );
+  const byNode = useMemo(() => new globalThis.Map(devices.map((device) => [device.node_id, device])), [devices]);
+  const drawable = useMemo(() => pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)), [pairs, positions]);
+  // Only nodes with a link to draw: every device is on the fleet map already.
+  const linked = useMemo(() => [...new Set(drawable.flatMap((pair) => [pair.a, pair.b]))], [drawable]);
+  const nodes = useMemo<FeatureCollection<Point, LinkNodeProps>>(
+    () => ({
+      type: "FeatureCollection",
+      features: linked.map((node) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: positions.get(node)! },
+        properties: { node },
+      })),
+    }),
+    [linked, positions],
+  );
+  const shown = useMemo(() => linked.map((node) => ({ lng: positions.get(node)![0], lat: positions.get(node)![1] })), [linked, positions]);
+
+  // Where each node sits right now: its bubble's centre while clustered, else its own position.
+  const [view, setView] = useState<{ anchors: Anchors; loose: number[] } | null>(null);
+  const onSettle = useCallback(
+    ({ clusters, points }: MapClusterView<LinkNodeProps>) => {
+      const anchors: Anchors = new globalThis.Map();
+      for (const cluster of clusters) for (const leaf of cluster.leaves) anchors.set(leaf.properties.node, cluster.coordinates);
+      const loose = points.map((point) => point.properties.node);
+      for (const node of loose) anchors.set(node, positions.get(node)!);
+      setView({ anchors, loose });
+    },
+    [positions],
+  );
+  const arcs = useMemo(() => {
+    if (!view) return [];
+    const merged = new globalThis.Map<string, { id: string; from: [number, number]; to: [number, number]; links: number; snr: number }>();
+    // A node in a tile not loaded (off screen) has no anchor yet: its own position keeps the link drawn.
+    const anchor = (node: number) => view.anchors.get(node) ?? positions.get(node);
+    for (const pair of drawable) {
+      const [from, to] = [anchor(pair.a), anchor(pair.b)].sort();
+      if (!from || !to || (from[0] === to[0] && from[1] === to[1])) continue;
+      const id = `${from.join()}|${to.join()}`;
+      const prev = merged.get(id);
+      merged.set(id, prev ? { ...prev, links: prev.links + 1, snr: Math.max(prev.snr, pair.snr) } : { id, from, to, links: 1, snr: pair.snr });
+    }
+    return [...merged.values()].map(({ snr, ...arc }) => ({ ...arc, strength: snrStrength(snr) }));
+  }, [drawable, positions, view]);
+  // Each hop of the selection bows like its link underneath: same curvature, same endpoint order.
+  const routeArcs = useMemo(
     () =>
-      pairs.flatMap((pair) => {
-        const from = positions.get(pair.a);
-        const to = positions.get(pair.b);
-        return from && to ? [{ id: pair.key, from, to, strength: snrStrength(pair.snr) }] : [];
+      (route ?? []).slice(1).map((end, index) => {
+        const [from, to] = [route![index]!, end].sort();
+        return { id: index, from: from!, to: to! };
       }),
-    [pairs, positions],
+    [route],
   );
-  const linked = new Set(
-    pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)).flatMap((pair) => [pair.a, pair.b]),
+
+  const [stack, setStack] = useState<{ lng: number; lat: number; nodes: number[] } | null>(null);
+  const onStackClick = useCallback(
+    (features: Feature<Point, LinkNodeProps>[], [lng, lat]: [number, number]) =>
+      setStack({ lng, lat, nodes: features.map((feature) => feature.properties.node) }),
+    [],
   );
-  const shown = devices.flatMap((device) => {
-    const position = positions.get(device.node_id);
-    return position ? [{ device, lng: position[0], lat: position[1] }] : [];
-  });
+  const stacked = stack ? stack.nodes.flatMap((node) => byNode.get(node) ?? []) : [];
 
   return (
-    <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", large ? "h-[70vh] min-h-96" : "h-96")}>
+    <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", className ?? "h-96")}>
+      <DeviceMapLegend />
       <Map
         center={shown.length ? [shown[0]!.lng, shown[0]!.lat] : [0, 0]}
         zoom={11}
         unsupported={<MapUnsupported />}
-        className="h-full w-full"
+        className="size-full"
       >
-        <MapControls />
-        <FitToPoints points={shown} />
+        <MapControls showCompass />
+        <FitToPoints points={shown} padding={72} />
         <MapArc
           id="mesh-links"
           data={arcs}
-          curvature={0.15}
+          curvature={LINK_CURVATURE}
           paint={{
-            "line-color": accent,
-            "line-width": ["interpolate", ["linear"], ["get", "strength"], 0, 1, 1, 4],
-            "line-opacity": ["interpolate", ["linear"], ["get", "strength"], 0, 0.25, 1, 0.9],
+            "line-color": colors.accent,
+            "line-width": ["interpolate", ["linear"], ["get", "links"], 1, 1.5, 12, 6],
+            "line-opacity": ["interpolate", ["linear"], ["get", "strength"], 0, 0.3, 1, 0.9],
           }}
           interactive={false}
         />
-        {route && route.length > 1 ? (
+        <MapClusterLayer<LinkNodeProps>
+          data={nodes}
+          clusterRadius={60}
+          clusterColors={[colors.cluster, colors.cluster, colors.cluster]}
+          clusterThresholds={[50, 200]}
+          drawPoints={false}
+          onSettle={onSettle}
+          onStackClick={onStackClick}
+        />
+        {routeArcs.length ? (
           <>
-            <MapRoute id="traceroute-casing" coordinates={route} color="#ffffff" width={9} opacity={0.9} interactive={false} />
-            <MapRoute id="traceroute" coordinates={route} color={routeColor} width={5} opacity={1} interactive={false} />
+            <MapArc
+              id="traceroute-casing"
+              data={routeArcs}
+              curvature={LINK_CURVATURE}
+              paint={{ "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.9 }}
+              interactive={false}
+            />
+            <MapArc
+              id="traceroute"
+              data={routeArcs}
+              curvature={LINK_CURVATURE}
+              paint={{ "line-color": colors.route, "line-width": 5, "line-opacity": 1 }}
+              interactive={false}
+            />
           </>
         ) : null}
-        {shown.map(({ device, lng, lat }) => (
-          <MapMarker key={device.uuid} longitude={lng} latitude={lat}>
-            <MarkerContent className={cx(!linked.has(device.node_id) && "opacity-40")}>
-              <DeviceMapPin isGateway={device.is_gateway} label={deviceTitle(device)} deviceUuid={device.uuid} />
-            </MarkerContent>
-          </MapMarker>
-        ))}
+        {(view?.loose ?? []).flatMap((node) => {
+          const device = byNode.get(node);
+          const position = positions.get(node);
+          return device && position
+            ? [
+                <MapMarker key={device.uuid} longitude={position[0]} latitude={position[1]}>
+                  <MarkerContent>
+                    <DeviceStatePin
+                      label={deviceTitle(device)}
+                      deviceUuid={device.uuid}
+                      gateway={device.is_gateway}
+                      live={isDeviceLive(device)}
+                    />
+                  </MarkerContent>
+                </MapMarker>,
+              ]
+            : [];
+        })}
+        {stack && stacked.length ? (
+          <DeviceStackPopup lng={stack.lng} lat={stack.lat} devices={stacked} onClose={() => setStack(null)} />
+        ) : null}
       </Map>
     </div>
   );

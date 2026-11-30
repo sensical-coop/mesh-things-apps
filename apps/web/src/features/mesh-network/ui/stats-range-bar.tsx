@@ -31,7 +31,7 @@ export function StatsRangeBar({ description, updatedAt }: { description: string;
   };
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-pretty text-body-2-regular text-text-secondary">{description}</p>
+      <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
       <div className="flex shrink-0 items-center gap-3">
         {updated ? (
           <span className="text-caption-1-regular text-text-tertiary">

@@ -4,7 +4,6 @@ import { RiBroadcastLine, RiPercentLine, RiRouterLine, RiSignalTowerLine, RiArro
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ListFrame } from "@/components/list-frame";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
@@ -67,22 +66,12 @@ export function GatewaysTable({
   ];
 
   return (
-    <ListFrame
-      heading="h3"
-      title={formatMessage({ id: "page.meshes.detail.network.gateways.title", defaultMessage: "Gateways" })}
-      description={formatMessage({
-        id: "page.meshes.detail.network.gateways.description",
-        defaultMessage:
-          "Receptions per gateway and their share of all receptions. Direct ones came with no hop; SNR and RSSI are means over the air.",
-      })}
-    >
-      <DataTable
-        data={gateways}
-        columns={columns}
-        getRowId={(row) => String(row.node_id)}
-        {...tableLabels}
-        empty={formatMessage({ id: "page.meshes.detail.network.gateways.none", defaultMessage: "No gateway heard packets in this range." })}
-      />
-    </ListFrame>
+    <DataTable
+      data={gateways}
+      columns={columns}
+      getRowId={(row) => String(row.node_id)}
+      {...tableLabels}
+      empty={formatMessage({ id: "page.meshes.detail.network.gateways.none", defaultMessage: "No gateway heard packets in this range." })}
+    />
   );
 }

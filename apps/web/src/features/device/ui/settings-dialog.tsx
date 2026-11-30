@@ -92,7 +92,7 @@ export function DeviceSettingsDialog({
     <Modal
       open={open}
       title={formatMessage(
-        { id: "feature.device.settingsDialog.title", defaultMessage: "Edit settings — {name}" },
+        { id: "feature.device.settingsDialog.title", defaultMessage: "Edit {name}" },
         { name: deviceTitle(device) },
       )}
       description={formatMessage({

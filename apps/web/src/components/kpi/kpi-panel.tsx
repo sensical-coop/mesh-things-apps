@@ -30,7 +30,7 @@ export function KpiPanel({
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <Icon className="size-4 shrink-0 text-foreground-icon-tertiary" aria-hidden />
-            <p className="text-caption-1-medium text-text-secondary">{label}</p>
+            <p className="text-body-medium text-text-secondary">{label}</p>
             {badge}
           </div>
           {hint ? <p className="text-pretty text-caption-1-regular text-text-tertiary">{hint}</p> : null}

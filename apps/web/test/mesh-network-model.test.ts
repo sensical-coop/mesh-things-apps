@@ -1,6 +1,9 @@
+import type { Traceroute } from "@mtt/contracts";
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  deviceNeighbours,
+  expectedPerHour,
   fillHops,
   fillSignalBuckets,
   newDevices,
@@ -10,7 +13,9 @@ import {
   snrStrength,
   portnumLabel,
   stackedTraffic,
+  tracerouteSummary,
   trafficNodeLabel,
+  weakestHop,
   windowMs,
 } from "../src/features/mesh-network/model.ts";
 
@@ -139,10 +144,78 @@ test("pairLinks merges both directions and every source into one pair, longest f
   });
 });
 
+test("deviceNeighbours keeps each direction's best SNR per neighbour, strongest first", () => {
+  const neighbours = deviceNeighbours(
+    [
+      link(2, 1, { snr_mean: -4, distance_km: 3 }),
+      link(2, 1, { snr_mean: -1, source: "direct", last_seen: "2026-10-03T00:00:00Z", distance_km: 3 }),
+      link(1, 2, { snr_mean: -8, distance_km: 3 }),
+      link(1, 3, { snr_mean: 5 }),
+      link(4, 5, { snr_mean: 9 }),
+    ],
+    1,
+  );
+
+  assert.deepEqual(neighbours, [
+    { node: 3, hears: null, heardBy: 5, sources: ["traceroute"], distanceKm: null, lastSeen: "2026-10-01T00:00:00Z" },
+    {
+      node: 2,
+      hears: -1,
+      heardBy: -8,
+      sources: ["traceroute", "direct"],
+      distanceKm: 3,
+      lastSeen: "2026-10-03T00:00:00Z",
+    },
+  ]);
+});
+
 test("snrStrength clamps to the decodable range", () => {
   assert.equal(snrStrength(-20), 0);
   assert.equal(snrStrength(-2.5), 0.5);
   assert.equal(snrStrength(15), 1);
+});
+
+function traceroute(overrides: Partial<Traceroute>): Traceroute {
+  return {
+    id: 1,
+    from_node: 1,
+    to_node: 9,
+    packet_id: 1,
+    request_id: null,
+    origin: 1,
+    target: 9,
+    towards: [],
+    snr_towards: [],
+    back: [],
+    snr_back: [],
+    complete: true,
+    gateway_ids: [],
+    heard_at: "2026-09-26T12:00:00Z",
+    distance_km: null,
+    ...overrides,
+  };
+}
+
+test("weakestHop names the worst-heard hop on the way out", () => {
+  const t = traceroute({ towards: [1, 5, 6, 9], snr_towards: [4, -17, null] });
+  assert.deepEqual(weakestHop(t), { from: 5, to: 6, snr: -17 });
+  assert.equal(weakestHop(traceroute({ towards: [1, 9], snr_towards: [null] })), null);
+});
+
+test("tracerouteSummary counts each relay once per route, busiest first", () => {
+  const summary = tracerouteSummary([
+    // Relay 5 carries this one both ways: still one route.
+    traceroute({ towards: [1, 5, 9], back: [9, 5, 1] }),
+    traceroute({ towards: [1, 5, 6, 9], back: [9, 6, 1] }),
+    traceroute({ towards: [1, 9] }),
+    // Never answered: its relays still carried it; the unnamed hop is nobody's.
+    traceroute({ towards: [1, 5, 0xffffffff, 7], complete: false }),
+  ]);
+  assert.equal(summary.total, 4);
+  assert.equal(summary.complete, 3);
+  assert.equal(summary.medianHops, 1);
+  assert.deepEqual(summary.relays.slice(0, 1), [{ node: 5, routes: 3 }]);
+  assert.deepEqual(new Set(summary.relays.slice(1).map((relay) => relay.node)), new Set([6, 7]));
 });
 
 test("routeCoordinates keeps only positioned nodes, in order", () => {
@@ -250,4 +323,10 @@ test("positionTrack skips fixes MapLibre would reject", async () => {
     { time: "2026-10-01T00:01:00Z", value: 2.18 },
   ];
   assert.deepEqual(positionTrack(lat, lon), [[2.17, 41.38]]);
+});
+
+test("expectedPerHour sums one packet per variant per interval, and gives up on an unknown interval", () => {
+  assert.equal(expectedPerHour([900, 1800]), 6);
+  assert.equal(expectedPerHour([900, null]), null);
+  assert.equal(expectedPerHour([]), null);
 });

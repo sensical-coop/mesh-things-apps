@@ -36,3 +36,9 @@ export function availableResolutions(spanMs: number): ResolutionOption[] {
     return points >= MIN_POINTS && points <= MAX_POINTS;
   });
 }
+
+/** The finest resolution that keeps a zoomed range under ~300 points, so a zoom shows more detail, not just fewer buckets. */
+export function zoomResolution(spanMs: number): string | undefined {
+  const options = availableResolutions(spanMs);
+  return (options.find((option) => spanMs / option.ms <= 300) ?? options.at(-1))?.value;
+}

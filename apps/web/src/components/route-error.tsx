@@ -20,7 +20,7 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactElement 
       <p className="max-w-prose text-body-regular text-text-secondary">
         {formatMessage({
           id: "routeError.description",
-          defaultMessage: "Something in its data tripped it up. Try again, or head back to your meshes.",
+          defaultMessage: "Try again, or go back to your meshes.",
         })}
       </p>
       {error instanceof Error && error.message ? (

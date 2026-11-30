@@ -107,7 +107,7 @@ async function openNewVersion(row: PostprocessingBlueprint) {
 /** Picks "scale" in the step select, which also declares the input it reads. */
 async function addScaleStep(user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement) {
   await user.click(await within(dialog).findByRole("combobox", { name: "Add a step" }));
-  await user.click(await screen.findByRole("option", { name: "scale" }));
+  await user.click(await screen.findByRole("option", { name: "Scale" }));
 }
 
 test("an empty draft is refused with the missing step, sending nothing", async () => {
@@ -128,8 +128,8 @@ test("only pointwise algorithms can be added as steps", async () => {
 
   await user.click(await within(dialog).findByRole("combobox", { name: "Add a step" }));
 
-  expect(await screen.findByRole("option", { name: "scale" })).toBeTruthy();
-  expect(screen.queryByRole("option", { name: "rolling_mean" })).toBeNull();
+  expect(await screen.findByRole("option", { name: "Scale" })).toBeTruthy();
+  expect(screen.queryByRole("option", { name: "Rolling mean" })).toBeNull();
 });
 
 test("a step missing its required setting is listed as a problem and blocks saving", async () => {

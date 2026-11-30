@@ -180,7 +180,7 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
       title={
         editing
           ? formatMessage(
-              { id: "feature.source.dialog.editTitle", defaultMessage: "Edit source — {source}" },
+              { id: "feature.source.dialog.editTitle", defaultMessage: "Edit {source}" },
               { source: sourceTitle(source) },
             )
           : formatMessage({ id: "feature.source.createDialog.title", defaultMessage: "Add source" })

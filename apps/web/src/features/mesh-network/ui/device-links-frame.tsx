@@ -1,97 +1,111 @@
-import type { DeviceRead, RfLink } from "@mtt/contracts";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import type { DeviceRead } from "@mtt/contracts";
+import { Button } from "@mtt/ui/components/base/buttons/button";
+import { cx } from "@mtt/ui/utils/cx";
+import { RiMapPinLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement, useMemo } from "react";
+import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
+import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { useFormatters } from "@/hooks/use-formatters";
 import { deviceTitle } from "@/features/device/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { meshRepository } from "@/features/mesh/repository";
-import { routes } from "@/router";
-import { nodeHex } from "../model";
+import { deviceNeighbours, LINK_WINDOWS, nodeHex, nodePositions, pairLinks, routeCoordinates } from "../model";
+import { LinksMap } from "./links-map";
+import { NeighbourList } from "./neighbour-list";
+import { useStatsRange } from "./stats-range-bar";
 
-/** Nodes this device hears and nodes that hear it, over the last week. */
-export function DeviceLinksFrame({ device }: { device: DeviceRead }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
-  const { formatLastSeen } = useFormatters();
+/**
+ * Nodes this device hears and nodes that hear it over the range, on a map beside the list.
+ * With no position of its own, it offers `onSetLocation` (absent for viewers) to unlock the map and distances.
+ */
+export function DeviceLinksFrame({
+  device,
+  onSetLocation,
+}: {
+  device: DeviceRead;
+  onSetLocation?: () => void;
+}): ReactElement {
+  const { formatMessage } = useIntl();
+  const [range] = useStatsRange();
+  const [selected, setSelected] = useState<number | null>(null);
   const links = useQuery(
-    meshRepository.links(device.mesh_id, { since: "7d", node_id: String(device.node_id) }),
+    meshRepository.links(device.mesh_id, { since: LINK_WINDOWS[range], node_id: String(device.node_id) }),
   );
   const meshDevices = useMeshDevicesQuery(device.mesh_id);
-  const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
-
-  const sourceLabel: Record<RfLink["source"], string> = {
-    traceroute: formatMessage({ id: "page.devices.detail.links.source.traceroute", defaultMessage: "Traceroute" }),
-    neighborinfo: formatMessage({ id: "page.devices.detail.links.source.neighborinfo", defaultMessage: "Neighbor report" }),
-    direct: formatMessage({ id: "page.devices.detail.links.source.direct", defaultMessage: "Direct reception" }),
-  };
-
-  const other = (link: RfLink) => {
-    const node = link.from_node === device.node_id ? link.to_node : link.from_node;
+  const devices = useMemo(() => meshDevices.data ?? [], [meshDevices.data]);
+  const byNode = useMemo(() => new Map(devices.map((d) => [d.node_id, d])), [devices]);
+  const positions = useMemo(() => nodePositions(devices), [devices]);
+  const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
+  const neighbours = useMemo(() => deviceNeighbours(links.data ?? [], device.node_id), [links.data, device.node_id]);
+  const nodeName = (node: number) => {
     const known = byNode.get(node);
-    return known ? (
-      <Link to={routes.device} params={{ deviceUuid: known.uuid }} className="hover:text-accent-500">
-        {deviceTitle(known)}
-      </Link>
-    ) : (
-      nodeHex(node)
-    );
+    return known ? deviceTitle(known) : nodeHex(node);
   };
+  const located = positions.has(device.node_id);
+  const mappable = located && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
+  const locate = !located && neighbours.length > 0;
+  const route = selected == null ? null : routeCoordinates([device.node_id, selected], positions);
+  const description = [
+    formatMessage({
+      id: "page.devices.detail.links.description",
+      defaultMessage: "Nodes this device heard (↓) and nodes that heard it (↑), with the best SNR each way.",
+    }),
+    LINK_WINDOWS[range] !== range
+      ? formatMessage({
+          id: "page.devices.detail.links.daily",
+          defaultMessage: "Links are kept by the day, so this covers the last 24 hours.",
+        })
+      : null,
+    mappable
+      ? formatMessage({ id: "page.devices.detail.links.selectHint", defaultMessage: "Select one to draw it on the map." })
+      : null,
+    locate
+      ? formatMessage({
+          id: "page.devices.detail.links.locate",
+          defaultMessage: "Give this device a location to see its links on a map and how far they reach.",
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <Frame className="shadow-card">
-      <FrameHeader>
-        <FrameTitle>{formatMessage({ id: "page.devices.detail.links.title", defaultMessage: "Radio links" })}</FrameTitle>
-        <FrameDescription>
+    <PanelFrame
+      title={formatMessage({ id: "page.devices.detail.links.title", defaultMessage: "Radio links" })}
+      description={description}
+      action={
+        locate && onSetLocation ? (
+          <Button type="button" size="xs" variant="secondary" leadingIcon={RiMapPinLine} onClick={onSetLocation}>
+            {formatMessage({ id: "feature.device.location.set", defaultMessage: "Set location" })}
+          </Button>
+        ) : undefined
+      }
+    >
+      {links.isPending ? <SkeletonRows rows={3} /> : null}
+      {links.data?.length === 0 ? (
+        <StatusCopy>
           {formatMessage({
-            id: "page.devices.detail.links.description",
-            defaultMessage: "Over the last 7 days.",
+            id: "page.devices.detail.links.none",
+            defaultMessage: "No radio links heard for this device in this range.",
           })}
-        </FrameDescription>
-      </FrameHeader>
-      <FramePanel>
-        {links.isPending ? <SkeletonRows rows={2} /> : null}
-        {links.data?.length === 0 ? (
-          <StatusCopy>
-            {formatMessage({
-              id: "page.devices.detail.links.none",
-              defaultMessage: "No radio links heard for this device in the last 7 days.",
-            })}
-          </StatusCopy>
-        ) : null}
-        {links.data?.length ? (
-          <ul className="oa-arrive flex flex-col">
-            {links.data.map((link) => (
-              <li
-                key={`${link.from_node}-${link.to_node}-${link.source}`}
-                className="flex flex-col gap-0.5 border-t border-separator-border py-2 first:border-t-0 first:pt-0"
-              >
-                <span className="flex items-baseline justify-between gap-3 text-body-2-regular">
-                  <span className="min-w-0 truncate text-text-primary">{other(link)}</span>
-                  <span className="shrink-0 tabular-nums text-text-primary">
-                    {formatMessage(
-                      { id: "page.devices.detail.links.snrValue", defaultMessage: "{snr} dB" },
-                      { snr: formatNumber(link.snr_mean, { maximumFractionDigits: 1 }) },
-                    )}
-                  </span>
-                </span>
-                <span className="text-caption-1-regular text-text-tertiary">
-                  {[
-                    link.to_node === device.node_id
-                      ? formatMessage({ id: "page.devices.detail.links.hears", defaultMessage: "Heard by this device" })
-                      : formatMessage({ id: "page.devices.detail.links.heardBy", defaultMessage: "Heard this device" }),
-                    sourceLabel[link.source],
-                    formatLastSeen(link.last_seen),
-                  ].join(" · ")}
-                </span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-      </FramePanel>
-    </Frame>
+        </StatusCopy>
+      ) : null}
+      {neighbours.length ? (
+        <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
+          {mappable ? <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-[32rem]" /> : null}
+          <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-[32rem]")}>
+            <NeighbourList
+              neighbours={neighbours}
+              selected={selected}
+              onSelect={(node) => setSelected((current) => (current === node ? null : node))}
+              nodeName={nodeName}
+              deviceUuid={(node) => byNode.get(node)?.uuid}
+            />
+          </div>
+        </div>
+      ) : null}
+    </PanelFrame>
   );
 }

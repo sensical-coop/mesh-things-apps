@@ -13,14 +13,9 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
+import { useDetectorName } from "@/hooks/use-detector-name";
 import { alarmRepository } from "@/features/alarm/repository";
 import { deviceRepository } from "@/features/device/repository";
-
-const DETECTOR_LABEL_IDS: Record<string, { id: string; defaultMessage: string }> = {
-  flat_value: { id: "feature.alarm.detectorsDialog.detector.flatValue", defaultMessage: "Flat value" },
-  range: { id: "feature.alarm.detectorsDialog.detector.range", defaultMessage: "Range" },
-  completeness: { id: "feature.alarm.detectorsDialog.detector.completeness", defaultMessage: "Completeness" },
-};
 
 export function AlarmDetectorsDialog({
   open,
@@ -36,6 +31,7 @@ export function AlarmDetectorsDialog({
   label: string;
 }): ReactElement {
   const { formatMessage } = useIntl();
+  const detectorName = useDetectorName();
   const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
@@ -106,7 +102,7 @@ export function AlarmDetectorsDialog({
     <Modal
       open={open}
       title={formatMessage(
-        { id: "feature.alarm.detectorsDialog.title", defaultMessage: "Alarms — {label}" },
+        { id: "feature.alarm.detectorsDialog.title", defaultMessage: "Alarms for {label}" },
         { label },
       )}
       onClose={onClose}
@@ -131,13 +127,12 @@ export function AlarmDetectorsDialog({
         <form key={row.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
           <FieldGroup>
             {measurementDetectors.map((detector) => {
-              const labelIds = DETECTOR_LABEL_IDS[detector.name];
               return (
                 <div key={detector.name} className="flex flex-col gap-2">
                   <FormCheckbox
                     id={`detector-${detector.name}`}
                     name={`detector-${detector.name}`}
-                    label={labelIds ? formatMessage(labelIds) : detector.name}
+                    label={detectorName(detector.name)}
                     defaultChecked={effective.has(detector.name)}
                   />
                   <p className="pl-7 text-caption-1-regular text-text-secondary">{detector.description}</p>

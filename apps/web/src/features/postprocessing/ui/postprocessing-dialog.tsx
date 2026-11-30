@@ -142,7 +142,7 @@ export function PostprocessingDialog({
       title={
         postprocessing
           ? formatMessage(
-              { id: "feature.postprocessing.dialog.editTitle", defaultMessage: "Settings — {name}" },
+              { id: "feature.postprocessing.dialog.editTitle", defaultMessage: "Settings for {name}" },
               { name: postprocessing.blueprint_name },
             )
           : formatMessage({ id: "feature.postprocessing.dialog.attachTitle", defaultMessage: "Attach a blueprint" })
@@ -157,7 +157,7 @@ export function PostprocessingDialog({
           : formatMessage({
               id: "feature.postprocessing.dialog.attachDescription",
               defaultMessage:
-                "The outputs of this blueprint will appear as channels of this device. Make sure you press \"Start\" and add calibrations if needed.",
+                'The outputs of this blueprint will appear as channels of this device. Then press "Start" and add calibrations if needed.',
             })
       }
       onClose={onClose}

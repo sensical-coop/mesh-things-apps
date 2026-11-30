@@ -17,14 +17,6 @@ export function LandingCta(): ReactElement {
             {formatMessage({ id: "page.home.cta.title", defaultMessage: "Contact us for deployment options" })}
           </h2>
         </LandingReveal>
-        <LandingReveal className="mt-6">
-          <p className="max-w-xl text-body-regular text-background-full/70">
-            {formatMessage({
-              id: "page.home.cta.subtitle",
-              defaultMessage: "Feel free to check the demo, and reach out to us with any questions.",
-            })}
-          </p>
-        </LandingReveal>
         <LandingReveal className="mt-8">
           <ButtonLink href={`${SITE}/contact`} size="medium">
             {formatMessage({ id: "page.home.cta.contactUs", defaultMessage: "Contact us" })}

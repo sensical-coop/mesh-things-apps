@@ -4,7 +4,6 @@ import { RiPercentLine, RiRouterLine, RiSignalTowerLine, RiStackLine } from "@re
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ListFrame } from "@/components/list-frame";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
@@ -87,25 +86,15 @@ export function GatewayPairsTable({
   ];
 
   return (
-    <ListFrame
-      heading="h3"
-      title={formatMessage({ id: "page.meshes.detail.network.overlap.title", defaultMessage: "Gateway overlap" })}
-      description={formatMessage({
-        id: "page.meshes.detail.network.overlap.hint",
-        defaultMessage:
-          "Packets two gateways both heard, what part of each one's receptions they are, and how much stronger A heard them than B.",
+    <DataTable
+      data={pairs}
+      columns={columns}
+      getRowId={(row) => `${row.gateway_a}-${row.gateway_b}`}
+      {...tableLabels}
+      empty={formatMessage({
+        id: "page.meshes.detail.network.overlap.none",
+        defaultMessage: "No packet was heard by more than one gateway in this range.",
       })}
-    >
-      <DataTable
-        data={pairs}
-        columns={columns}
-        getRowId={(row) => `${row.gateway_a}-${row.gateway_b}`}
-        {...tableLabels}
-        empty={formatMessage({
-          id: "page.meshes.detail.network.overlap.none",
-          defaultMessage: "No packet was heard by more than one gateway in this range.",
-        })}
-      />
-    </ListFrame>
+    />
   );
 }

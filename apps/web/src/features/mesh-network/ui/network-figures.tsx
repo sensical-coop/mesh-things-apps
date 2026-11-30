@@ -1,18 +1,18 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
-import { RiBaseStationLine, RiBroadcastLine, RiNodeTree, RiPulseLine, RiRouteLine, RiSignalTowerLine, RiStackLine } from "@remixicon/react";
+import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
-import { SeriesChart } from "@/components/series/series-chart";
+import { PanelFrame } from "@/components/panel-frame";
+import { SeriesPlot } from "@/components/series/series-plot";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { cx } from "@mtt/ui/utils";
 import { fillHops, fillSignalBuckets, windowMs } from "../model";
 import { type HistogramColumn, HistogramPanel } from "./histogram-panel";
-import { BusiestNodesTable } from "./busiest-nodes-table";
-import { GatewayPairsTable } from "./gateway-pairs-table";
-import { GatewaysTable } from "./gateways-table";
-import { PacketTypesTable } from "./packet-types-table";
+import { BusiestNodesPanel } from "./busiest-nodes-panel";
+import { GatewaysFrame } from "./gateways-frame";
+import { PacketTypesPanel } from "./packet-types-panel";
 import { StatsSection } from "./stats-section";
 import { TrafficTypesChart } from "./traffic-types-chart";
 
@@ -71,6 +71,7 @@ export function NetworkFigures({
       ),
       value: row.receptions,
     }));
+  const signalValue = formatMessage({ id: "page.meshes.detail.network.signal.value", defaultMessage: "Receptions" });
 
   if (summary.receptions === 0) {
     return (
@@ -94,7 +95,7 @@ export function NetworkFigures({
           hint={formatMessage(
             {
               id: "page.meshes.detail.network.kpi.receptionsDecoded",
-              defaultMessage: "{count} receptions · {decoded} decoded",
+              defaultMessage: "{count} receptions, {decoded} decoded",
             },
             {
               count: formatNumber(summary.receptions),
@@ -175,36 +176,43 @@ export function NetworkFigures({
       <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}>
         <TrafficTypesChart traffic={stats.traffic} windowMs={windowMs(stats.window)} window={stats.window} />
         <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
-          <SeriesChart
-            className={PANEL}
-            points={stats.activity.nodes}
-            windowMs={windowMs(stats.activity_window)}
-            icon={RiNodeTree}
-            label={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
-            hint={formatMessage(
+          <PanelFrame
+            title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
+            description={formatMessage(
               {
                 id: "page.meshes.detail.network.activityChartHint",
                 defaultMessage: "Nodes that sent at least one packet, per {window}",
               },
               { window: stats.activity_window },
             )}
-          />
+          >
+            <SeriesPlot
+              points={stats.activity.nodes}
+              seriesLabel={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
+              windowMs={windowMs(stats.activity_window)}
+            />
+          </PanelFrame>
           {/* Not drawn when no node reports device metrics; the utilization KPI already says so. */}
           {utilization ? (
-            <SeriesChart
-              className={PANEL}
-              points={utilization.points}
-              windowMs={windowMs(stats.window)}
-              icon={RiPulseLine}
-              label={formatMessage({
+            <PanelFrame
+              title={formatMessage({
                 id: "page.meshes.detail.network.utilizationChart",
                 defaultMessage: "Channel utilization (%)",
               })}
-              hint={formatMessage({
+              description={formatMessage({
                 id: "page.meshes.detail.network.utilizationChartHint",
                 defaultMessage: "Mean Ch. Util across nodes that report it.",
               })}
-            />
+            >
+              <SeriesPlot
+                points={utilization.points}
+                seriesLabel={formatMessage({
+                  id: "page.meshes.detail.network.utilizationChart",
+                  defaultMessage: "Channel utilization (%)",
+                })}
+                windowMs={windowMs(stats.window)}
+              />
+            </PanelFrame>
           ) : null}
         </div>
       </StatsSection>
@@ -212,50 +220,45 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.transmitters", defaultMessage: "Who transmits" })}
         description={hourly}
       >
-        <div className="grid items-start gap-6 xl:grid-cols-2">
-          <PacketTypesTable traffic={stats.traffic} receptions={summary.receptions} />
-          <BusiestNodesTable nodes={stats.nodes} byUuid={byUuid} />
+        <div className="grid gap-3 lg:grid-cols-2">
+          <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
+          <BusiestNodesPanel nodes={stats.nodes} packets={summary.packets} byUuid={byUuid} />
         </div>
-        <GatewaysTable gateways={stats.gateways} byUuid={byUuid} />
       </StatsSection>
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
         description={hourly}
       >
-        <GatewayPairsTable
-          pairs={stats.gateway_pairs}
-          receptions={new Map(stats.gateways.map((row) => [row.node_id, row.receptions]))}
-          byUuid={byUuid}
-        />
         <div className="grid gap-3 lg:grid-cols-3">
           <HistogramPanel
-            icon={RiRouteLine}
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
             hint={formatMessage({
               id: "page.meshes.detail.network.hops.description",
               defaultMessage: "Hops per packet until a gateway saw it; 0 is direct.",
             })}
+            valueLabel={formatMessage({ id: "page.meshes.detail.network.hops.value", defaultMessage: "Packets" })}
             columns={hopColumns}
           />
           <HistogramPanel
-            icon={RiSignalTowerLine}
             title={formatMessage({ id: "page.meshes.detail.network.snr.title", defaultMessage: "SNR" })}
             hint={formatMessage({
               id: "page.meshes.detail.network.snr.description",
               defaultMessage: "Receptions heard over the air (every 2.5 dB).",
             })}
+            valueLabel={signalValue}
             columns={signalColumns(stats.signal.snr, SNR_STEP, "dB")}
           />
           <HistogramPanel
-            icon={RiBaseStationLine}
             title={formatMessage({ id: "page.meshes.detail.network.rssi.title", defaultMessage: "RSSI" })}
             hint={formatMessage({
               id: "page.meshes.detail.network.rssi.description",
               defaultMessage: "Receptions heard over the air (every 10 dBm).",
             })}
+            valueLabel={signalValue}
             columns={signalColumns(stats.signal.rssi, RSSI_STEP, "dBm")}
           />
         </div>
+        <GatewaysFrame stats={stats} byUuid={byUuid} />
       </StatsSection>
     </>
   );

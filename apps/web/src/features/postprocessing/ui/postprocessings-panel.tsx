@@ -1,6 +1,6 @@
 import type { DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { PanelFrame } from "@/components/panel-frame";
 import { RiAddLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
@@ -52,25 +52,21 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
   if (!canEdit && attached.data && rows.length === 0) return null;
 
   return (
-    <Frame className="shadow-card">
-      <FrameHeader className="flex flex-row items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <FrameTitle>{formatMessage({ id: "feature.postprocessing.panel.title", defaultMessage: "Postprocessing" })}</FrameTitle>
-          <FrameDescription>
-            {formatMessage({
-              id: "feature.postprocessing.panel.description",
-              defaultMessage:
-                "Raw readings remain unchanged.",
-            })}
-          </FrameDescription>
-        </div>
-        {canEdit ? (
-          <Button type="button" size="xs" variant="secondary" leadingIcon={RiAddLine} onClick={() => setOpen({ kind: "attach" })}>
-            {formatMessage({ id: "feature.postprocessing.panel.attach", defaultMessage: "Attach blueprint" })}
-          </Button>
-        ) : null}
-      </FrameHeader>
-      <FramePanel>
+    <>
+      <PanelFrame
+        title={formatMessage({ id: "feature.postprocessing.panel.title", defaultMessage: "Postprocessing" })}
+        description={formatMessage({
+          id: "feature.postprocessing.panel.description",
+          defaultMessage: "Blueprints that derive new channels from this device's readings. Raw readings remain unchanged.",
+        })}
+        action={
+          canEdit ? (
+            <Button type="button" size="xs" variant="secondary" leadingIcon={RiAddLine} onClick={() => setOpen({ kind: "attach" })}>
+              {formatMessage({ id: "feature.postprocessing.panel.attach", defaultMessage: "Attach blueprint" })}
+            </Button>
+          ) : undefined
+        }
+      >
         {attached.isPending ? <SkeletonRows /> : null}
         {attached.error ? (
           <StatusCopy>
@@ -89,7 +85,7 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
           </StatusCopy>
         ) : null}
         {rows.length ? (
-          <ul className="flex flex-col gap-4">
+          <ul className="flex flex-col gap-3">
             {rows.map((row) => (
               <PostprocessingItem
                 key={row.id}
@@ -107,7 +103,7 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
             ))}
           </ul>
         ) : null}
-      </FramePanel>
+      </PanelFrame>
       {open?.kind === "attach" ? (
         <PostprocessingDialog
           deviceUuid={deviceUuid}
@@ -143,6 +139,6 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
         postprocessing={open?.kind === "detach" ? open.postprocessing : null}
         onClose={() => setOpen(null)}
       />
-    </Frame>
+    </>
   );
 }

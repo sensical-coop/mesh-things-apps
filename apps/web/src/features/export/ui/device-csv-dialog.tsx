@@ -57,7 +57,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
   return (
     <Modal
       open
-      title={formatMessage({ id: "feature.export.device.title", defaultMessage: "Download CSV — {device}" }, { device: title })}
+      title={formatMessage({ id: "feature.export.device.title", defaultMessage: "Download {device} as CSV" }, { device: title })}
       description={formatMessage({
         id: "feature.export.device.description",
         defaultMessage:

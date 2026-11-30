@@ -1,4 +1,4 @@
-import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink } from "@mtt/contracts";
+import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink, Traceroute } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { devicePosition } from "../device/model.ts";
 
@@ -157,9 +157,111 @@ export function pairLinks(links: RfLink[]): LinkPair[] {
   );
 }
 
+export type Neighbour = {
+  node: number;
+  /** SNR at which this device hears the neighbour, null if it never did. */
+  hears: number | null;
+  /** SNR at which the neighbour hears this device, null if it never did. */
+  heardBy: number | null;
+  sources: RfLink["source"][];
+  distanceKm: number | null;
+  lastSeen: string;
+};
+
+/** Every node on the other end of `node`'s links, both directions merged, strongest first. */
+export function deviceNeighbours(links: RfLink[], node: number): Neighbour[] {
+  const best = (current: number | null, snr: number) => (current == null ? snr : Math.max(current, snr));
+  const byNode = new Map<number, Neighbour>();
+  for (const link of links) {
+    const inbound = link.to_node === node;
+    if (!inbound && link.from_node !== node) continue;
+    const other = inbound ? link.from_node : link.to_node;
+    const entry = byNode.get(other) ?? {
+      node: other,
+      hears: null,
+      heardBy: null,
+      sources: [],
+      distanceKm: link.distance_km,
+      lastSeen: link.last_seen,
+    };
+    if (inbound) entry.hears = best(entry.hears, link.snr_mean);
+    else entry.heardBy = best(entry.heardBy, link.snr_mean);
+    if (!entry.sources.includes(link.source)) entry.sources.push(link.source);
+    entry.distanceKm ??= link.distance_km;
+    if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) entry.lastSeen = link.last_seen;
+    byNode.set(other, entry);
+  }
+  const strongest = (n: Neighbour) => Math.max(n.hears ?? -Infinity, n.heardBy ?? -Infinity);
+  return [...byNode.values()].sort((x, y) => strongest(y) - strongest(x));
+}
+
 /** 0 for a link at the edge of decoding (-15 dB) to 1 for a strong one (+10 dB). */
 export function snrStrength(snr: number): number {
   return Math.min(1, Math.max(0, (snr + 15) / 25));
+}
+
+export type SnrGrade = "good" | "fair" | "weak";
+
+/** A hop's SNR in words: the bottom third of `snrStrength` is weak, the top third good. */
+export function snrGrade(snr: number): SnrGrade {
+  const strength = snrStrength(snr);
+  return strength < 1 / 3 ? "weak" : strength < 2 / 3 ? "fair" : "good";
+}
+
+/** Packets per hour a device owes: one per interval of each variant it reports. Null when an interval is unknown. */
+export function expectedPerHour(intervalsSeconds: (number | null | undefined)[]): number | null {
+  if (!intervalsSeconds.length || intervalsSeconds.some((s) => !s)) return null;
+  return intervalsSeconds.reduce<number>((sum, s) => sum + 3600 / s!, 0);
+}
+
+/** The worst-heard hop of a traceroute on its way to the target, or null when no hop has an SNR. */
+export function weakestHop(
+  traceroute: Pick<Traceroute, "origin" | "target" | "towards" | "snr_towards">,
+): { from: number; to: number; snr: number } | null {
+  let weakest: { from: number; to: number; snr: number } | null = null;
+  traceroute.snr_towards.forEach((snr, index) => {
+    if (snr == null || (weakest && weakest.snr <= snr)) return;
+    const from = traceroute.towards[index] ?? traceroute.origin;
+    weakest = { from, to: traceroute.towards[index + 1] ?? traceroute.target, snr };
+  });
+  return weakest;
+}
+
+/** The firmware's broadcast number, written into a traceroute for a hop that didn't say who it was. */
+export const UNKNOWN_NODE = 0xffffffff;
+
+export type TracerouteSummary = {
+  total: number;
+  /** Routes that reached their target. */
+  complete: number;
+  /** Hops of the middle complete route, or null when none completed. */
+  medianHops: number | null;
+  /** The nodes relaying the most routes, busiest first; each route counts a node once. */
+  relays: { node: number; routes: number }[];
+};
+
+export function tracerouteSummary(traceroutes: Traceroute[], top = 3): TracerouteSummary {
+  const hops = traceroutes
+    .filter((t) => t.complete)
+    .map((t) => Math.max(0, t.towards.length - 2))
+    .sort((a, b) => a - b);
+  const routes = new Map<number, number>();
+  for (const t of traceroutes) {
+    const relays = new Set([...t.towards, ...t.back]);
+    relays.delete(t.origin);
+    relays.delete(t.target);
+    relays.delete(UNKNOWN_NODE);
+    for (const node of relays) routes.set(node, (routes.get(node) ?? 0) + 1);
+  }
+  return {
+    total: traceroutes.length,
+    complete: hops.length,
+    medianHops: hops.length ? hops[Math.floor(hops.length / 2)]! : null,
+    relays: [...routes]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, top)
+      .map(([node, count]) => ({ node, routes: count })),
+  };
 }
 
 /** [longitude, latitude] of each device with a position, by node number. */

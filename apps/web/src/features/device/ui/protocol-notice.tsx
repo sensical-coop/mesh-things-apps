@@ -26,7 +26,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
       {
         id: "feature.device.protocolNotice.unsupported",
         defaultMessage:
-          "We detected a firmware version on this device that is newer than what Mesh Things can decode. Some of its readings may be lost. The mesh is on Meshtastic {protocol}.",
+          "This device runs firmware newer than Mesh Things can decode, so some of its readings may be lost. The mesh is on Meshtastic {protocol}.",
       },
       { protocol: device.protocol },
     ),
@@ -34,7 +34,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
       {
         id: "feature.device.protocolNotice.ahead",
         defaultMessage:
-          "We detected that this device sends fields that Meshtastic {protocol} can't decode, and some of its readings may be dropped. To fix this, change the mesh to a newer protocol and update the firmware on older devices.",
+          "This device sends fields that Meshtastic {protocol} can't decode, so some of its readings may be dropped. Change the mesh to a newer protocol and update the firmware on older devices.",
       },
       { protocol: device.protocol },
     ),
