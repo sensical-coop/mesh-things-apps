@@ -1,8 +1,7 @@
 import { EChartsBarChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-bar-chart";
-import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
+import { PanelFrame } from "@/components/panel-frame";
 
 export type HistogramColumn = {
   key: string;
@@ -19,13 +18,11 @@ const ACCENT = "var(--color-accent-500)";
 
 /** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({
-  icon,
   title,
   hint,
   valueLabel,
   columns,
 }: {
-  icon: RemixiconComponentType;
   title: string;
   hint: string;
   /** Names the count in the tooltip. */
@@ -37,7 +34,7 @@ export function HistogramPanel({
   const config = { value: { label: valueLabel, colors: { light: [ACCENT], dark: [ACCENT] } } } satisfies ChartConfig;
 
   return (
-    <KpiPanel icon={icon} label={title} hint={hint} className="bg-background-secondary-default">
+    <PanelFrame title={title} description={hint}>
       <div className="h-40">
         <ol aria-label={title} className="sr-only">
           {columns.map((column) => (
@@ -53,6 +50,6 @@ export function HistogramPanel({
           <EChartsBarChart.Bar dataKey="value" />
         </EChartsBarChart>
       </div>
-    </KpiPanel>
+    </PanelFrame>
   );
 }

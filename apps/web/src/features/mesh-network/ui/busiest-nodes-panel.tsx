@@ -1,8 +1,7 @@
 import type { DeviceRead, MeshNodeTraffic } from "@mtt/contracts";
-import { RiRouterLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
+import { PanelFrame } from "@/components/panel-frame";
 import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
 import { ShareDonut } from "./share-donut";
@@ -22,14 +21,12 @@ export function BusiestNodesPanel({
   const title = formatMessage({ id: "page.meshes.detail.network.nodes.title", defaultMessage: "Busiest nodes" });
 
   return (
-    <KpiPanel
-      icon={RiRouterLine}
-      label={title}
-      hint={formatMessage({
+    <PanelFrame
+      title={title}
+      description={formatMessage({
         id: "page.meshes.detail.network.nodes.description",
         defaultMessage: "Share of all packets sent, by node.",
       })}
-      className="bg-background-secondary-default"
     >
       {nodes.length ? (
         <ShareDonut
@@ -43,6 +40,6 @@ export function BusiestNodesPanel({
           {formatMessage({ id: "page.meshes.detail.network.nodes.none", defaultMessage: "No node sent packets in this range." })}
         </p>
       )}
-    </KpiPanel>
+    </PanelFrame>
   );
 }

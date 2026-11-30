@@ -6,7 +6,6 @@ import {
   RiCheckboxCircleLine,
   RiCodeSSlashLine,
   RiDeleteBinLine,
-  RiMapPin2Line,
   RiRouterLine,
   RiTimeLine,
   RiUserStarLine,
@@ -60,7 +59,7 @@ import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
+import { PanelFrame } from "@/components/panel-frame";
 import { MeshChannelPanel } from "@/features/mesh/ui/mesh-channel-panel";
 import { MeshOverviewKpis } from "@/features/mesh/ui/mesh-overview-kpis";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
@@ -349,10 +348,9 @@ export function MeshDetailPage(): ReactElement {
         <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-6">
           <MeshOverviewKpis devices={devices.data} />
           <div className="grid gap-3 lg:grid-cols-3">
-            <KpiPanel
-              icon={RiMapPin2Line}
-              label={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-              hint={
+            <PanelFrame
+              title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
+              description={
                 plotted.length
                   ? undefined
                   : formatMessage({ id: "page.meshes.detail.fleet.noCoords", defaultMessage: "No coordinates on this mesh yet." })
@@ -366,7 +364,7 @@ export function MeshDetailPage(): ReactElement {
                   </FullScreenDialog>
                 ) : undefined
               }
-              className="bg-background-secondary-default lg:col-span-2"
+              className="lg:col-span-2"
             >
               {plotted.length ? (
                 <FleetMap points={plotted} className="h-96" />
@@ -380,7 +378,7 @@ export function MeshDetailPage(): ReactElement {
                   </StatusCopy>
                 )
               )}
-            </KpiPanel>
+            </PanelFrame>
             <MeshChannelPanel mesh={mesh.data} pending={mesh.isPending} failed={Boolean(mesh.error)} />
           </div>
           <ListFrame

@@ -1,9 +1,8 @@
 import type { MeshTraffic } from "@mtt/contracts";
 import { EChartsAreaChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-area-chart";
-import { RiStackLine } from "@remixicon/react";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
+import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { portnumLabel, stackedTraffic } from "../model";
@@ -31,11 +30,9 @@ export function TrafficTypesChart({
   );
 
   return (
-    <KpiPanel
-      className="bg-background-secondary-default"
-      icon={RiStackLine}
-      label={formatMessage({ id: "page.meshes.detail.network.trafficChart", defaultMessage: "Receptions over time" })}
-      hint={formatMessage(
+    <PanelFrame
+      title={formatMessage({ id: "page.meshes.detail.network.trafficChart", defaultMessage: "Receptions over time" })}
+      description={formatMessage(
         {
           id: "page.meshes.detail.network.trafficChart.hint",
           defaultMessage: "Per {window}, by packet type.",
@@ -70,6 +67,6 @@ export function TrafficTypesChart({
           ))}
         </EChartsAreaChart>
       )}
-    </KpiPanel>
+    </PanelFrame>
   );
 }
