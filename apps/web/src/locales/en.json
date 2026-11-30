@@ -254,6 +254,7 @@
   "page.meshes.detail.fleet.title": "Fleet",
   "page.meshes.detail.fleet.fullScreen": "Full screen",
   "page.meshes.detail.fleet.close": "Close",
+  "page.meshes.detail.fleet.stack": "{count,plural,one{# device at this spot} other{# devices at this spot}}",
   "page.meshes.detail.fleet.noCoords": "No coordinates on this mesh yet.",
   "page.meshes.detail.fleet.noneToPlot": "Register coordinates on a device to plot the mesh.",
   "page.meshes.detail.devices.title": "Devices",

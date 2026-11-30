@@ -2358,8 +2358,10 @@ type MapClusterLayerProps<
   clusterColors?: [string, string, string];
   /** Point count thresholds for color/size steps: [medium, large] (default: [100, 750]) */
   clusterThresholds?: [number, number];
-  /** Color for unclustered individual points, or an expression to colour each by its properties (default: "#3b82f6") */
-  pointColor?: string | MapLibreGL.ExpressionSpecification;
+  /** Color for unclustered individual points (default: "#3b82f6") */
+  pointColor?: string;
+  /** Paint merged over the unclustered points' defaults, e.g. expressions that style each by its properties. Read on mount */
+  pointPaint?: MapLibreGL.CircleLayerSpecification["paint"];
   /** Callback when an unclustered point is clicked */
   onPointClick?: (
     feature: GeoJSON.Feature<GeoJSON.Point, P>,
@@ -2370,6 +2372,11 @@ type MapClusterLayerProps<
     clusterId: number,
     coordinates: [number, number],
     pointCount: number,
+  ) => void;
+  /** Called instead of zooming when a cluster only splits past `clusterMaxZoom`: its points share (nearly) one position, so zooming would only stack them */
+  onStackClick?: (
+    features: GeoJSON.Feature<GeoJSON.Point, P>[],
+    coordinates: [number, number],
   ) => void;
 };
 
@@ -2389,8 +2396,10 @@ function MapClusterLayer<
   clusterColors = DEFAULT_CLUSTER_COLORS,
   clusterThresholds = DEFAULT_CLUSTER_THRESHOLDS,
   pointColor = "#3b82f6",
+  pointPaint,
   onPointClick,
   onClusterClick,
+  onStackClick,
 }: MapClusterLayerProps<P>) {
   const { map, isLoaded } = useMap();
   const id = useId();
@@ -2476,6 +2485,7 @@ function MapClusterLayer<
         "circle-radius": 5,
         "circle-stroke-width": 2,
         "circle-stroke-color": "#fff",
+        ...pointPaint,
       },
     });
 
@@ -2580,6 +2590,14 @@ function MapClusterLayer<
         // Default behavior: zoom to cluster expansion zoom
         const source = map.getSource(sourceId) as MapLibreGL.GeoJSONSource;
         const zoom = await source.getClusterExpansionZoom(clusterId);
+        if (onStackClick && zoom > clusterMaxZoom) {
+          const leaves = await source.getClusterLeaves(clusterId, pointCount, 0);
+          onStackClick(
+            leaves as unknown as GeoJSON.Feature<GeoJSON.Point, P>[],
+            coordinates,
+          );
+          return;
+        }
         map.easeTo({
           center: coordinates,
           zoom,
@@ -2650,6 +2668,8 @@ function MapClusterLayer<
     sourceId,
     onClusterClick,
     onPointClick,
+    onStackClick,
+    clusterMaxZoom,
   ]);
 
   return null;
