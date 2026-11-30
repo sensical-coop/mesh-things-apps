@@ -29,6 +29,7 @@ import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { type ChartChannelGroup, type LatestKpiGroup } from "./device-detail";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { DeviceStatusTab } from "./device-status-tab";
+import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpis";
 
 const DEVICE_TABS = ["status", "dashboard"] as const;
 

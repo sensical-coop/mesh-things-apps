@@ -157,6 +157,44 @@ export function pairLinks(links: RfLink[]): LinkPair[] {
   );
 }
 
+export type Neighbour = {
+  node: number;
+  /** SNR at which this device hears the neighbour, null if it never did. */
+  hears: number | null;
+  /** SNR at which the neighbour hears this device, null if it never did. */
+  heardBy: number | null;
+  sources: RfLink["source"][];
+  distanceKm: number | null;
+  lastSeen: string;
+};
+
+/** Every node on the other end of `node`'s links, both directions merged, strongest first. */
+export function deviceNeighbours(links: RfLink[], node: number): Neighbour[] {
+  const best = (current: number | null, snr: number) => (current == null ? snr : Math.max(current, snr));
+  const byNode = new Map<number, Neighbour>();
+  for (const link of links) {
+    const inbound = link.to_node === node;
+    if (!inbound && link.from_node !== node) continue;
+    const other = inbound ? link.from_node : link.to_node;
+    const entry = byNode.get(other) ?? {
+      node: other,
+      hears: null,
+      heardBy: null,
+      sources: [],
+      distanceKm: link.distance_km,
+      lastSeen: link.last_seen,
+    };
+    if (inbound) entry.hears = best(entry.hears, link.snr_mean);
+    else entry.heardBy = best(entry.heardBy, link.snr_mean);
+    if (!entry.sources.includes(link.source)) entry.sources.push(link.source);
+    entry.distanceKm ??= link.distance_km;
+    if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) entry.lastSeen = link.last_seen;
+    byNode.set(other, entry);
+  }
+  const strongest = (n: Neighbour) => Math.max(n.hears ?? -Infinity, n.heardBy ?? -Infinity);
+  return [...byNode.values()].sort((x, y) => strongest(y) - strongest(x));
+}
+
 /** 0 for a link at the edge of decoding (-15 dB) to 1 for a strong one (+10 dB). */
 export function snrStrength(snr: number): number {
   return Math.min(1, Math.max(0, (snr + 15) / 25));

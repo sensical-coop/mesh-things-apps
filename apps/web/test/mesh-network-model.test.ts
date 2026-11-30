@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  deviceNeighbours,
   fillHops,
   fillSignalBuckets,
   newDevices,
@@ -137,6 +138,31 @@ test("pairLinks merges both directions and every source into one pair, longest f
     distanceKm: 1.5,
     lastSeen: "2026-10-02T00:00:00Z",
   });
+});
+
+test("deviceNeighbours keeps each direction's best SNR per neighbour, strongest first", () => {
+  const neighbours = deviceNeighbours(
+    [
+      link(2, 1, { snr_mean: -4, distance_km: 3 }),
+      link(2, 1, { snr_mean: -1, source: "direct", last_seen: "2026-10-03T00:00:00Z", distance_km: 3 }),
+      link(1, 2, { snr_mean: -8, distance_km: 3 }),
+      link(1, 3, { snr_mean: 5 }),
+      link(4, 5, { snr_mean: 9 }),
+    ],
+    1,
+  );
+
+  assert.deepEqual(neighbours, [
+    { node: 3, hears: null, heardBy: 5, sources: ["traceroute"], distanceKm: null, lastSeen: "2026-10-01T00:00:00Z" },
+    {
+      node: 2,
+      hears: -1,
+      heardBy: -8,
+      sources: ["traceroute", "direct"],
+      distanceKm: 3,
+      lastSeen: "2026-10-03T00:00:00Z",
+    },
+  ]);
 });
 
 test("snrStrength clamps to the decodable range", () => {
