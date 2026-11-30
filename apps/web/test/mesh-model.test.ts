@@ -1,6 +1,8 @@
+import type { DeviceRead } from "@mtt/contracts";
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { meshTitle } from "../src/features/mesh/model.ts";
+import { meshAttention, meshTitle } from "../src/features/mesh/model.ts";
+import { device as deviceFixture } from "./fixtures-data.ts";
 
 test("meshTitle falls back to the channel id", () => {
   assert.equal(meshTitle({ label: "  ", channel_id: "LongFast" }), "LongFast");
@@ -51,4 +53,43 @@ test("the Status column sorts the most urgent first", async () => {
   const order = Object.entries(MESH_STATUS_RANK).sort((a, b) => a[1] - b[1]).map(([k]) => k);
   assert.deepEqual(order.slice(0, 2), ["scheduledForDeletion", "sourcePaused"]);
   assert.deepEqual(order.slice(-2), ["active", "hidden"]);
+});
+
+test("meshAttention names what wants a look", () => {
+  const now = Date.parse("2026-09-26T12:00:00Z");
+  const device = (uuid: string, extra: Partial<DeviceRead> = {}) =>
+    deviceFixture({
+      uuid,
+      modem_preset: "LONG_FAST",
+      publish_interval_seconds: 300,
+      last_seen: "2026-09-26T11:59:00Z",
+      ...extra,
+    });
+  const attention = meshAttention(
+    [
+      device("ok"),
+      device("gone-long", { last_seen: "2026-09-20T00:00:00Z" }),
+      device("never-heard", { last_seen: null }),
+      device("quiet-earlier", { last_seen: "2026-09-26T02:00:00Z" }),
+      device("quiet-recent", { last_seen: "2026-09-26T10:00:00Z" }),
+      device("gateway-down", { is_gateway: true, last_seen: "2026-09-20T00:00:00Z" }),
+      device("blocked", { is_allowed: false, last_seen: null }),
+      device("mismatch", { protocol_mismatch: true }),
+      device("preset", { modem_preset: "MEDIUM_FAST" }),
+    ],
+    now,
+  );
+  const uuids = (list: DeviceRead[]) => list.map((d) => d.uuid);
+
+  // A silent gateway is down however long ago it went; a node only counts as news within the day.
+  assert.deepEqual(uuids(attention.gatewaysDown), ["gateway-down"]);
+  assert.deepEqual(uuids(attention.wentQuiet), ["quiet-recent", "quiet-earlier"]);
+  // Long gone and never heard; a blocked device is listed as blocked, not again as silent.
+  assert.equal(attention.longSilent, 2);
+  assert.deepEqual(uuids(attention.blocked), ["blocked"]);
+  assert.deepEqual(uuids(attention.mismatched), ["mismatch"]);
+  assert.deepEqual(uuids(attention.offPreset), ["preset"]);
+  assert.equal(attention.usualPreset, "LONG_FAST");
+  // An even split has no majority preset to stray from.
+  assert.deepEqual(meshAttention([device("a"), device("b", { modem_preset: "SHORT_FAST" })], now).offPreset, []);
 });

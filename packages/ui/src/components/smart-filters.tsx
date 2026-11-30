@@ -129,12 +129,12 @@ export function SmartFilterToolbar({
         fields={filters.fields}
         query={filters.query}
         onQueryChange={filters.onChange}
-        size="sm"
+        size="default"
         showClear
         labels={labels}
         operatorLabels={operatorLabels}
         trigger={
-          <Button type="button" variant="secondary" size="small" leadingIcon={RiFilter3Line}>
+          <Button type="button" variant="secondary" size="xs" leadingIcon={RiFilter3Line}>
             {labels.addFilter}
           </Button>
         }

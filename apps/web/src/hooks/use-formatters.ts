@@ -7,7 +7,7 @@ export type Formatters = {
   formatWhen: (iso: string | null) => string;
   toRelative: (iso: string) => string | null;
   formatLastSeen: (iso: string | null) => string;
-  formatClock: (iso: string) => string;
+  formatAxisTime: (iso: string, spanMs: number) => string;
   formatValue: (value: unknown) => string;
   formatRatio: (value: number | null | undefined) => string;
   formatSecondsAsHms: (seconds: number | null | undefined) => string;
@@ -31,7 +31,7 @@ export function useFormatters(): Formatters {
     formatWhen: (iso) => format.formatWhen(iso, locale, labels),
     toRelative: (iso) => format.toRelative(iso, locale),
     formatLastSeen: (iso) => format.formatLastSeen(iso, locale, labels),
-    formatClock: (iso) => format.formatClock(iso, locale),
+    formatAxisTime: (iso, spanMs) => format.formatAxisTime(iso, spanMs, locale),
     formatValue: (value) => format.formatValue(value, locale, labels),
     formatRatio: (value) => format.formatRatio(value, locale, labels),
     formatSecondsAsHms: (seconds) => format.formatSecondsAsHms(seconds, locale, labels),

@@ -27,7 +27,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: D
         description={formatMessage({
           id: "page.meshes.detail.network.scope",
           defaultMessage:
-            "Statistics for packets in this mesh's gateways (including text, routing and packets that could not be decrypted).",
+            "Packets heard by this mesh's gateways, including text, routing and packets that could not be decrypted.",
         })}
         updatedAt={stats.data?.generated_at}
       />

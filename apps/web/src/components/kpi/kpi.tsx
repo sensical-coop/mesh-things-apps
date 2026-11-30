@@ -13,9 +13,11 @@ export type KpiProps = {
   action?: ReactNode;
   /** Shown after the label, e.g. a flag for a computed channel. */
   badge?: ReactNode;
+  /** A small trend under the figure, e.g. a sparkline. */
+  chart?: ReactNode;
 };
 
-export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(label), action, badge }: KpiProps): ReactElement {
+export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(label), action, badge, chart }: KpiProps): ReactElement {
   return (
     <div className={cx(kpiShellClass, "min-h-24 justify-center gap-1", className)}>
       <div className="flex items-center justify-between gap-2">
@@ -30,6 +32,7 @@ export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(lab
         {value}
       </p>
       {hint ? <p className="text-pretty text-caption-1-regular text-text-tertiary">{hint}</p> : null}
+      {chart}
     </div>
   );
 }

@@ -42,31 +42,34 @@ export function ShareDonut({
   );
 
   return (
-    <div className="flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
-      <div className="relative size-48 shrink-0" aria-hidden>
-        <EChartsPieChart data={rows} dataKey="value" nameKey="key" config={config} className="size-full">
-          <EChartsPieChart.Tooltip />
-          <EChartsPieChart.Pie innerRadius="68%" outerRadius="96%" paddingAngle={2} cornerRadius={4} />
-        </EChartsPieChart>
-        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-title-3-medium text-text-primary tabular-nums">{formatNumber(total)}</span>
-          <span className="text-caption-1-regular text-text-tertiary">{unit}</span>
+    // Sized by its panel, not the viewport: a one-third column keeps the donut beside a legend that fits.
+    <div className="@container">
+      <div className="flex flex-col items-center gap-6 @sm:flex-row @lg:gap-8">
+        <div className="relative size-36 shrink-0 @lg:size-48" aria-hidden>
+          <EChartsPieChart data={rows} dataKey="value" nameKey="key" config={config} className="size-full">
+            <EChartsPieChart.Tooltip />
+            <EChartsPieChart.Pie innerRadius="68%" outerRadius="96%" paddingAngle={2} cornerRadius={4} />
+          </EChartsPieChart>
+          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+            <span className="text-title-3-medium text-text-primary tabular-nums">{formatNumber(total)}</span>
+            <span className="text-caption-1-regular text-text-tertiary">{unit}</span>
+          </div>
         </div>
+        <ol aria-label={label} className="flex w-full min-w-0 flex-col gap-2.5">
+          {rows.map((row) => (
+            <li key={row.key} className="flex items-center gap-3 text-body-2-regular">
+              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden />
+              <span className="min-w-0 flex-1 truncate text-text-primary" title={row.name}>
+                {row.name}
+              </span>
+              <span className="text-text-tertiary tabular-nums">{formatNumber(row.value)}</span>
+              <span className="w-10 text-right text-body-2-medium text-text-primary tabular-nums">
+                {formatNumber(total ? row.value / total : 0, { style: "percent", maximumFractionDigits: 0 })}
+              </span>
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol aria-label={label} className="flex w-full min-w-0 flex-col gap-2.5">
-        {rows.map((row) => (
-          <li key={row.key} className="flex items-center gap-3 text-body-2-regular">
-            <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden />
-            <span className="min-w-0 flex-1 truncate text-text-primary" title={row.name}>
-              {row.name}
-            </span>
-            <span className="text-text-tertiary tabular-nums">{formatNumber(row.value)}</span>
-            <span className="w-10 text-right text-body-2-medium text-text-primary tabular-nums">
-              {formatNumber(total ? row.value / total : 0, { style: "percent", maximumFractionDigits: 0 })}
-            </span>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }

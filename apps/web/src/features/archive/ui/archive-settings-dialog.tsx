@@ -65,7 +65,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
     <Modal
       open={open}
       title={formatMessage(
-        { id: "feature.archive.settingsDialog.title", defaultMessage: "S3 storage — {device}" },
+        { id: "feature.archive.settingsDialog.title", defaultMessage: "S3 storage for {device}" },
         { device: deviceTitle(device) },
       )}
       description={formatMessage({

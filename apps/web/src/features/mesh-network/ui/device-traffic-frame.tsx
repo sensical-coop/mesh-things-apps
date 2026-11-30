@@ -6,14 +6,18 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { usePortName } from "@/hooks/use-port-name";
 import { readingsRepository } from "@/features/readings/repository";
-import { portnumLabel, windowMs } from "../model";
+import { windowMs } from "../model";
 import { ShareDonut } from "./share-donut";
+import { useStatsRange } from "./stats-range-bar";
 
-/** What a device transmitted over the last week: packets over time beside their kinds. */
+/** What a device transmitted over the range: packets over time beside their kinds. */
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();
-  const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range: "7d" }));
+  const portName = usePortName();
+  const [range] = useStatsRange();
+  const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range }));
   const data = traffic.data;
 
   if (!data || data.packets === 0) {
@@ -22,7 +26,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         title={formatMessage({ id: "page.devices.detail.traffic.title", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.devices.detail.traffic.loading",
-          defaultMessage: "Packets this device sent over the last 7 days.",
+          defaultMessage: "Packets this device sent in this range.",
         })}
       >
         {traffic.isPending ? <SkeletonRows rows={2} /> : null}
@@ -38,7 +42,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
           <StatusCopy>
             {formatMessage({
               id: "page.devices.detail.traffic.none",
-              defaultMessage: "No packets from this device in the last 7 days.",
+              defaultMessage: "No packets from this device in this range.",
             })}
           </StatusCopy>
         ) : null}
@@ -51,21 +55,42 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     { window: data.window },
   );
   const typesTitle = formatMessage({ id: "page.devices.detail.traffic.types", defaultMessage: "Packet types" });
+  // Packets are kept by the hour: a one-hour range is a single bucket, nothing to draw a line through.
+  const drawn = data.points.length > 1;
+  const description = [
+    formatMessage(
+      {
+        id: "page.devices.detail.traffic.description",
+        defaultMessage:
+          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the mesh's gateways.",
+      },
+      { packets: data.packets, receptions: data.receptions },
+    ),
+    drawn
+      ? formatMessage(
+          {
+            id: "page.devices.detail.traffic.partial",
+            defaultMessage: "The dashed end is the {window} still being counted.",
+          },
+          { window: data.window },
+        )
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div className="grid gap-3 lg:grid-cols-3">
-      <PanelFrame
-        className="lg:col-span-2"
-        title={chartTitle}
-        description={formatMessage(
-          {
-            id: "page.devices.detail.traffic.description",
-            defaultMessage:
-              "{packets, plural, one {# packet} other {# packets}} sent over the last 7 days, heard {receptions, plural, one {# time} other {# times}} by the mesh's gateways.",
-          },
-          { packets: data.packets, receptions: data.receptions },
+      <PanelFrame className="lg:col-span-2" title={chartTitle} description={description}>
+        {drawn ? (
+          <SeriesPlot points={data.points} seriesLabel={chartTitle} windowMs={windowMs(data.window)} legend={false} partialLast />
+        ) : (
+          <StatusCopy>
+            {formatMessage({
+              id: "page.devices.detail.traffic.single",
+              defaultMessage: "Packets are counted by the hour, so this range is a single bucket. Pick 24 hours or more to see a trend.",
+            })}
+          </StatusCopy>
         )}
-      >
-        <SeriesPlot points={data.points} seriesLabel={chartTitle} windowMs={windowMs(data.window)} />
       </PanelFrame>
       <PanelFrame
         title={typesTitle}
@@ -77,7 +102,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         <ShareDonut
           label={typesTitle}
           unit={formatMessage({ id: "page.meshes.detail.network.nodes.unit", defaultMessage: "packets" })}
-          slices={data.ports.map((port) => ({ name: portnumLabel(port.name), value: port.packets }))}
+          slices={data.ports.map((port) => ({ name: portName(port.name), value: port.packets }))}
           total={data.packets}
         />
       </PanelFrame>

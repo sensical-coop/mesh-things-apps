@@ -8,12 +8,12 @@ export function ExportLimits(): ReactElement {
   const { formatMessage } = useIntl();
   const items = [
     formatMessage(
-      { id: "feature.export.limits.days", defaultMessage: "Up to {days} days per download. If you need longer periods of time, you will need to request several files." },
+      { id: "feature.export.limits.days", defaultMessage: "Up to {days} days per download. For longer periods, request several files." },
       { days: EXPORT_MAX_DAYS },
     ),
     formatMessage({
       id: "feature.export.limits.oneAtATime",
-      defaultMessage: "One download is prepared at a time. You will be able to request the next one once the current download is ready.",
+      defaultMessage: "One download is prepared at a time. Request the next one once the current download is ready.",
     }),
     formatMessage(
       {

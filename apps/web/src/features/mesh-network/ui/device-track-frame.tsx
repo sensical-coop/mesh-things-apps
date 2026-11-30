@@ -5,20 +5,20 @@ import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { PanelFrame } from "@/components/panel-frame";
-import { SkeletonRows } from "@/components/skeleton-rows";
-import { StatusCopy } from "@/components/status-copy";
 import { FitToPoints } from "@/features/device/ui/map-fit";
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { deviceTitle } from "@/features/device/model";
 import { readingsRepository } from "@/features/readings/repository";
 import { positionTrack } from "../model";
 import { tokenColor } from "../token-color";
+import { useStatsRange } from "./stats-range-bar";
 
-/** Where a device reported itself over the last week, as a track ending at its latest position. */
-export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactElement {
+/** Where a device reported itself over the range, as a track ending at its latest position; nothing if it never did. */
+export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactElement | null {
   const { formatMessage } = useIntl();
+  const [range] = useStatsRange();
   const positions = useQuery(
-    readingsRepository.series(device.uuid, { payload_kind: "device:position", start: "-7d" }),
+    readingsRepository.series(device.uuid, { payload_kind: "device:position", start: `-${range}` }),
   );
   const track = useMemo(() => {
     const series = positions.data?.series ?? [];
@@ -26,6 +26,8 @@ export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactEleme
     return positionTrack(channel("latitude"), channel("longitude"));
   }, [positions.data]);
   const last = track[track.length - 1];
+  // Most sensor nodes have no GPS: a frame that only says so is noise.
+  if (!last) return null;
 
   return (
     <PanelFrame
@@ -33,37 +35,26 @@ export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactEleme
       description={formatMessage(
         {
           id: "page.devices.detail.track.description",
-          defaultMessage:
-            "{count, plural, =0 {No positions} one {# position} other {# positions}} reported over the last 7 days.",
+          defaultMessage: "{count, plural, one {# position} other {# positions}} reported in this range.",
         },
         { count: track.length },
       )}
+      flush
     >
-      {positions.isPending ? <SkeletonRows rows={2} /> : null}
-      {positions.data && !last ? (
-        <StatusCopy>
-          {formatMessage({
-            id: "page.devices.detail.track.none",
-            defaultMessage: "This device didn't report its position in the last 7 days.",
-          })}
-        </StatusCopy>
-      ) : null}
-      {last ? (
-        <div className="oa-arrive oa-squircle-inset relative h-80 overflow-hidden">
-          <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="h-full w-full">
-            <MapControls />
-            <FitToPoints points={track.map(([lng, lat]) => ({ lng, lat }))} />
-            {track.length > 1 ? (
-              <MapRoute id="track" coordinates={track} color={tokenColor("--oa-primary", "#ff495f")} width={3} interactive={false} />
-            ) : null}
-            <MapMarker longitude={last[0]} latitude={last[1]}>
-              <MarkerContent>
-                <DeviceMapPin isGateway={device.is_gateway} label={deviceTitle(device)} />
-              </MarkerContent>
-            </MapMarker>
-          </Map>
-        </div>
-      ) : null}
+      <div className="oa-arrive oa-squircle-inset relative h-80 overflow-hidden">
+        <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="h-full w-full">
+          <MapControls />
+          <FitToPoints points={track.map(([lng, lat]) => ({ lng, lat }))} />
+          {track.length > 1 ? (
+            <MapRoute id="track" coordinates={track} color={tokenColor("--oa-primary", "#ff495f")} width={3} interactive={false} />
+          ) : null}
+          <MapMarker longitude={last[0]} latitude={last[1]}>
+            <MarkerContent>
+              <DeviceMapPin isGateway={device.is_gateway} label={deviceTitle(device)} />
+            </MarkerContent>
+          </MapMarker>
+        </Map>
+      </div>
     </PanelFrame>
   );
 }

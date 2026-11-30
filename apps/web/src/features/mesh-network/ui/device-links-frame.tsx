@@ -1,5 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
+import { RiMapPinLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
@@ -9,15 +11,28 @@ import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { meshRepository } from "@/features/mesh/repository";
-import { deviceNeighbours, nodeHex, nodePositions, pairLinks, routeCoordinates } from "../model";
+import { deviceNeighbours, LINK_WINDOWS, nodeHex, nodePositions, pairLinks, routeCoordinates } from "../model";
 import { LinksMap } from "./links-map";
 import { NeighbourList } from "./neighbour-list";
+import { useStatsRange } from "./stats-range-bar";
 
-/** Nodes this device hears and nodes that hear it over the last week, on a map beside the list. */
-export function DeviceLinksFrame({ device }: { device: DeviceRead }): ReactElement {
+/**
+ * Nodes this device hears and nodes that hear it over the range, on a map beside the list.
+ * With no position of its own, it offers `onSetLocation` (absent for viewers) to unlock the map and distances.
+ */
+export function DeviceLinksFrame({
+  device,
+  onSetLocation,
+}: {
+  device: DeviceRead;
+  onSetLocation?: () => void;
+}): ReactElement {
   const { formatMessage } = useIntl();
+  const [range] = useStatsRange();
   const [selected, setSelected] = useState<number | null>(null);
-  const links = useQuery(meshRepository.links(device.mesh_id, { since: "7d", node_id: String(device.node_id) }));
+  const links = useQuery(
+    meshRepository.links(device.mesh_id, { since: LINK_WINDOWS[range], node_id: String(device.node_id) }),
+  );
   const meshDevices = useMeshDevicesQuery(device.mesh_id);
   const devices = useMemo(() => meshDevices.data ?? [], [meshDevices.data]);
   const byNode = useMemo(() => new Map(devices.map((d) => [d.node_id, d])), [devices]);
@@ -28,29 +43,57 @@ export function DeviceLinksFrame({ device }: { device: DeviceRead }): ReactEleme
     const known = byNode.get(node);
     return known ? deviceTitle(known) : nodeHex(node);
   };
-  const mappable = positions.has(device.node_id) && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
+  const located = positions.has(device.node_id);
+  const mappable = located && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
+  const locate = !located && neighbours.length > 0;
   const route = selected == null ? null : routeCoordinates([device.node_id, selected], positions);
+  const description = [
+    formatMessage({
+      id: "page.devices.detail.links.description",
+      defaultMessage: "Nodes this device heard (↓) and nodes that heard it (↑), with the best SNR each way.",
+    }),
+    LINK_WINDOWS[range] !== range
+      ? formatMessage({
+          id: "page.devices.detail.links.daily",
+          defaultMessage: "Links are kept by the day, so this covers the last 24 hours.",
+        })
+      : null,
+    mappable
+      ? formatMessage({ id: "page.devices.detail.links.selectHint", defaultMessage: "Select one to draw it on the map." })
+      : null,
+    locate
+      ? formatMessage({
+          id: "page.devices.detail.links.locate",
+          defaultMessage: "Give this device a location to see its links on a map and how far they reach.",
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
     <PanelFrame
       title={formatMessage({ id: "page.devices.detail.links.title", defaultMessage: "Radio links" })}
-      description={formatMessage({
-        id: "page.devices.detail.links.description",
-        defaultMessage:
-          "Nodes this device heard (↓) and nodes that heard it (↑) over the last 7 days, with the best SNR each way. Select one to draw it on the map.",
-      })}
+      description={description}
+      action={
+        locate && onSetLocation ? (
+          <Button type="button" size="xs" variant="secondary" leadingIcon={RiMapPinLine} onClick={onSetLocation}>
+            {formatMessage({ id: "feature.device.location.set", defaultMessage: "Set location" })}
+          </Button>
+        ) : undefined
+      }
     >
       {links.isPending ? <SkeletonRows rows={3} /> : null}
       {links.data?.length === 0 ? (
         <StatusCopy>
           {formatMessage({
             id: "page.devices.detail.links.none",
-            defaultMessage: "No radio links heard for this device in the last 7 days.",
+            defaultMessage: "No radio links heard for this device in this range.",
           })}
         </StatusCopy>
       ) : null}
       {neighbours.length ? (
-        <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_22rem]")}>
+        <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
           {mappable ? <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-[32rem]" /> : null}
           <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-[32rem]")}>
             <NeighbourList
@@ -58,6 +101,7 @@ export function DeviceLinksFrame({ device }: { device: DeviceRead }): ReactEleme
               selected={selected}
               onSelect={(node) => setSelected((current) => (current === node ? null : node))}
               nodeName={nodeName}
+              deviceUuid={(node) => byNode.get(node)?.uuid}
             />
           </div>
         </div>

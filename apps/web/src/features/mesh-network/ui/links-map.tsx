@@ -6,7 +6,6 @@ import {
   type MapClusterView,
   MapControls,
   MapMarker,
-  MapRoute,
   MarkerContent,
 } from "@mtt/ui/components/ui/map";
 import { cx } from "@mtt/ui/utils/cx";
@@ -23,6 +22,7 @@ import { tokenColor } from "../token-color";
 
 type LinkNodeProps = { node: number };
 type Anchors = globalThis.Map<number, [number, number]>;
+const LINK_CURVATURE = 0.15;
 
 /**
  * The positioned nodes that heard each other, and those links weighted by SNR. Nearby nodes merge
@@ -94,6 +94,15 @@ export function LinksMap({
     }
     return [...merged.values()].map(({ snr, ...arc }) => ({ ...arc, strength: snrStrength(snr) }));
   }, [drawable, positions, view]);
+  // Each hop of the selection bows like its link underneath: same curvature, same endpoint order.
+  const routeArcs = useMemo(
+    () =>
+      (route ?? []).slice(1).map((end, index) => {
+        const [from, to] = [route![index]!, end].sort();
+        return { id: index, from: from!, to: to! };
+      }),
+    [route],
+  );
 
   const [stack, setStack] = useState<{ lng: number; lat: number; nodes: number[] } | null>(null);
   const onStackClick = useCallback(
@@ -117,7 +126,7 @@ export function LinksMap({
         <MapArc
           id="mesh-links"
           data={arcs}
-          curvature={0.15}
+          curvature={LINK_CURVATURE}
           paint={{
             "line-color": colors.accent,
             "line-width": ["interpolate", ["linear"], ["get", "links"], 1, 1.5, 12, 6],
@@ -134,10 +143,22 @@ export function LinksMap({
           onSettle={onSettle}
           onStackClick={onStackClick}
         />
-        {route && route.length > 1 ? (
+        {routeArcs.length ? (
           <>
-            <MapRoute id="traceroute-casing" coordinates={route} color="#ffffff" width={9} opacity={0.9} interactive={false} />
-            <MapRoute id="traceroute" coordinates={route} color={colors.route} width={5} opacity={1} interactive={false} />
+            <MapArc
+              id="traceroute-casing"
+              data={routeArcs}
+              curvature={LINK_CURVATURE}
+              paint={{ "line-color": "#ffffff", "line-width": 9, "line-opacity": 0.9 }}
+              interactive={false}
+            />
+            <MapArc
+              id="traceroute"
+              data={routeArcs}
+              curvature={LINK_CURVATURE}
+              paint={{ "line-color": colors.route, "line-width": 5, "line-opacity": 1 }}
+              interactive={false}
+            />
           </>
         ) : null}
         {(view?.loose ?? []).flatMap((node) => {

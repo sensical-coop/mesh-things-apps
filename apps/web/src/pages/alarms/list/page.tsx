@@ -13,7 +13,7 @@ import { useMe } from "@/features/auth/use-me";
 import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { ListFrame } from "@/components/list-frame";
+import { PanelFrame } from "@/components/panel-frame";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 
@@ -98,14 +98,18 @@ export function AlarmsPage(): ReactElement {
 
   return (
     <>
-      <ListFrame
-        title={formatMessage({ id: "page.alarms.list.title", defaultMessage: "Alarms" })}
+      <PanelFrame
+        title={
+          <h1 className="text-title-3-semibold text-text-primary">
+            {formatMessage({ id: "page.alarms.list.title", defaultMessage: "Alarms" })}
+          </h1>
+        }
         description={formatMessage({
           id: "page.alarms.list.panel.descriptionByMesh",
           defaultMessage: "Select a mesh to configure the alarms on each channel.",
         })}
       >
-        <div className="flex flex-col gap-6 p-4">
+        <div className="flex flex-col gap-6">
           {meshesLoading ? <SkeletonRows rows={3} /> : null}
           {meshes.isError ? (
             <StatusCopy>
@@ -161,7 +165,7 @@ export function AlarmsPage(): ReactElement {
             </>
           ) : null}
         </div>
-      </ListFrame>
+      </PanelFrame>
     </>
   );
 }

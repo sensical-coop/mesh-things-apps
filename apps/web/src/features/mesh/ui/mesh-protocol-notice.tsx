@@ -36,7 +36,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
           {
             id: "feature.mesh.protocolNotice.mismatch",
             defaultMessage:
-              "{count,plural,one{We detected that the firmware version of # device is different from the one defined for this mesh. It is possible that some of their readings are lost or misread as a consequence. Update their firmware or change the mesh's protocol.} other{We detected that the firmware version of # devices is different from the one defined for this mesh. It is possible that some of their readings are lost or misread as a consequence. Update their firmware or change the mesh's protocol.}}",
+              "{count, plural, one {# device runs a different firmware version than this mesh, so some of its readings may be lost or misread. Update its firmware or change the mesh's protocol.} other {# devices run a different firmware version than this mesh, so some of their readings may be lost or misread. Update their firmware or change the mesh's protocol.}}",
           },
           { count: mismatched },
         )}

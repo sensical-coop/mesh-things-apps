@@ -14,7 +14,7 @@ function toZoned(iso: string): Temporal.ZonedDateTime | null {
 }
 
 const whenOpts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
-const clockOpts: Intl.DateTimeFormatOptions = { timeStyle: "short" };
+const DAY_MS = 86_400_000;
 
 export type FormatLabels = {
   neverSeen: string;
@@ -73,8 +73,20 @@ export function formatLastSeen(iso: string | null, locale?: string, labels: Form
   return rel ? `${abs} (${rel})` : abs;
 }
 
-export function formatClock(iso: string, locale?: string): string {
-  return toZoned(iso)?.toLocaleString(locale, clockOpts) ?? iso;
+/** An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it. */
+export function formatAxisTime(iso: string, spanMs: number, locale?: string): string {
+  const opts: Intl.DateTimeFormatOptions =
+    spanMs <= DAY_MS
+      ? { timeStyle: "short" }
+      : spanMs <= 31 * DAY_MS
+        ? { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
+        : { month: "short", day: "numeric" };
+  return toZoned(iso)?.toLocaleString(locale, opts) ?? iso;
+}
+
+/** From the first to the last time of a chart's rows, for {@link formatAxisTime}. */
+export function timeSpanMs(rows: readonly { time?: string | number }[]): number {
+  return rows.length ? Date.parse(String(rows.at(-1)!.time)) - Date.parse(String(rows[0]!.time)) : 0;
 }
 
 export function formatValue(value: unknown, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
@@ -123,4 +135,10 @@ export function triBool(value: string | null): boolean | undefined {
   if (value === "true") return true;
   if (value === "false") return false;
   return undefined;
+}
+
+/** A wire name (`flat_value`) in words (`Flat value`), for names the web has no translation for. */
+export function humanize(name: string): string {
+  const words = name.replaceAll("_", " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }

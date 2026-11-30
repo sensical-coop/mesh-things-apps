@@ -11,10 +11,12 @@ import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
+import { formatUnit } from "@mtt/domain/measurement/unit";
 import { errorMessages, formatParam, parseParam, valueMap } from "@/features/blueprint/model";
 import { calibratedSteps, calibrationInForce, localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
+import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -40,6 +42,7 @@ export function CalibrationDialog({
   onClose,
 }: CalibrationDialogProps): ReactElement {
   const { formatMessage } = useIntl();
+  const algorithmName = useAlgorithmName();
   const { formatWhen } = useFormatters();
   const queryClient = useQueryClient();
   const history = useQuery(postprocessingRepository.calibrations(deviceUuid, postprocessing.id));
@@ -71,7 +74,7 @@ export function CalibrationDialog({
           ? [
               formatMessage({
                 id: "feature.postprocessing.calibration.removeRefused",
-                defaultMessage: "Performing this action would leave a running postprocessing uncalibrated. Stop it first, or record a new calibration.",
+                defaultMessage: "This would leave a running postprocessing uncalibrated. Stop it first, or record a new calibration.",
               }),
             ]
           : errorMessages(error),
@@ -98,7 +101,7 @@ export function CalibrationDialog({
     <Modal
       open
       title={formatMessage(
-        { id: "feature.postprocessing.calibration.title", defaultMessage: "Calibration — {name}" },
+        { id: "feature.postprocessing.calibration.title", defaultMessage: "Calibration of {name}" },
         { name: postprocessing.blueprint_name },
       )}
       description={formatMessage({
@@ -118,7 +121,7 @@ export function CalibrationDialog({
                     id="calibration-step"
                     name="step_key"
                     value={stepKey}
-                    items={steps.map((row) => ({ value: row.key, label: `${row.key} · ${row.algorithm.name}` }))}
+                    items={steps.map((row) => ({ value: row.key, label: `${row.key} · ${algorithmName(row.algorithm.name)}` }))}
                     onValueChange={setStepKey}
                   />
                 </FormField>
@@ -127,7 +130,7 @@ export function CalibrationDialog({
                 <FormField
                   key={param.name}
                   id={`calibration-${param.name}`}
-                  label={param.unit ? `${param.name} (${param.unit})` : param.name}
+                  label={param.unit ? `${param.name} (${formatUnit(param.unit)})` : param.name}
                   hint={param.doc || undefined}
                 >
                   <Input

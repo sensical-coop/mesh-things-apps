@@ -1,24 +1,25 @@
-import type { DeviceRead } from "@mtt/contracts";
-import { type ReactElement, useEffect, useState } from "react";
+import type { DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
+import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
+import { formatUnit } from "@mtt/domain/measurement/unit";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { parseWindowMs } from "@/components/series/fill-gaps";
-import { Kpi } from "@/components/kpi/kpi";
-import { KpiPanel } from "@/components/kpi/kpi-panel";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ChannelActionsMenu } from "@/features/device/ui/channel-actions-menu";
-import { SeriesChart } from "@/components/series/series-chart";
 import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
-import { ComputedFlag } from "@/components/computed-flag";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { chartRangeQuery, defaultChartRange, windowForSpanMs, type DeviceChartRange } from "./chart-range";
-import { CHART_AGG_OPTIONS, availableResolutions, type ChartAgg } from "./chart-resolution";
+import { chartRangeQuery } from "./chart-range";
 import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
 import { DeviceChartRangePicker } from "./chart-range-picker";
-import { chartAnchorId, type ChartChannelGroup, type LatestKpiGroup, type NamesByChannel } from "./device-detail";
+import { ChannelCard } from "./channel-card";
+import { ChannelDetail } from "./channel-detail";
+import { moduleAnchorId, type ChartChannelGroup, type LatestKpiGroup, type NamesByChannel } from "./device-detail";
+import { DeviceModuleStrip } from "./device-module-strip";
+import { useChartControls } from "./use-chart-controls";
 
 export function DeviceDashboardTab({
   deviceUuid,
@@ -29,10 +30,9 @@ export function DeviceDashboardTab({
   chartChannels,
   chartChannelGroups,
   names,
+  modules,
   canEdit,
   canArchive,
-  scrollToChannel,
-  onScrolled,
 }: {
   deviceUuid: string;
   device: DeviceRead | undefined;
@@ -42,28 +42,16 @@ export function DeviceDashboardTab({
   chartChannels: string[];
   chartChannelGroups: ChartChannelGroup[];
   names: NamesByChannel;
+  /** The device's telemetry variants: the Meshtastic Telemetry module metrics it has sent. */
+  modules: DeviceTelemetryVariant[];
   canEdit: boolean;
   canArchive: boolean;
-  scrollToChannel: string | null;
-  onScrolled: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatValue, formatWhen } = useFormatters();
-  const [range, setRange] = useState<DeviceChartRange>(defaultChartRange);
+  const measurementName = useMeasurementName();
+  const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
-  const [resolution, setResolution] = useState(() => windowForSpanMs(range.spanMs));
-  const [agg, setAgg] = useState<ChartAgg>("mean");
-
-  // The resolution ladder is bounded by the selected range (so a 30-day range
-  // can't be asked for at 1-minute buckets); when the range grows/shrinks past
-  // what the current resolution supports, fall back to that range's default.
-  useEffect(() => {
-    const valid = availableResolutions(range.spanMs);
-    if (!valid.some((option) => option.value === resolution)) {
-      setResolution(windowForSpanMs(range.spanMs));
-    }
-  }, [range.spanMs, resolution]);
-
   const windowMs = parseWindowMs(resolution);
   const seriesQueries = useReadingsSeriesQueries(
     deviceUuid,
@@ -71,184 +59,118 @@ export function DeviceDashboardTab({
     { start: rangeQuery.start, stop: rangeQuery.stop, window: resolution, agg },
     ready,
   );
+  // The channel whose chart dialog is open.
+  const [expanded, setExpanded] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!scrollToChannel || !chartChannels.includes(scrollToChannel)) return;
-    const frame = requestAnimationFrame(() => {
-      document.getElementById(chartAnchorId(scrollToChannel))?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+  // One section per telemetry variant, one card per channel: its latest reading, then the charted ones without one.
+  const sections = [
+    ...latestGroups.map((group) => group.key),
+    ...chartChannelGroups.map((group) => group.key),
+  ]
+    .filter((key, index, keys) => keys.indexOf(key) === index)
+    .map((key) => {
+      const latest = latestGroups.find((group) => group.key === key);
+      const charts = chartChannelGroups.find((group) => group.key === key);
+      const readings = latest?.readings ?? [];
+      const charted = (charts?.channels ?? []).filter((channel) => !readings.some((r) => r.channel === channel));
+      return {
+        key,
+        title: latest?.title ?? charts?.title ?? "",
+        readings,
+        channels: [...readings.map((reading) => reading.channel), ...charted],
+      };
     });
-    onScrolled();
-    return () => cancelAnimationFrame(frame);
-  }, [scrollToChannel, chartChannels, onScrolled]);
 
   return (
-    <div className="flex flex-col gap-10">
-      <section className="flex flex-col gap-4" aria-label="Latest readings">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-title-3-medium text-text-primary">
-            {formatMessage({ id: "page.devices.detail.dashboard.latest.title", defaultMessage: "Latest readings" })}
-          </h2>
+    <div className="flex flex-col gap-8">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <DeviceModuleStrip sections={sections} modules={modules} device={device} />
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:ms-auto">
+          <DeviceChartRangePicker value={range} onChange={setRange} />
+          <DeviceChartResolutionPicker
+            spanMs={range.spanMs}
+            resolution={resolution}
+            onResolutionChange={setResolution}
+            agg={agg}
+            onAggChange={setAgg}
+          />
         </div>
-        {latestPending ? (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
-            {["a", "b", "c", "d"].map((slot) => (
-              <div key={slot} className="oa-squircle-inset h-24 bg-background-primary-default" />
-            ))}
-          </div>
-        ) : null}
-        {latestGroups.length ? (
-          <div className="oa-arrive flex flex-col gap-5">
-            {latestGroups.map((group) => (
-              <div key={group.key} className="flex flex-col gap-2">
-                <h3 className="min-w-0 text-body-medium break-words text-text-primary">{group.title}</h3>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label={group.title}>
-                  {group.readings.map((reading) => {
-                    const type = names.get(reading.channel);
-                    const unit = reading.unit ?? type?.native_unit;
-                    return (
-                      <Kpi
-                        key={reading.channel}
-                        icon={kpiIconFor(`${reading.field_name} ${reading.channel}`)}
-                        label={reading.field_name}
-                        value={`${formatValue(reading.value)}${unit ? ` ${unit}` : ""}`}
-                        hint={formatWhen(reading.time)}
-                        badge={isDerivedMeasurement(reading) ? <ComputedFlag /> : undefined}
-                        action={
-                          canArchive && device ? (
-                            <ChannelActionsMenu device={device} channel={reading.channel} label={reading.field_name} />
-                          ) : canEdit ? (
-                            <AlarmBellButton deviceUuid={deviceUuid} channel={reading.channel} label={reading.field_name} />
-                          ) : undefined
-                        }
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          !latestPending && (
-            <StatusCopy>
-              {formatMessage({
-                id: "page.devices.detail.dashboard.latest.none",
-                defaultMessage: "No readings found.",
-              })}
-            </StatusCopy>
-          )
-        )}
-      </section>
-
-      <section className="flex flex-col gap-6" aria-label="Historical series">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div className="flex flex-col gap-1">
-            <h2 className="text-title-3-medium text-text-primary">
-              {formatMessage({ id: "page.devices.detail.dashboard.history.title", defaultMessage: "History" })}
-            </h2>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <DeviceChartResolutionPicker
-              spanMs={range.spanMs}
-              resolution={resolution}
-              onResolutionChange={setResolution}
-              agg={agg}
-              onAggChange={setAgg}
-            />
-            <DeviceChartRangePicker value={range} onChange={setRange} />
-          </div>
+      </div>
+      {latestPending ? (
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
+          {["a", "b", "c", "d"].map((slot) => (
+            <div key={slot} className="oa-squircle-inset h-24 bg-background-secondary-default" />
+          ))}
         </div>
-        {chartChannelGroups.length ? (
-          <div className="oa-arrive flex flex-col gap-6">
-            {chartChannelGroups.map((group) => (
-              <div key={group.key} className="flex flex-col gap-2">
-                <h3 className="min-w-0 text-body-medium break-words text-text-primary">{group.title}</h3>
-                <div className="grid items-start gap-3 sm:grid-cols-2">
-                  {group.channels.map((channel) => {
-                    const index = chartChannels.indexOf(channel);
-                    const series = seriesQueries[index];
-                    const type = names.get(channel);
-                    const points = series?.data?.series[0]?.points;
-                    // Same name as the latest-reading card above it.
-                    const label = channelShortName(channel);
-                    const computed = isDerivedMeasurement({ channel });
-                    const badge = computed ? <ComputedFlag /> : undefined;
-                    // CHART_AGG_OPTIONS covers every ChartAgg value, so this always matches.
-                    const aggOption = CHART_AGG_OPTIONS.find((option) => option.value === agg)!;
-                    const aggLabel = formatMessage({ id: aggOption.messageId, defaultMessage: aggOption.label });
-                    const hint = type?.native_unit
-                      ? formatMessage(
-                          { id: "page.devices.detail.dashboard.history.aggHint", defaultMessage: "{agg} · {unit}" },
-                          { agg: aggLabel, unit: type.native_unit },
-                        )
-                      : aggLabel;
-                    const icon = kpiIconFor(`${type?.field_name ?? ""} ${channel}`);
-                    let content: ReactElement;
-                    if (series?.isPending) {
-                      content = (
-                        <KpiPanel label={label} hint={hint} icon={icon} badge={badge} className="min-h-52" aria-hidden>
-                          <SkeletonRows rows={5} />
-                        </KpiPanel>
-                      );
-                    } else if (series?.error) {
-                      content = (
-                        <KpiPanel label={label} hint={hint} icon={icon} badge={badge} className="min-h-52 justify-center">
-                          <StatusCopy>
-                            {formatMessage({
-                              id: "page.devices.detail.dashboard.history.seriesError",
-                              defaultMessage: "This series did not load.",
-                            })}
-                          </StatusCopy>
-                        </KpiPanel>
-                      );
-                    } else if (!points?.length) {
-                      content = (
-                        <KpiPanel label={label} hint={hint} icon={icon} badge={badge} className="min-h-52 justify-center">
-                          <StatusCopy>
-                            {formatMessage({
-                              id: "page.devices.detail.dashboard.history.noPoints",
-                              defaultMessage: "No points in this range for this channel.",
-                            })}
-                          </StatusCopy>
-                        </KpiPanel>
-                      );
-                    } else {
-                      content = (
-                        <SeriesChart
-                          label={label}
-                          hint={hint}
-                          icon={icon}
-                          badge={badge}
-                          computed={computed}
-                          points={points}
-                          windowMs={windowMs}
-                          className="min-h-52"
-                        />
-                      );
-                    }
-                    return (
-                      <div key={channel} id={chartAnchorId(channel)} className="scroll-mt-6">
-                        {content}
-                      </div>
-                    );
-                  })}
+      ) : null}
+      {sections.map((section) => (
+        <StatsSection
+          key={section.key}
+          id={moduleAnchorId(section.key)}
+          title={section.title}
+          description={modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant.description ?? undefined}
+        >
+          <div
+            className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            role="group"
+            aria-label={section.title}
+          >
+            {section.channels.map((channel) => {
+              const reading = section.readings.find((r) => r.channel === channel);
+              const type = names.get(channel);
+              const label = measurementName(channel, type?.display_name);
+              const unit = formatUnit(reading?.unit ?? type?.native_unit);
+              const card = {
+                label,
+                value: reading ? `${formatValue(reading.value)}${unit ? ` ${unit}` : ""}` : formatValue(null),
+                hint: reading ? formatWhen(reading.time) : undefined,
+                icon: kpiIconFor(`${reading?.field_name ?? channelShortName(channel)} ${channel}`),
+                computed: isDerivedMeasurement({ channel }),
+                action:
+                  canArchive && device ? (
+                    <ChannelActionsMenu device={device} channel={channel} label={label} />
+                  ) : canEdit ? (
+                    <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
+                  ) : undefined,
+              };
+              const seriesIndex = chartChannels.indexOf(channel);
+              return (
+                <div key={channel}>
+                  <ChannelCard
+                    {...card}
+                    points={seriesQueries[seriesIndex]?.data?.series[0]?.points}
+                    windowMs={windowMs}
+                    unit={unit}
+                    onExpand={seriesIndex >= 0 ? () => setExpanded(channel) : undefined}
+                  />
+                  {expanded === channel && seriesIndex >= 0 ? (
+                    <ChannelDetail
+                      deviceUuid={deviceUuid}
+                      channel={channel}
+                      label={card.label}
+                      value={card.value}
+                      hint={card.hint}
+                      unit={unit}
+                      icon={card.icon}
+                      computed={card.computed}
+                      seed={{ range, resolution, agg }}
+                      onClose={() => setExpanded(null)}
+                    />
+                  ) : null}
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        ) : (
-          !latestPending && (
-            <StatusCopy>
-              {formatMessage({
-                id: "page.devices.detail.dashboard.history.none",
-                defaultMessage: "No measured series on this device yet.",
-              })}
-            </StatusCopy>
-          )
-        )}
-      </section>
+        </StatsSection>
+      ))}
+      {!latestPending && !sections.length ? (
+        <StatusCopy>
+          {formatMessage({
+            id: "page.devices.detail.dashboard.latest.none",
+            defaultMessage: "No readings found.",
+          })}
+        </StatusCopy>
+      ) : null}
     </div>
   );
 }

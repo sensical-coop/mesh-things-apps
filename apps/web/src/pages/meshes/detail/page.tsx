@@ -17,13 +17,15 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
+import { createFilterQuery, createFilterRule } from "@mtt/ui/components/reui/filters/filters-query";
+import { isSilent } from "@mtt/domain/shared/silence";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
-import { deviceLastSeen, devicePosition, deviceTitle } from "@/features/device/model";
+import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
@@ -60,16 +62,21 @@ import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
 import { PanelFrame } from "@/components/panel-frame";
-import { MeshChannelPanel } from "@/features/mesh/ui/mesh-channel-panel";
+import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
 import { MeshOverviewKpis } from "@/features/mesh/ui/mesh-overview-kpis";
+import { MeshAttentionPanel, type DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
+import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 
 const col = legacyCreateColumnHelper<DeviceRead>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
+const MAP_RADIO = ["all", "live", "silent"] as const;
+type MapRadio = (typeof MAP_RADIO)[number];
 
 export function MeshDetailPage(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage, formatDate, locale } = useIntl();
   const { formatLastSeen } = useFormatters();
   const navigate = useNavigate();
   const { meshId } = useParams({ from: routes.mesh });
@@ -111,6 +118,41 @@ export function MeshDetailPage(): ReactElement {
         return position ? [{ device, lng: position[0], lat: position[1] }] : [];
       }),
     [devices.data],
+  );
+  const [mapRadio, setMapRadio] = useState<MapRadio>("live");
+  const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device)), [plotted]);
+  const mapCounts: Record<MapRadio, number> = { all: plotted.length, live: live.length, silent: plotted.length - live.length };
+  // A state left with no devices falls back to all, so the map (and this filter on it) never vanishes.
+  const shownRadio = mapCounts[mapRadio] ? mapRadio : "all";
+  const mapPoints = useMemo(
+    () =>
+      shownRadio === "all" ? plotted : shownRadio === "live" ? live : plotted.filter(({ device }) => !isDeviceLive(device)),
+    [shownRadio, plotted, live],
+  );
+  const mapRadioLabels: Record<MapRadio, string> = {
+    all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
+    live: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }),
+    silent: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
+  };
+  const mapFilter = (
+    <Tabs
+      value={shownRadio}
+      onValueChange={(value) => {
+        if ((MAP_RADIO as readonly string[]).includes(value as string)) setMapRadio(value as MapRadio);
+      }}
+    >
+      <TabsList
+        className="bg-background-tertiary-default p-1 shadow-card"
+        aria-label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
+      >
+        {MAP_RADIO.map((value) => (
+          <TabsTrigger key={value} value={value} disabled={!mapCounts[value]} className="gap-1.5 px-3 py-1">
+            {mapRadioLabels[value]}
+            <span className="text-text-tertiary tabular-nums">{mapCounts[value]}</span>
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 
   const filterLabels = useTranslatedFilterLabels();
@@ -157,6 +199,35 @@ export function MeshDetailPage(): ReactElement {
           },
         ],
       },
+      {
+        key: "radio",
+        urlKey: "radio",
+        label: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
+        type: "select",
+        options: [
+          { value: "live", label: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }) },
+          {
+            value: "silent",
+            label: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
+          },
+        ],
+      },
+      {
+        key: "protocol_mismatch",
+        urlKey: "protocol_mismatch",
+        label: formatMessage({ id: "page.meshes.detail.devices.filters.protocol", defaultMessage: "Protocol" }),
+        type: "select",
+        options: [
+          {
+            value: "false",
+            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolMesh", defaultMessage: "The mesh's" }),
+          },
+          {
+            value: "true",
+            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolOther", defaultMessage: "Another" }),
+          },
+        ],
+      },
       ...(variantOptions.length
         ? [
             {
@@ -181,6 +252,10 @@ export function MeshDetailPage(): ReactElement {
           return String(device.is_gateway);
         case "is_allowed":
           return String(device.is_allowed);
+        case "radio":
+          return isSilent(deviceLastSeen(device), device.publish_interval_seconds) ? "silent" : "live";
+        case "protocol_mismatch":
+          return String(device.protocol_mismatch);
         case "telemetry_variant":
           return device.telemetry_variant_ids;
         default:
@@ -188,6 +263,16 @@ export function MeshDetailPage(): ReactElement {
       }
     }, filters.queryString),
   );
+  const showInTable = (filter: DeviceFilter) => {
+    filters.onChange(
+      createFilterQuery(
+        Object.entries(filter).map(([key, value]) =>
+          createFilterRule({ id: `url-${key}`, path: [key], operator: "is", value }),
+        ),
+      ),
+    );
+    document.getElementById("mesh-devices")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
   const columns = useMemo(
     () => [
@@ -281,35 +366,65 @@ export function MeshDetailPage(): ReactElement {
             {mesh.data?.source_id ? <MeshSourceLabel mesh={mesh.data} sources={sources.data ?? []} /> : null}
             {meshState && meshState.kind !== "hidden" ? <MeshStatusChip status={meshState} /> : null}
           </div>
-          {mesh.data && me && mesh.data.owner_id !== me.id ? (
-            <p className="text-caption-1-regular text-text-secondary">
-              {formatMessage(
-                { id: "page.meshes.detail.ownedBy", defaultMessage: "Owned by {name}" },
-                { name: ownerName(mesh.data.owner_id) },
-              )}
+          {mesh.data ? (
+            <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption-1-regular text-text-secondary">
+              {/* Without a label the title already is the channel ID. */}
+              {meshTitle(mesh.data) !== mesh.data.channel_id ? (
+                <span>
+                  {formatMessage({ id: "page.meshes.detail.channelId", defaultMessage: "Channel ID" })}{" "}
+                  <span className="font-mono break-all text-text-primary">{mesh.data.channel_id}</span>
+                </span>
+              ) : null}
+              <span>
+                {formatMessage(
+                  { id: "page.meshes.detail.createdOn", defaultMessage: "Created {date}" },
+                  { date: formatDate(mesh.data.created_at, { dateStyle: "medium" }) },
+                )}
+              </span>
+              {termsEnforced && mesh.data.terms_expires_at ? (
+                <span>
+                  {formatMessage(
+                    { id: "page.meshes.detail.termsUntil", defaultMessage: "Terms until {date}" },
+                    { date: formatDate(mesh.data.terms_expires_at, { dateStyle: "medium" }) },
+                  )}
+                </span>
+              ) : null}
+              {me && mesh.data.owner_id !== me.id ? (
+                <span>
+                  {formatMessage(
+                    { id: "page.meshes.detail.ownedBy", defaultMessage: "Owned by {name}" },
+                    { name: ownerName(mesh.data.owner_id) },
+                  )}
+                </span>
+              ) : null}
             </p>
           ) : null}
         </div>
-        {canEdit ? (
+        {canEdit || mesh.data?.psk_b64 ? (
           <div className="flex items-center gap-2">
-            <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
-              {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
-            </Button>
-            <SettingsButton
-              size="small"
-              label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
-              onClick={() => setEditOpen(true)}
-            />
-            <Button
-              type="button"
-              size="small"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-              title={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-              onClick={() => setDeleteOpen(true)}
-            />
+            {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
+            {canEdit ? (
+              <>
+                <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
+                  {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
+                </Button>
+                <SettingsButton
+                  size="small"
+                  label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
+                  onClick={() => setEditOpen(true)}
+                />
+                <Button
+                  type="button"
+                  size="small"
+                  variant="danger"
+                  iconOnly
+                  leadingIcon={RiDeleteBinLine}
+                  aria-label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                  title={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                  onClick={() => setDeleteOpen(true)}
+                />
+              </>
+            ) : null}
           </div>
         ) : null}
       </div>
@@ -345,8 +460,20 @@ export function MeshDetailPage(): ReactElement {
             {formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-6">
-          <MeshOverviewKpis devices={devices.data} />
+        <TabsContent value="overview" keepMounted className="mt-6 flex flex-col gap-8">
+          {mesh.error ? (
+            <StatusCopy>
+              {formatMessage({
+                id: "page.meshes.detail.error",
+                defaultMessage: "This mesh is not in the inventory, or the API is unreachable.",
+              })}
+            </StatusCopy>
+          ) : null}
+          <StatsSection
+            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
+          >
+            <MeshOverviewKpis meshId={meshId} devices={devices.data} />
+          </StatsSection>
           <div className="grid gap-3 lg:grid-cols-3">
             <PanelFrame
               title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
@@ -360,14 +487,16 @@ export function MeshDetailPage(): ReactElement {
                   <FullScreenDialog
                     title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
                   >
-                    <FleetMap points={plotted} className="size-full" />
+                    <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="size-full" />
                   </FullScreenDialog>
                 ) : undefined
               }
               className="lg:col-span-2"
+              flush={plotted.length > 0}
             >
               {plotted.length ? (
-                <FleetMap points={plotted} className="h-96" />
+                // Remount on a filter change so the map fits the points it now shows.
+                <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="min-h-112 flex-1" />
               ) : (
                 !devices.isPending && (
                   <StatusCopy>
@@ -379,9 +508,21 @@ export function MeshDetailPage(): ReactElement {
                 )
               )}
             </PanelFrame>
-            <MeshChannelPanel mesh={mesh.data} pending={mesh.isPending} failed={Boolean(mesh.error)} />
+            <MeshAttentionPanel devices={devices.data} onShow={showInTable} />
           </div>
+          {devices.data?.length ? (
+            <StatsSection
+              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
+              description={formatMessage({
+                id: "page.meshes.detail.composition.description",
+                defaultMessage: "As each device last reported it.",
+              })}
+            >
+              <MeshComposition devices={devices.data} />
+            </StatsSection>
+          ) : null}
           <ListFrame
+            id="mesh-devices"
             heading="h2"
             title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}
             toolbar={

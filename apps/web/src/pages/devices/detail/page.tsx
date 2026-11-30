@@ -26,11 +26,17 @@ import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { type ChartChannelGroup, type LatestKpiGroup } from "./device-detail";
+import { COMPUTED_GROUP, type ChartChannelGroup, type LatestKpiGroup } from "./device-detail";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { DeviceStatusTab } from "./device-status-tab";
+import { DeviceProcessingTab } from "./device-processing-tab";
+import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
+import { DeviceLinksFrame } from "@/features/mesh-network/ui/device-links-frame";
+import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpis";
+import { DeviceTrackFrame } from "@/features/mesh-network/ui/device-track-frame";
+import { StatsRangeBar } from "@/features/mesh-network/ui/stats-range-bar";
 
-const DEVICE_TABS = ["status", "dashboard"] as const;
+const DEVICE_TABS = ["status", "dashboard", "processing", "network"] as const;
 
 export function DeviceDetailPage(): ReactElement {
   const { formatMessage } = useIntl();
@@ -66,12 +72,6 @@ export function DeviceDetailPage(): ReactElement {
   const canArchive = device.data != null && canEdit && canArchiveDevice(device.data, me, mesh.data?.owner_id);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [meshEditOpen, setMeshEditOpen] = useState(false);
-  const [scrollToChannel, setScrollToChannel] = useState<string | null>(null);
-
-  function handleViewChart(channel: string) {
-    setScrollToChannel(channel);
-    void setTab("dashboard");
-  }
 
   const chartChannels = useMemo(() => {
     const fromLatest = (latest.data?.readings ?? [])
@@ -167,7 +167,7 @@ export function DeviceDetailPage(): ReactElement {
         className="flex flex-col gap-0"
         value={tab}
         onValueChange={(value) => {
-          if (value === "status" || value === "dashboard") void setTab(value);
+          if ((DEVICE_TABS as readonly string[]).includes(value as string)) void setTab(value as (typeof DEVICE_TABS)[number]);
         }}
       >
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -218,33 +218,30 @@ export function DeviceDetailPage(): ReactElement {
           ) : null}
         </div>
         {device.data ? (
-          <div className="mt-6">
+          // The notice renders nothing on a matching protocol; don't leave its margin behind.
+          <div className="mt-6 empty:hidden">
             <DeviceProtocolNotice
               device={device.data}
               onChangeMesh={canEdit ? () => setMeshEditOpen(true) : undefined}
             />
           </div>
         ) : null}
-        <TabsList className="mt-3 p-1">
+        <TabsList className="mt-6 p-1">
           <TabsTrigger value="status" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.status", defaultMessage: "Status" })}
           </TabsTrigger>
           <TabsTrigger value="dashboard" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.dashboard", defaultMessage: "Dashboard" })}
           </TabsTrigger>
+          <TabsTrigger value="processing" className="px-4 py-1.5 text-body-medium">
+            {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
+          </TabsTrigger>
+          <TabsTrigger value="network" className="px-4 py-1.5 text-body-medium">
+            {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="status" keepMounted className="mt-6 flex flex-col gap-6">
-          <DeviceStatusTab
-            device={device}
-            quality={quality}
-            variants={variants}
-            seen={seen}
-            names={names}
-            canEdit={canEdit}
-            canArchive={canArchive}
-            meshOwnerId={mesh.data?.owner_id}
-            onViewChart={handleViewChart}
-          />
+          <DeviceStatusTab device={device} quality={quality} names={names} canEdit={canEdit} />
         </TabsContent>
         <TabsContent value="dashboard" className="mt-6 flex flex-col gap-6">
           <DeviceDashboardTab
@@ -256,18 +253,42 @@ export function DeviceDetailPage(): ReactElement {
             chartChannels={chartChannels}
             chartChannelGroups={chartChannelGroups}
             names={names}
+            modules={variants.data ?? []}
             canEdit={canEdit}
             canArchive={canArchive}
-            scrollToChannel={scrollToChannel}
-            onScrolled={() => setScrollToChannel(null)}
           />
+        </TabsContent>
+        <TabsContent value="processing" className="mt-6 flex flex-col gap-6">
+          <DeviceProcessingTab
+            device={device}
+            variants={variants}
+            seen={seen}
+            canEdit={canEdit}
+            canArchive={canArchive}
+            meshOwnerId={mesh.data?.owner_id}
+            latest={latest.data?.readings ?? []}
+          />
+        </TabsContent>
+        <TabsContent value="network" className="mt-6 flex flex-col gap-6">
+          {device.data ? (
+            <>
+              <StatsRangeBar
+                description={formatMessage({
+                  id: "page.devices.detail.network.scope",
+                  defaultMessage: "What this device sent over the radio, which nodes hear it and where it reported itself.",
+                })}
+              />
+              <DeviceNetworkKpis device={device.data} />
+              <DeviceLinksFrame device={device.data} onSetLocation={canEdit ? () => setSettingsOpen(true) : undefined} />
+              <DeviceTrafficFrame device={device.data} />
+              <DeviceTrackFrame device={device.data} />
+            </>
+          ) : null}
         </TabsContent>
       </Tabs>
     </>
   );
 }
-
-const COMPUTED_GROUP = "computed";
 
 function computedLast(order: string[]): string[] {
   return [...order.filter((id) => id !== COMPUTED_GROUP), ...order.filter((id) => id === COMPUTED_GROUP)];

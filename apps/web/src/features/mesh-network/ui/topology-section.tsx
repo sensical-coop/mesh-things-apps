@@ -25,6 +25,7 @@ import {
   pairLinks,
   routeCoordinates,
   snrStrength,
+  UNKNOWN_NODE,
 } from "../model";
 import { tokenColor } from "../token-color";
 import { LinkList } from "./link-list";
@@ -32,6 +33,7 @@ import { LinksMap } from "./links-map";
 import { LongestLinksFrame } from "./longest-links-frame";
 import { RelaysList } from "./relays-list";
 import { TopologyKpis } from "./topology-kpis";
+import { TracerouteKpis } from "./traceroute-kpis";
 import { type TopologyPanel, TopologySidePanel } from "./topology-side-panel";
 import { TraceroutePanel } from "./traceroute-panel";
 
@@ -74,7 +76,10 @@ export function TopologySection({
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const nodeName = (node: number) => {
     const device = byNode.get(node);
-    return device ? deviceTitle(device) : nodeHex(node);
+    if (device) return deviceTitle(device);
+    return node === UNKNOWN_NODE
+      ? formatMessage({ id: "page.meshes.detail.network.unknownNode", defaultMessage: "Unknown relay" })
+      : nodeHex(node);
   };
   const chosen = traceroutes.data?.find((t) => t.id === selected) ?? null;
   const chosenLink = pairs.find((pair) => pair.key === selectedLink) ?? null;
@@ -209,6 +214,7 @@ export function TopologySection({
   return (
     <>
       <TopologyKpis pairs={links.data ? pairs : undefined} area={area} nodeName={nodeName} />
+      <TracerouteKpis traceroutes={traceroutes.data} nodeName={nodeName} />
       <PanelFrame
         title={linksTitle}
         description={

@@ -7,6 +7,7 @@ import { server } from "./server.ts";
 // data table and charts construct one on mount).
 HTMLCanvasElement.prototype.getContext = () => null;
 window.scrollTo = () => {};
+Element.prototype.scrollIntoView = () => {};
 globalThis.ResizeObserver = class {
   observe() {}
   unobserve() {}

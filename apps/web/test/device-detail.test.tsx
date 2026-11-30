@@ -7,13 +7,24 @@ import type {
   Mesh,
   OwnerProfile,
 } from "@mtt/contracts";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
+
+// jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
+vi.mock("@mtt/ui/components/evilcharts/charts/echarts-area-chart", () => {
+  const part = () => null;
+  const parts = { Grid: part, XAxis: part, YAxis: part, Tooltip: part, Legend: part, Area: part, ActiveDot: part };
+  return { EChartsAreaChart: Object.assign(() => null, parts) };
+});
+vi.mock("@mtt/ui/components/evilcharts/charts/echarts-pie-chart", () => {
+  const part = () => null;
+  return { EChartsPieChart: Object.assign(() => null, { Tooltip: part, Pie: part }) };
+});
 
 const ME = ownerProfile();
 const MESH_ID = "10000000-0000-4000-8000-000000000001";
@@ -233,7 +244,7 @@ test("a device on a newer firmware than any supported one warns that readings ma
   serve(device({ protocol_mismatch: true, observed_protocol: "unsupported" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/newer than what Mesh Things can decode/)).toBeTruthy();
+  expect(await screen.findByText(/newer than Mesh Things can decode/)).toBeTruthy();
 });
 
 test("a device sending fields its mesh's protocol lacks offers the mesh owner a way to change it", async () => {
@@ -348,6 +359,7 @@ test("a DRF 400 on saving settings is reported in the dialog", async () => {
 
 async function openAlarms() {
   const user = userEvent.setup();
+  await user.click(await screen.findByRole("tab", { name: "Processing" }));
   await user.click(await screen.findByRole("button", { name: "Alarms for Temperature" }));
   const dialog = await screen.findByRole("dialog");
   await within(dialog).findByRole("checkbox", { name: "Range" });
@@ -410,4 +422,194 @@ test("a DRF 400 on saving alarms is shown in the dialog", async () => {
 
   expect(await within(dialog).findByText("valid_max must be above valid_min.")).toBeTruthy();
   expect(within(dialog).getByText(/The alarm settings were not saved/)).toBeTruthy();
+});
+
+test("the dashboard has a chip per section, computed outputs included, each live by its own interval", async () => {
+  at("2026-06-01T12:20:00Z");
+  serve(device({ reading_interval_seconds: null }));
+  const variant = (n: number, payload_kind: string, name: string, default_reading_interval_seconds: number) => ({
+    ...VARIANT,
+    id: `60000000-0000-4000-8000-00000000000${n}`,
+    telemetry_variant: {
+      ...VARIANT.telemetry_variant,
+      id: `30000000-0000-4000-8000-00000000000${n}`,
+      payload_kind,
+      name,
+      default_reading_interval_seconds,
+    },
+    last_seen: "2026-06-01T12:00:00Z",
+  });
+  const derived: DeviceMeasurement = {
+    ...MEASUREMENT,
+    id: "40000000-0000-4000-8000-000000000003",
+    telemetry_variant_id: "30000000-0000-4000-8000-000000000003",
+    measurement_type: { ...MEASUREMENT.measurement_type, field_name: "dew_point", channel: "derived.dew_point", origin: "computed" },
+  };
+  server.use(
+    http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT, derived])),
+    http.get(`${API}/devices/${DEVICE_ID}/telemetry-variants`, () =>
+      HttpResponse.json([
+        variant(1, "telemetry:environment_metrics", "Environment Metrics", 1800),
+        variant(2, "computed:quality", "Data quality metrics", 60),
+        variant(3, "computed:derived", "Derived", 60),
+      ]),
+    ),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  await userEvent.setup().click(await screen.findByRole("tab", { name: "Dashboard" }));
+
+  const strip = await screen.findByRole("navigation", { name: "Detected modules" });
+  expect(within(strip).getByRole("button", { name: /Environment Metrics.*Live/ })).toBeTruthy();
+  expect(await within(strip).findByRole("button", { name: /Computed.*Silent/ })).toBeTruthy();
+  // Quality metrics have no dashboard section, so no chip that would land nowhere.
+  expect(within(strip).queryByText("Data quality metrics")).toBeNull();
+});
+
+test("a dashboard card opens its chart in a dialog, with the min, max and mean of what it shows", async () => {
+  serve(device());
+  server.use(
+    http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () =>
+      HttpResponse.json({
+        ...LATEST,
+        readings: [
+          {
+            payload_kind: "environment",
+            field_name: "temperature",
+            channel: "environment.temperature",
+            value: 22,
+            time: "2026-06-01T12:00:00Z",
+            unit: "°C",
+            quantity_kind: null,
+            vocabulary_uri: null,
+            origin: "measured",
+          },
+        ],
+      }),
+    ),
+    http.get(`${API}/readings/devices/${DEVICE_ID}`, ({ request }) =>
+      HttpResponse.json(
+        new URL(request.url).searchParams.get("channel") === "environment.temperature"
+          ? {
+              ...TRACK,
+              payload_kind: "environment",
+              series: [
+                {
+                  channel: "environment.temperature",
+                  points: [
+                    { time: "2026-06-01T10:00:00Z", value: 18 },
+                    { time: "2026-06-01T11:00:00Z", value: 24 },
+                  ],
+                },
+              ],
+            }
+          : TRACK,
+      ),
+    ),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("tab", { name: "Dashboard" }));
+  await user.click(await screen.findByRole("button", { name: "Open the Temperature chart" }));
+
+  const dialog = await screen.findByRole("dialog", { name: "Temperature" });
+  expect(await within(dialog).findByText("18 °C")).toBeTruthy();
+  expect(within(dialog).getByText("24 °C")).toBeTruthy();
+  expect(within(dialog).getByText("21 °C")).toBeTruthy();
+  expect(within(dialog).getByRole("button", { name: "Zoom out" })).toBeTruthy();
+
+  await user.click(within(dialog).getByRole("button", { name: "Close chart" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("View chart on the Processing tab opens the chart dialog there, without leaving the tab", async () => {
+  serve(device());
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("tab", { name: "Processing" }));
+  await user.click(await screen.findByRole("button", { name: "View chart" }));
+
+  expect(await screen.findByRole("dialog", { name: "Temperature" })).toBeTruthy();
+  // The modal hides the page from the a11y tree; the tab underneath is still Processing.
+  expect(screen.getByRole("tab", { name: "Processing", selected: true, hidden: true })).toBeTruthy();
+});
+
+test("the Network tab follows its range picker and leaves out what the device never reported", async () => {
+  const GATEWAY = device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 999, name: "Roof gateway", is_gateway: true });
+  const asked: string[] = [];
+  serve(device());
+  server.use(
+    http.get(`${API}/readings/devices/${DEVICE_ID}/traffic`, ({ request }) => {
+      asked.push(`traffic ${new URL(request.url).searchParams.get("range")}`);
+      return HttpResponse.json({
+        ...TRAFFIC,
+        range: "7d",
+        window: "6h",
+        packets: 10,
+        receptions: 15,
+        ports: [
+          { portnum: 67, name: "TELEMETRY_APP", packets: 8 },
+          { portnum: 4, name: "NODEINFO_APP", packets: 2 },
+        ],
+      });
+    }),
+    http.get(`${API}/meshes/${MESH_ID}/links`, ({ request }) => {
+      asked.push(`links ${new URL(request.url).searchParams.get("since")}`);
+      return HttpResponse.json([
+        {
+          from_node: 123456,
+          to_node: 999,
+          from_device_uuid: DEVICE_ID,
+          to_device_uuid: GATEWAY.uuid,
+          source: "direct",
+          samples: 10,
+          snr_mean: 6.4,
+          last_snr: 6,
+          first_seen: STAMP,
+          last_seen: STAMP,
+          distance_km: null,
+        },
+      ]);
+    }),
+    http.get(`${API}/meshes/${MESH_ID}/devices`, () => HttpResponse.json([device(), GATEWAY])),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("tab", { name: "Network" }));
+  await user.click(await screen.findByRole("combobox", { name: "Range" }));
+  await user.click(await screen.findByRole("option", { name: "Last 7 days" }));
+
+  expect(await screen.findByText("Telemetry")).toBeTruthy();
+  expect(screen.getByText("Node info")).toBeTruthy();
+  // 15 receptions of 10 packets: each packet reached 1.5 gateways.
+  expect(screen.getByText("1.5×")).toBeTruthy();
+  expect(await screen.findByText("Heard by 1 node")).toBeTruthy();
+  expect(await screen.findByText("Good, with Roof gateway")).toBeTruthy();
+  expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
+  // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
+  expect(screen.queryByText("Furthest neighbour")).toBeNull();
+  expect(screen.queryByText("Location history")).toBeNull();
+  expect(screen.getByRole("link", { name: "Open Roof gateway" })).toBeTruthy();
+});
+
+test("the status KPIs average channel completeness and total the alarms of the last 24 hours by detector", async () => {
+  serve(device());
+  server.use(
+    http.get(`${API}/readings/devices/${DEVICE_ID}/quality`, () =>
+      HttpResponse.json({
+        ...QUALITY,
+        points_ingested: 1200,
+        range_ratio: 0.75,
+        alarms_by_detector: { range: 3, flat_value: 1, completeness: 0 },
+        channels: [
+          { channel: "environment.temperature", completeness_ratio: 1, observed: 288, expected: 288, largest_gap_seconds: 300 },
+          { channel: "environment.humidity", completeness_ratio: 0.5, observed: 144, expected: 288, largest_gap_seconds: 3600 },
+        ],
+      }),
+    ),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+
+  expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
+  expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
+  expect(screen.getByText("4")).toBeTruthy();
 });

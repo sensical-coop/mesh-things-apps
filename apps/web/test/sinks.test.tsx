@@ -210,7 +210,7 @@ test("a sink that still sends meshes cannot be deleted, only edited", async () =
   expect(within(dialog).getByText(/still sends meshes or devices/)).toBeTruthy();
   expect(within(dialog).queryByRole("button", { name: "Delete sink" })).toBeNull();
   await user.click(within(dialog).getByRole("button", { name: "Edit sink" }));
-  expect(await screen.findByText("Edit sink — Partner dashboard")).toBeTruthy();
+  expect(await screen.findByText("Edit Partner dashboard")).toBeTruthy();
   expect(deleted).toBe(0);
 });
 

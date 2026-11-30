@@ -111,7 +111,7 @@ export function BlueprintPage(): ReactElement {
               <FrameTitle>
                 {index === 0
                   ? formatMessage(
-                      { id: "page.blueprint.version.latest", defaultMessage: "Version {number} · latest" },
+                      { id: "page.blueprint.version.latest", defaultMessage: "Version {number} (latest)" },
                       { number: version.number },
                     )
                   : formatMessage({ id: "page.blueprint.version.title", defaultMessage: "Version {number}" }, { number: version.number })}
@@ -120,7 +120,7 @@ export function BlueprintPage(): ReactElement {
                 {formatMessage(
                   {
                     id: "page.blueprint.version.meta",
-                    defaultMessage: "{when} · {count, plural, =0 {no devices} one {# device} other {# devices}}",
+                    defaultMessage: "{when}, {count, plural, =0 {no devices} one {# device} other {# devices}}",
                   },
                   { when: formatWhen(version.created_at), count: version.device_count },
                 )}

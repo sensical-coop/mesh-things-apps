@@ -2,12 +2,13 @@ import type { MeshTraffic } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
-import { portnumLabel } from "../model";
+import { usePortName } from "@/hooks/use-port-name";
 import { ShareDonut } from "./share-donut";
 
 /** Each Meshtastic port's share of all receptions over the range. */
 export function PacketTypesPanel({ traffic, receptions }: { traffic: MeshTraffic[]; receptions: number }): ReactElement {
   const { formatMessage } = useIntl();
+  const portName = usePortName();
   const title = formatMessage({ id: "page.meshes.detail.network.types.title", defaultMessage: "Packet types" });
 
   return (
@@ -21,7 +22,7 @@ export function PacketTypesPanel({ traffic, receptions }: { traffic: MeshTraffic
       <ShareDonut
         label={title}
         unit={formatMessage({ id: "page.meshes.detail.network.types.unit", defaultMessage: "receptions" })}
-        slices={traffic.map((row) => ({ name: portnumLabel(row.name), value: row.receptions }))}
+        slices={traffic.map((row) => ({ name: portName(row.name), value: row.receptions }))}
         total={receptions}
       />
     </PanelFrame>

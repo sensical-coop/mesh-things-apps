@@ -31,9 +31,10 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
     { to: routes.profile, title: formatMessage({ id: "console.header.profile", defaultMessage: "Profile" }) },
   ];
   const section = pages.find((page) => pathname === page.to || pathname.startsWith(`${page.to}/`));
-  const current = { to: pathname, label: record?.label ?? "…" };
-  const crumbs = record?.trail
-    ? [...record.trail, current]
+  const own = record?.path === pathname ? record : undefined;
+  const current = { to: pathname, label: own?.label ?? "…" };
+  const crumbs = own?.trail
+    ? [...own.trail, current]
     : section
       ? [{ to: section.to, label: section.title }, ...(pathname === section.to ? [] : [current])]
       : [];

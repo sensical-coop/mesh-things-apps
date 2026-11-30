@@ -95,7 +95,7 @@ export function NetworkFigures({
           hint={formatMessage(
             {
               id: "page.meshes.detail.network.kpi.receptionsDecoded",
-              defaultMessage: "{count} receptions · {decoded} decoded",
+              defaultMessage: "{count} receptions, {decoded} decoded",
             },
             {
               count: formatNumber(summary.receptions),

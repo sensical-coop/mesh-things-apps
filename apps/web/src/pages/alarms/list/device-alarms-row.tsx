@@ -8,6 +8,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { TableCard } from "@/components/table-card";
 import { alarmVariantGroups } from "@/features/alarm/model";
+import { useDetectorName } from "@/hooks/use-detector-name";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
@@ -16,7 +17,7 @@ import { routes } from "@/router";
 import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 
 const headClass =
-  "h-10 bg-background-primary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
@@ -31,6 +32,7 @@ export type DeviceAlarmsRowProps = {
  */
 export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: DeviceAlarmsRowProps): ReactElement {
   const { formatMessage } = useIntl();
+  const detectorName = useDetectorName();
   const measurements = useDeviceMeasurementsQuery(device.uuid, expanded);
   const groups = useMemo(
     () => alarmVariantGroups(measurements.data ?? [], variants),
@@ -119,7 +121,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                         <td className="h-8 w-72 px-3.5 py-0 align-middle break-words">{channel.label}</td>
                         <td className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary">
                           {channel.detectors.length
-                            ? channel.detectors.join(", ")
+                            ? channel.detectors.map(detectorName).join(", ")
                             : formatMessage({ id: "page.alarms.list.none", defaultMessage: "None" })}
                         </td>
                         <td className="h-8 px-3.5 py-0 text-right align-middle whitespace-nowrap">

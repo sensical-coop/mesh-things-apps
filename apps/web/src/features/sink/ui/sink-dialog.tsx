@@ -207,7 +207,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
       size="large"
       title={
         editing
-          ? formatMessage({ id: "feature.sink.dialog.editTitle", defaultMessage: "Edit sink — {sink}" }, { sink: sinkTitle(sink) })
+          ? formatMessage({ id: "feature.sink.dialog.editTitle", defaultMessage: "Edit {sink}" }, { sink: sinkTitle(sink) })
           : formatMessage({ id: "feature.sink.dialog.createTitle", defaultMessage: "Create sink" })
       }
       description={

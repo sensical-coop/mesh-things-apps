@@ -9,8 +9,9 @@ import { useLocale } from "@mtt/ui/hooks/use-locale";
 import {
   CHART_RANGE_PRESETS,
   type DeviceChartRange,
-  customRangeFromDates,
+  customRangeFromDays,
   customRangeSelection,
+  formatCustomRangeLabel,
 } from "./chart-range";
 import { RangeRow } from "./range-row";
 
@@ -41,7 +42,7 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
 
   function applyCustom() {
     if (!draft?.from) return;
-    onChange(customRangeFromDates(draft.from, draft.to ?? draft.from, locale));
+    onChange(customRangeFromDays(draft.from, draft.to ?? draft.from, new Date(), locale));
     setOpen(false);
   }
 
@@ -55,7 +56,7 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger
         render={
-          <Button type="button" size="small" variant="secondary" leadingIcon={RiCalendarLine} className="max-w-full">
+          <Button type="button" size="xs" variant="secondary" leadingIcon={RiCalendarLine} className="max-w-full">
             <span className="truncate">{displayLabel}</span>
           </Button>
         }
@@ -65,9 +66,10 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
         align="end"
         sideOffset={4}
       >
-        <div className="flex flex-col sm:flex-row">
+        {/* Presets sit in the grey inset; the calendar stays on white so its range band shows. */}
+        <div className="flex flex-col gap-1 sm:flex-row">
           <div
-            className="flex min-w-44 flex-col gap-0.5 p-1"
+            className="oa-squircle-inset flex min-w-44 flex-col gap-0.5 bg-background-secondary-default p-1"
             role="group"
             aria-label={formatMessage({
               id: "page.devices.detail.chartRange.quickRange",
@@ -84,7 +86,7 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
               </RangeRow>
             ))}
           </div>
-          <div className="oa-squircle-inset flex flex-col gap-2 bg-background-secondary-default p-2">
+          <div className="flex flex-col gap-3 p-3">
             <Calendar
               mode="range"
               selected={draft}
@@ -95,14 +97,22 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
               numberOfMonths={1}
               className="bg-transparent p-0"
               classNames={{
-                weekday:
-                  "flex-1 rounded-(--cell-radius) text-body-2-regular text-text-primary select-none",
+                // The footer row is wider than a fit calendar; stretch the grid to the column so they end together.
+                root: "w-full",
+                weekday: "flex-1 rounded-(--cell-radius) text-caption-1-regular text-text-tertiary select-none",
                 caption_label: "text-body-medium text-text-primary select-none",
               }}
             />
-            <Button type="button" size="small" className="self-end" disabled={!draft?.from} onClick={applyCustom}>
-              {formatMessage({ id: "page.devices.detail.chartRange.applyDates", defaultMessage: "Apply dates" })}
-            </Button>
+            <div className="flex items-center justify-between gap-3">
+              <p className="min-w-0 truncate tabular-nums text-caption-1-regular text-text-secondary" aria-live="polite">
+                {draft?.from
+                  ? formatCustomRangeLabel(draft.from, draft.to ?? draft.from, locale)
+                  : formatMessage({ id: "page.devices.detail.chartRange.pickDays", defaultMessage: "Pick the first and last day" })}
+              </p>
+              <Button type="button" size="xs" className="shrink-0" disabled={!draft?.from} onClick={applyCustom}>
+                {formatMessage({ id: "page.devices.detail.chartRange.applyDates", defaultMessage: "Apply dates" })}
+              </Button>
+            </div>
           </div>
         </div>
       </PopoverContent>

@@ -11,7 +11,7 @@ const faqs = [
     qDefault: "What is Mesh Things?",
     aId: "page.home.faq.meshtastic.a",
     aDefault:
-      "A storage and data layer for Meshtastic networks and telemetry data. The data comes from MQQT and gets stored and processed in Mesh Things. Mesh Things can be deployed locally on a Raspberry Pi or on a cloud server.",
+      "A storage and data layer for Meshtastic networks and telemetry data. The data comes from MQTT and gets stored and processed in Mesh Things. Mesh Things can be deployed locally on a Raspberry Pi or on a cloud server.",
   },
   {
     id: "federated",
@@ -26,7 +26,7 @@ const faqs = [
     qDefault: "Is the platform open source?",
     aId: "page.home.faq.globe.a",
     aDefault:
-      "Yes, we are working on releasing the platform and it's front-end application. Stay tuned for more news, and feel free to contact us for more information.",
+      "Yes, we are working on releasing the platform and its front-end application.",
   },
   {
     id: "signIn",
@@ -34,7 +34,7 @@ const faqs = [
     qDefault: "Who can sign in?",
     aId: "page.home.faq.signIn.a",
     aDefault:
-      "Anyone can register an owner account in the demo server. Storage of data in the demo server is not guaranteed yet. Feel free to contact us for more information and deployment options.",
+      "Anyone can register an owner account in the demo server. Storage of data in the demo server is not guaranteed yet. Contact us for more information and deployment options.",
   },
 ] as const;
 

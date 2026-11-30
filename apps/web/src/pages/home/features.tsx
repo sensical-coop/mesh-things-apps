@@ -6,7 +6,6 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import { RiLineChartLine, RiListCheck3, RiRouterLine } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { richTextValues } from "@/lib/intl-tags";
@@ -69,7 +68,6 @@ export function LandingFeatures(): ReactElement {
             <Frame className="h-full shadow-card">
               <FrameHeader>
                 <FrameTitle>
-                  <RiListCheck3 />
                   {formatMessage({ id: "page.home.features.inventory.title", defaultMessage: "Real-time inventory" })}
                 </FrameTitle>
                 <FrameDescription>
@@ -88,13 +86,12 @@ export function LandingFeatures(): ReactElement {
             <Frame className="h-full shadow-card">
               <FrameHeader>
                 <FrameTitle>
-                  <RiRouterLine />
                   {formatMessage({ id: "page.home.features.gateways.title", defaultMessage: "Control your data" })}
                 </FrameTitle>
                 <FrameDescription>
                   {formatMessage({
                     id: "page.home.features.gateways.description",
-                    defaultMessage: "Add uplinks and control what get stored.",
+                    defaultMessage: "Add uplinks and control what gets stored.",
                   })}
                 </FrameDescription>
               </FrameHeader>
@@ -118,13 +115,12 @@ export function LandingFeatures(): ReactElement {
             <Frame className="h-full shadow-card">
               <FrameHeader>
                 <FrameTitle>
-                  <RiLineChartLine />
                   {formatMessage({ id: "page.home.features.channels.title", defaultMessage: "Channels and charts" })}
                 </FrameTitle>
                 <FrameDescription>
                   {formatMessage({
                     id: "page.home.features.channels.description",
-                    defaultMessage: "Display data in different formats.",
+                    defaultMessage: "Charts per channel, at resolutions from 1 minute to 1 day.",
                   })}
                 </FrameDescription>
               </FrameHeader>

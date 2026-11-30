@@ -4,6 +4,18 @@ export type DeviceChartRange =
 
 export const CHART_RANGE_PRESETS = [
   {
+    label: "Last hour",
+    messageId: "page.devices.detail.chartRange.last1h",
+    start: "-1h",
+    spanMs: 3_600_000,
+  },
+  {
+    label: "Last 6 hours",
+    messageId: "page.devices.detail.chartRange.last6h",
+    start: "-6h",
+    spanMs: 6 * 3_600_000,
+  },
+  {
     label: "Last 24 hours",
     messageId: "page.devices.detail.chartRange.last24h",
     start: "-24h",
@@ -24,7 +36,7 @@ export const CHART_RANGE_PRESETS = [
 ] as const;
 
 export function defaultChartRange(): DeviceChartRange {
-  const preset = CHART_RANGE_PRESETS[0];
+  const preset = CHART_RANGE_PRESETS[2];
   return { kind: "preset", label: preset.label, start: preset.start, spanMs: preset.spanMs };
 }
 
@@ -38,10 +50,11 @@ export function chartRangeQuery(range: DeviceChartRange): {
   return { start: range.start, stop: range.stop };
 }
 
-// Same "1h" default up to 2 days, "6h" up to 14, else "1d" the range picker used
-// to bake into each preset — now the starting point for the resolution picker,
-// which the user may then widen or narrow.
+// The resolution picker's starting point for a span, about 60–170 buckets: "1m" up to an hour,
+// "5m" up to 6 hours, "1h" up to 2 days, "6h" up to 14, else "1d". The user may then widen or narrow it.
 export function windowForSpanMs(spanMs: number): string {
+  if (spanMs <= 3_600_000) return "1m";
+  if (spanMs <= 6 * 3_600_000) return "5m";
   const days = spanMs / 86_400_000;
   if (days <= 2) return "1h";
   if (days <= 14) return "6h";
@@ -77,7 +90,39 @@ export function customRangeFromDates(from: Date, to: Date, locale?: string): Dev
   };
 }
 
+/** Whole days picked on the calendar: the first day's midnight to the end of the last, never past now. */
+export function customRangeFromDays(first: Date, last: Date, now: Date, locale?: string): DeviceChartRange {
+  const [a, b] = first <= last ? [first, last] : [last, first];
+  const start = new Date(a.getFullYear(), a.getMonth(), a.getDate());
+  const end = new Date(Math.min(new Date(b.getFullYear(), b.getMonth(), b.getDate() + 1).getTime(), now.getTime()));
+  return { ...customRangeFromDates(start, end, locale), label: formatCustomRangeLabel(start, b, locale) };
+}
+
 export function customRangeSelection(range: DeviceChartRange): { from: Date; to: Date } | undefined {
   if (range.kind !== "custom") return undefined;
-  return { from: new Date(range.start), to: new Date(range.stop) };
+  // `stop` is exclusive: a range ending at midnight covers the day before it.
+  return { from: new Date(range.start), to: new Date(Date.parse(range.stop) - 1) };
+}
+
+// The shortest zoom: fifteen one-minute buckets.
+const MIN_ZOOM_MS = 15 * 60_000;
+
+// A zoom is often inside one day, so its label carries the times the day-level custom label drops.
+function zoomedRange(start: number, end: number, locale?: string): DeviceChartRange {
+  const format = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  return { ...customRangeFromDates(new Date(start), new Date(end), locale), label: format.formatRange(start, end) };
+}
+
+/** A drag-to-zoom selection as a custom range, widened around its middle to at least 15 minutes. */
+export function zoomInRange(from: Date, to: Date, locale?: string): DeviceChartRange {
+  const middle = (from.getTime() + to.getTime()) / 2;
+  const half = Math.max(Math.abs(to.getTime() - from.getTime()), MIN_ZOOM_MS) / 2;
+  return zoomedRange(middle - half, middle + half, locale);
+}
+
+/** Twice the span around the same middle, slid back so it never ends past `now`. */
+export function zoomOutRange(range: DeviceChartRange, now: Date, locale?: string): DeviceChartRange {
+  const stop = range.kind === "custom" ? new Date(range.stop).getTime() : now.getTime();
+  const end = Math.min(stop + range.spanMs / 2, now.getTime());
+  return zoomedRange(end - range.spanMs * 2, end, locale);
 }

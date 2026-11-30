@@ -312,10 +312,7 @@ export function DevicesPage(): ReactElement {
                   id: "page.devices.list.inventory.error",
                   defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
                 })
-              : formatMessage({
-                  id: "page.devices.list.inventory.description",
-                  defaultMessage: "Filter, then open a device for readings.",
-                })
+              : undefined
         }
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >

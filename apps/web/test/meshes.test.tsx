@@ -1,8 +1,9 @@
-import type { Mesh, OwnerProfile, OwnerPublic, Protocol } from "@mtt/contracts";
-import { screen, within } from "@testing-library/react";
+import type { DeviceRead, Mesh, OwnerProfile, OwnerPublic, Protocol } from "@mtt/contracts";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { device } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -200,31 +201,101 @@ test("a superuser can edit a mesh owned by someone else", async () => {
   expect(screen.getByRole("button", { name: "Delete mesh" })).toBeTruthy();
 });
 
-test("the PSK stays hidden on the mesh page until Show is pressed", async () => {
-  const own = mesh();
-  serve(ME, [own]);
+/** The routes the mesh page's overview calls, with a quiet day of traffic. */
+function serveDetail(own: Mesh, devices: DeviceRead[] = []) {
   server.use(
     http.get(`${API}/meshes/${own.id}`, () => HttpResponse.json(own)),
-    http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json([])),
+    http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json(devices)),
+    http.get(`${API}/meshes/${own.id}/links`, () => HttpResponse.json([])),
+    http.get(`${API}/meshes/${own.id}/traceroutes`, () => HttpResponse.json([])),
+    http.get(`${API}/readings/meshes/${own.id}/stats`, () =>
+      HttpResponse.json({
+        mesh_id: own.id,
+        range: "24h",
+        window: "15m",
+        activity_window: "1h",
+        hourly_start: "2026-01-01T00:00:00Z",
+        generated_at: "2026-01-02T00:00:00Z",
+        summary: {
+          active_nodes: 0,
+          bytes: 0,
+          channel_utilization_mean: null,
+          channel_utilization_peak: null,
+          decoded_packets: 0,
+          packets: 0,
+          receptions: 0,
+          receptions_per_packet: null,
+          rejected_packets: 0,
+        },
+        traffic: [],
+        airtime: [],
+        nodes: [],
+        gateways: [],
+        hops: [],
+        signal: { snr: [], rssi: [] },
+        gateway_pairs: [],
+        relays: [],
+        activity: { nodes: [], gateways: [] },
+      }),
+    ),
   );
+}
+
+test("the PSK stays hidden behind the channel key until Show is pressed", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own);
   renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Show" }));
+  await user.click(await screen.findByRole("button", { name: "Channel key" }));
+  await screen.findByRole("button", { name: "Show" });
+  expect(screen.queryByText(own.psk_b64!)).toBeNull();
+
+  await user.click(screen.getByRole("button", { name: "Show" }));
 
   expect(await screen.findByText(own.psk_b64!)).toBeTruthy();
   expect(screen.getByRole("button", { name: "Hide" })).toBeTruthy();
 });
 
-test("the PSK is not in the page before Show is pressed", async () => {
-  const own = mesh();
+test("a mesh whose key the caller can't see offers no channel key", async () => {
+  // The API leaves the key out for a mesh the caller can't see it on.
+  const own = mesh({ label: "Garden", psk_b64: undefined });
   serve(ME, [own]);
-  server.use(
-    http.get(`${API}/meshes/${own.id}`, () => HttpResponse.json(own)),
-    http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json([])),
-  );
+  serveDetail(own);
   renderApp(`/console/meshes/${own.id}`);
 
-  await screen.findByRole("button", { name: "Show" });
-  expect(screen.queryByText(own.psk_b64!)).toBeNull();
+  // The label is the title, so the header names the channel.
+  expect(await screen.findByText("LongFast")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Channel key" })).toBeNull();
+});
+
+test("Show in table narrows the devices to the gateways that are down", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own, [
+    device({ mesh_id: own.id, name: "Roof sensor", last_seen: new Date().toISOString() }),
+    device({
+      uuid: "20000000-0000-4000-8000-000000000002",
+      node_id: 102,
+      mesh_id: own.id,
+      name: "Hill gateway",
+      is_gateway: true,
+      last_seen: "2026-01-01T00:00:00Z",
+    }),
+  ]);
+  // jsdom has no layout to scroll.
+  Element.prototype.scrollIntoView = () => {};
+  renderApp(`/console/meshes/${own.id}`);
+  const user = userEvent.setup();
+
+  await screen.findByRole("heading", { name: "Gateways down" });
+  const table = screen.getByRole("table");
+  expect(within(table).getByText("Roof sensor")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "Show in table" }));
+
+  // The table filters on a debounced query.
+  await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
+  expect(within(table).getByText("Hill gateway")).toBeTruthy();
 });

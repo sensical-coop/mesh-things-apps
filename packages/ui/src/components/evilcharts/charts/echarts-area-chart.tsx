@@ -1,4 +1,3 @@
-// @ts-nocheck
 "use client";
 
 import {
@@ -183,6 +182,7 @@ export interface EChartsAreaChartProps<TData extends Record<string, unknown>> {
   isLoading?: boolean; // shows the animated loading skeleton
   loadingPoints?: number; // number of points in the loading skeleton
   chartOptions?: Record<string, unknown>; // escape hatch merged over the built ECharts option
+  onRangeSelect?: (range: { startIndex: number; endIndex: number }) => void; // a drag across the plot picks this x range (zoom to selection); a click does not fire it
   children?: ReactNode; // declarative config — <Area>, <XAxis>, <Grid>, <Tooltip>, <Legend>, <Brush>, …
 }
 
@@ -240,6 +240,7 @@ export interface YAxisProps {
   tickFormatter?: (value: number, index: number) => string; // formats y tick labels
   label?: string; // axis title, rotated alongside the tick labels
   hideDots?: boolean; // hides the tick dots beside this axis's labels
+  scale?: boolean; // fits the axis to the data instead of anchoring it at zero
 }
 
 /** Presence shows the y value axis. Renders nothing. */
@@ -254,6 +255,7 @@ export interface TooltipProps {
   cursor?: boolean; // whether the vertical cursor line follows the pointer
   position?: TooltipPosition; // "variable" follows both axes (default); "fixed" pins the tooltip near the top and tracks the pointer's X
   labelFormatter?: (value: string) => string;
+  valueFormatter?: (value: number) => string; // formats each series' number, e.g. to add its unit
 }
 
 /** Presence enables the hover tooltip. Renders nothing. */
@@ -302,6 +304,7 @@ type YAxisSlot = {
   tickFormatter?: (value: number, index: number) => string;
   label?: string;
   hideDots: boolean;
+  scale: boolean;
 };
 type TooltipSlot = {
   present: boolean;
@@ -310,6 +313,7 @@ type TooltipSlot = {
   cursor: boolean;
   position: TooltipPosition;
   labelFormatter?: (value: string) => string;
+  valueFormatter?: (value: number) => string;
 };
 type LegendSlot = {
   present: boolean;
@@ -338,7 +342,7 @@ type CollectedConfig = {
 function collectConfig(children: ReactNode): CollectedConfig {
   const areas: AreaSeriesConfig[] = [];
   let xAxis: XAxisSlot = { present: false, hideDots: false };
-  let yAxis: YAxisSlot = { present: false, hideDots: false };
+  let yAxis: YAxisSlot = { present: false, hideDots: false, scale: false };
   let showGrid = false;
   let tooltip: TooltipSlot = {
     present: false,
@@ -347,6 +351,7 @@ function collectConfig(children: ReactNode): CollectedConfig {
     cursor: true,
     position: "variable",
     labelFormatter: undefined,
+    valueFormatter: undefined,
   };
   let legend: LegendSlot = {
     present: false,
@@ -403,6 +408,7 @@ function collectConfig(children: ReactNode): CollectedConfig {
         tickFormatter: props.tickFormatter,
         label: props.label,
         hideDots: props.hideDots ?? false,
+        scale: props.scale ?? false,
       };
     } else if (type === Grid) {
       showGrid = true;
@@ -415,6 +421,7 @@ function collectConfig(children: ReactNode): CollectedConfig {
         cursor: props.cursor ?? true,
         position: props.position ?? "variable",
         labelFormatter: props.labelFormatter,
+        valueFormatter: props.valueFormatter,
       };
     } else if (type === Legend) {
       const props = child.props as LegendProps;
@@ -721,7 +728,7 @@ function shimmerWindowStops(center: number, color: string, peak: number) {
 
   const stops: { offset: number; color: string }[] = [];
   for (const offset of offsets) {
-    if (stops.length === 0 || offset - stops[stops.length - 1].offset > 1e-4) {
+    if (stops.length === 0 || offset - stops[stops.length - 1]!.offset > 1e-4) {
       stops.push({ offset, color: withAlpha(color, alphaAt(offset)) });
     }
   }
@@ -855,6 +862,8 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     type: "value",
     show: yAxisSlot.present || showGrid,
     max: isExpanded ? 1 : undefined,
+    // A hidden axis has no zero to read against, so a bare trend line (sparkline) fits its data too.
+    scale: (yAxisSlot.scale || !(yAxisSlot.present || showGrid)) && !isExpanded,
     // Axis title — rendered rotated alongside the tick labels, same styling.
     name: isLoading ? undefined : yAxisSlot.label,
     nameLocation: "middle",
@@ -946,7 +955,9 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
             ? " opacity-30"
             : "";
         const value =
-          typeof p.value === "number" ? p.value.toLocaleString() : String(p.value ?? "");
+          typeof p.value === "number"
+            ? (tooltipSlot.valueFormatter?.(p.value) ?? p.value.toLocaleString())
+            : String(p.value ?? "");
 
         return tooltipRow({
           indicatorHtml: tooltipIndicatorHtml(key, colorsCount),
@@ -1465,7 +1476,7 @@ function resolveAreaAtPixel(
   if (keys.length < 2) return null;
   if (!chart.containPixel({ gridIndex: 0 }, [x, y])) return null;
   const [rawIndex] = chart.convertFromPixel({ gridIndex: 0 }, [x, y]);
-  const index = Math.round(rawIndex);
+  const index = Math.round(rawIndex ?? -1);
 
   let nearest: string | null = null;
   let nearestDist = Infinity;
@@ -1475,6 +1486,7 @@ function resolveAreaAtPixel(
     const value = tops[key]?.[index];
     if (value === undefined) continue;
     const pixelY = chart.convertToPixel({ gridIndex: 0 }, [index, value])[1];
+    if (pixelY === undefined) continue;
     const dist = Math.abs(pixelY - y);
     if (dist < nearestDist) {
       nearestDist = dist;
@@ -1517,6 +1529,7 @@ type LiveState = {
   // Latest callbacks/flags for the imperative ECharts event handlers.
   handlers: {
     onBrushChange?: (range: { startIndex: number; endIndex: number }) => void;
+    onRangeSelect?: (range: { startIndex: number; endIndex: number }) => void;
     onSelectionChange?: (key: string | null) => void;
     clickableKeys: Set<string>;
     selectedDataKey: string | null;
@@ -1562,6 +1575,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
   isLoading = false,
   loadingPoints = LOADING_DEFAULT_POINTS,
   chartOptions,
+  onRangeSelect,
   children,
 }: EChartsAreaChartProps<TData>) {
   const rawId = useId();
@@ -1595,6 +1609,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     brushHover: { inside: false, left: false, right: false },
     handlers: {
       onBrushChange: undefined, // set per-render from the <Brush> child's onChange
+      onRangeSelect,
       onSelectionChange,
       clickableKeys: new Set<string>(),
       selectedDataKey: defaultSelectedDataKey,
@@ -1674,6 +1689,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
   // Refresh the handlers' snapshot of the latest callbacks/flags every render.
   live.handlers = {
     onBrushChange: brushSlot.onChange,
+    onRangeSelect,
     onSelectionChange,
     clickableKeys,
     selectedDataKey,
@@ -2012,7 +2028,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
         return;
       }
       const raw = chart.convertFromPixel({ gridIndex: 0 }, [x, y])[0];
-      const idx = Math.max(0, Math.min(len - 1, Math.round(raw)));
+      const idx = Math.max(0, Math.min(len - 1, Math.round(raw ?? 0)));
       if (idx === live.revealIndex) return;
       live.revealIndex = idx;
       pushReveal(idx);
@@ -2121,11 +2137,67 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     zr.on("mousemove", onZrMove);
     zr.on("globalout", onZrOut);
 
+    // Drag-to-zoom: a horizontal drag across the plot shades the span and hands
+    // its index range to onRangeSelect. Raw zrender like the brush overlay, so
+    // the drag never round-trips through setOption; a press without a drag stays a click.
+    let selectFrom: number | null = null;
+    const selectRect = new echarts.graphic.Rect({ silent: true, z: 100, invisible: true, shape: {} });
+    zr.add(selectRect);
+    // @ts-expect-error getModel is private in the ECharts typings but public at runtime.
+    const plotRect = () => chart.getModel().getComponent("grid", 0)?.coordinateSystem?.getRect();
+    const toIndex = (x: number, y: number) =>
+      Math.max(0, Math.min(live.dataLength - 1, Math.round(chart.convertFromPixel({ gridIndex: 0 }, [x, y])[0] ?? 0)));
+    const onSelectDown = (event: { offsetX?: number; offsetY?: number }) => {
+      const x = event.offsetX ?? -1;
+      const y = event.offsetY ?? -1;
+      if (!live.handlers.onRangeSelect || live.dataLength < 2 || !chart.containPixel({ gridIndex: 0 }, [x, y])) return;
+      selectFrom = x;
+    };
+    const onSelectMove = (event: { offsetX?: number }) => {
+      const rect = plotRect();
+      if (selectFrom === null || !rect) return;
+      const x = Math.max(rect.x, Math.min(rect.x + rect.width, event.offsetX ?? selectFrom));
+      const tokens = live.resolved?.tokens;
+      selectRect.attr({
+        invisible: false,
+        shape: { x: Math.min(selectFrom, x), y: rect.y, width: Math.abs(x - selectFrom), height: rect.height },
+        style: {
+          fill: withAlpha(tokens?.foreground ?? "#000", 0.06),
+          stroke: withAlpha(tokens?.border ?? "#000", 1),
+          lineWidth: 1,
+        },
+      });
+    };
+    const onSelectUp = (event: { offsetX?: number; offsetY?: number }) => {
+      const rect = plotRect();
+      const from = selectFrom;
+      selectFrom = null;
+      selectRect.attr({ invisible: true });
+      if (from === null || !rect) return;
+      const to = Math.max(rect.x, Math.min(rect.x + rect.width, event.offsetX ?? from));
+      if (Math.abs(to - from) < 6) return;
+      const y = rect.y + rect.height / 2;
+      const [startIndex, endIndex] = [toIndex(from, y), toIndex(to, y)].sort((a, b) => a - b) as [number, number];
+      if (endIndex > startIndex) live.handlers.onRangeSelect?.({ startIndex, endIndex });
+    };
+    const onSelectCancel = () => {
+      selectFrom = null;
+      selectRect.attr({ invisible: true });
+    };
+    zr.on("mousedown", onSelectDown);
+    zr.on("mousemove", onSelectMove);
+    zr.on("mouseup", onSelectUp);
+    zr.on("globalout", onSelectCancel);
+
     return () => {
       zrHover.off("mousemove", onZrHoverMove);
       zrHover.off("globalout", onZrHoverOut);
       zr.off("mousemove", onZrMove);
       zr.off("globalout", onZrOut);
+      zr.off("mousedown", onSelectDown);
+      zr.off("mousemove", onSelectMove);
+      zr.off("mouseup", onSelectUp);
+      zr.off("globalout", onSelectCancel);
       resizeObserver.disconnect();
       themeObserver.disconnect();
       chart.dispose();
