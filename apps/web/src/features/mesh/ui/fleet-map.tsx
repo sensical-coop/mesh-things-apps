@@ -23,8 +23,9 @@ export type FleetPoint = { device: DeviceRead; lng: number; lat: number };
 type FleetProps = { uuid: string };
 
 /**
- * Every positioned device of a mesh, clustered on the canvas so hundreds stay readable and each
- * bubble counts every device under it. Colour says live or silent; a dark ring marks a gateway.
+ * Every positioned device of a mesh. Nearby nodes merge into counted bubbles on the canvas, so
+ * hundreds stay readable; a node on its own is a pin, pulsing while live. Gateways never cluster:
+ * they are always drawn as square pins.
  */
 export function FleetMap({ points, className }: { points: FleetPoint[]; className?: string }): ReactElement {
   const { formatLastSeen, toRelative } = useFormatters();
@@ -40,11 +41,13 @@ export function FleetMap({ points, className }: { points: FleetPoint[]; classNam
   const fleet = useMemo<FeatureCollection<Point, FleetProps>>(
     () => ({
       type: "FeatureCollection",
-      features: points.map(({ device, lng, lat }) => ({
-        type: "Feature",
-        geometry: { type: "Point", coordinates: [lng, lat] },
-        properties: { uuid: device.uuid, live: isLive(device), gateway: device.is_gateway },
-      })),
+      features: points
+        .filter(({ device }) => !device.is_gateway)
+        .map(({ device, lng, lat }) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [lng, lat] },
+          properties: { uuid: device.uuid },
+        })),
     }),
     [points],
   );
@@ -75,48 +78,22 @@ export function FleetMap({ points, className }: { points: FleetPoint[]; classNam
           onSettle={onSettle}
           onStackClick={onStackClick}
         />
-        {picked && pickedDevices.length ? (
-          <MapPopup longitude={picked.lng} latitude={picked.lat} onClose={() => setPicked(null)} closeButton offset={12}>
-            {single ? (
-              <div className="flex min-w-44 flex-col gap-2 pe-4">
-                <p className="text-body-medium text-text-primary">{deviceTitle(single)}</p>
-                <div className="flex items-center gap-2">
-                  <DeviceKindBadge isGateway={single.is_gateway} />
-                  <DeviceSilentBadge device={single} />
-                </div>
-                <span className="text-caption-1-regular text-text-tertiary">{heard(single)}</span>
-                <RouterButtonLink to={routes.device} params={{ deviceUuid: single.uuid }} size="xs" variant="secondary">
-                  {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
-                </RouterButtonLink>
-              </div>
-            ) : (
-              <div className="flex min-w-56 flex-col gap-2">
-                <p className="pe-5 text-caption-1-medium text-text-tertiary">
-                  {formatMessage(
-                    {
-                      id: "page.meshes.detail.fleet.stack",
-                      defaultMessage: "{count,plural,one{# device at this spot} other{# devices at this spot}}",
-                    },
-                    { count: pickedDevices.length },
-                  )}
-                </p>
-                <ul className="-ms-1 flex max-h-56 flex-col overflow-y-auto pe-2">
-                  {pickedDevices.map((device) => (
-                    <li key={device.uuid}>
-                      <Link
-                        to={routes.device}
-                        params={{ deviceUuid: device.uuid }}
-                        className="flex items-center justify-between gap-3 rounded-md px-1 py-1.5 hover:bg-background-secondary-default"
-                      >
-                        <span className="min-w-0 truncate text-body-medium text-text-primary">{deviceTitle(device)}</span>
-                        <DeviceSilentBadge device={device} />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-          </MapPopup>
+        {points
+          .filter(({ device }) => device.is_gateway || loose.has(device.uuid))
+          .map(({ device, lng, lat }) => (
+            <MapMarker key={device.uuid} longitude={lng} latitude={lat}>
+              <MarkerContent>
+                <DeviceStatePin
+                  label={`${deviceTitle(device)} · ${heard(device)}`}
+                  deviceUuid={device.uuid}
+                  gateway={device.is_gateway}
+                  live={isDeviceLive(device)}
+                />
+              </MarkerContent>
+            </MapMarker>
+          ))}
+        {stack && stacked.length ? (
+          <DeviceStackPopup lng={stack.lng} lat={stack.lat} devices={stacked} onClose={() => setStack(null)} />
         ) : null}
       </Map>
     </div>
