@@ -1,32 +1,33 @@
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeviceDot } from "@/features/device/ui/device-dot";
 
+/** Shape says the kind of device, colour whether it is live: the fleet map's encoding. */
 export function DeviceMapLegend(): ReactElement {
   const { formatMessage } = useIntl();
+  const item = "flex items-center gap-1.5 text-caption-1-medium text-text-primary";
   return (
-    <ul className="oa-squircle absolute top-3 left-3 z-10 flex items-center gap-3 bg-background-primary-default/90 px-3 py-1.5 shadow-card backdrop-blur-sm">
-      <li className="flex items-center gap-1.5">
-        <DeviceDot isGateway />
-        <span className="text-caption-1-medium text-text-primary">
+    <div className="oa-squircle absolute top-3 left-3 z-10 flex items-center gap-3 bg-background-primary-default/90 px-3 py-1.5 shadow-card backdrop-blur-sm">
+      <ul className="flex items-center gap-3">
+        <li className={item}>
+          <span className="size-2.5 rounded-[3px] ring-1 ring-text-primary/50 ring-inset" aria-hidden />
           {formatMessage({ id: "feature.device.kindBadge.gateway", defaultMessage: "Gateway" })}
-        </span>
-      </li>
-      <li className="flex items-center gap-1.5">
-        <DeviceDot isGateway={false} />
-        <span className="text-caption-1-medium text-text-primary">
+        </li>
+        <li className={item}>
+          <span className="size-2.5 rounded-full ring-1 ring-text-primary/50 ring-inset" aria-hidden />
           {formatMessage({ id: "feature.device.kindBadge.node", defaultMessage: "Node" })}
-        </span>
-      </li>
-      <li className="flex items-center gap-1.5">
-        <span className="relative flex size-3 items-center justify-center" aria-hidden>
-          <span className="absolute size-4 animate-ping rounded-full bg-text-tertiary opacity-40 motion-reduce:hidden" />
-          <span className="relative size-2 rounded-full bg-text-tertiary" />
-        </span>
-        <span className="text-caption-1-medium text-text-primary">
+        </li>
+      </ul>
+      <span className="h-3 w-px bg-separator-border" aria-hidden />
+      <ul className="flex items-center gap-3">
+        <li className={item}>
+          <span className="size-2.5 rounded-full bg-accent-500" aria-hidden />
           {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
-        </span>
-      </li>
-    </ul>
+        </li>
+        <li className={item}>
+          <span className="size-2.5 rounded-full bg-foreground-icon-tertiary" aria-hidden />
+          {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
+        </li>
+      </ul>
+    </div>
   );
 }
