@@ -1,4 +1,4 @@
-import { RiFocus3Line, RiMapPin2Line, RiRulerLine, RiShareLine } from "@remixicon/react";
+import { RiFocus3Line, RiRulerLine, RiShareLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
@@ -6,20 +6,14 @@ import type { LinkPair } from "../model";
 
 const PANEL = "bg-background-secondary-default";
 
-/** The mesh's radio topology at a glance: links heard, nodes placed, the longest link and the area covered. */
+/** The mesh's radio topology at a glance: links heard, the longest of them and the area the nodes cover. */
 export function TopologyKpis({
   pairs,
-  drawn,
-  positioned,
-  devices,
   area,
   nodeName,
 }: {
   /** Undefined while the links load. */
   pairs: LinkPair[] | undefined;
-  drawn: number;
-  positioned: number;
-  devices: number;
   area: number | null;
   nodeName: (node: number) => string;
 }): ReactElement {
@@ -31,30 +25,20 @@ export function TopologyKpis({
   );
 
   return (
-    <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
+    <div className="oa-arrive grid gap-3 sm:grid-cols-3" role="group">
       <Kpi
         className={PANEL}
         icon={RiShareLine}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.links", defaultMessage: "Radio links" })}
         value={pairs ? formatNumber(pairs.length) : dash}
         hint={
-          pairs
-            ? formatMessage({ id: "page.meshes.detail.topology.kpi.linksHint", defaultMessage: "{drawn} drawn on the map" }, { drawn })
+          pairs?.length
+            ? formatMessage(
+                { id: "page.meshes.detail.topology.kpi.linksHint", defaultMessage: "between {nodes} nodes" },
+                { nodes: new Set(pairs.flatMap((pair) => [pair.a, pair.b])).size },
+              )
             : undefined
         }
-      />
-      <Kpi
-        className={PANEL}
-        icon={RiMapPin2Line}
-        label={formatMessage({ id: "page.meshes.detail.topology.kpi.positioned", defaultMessage: "Placed nodes" })}
-        value={formatNumber(positioned)}
-        hint={formatMessage(
-          {
-            id: "page.meshes.detail.topology.kpi.positionedHint",
-            defaultMessage: "of {devices}; a link is drawn once both ends have a position",
-          },
-          { devices },
-        )}
       />
       <Kpi
         className={PANEL}

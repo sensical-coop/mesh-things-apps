@@ -29,8 +29,9 @@ import {
 import { tokenColor } from "../token-color";
 import { LinksMap } from "./links-map";
 import { RankedBars, type RankedBar } from "./ranked-bars";
-import { RelaysFrame } from "./relays-frame";
+import { RelaysList } from "./relays-list";
 import { TopologyKpis } from "./topology-kpis";
+import { type TopologyPanel, TopologySidePanel } from "./topology-side-panel";
 import { TraceroutePanel } from "./traceroute-panel";
 
 const REFRESH_MS = 60_000;
@@ -38,7 +39,7 @@ const TRACEROUTE_PAGE = 20;
 const LONGEST_LINKS = 10;
 const LINK_VIEWS = ["graph"] as const;
 
-/** Who hears whom: topology figures, the links map or graph, the longest links and the traceroutes heard on the mesh. */
+/** Who hears whom: topology figures, then the links map or graph beside the lists that explain it. */
 export function TopologySection({
   meshId,
   range,
@@ -56,6 +57,7 @@ export function TopologySection({
   const graph = linkView === "graph";
   const [traceLimit, setTraceLimit] = useState(TRACEROUTE_PAGE);
   const [selected, setSelected] = useState<number | null>(null);
+  const [panel, setPanel] = useState<TopologyPanel>("traceroutes");
   const links = useQuery({
     ...meshRepository.links(meshId, { since: LINK_WINDOWS[range] }),
     refetchInterval: REFRESH_MS,
@@ -109,16 +111,55 @@ export function TopologySection({
       ),
     }));
 
-  const traceroutePanel = (
-    <TraceroutePanel
-      traceroutes={traceroutes}
-      limit={traceLimit}
-      onMore={() => setTraceLimit((n) => n + TRACEROUTE_PAGE)}
-      selected={selected}
-      onSelect={(id) => setSelected((current) => (current === id ? null : id))}
-      route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
-      nodeName={nodeName}
-      snr={snr}
+  const caption = "text-caption-1-regular text-pretty text-text-tertiary";
+  const longestTitle = formatMessage({ id: "page.meshes.detail.network.longest.title", defaultMessage: "Longest links" });
+  const sidePanel = (className: string) => (
+    <TopologySidePanel
+      value={panel}
+      onValueChange={setPanel}
+      className={className}
+      panels={{
+        traceroutes: {
+          label: formatMessage({ id: "page.meshes.detail.network.traceroutes.title", defaultMessage: "Traceroutes" }),
+          content: (
+            <div className="flex flex-col gap-3">
+              <p className={caption}>
+                {formatMessage({
+                  id: "page.meshes.detail.network.traceroutes.description",
+                  defaultMessage: "Select one to draw its route on the map or graph.",
+                })}
+              </p>
+              <TraceroutePanel
+                traceroutes={traceroutes}
+                limit={traceLimit}
+                onMore={() => setTraceLimit((n) => n + TRACEROUTE_PAGE)}
+                selected={selected}
+                onSelect={(id) => setSelected((current) => (current === id ? null : id))}
+                route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
+                nodeName={nodeName}
+                snr={snr}
+              />
+            </div>
+          ),
+        },
+        longest: {
+          label: longestTitle,
+          content: longest.length ? (
+            <RankedBars rows={longest} label={longestTitle} />
+          ) : (
+            <StatusCopy>
+              {formatMessage({
+                id: "page.meshes.detail.network.links.noPositions",
+                defaultMessage: "Links are drawn once both of their nodes have a position.",
+              })}
+            </StatusCopy>
+          ),
+        },
+        relays: {
+          label: formatMessage({ id: "page.meshes.detail.network.relays.tab", defaultMessage: "Relays" }),
+          content: <RelaysList relays={relays} links={links.data ?? []} nodeName={nodeName} byNode={byNode} />,
+        },
+      }}
     />
   );
   const linksView = (className: string) =>
@@ -136,26 +177,29 @@ export function TopologySection({
           }}
         />
       </div>
+    ) : !pairs.length || !positions.size ? (
+      <div className={cx("oa-squircle-inset flex items-center justify-center bg-background-secondary-default p-6", className)}>
+        <StatusCopy>
+          {pairs.length
+            ? formatMessage({
+                id: "page.meshes.detail.network.links.noPositions",
+                defaultMessage: "Links are drawn once both of their nodes have a position.",
+              })
+            : formatMessage({
+                id: "page.meshes.detail.network.links.none",
+                defaultMessage: "No radio links heard in this range yet.",
+              })}
+        </StatusCopy>
+      </div>
     ) : (
       <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className={className} />
     );
   const linksTitle = formatMessage({ id: "page.meshes.detail.network.links.title", defaultMessage: "Radio links" });
-  const tracerouteTitle = formatMessage({
-    id: "page.meshes.detail.network.traceroutes.title",
-    defaultMessage: "Traceroutes",
-  });
-  const showLinks = Boolean(links.data && (positions.size || graph));
+  const hidden = pairs.length - drawn;
 
   return (
     <>
-      <TopologyKpis
-        pairs={links.data ? pairs : undefined}
-        drawn={drawn}
-        positioned={positions.size}
-        devices={devices.length}
-        area={area}
-        nodeName={nodeName}
-      />
+      <TopologyKpis pairs={links.data ? pairs : undefined} area={area} nodeName={nodeName} />
       <Frame className="shadow-card">
         <FrameHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -170,12 +214,12 @@ export function TopologySection({
                   : formatMessage({
                       id: "page.meshes.detail.network.links.mapDescription",
                       defaultMessage:
-                        "Who hears whom, weighted by SNR. Nearby nodes merge into bubbles and their links into thicker lines; zoom in to split them.",
+                        "Who hears whom. Bubbles group nearby nodes; thicker lines bundle more links and brighter ones have a better SNR.",
                     })}
               </FrameDescription>
             </div>
-            <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-              {pairs.length ? (
+            {pairs.length ? (
+              <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
                 <Button
                   type="button"
                   size="small"
@@ -187,82 +231,41 @@ export function TopologySection({
                     ? formatMessage({ id: "page.meshes.detail.network.links.showMap", defaultMessage: "Map" })
                     : formatMessage({ id: "page.meshes.detail.network.links.showGraph", defaultMessage: "Graph" })}
                 </Button>
-              ) : null}
-              {showLinks ? (
                 <FullScreenDialog title={linksTitle}>
-                  <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                  <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
                     {linksView("h-full min-h-96")}
-                    <section className="flex min-h-0 min-w-0 flex-col gap-2" aria-label={tracerouteTitle}>
-                      <h3 className="text-body-medium text-text-primary">{tracerouteTitle}</h3>
-                      <div className="min-h-0 flex-1 overflow-y-auto pe-1">{traceroutePanel}</div>
-                    </section>
+                    {sidePanel("min-h-96 lg:h-full")}
                   </div>
                 </FullScreenDialog>
-              ) : null}
-            </div>
+              </div>
+            ) : null}
           </div>
         </FrameHeader>
         <FramePanel>
-          {links.isPending ? <SkeletonRows rows={2} /> : null}
-          {showLinks ? linksView("h-96") : null}
-          {links.data && !positions.size && !graph ? (
-            <StatusCopy>
-              {pairs.length
-                ? formatMessage({
-                    id: "page.meshes.detail.network.links.noPositions",
-                    defaultMessage: "Links are drawn once both of their nodes have a position.",
-                  })
-                : formatMessage({
-                    id: "page.meshes.detail.network.links.none",
-                    defaultMessage: "No radio links heard in this range yet.",
-                  })}
-            </StatusCopy>
-          ) : null}
+          {links.isPending ? (
+            <SkeletonRows rows={3} />
+          ) : (
+            <div className="flex flex-col gap-2">
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                {linksView("h-[30rem]")}
+                {sidePanel("max-h-[30rem]")}
+              </div>
+              {hidden > 0 && positions.size > 0 && !graph ? (
+                <p className={caption}>
+                  {formatMessage(
+                    {
+                      id: "page.meshes.detail.network.links.hidden",
+                      defaultMessage:
+                        "{hidden,plural,one{# link isn't drawn: one of its nodes has no position.} other{# links aren't drawn: one of their nodes has no position.}}",
+                    },
+                    { hidden },
+                  )}
+                </p>
+              ) : null}
+            </div>
+          )}
         </FramePanel>
       </Frame>
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>
-              {formatMessage({ id: "page.meshes.detail.network.longest.title", defaultMessage: "Longest links" })}
-            </FrameTitle>
-            <FrameDescription>
-              {formatMessage({
-                id: "page.meshes.detail.network.longest.description",
-                defaultMessage: "Distance between nodes that heard each other, and their best SNR.",
-              })}
-            </FrameDescription>
-          </FrameHeader>
-          <FramePanel>
-            {longest.length ? (
-              <RankedBars
-                rows={longest}
-                label={formatMessage({ id: "page.meshes.detail.network.longest.title", defaultMessage: "Longest links" })}
-              />
-            ) : (
-              <StatusCopy>
-                {formatMessage({
-                  id: "page.meshes.detail.network.links.noPositions",
-                  defaultMessage: "Links are drawn once both of their nodes have a position.",
-                })}
-              </StatusCopy>
-            )}
-          </FramePanel>
-        </Frame>
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>{tracerouteTitle}</FrameTitle>
-            <FrameDescription>
-              {formatMessage({
-                id: "page.meshes.detail.network.traceroutes.description",
-                defaultMessage: "Select one to draw its route on the map or graph.",
-              })}
-            </FrameDescription>
-          </FrameHeader>
-          <FramePanel>{traceroutePanel}</FramePanel>
-        </Frame>
-      </div>
-      <RelaysFrame relays={relays} links={links.data ?? []} nodeName={nodeName} byNode={byNode} />
     </>
   );
 }

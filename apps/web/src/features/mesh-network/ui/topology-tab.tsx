@@ -8,7 +8,7 @@ import { TopologySection } from "./topology-section";
 
 const REFRESH_MS = 60_000;
 
-/** Who hears whom on a mesh: the links map or graph, traceroutes and relays. */
+/** Who hears whom on a mesh: topology figures, the links map or graph, traceroutes and relays. */
 export function MeshTopologyTab({ meshId, devices }: { meshId: string; devices: DeviceRead[] }): ReactElement {
   const { formatMessage } = useIntl();
   const [range] = useStatsRange();
@@ -22,8 +22,7 @@ export function MeshTopologyTab({ meshId, devices }: { meshId: string; devices: 
       <StatsRangeBar
         description={formatMessage({
           id: "page.meshes.detail.topology.scope",
-          defaultMessage:
-            "Topology metrics and information about how nodes see each other.",
+          defaultMessage: "Links and relays heard in the selected range; traceroutes from the last 30 days.",
         })}
       />
       <TopologySection meshId={meshId} range={range} devices={devices} relays={stats.data?.relays ?? []} />
