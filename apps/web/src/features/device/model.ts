@@ -1,5 +1,6 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
+import { isSilent } from "@mtt/domain/shared/silence";
 
 export type LngLat = { lng: number; lat: number };
 
@@ -61,6 +62,11 @@ export function deviceRoleLabel(
 /** When the device was last heard; a discovered gateway counts from its discovery until its own packets arrive. */
 export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovered_at">): string | null {
   return device.last_seen ?? device.discovered_at ?? null;
+}
+
+/** Heard within its expected publish interval: the opposite of the Silent badge. */
+export function isDeviceLive(device: Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">): boolean {
+  return !isSilent(deviceLastSeen(device), device.publish_interval_seconds);
 }
 
 /**

@@ -4,6 +4,7 @@ import {
   RiAddLine,
   RiBroadcastLine,
   RiCheckboxCircleLine,
+  RiCodeSSlashLine,
   RiDeleteBinLine,
   RiMapPin2Line,
   RiRouterLine,
@@ -21,6 +22,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { deviceLastSeen, devicePosition, deviceTitle } from "@/features/device/model";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -52,7 +54,7 @@ import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useSourcesQuery } from "@/features/source/queries";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
-import { FleetMapDialog } from "@/features/mesh/ui/fleet-map-dialog";
+import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
@@ -220,6 +222,11 @@ export function MeshDetailPage(): ReactElement {
         meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
       }),
+      col.accessor("firmware_version", {
+        header: formatMessage({ id: "page.meshes.detail.devices.columns.firmware", defaultMessage: "Firmware" }),
+        meta: { icon: RiCodeSSlashLine },
+        cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
+      }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.lastSeen", defaultMessage: "Last seen" }),
@@ -352,10 +359,11 @@ export function MeshDetailPage(): ReactElement {
               }
               action={
                 plotted.length ? (
-                  <FleetMapDialog
+                  <FullScreenDialog
                     title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-                    points={plotted}
-                  />
+                  >
+                    <FleetMap points={plotted} className="size-full" />
+                  </FullScreenDialog>
                 ) : undefined
               }
               className="bg-background-secondary-default lg:col-span-2"

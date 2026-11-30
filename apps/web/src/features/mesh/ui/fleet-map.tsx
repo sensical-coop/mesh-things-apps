@@ -1,62 +1,43 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { isSilent } from "@mtt/domain/shared/silence";
-import { Map, MapClusterLayer, type MapClusterLayerProps, MapControls, MapPopup } from "@mtt/ui/components/ui/map";
+import {
+  Map,
+  MapClusterLayer,
+  type MapClusterView,
+  MapControls,
+  MapMarker,
+  MarkerContent,
+} from "@mtt/ui/components/ui/map";
 import { cx } from "@mtt/ui/utils/cx";
-import { Link } from "@tanstack/react-router";
 import type { Feature, FeatureCollection, Point } from "geojson";
 import { type ReactElement, useCallback, useMemo, useState } from "react";
-import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { RouterButtonLink } from "@/components/router-button-link";
-import { deviceLastSeen, deviceTitle } from "@/features/device/model";
+import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { DeviceMapLegend } from "@/features/device/ui/map-legend";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
+import { DeviceStatePin } from "@/features/device/ui/state-pin";
 import { tokenColor } from "@/features/mesh-network/token-color";
 import { useFormatters } from "@/hooks/use-formatters";
-import { routes } from "@/router";
 
 export type FleetPoint = { device: DeviceRead; lng: number; lat: number };
-type NodeProps = { uuid: string; live: boolean; gateway: boolean };
-
-const isLive = (device: DeviceRead) => !isSilent(deviceLastSeen(device), device.publish_interval_seconds);
+type FleetProps = { uuid: string };
 
 /**
  * Every positioned device of a mesh, clustered on the canvas so hundreds stay readable and each
  * bubble counts every device under it. Colour says live or silent; a dark ring marks a gateway.
  */
 export function FleetMap({ points, className }: { points: FleetPoint[]; className?: string }): ReactElement {
-  const { formatMessage } = useIntl();
   const { formatLastSeen, toRelative } = useFormatters();
-  const [picked, setPicked] = useState<{ lng: number; lat: number; uuids: string[] } | null>(null);
+  const [loose, setLoose] = useState<ReadonlySet<string>>(new Set());
+  const [stack, setStack] = useState<{ lng: number; lat: number; uuids: string[] } | null>(null);
   const heard = (device: DeviceRead) => {
     const seen = deviceLastSeen(device);
     return seen ? (toRelative(seen) ?? formatLastSeen(seen)) : formatLastSeen(null);
   };
 
   // MapLibre paints concrete colours, not CSS variables.
-  const colors = useMemo(
-    () => ({
-      live: tokenColor("--oa-primary", "#ff495f"),
-      silent: tokenColor("--color-foreground-icon-tertiary", "#a3a3a3"),
-      cluster: tokenColor("--color-neutral-500", "#737373"),
-      halo: tokenColor("--color-background-primary-default", "#ffffff"),
-      gatewayRing: tokenColor("--color-text-primary", "#171717"),
-    }),
-    [],
-  );
-  // Fill says live or silent; a gateway is bigger, with a dark ring instead of the white halo.
-  const pointPaint = useMemo<MapClusterLayerProps["pointPaint"]>(
-    () => ({
-      "circle-color": ["case", ["get", "live"], colors.live, colors.silent],
-      "circle-radius": ["case", ["get", "gateway"], 7, 5],
-      "circle-stroke-width": ["case", ["get", "gateway"], 3, 2],
-      "circle-stroke-color": ["case", ["get", "gateway"], colors.gatewayRing, colors.halo],
-    }),
-    [colors],
-  );
-  const fleet = useMemo<FeatureCollection<Point, NodeProps>>(
+  const clusterColor = useMemo(() => tokenColor("--color-neutral-500", "#737373"), []);
+  const fleet = useMemo<FeatureCollection<Point, FleetProps>>(
     () => ({
       type: "FeatureCollection",
       features: points.map(({ device, lng, lat }) => ({
@@ -67,21 +48,17 @@ export function FleetMap({ points, className }: { points: FleetPoint[]; classNam
     }),
     [points],
   );
-  const onPointClick = useCallback(
-    (feature: Feature<Point, NodeProps>, [lng, lat]: [number, number]) =>
-      setPicked({ lng, lat, uuids: [feature.properties.uuid] }),
+  const onSettle = useCallback(
+    (view: MapClusterView<FleetProps>) => setLoose(new Set(view.points.map((point) => point.properties.uuid))),
     [],
   );
   // Devices that report the same (often privacy-rounded) position never split, however far one zooms.
   const onStackClick = useCallback(
-    (features: Feature<Point, NodeProps>[], [lng, lat]: [number, number]) =>
-      setPicked({ lng, lat, uuids: features.map((feature) => feature.properties.uuid) }),
+    (features: Feature<Point, FleetProps>[], [lng, lat]: [number, number]) =>
+      setStack({ lng, lat, uuids: features.map((feature) => feature.properties.uuid) }),
     [],
   );
-  const pickedDevices = picked
-    ? points.filter(({ device }) => picked.uuids.includes(device.uuid)).map(({ device }) => device)
-    : [];
-  const single = pickedDevices.length === 1 ? pickedDevices[0] : undefined;
+  const stacked = stack ? points.filter(({ device }) => stack.uuids.includes(device.uuid)).map(({ device }) => device) : [];
 
   return (
     <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", className)}>
@@ -89,13 +66,13 @@ export function FleetMap({ points, className }: { points: FleetPoint[]; classNam
       <Map center={[points[0]!.lng, points[0]!.lat]} zoom={12} unsupported={<MapUnsupported />} className="size-full">
         <MapControls showCompass />
         <FitToPoints points={points} padding={72} />
-        <MapClusterLayer<NodeProps>
+        <MapClusterLayer<FleetProps>
           data={fleet}
           clusterRadius={60}
-          clusterColors={[colors.cluster, colors.cluster, colors.cluster]}
+          clusterColors={[clusterColor, clusterColor, clusterColor]}
           clusterThresholds={[50, 200]}
-          pointPaint={pointPaint}
-          onPointClick={onPointClick}
+          drawPoints={false}
+          onSettle={onSettle}
           onStackClick={onStackClick}
         />
         {picked && pickedDevices.length ? (

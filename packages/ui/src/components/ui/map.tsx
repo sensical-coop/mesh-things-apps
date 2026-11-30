@@ -2360,8 +2360,10 @@ type MapClusterLayerProps<
   clusterThresholds?: [number, number];
   /** Color for unclustered individual points (default: "#3b82f6") */
   pointColor?: string;
-  /** Paint merged over the unclustered points' defaults, e.g. expressions that style each by its properties. Read on mount */
-  pointPaint?: MapLibreGL.CircleLayerSpecification["paint"];
+  /** Draw unclustered points on the canvas (default: true). Turn off to draw them as markers from `onSettle`. Read on mount */
+  drawPoints?: boolean;
+  /** After the map settles, the clusters (with their points) and the unclustered points in the loaded tiles. Called only when they change */
+  onSettle?: (view: MapClusterView<P>) => void;
   /** Callback when an unclustered point is clicked */
   onPointClick?: (
     feature: GeoJSON.Feature<GeoJSON.Point, P>,
@@ -2380,6 +2382,16 @@ type MapClusterLayerProps<
   ) => void;
 };
 
+type MapClusterView<P extends GeoJSON.GeoJsonProperties = GeoJSON.GeoJsonProperties> = {
+  clusters: {
+    id: number;
+    coordinates: [number, number];
+    count: number;
+    leaves: GeoJSON.Feature<GeoJSON.Point, P>[];
+  }[];
+  points: GeoJSON.Feature<GeoJSON.Point, P>[];
+};
+
 const DEFAULT_CLUSTER_COLORS: [string, string, string] = [
   "#3b82f6",
   "#1d4ed8",
@@ -2396,7 +2408,8 @@ function MapClusterLayer<
   clusterColors = DEFAULT_CLUSTER_COLORS,
   clusterThresholds = DEFAULT_CLUSTER_THRESHOLDS,
   pointColor = "#3b82f6",
-  pointPaint,
+  drawPoints = true,
+  onSettle,
   onPointClick,
   onClusterClick,
   onStackClick,
@@ -2480,12 +2493,12 @@ function MapClusterLayer<
       type: "circle",
       source: sourceId,
       filter: ["!", ["has", "point_count"]],
+      layout: { visibility: drawPoints ? "visible" : "none" },
       paint: {
         "circle-color": pointColor,
         "circle-radius": 5,
         "circle-stroke-width": 2,
         "circle-stroke-color": "#fff",
-        ...pointPaint,
       },
     });
 
@@ -2672,6 +2685,73 @@ function MapClusterLayer<
     clusterMaxZoom,
   ]);
 
+  const onSettleRef = useRef(onSettle);
+  onSettleRef.current = onSettle;
+  const reportsSettle = Boolean(onSettle);
+
+  // Report what is on the map once it settles, so callers can draw over it.
+  useEffect(() => {
+    if (!isLoaded || !map || !reportsSettle) return;
+    let last = "";
+    let run = 0;
+
+    const settle = async () => {
+      const source = map.getSource(sourceId) as
+        | MapLibreGL.GeoJSONSource
+        | undefined;
+      if (!source || !map.isSourceLoaded(sourceId)) return;
+      // Tiles overlap at their edges, so a feature can come back more than once.
+      const clusters = new globalThis.Map<number, MapLibreGL.MapGeoJSONFeature>();
+      for (const feature of map.querySourceFeatures(sourceId, {
+        filter: ["has", "point_count"],
+      })) {
+        clusters.set(feature.properties.cluster_id as number, feature);
+      }
+      const points = new globalThis.Map<string, MapLibreGL.MapGeoJSONFeature>();
+      for (const feature of map.querySourceFeatures(sourceId, {
+        filter: ["!", ["has", "point_count"]],
+      })) {
+        points.set(JSON.stringify(feature.properties), feature);
+      }
+      const signature = `${[...clusters.keys()].sort().join()}|${[...points.keys()].sort().join()}`;
+      if (signature === last) return;
+      const ticket = ++run;
+      const view: MapClusterView<P> = {
+        clusters: await Promise.all(
+          [...clusters.entries()].map(async ([clusterId, feature]) => {
+            const count = feature.properties.point_count as number;
+            return {
+              id: clusterId,
+              coordinates: (feature.geometry as GeoJSON.Point).coordinates as [
+                number,
+                number,
+              ],
+              count,
+              leaves: (await source.getClusterLeaves(
+                clusterId,
+                count,
+                0,
+              )) as unknown as GeoJSON.Feature<GeoJSON.Point, P>[],
+            };
+          }),
+        ),
+        points: [...points.values()] as unknown as GeoJSON.Feature<
+          GeoJSON.Point,
+          P
+        >[],
+      };
+      if (ticket !== run) return;
+      last = signature;
+      onSettleRef.current?.(view);
+    };
+
+    map.on("idle", settle);
+    void settle();
+    return () => {
+      map.off("idle", settle);
+    };
+  }, [isLoaded, map, sourceId, reportsSettle]);
+
   return null;
 }
 
@@ -2699,6 +2779,7 @@ export type {
   MapStyleOption,
   MapArcDatum,
   MapArcEvent,
+  MapClusterView,
   MapGeoJSONData,
   MapGeoJSONFeature,
   MapGeoJSONEvent,

@@ -3,13 +3,14 @@ import { EChartsGraphChart } from "@mtt/ui/components/evilcharts/charts/echarts-
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { cx } from "@mtt/ui/utils/cx";
-import { RiCollapseDiagonalLine, RiExpandDiagonalLine, RiMapLine, RiShareLine } from "@remixicon/react";
+import { RiMapLine, RiShareLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useNavigate } from "@tanstack/react-router";
 import { routes } from "@/router";
 import { type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
+import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
@@ -29,15 +30,15 @@ import { tokenColor } from "../token-color";
 import { LinksMap } from "./links-map";
 import { RankedBars, type RankedBar } from "./ranked-bars";
 import { RelaysFrame } from "./relays-frame";
+import { TopologyKpis } from "./topology-kpis";
 import { TraceroutePanel } from "./traceroute-panel";
 
 const REFRESH_MS = 60_000;
 const TRACEROUTE_PAGE = 20;
 const LONGEST_LINKS = 10;
-const MAP_SIZES = ["large"] as const;
 const LINK_VIEWS = ["graph"] as const;
 
-/** Who hears whom: the links map, the longest links and the traceroutes heard on the mesh. */
+/** Who hears whom: topology figures, the links map or graph, the longest links and the traceroutes heard on the mesh. */
 export function TopologySection({
   meshId,
   range,
@@ -51,9 +52,7 @@ export function TopologySection({
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const navigate = useNavigate();
-  const [mapSize, setMapSize] = useQueryState("map", parseAsStringLiteral(MAP_SIZES));
   const [linkView, setLinkView] = useQueryState("links", parseAsStringLiteral(LINK_VIEWS));
-  const large = mapSize === "large";
   const graph = linkView === "graph";
   const [traceLimit, setTraceLimit] = useState(TRACEROUTE_PAGE);
   const [selected, setSelected] = useState<number | null>(null);
@@ -122,102 +121,90 @@ export function TopologySection({
       snr={snr}
     />
   );
-  const graphView = (
-    <div className={cx("oa-arrive oa-squircle-inset overflow-hidden bg-background-primary-default", large ? "h-[70vh] min-h-96" : "h-96")}>
-      <EChartsGraphChart
-        nodes={graphData.nodes}
-        edges={graphData.edges}
-        color={tokenColor("--oa-primary", "#ff495f")}
-        emphasisColor={tokenColor("--color-cyan-200", "#a5f3fc")}
-        highlightColor={tokenColor("--color-cyan-500", "#06b6d4")}
-        onNodeClick={(id) => {
-          const device = byNode.get(Number(id));
-          if (device) void navigate({ to: routes.device, params: { deviceUuid: device.uuid } });
-        }}
-      />
-    </div>
-  );
+  const linksView = (className: string) =>
+    graph ? (
+      <div className={cx("oa-arrive oa-squircle-inset overflow-hidden bg-background-primary-default", className)}>
+        <EChartsGraphChart
+          nodes={graphData.nodes}
+          edges={graphData.edges}
+          color={tokenColor("--oa-primary", "#ff495f")}
+          emphasisColor={tokenColor("--color-cyan-200", "#a5f3fc")}
+          highlightColor={tokenColor("--color-cyan-500", "#06b6d4")}
+          onNodeClick={(id) => {
+            const device = byNode.get(Number(id));
+            if (device) void navigate({ to: routes.device, params: { deviceUuid: device.uuid } });
+          }}
+        />
+      </div>
+    ) : (
+      <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className={className} />
+    );
+  const linksTitle = formatMessage({ id: "page.meshes.detail.network.links.title", defaultMessage: "Radio links" });
   const tracerouteTitle = formatMessage({
     id: "page.meshes.detail.network.traceroutes.title",
     defaultMessage: "Traceroutes",
   });
+  const showLinks = Boolean(links.data && (positions.size || graph));
 
   return (
     <>
+      <TopologyKpis
+        pairs={links.data ? pairs : undefined}
+        drawn={drawn}
+        positioned={positions.size}
+        devices={devices.length}
+        area={area}
+        nodeName={nodeName}
+      />
       <Frame className="shadow-card">
         <FrameHeader>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="flex min-w-0 flex-col gap-1">
-              <FrameTitle>
-                {formatMessage({ id: "page.meshes.detail.network.links.title", defaultMessage: "Radio links" })}
-              </FrameTitle>
+              <FrameTitle>{linksTitle}</FrameTitle>
               <FrameDescription>
-                {formatMessage(
-                  {
-                    id: "page.meshes.detail.network.links.coverage",
-                    defaultMessage:
-                      "{pairs,plural,one{{drawn} of # link drawn. A link needs both nodes to report position ({positioned} of {devices} registered nodes have one).} other{{drawn} of # links drawn. A link needs both nodes to report position ({positioned} of {devices} registered nodes have one).}}",
-                  },
-                  { drawn, pairs: pairs.length, positioned: positions.size, devices: devices.length },
-                )}
-                {area != null
-                  ? ` ${formatMessage(
-                      {
-                        id: "page.meshes.detail.network.links.area",
-                        defaultMessage: "Positioned nodes span about {area} km².",
-                      },
-                      { area: formatNumber(area, { maximumFractionDigits: area < 10 ? 1 : 0 }) },
-                    )}`
-                  : null}
+                {graph
+                  ? formatMessage({
+                      id: "page.meshes.detail.network.links.graphDescription",
+                      defaultMessage: "Who hears whom, every node heard included; thicker lines have a better SNR.",
+                    })
+                  : formatMessage({
+                      id: "page.meshes.detail.network.links.mapDescription",
+                      defaultMessage:
+                        "Who hears whom, weighted by SNR. Nearby nodes merge into bubbles and their links into thicker lines; zoom in to split them.",
+                    })}
               </FrameDescription>
             </div>
             <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
-            {pairs.length ? (
-              <Button
-                type="button"
-                size="small"
-                variant="secondary"
-                leadingIcon={graph ? RiMapLine : RiShareLine}
-                onClick={() => void setLinkView(graph ? null : "graph")}
-              >
-                {graph
-                  ? formatMessage({ id: "page.meshes.detail.network.links.showMap", defaultMessage: "Map" })
-                  : formatMessage({ id: "page.meshes.detail.network.links.showGraph", defaultMessage: "Graph" })}
-              </Button>
-            ) : null}
-            {positions.size || graph ? (
-              <Button
-                type="button"
-                size="small"
-                variant="secondary"
-                leadingIcon={large ? RiCollapseDiagonalLine : RiExpandDiagonalLine}
-                onClick={() => void setMapSize(large ? null : "large")}
-              >
-                {large
-                  ? formatMessage({ id: "page.meshes.detail.network.links.smaller", defaultMessage: "Smaller view" })
-                  : formatMessage({ id: "page.meshes.detail.network.links.larger", defaultMessage: "Larger view" })}
-              </Button>
-            ) : null}
+              {pairs.length ? (
+                <Button
+                  type="button"
+                  size="small"
+                  variant="secondary"
+                  leadingIcon={graph ? RiMapLine : RiShareLine}
+                  onClick={() => void setLinkView(graph ? null : "graph")}
+                >
+                  {graph
+                    ? formatMessage({ id: "page.meshes.detail.network.links.showMap", defaultMessage: "Map" })
+                    : formatMessage({ id: "page.meshes.detail.network.links.showGraph", defaultMessage: "Graph" })}
+                </Button>
+              ) : null}
+              {showLinks ? (
+                <FullScreenDialog title={linksTitle}>
+                  <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    {linksView("h-full min-h-96")}
+                    <section className="flex min-h-0 min-w-0 flex-col gap-2" aria-label={tracerouteTitle}>
+                      <h3 className="text-body-medium text-text-primary">{tracerouteTitle}</h3>
+                      <div className="min-h-0 flex-1 overflow-y-auto pe-1">{traceroutePanel}</div>
+                    </section>
+                  </div>
+                </FullScreenDialog>
+              ) : null}
             </div>
           </div>
         </FrameHeader>
         <FramePanel>
           {links.isPending ? <SkeletonRows rows={2} /> : null}
-          {links.data && (positions.size || graph) ? (
-            large ? (
-              <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-                {graph ? graphView : <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} large />}
-                <section className="flex min-h-0 min-w-0 flex-col gap-2 lg:h-[70vh]" aria-label={tracerouteTitle}>
-                  <h3 className="text-body-medium text-text-primary">{tracerouteTitle}</h3>
-                  <div className="min-h-0 flex-1 overflow-y-auto pe-1">{traceroutePanel}</div>
-                </section>
-              </div>
-            ) : graph ? (
-              graphView
-            ) : (
-              <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} />
-            )
-          ) : null}
+          {showLinks ? linksView("h-96") : null}
           {links.data && !positions.size && !graph ? (
             <StatusCopy>
               {pairs.length
@@ -233,7 +220,7 @@ export function TopologySection({
           ) : null}
         </FramePanel>
       </Frame>
-      <div className={cx("grid gap-6", !large && "lg:grid-cols-2")}>
+      <div className="grid gap-6 lg:grid-cols-2">
         <Frame className="shadow-card">
           <FrameHeader>
             <FrameTitle>
@@ -262,20 +249,18 @@ export function TopologySection({
             )}
           </FramePanel>
         </Frame>
-        {large ? null : (
-          <Frame className="shadow-card">
-            <FrameHeader>
-              <FrameTitle>{tracerouteTitle}</FrameTitle>
-              <FrameDescription>
-                {formatMessage({
-                  id: "page.meshes.detail.network.traceroutes.description",
-                  defaultMessage: "Select one to draw its route on the map or graph.",
-                })}
-              </FrameDescription>
-            </FrameHeader>
-            <FramePanel>{traceroutePanel}</FramePanel>
-          </Frame>
-        )}
+        <Frame className="shadow-card">
+          <FrameHeader>
+            <FrameTitle>{tracerouteTitle}</FrameTitle>
+            <FrameDescription>
+              {formatMessage({
+                id: "page.meshes.detail.network.traceroutes.description",
+                defaultMessage: "Select one to draw its route on the map or graph.",
+              })}
+            </FrameDescription>
+          </FrameHeader>
+          <FramePanel>{traceroutePanel}</FramePanel>
+        </Frame>
       </div>
       <RelaysFrame relays={relays} links={links.data ?? []} nodeName={nodeName} byNode={byNode} />
     </>
