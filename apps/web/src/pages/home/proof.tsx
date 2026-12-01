@@ -6,14 +6,12 @@ import {
   FramePanel,
   FrameTitle,
 } from "@mtt/ui/reui/frame";
-import { lazy, type ReactElement, Suspense } from "react";
+import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { richTextValues } from "./rich-text";
+import { LandingGlobe } from "./globe";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
-
-// MapLibre is most of the landing page's JS; the page paints first and the globe follows into its fixed-height panel.
-const LandingGlobe = lazy(() => import("./globe").then((module) => ({ default: module.LandingGlobe })));
 
 const privacy = [
   {
@@ -98,9 +96,7 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
                   </FrameDescription>
                 </FrameHeader>
                 <FramePanel className="h-52 overflow-hidden p-0">
-                  <Suspense fallback={null}>
-                    <LandingGlobe />
-                  </Suspense>
+                  <LandingGlobe />
                 </FramePanel>
               </Frame>
             </li>

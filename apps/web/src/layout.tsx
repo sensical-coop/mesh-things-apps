@@ -2,17 +2,17 @@ import { isOwnerSession } from "@/features/auth/session";
 import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/components/ui/sheet";
 import { TooltipProvider } from "@mtt/ui/components/ui/tooltip";
 import { useLocale } from "@mtt/ui/hooks/use-locale";
-import { DEFAULT_LOCALE, type Locale } from "@mtt/ui/lib/locale";
+import { type Locale } from "@mtt/ui/lib/locale";
 import { cx } from "@mtt/ui/utils";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type AnyRouter, Navigate, Outlet, RouterProvider } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
-import { IntlProvider, useIntl } from "react-intl";
+import { type ReactElement, Suspense, useState } from "react";
+import { useIntl } from "react-intl";
 import { z } from "zod";
 import { en, es } from "zod/locales";
 import { Footer } from "@/footer";
 import { pageWidth } from "@/lib/site";
-import { MESSAGES } from "@/lib/messages";
+import { LocaleProvider } from "@/components/locale-provider";
 import { useMeQuery } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { routes } from "@/router";
@@ -30,11 +30,14 @@ export function Layout({ router, queryClient }: { router: AnyRouter; queryClient
   z.config(ZOD_LOCALE_PACKS[locale]());
   return (
     <QueryClientProvider client={queryClient}>
-      <IntlProvider key={locale} locale={locale} defaultLocale={DEFAULT_LOCALE} messages={MESSAGES[locale]}>
-        <TooltipProvider>
-          <RouterProvider router={router} />
-        </TooltipProvider>
-      </IntlProvider>
+      {/* Blank until the language's catalog arrives: on first load, and once after switching language. */}
+      <Suspense fallback={null}>
+        <LocaleProvider locale={locale}>
+          <TooltipProvider>
+            <RouterProvider router={router} />
+          </TooltipProvider>
+        </LocaleProvider>
+      </Suspense>
     </QueryClientProvider>
   );
 }

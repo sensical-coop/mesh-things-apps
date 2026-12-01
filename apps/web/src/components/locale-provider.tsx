@@ -1,0 +1,14 @@
+import { DEFAULT_LOCALE, type Locale } from "@mtt/ui/lib/locale";
+import { type ReactElement, type ReactNode, use } from "react";
+import { IntlProvider } from "react-intl";
+import { loadedMessages, loadMessages } from "@/lib/messages";
+
+/** react-intl in `locale`. Suspends until that language's catalog has downloaded. */
+export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }): ReactElement {
+  const messages = loadedMessages(locale) ?? use(loadMessages(locale));
+  return (
+    <IntlProvider key={locale} locale={locale} defaultLocale={DEFAULT_LOCALE} messages={messages}>
+      {children}
+    </IntlProvider>
+  );
+}

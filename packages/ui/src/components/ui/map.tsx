@@ -2,7 +2,7 @@
 // @ts-nocheck
 "use client";
 
-import * as MapLibreGL from "maplibre-gl";
+import type * as MapLibreGL from "maplibre-gl";
 import type { PopupOptions, MarkerOptions } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import type * as GeoJSON from "geojson";
@@ -24,9 +24,16 @@ import { X, Minus, Plus, Locate, Maximize, Loader2 } from "lucide-react";
 
 import { cn } from "@mtt/ui/utils";
 
-// Served from the app's own bundle, so the map loads no code from a third-party CDN.
-if (typeof window !== "undefined" && !MapLibreGL.getWorkerUrl()) {
-  MapLibreGL.setWorkerUrl(maplibreWorkerUrl);
+// MapLibre is most of a page's JS, so it downloads when the first map mounts, not with the page.
+// Markers and popups render only inside a created map, so by then `maplibre` is set.
+let maplibre: typeof MapLibreGL;
+let loadingMapLibre: Promise<void> | undefined;
+function loadMapLibre(): Promise<void> {
+  return (loadingMapLibre ??= import("maplibre-gl").then((module) => {
+    // Served from the app's own bundle, so the map loads no code from a third-party CDN.
+    if (!module.getWorkerUrl()) module.setWorkerUrl(maplibreWorkerUrl);
+    maplibre = module;
+  }));
 }
 
 const defaultStyles = {
@@ -280,57 +287,68 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   // Initialize the map
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
+    let unmounted = false;
+    let teardown: (() => void) | undefined;
 
-    const initialStyle =
-      resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
-    currentStyleRef.current = initialStyle;
+    void loadMapLibre().then(() => {
+      if (unmounted) return;
+      const initialStyle =
+        resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
+      currentStyleRef.current = initialStyle;
 
-    let map: MapLibreGL.Map;
-    try {
-      map = new MapLibreGL.Map({
-        container: containerRef.current,
-        style: initialStyle,
-        renderWorldCopies: false,
-        attributionControl: {
-          compact: true,
-        },
-        ...props,
-        ...viewport,
-      });
-    } catch {
-      // No WebGL2 (or a blocked GPU): show the fallback instead of taking
-      // down the whole route.
-      setUnsupportedBrowser(true);
-      return;
-    }
-    setUnsupportedBrowser(false);
+      let map: MapLibreGL.Map;
+      try {
+        map = new maplibre.Map({
+          container,
+          style: initialStyle,
+          renderWorldCopies: false,
+          attributionControl: {
+            compact: true,
+          },
+          ...props,
+          ...viewport,
+        });
+      } catch {
+        // No WebGL2 (or a blocked GPU): show the fallback instead of taking
+        // down the whole route.
+        setUnsupportedBrowser(true);
+        return;
+      }
+      setUnsupportedBrowser(false);
 
-    const styleLoadHandler = () => {
-      styleSwapInFlightRef.current = false;
-      setIsStyleLoaded(true);
-    };
-    const loadHandler = () => setIsLoaded(true);
+      const styleLoadHandler = () => {
+        styleSwapInFlightRef.current = false;
+        setIsStyleLoaded(true);
+      };
+      const loadHandler = () => setIsLoaded(true);
 
-    // Viewport change handler - skip if triggered by internal update
-    const handleMove = () => {
-      if (internalUpdateRef.current) return;
-      onViewportChangeRef.current?.(getViewport(map));
-    };
+      // Viewport change handler - skip if triggered by internal update
+      const handleMove = () => {
+        if (internalUpdateRef.current) return;
+        onViewportChangeRef.current?.(getViewport(map));
+      };
 
-    map.on("load", loadHandler);
-    map.on("style.load", styleLoadHandler);
-    map.on("move", handleMove);
-    setMapInstance(map);
+      map.on("load", loadHandler);
+      map.on("style.load", styleLoadHandler);
+      map.on("move", handleMove);
+      setMapInstance(map);
+
+      teardown = () => {
+        map.off("load", loadHandler);
+        map.off("style.load", styleLoadHandler);
+        map.off("move", handleMove);
+        map.remove();
+        setIsLoaded(false);
+        setIsStyleLoaded(false);
+        setMapInstance(null);
+      };
+    });
 
     return () => {
-      map.off("load", loadHandler);
-      map.off("style.load", styleLoadHandler);
-      map.off("move", handleMove);
-      map.remove();
-      setIsLoaded(false);
-      setIsStyleLoaded(false);
-      setMapInstance(null);
+      unmounted = true;
+      teardown?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -489,7 +507,7 @@ function MapMarker({
   };
 
   const marker = useMemo(() => {
-    const markerInstance = new MapLibreGL.Marker({
+    const markerInstance = new maplibre.Marker({
       ...markerOptions,
       element: document.createElement("div"),
       draggable,
@@ -648,7 +666,7 @@ function MarkerPopup({
   const { offset, maxWidth } = popupOptions;
 
   const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
+    const popupInstance = new maplibre.Popup({
       offset: 16,
       ...popupOptions,
       closeButton: false,
@@ -714,7 +732,7 @@ function MarkerTooltip({
   const { offset, maxWidth } = popupOptions;
 
   const tooltip = useMemo(() => {
-    const tooltipInstance = new MapLibreGL.Popup({
+    const tooltipInstance = new maplibre.Popup({
       offset: 16,
       ...popupOptions,
       closeOnClick: true,
@@ -1046,7 +1064,7 @@ function MapPopup({
   const { offset, maxWidth } = popupOptions;
 
   const popup = useMemo(() => {
-    const popupInstance = new MapLibreGL.Popup({
+    const popupInstance = new maplibre.Popup({
       offset: 16,
       ...popupOptions,
       closeButton: false,
