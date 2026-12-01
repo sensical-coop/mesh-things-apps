@@ -98,6 +98,7 @@ export function DeviceProcessingTab({
         <ChannelDetail
           deviceUuid={device.data.uuid}
           channel={charted.measurement_type.channel}
+          payloadKind={charted.measurement_type.payload_kind}
           label={measurementName(charted.measurement_type.channel, charted.measurement_type.display_name)}
           value={
             chartedReading

@@ -25,6 +25,7 @@ import { useChartControls, type ChartControls } from "./use-chart-controls";
 export function ChannelDetail({
   deviceUuid,
   channel,
+  payloadKind,
   label,
   value,
   hint,
@@ -36,6 +37,8 @@ export function ChannelDetail({
 }: {
   deviceUuid: string;
   channel: string;
+  /** The channel's family, read whole like the dashboard reads it, so the dialog opens on its cached series. */
+  payloadKind?: string;
   label: string;
   value: string;
   hint?: string;
@@ -50,13 +53,13 @@ export function ChannelDetail({
   const [locale] = useLocale();
   const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls(seed);
   const rangeQuery = chartRangeQuery(range);
-  const [series] = useReadingsSeriesQueries(
+  const series = useReadingsSeriesQueries(
     deviceUuid,
-    [channel],
+    [{ channel, payloadKind }],
     { start: rangeQuery.start, stop: rangeQuery.stop, window: resolution, agg },
     true,
-  );
-  const points = series?.data?.series[0]?.points ?? [];
+  )(channel);
+  const points = series.points ?? [];
   const values = points.map((point) => asNumber(point.value)).filter((v): v is number => v !== null);
 
   function zoomTo(next: DeviceChartRange) {
@@ -146,11 +149,11 @@ export function ChannelDetail({
           </p>
         </div>
 
-        {series?.isPending ? (
+        {series.isPending ? (
           <div className="h-80" aria-hidden>
             <SkeletonRows rows={8} />
           </div>
-        ) : series?.error ? (
+        ) : series.error ? (
           <StatusCopy>
             {formatMessage({ id: "page.devices.detail.dashboard.history.seriesError", defaultMessage: "This series did not load." })}
           </StatusCopy>
