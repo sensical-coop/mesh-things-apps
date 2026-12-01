@@ -4,7 +4,9 @@ import { RequireRole } from "@/features/auth/ui/require-role";
 import { canDecideOperatorRequests } from "@/features/operator-request/model";
 import { requireUuid } from "@/lib/not-found";
 import { routes } from "@/router";
-import { OperatorRequestPage } from "./page";
+import { lazyRouteComponent } from "@tanstack/react-router";
+
+const OperatorRequestPage = lazyRouteComponent(() => import("./page"), "OperatorRequestPage");
 
 export const operatorRequestDetailPage = {
   path: routes.consoleChild.operatorRequest,

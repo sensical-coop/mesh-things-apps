@@ -3,7 +3,9 @@ import { RequireRole } from "@/features/auth/ui/require-role";
 import { canManageSources } from "@mtt/domain/authz/authz";
 import { principalOf } from "@/features/auth/principal";
 import { routes } from "@/router";
-import { ArchivePage } from "./page";
+import { lazyRouteComponent } from "@tanstack/react-router";
+
+const ArchivePage = lazyRouteComponent(() => import("./page"), "ArchivePage");
 
 export const archivePage = {
   path: routes.consoleChild.archive,

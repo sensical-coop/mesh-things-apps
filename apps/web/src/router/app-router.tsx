@@ -207,6 +207,9 @@ export function createAppRouter(history?: RouterHistory) {
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
+    // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
+    // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
+    defaultPreload: "intent",
     // A page that throws while rendering (bad data from a node, say) fails on its
     // own, inside the Shell, instead of taking the whole console down.
     defaultErrorComponent: RouteError,

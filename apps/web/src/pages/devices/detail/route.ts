@@ -2,7 +2,9 @@ import { createElement } from "react";
 import { NotFound } from "@/components/not-found";
 import { requireUuid } from "@/lib/not-found";
 import { routes } from "@/router";
-import { DeviceDetailPage } from "./page";
+import { lazyRouteComponent } from "@tanstack/react-router";
+
+const DeviceDetailPage = lazyRouteComponent(() => import("./page"), "DeviceDetailPage");
 
 export const deviceDetailPage = {
   path: routes.consoleChild.device,
