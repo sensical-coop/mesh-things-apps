@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { NotFound } from "@/components/not-found";
-import { RequireRole } from "@/features/auth/ui/require-role";
+import { guardedPage } from "@/features/auth/guarded-page";
 import { canDecideOperatorRequests } from "@/features/operator-request/model";
 import { requireUuid } from "@/lib/not-found";
 import { routes } from "@/router";
@@ -10,7 +10,7 @@ const OperatorRequestPage = lazyRouteComponent(() => import("./page"), "Operator
 
 export const operatorRequestDetailPage = {
   path: routes.consoleChild.operatorRequest,
-  component: () => createElement(RequireRole, { allow: canDecideOperatorRequests, children: createElement(OperatorRequestPage) }),
+  component: guardedPage(canDecideOperatorRequests, OperatorRequestPage),
   beforeLoad: ({ params }: { params: { requestId: string } }) => requireUuid(params.requestId),
   notFoundComponent: () => createElement(NotFound, { kind: "operatorRequest" }),
 };

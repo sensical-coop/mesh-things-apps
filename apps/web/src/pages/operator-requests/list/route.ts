@@ -1,5 +1,4 @@
-import { createElement } from "react";
-import { RequireRole } from "@/features/auth/ui/require-role";
+import { guardedPage } from "@/features/auth/guarded-page";
 import { canDecideOperatorRequests } from "@/features/operator-request/model";
 import { routes } from "@/router";
 import { lazyRouteComponent } from "@tanstack/react-router";
@@ -8,5 +7,5 @@ const OperatorRequestsPage = lazyRouteComponent(() => import("./page"), "Operato
 
 export const operatorRequestListPage = {
   path: routes.consoleChild.operatorRequests,
-  component: () => createElement(RequireRole, { allow: canDecideOperatorRequests, children: createElement(OperatorRequestsPage) }),
+  component: guardedPage(canDecideOperatorRequests, OperatorRequestsPage),
 };

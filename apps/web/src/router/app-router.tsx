@@ -29,6 +29,7 @@ import { routes } from "./router.ts";
 import { Shell } from "@/layout";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
+import { Spinner } from "@mtt/ui/components/ui/spinner";
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -210,6 +211,8 @@ export function createAppRouter(history?: RouterHistory) {
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
     // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
     defaultPreload: "intent",
+    // A page whose chunk is still downloading after `defaultPendingMs` (1 s) shows a spinner, not a blank outlet.
+    defaultPendingComponent: () => <Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />,
     // A page that throws while rendering (bad data from a node, say) fails on its
     // own, inside the Shell, instead of taking the whole console down.
     defaultErrorComponent: RouteError,
