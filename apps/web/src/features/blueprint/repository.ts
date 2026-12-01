@@ -25,5 +25,6 @@ export const blueprintRepository = {
   versionsKey: getPostprocessingBlueprintsVersionsListQueryKey,
   version: getPostprocessingBlueprintsVersionsRetrieveQueryOptions,
   createVersion: getPostprocessingBlueprintsVersionsCreateMutationOptions,
-  algorithms: getAlgorithmsListQueryOptions,
+  /** Defined in the API's code: they change only with a deploy, so one read per session. */
+  algorithms: () => ({ ...getAlgorithmsListQueryOptions(), staleTime: Infinity }),
 };
