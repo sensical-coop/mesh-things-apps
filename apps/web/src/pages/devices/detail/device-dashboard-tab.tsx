@@ -53,9 +53,9 @@ export function DeviceDashboardTab({
   const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
   const windowMs = parseWindowMs(resolution);
-  const seriesQueries = useReadingsSeriesQueries(
+  const seriesOf = useReadingsSeriesQueries(
     deviceUuid,
-    chartChannels,
+    chartChannels.map((channel) => ({ channel, payloadKind: names.get(channel)?.payload_kind })),
     { start: rangeQuery.start, stop: rangeQuery.stop, window: resolution, agg },
     ready,
   );
@@ -133,20 +133,21 @@ export function DeviceDashboardTab({
                     <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
                   ) : undefined,
               };
-              const seriesIndex = chartChannels.indexOf(channel);
+              const charted = chartChannels.includes(channel);
               return (
                 <div key={channel}>
                   <ChannelCard
                     {...card}
-                    points={seriesQueries[seriesIndex]?.data?.series[0]?.points}
+                    points={seriesOf(channel).points}
                     windowMs={windowMs}
                     unit={unit}
-                    onExpand={seriesIndex >= 0 ? () => setExpanded(channel) : undefined}
+                    onExpand={charted ? () => setExpanded(channel) : undefined}
                   />
-                  {expanded === channel && seriesIndex >= 0 ? (
+                  {expanded === channel && charted ? (
                     <ChannelDetail
                       deviceUuid={deviceUuid}
                       channel={channel}
+                      payloadKind={type?.payload_kind}
                       label={card.label}
                       value={card.value}
                       hint={card.hint}

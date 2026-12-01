@@ -14,6 +14,7 @@ export const readingsRepository = {
   series: getReadingsDevicesRetrieveQueryOptions,
   meshStats: getReadingsMeshesStatsRetrieveQueryOptions,
   deviceTraffic: getReadingsDevicesTrafficRetrieveQueryOptions,
-  catalog: getMeasurementsListQueryOptions,
+  /** Grows only as devices report new telemetry, so pages share it for a while instead of asking every 30 s. */
+  catalog: () => ({ ...getMeasurementsListQueryOptions(), staleTime: 5 * 60_000 }),
   variantMeasurements: getTelemetryVariantsMeasurementsListQueryOptions,
 };

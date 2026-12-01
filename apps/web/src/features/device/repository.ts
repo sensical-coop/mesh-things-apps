@@ -27,6 +27,9 @@ export const deviceRepository = {
   measurementKey: getDevicesMeasurementsRetrieveQueryKey,
   measurementUpdate: getDevicesMeasurementsUpdateMutationOptions,
   telemetryVariants: getDevicesTelemetryVariantsListQueryOptions,
-  /** Every telemetry variant any device has reported. Needs a signed-in, verified owner. */
-  variantCatalog: getTelemetryVariantsListQueryOptions,
+  /**
+   * Every telemetry variant any device has reported. Needs a signed-in, verified owner. Grows only as
+   * devices report new variants, so pages share it for a while instead of asking every 30 s.
+   */
+  variantCatalog: () => ({ ...getTelemetryVariantsListQueryOptions(), staleTime: 5 * 60_000 }),
 };
