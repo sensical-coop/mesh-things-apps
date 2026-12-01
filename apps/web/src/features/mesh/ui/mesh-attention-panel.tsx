@@ -35,11 +35,9 @@ type Issue = {
 export function MeshAttentionPanel({
   devices,
   onShow,
-  className,
 }: {
   devices: DeviceRead[] | undefined;
   onShow: (filter: DeviceFilter) => void;
-  className?: string;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatLastSeen } = useFormatters();
@@ -121,7 +119,6 @@ export function MeshAttentionPanel({
   return (
     <PanelFrame
       title={formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}
-      className={className}
     >
       {!attention ? <SkeletonRows rows={3} /> : null}
       {attention && !issues.length ? (

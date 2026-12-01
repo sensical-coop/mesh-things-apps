@@ -2,7 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/
 import { cx } from "@mtt/ui/utils/cx";
 import type { ReactElement, ReactNode } from "react";
 
-export const TOPOLOGY_PANELS = ["traceroutes", "longest", "relays"] as const;
+const TOPOLOGY_PANELS = ["traceroutes", "longest", "relays"] as const;
 export type TopologyPanel = (typeof TOPOLOGY_PANELS)[number];
 
 /** The lists that explain the links map, one at a time beside it. */

@@ -1,7 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { meshAttention, meshTitle } from "../src/features/mesh/model.ts";
+import { MESH_STATUS_RANK, meshAttention, meshStatus, meshTermsStanding, meshTitle } from "../src/features/mesh/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
 
 test("meshTitle falls back to the channel id", () => {
@@ -9,8 +9,7 @@ test("meshTitle falls back to the channel id", () => {
   assert.equal(meshTitle({ label: "Hill", channel_id: "LongFast" }), "Hill");
 });
 
-test("meshTermsStanding: only a default-broker mesh the caller may see has mesh terms", async () => {
-  const { meshTermsStanding } = await import("../src/features/mesh/model.ts");
+test("meshTermsStanding: only a default-broker mesh the caller may see has mesh terms", () => {
   const now = new Date("2026-09-26T00:00:00Z");
   const own = { source_id: null, terms_accepted_version: "meshes-2026-09", terms_expires_at: "2027-09-26T00:00:00Z", paused_at: null };
   assert.equal(meshTermsStanding(own, "meshes-2026-09", now), "ok");
@@ -22,8 +21,7 @@ test("meshTermsStanding: only a default-broker mesh the caller may see has mesh 
   assert.equal(meshTermsStanding({ source_id: null }, "meshes-2026-09", now), null);
 });
 
-test("meshStatus covers every state the Status column shows", async () => {
-  const { meshStatus } = await import("../src/features/mesh/model.ts");
+test("meshStatus covers every state the Status column shows", () => {
   const now = new Date("2026-09-26T00:00:00Z");
   const ctx = { termsEnforced: true, currentTermsVersion: "meshes-2026-09", sourceStatus: undefined, now };
   const own = { source_id: null, terms_accepted_version: "meshes-2026-09", terms_expires_at: "2027-09-26T00:00:00Z", paused_at: null };
@@ -48,8 +46,7 @@ test("meshStatus covers every state the Status column shows", async () => {
   assert.equal(meshStatus({ source_id: undefined }, ctx).kind, "hidden");
 });
 
-test("the Status column sorts the most urgent first", async () => {
-  const { MESH_STATUS_RANK } = await import("../src/features/mesh/model.ts");
+test("the Status column sorts the most urgent first", () => {
   const order = Object.entries(MESH_STATUS_RANK).sort((a, b) => a[1] - b[1]).map(([k]) => k);
   assert.deepEqual(order.slice(0, 2), ["scheduledForDeletion", "sourcePaused"]);
   assert.deepEqual(order.slice(-2), ["active", "hidden"]);

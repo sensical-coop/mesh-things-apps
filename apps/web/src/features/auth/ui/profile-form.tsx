@@ -11,7 +11,6 @@ import { StatusCopy } from "@/components/status-copy";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { authRepository } from "@/features/auth/repository";
-import { useRefreshMe } from "@/features/auth/queries";
 
 export function ProfileForm({
   me,
@@ -21,13 +20,11 @@ export function ProfileForm({
   onChangePassword: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const refreshMe = useRefreshMe();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const update = useMutation({
     ...authRepository.update(),
-    onSuccess: async () => {
+    onSuccess: () => {
       setErrors({});
-      await refreshMe();
     },
     onError: (error) => setErrors(readApiError(error).fields),
   });

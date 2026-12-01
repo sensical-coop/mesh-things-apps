@@ -2,7 +2,7 @@ import type { DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -20,27 +20,17 @@ export function DeviceSettingsDialog({
   device,
   open,
   onClose,
-  onSaved,
 }: {
   device: DeviceRead;
   open: boolean;
   onClose: () => void;
-  onSaved?: () => void | Promise<void>;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const update = useMutation({
     ...deviceRepository.update(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() });
-      await queryClient.invalidateQueries({
-        queryKey: deviceRepository.retrieveKey(device.uuid),
-      });
-      await onSaved?.();
-      onClose();
-    },
+    onSuccess: onClose,
     onError: (failure) => setFieldErrors(readApiError(failure).fields),
   });
 

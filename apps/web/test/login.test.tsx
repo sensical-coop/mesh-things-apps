@@ -26,7 +26,6 @@ function acceptLogin(owner: OwnerProfile) {
     }),
     http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
     // What the meshes page asks for once it opens.
-    http.get(`${API}/meshes`, () => HttpResponse.json([])),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
   );

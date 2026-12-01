@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
 import { Textarea } from "@mtt/ui/components/ui/textarea";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -15,13 +15,12 @@ import {
   draftFromVersion,
   draftProblems,
   emptyDraft,
-  errorMessages,
   versionBody,
   type BlueprintDraft,
 } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { VersionEditor } from "@/features/blueprint/ui/version-editor";
-import { readApiError } from "@/lib/api-errors";
+import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type BlueprintDialogProps = {
@@ -34,7 +33,6 @@ export type BlueprintDialogProps = {
 /** Mount only while open: the draft starts afresh each time. */
 export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const algorithms = useQuery(blueprintRepository.algorithms());
   const [draft, setDraft] = useState<BlueprintDraft>(() =>
     blueprint ? draftFromVersion(blueprint.latest_version) : emptyDraft(),
@@ -42,10 +40,7 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
   const [shown, setShown] = useState<string[]>([]);
   const [nameError, setNameError] = useState<string | undefined>();
 
-  async function saved(blueprintId: string) {
-    await queryClient.invalidateQueries({ queryKey: blueprintRepository.listKey() });
-    await queryClient.invalidateQueries({ queryKey: blueprintRepository.retrieveKey(blueprintId) });
-    await queryClient.invalidateQueries({ queryKey: blueprintRepository.versionsKey(blueprintId) });
+  function saved(blueprintId: string) {
     onSaved?.(blueprintId);
     onClose();
   }

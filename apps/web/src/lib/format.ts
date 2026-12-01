@@ -26,7 +26,7 @@ export type FormatLabels = {
   secondUnit: string;
 };
 
-export const EN_FORMAT_LABELS: FormatLabels = {
+const EN_FORMAT_LABELS: FormatLabels = {
   neverSeen: "Never seen",
   yes: "Yes",
   no: "No",
@@ -116,7 +116,6 @@ export function formatRatio(
 /** Seconds as hours, minutes, seconds. Empty or invalid → em dash. */
 export function formatSecondsAsHms(
   seconds: number | null | undefined,
-  locale?: string,
   labels: FormatLabels = EN_FORMAT_LABELS,
 ): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return labels.emDash;
@@ -131,14 +130,21 @@ export function formatSecondsAsHms(
   return parts.join(" ");
 }
 
-export function triBool(value: string | null): boolean | undefined {
-  if (value === "true") return true;
-  if (value === "false") return false;
-  return undefined;
-}
-
 /** A wire name (`flat_value`) in words (`Flat value`), for names the web has no translation for. */
 export function humanize(name: string): string {
   const words = name.replaceAll("_", " ");
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
+
+export function formatBytes(bytes: number, locale?: string): string {
+  let value = bytes;
+  let unit = 0;
+  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
+    value /= 1024;
+    unit += 1;
+  }
+  const digits = unit === 0 || value >= 10 ? 0 : 1;
+  return `${value.toLocaleString(locale, { maximumFractionDigits: digits })} ${BYTE_UNITS[unit]}`;
 }

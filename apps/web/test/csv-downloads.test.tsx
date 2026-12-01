@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { Export, ExportRequest } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh } from "./fixtures-data.ts";
+import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -18,9 +18,9 @@ afterEach(() => vi.useRealTimers());
 /** The page's routes; returns the bodies POSTed to the mesh's exports. */
 function serve(exports: Export[] = [], post?: () => Response) {
   const sent: ExportRequest[] = [];
+  serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/meshes`, () => HttpResponse.json([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })])),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () =>
       HttpResponse.json([device(), device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 102, name: "Cellar sensor" })]),
@@ -131,7 +131,7 @@ test("lists only own meshes in the form", async () => {
 
 test("says so when the user owns no mesh", async () => {
   serve();
-  server.use(http.get(`${API}/meshes`, () => HttpResponse.json([mesh({ owner_id: STRANGER_ID })])));
+  serveShell([mesh({ owner_id: STRANGER_ID })]);
   renderApp("/console/csv-downloads");
 
   expect(await screen.findByText(/You don't own any yet/)).toBeTruthy();

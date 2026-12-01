@@ -2,7 +2,7 @@ import { routes } from "@/router";
 import { ButtonLink } from "@mtt/ui/components/base/buttons/button";
 import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "@/lib/intl-tags";
+import { richTextValues } from "./rich-text";
 import { LandingCobe } from "./cobe";
 import { LandingReveal } from "./reveal";
 import { RouterButtonLink } from "@/components/router-button-link";

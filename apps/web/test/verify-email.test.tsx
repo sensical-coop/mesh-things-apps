@@ -121,7 +121,6 @@ test("signing out from verify-pending ends the session and opens the login page"
 test("an owner who is already verified is taken to the console instead", async () => {
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/meshes`, () => HttpResponse.json([])),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
   );

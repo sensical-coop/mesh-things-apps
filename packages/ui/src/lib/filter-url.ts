@@ -51,9 +51,8 @@ export const parseAsFilterValue = createParser({
   },
   serialize(value) {
     if (!value) return "";
-    const { operator, values } = value;
-    if (!values.length && !NONE_ARITY.has(operator)) return "";
-    return `${operator}:${values.join("|")}`;
+    if (!value.values.length && !NONE_ARITY.has(value.operator)) return "";
+    return serializeListFilterValue(value);
   },
 });
 
@@ -110,9 +109,4 @@ export function urlStateToQuery(
     );
   }
   return createFilterQuery(rules);
-}
-
-export function listQuery(qs: string): Record<string, string> | undefined {
-  if (!qs) return undefined;
-  return Object.fromEntries(new URLSearchParams(qs));
 }

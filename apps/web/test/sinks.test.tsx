@@ -4,15 +4,15 @@ import type { DeviceRead, Mesh, OwnerProfile, SinkRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
-import { device, mesh, sink, sinkCredentials } from "./fixtures-sources.ts";
+import { device, mesh, serveShell, STRANGER_ID } from "./fixtures-data.ts";
+import { sink, sinkCredentials } from "./fixtures-sources.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
-const OTHER_OWNER = "00000000-0000-4000-8000-0000000000ff";
 const MINE = mesh({ id: "20000000-0000-4000-8000-000000000001", label: "Rooftop" });
 const MINE_NODE = device({ uuid: "30000000-0000-4000-8000-000000000001", mesh_id: MINE.id, name: "Roof node" });
 const MINE_NODE_2 = device({ uuid: "30000000-0000-4000-8000-000000000002", node_id: 2, mesh_id: MINE.id, name: "Roof node 2" });
-const THEIRS = mesh({ id: "20000000-0000-4000-8000-000000000002", label: "Neighbour", owner_id: OTHER_OWNER });
+const THEIRS = mesh({ id: "20000000-0000-4000-8000-000000000002", label: "Neighbour", owner_id: STRANGER_ID });
 const THEIR_NODE = device({ uuid: "30000000-0000-4000-8000-000000000003", node_id: 3, mesh_id: THEIRS.id, name: "Their node" });
 const SECOND = mesh({ id: "20000000-0000-4000-8000-000000000003", label: "Garden" });
 const SECOND_NODE = device({ uuid: "30000000-0000-4000-8000-000000000004", node_id: 4, mesh_id: SECOND.id, name: "Garden node" });
@@ -23,6 +23,7 @@ function console_(
   { meshes = [MINE, THEIRS, SECOND], devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE] }: { meshes?: Mesh[]; devices?: DeviceRead[] } = {},
 ) {
   const state = { sinks, sinkListings: 0 };
+  serveShell(meshes);
   server.use(
     // A self-hosted instance (no terms), so "Create sink" opens the form straight away.
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
@@ -31,7 +32,6 @@ function console_(
       state.sinkListings += 1;
       return HttpResponse.json(state.sinks);
     }),
-    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
     http.get(`${API}/devices`, () => HttpResponse.json(devices)),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/operator-requests`, () => HttpResponse.json([])),

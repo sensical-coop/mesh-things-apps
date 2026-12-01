@@ -5,7 +5,7 @@ import { RiArrowGoBackLine, RiZoomOutLine, type RemixiconComponentType } from "@
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ComputedFlag } from "@/components/computed-flag";
-import { parseWindowMs } from "@/components/series/fill-gaps";
+import { parseWindowMs } from "@/lib/time";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";

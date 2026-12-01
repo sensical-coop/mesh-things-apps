@@ -1,14 +1,9 @@
 import {
   getDevicesCreateMutationOptions,
   getDevicesListQueryOptions,
-  getDevicesListQueryKey,
   getDevicesMeasurementsListQueryOptions,
-  getDevicesMeasurementsListQueryKey,
-  getDevicesMeasurementsRetrieveQueryOptions,
-  getDevicesMeasurementsRetrieveQueryKey,
   getDevicesMeasurementsUpdateMutationOptions,
   getDevicesRetrieveQueryOptions,
-  getDevicesRetrieveQueryKey,
   getDevicesTelemetryVariantsListQueryOptions,
   getDevicesUpdateMutationOptions,
   getTelemetryVariantsListQueryOptions,
@@ -16,15 +11,10 @@ import {
 
 export const deviceRepository = {
   list: getDevicesListQueryOptions,
-  listKey: getDevicesListQueryKey,
   retrieve: getDevicesRetrieveQueryOptions,
-  retrieveKey: getDevicesRetrieveQueryKey,
   create: getDevicesCreateMutationOptions,
   update: getDevicesUpdateMutationOptions,
   measurements: getDevicesMeasurementsListQueryOptions,
-  measurementsKey: getDevicesMeasurementsListQueryKey,
-  measurement: getDevicesMeasurementsRetrieveQueryOptions,
-  measurementKey: getDevicesMeasurementsRetrieveQueryKey,
   measurementUpdate: getDevicesMeasurementsUpdateMutationOptions,
   telemetryVariants: getDevicesTelemetryVariantsListQueryOptions,
   /**

@@ -1,10 +1,7 @@
-import { useQuery } from "@tanstack/react-query";
-import { useIntl } from "react-intl";
 import { useMe } from "@/features/auth/use-me";
 import { termsStanding } from "@mtt/domain/terms/Terms";
 import type { TermsStanding } from "@mtt/domain/terms/status";
-import { termsLocale } from "@/features/terms/model";
-import { accountTermsQuery } from "@/features/terms/repository";
+import { useAccountTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 
 /**
@@ -12,10 +9,9 @@ import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
  * Undefined while unknown, and on an instance that asks for no terms.
  */
 export function useAccountTermsStanding(): TermsStanding | undefined {
-  const { locale } = useIntl();
   const { me } = useMe();
   const enforced = useTermsEnforced();
-  const current = useQuery(accountTermsQuery(termsLocale(locale)));
+  const current = useAccountTermsQuery();
   if (!me || enforced !== true) return undefined;
   return termsStanding({
     acceptedVersion: me.terms_accepted_version,

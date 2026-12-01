@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { formatAxisTime, formatSecondsAsHms } from "../src/lib/format.ts";
+import { formatAxisTime, formatBytes, formatSecondsAsHms } from "../src/lib/format.ts";
 
 test("formatSecondsAsHms splits a duration into hours, minutes, and seconds", () => {
   assert.equal(formatSecondsAsHms(null), "—");
@@ -16,4 +16,10 @@ test("an x-axis tick names the day once the chart spans more than one", () => {
   assert.doesNotMatch(formatAxisTime(iso, 24 * hour, "en-US"), /Nov/);
   assert.match(formatAxisTime(iso, 25 * hour, "en-US"), /Nov 1[45].*\d:\d\d/);
   assert.match(formatAxisTime(iso, 90 * 24 * hour, "en-US"), /^Nov 1[45]$/);
+});
+
+test("formatBytes picks a unit", () => {
+  assert.equal(formatBytes(512, "en"), "512 B");
+  assert.equal(formatBytes(1536, "en"), "1.5 KB");
+  assert.equal(formatBytes(25 * 1024 * 1024, "en"), "25 MB");
 });

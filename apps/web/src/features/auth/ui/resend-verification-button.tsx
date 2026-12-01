@@ -3,15 +3,15 @@ import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
-import { authRepository } from "@/features/auth/repository";
 import { useRefreshMe } from "@/features/auth/queries";
+import { authRepository } from "@/features/auth/repository";
 import { secondsUntilResendAllowed } from "@mtt/domain/owner/verification";
 
 export function ResendVerificationButton({ sentAt }: { sentAt: string | null }): ReactElement {
   const { formatMessage } = useIntl();
-  const refreshMe = useRefreshMe();
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => Date.now());
+  const refreshMe = useRefreshMe();
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -20,18 +20,17 @@ export function ResendVerificationButton({ sentAt }: { sentAt: string | null }):
 
   const resend = useMutation({
     ...authRepository.resendVerification(),
-    onSuccess: async () => {
-      setError(null);
-      await refreshMe();
-    },
-    onError: async () => {
+    onSuccess: () => setError(null),
+    // A refusal (rate limit, a send from another tab) still moved `sentAt` on the server; the
+    // global refetch runs only after a success, so fetch it here to start the countdown.
+    onError: () => {
+      void refreshMe();
       setError(
         formatMessage({
           id: "page.verifyPending.resend.error",
           defaultMessage: "We couldn't resend the email. Check back in a moment.",
         }),
       );
-      await refreshMe();
     },
   });
 

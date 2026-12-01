@@ -1,20 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { isNotFound } from "@tanstack/react-router";
-import { isNotFoundError, isUuid, requireUuid } from "../src/lib/not-found.ts";
+import { isNotFoundError, requireUuid } from "../src/lib/not-found.ts";
 
 const id = "3f2b8c1e-7a4d-4c2e-9b1a-0d6e5f4a3b2c";
 
-test("isUuid accepts what the request validator accepts, and nothing else", () => {
-  assert.equal(isUuid(id), true);
-  assert.equal(isUuid("hill"), false);
-  assert.equal(isUuid(`${id}x`), false);
-  assert.equal(isUuid(""), false);
-});
-
-test("requireUuid throws the router's notFound for a malformed id", () => {
+test("requireUuid lets a uuid through and throws the router's notFound for anything else", () => {
   assert.doesNotThrow(() => requireUuid(id));
-  assert.throws(() => requireUuid("hill"), (error) => isNotFound(error));
+  for (const bad of ["hill", `${id}x`, ""]) assert.throws(() => requireUuid(bad), (error) => isNotFound(error));
 });
 
 test("isNotFoundError reads the status attached to a failed request", () => {

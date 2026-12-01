@@ -1,6 +1,6 @@
 import type { SinkRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
@@ -19,11 +19,9 @@ export type DeleteSinkDialogProps = {
 
 export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const destroy = useMutation({
     ...sinkRepository.destroy(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: sinkRepository.listKey() });
+    onSuccess: () => {
       onClose();
     },
   });

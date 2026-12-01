@@ -1,9 +1,10 @@
 import type { OwnerProfile } from "@mtt/contracts";
+import { OWNER_ID } from "./fixtures-data.ts";
 
 /** A verified member with no devices, as `GET /owners/me` sends it. */
 export function ownerProfile(overrides: Partial<OwnerProfile> = {}): OwnerProfile {
   return {
-    id: "00000000-0000-4000-8000-000000000001",
+    id: OWNER_ID,
     name: "Olu",
     email: "olu@example.test",
     is_superuser: false,

@@ -1,14 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { fillTimeGaps, parseWindowMs } from "../src/components/series/fill-gaps.ts";
-
-test("parseWindowMs reads number+unit windows", () => {
-  assert.equal(parseWindowMs("1h"), 3_600_000);
-  assert.equal(parseWindowMs("6h"), 21_600_000);
-  assert.equal(parseWindowMs("1d"), 86_400_000);
-  assert.equal(parseWindowMs("30m"), 1_800_000);
-  assert.equal(parseWindowMs("bogus"), null);
-});
+import { fillTimeGaps } from "../src/components/series/fill-gaps.ts";
 
 test("fillTimeGaps leaves evenly spaced points untouched", () => {
   const points = [

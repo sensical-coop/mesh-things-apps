@@ -1,24 +1,19 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
-import { readingsRepository } from "@/features/readings/repository";
-import { RANGE_MS, newDevices } from "../model";
+import { parseWindowMs } from "@/lib/time";
+import { newDevices } from "../model";
+import { useMeshStatsQuery } from "../queries";
 import { NetworkFigures } from "./network-figures";
 import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
-
-const REFRESH_MS = 60_000;
 
 /** A mesh's traffic: totals, charts and how packets and gateways break down. */
 export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: DeviceRead[] }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const [range] = useStatsRange();
   // react-query pauses the interval while the tab is hidden; the tab unmounts this when it is not selected.
-  const stats = useQuery({
-    ...readingsRepository.meshStats(meshId, { range }),
-    refetchInterval: REFRESH_MS,
-  });
+  const stats = useMeshStatsQuery(meshId, range);
   const byUuid = useMemo(() => new Map(devices.map((device) => [device.uuid, device])), [devices]);
 
   return (
@@ -50,7 +45,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: D
         <NetworkFigures
           stats={stats.data}
           byUuid={byUuid}
-          newNodes={newDevices(devices, RANGE_MS[range], Date.parse(stats.data.generated_at))}
+          newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
           formatNumber={formatNumber}
         />
       ) : null}

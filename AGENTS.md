@@ -53,8 +53,8 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 
 | Sitio | Contenido |
 |---|---|
-| `src/main.tsx` | Providers + `<Layout router={router} />`. El instance sale de `@/router/app-router`. |
-| `src/layout.tsx` | `Layout` (`RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
+| `src/main.tsx` | `<Layout router={router} queryClient={createQueryClient()} />`. El instance sale de `@/router/app-router`; el cache, de `lib/query-client.ts`. |
+| `src/layout.tsx` | `Layout` (todos los providers: QueryClient, idioma, Intl, Tooltip, `RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
 | `src/footer.tsx` | Footer de consola, mismo nivel que `layout.tsx`. |
 | `src/components/console-*.tsx` | Chrome de consola: `console-sidebar` (rail), `console-nav`, `console-breadcrumbs`, `console-prefs`, `console-profile-menu`. Páginas del rail en `hooks/use-console-nav.ts`. |
 | `src/router/router.ts` | Paths + `href()`. Import `@/router`. |

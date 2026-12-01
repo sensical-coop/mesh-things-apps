@@ -4,7 +4,8 @@ import type { OwnerProfile, SourceRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
-import { device, mesh, source } from "./fixtures-sources.ts";
+import { device, mesh } from "./fixtures-data.ts";
+import { source } from "./fixtures-sources.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 

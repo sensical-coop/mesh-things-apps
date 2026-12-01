@@ -1,7 +1,7 @@
 import type { BlueprintVersion } from "@mtt/contracts";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { parseRef } from "@mtt/domain/blueprint/refs";
+import { DERIVED_PREFIX, parseRef } from "@mtt/domain/blueprint/refs";
 import { formatParam, stringMap, valueMap } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
@@ -67,7 +67,7 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
                     { id: "feature.blueprint.summary.flow", defaultMessage: "Inputs: {inputs}. Outputs: {outputs}" },
                     {
                       inputs: inputs.map(([, ref]) => refText(ref)).join(", ") || "—",
-                      outputs: outputs.map((field) => `derived.${field}`).join(", ") || "—",
+                      outputs: outputs.map((field) => `${DERIVED_PREFIX}${field}`).join(", ") || "—",
                     },
                   )}
                 </p>

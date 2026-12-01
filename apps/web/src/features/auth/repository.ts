@@ -1,8 +1,6 @@
 import {
-  ownersCsrfCookieRetrieve,
   getOwnersCreateMutationOptions,
   getOwnersListQueryOptions,
-  getOwnersListQueryKey,
   getOwnersLoginCreateMutationOptions,
   getOwnersLogoutCreateMutationOptions,
   getOwnersMeChangePasswordCreateMutationOptions,
@@ -18,7 +16,6 @@ import {
 } from "@mtt/contracts/api";
 
 export const authRepository = {
-  csrf: ownersCsrfCookieRetrieve,
   signup: getOwnersCreateMutationOptions,
   login: getOwnersLoginCreateMutationOptions,
   logout: getOwnersLogoutCreateMutationOptions,
@@ -28,7 +25,6 @@ export const authRepository = {
   changePassword: getOwnersMeChangePasswordCreateMutationOptions,
   destroy: getOwnersMeDestroyMutationOptions,
   list: getOwnersListQueryOptions,
-  listKey: getOwnersListQueryKey,
   resendVerification: getOwnersMeResendVerificationCreateMutationOptions,
   rotateKey: getOwnersMeRotateKeyCreateMutationOptions,
   verifyEmail: getOwnersVerifyEmailRetrieveQueryOptions,

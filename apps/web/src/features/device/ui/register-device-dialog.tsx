@@ -2,7 +2,7 @@ import { DeviceCreate } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -10,7 +10,6 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { useRefreshMeshDevices } from "@/features/mesh/queries";
 import { deviceRepository } from "@/features/device/repository";
 import { NodeIdField } from "@/features/device/ui/node-id-field";
 
@@ -24,14 +23,10 @@ export function RegisterDeviceDialog({
   onClose: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
-  const refreshMeshDevices = useRefreshMeshDevices();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...deviceRepository.create(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() });
-      await refreshMeshDevices(meshId);
+    onSuccess: () => {
       onClose();
     },
     onError: (error) => setErrors(readApiError(error).fields),

@@ -1,6 +1,6 @@
 import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
@@ -16,16 +16,15 @@ export function DeleteMeshDialog({
 }: {
   mesh: Pick<Mesh, "id" | "label" | "channel_id"> | null;
   onClose: () => void;
-  onDeleted?: () => void;
+  onDeleted?: () => void | Promise<void>;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const destroy = useMutation({
     ...meshRepository.destroy(),
+    // Awaited, so the page has left the deleted mesh before the cache refetches every query.
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: meshRepository.listKey() });
       onClose();
-      onDeleted?.();
+      await onDeleted?.();
     },
   });
 

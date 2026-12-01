@@ -8,7 +8,8 @@ import { SeriesPlot } from "@/components/series/series-plot";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { cx } from "@mtt/ui/utils";
-import { fillHops, fillSignalBuckets, windowMs } from "../model";
+import { parseWindowMs } from "@/lib/time";
+import { fillHops, fillSignalBuckets } from "../model";
 import { type HistogramColumn, HistogramPanel } from "./histogram-panel";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
 import { GatewaysFrame } from "./gateways-frame";
@@ -174,7 +175,7 @@ export function NetworkFigures({
         />
       </div>
       <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}>
-        <TrafficTypesChart traffic={stats.traffic} windowMs={windowMs(stats.window)} window={stats.window} />
+        <TrafficTypesChart traffic={stats.traffic} windowMs={parseWindowMs(stats.window)} window={stats.window} />
         <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
           <PanelFrame
             title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
@@ -189,7 +190,7 @@ export function NetworkFigures({
             <SeriesPlot
               points={stats.activity.nodes}
               seriesLabel={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
-              windowMs={windowMs(stats.activity_window)}
+              windowMs={parseWindowMs(stats.activity_window)}
             />
           </PanelFrame>
           {/* Not drawn when no node reports device metrics; the utilization KPI already says so. */}
@@ -210,7 +211,7 @@ export function NetworkFigures({
                   id: "page.meshes.detail.network.utilizationChart",
                   defaultMessage: "Channel utilization (%)",
                 })}
-                windowMs={windowMs(stats.window)}
+                windowMs={parseWindowMs(stats.window)}
               />
             </PanelFrame>
           ) : null}

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { issueErrors, readApiError } from "../src/lib/api-errors.ts";
+import { errorMessages, formLevelMessage, issueErrors, readApiError } from "../src/lib/api-errors.ts";
 
 test("readApiError maps DRF field errors to their first message", () => {
   assert.deepEqual(readApiError({ server: ["Must be host:port.", "Other"], topic: ["Blocked."], status: 400 }), {
@@ -30,9 +30,13 @@ test("issueErrors keys zod issues by their last path segment", () => {
   );
 });
 
-test("formLevelMessage prefers non_field_errors, then detail", async () => {
-  const { formLevelMessage } = await import("../src/lib/api-errors.ts");
+test("formLevelMessage prefers non_field_errors, then detail", () => {
   assert.equal(formLevelMessage({ non_field_errors: ["Pair them"], detail: "x" }), "Pair them");
   assert.equal(formLevelMessage({ detail: "Not allowed", status: 403 }), "Not allowed");
   assert.equal(formLevelMessage({ server: ["bad"] }), undefined);
+});
+
+test("errorMessages flattens DRF's nested and bare-list bodies", () => {
+  assert.deepEqual(errorMessages({ steps: [{}, { function_name: ["bad input"] }], status: 400 }), ["bad input"]);
+  assert.deepEqual(errorMessages({ non_field_errors: ["cycle"], status: 400 }), ["cycle"]);
 });

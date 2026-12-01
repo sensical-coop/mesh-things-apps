@@ -12,14 +12,13 @@ export type MeshArchiveButtonProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
   /** The mesh's devices; only those whose setting the API sent are switched. */
   devices: readonly DeviceRead[];
-  className?: string;
 };
 
 /**
  * Opens the confirmation to store every device of a mesh, or none. Filled while all are
  * stored, outlined in the accent while only some are.
  */
-export function MeshArchiveButton({ mesh, devices, className }: MeshArchiveButtonProps): ReactElement {
+export function MeshArchiveButton({ mesh, devices }: MeshArchiveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
   const state = meshArchiveState(devices);
@@ -39,7 +38,7 @@ export function MeshArchiveButton({ mesh, devices, className }: MeshArchiveButto
         variant="secondary"
         iconOnly
         leadingIcon={all ? RiArchiveFill : RiArchiveLine}
-        className={cx(state.archived > 0 && "text-accent-500", className)}
+        className={cx(state.archived > 0 && "text-accent-500")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

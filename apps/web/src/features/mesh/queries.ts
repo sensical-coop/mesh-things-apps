@@ -1,5 +1,5 @@
 import type { MeshesListParams } from "@mtt/contracts";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { meshRepository } from "./repository";
 
 // Stands in for a mesh id that isn't known yet; the query stays disabled until it is.
@@ -15,10 +15,4 @@ export function useMeshQuery(meshId: string | undefined) {
 
 export function useMeshDevicesQuery(meshId: string | undefined) {
   return useQuery({ ...meshRepository.devices(meshId ?? NIL_MESH), enabled: Boolean(meshId) });
-}
-
-/** Refetches a mesh's device list after a device changes. */
-export function useRefreshMeshDevices(): (meshId: string) => Promise<void> {
-  const queryClient = useQueryClient();
-  return (meshId) => queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(meshId) });
 }

@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
-  brokerHostPort,
   consumerCommand,
   devicesByMesh,
   singleDeviceIds,
@@ -42,9 +41,10 @@ test("singleDeviceIds drops devices whose whole mesh is sent, keeps unknown ones
   assert.deepEqual(singleDeviceIds(new Set(["a"]), new Set(), meshOf), ["a"]);
 });
 
-test("brokerHostPort splits host:port and defaults to 8883", () => {
-  assert.deepEqual(brokerHostPort("mqtt.example.org:8883"), { host: "mqtt.example.org", port: "8883" });
-  assert.deepEqual(brokerHostPort("mqtt.example.org"), { host: "mqtt.example.org", port: "8883" });
+test("consumerCommand splits the broker into host and port, defaulting to 8883", () => {
+  const credentials = { username: "u", password: "p", topic_filter: "t" };
+  assert.match(consumerCommand({ ...credentials, broker: "mqtt.example.org:1883" }), /-h mqtt\.example\.org -p 1883 /);
+  assert.match(consumerCommand({ ...credentials, broker: "mqtt.example.org" }), /-h mqtt\.example\.org -p 8883 /);
 });
 
 test("consumerCommand quotes credentials for the shell and keeps a persistent session", () => {

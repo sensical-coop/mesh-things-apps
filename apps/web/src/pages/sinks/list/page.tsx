@@ -10,7 +10,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
-import { sinksQueryKey, useSinksQuery } from "@/features/sink/queries";
+import { useSinksQuery } from "@/features/sink/queries";
 import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
 import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-credentials-dialog";
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
@@ -32,13 +32,13 @@ import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 const col = legacyCreateColumnHelper<SinkRead>();
 
 export function SinksPage(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
-  const currentTerms = useSinkTermsQuery(locale, enforced === true);
+  const currentTerms = useSinkTermsQuery(enforced === true);
   const sinks = useSinksQuery();
   // No broker API on this instance: every sink route answers 404.
   const unavailable = sinks.error ? readApiError(sinks.error).status === 404 : false;
@@ -289,7 +289,6 @@ export function SinksPage(): ReactElement {
       <RenewTermsDialog
         kind="sink"
         entity={sinkToRenew && { id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
-        refresh={[sinksQueryKey()]}
         onClose={() => setSinkToRenew(null)}
         onRenewed={setSaved}
       />

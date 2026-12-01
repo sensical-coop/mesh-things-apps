@@ -3,7 +3,7 @@ import type { DeviceRead, Export, Mesh, OperatorRequestAdmin } from "@mtt/contra
 
 import { API, server } from "./server.ts";
 
-/** What the console shell asks for on every page, for an owner with these meshes. */
+/** Overrides the default `/meshes` answer with these meshes. */
 export function serveShell(meshes: Mesh[] = []) {
   server.use(
     http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),

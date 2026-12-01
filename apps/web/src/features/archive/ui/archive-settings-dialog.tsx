@@ -1,6 +1,6 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -10,10 +10,8 @@ import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { archiveRepository } from "@/features/archive/repository";
 import { deviceRepository } from "@/features/device/repository";
 import { deviceTitle } from "@/features/device/model";
-import { meshRepository } from "@/features/mesh/repository";
 
 export type ArchiveSettingsDialogProps = {
   device: DeviceRead;
@@ -26,19 +24,10 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { ownerName } = useOwnerDirectory();
-  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const update = useMutation({
     ...deviceRepository.update(),
-    onSuccess: async () => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() }),
-        queryClient.invalidateQueries({ queryKey: deviceRepository.retrieveKey(device.uuid) }),
-        queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(device.mesh_id) }),
-        queryClient.invalidateQueries({ queryKey: archiveRepository.manifestKey(device.mesh_id) }),
-      ]);
-      onClose();
-    },
+    onSuccess: onClose,
     onError: (failure) => {
       const reason = readApiError(failure).fields.archive_enabled ?? formLevelMessage(failure);
       setError(

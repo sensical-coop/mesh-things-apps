@@ -8,7 +8,7 @@ import {
 } from "@mtt/ui/reui/frame";
 import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "@/lib/intl-tags";
+import { richTextValues } from "./rich-text";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
 

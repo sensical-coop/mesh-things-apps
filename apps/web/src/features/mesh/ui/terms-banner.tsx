@@ -1,12 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { useMe } from "@/features/auth/use-me";
 import { meshTermsStanding } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
-import { termsLocale } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { routes } from "@/router";
@@ -17,18 +15,13 @@ import { RouterButtonLink } from "@/components/router-button-link";
  * their terms lapsed (to the meshes list), or account terms that changed (to Profile).
  */
 export function TermsBanner(): ReactElement | null {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   const { me } = useMe();
   const account = useAccountTermsStanding();
   // Nothing lapses on an instance that asks for no terms.
   const enforced = useTermsEnforced() === true;
   const owned = useMeshesQuery({ owned: true }, me !== undefined && enforced);
-  const meshTerms = useQuery({
-    ...termsRepository.mesh({ locale: termsLocale(locale) }),
-    enabled: me !== undefined && enforced,
-    // The current version changes only when the terms are republished.
-    staleTime: 5 * 60_000,
-  });
+  const meshTerms = useMeshTermsQuery(me !== undefined && enforced);
   const now = new Date();
   const lapsed = (enforced ? (owned.data ?? []) : []).filter(
     (mesh) => meshTermsStanding(mesh, meshTerms.data?.version, now) === TermsStanding.Lapsed,

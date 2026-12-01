@@ -2,7 +2,7 @@ import { MeshCreateRequest } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
@@ -42,7 +42,6 @@ export function CreateMeshDialog({
   const termsEnforced = useTermsEnforced() !== false;
   const { formatMessage } = useIntl();
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Only operators have sources to offer; everyone else's meshes use the default broker.
   const { isOperator } = useOwnerDirectory();
@@ -68,8 +67,7 @@ export function CreateMeshDialog({
   ];
   const create = useMutation({
     ...meshRepository.create(),
-    onSuccess: async (mesh) => {
-      await queryClient.invalidateQueries({ queryKey: meshRepository.listKey() });
+    onSuccess: (mesh) => {
       close();
       void navigate({ to: routes.mesh, params: { meshId: mesh.id } });
     },

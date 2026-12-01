@@ -1,17 +1,9 @@
 import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink, Traceroute } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
-import { devicePosition } from "../device/model.ts";
+import { deviceTitle, devicePosition } from "../device/model.ts";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
-
-const UNIT_MS: Record<string, number> = { m: 60_000, h: 3_600_000, d: 86_400_000 };
-
-/** The API's bucket size (`15m`, `6h`) in milliseconds, or null when it doesn't parse. */
-export function windowMs(window: string): number | null {
-  const match = /^(\d+)([mhd])$/.exec(window);
-  return match ? Number(match[1]) * UNIT_MS[match[2]!]! : null;
-}
 
 /** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
 export type StackedTraffic = {
@@ -93,10 +85,9 @@ export function nodeHex(nodeId: number): string {
 export function trafficNodeLabel(
   entry: { node_id: number; device_uuid: string | null },
   devices: Map<string, DeviceRead>,
-  title: (device: DeviceRead) => string,
 ): string {
   const device = entry.device_uuid ? devices.get(entry.device_uuid) : undefined;
-  return device ? title(device) : nodeHex(entry.node_id);
+  return device ? deviceTitle(device) : nodeHex(entry.node_id);
 }
 
 /** The links window that matches a stats range; links are only kept by the day. */
@@ -105,13 +96,6 @@ export const LINK_WINDOWS: Record<MeshStatsRange, "24h" | "7d" | "30d"> = {
   "24h": "24h",
   "7d": "7d",
   "30d": "30d",
-};
-
-export const RANGE_MS: Record<MeshStatsRange, number> = {
-  "1h": 3_600_000,
-  "24h": 86_400_000,
-  "7d": 7 * 86_400_000,
-  "30d": 30 * 86_400_000,
 };
 
 /** Two nodes that hear each other, whichever way and by whatever source. */

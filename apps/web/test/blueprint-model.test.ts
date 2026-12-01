@@ -5,8 +5,6 @@ import {
   draftFromVersion,
   draftProblems,
   emptyDraft,
-  errorMessages,
-  paramValues,
   refChoices,
   stepForAlgorithm,
   versionBody,
@@ -102,7 +100,9 @@ test("a new step reads slots named after its inputs, with a free key", () => {
 });
 
 test("typed params: blank falls back to the default, JSON parses, text stays text", () => {
-  assert.deepEqual(paramValues({ a: " ", b: "0.42", c: "[[0, 0], [1, 2]]", d: "abc" }), {
+  const draft = draftFromVersion(NO2_V2);
+  draft.steps = [{ ...draft.steps[0]!, params: { a: " ", b: "0.42", c: "[[0, 0], [1, 2]]", d: "abc" } }];
+  assert.deepEqual(versionBody(draft).steps[0]?.params, {
     b: 0.42,
     c: [
       [0, 0],
@@ -110,9 +110,4 @@ test("typed params: blank falls back to the default, JSON parses, text stays tex
     ],
     d: "abc",
   });
-});
-
-test("errorMessages flattens DRF's nested and bare-list bodies", () => {
-  assert.deepEqual(errorMessages({ steps: [{}, { function_name: ["bad input"] }], status: 400 }), ["bad input"]);
-  assert.deepEqual(errorMessages({ non_field_errors: ["cycle"], status: 400 }), ["cycle"]);
 });
