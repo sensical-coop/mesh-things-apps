@@ -14,10 +14,14 @@ const loaded = new Map<Locale, Messages>();
 export function loadMessages(locale: Locale): Promise<Messages> {
   let messages = loading.get(locale);
   if (!messages) {
-    messages = catalogs[locale]().then(({ default: catalog }) => {
-      loaded.set(locale, catalog);
-      return catalog;
-    });
+    messages = catalogs[locale]().then(
+      ({ default: catalog }) => {
+        loaded.set(locale, catalog);
+        return catalog;
+      },
+      // shortcut: a catalog that fails to download leaves the English defaults until the page reloads.
+      () => ({}),
+    );
     loading.set(locale, messages);
   }
   return messages;

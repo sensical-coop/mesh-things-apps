@@ -29,11 +29,18 @@ import { cn } from "@mtt/ui/utils";
 let maplibre: typeof MapLibreGL;
 let loadingMapLibre: Promise<void> | undefined;
 function loadMapLibre(): Promise<void> {
-  return (loadingMapLibre ??= import("maplibre-gl").then((module) => {
-    // Served from the app's own bundle, so the map loads no code from a third-party CDN.
-    if (!module.getWorkerUrl()) module.setWorkerUrl(maplibreWorkerUrl);
-    maplibre = module;
-  }));
+  return (loadingMapLibre ??= import("maplibre-gl").then(
+    (module) => {
+      // Served from the app's own bundle, so the map loads no code from a third-party CDN.
+      if (!module.getWorkerUrl()) module.setWorkerUrl(maplibreWorkerUrl);
+      maplibre = module;
+    },
+    (error) => {
+      // A failed download is not cached: the next map to mount tries again.
+      loadingMapLibre = undefined;
+      throw error;
+    },
+  ));
 }
 
 const defaultStyles = {
@@ -195,8 +202,8 @@ type MapProps = {
   /** Show a loading indicator on the map */
   loading?: boolean;
   /**
-   * Rendered in place of the map when MapLibre can't start, e.g. the browser
-   * has no WebGL2.
+   * Rendered in place of the map when MapLibre can't start: the browser has no
+   * WebGL2, or MapLibre's code failed to download.
    */
   unsupported?: ReactNode;
 } & Omit<MapLibreGL.MapOptions, "container" | "style">;
@@ -217,7 +224,7 @@ function DefaultUnsupported() {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-4 text-center">
       <p className="text-body-medium text-text-primary">
-        This map needs WebGL2.
+        This map couldn't start.
       </p>
     </div>
   );
@@ -344,6 +351,8 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         setIsStyleLoaded(false);
         setMapInstance(null);
       };
+    }, () => {
+      if (!unmounted) setUnsupportedBrowser(true);
     });
 
     return () => {
