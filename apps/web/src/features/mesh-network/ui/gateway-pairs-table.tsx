@@ -5,7 +5,6 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
 import { TrafficNodeLink } from "./traffic-node-link";
 
@@ -40,7 +39,7 @@ export function GatewayPairsTable({
     </span>
   );
   const columns = [
-    col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_a, device_uuid: row.device_uuid_a }, byUuid, deviceTitle), {
+    col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_a, device_uuid: row.device_uuid_a }, byUuid), {
       id: "gateway_a",
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.a", defaultMessage: "Gateway A" }),
       meta: { icon: RiRouterLine },
@@ -48,7 +47,7 @@ export function GatewayPairsTable({
         <TrafficNodeLink node={{ node_id: row.original.gateway_a, device_uuid: row.original.device_uuid_a }} byUuid={byUuid} />
       ),
     }),
-    col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_b, device_uuid: row.device_uuid_b }, byUuid, deviceTitle), {
+    col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_b, device_uuid: row.device_uuid_b }, byUuid), {
       id: "gateway_b",
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.b", defaultMessage: "Gateway B" }),
       meta: { icon: RiRouterLine },

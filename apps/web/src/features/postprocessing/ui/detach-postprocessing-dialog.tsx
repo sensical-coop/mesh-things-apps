@@ -1,14 +1,12 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { errorMessages } from "@/features/blueprint/model";
-import { deviceRepository } from "@/features/device/repository";
+import { errorMessages } from "@/lib/api-errors";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
-import { blueprintRepository } from "@/features/blueprint/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DetachPostprocessingDialogProps = {
@@ -19,14 +17,9 @@ export type DetachPostprocessingDialogProps = {
 
 export function DetachPostprocessingDialog({ deviceUuid, postprocessing, onClose }: DetachPostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const detach = useMutation({
     ...postprocessingRepository.detach(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: postprocessingRepository.listKey(deviceUuid) });
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.measurementsKey(deviceUuid) });
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.retrieveKey(deviceUuid) });
-      await queryClient.invalidateQueries({ queryKey: blueprintRepository.listKey() });
+    onSuccess: () => {
       onClose();
     },
   });

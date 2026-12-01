@@ -78,7 +78,7 @@ export function formatCustomRangeLabel(start: Date, end: Date, locale?: string):
   return `${startFmt.format(start)} – ${endFmt.format(end)}`;
 }
 
-export function customRangeFromDates(from: Date, to: Date, locale?: string): DeviceChartRange {
+function customRangeFromDates(from: Date, to: Date, locale?: string): DeviceChartRange {
   const start = from.getTime() <= to.getTime() ? from : to;
   const end = from.getTime() <= to.getTime() ? to : from;
   return {

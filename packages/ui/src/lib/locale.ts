@@ -1,4 +1,4 @@
-export const LOCALE_STORAGE_KEY = "mtt:locale";
+const LOCALE_STORAGE_KEY = "mtt:locale";
 export const LOCALE_EVENT = "mtt-locale";
 
 export const SUPPORTED_LOCALES = ["en", "es"] as const;
@@ -20,7 +20,7 @@ function matchNavigatorLocale(): Locale | null {
   return null;
 }
 
-export function readStoredLocale(): Locale | null {
+function readStoredLocale(): Locale | null {
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
     if (isSupportedLocale(stored)) return stored;
@@ -30,7 +30,7 @@ export function readStoredLocale(): Locale | null {
   return null;
 }
 
-export function detectInitialLocale(): Locale {
+function detectInitialLocale(): Locale {
   return readStoredLocale() ?? matchNavigatorLocale() ?? DEFAULT_LOCALE;
 }
 
@@ -52,7 +52,7 @@ export const localeInitScript = [
   "}})();",
 ].join("");
 
-export function applyLocale(locale: Locale): void {
+function applyLocale(locale: Locale): void {
   const root = globalThis.document?.documentElement;
   if (root) root.lang = locale;
   try {

@@ -1,4 +1,4 @@
-import { type QueryKey, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { defineMessages, type MessageDescriptor, useIntl } from "react-intl";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
@@ -26,8 +26,6 @@ export type RenewTermsDialogProps<K extends RenewKind> = {
   kind: K;
   /** What is being renewed; the dialog is open while this is set. */
   entity: { id: string; name: string } | null;
-  /** Queries to refetch once the renewal is saved. */
-  refresh: readonly QueryKey[];
   onClose: () => void;
   onRenewed?: (renewed: TermsRenewed[K]) => void;
 };
@@ -36,18 +34,15 @@ export type RenewTermsDialogProps<K extends RenewKind> = {
 export function RenewTermsDialog<K extends RenewKind>({
   kind,
   entity,
-  refresh,
   onClose,
   onRenewed,
 }: RenewTermsDialogProps<K>): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const renew = useMutation({
     mutationKey: ["terms", "renew", kind],
     mutationFn: ({ id, data }: { id: string; data: { terms_version: string; terms_locale: TermsLocale } }) =>
       termsRepository.renew[kind](id, data) as Promise<TermsRenewed[K]>,
-    onSuccess: async (renewed) => {
-      await Promise.all(refresh.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+    onSuccess: (renewed) => {
       onRenewed?.(renewed);
       close();
     },

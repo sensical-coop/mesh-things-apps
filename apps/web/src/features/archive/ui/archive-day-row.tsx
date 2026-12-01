@@ -4,7 +4,8 @@ import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 import { API_URL } from "@mtt/contracts/runtime";
-import { formatBytes, partitionDownloadUrl, partitionLabel, type ArchiveDay } from "@/features/archive/model";
+import { formatBytes } from "@/lib/format";
+import { partitionDownloadUrl, partitionLabel, type ArchiveDay } from "@/features/archive/model";
 import { cn } from "@mtt/ui/utils";
 
 export type ArchiveDayRowProps = {

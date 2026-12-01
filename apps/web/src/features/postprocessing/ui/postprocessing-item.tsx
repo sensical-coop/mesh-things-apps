@@ -16,12 +16,12 @@ import {
   RiSettings3Line,
   RiEqualizerLine,
 } from "@remixicon/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { formatUnit } from "@mtt/domain/measurement/unit";
-import { errorMessages } from "@/features/blueprint/model";
+import { errorMessages } from "@/lib/api-errors";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -59,16 +59,14 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const version = useQuery(
     blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version),
   );
   const [refused, setRefused] = useState<string[]>([]);
   const toggle = useMutation({
     ...postprocessingRepository.update(),
-    onSuccess: async () => {
+    onSuccess: () => {
       setRefused([]);
-      await queryClient.invalidateQueries({ queryKey: postprocessingRepository.listKey(deviceUuid) });
     },
     onError: (error) => setRefused(errorMessages(error)),
   });

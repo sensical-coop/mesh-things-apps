@@ -34,7 +34,7 @@ export function singleDeviceIds(
 }
 
 /** `host:port` split for a client's flags; a bare host keeps MQTT over TLS's usual 8883. */
-export function brokerHostPort(broker: string): { host: string; port: string } {
+function brokerHostPort(broker: string): { host: string; port: string } {
   const at = broker.lastIndexOf(":");
   if (at <= 0 || !/^\d+$/.test(broker.slice(at + 1))) return { host: broker, port: "8883" };
   return { host: broker.slice(0, at), port: broker.slice(at + 1) };

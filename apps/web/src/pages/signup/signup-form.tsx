@@ -2,8 +2,7 @@ import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { type FormEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { cx } from "@mtt/ui/utils";
@@ -14,10 +13,9 @@ import { routes } from "@/router";
 import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { readApiError } from "@/lib/api-errors";
-import { authRepository } from "@/features/auth/repository";
-import { useRefreshMe } from "@/features/auth/queries";
+import { useSignup } from "@/features/auth/use-signup";
 import { allStatementsAccepted, termsLocale } from "@/features/terms/model";
-import { accountTermsQuery } from "@/features/terms/repository";
+import { useAccountTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { TermsChecklist } from "@/features/terms/ui/terms-checklist";
 
@@ -37,8 +35,7 @@ function fieldErrorMessages(body: Record<string, unknown>): string[] {
 
 function formatSignupError(error: unknown, formatMessage: FormatMessage): string {
   const body = typeof error === "object" && error !== null ? (error as Record<string, unknown>) : {};
-  const status = typeof body.status === "number" ? body.status : undefined;
-  const detail = typeof body.detail === "string" ? body.detail : undefined;
+  const { status, detail } = readApiError(error);
 
   if (status === 429) {
     const seconds = Number(THROTTLE_SECONDS_PATTERN.exec(detail ?? "")?.[1]);
@@ -61,7 +58,7 @@ function formatSignupError(error: unknown, formatMessage: FormatMessage): string
   const fieldMessages = fieldErrorMessages(body);
   if (fieldMessages.length > 0) return fieldMessages.join(" ");
 
-  if (status === 409 || (detail && /already exists/i.test(detail))) {
+  if (status === 409) {
     return formatMessage({
       id: "page.signup.form.error.duplicateEmail",
       defaultMessage: "That email is already registered. Try signing in instead.",
@@ -75,10 +72,10 @@ function formatSignupError(error: unknown, formatMessage: FormatMessage): string
 }
 
 export function SignupForm(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   // Signing up accepts the account terms; the API serves their text and version. A
   // self-hosted instance asks for none (the route answers 404): no terms block at all.
-  const terms = useQuery(accountTermsQuery(termsLocale(locale)));
+  const terms = useAccountTermsQuery();
   const termsOff = useTermsEnforced() === false;
   const [accepted, setAccepted] = useState<ReadonlySet<string>>(new Set());
   // The terms stay folded until the email and password are in, then open once by themselves.
@@ -104,18 +101,8 @@ export function SignupForm(): ReactElement {
       terms.data.statements.map((statement) => statement.id),
       accepted,
     ));
-  const refreshMe = useRefreshMe();
-  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
-  const signup = useMutation({
-    ...authRepository.signup(),
-    // Signup signs the new owner in with a session cookie; the api_key in the
-    // response is for scripts and is not kept.
-    onSuccess: async () => {
-      await refreshMe();
-      await navigate({ to: routes.verifyPending });
-    },
-  });
+  const signup = useSignup();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -144,7 +131,6 @@ export function SignupForm(): ReactElement {
       setError(mismatchMessage);
       return;
     }
-    await authRepository.csrf();
     try {
       await signup.mutateAsync({
         data: {

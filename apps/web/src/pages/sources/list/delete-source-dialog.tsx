@@ -1,6 +1,5 @@
 import type { SourceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -9,7 +8,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { sourceTitle } from "@/features/source/model";
-import { sourceRepository } from "@/features/source/repository";
+import { useDeleteSource } from "@/features/source/use-delete-source";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { routes } from "@/router";
@@ -21,21 +20,21 @@ export type DeleteSourceDialogProps = {
 
 export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   // The API refuses to delete a source that meshes use, so list them up front.
   const attached = useMeshesQuery({ source_id: source?.id ?? "" }, source !== null);
   const attachedMeshes = attached.data ?? [];
-  const destroy = useMutation({
-    ...sourceRepository.destroy(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: sourceRepository.listKey() });
-      onClose();
-    },
-    // A mesh attached since the dialog opened: show it in the list.
-    onError: (error) => {
-      if (readApiError(error).status === 409) void attached.refetch();
-    },
-  });
+  const destroy = useDeleteSource();
+  const remove = (sourceId: string) =>
+    destroy.mutate(
+      { sourceId },
+      {
+        onSuccess: onClose,
+        // A mesh attached since the dialog opened: show it in the list.
+        onError: (error) => {
+          if (readApiError(error).status === 409) void attached.refetch();
+        },
+      },
+    );
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
   const blocked = attached.isPending || attachedMeshes.length > 0;
 
@@ -111,7 +110,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
             variant="danger"
             size="small"
             disabled={destroy.isPending || blocked}
-            onClick={() => source && destroy.mutate({ sourceId: source.id })}
+            onClick={() => source && remove(source.id)}
           >
             {destroy.isPending
               ? formatMessage({ id: "feature.source.deleteDialog.deleting", defaultMessage: "Deleting" })

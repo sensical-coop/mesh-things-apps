@@ -2,8 +2,10 @@
 export const NAME_PATTERN = /^[a-z][a-z0-9_]*$/;
 export const PREFIX_PATTERN = /^[a-z0-9_]*$/;
 
-export const SLOT_PREFIX = "slot:";
+const SLOT_PREFIX = "slot:";
 export const STEP_PREFIX = "step:";
+/** Every postprocessing output is stored under the flat `derived` measurement: `derived.<field>`. */
+export const DERIVED_PREFIX = "derived.";
 
 export type StepRef = { kind: "slot"; slot: string } | { kind: "step"; key: string; output: string };
 

@@ -5,10 +5,10 @@ import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
-import { usePortName } from "@/hooks/use-port-name";
+import { usePortName } from "@/features/mesh-network/use-port-name";
 import { timeSpanMs } from "@/lib/format";
 import { stackedTraffic } from "../model";
-import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "./series-colors";
+import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "@/components/charts/series-colors";
 
 /** Receptions over time, stacked by payload kind, so a peak shows what caused it. */
 export function TrafficTypesChart({

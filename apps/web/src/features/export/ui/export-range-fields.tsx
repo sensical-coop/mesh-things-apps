@@ -2,7 +2,7 @@ import { Input } from "@mtt/ui/components/ui/input";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { utcToday } from "@/features/export/model";
+import { utcToday } from "@/lib/time";
 import { EXPORT_MAX_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
 import { RangeProblem } from "@mtt/domain/export/status";
 
@@ -12,12 +12,10 @@ export type ExportRangeFieldsProps = {
   idPrefix: string;
   value: ExportRange;
   onChange: (value: ExportRange) => void;
-  /** A refusal from the API about the range, shown under it. */
-  error?: string;
 };
 
 /** First and last day of a download, UTC, both included, with the day count and the limit. */
-export function ExportRangeFields({ idPrefix, value, onChange, error }: ExportRangeFieldsProps): ReactElement {
+export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFieldsProps): ReactElement {
   const { formatMessage } = useIntl();
   const problem = rangeProblem(value.start, value.stop);
   const today = utcToday();
@@ -65,11 +63,7 @@ export function ExportRangeFields({ idPrefix, value, onChange, error }: ExportRa
           />
         </FormField>
       </div>
-      {error ? (
-        <p className="text-caption-1-regular text-text-error-primary" role="alert">
-          {error}
-        </p>
-      ) : hint ? (
+      {hint ? (
         <p
           className={
             problem ? "text-caption-1-regular text-text-error-primary" : "text-caption-1-regular text-text-tertiary"

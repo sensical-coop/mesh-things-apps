@@ -1,8 +1,6 @@
 import {
   getOperatorRequestsListQueryOptions,
-  getOperatorRequestsListQueryKey,
   getOperatorRequestsRetrieveQueryOptions,
-  getOperatorRequestsRetrieveQueryKey,
   getOperatorRequestsUpdateMutationOptions,
   getOwnersMeOperatorRequestCreateMutationOptions,
   getOwnersMeOperatorRequestRetrieveQueryKey,
@@ -18,9 +16,7 @@ export const operatorRequestRepository = {
   create: getOwnersMeOperatorRequestCreateMutationOptions,
   /** Superusers only. */
   list: getOperatorRequestsListQueryOptions,
-  listKey: getOperatorRequestsListQueryKey,
   retrieve: getOperatorRequestsRetrieveQueryOptions,
-  retrieveKey: getOperatorRequestsRetrieveQueryKey,
   decide: getOperatorRequestsUpdateMutationOptions,
 };
 

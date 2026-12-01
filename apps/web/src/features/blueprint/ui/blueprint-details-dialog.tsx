@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
 import { Textarea } from "@mtt/ui/components/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -22,13 +22,10 @@ export type BlueprintDetailsDialogProps = {
 /** Name, description and visibility: the only things a blueprint changes in place. */
 export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [nameError, setNameError] = useState<string | undefined>();
   const update = useMutation({
     ...blueprintRepository.update(),
-    onSuccess: async (row) => {
-      await queryClient.invalidateQueries({ queryKey: blueprintRepository.listKey() });
-      await queryClient.invalidateQueries({ queryKey: blueprintRepository.retrieveKey(row.id) });
+    onSuccess: () => {
       onClose();
     },
     onError: (error) => {

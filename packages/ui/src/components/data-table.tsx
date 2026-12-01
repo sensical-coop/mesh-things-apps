@@ -82,7 +82,7 @@ function fadeMask({ start, end }: { start: boolean; end: boolean }): CSSProperti
 }
 
 /** First, last, the current page and its neighbours; `null` is an ellipsis. */
-export function pageWindow(pageIndex: number, pageCount: number): (number | null)[] {
+function pageWindow(pageIndex: number, pageCount: number): (number | null)[] {
   const shown = [...new Set([0, pageIndex - 1, pageIndex, pageIndex + 1, pageCount - 1])]
     .filter((page) => page >= 0 && page < pageCount)
     .sort((a, b) => a - b);

@@ -2,8 +2,8 @@ import type { MeshTraffic } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
-import { usePortName } from "@/hooks/use-port-name";
-import { ShareDonut } from "./share-donut";
+import { usePortName } from "@/features/mesh-network/use-port-name";
+import { ShareDonut } from "@/components/charts/share-donut";
 
 /** Each Meshtastic port's share of all receptions over the range. */
 export function PacketTypesPanel({ traffic, receptions }: { traffic: MeshTraffic[]; receptions: number }): ReactElement {

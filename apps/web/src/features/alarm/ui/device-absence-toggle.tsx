@@ -1,11 +1,10 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { RiNotificationLine, RiNotificationOffLine } from "@remixicon/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { deviceRepository } from "@/features/device/repository";
-import { useRefreshMeshDevices } from "@/features/mesh/queries";
 
 export type DeviceAbsenceToggleProps = {
   device: DeviceRead;
@@ -17,24 +16,13 @@ export type DeviceAbsenceToggleProps = {
 // confirm-guarded bulk action.
 export function DeviceAbsenceToggle({ device }: DeviceAbsenceToggleProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
-  const refreshMeshDevices = useRefreshMeshDevices();
   const update = useMutation(deviceRepository.update());
 
   function onClick() {
-    update.mutate(
-      {
-        deviceUuid: device.uuid,
-        data: { absence_detection_enabled: !device.absence_detection_enabled },
-      },
-      {
-        onSuccess: () =>
-          Promise.all([
-            refreshMeshDevices(device.mesh_id),
-            queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() }),
-          ]),
-      },
-    );
+    update.mutate({
+      deviceUuid: device.uuid,
+      data: { absence_detection_enabled: !device.absence_detection_enabled },
+    });
   }
 
   return (

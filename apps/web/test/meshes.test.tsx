@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device } from "./fixtures-data.ts";
+import { device, mesh as meshFixture, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -11,13 +11,11 @@ import { API, server } from "./server.ts";
 const ME = ownerProfile();
 const OTHER = ownerProfile({ id: "00000000-0000-4000-8000-000000000002", name: "Ada", email: "ada@example.test" });
 
-function mesh(overrides: Partial<Mesh> = {}): Mesh {
-  return {
-    id: "10000000-0000-4000-8000-000000000001",
-    channel_id: "LongFast",
+/** A mesh as its owner sees it, with the settings the page shows. */
+const mesh = (overrides: Partial<Mesh> = {}): Mesh =>
+  meshFixture({
     psk_b64: "c2VjcmV0LWtleS0xMjM0NTY3ODkwMTIzNDU2Nzg=",
     label: null,
-    owner_id: ME.id,
     is_public: false,
     source_id: null,
     terms_accepted_version: "mesh-1",
@@ -25,13 +23,8 @@ function mesh(overrides: Partial<Mesh> = {}): Mesh {
     paused_at: null,
     discover_gateways: false,
     protocol: "2.8",
-    protocol_status: "current",
-    protocol_sunset: null,
-    created_at: "2026-01-01T00:00:00Z",
-    updated_at: "2026-01-01T00:00:00Z",
     ...overrides,
-  };
-}
+  });
 
 const PROTOCOLS: Protocol[] = [
   { version: "2.8", status: "current", sunset: null, source_ref: "v2.8", is_default: true },
@@ -40,11 +33,11 @@ const PROTOCOLS: Protocol[] = [
 
 /** The routes the meshes page calls; `/terms` answers 404, like a self-hosted instance with no terms. */
 function serve(me: OwnerProfile, meshes: Mesh[]) {
+  serveShell(meshes);
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
     http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
     http.get(`${API}/owners`, () => HttpResponse.json([ME, OTHER].map(({ id, name }): OwnerPublic => ({ id, name, created_at: "2026-01-01T00:00:00Z" })))),
-    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/protocols`, () => HttpResponse.json(PROTOCOLS)),
     // The shell of a superuser also asks what awaits their decision.
@@ -77,13 +70,12 @@ test("creating a mesh sends the typed fields and opens the new mesh", async () =
   serve(ME, []);
   const sent: unknown[] = [];
   const created = mesh({ id: "10000000-0000-4000-8000-0000000000aa", channel_id: "Fresh" });
+  serveDetail(created);
   server.use(
     http.post(`${API}/meshes`, async ({ request }) => {
       sent.push(await request.json());
       return HttpResponse.json(created, { status: 201 });
     }),
-    http.get(`${API}/meshes/${created.id}`, () => HttpResponse.json(created)),
-    http.get(`${API}/meshes/${created.id}/devices`, () => HttpResponse.json([])),
   );
   const { router } = renderApp("/console/meshes");
   const { user, dialog } = await openCreateDialog();
@@ -284,8 +276,6 @@ test("Show in table narrows the devices to the gateways that are down", async ()
       last_seen: "2026-01-01T00:00:00Z",
     }),
   ]);
-  // jsdom has no layout to scroll.
-  Element.prototype.scrollIntoView = () => {};
   renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 

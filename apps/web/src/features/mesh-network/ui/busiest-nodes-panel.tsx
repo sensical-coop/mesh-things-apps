@@ -2,9 +2,8 @@ import type { DeviceRead, MeshNodeTraffic } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
-import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
-import { ShareDonut } from "./share-donut";
+import { ShareDonut } from "@/components/charts/share-donut";
 
 /** The nodes that sent the most packets, against every packet sent on the mesh. */
 export function BusiestNodesPanel({
@@ -32,7 +31,7 @@ export function BusiestNodesPanel({
         <ShareDonut
           label={title}
           unit={formatMessage({ id: "page.meshes.detail.network.nodes.unit", defaultMessage: "packets" })}
-          slices={nodes.map((row) => ({ name: trafficNodeLabel(row, byUuid, deviceTitle), value: row.packets }))}
+          slices={nodes.map((row) => ({ name: trafficNodeLabel(row, byUuid), value: row.packets }))}
           total={packets}
         />
       ) : (

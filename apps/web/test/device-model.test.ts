@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import type { DeviceRead } from "@mtt/contracts";
+import { device as deviceFixture } from "./fixtures-data.ts";
 import {
   deviceLastSeen,
   devicePosition,
@@ -8,40 +8,22 @@ import {
   deviceTitle,
 } from "../src/features/device/model.ts";
 
-const device = {
+const device = deviceFixture({
   uuid: "33333333-3333-4333-8333-333333333333",
   node_id: 1,
   mesh_id: "11111111-1111-4111-8111-111111111111",
   label: "Gateway",
   is_gateway: true,
-  is_allowed: true,
   absence_detection_enabled: true,
   admin_keys_b64: [],
-  latitude: null,
-  longitude: null,
-  location_overridden: false,
   name: "Hill GW",
   short_name: "HGW",
   hardware_type: "tbeam",
   role: "ROUTER",
-  nodeinfo_overridden: false,
   reading_interval_seconds: 300,
   publish_interval_seconds: 300,
-  telemetry_variant_ids: [],
-  last_seen: null,
-  discovered_at: null,
   protocol: "2.8",
-  observed_protocol: null,
-  observed_protocol_at: null,
-  firmware_version: null,
-  firmware_protocol: null,
-  firmware_seen_at: null,
-  region: null,
-  modem_preset: null,
-  protocol_mismatch: false,
-  created_at: "2026-01-01T00:00:00Z",
-  updated_at: "2026-01-01T00:00:00Z",
-} satisfies DeviceRead;
+});
 
 test("deviceTitle prefers the node name over a role-like label", () => {
   assert.equal(deviceTitle(device), "Hill GW");

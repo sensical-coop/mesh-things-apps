@@ -1,15 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
+import { useIntl } from "react-intl";
 import { termsLocale } from "./model";
-import { termsRepository } from "./repository";
+import { accountTermsQuery, termsRepository } from "./repository";
 
-export function useMeshTermsQuery(intlLocale: string, enabled = true) {
-  return useQuery({ ...termsRepository.mesh({ locale: termsLocale(intlLocale) }), enabled });
+export function useAccountTermsQuery() {
+  const { locale } = useIntl();
+  return useQuery(accountTermsQuery(termsLocale(locale)));
 }
 
-export function useSourceTermsQuery(intlLocale: string, enabled = true) {
-  return useQuery({ ...termsRepository.source({ locale: termsLocale(intlLocale) }), enabled });
+export function useMeshTermsQuery(enabled = true) {
+  const { locale } = useIntl();
+  return useQuery({ ...termsRepository.mesh({ locale: termsLocale(locale) }), enabled });
 }
 
-export function useSinkTermsQuery(intlLocale: string, enabled = true) {
-  return useQuery({ ...termsRepository.sink({ locale: termsLocale(intlLocale) }), enabled });
+export function useSourceTermsQuery(enabled = true) {
+  const { locale } = useIntl();
+  return useQuery({ ...termsRepository.source({ locale: termsLocale(locale) }), enabled });
+}
+
+export function useSinkTermsQuery(enabled = true) {
+  const { locale } = useIntl();
+  return useQuery({ ...termsRepository.sink({ locale: termsLocale(locale) }), enabled });
 }

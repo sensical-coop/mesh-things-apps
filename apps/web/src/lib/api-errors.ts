@@ -33,3 +33,11 @@ export function formLevelMessage(error: unknown): string | undefined {
   const { detail, fields } = readApiError(error);
   return fields.non_field_errors ?? detail;
 }
+
+/** Every message in an error body, however DRF nested it (`{steps: [{function_name: [...]}]}`, or a bare list). */
+export function errorMessages(error: unknown): string[] {
+  if (typeof error === "string") return [error];
+  if (Array.isArray(error)) return error.flatMap(errorMessages);
+  if (typeof error !== "object" || error === null) return [];
+  return Object.entries(error).flatMap(([key, value]) => (key === "status" ? [] : errorMessages(value)));
+}

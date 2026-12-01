@@ -62,9 +62,9 @@ Alias Vite `@` → `apps/web/src`. Import de primitivas: `@mtt/ui/…`, nunca co
 apps/web/
   components.json          # CLI shadcn: ui → @mtt/ui/components/ui (escribe en packages/ui)
   src/
-    main.tsx               # QueryClient + TooltipProvider + <Layout router={router} />
+    main.tsx               # <Layout router={router} queryClient={createQueryClient()} />
     styles.css             # Tailwind; @source de @mtt/ui
-    layout.tsx             # Layout (RouterProvider) + Shell (consola)
+    layout.tsx             # Layout (QueryClient, idioma, Intl, Tooltip, RouterProvider) + Shell (consola)
     footer.tsx
     router/
       router.ts            # paths + href()
@@ -72,8 +72,10 @@ apps/web/
       index.ts             # reexporta routes, href  (no el instance)
     components/            # piezas de producto, no primitivas
       form/                # form-field, form-number, form-select, form-checkbox
-      kpi/                 # kpi, kpi-panel + helpers kpi-icon.ts, kpi-shell.ts
-      series/              # series-plot, series-chart
+      kpi/                 # kpi + helpers kpi-icon.ts, kpi-shell.ts
+      series/              # series-plot, sparkline, fill-gaps.ts
+      charts/              # share-donut, series-colors.ts
+      map/                 # map-fit, map-legend, state-pin
       brand.tsx            # logo + pageWidth
       flag.tsx
       modal.tsx
@@ -81,6 +83,9 @@ apps/web/
       status-copy.tsx
     lib/                   # sin JSX
       format.ts
+      time.ts              # parseWindowMs, días UTC
+      query-client.ts      # createQueryClient: defaults y refresco tras mutación
+      api-errors.ts        # errores DRF → mensajes
       page-heading.ts
       dialog-actions.ts
     features/<name>/
@@ -108,18 +113,19 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 | Paths | `src/router/router.ts` | `Object.freeze` de rutas absolutas y `consoleChild`. `href(path, params)` sustituye `$param`. Nadie pega `"/console/…"` en JSX. Import de paths: `@/router`. |
 | Árbol | `src/router/app-router.tsx` | `createRootRoute` → landing `/`, login `/login`, consola `/console` (`Shell`) + hijos. El fichero se llama `app-router.tsx` **a propósito**: Darwin no admite `router.ts` y `router.tsx` en el mismo directorio. |
 | Instance | `export const router` en `app-router.tsx` | Solo `main.tsx` lo monta. `index.ts` no lo reexporta. |
-| Layout | `src/layout.tsx` | `Layout` = `RouterProvider` (prop `router`). `Shell` = auth gate (`authRepository.me`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + una columna de ancho único (`max-w-360`) con `ConsoleBreadcrumbs`, `main#main-content` con `<Outlet />` y `Footer`. Las páginas no fijan ancho. Única excepción a “un componente por fichero”. |
+| Layout | `src/layout.tsx` | `Layout` = proveedores (`QueryClientProvider`, idioma + `IntlProvider`, `TooltipProvider`) + `RouterProvider` (props `router`, `queryClient`). `Shell` = auth gate (`useMeQuery`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + una columna de ancho único (`max-w-360`) con `ConsoleBreadcrumbs`, `main#main-content` con `<Outlet />` y `Footer`. Las páginas no fijan ancho. Única excepción a “un componente por fichero”. |
 | Chrome de consola | `src/components/console-*.tsx`, `src/hooks/use-console-nav.ts`, `src/hooks/use-breadcrumb-label.ts` | Rail, navegación, breadcrumb, preferencias y cuenta. El look (Figtree, grises Fresh) cuelga de `data-console-shell` en `styles.css`. No hay carpeta `chrome/`. |
 | Brand | `src/components/brand.tsx` | Logo y `pageWidth`. |
 | KPI / series | `src/components/kpi/`, `src/components/series/` | Un componente por `.tsx`. Helpers sin UI en `.ts` junto al KPI. |
 | Forms de app | `src/components/form/` | Wrappers de producto. Inputs shadcn en `@mtt/ui`. |
 | Format | `src/lib/format.ts` | Fechas, duraciones, números. |
+| Cache | `src/lib/query-client.ts` | Toda mutación que acaba bien invalida la cache entera (`MutationCache.onSettled`), después de su propio `onSuccess`: un diálogo no invalida claves a mano. Excepciones: login/signup esperan `useRefreshMe` antes de navegar. |
 | Shader login | `src/pages/login/shader-backdrop.tsx` | Cinta WebGL detrás de la tarjeta. **No** es `DialogOverlay` (`@mtt/ui/components/ui/dialog`). |
 | Feature HTTP | `src/features/<name>/repository.ts` | Único sitio de esa feature que importa `@mtt/contracts/query` (y SDK auth). |
 | Presentación | `src/features/<name>/model.ts` | Títulos, etiquetas, orden de pintado. Adapta el DTO y llama a las reglas de `@mtt/domain`. Sin fetch. |
-| UI de feature | `src/features/<name>/ui/` | Solo si se reutiliza en varias rutas (badges de device). Piezas de una sola página van junto a `page.tsx`. |
+| UI de feature | `src/features/<name>/ui/` | Solo si se reutiliza en varias rutas (badges de device). Piezas de una sola página van junto a `page.tsx`, y también lo que compone varias features (p. ej. `pages/devices/detail/channel-actions-menu.tsx`): una feature no importa la `ui/` de otra que la importe a ella. |
 | Página | `src/pages/<ruta>/` | Mismo nivel que `features/`. `home/`, `login/`, `meshes/`, `devices/`, `blueprints/`. `route.ts` + `page.tsx`. Extra de detalle (p. ej. `chart-range.ts`) vive en esa carpeta. La landing no es una feature. |
-| Tests | `apps/web/test/` | `format`, `router`, `device-model`, `chart-range`. Importan `../src/…`. |
+| Tests | `apps/web/test/` | Modelos puros (`*.test.ts`) y páginas enteras con `renderApp(path)` contra MSW (`*.test.tsx`). Fixtures en `fixtures-data.ts`. Importan `../src/…`. |
 
 **Un componente por fichero.** Un `.tsx` de app exporta **un** componente React. Tipos y helpers de ese componente pueden ir al mismo fichero; un segundo componente va a otro archivo. Helpers sin JSX → `src/lib/` (o un `.ts` colocalizado si solo lo usa esa carpeta).
 
@@ -137,7 +143,7 @@ El OpenAPI de la API es el contrato. Zod **no se escribe a mano** para shapes Op
 | `packages/contracts/src/generated/` | Output Orval: `api.ts` (cliente + TanStack Query) y `model.zod.ts`. No editar. |
 | `@mtt/contracts` | Schema Zod y tipo con el nombre del componente (`MeshCreateRequest`, `DeviceRead`, …). Un body distinto de la respuesta tiene su `<Nombre>Request`. |
 | `@mtt/contracts/api` | Funciones fetch, `get*QueryOptions`, `get*QueryKey`, `get*MutationOptions`. Solo en `features/<name>/repository.ts`. |
-| `@mtt/contracts/runtime` | `apiFetch`, el mutator de Orval: base URL (`VITE_API_URL`), cookie, cabecera CSRF, `parse` de la respuesta, error DRF con `status`. |
+| `@mtt/contracts/runtime` | `apiFetch`, el mutator de Orval: base URL (`VITE_API_URL`), cookie, cabecera CSRF (pide `/owners/csrf-cookie` antes de la primera petición no segura si falta la cookie), `parse` de la respuesta, error DRF con `status`. |
 | `apps/web` forms | `safeParse` del schema del body |
 | `packages/domain` | Nada de Zod. Funciones sobre formas planas; el `model.ts` de la web adapta el DTO |
 

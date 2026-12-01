@@ -6,10 +6,10 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { usePortName } from "@/hooks/use-port-name";
+import { usePortName } from "@/features/mesh-network/use-port-name";
 import { readingsRepository } from "@/features/readings/repository";
-import { windowMs } from "../model";
-import { ShareDonut } from "./share-donut";
+import { parseWindowMs } from "@/lib/time";
+import { ShareDonut } from "@/components/charts/share-donut";
 import { useStatsRange } from "./stats-range-bar";
 
 /** What a device transmitted over the range: packets over time beside their kinds. */
@@ -82,7 +82,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     <div className="grid gap-3 lg:grid-cols-3">
       <PanelFrame className="lg:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
-          <SeriesPlot points={data.points} seriesLabel={chartTitle} windowMs={windowMs(data.window)} legend={false} partialLast />
+          <SeriesPlot points={data.points} seriesLabel={chartTitle} windowMs={parseWindowMs(data.window)} legend={false} partialLast />
         ) : (
           <StatusCopy>
             {formatMessage({

@@ -29,7 +29,7 @@ export const termsRepository = {
   /** Account terms, accepted at signup; readable without an account. They don't lapse. */
   account: getTermsRetrieveQueryOptions,
   /** Mesh terms, accepted per mesh on the default broker. */
-  mesh: getMeshesTermsRetrieveQueryOptions,
+  mesh: (query: { locale: TermsLocale }) => ({ ...getMeshesTermsRetrieveQueryOptions(query), staleTime: 5 * 60_000 }),
   /** Source terms, accepted per source; operators only. */
   source: getSourcesTermsRetrieveQueryOptions,
   /** Sink terms, accepted per sink; operators only. */

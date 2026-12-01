@@ -4,6 +4,18 @@ import { nitro } from "nitro/vite";
 import { request } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { defineConfig, loadEnv, type Plugin } from "vite";
+// Relative, so the config bundle inlines them: Node can't import the package's .ts exports.
+import { localeInitScript } from "../../packages/ui/src/lib/locale.ts";
+import { themeInitScript } from "../../packages/ui/src/theme.ts";
+
+// Theme and language land on <html> before first paint, from the code that switches them later.
+function initScripts(): Plugin {
+  return {
+    name: "init-scripts",
+    transformIndexHtml: () =>
+      [themeInitScript, localeInitScript].map((children) => ({ tag: "script", children, injectTo: "head" as const })),
+  };
+}
 
 // Production serves /docs from the docs app through Caddy. In dev the same path is piped to
 // the docs dev server here, ahead of Nitro, which would otherwise answer with the SPA.
@@ -83,5 +95,6 @@ export default defineConfig({
     nitro(),
     react(),
     tailwindcss(),
+    initScripts(),
   ],
 });

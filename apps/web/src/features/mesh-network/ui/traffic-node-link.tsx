@@ -1,7 +1,6 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { deviceTitle } from "@/features/device/model";
 import { routes } from "@/router";
 import { trafficNodeLabel } from "../model";
 
@@ -13,7 +12,7 @@ export function TrafficNodeLink({
   node: { node_id: number; device_uuid: string | null };
   byUuid: Map<string, DeviceRead>;
 }): ReactElement {
-  const text = trafficNodeLabel(node, byUuid, deviceTitle);
+  const text = trafficNodeLabel(node, byUuid);
   return node.device_uuid ? (
     <Link
       to={routes.device}

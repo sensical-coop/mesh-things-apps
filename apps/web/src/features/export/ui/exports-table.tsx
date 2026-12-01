@@ -5,7 +5,7 @@ import { RiCalendarLine, RiCalendarScheduleLine, RiDownloadLine, RiHardDrive3Lin
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
-import { formatBytes } from "@/features/archive/model";
+import { formatBytes } from "@/lib/format";
 import { progressOf } from "@/features/export/model";
 import { isActive } from "@mtt/domain/export/Export";
 import { ExportStatus } from "@mtt/domain/export/status";

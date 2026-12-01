@@ -2,7 +2,7 @@ import type { DeviceMeasurement, DevicePostprocessing, PostprocessingBlueprint }
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -10,13 +10,12 @@ import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { PREFIX_PATTERN } from "@mtt/domain/blueprint/refs";
-import { errorMessages, versionOutputFields } from "@/features/blueprint/model";
+import { DERIVED_PREFIX, PREFIX_PATTERN } from "@mtt/domain/blueprint/refs";
+import { versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
-import { deviceRepository } from "@/features/device/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
-import { readApiError } from "@/lib/api-errors";
+import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 const AUTO = "__auto__";
@@ -43,7 +42,6 @@ export function PostprocessingDialog({
   onClose,
 }: PostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [blueprintId, setBlueprintId] = useState(postprocessing?.blueprint_id ?? "");
   const [versionNumber, setVersionNumber] = useState<number | null>(postprocessing?.blueprint_version ?? null);
   const [bindings, setBindings] = useState<Record<string, string>>(() => ({ ...postprocessing?.input_bindings }));
@@ -58,11 +56,7 @@ export function PostprocessingDialog({
   const version = newest.find((row) => row.number === versionNumber) ?? newest[0];
   const channels = bindableChannels(measurements, postprocessing?.id);
 
-  async function saved() {
-    await queryClient.invalidateQueries({ queryKey: postprocessingRepository.listKey(deviceUuid) });
-    await queryClient.invalidateQueries({ queryKey: deviceRepository.measurementsKey(deviceUuid) });
-    await queryClient.invalidateQueries({ queryKey: deviceRepository.retrieveKey(deviceUuid) });
-    await queryClient.invalidateQueries({ queryKey: blueprintRepository.listKey() });
+  function saved() {
     onClose();
   }
 
@@ -249,7 +243,7 @@ export function PostprocessingDialog({
                   id: "feature.postprocessing.dialog.prefixHint",
                   defaultMessage: "Needed to attach a blueprint twice. Output: {channels}.",
                 },
-                { channels: outputFields.map((field) => `derived.${prefix}${field}`).join(", ") },
+                { channels: outputFields.map((field) => `${DERIVED_PREFIX}${prefix}${field}`).join(", ") },
               )}
               error={fieldErrors.output_prefix}
             >

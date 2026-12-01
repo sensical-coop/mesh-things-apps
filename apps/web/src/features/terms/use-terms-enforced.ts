@@ -1,8 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
-import { useIntl } from "react-intl";
 import { readApiError } from "@/lib/api-errors";
-import { termsEnforcedFrom, termsLocale } from "@/features/terms/model";
-import { accountTermsQuery } from "@/features/terms/repository";
+import { termsEnforcedFrom } from "@/features/terms/model";
+import { useAccountTermsQuery } from "@/features/terms/queries";
 
 /**
  * Whether this instance asks for terms: `true`, `false` (a self-hosted instance with
@@ -10,8 +8,7 @@ import { accountTermsQuery } from "@/features/terms/repository";
  * enforced. Readable without an account, so signup can use it too.
  */
 export function useTermsEnforced(): boolean | undefined {
-  const { locale } = useIntl();
-  const account = useQuery(accountTermsQuery(termsLocale(locale)));
+  const account = useAccountTermsQuery();
   return termsEnforcedFrom({
     loaded: account.data !== undefined,
     errorStatus: account.error ? readApiError(account.error).status : undefined,

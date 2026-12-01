@@ -1,7 +1,7 @@
 import { RiArrowDownSLine } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "@/lib/intl-tags";
+import { richTextValues } from "./rich-text";
 import { LandingReveal } from "./reveal";
 
 const faqs = [

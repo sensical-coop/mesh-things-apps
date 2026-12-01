@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Map, MapControls, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { RiMapPinLine } from "@remixicon/react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { HintTooltip } from "@/components/hint-tooltip";
@@ -32,7 +32,6 @@ export type DeviceLocationFrameProps = {
 
 export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocationFrameProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [draft, setDraft] = useState<LngLat | null>(null);
   const [editing, setEditing] = useState(false);
   const saved: LngLat | null =
@@ -40,12 +39,8 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   const pin = editing ? (draft ?? saved) : saved;
   const update = useMutation({
     ...deviceRepository.update(),
-    onSuccess: async () => {
+    onSuccess: () => {
       if (!device) return;
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.listKey() });
-      await queryClient.invalidateQueries({
-        queryKey: deviceRepository.retrieveKey(device.uuid),
-      });
       stopEditing();
     },
   });

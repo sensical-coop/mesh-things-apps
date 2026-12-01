@@ -8,12 +8,10 @@ export function AlarmBellButton({
   deviceUuid,
   channel,
   label,
-  className,
 }: {
   deviceUuid: string;
   channel: string;
   label: string;
-  className?: string;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
@@ -25,7 +23,6 @@ export function AlarmBellButton({
         variant="secondary"
         iconOnly
         leadingIcon={RiBellLine}
-        className={className}
         aria-label={formatMessage({ id: "feature.alarm.bellButton.label", defaultMessage: "Alarms for {label}" }, { label })}
         onClick={() => setOpen(true)}
       />

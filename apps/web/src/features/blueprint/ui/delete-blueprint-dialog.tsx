@@ -1,6 +1,6 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
@@ -12,18 +12,17 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 export type DeleteBlueprintDialogProps = {
   blueprint: PostprocessingBlueprint | null;
   onClose: () => void;
-  onDeleted?: () => void;
+  onDeleted?: () => void | Promise<void>;
 };
 
 export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteBlueprintDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const destroy = useMutation({
     ...blueprintRepository.destroy(),
+    // Awaited, so the page has left the deleted blueprint before the cache refetches every query.
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: blueprintRepository.listKey() });
-      onDeleted?.();
       onClose();
+      await onDeleted?.();
     },
   });
   const inUse = destroy.error ? readApiError(destroy.error).status === 409 : false;

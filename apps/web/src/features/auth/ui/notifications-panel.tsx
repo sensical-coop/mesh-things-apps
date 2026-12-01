@@ -1,8 +1,8 @@
 import { OwnerUpdate } from "@mtt/contracts";
 import { Checkbox } from "@mtt/ui/components/ui/checkbox";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -32,14 +32,12 @@ const sectionTitleClass = "text-body-medium text-text-primary";
  */
 export function NotificationsPanel(): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const { me, isOperator } = useMe();
   const [error, setError] = useState<string | null>(null);
   const update = useMutation({
     ...authRepository.update(),
-    onSuccess: async () => {
+    onSuccess: () => {
       setError(null);
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
     },
     onError: (failure) => {
       const fields = readApiError(failure).fields;

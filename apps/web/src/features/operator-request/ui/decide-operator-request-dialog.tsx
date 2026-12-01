@@ -2,7 +2,7 @@ import { OperatorRequestDecision as OperatorRequestDecisionSchema, type Operator
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Textarea } from "@mtt/ui/components/ui/textarea";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -10,7 +10,6 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { authRepository } from "@/features/auth/repository";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 import { OperatorRequestDecision } from "@mtt/domain/operator-request/status";
 
@@ -27,17 +26,10 @@ export function DecideOperatorRequestDialog({
   onClose,
 }: DecideOperatorRequestDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const decide = useMutation({
     ...operatorRequestRepository.decide(),
-    onSuccess: async (decided) => {
-      await queryClient.invalidateQueries({ queryKey: operatorRequestRepository.listKey() });
-      await queryClient.invalidateQueries({
-        queryKey: operatorRequestRepository.retrieveKey(decided.id),
-      });
-      // The requester's role changed; the owner directory shows it.
-      await queryClient.invalidateQueries({ queryKey: authRepository.listKey() });
+    onSuccess: () => {
       close();
     },
     onError: (error) => setErrors(readApiError(error).fields),

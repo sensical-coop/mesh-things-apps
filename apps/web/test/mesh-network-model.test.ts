@@ -2,6 +2,10 @@ import type { Traceroute } from "@mtt/contracts";
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
+  confirmedRelays,
+  hullAreaKm2,
+  linkGraph,
+  positionTrack,
   deviceNeighbours,
   expectedPerHour,
   fillHops,
@@ -16,15 +20,7 @@ import {
   tracerouteSummary,
   trafficNodeLabel,
   weakestHop,
-  windowMs,
 } from "../src/features/mesh-network/model.ts";
-
-test("windowMs reads the API's bucket sizes", () => {
-  assert.equal(windowMs("1m"), 60_000);
-  assert.equal(windowMs("15m"), 900_000);
-  assert.equal(windowMs("6h"), 21_600_000);
-  assert.equal(windowMs("soon"), null);
-});
 
 const kind = (name: string, receptions: number, points: [string, number][]) => ({
   portnum: 1,
@@ -99,9 +95,8 @@ test("portnumLabel turns the Meshtastic name into words", () => {
 test("trafficNodeLabel names registered nodes and falls back to the hex node ID", () => {
   const device = { uuid: "u1", name: "Hilltop" } as never;
   const devices = new Map([["u1", device]]);
-  const title = (d: { name: string | null }) => d.name ?? "";
-  assert.equal(trafficNodeLabel({ node_id: 1, device_uuid: "u1" }, devices, title), "Hilltop");
-  assert.equal(trafficNodeLabel({ node_id: 0x1a2b3c4d, device_uuid: null }, devices, title), "!1a2b3c4d");
+  assert.equal(trafficNodeLabel({ node_id: 1, device_uuid: "u1" }, devices), "Hilltop");
+  assert.equal(trafficNodeLabel({ node_id: 0x1a2b3c4d, device_uuid: null }, devices), "!1a2b3c4d");
 });
 
 const link = (from_node: number, to_node: number, overrides: Record<string, unknown> = {}) =>
@@ -243,8 +238,7 @@ test("nodeHex pads to eight digits", () => {
   assert.equal(nodeHex(0xabcd), "!0000abcd");
 });
 
-test("hullAreaKm2 measures the hull, ignoring points inside it", async () => {
-  const { hullAreaKm2 } = await import("../src/features/mesh-network/model.ts");
+test("hullAreaKm2 measures the hull, ignoring points inside it", () => {
   // About 1.11 km by 1.11 km at the equator, with one point in the middle.
   const square: [number, number][] = [[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01], [0.005, 0.005]];
   assert.ok(Math.abs(hullAreaKm2(square)! - 1.239) < 0.01);
@@ -252,14 +246,12 @@ test("hullAreaKm2 measures the hull, ignoring points inside it", async () => {
   assert.equal(hullAreaKm2([[0, 0], [1, 1], [2, 2]]), null);
 });
 
-test("confirmedRelays keeps candidates the gateway heard", async () => {
-  const { confirmedRelays } = await import("../src/features/mesh-network/model.ts");
+test("confirmedRelays keeps candidates the gateway heard", () => {
   const links = [link(0x114d, 100), link(0x224d, 200), link(100, 0x334d)];
   assert.deepEqual([...confirmedRelays([0x114d, 0x224d, 0x334d], 100, links)], [0x114d]);
 });
 
-test("positionTrack pairs latitude and longitude by time, oldest first", async () => {
-  const { positionTrack } = await import("../src/features/mesh-network/model.ts");
+test("positionTrack pairs latitude and longitude by time, oldest first", () => {
   const lat = [
     { time: "2026-10-01T02:00:00Z", value: 41.2 },
     { time: "2026-10-01T01:00:00Z", value: 41.1 },
@@ -276,8 +268,7 @@ test("positionTrack pairs latitude and longitude by time, oldest first", async (
   ]);
 });
 
-test("linkGraph lists every node once", async () => {
-  const { linkGraph } = await import("../src/features/mesh-network/model.ts");
+test("linkGraph lists every node once", () => {
   const graph = linkGraph([
     { key: "1-2", a: 1, b: 2, snr: 3, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
     { key: "2-3", a: 2, b: 3, snr: 1, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
@@ -289,8 +280,7 @@ test("linkGraph lists every node once", async () => {
   assert.equal(graph.edges.length, 2);
 });
 
-test("linkGraph marks a route's hops and adds those no link covers", async () => {
-  const { linkGraph } = await import("../src/features/mesh-network/model.ts");
+test("linkGraph marks a route's hops and adds those no link covers", () => {
   const graph = linkGraph(
     [
       { key: "1-2", a: 1, b: 2, snr: 3, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
@@ -312,8 +302,7 @@ test("linkGraph marks a route's hops and adds those no link covers", async () =>
   );
 });
 
-test("positionTrack skips fixes MapLibre would reject", async () => {
-  const { positionTrack } = await import("../src/features/mesh-network/model.ts");
+test("positionTrack skips fixes MapLibre would reject", () => {
   const lat = [
     { time: "2026-10-01T00:00:00Z", value: 41.38 },
     { time: "2026-10-01T00:01:00Z", value: 913 },

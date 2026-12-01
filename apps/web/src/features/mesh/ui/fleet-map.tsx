@@ -12,11 +12,11 @@ import type { Feature, FeatureCollection, Point } from "geojson";
 import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
-import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceMapLegend } from "@/features/device/ui/map-legend";
+import { FitToPoints } from "@/components/map/map-fit";
+import { DeviceMapLegend } from "@/components/map/map-legend";
 import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
-import { DeviceStatePin } from "@/features/device/ui/state-pin";
-import { tokenColor } from "@/features/mesh-network/token-color";
+import { DeviceStatePin } from "@/components/map/state-pin";
+import { tokenColor } from "@/lib/token-color";
 import { useFormatters } from "@/hooks/use-formatters";
 
 export type FleetPoint = { device: DeviceRead; lng: number; lat: number };

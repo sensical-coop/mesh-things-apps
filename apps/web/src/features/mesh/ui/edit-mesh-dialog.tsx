@@ -2,7 +2,7 @@ import { MeshUpdate, type Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -20,8 +20,7 @@ import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { termsStanding } from "@mtt/domain/terms/Terms";
 import { TermsStanding } from "@mtt/domain/terms/status";
-import { termsLocale } from "@/features/terms/model";
-import { termsRepository } from "@/features/terms/repository";
+import { useMeshTermsQuery } from "@/features/terms/queries";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { ProtocolField } from "@/features/mesh/ui/protocol-field";
@@ -31,7 +30,6 @@ export function EditMeshDialog({
   mesh,
   open,
   onClose,
-  onSaved,
 }: {
   mesh: Pick<
     Mesh,
@@ -49,10 +47,8 @@ export function EditMeshDialog({
   >;
   open: boolean;
   onClose: () => void;
-  onSaved?: () => void | Promise<void>;
 }): ReactElement {
-  const { formatMessage, locale } = useIntl();
-  const queryClient = useQueryClient();
+  const { formatMessage } = useIntl();
   const { isOperator, meId } = useMe();
   // The API shows and accepts a source only from the mesh's owner, and only
   // operators have sources to pick; `/sources` lists just the caller's own.
@@ -104,34 +100,14 @@ export function EditMeshDialog({
   };
   const update = useMutation({
     ...meshRepository.update(),
-    onSuccess: async (_saved, { data }) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: meshRepository.listKey() }),
-        queryClient.invalidateQueries({ queryKey: meshRepository.retrieveKey(mesh.id) }),
-        // The mesh's protocol decides every device's `protocol_mismatch`.
-        ...(data?.protocol === undefined
-          ? []
-          : [
-              queryClient.invalidateQueries({ queryKey: meshRepository.devicesKey(mesh.id) }),
-              queryClient.invalidateQueries({
-                predicate: (query) => String((query.queryKey[0] as { _id?: unknown })?._id ?? "").startsWith("devices"),
-              }),
-            ]),
-      ]);
-      await onSaved?.();
-      close();
-    },
+    onSuccess: close,
     onError: (error) => setErrors(readApiError(error).fields),
   });
   const updateStatus = update.error ? readApiError(update.error).status : undefined;
   // Moving onto the default broker needs the mesh terms, unless the mesh holds a current acceptance.
-  // A self-hosted instance asks for no terms; unknown counts as enforced.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
-  const meshTerms = useQuery({
-    ...termsRepository.mesh({ locale: termsLocale(locale) }),
-    enabled: enforced === true && canPickSource && currentSource !== null,
-  });
+  const meshTerms = useMeshTermsQuery(enforced === true && canPickSource && currentSource !== null);
   const standing = termsStanding({
     acceptedVersion: mesh.terms_accepted_version ?? null,
     expiresAt: mesh.terms_expires_at ?? null,

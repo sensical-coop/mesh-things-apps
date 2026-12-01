@@ -5,12 +5,12 @@ import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { PanelFrame } from "@/components/panel-frame";
-import { FitToPoints } from "@/features/device/ui/map-fit";
+import { FitToPoints } from "@/components/map/map-fit";
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { deviceTitle } from "@/features/device/model";
 import { readingsRepository } from "@/features/readings/repository";
 import { positionTrack } from "../model";
-import { tokenColor } from "../token-color";
+import { tokenColor } from "@/lib/token-color";
 import { useStatsRange } from "./stats-range-bar";
 
 /** Where a device reported itself over the range, as a track ending at its latest position; nothing if it never did. */

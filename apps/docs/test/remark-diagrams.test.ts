@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { remarkDiagrams, renderDiagram } from "../src/lib/remark-diagrams.ts";
+import { remarkDiagrams } from "../src/lib/remark-diagrams.ts";
 
-test("renderDiagram drops the embedded stylesheet and keeps the colour variables", () => {
-  const svg = renderDiagram("flowchart LR\n  a[\"Gateway\"] --> b[\"Decoder\"]");
-  assert.match(svg, /^<svg /);
+test("a diagram's SVG drops the embedded stylesheet and keeps the colour variables", () => {
+  const tree = { type: "root", children: [{ type: "code", lang: "mermaid", value: "flowchart LR\n  a[\"Gateway\"] --> b[\"Decoder\"]" }] };
+  remarkDiagrams()(tree);
+  const svg = JSON.stringify(tree.children[0]);
+  assert.match(svg, /"value":"<svg /);
   assert.doesNotMatch(svg, /<style>|@import/);
   assert.match(svg, /--fg:var\(--diagram-fg\)/);
   assert.match(svg, />Gateway</);

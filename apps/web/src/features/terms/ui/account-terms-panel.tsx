@@ -7,7 +7,7 @@ import { TermsStanding } from "@mtt/domain/terms/status";
 import { useMe } from "@/features/auth/use-me";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
-import { TermsRow } from "@/features/terms/ui/terms-row";
+import { DetailItem } from "@/components/detail-item";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 
 /** Profile: the account terms accepted at signup. Mesh and source terms live on each mesh and source. */
@@ -45,25 +45,25 @@ export function AccountTermsPanel(): ReactElement | null {
           <div className="flex flex-col gap-4">
             {accepted ? (
               <dl className="grid gap-3 sm:grid-cols-3">
-                <TermsRow
+                <DetailItem
                   label={formatMessage({ id: "feature.terms.account.document", defaultMessage: "Document" })}
                   value={formatMessage({
                     id: "feature.terms.account.documentValue",
                     defaultMessage: "Terms of Use and Privacy Policy",
                   })}
                 />
-                <TermsRow
+                <DetailItem
                   label={formatMessage({ id: "feature.terms.account.version", defaultMessage: "Version" })}
                   value={<span className="font-mono">{me?.terms_accepted_version}</span>}
                 />
-                <TermsRow
+                <DetailItem
                   label={formatMessage({ id: "feature.terms.account.acceptedOn", defaultMessage: "Accepted on" })}
                   value={me?.terms_accepted_at ? formatDate(me.terms_accepted_at, { dateStyle: "long" }) : "—"}
                 />
               </dl>
             ) : null}
             {notice ? <StatusCopy>{notice}</StatusCopy> : null}
-            {standing === "ok" ? null : (
+            {standing === TermsStanding.Ok ? null : (
               <div>
                 <Button type="button" size="small" onClick={() => setOpen(true)}>
                   {formatMessage({ id: "feature.terms.account.review", defaultMessage: "Review and accept" })}

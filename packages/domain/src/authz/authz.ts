@@ -27,7 +27,6 @@ export function canWriteBlueprint(actor: Principal, blueprint: Shareable): boole
   return actor.role === "superuser" || (blueprint.ownerId !== null && blueprint.ownerId === actor.id);
 }
 
-/** A device may run its mesh owner's blueprints and public ones. */
 export function canAttachBlueprint(actor: Principal, blueprint: Shareable, meshOwnerId: string): boolean {
   return actor.role === "superuser" || blueprint.isPublic || blueprint.ownerId === meshOwnerId;
 }
@@ -48,12 +47,10 @@ export function canRequestOperator(actor: Principal): boolean {
   return actor.isActive && actor.role === "owner";
 }
 
-/** Superusers approve or reject operator requests. */
 export function canDecideOperatorRequests(actor: Principal): boolean {
   return actor.isActive && actor.role === "superuser";
 }
 
-/** The schedule of stored-readings deletions: superusers only. */
 export function canSeeDataDeletions(actor: Principal): boolean {
   return actor.isActive && actor.role === "superuser";
 }

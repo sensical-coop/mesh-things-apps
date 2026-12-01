@@ -4,9 +4,6 @@ import { BrandMark } from "@mtt/ui/components/brand";
 import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { routes } from "@/router";
 
-/**
- * Top bar for the standalone auth pages (login/signup)
- */
 export function AuthHeader(): ReactElement {
   return (
     <header className="absolute inset-x-0 top-0 z-10 h-16 w-full px-4 pt-[env(safe-area-inset-top)] sm:h-20 sm:px-6">

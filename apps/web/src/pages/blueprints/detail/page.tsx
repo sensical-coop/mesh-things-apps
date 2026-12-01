@@ -138,7 +138,7 @@ export function BlueprintPage(): ReactElement {
       <DeleteBlueprintDialog
         blueprint={deleting && row ? row : null}
         onClose={() => setDeleting(false)}
-        onDeleted={() => void navigate({ to: routes.blueprints })}
+        onDeleted={() => navigate({ to: routes.blueprints })}
       />
     </>
   );

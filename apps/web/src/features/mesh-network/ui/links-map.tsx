@@ -13,12 +13,12 @@ import type { Feature, FeatureCollection, Point } from "geojson";
 import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { deviceTitle, isDeviceLive } from "@/features/device/model";
-import { FitToPoints } from "@/features/device/ui/map-fit";
-import { DeviceMapLegend } from "@/features/device/ui/map-legend";
+import { FitToPoints } from "@/components/map/map-fit";
+import { DeviceMapLegend } from "@/components/map/map-legend";
 import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
-import { DeviceStatePin } from "@/features/device/ui/state-pin";
+import { DeviceStatePin } from "@/components/map/state-pin";
 import { type LinkPair, snrStrength } from "../model";
-import { tokenColor } from "../token-color";
+import { tokenColor } from "@/lib/token-color";
 
 type LinkNodeProps = { node: number };
 type Anchors = globalThis.Map<number, [number, number]>;
