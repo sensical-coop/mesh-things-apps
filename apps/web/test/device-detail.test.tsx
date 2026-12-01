@@ -557,11 +557,12 @@ test("the dashboard reads a family's charts in one request, and the chart dialog
   await user.click(await screen.findByRole("tab", { name: "Dashboard" }));
   await screen.findByRole("button", { name: "Open the Relative humidity chart" });
   await waitFor(() => expect(asked).toContain("payload_kind=environment"));
-  expect(new Set(asked)).toEqual(new Set(["payload_kind=environment"]));
+  expect(asked).toEqual(["payload_kind=environment"]);
 
   await user.click(screen.getByRole("button", { name: "Open the Relative humidity chart" }));
   const dialog = await screen.findByRole("dialog", { name: "Relative humidity" });
-  // The dialog reads the dashboard's family query, cached, rather than asking for its channel alone.
+  // The dialog reads the dashboard's family query, cached, rather than asking for its channel alone. The test
+  // client keeps nothing fresh (staleTime 0), so the dialog refetches that same query: only its scope is checked.
   expect(within(dialog).getAllByText("55 %")).not.toHaveLength(0);
   expect(new Set(asked)).toEqual(new Set(["payload_kind=environment"]));
 });
