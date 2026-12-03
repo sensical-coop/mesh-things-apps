@@ -19,7 +19,7 @@ export type KpiProps = {
 
 export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(label), action, badge, chart }: KpiProps): ReactElement {
   return (
-    <div className={cx(kpiShellClass, "min-h-24 justify-center gap-1", className)}>
+    <div className={cx(kpiShellClass, "min-h-24 gap-1", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon className="size-4 shrink-0 text-foreground-icon-tertiary" aria-hidden />
@@ -28,10 +28,10 @@ export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(lab
         </div>
         {action}
       </div>
-      <p className="min-w-0 break-words tabular-nums text-title-2-medium tracking-tight text-text-primary">
+      <p className="min-w-0 text-title-2-medium tracking-tight wrap-break-word text-text-primary tabular-nums">
         {value}
       </p>
-      {hint ? <p className="text-pretty text-caption-1-regular text-text-tertiary">{hint}</p> : null}
+      {hint ? <p className="text-caption-1-regular text-pretty text-text-tertiary">{hint}</p> : null}
       {chart}
     </div>
   );

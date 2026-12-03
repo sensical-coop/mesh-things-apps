@@ -29,7 +29,7 @@ export function ExportLimits(): ReactElement {
       className="oa-squircle-inset flex gap-3 bg-background-secondary-default p-4"
       aria-label={formatMessage({ id: "feature.export.limits.title", defaultMessage: "Download limits" })}
     >
-      <RiInformationLine className="mt-0.5 size-4 shrink-0 text-text-secondary" aria-hidden />
+      <RiInformationLine className="size-4 shrink-0 text-text-secondary" aria-hidden />
       <ul className="flex min-w-0 flex-col gap-1 text-caption-1-regular text-text-secondary">
         {items.map((item) => (
           <li key={item}>{item}</li>
