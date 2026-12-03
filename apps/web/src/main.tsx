@@ -9,7 +9,7 @@ import { router } from "@/router/app-router";
 import { readApiError } from "@/lib/api-errors";
 import "./styles.css";
 
-// csrftoken cookie for a returning user with valid session
+// CSRF cookie for a returning user with valid session
 void authRepository.csrf().catch(() => {});
 
 const queryClient = new QueryClient({

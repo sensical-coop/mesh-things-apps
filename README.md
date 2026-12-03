@@ -67,7 +67,7 @@ pnpm dev:remote
 ```
 
 Runs web and docs in Vite mode `remote`, so each app also reads its `.env.remote`.
-`apps/web/.env.remote` points the web app at https://api.sensical.es through a
+`apps/web/.env.remote` points the web app at https://api.things.sensical.es through a
 `/remote-api` proxy on the dev server: the deployed API neither allows `localhost` in CORS
 nor sends its cookies to it. Personal overrides go in `.env.remote.local` (gitignored).
 

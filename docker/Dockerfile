@@ -16,6 +16,8 @@ COPY packages ./packages
 RUN corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_CSRF_COOKIE_NAME
+ENV VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME
 RUN pnpm --filter web build
 
 FROM node:22-alpine

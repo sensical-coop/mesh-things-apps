@@ -1,0 +1,21 @@
+# Serves web and docs through another project's Caddy on this host, such as the Mesh
+# Things API's on a staging server, so this project's own Caddy stays off. Enable it with
+# COMPOSE_FILE in .env (see .env.example) after creating the network once:
+#   docker network create edge
+services:
+  web:
+    networks:
+      default:
+      edge:
+        aliases: [apps-web]
+  docs:
+    networks:
+      default:
+      edge:
+        aliases: [apps-docs]
+  caddy:
+    profiles: ["own-caddy"]
+
+networks:
+  edge:
+    external: true
