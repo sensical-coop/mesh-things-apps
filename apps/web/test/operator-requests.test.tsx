@@ -14,7 +14,6 @@ const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 function serveAdmin(requests: OperatorRequestAdmin[], decide?: () => Response) {
   const asked: (string | null)[] = [];
   const decisions: { id: string; body: OperatorRequestDecision }[] = [];
-  serveShell();
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(superuser())),
     http.get(`${API}/operator-requests`, ({ request }) => {
@@ -127,7 +126,6 @@ test.each([
 // The member's side: the profile's "Operator role" panel.
 function serveMember(mine: OperatorRequest | null, post?: () => Response) {
   const sent: unknown[] = [];
-  serveShell();
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/owners/me/operator-request`, () =>

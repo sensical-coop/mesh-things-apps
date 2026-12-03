@@ -1,6 +1,6 @@
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
-export function Item({ label, value }: { label: string; value: ReactElement | string }): ReactElement {
+export function DetailItem({ label, value }: { label: string; value: ReactNode }): ReactElement {
   return (
     <div className="flex flex-col gap-1">
       <dt className="text-caption-1-medium text-text-secondary">{label}</dt>

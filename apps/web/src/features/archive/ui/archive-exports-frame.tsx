@@ -7,7 +7,8 @@ import { type FormEvent, type ReactElement, type ReactNode, useState } from "rea
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { pollInterval, requestOf, shiftDay } from "@/features/export/model";
+import { pollInterval, requestOf } from "@/features/export/model";
+import { shiftDay } from "@/lib/time";
 import { EXPORT_MAX_DAYS, rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat } from "@mtt/domain/export/status";
 import { exportRepository } from "@/features/export/repository";

@@ -1,5 +1,5 @@
 import type { Export, ExportRequest } from "@mtt/contracts";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useIntl } from "react-intl";
 import { readApiError } from "@/lib/api-errors";
 import { exportRepository } from "@/features/export/repository";
@@ -11,25 +11,13 @@ export type RequestExportState = {
   created: Export | undefined;
   /** Why the last request was refused, in the user's language where we know the reason. */
   error: string | undefined;
-  /** Whether the refusal was the one-at-a-time limit. */
-  busy: boolean;
   reset: () => void;
 };
 
-/** Ask for an export and keep every list of exports in step with it. */
-export function useRequestExport(onCreated?: (row: Export) => void): RequestExportState {
+/** Ask for an export, with the refusal in the user's language. */
+export function useRequestExport(): RequestExportState {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
-  const mutation = useMutation({
-    ...exportRepository.create(),
-    onSuccess: async (row) => {
-      onCreated?.(row);
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: exportRepository.listKey() }),
-        queryClient.invalidateQueries({ queryKey: exportRepository.meshListKey(row.mesh_id) }),
-      ]);
-    },
-  });
+  const mutation = useMutation(exportRepository.create());
 
   const refusal = mutation.error ? readApiError(mutation.error) : undefined;
   const busy = refusal?.status === 429;
@@ -58,7 +46,6 @@ export function useRequestExport(onCreated?: (row: Export) => void): RequestExpo
     pending: mutation.isPending,
     created: mutation.data,
     error,
-    busy,
     reset: mutation.reset,
   };
 }

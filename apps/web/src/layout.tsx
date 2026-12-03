@@ -1,14 +1,20 @@
-import { authRepository } from "@/features/auth/repository";
 import { isOwnerSession } from "@/features/auth/session";
 import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/components/ui/sheet";
+import { TooltipProvider } from "@mtt/ui/components/ui/tooltip";
+import { useLocale } from "@mtt/ui/hooks/use-locale";
+import { DEFAULT_LOCALE, type Locale } from "@mtt/ui/lib/locale";
 import { cx } from "@mtt/ui/utils";
-import { useQuery } from "@tanstack/react-query";
-import { Navigate, Outlet, RouterProvider } from "@tanstack/react-router";
-import { type ComponentProps, type ReactElement, useState } from "react";
-import { useIntl } from "react-intl";
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { type AnyRouter, Navigate, Outlet, RouterProvider } from "@tanstack/react-router";
+import { type ReactElement, useState } from "react";
+import { IntlProvider, useIntl } from "react-intl";
+import { z } from "zod";
+import { en, es } from "zod/locales";
 import { Footer } from "@/footer";
 import { pageWidth } from "@/lib/site";
-import { TermsBanner } from "@/features/terms/ui/terms-banner";
+import { MESSAGES } from "@/lib/messages";
+import { useMeQuery } from "@/features/auth/queries";
+import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { routes } from "@/router";
 import { ConsoleBreadcrumbs } from "@/components/console-breadcrumbs";
 import { ConsoleSidebar } from "@/components/console-sidebar";
@@ -16,13 +22,26 @@ import { RouteError } from "@/components/route-error";
 import { BreadcrumbLabelContext, type BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { readApiError } from "@/lib/api-errors";
 
-export function Layout({ router }: ComponentProps<typeof RouterProvider>): ReactElement {
-  return <RouterProvider router={router} />;
+const ZOD_LOCALE_PACKS: Record<Locale, typeof en> = { en, es };
+
+/** The whole app: cache, language, tooltips and the router. Tests render it too. */
+export function Layout({ router, queryClient }: { router: AnyRouter; queryClient: QueryClient }): ReactElement {
+  const [locale] = useLocale();
+  z.config(ZOD_LOCALE_PACKS[locale]());
+  return (
+    <QueryClientProvider client={queryClient}>
+      <IntlProvider key={locale} locale={locale} defaultLocale={DEFAULT_LOCALE} messages={MESSAGES[locale]}>
+        <TooltipProvider>
+          <RouterProvider router={router} />
+        </TooltipProvider>
+      </IntlProvider>
+    </QueryClientProvider>
+  );
 }
 
 export function Shell(): ReactElement {
   const { formatMessage } = useIntl();
-  const me = useQuery(authRepository.me());
+  const me = useMeQuery();
   const [navOpen, setNavOpen] = useState(false);
   const [record, setRecord] = useState<BreadcrumbRecord>();
 

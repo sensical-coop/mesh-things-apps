@@ -11,6 +11,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
+import { MESH_ID, device as deviceFixture, mesh } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -27,65 +28,34 @@ vi.mock("@mtt/ui/components/evilcharts/charts/echarts-pie-chart", () => {
 });
 
 const ME = ownerProfile();
-const MESH_ID = "10000000-0000-4000-8000-000000000001";
-const DEVICE_ID = "20000000-0000-4000-8000-000000000001";
+const DEVICE_ID = deviceFixture().uuid;
 const VARIANT_ID = "30000000-0000-4000-8000-000000000001";
 const MEASUREMENT_ID = "40000000-0000-4000-8000-000000000001";
 const STAMP = "2026-01-01T00:00:00Z";
 
-function device(overrides: Partial<DeviceRead> = {}): DeviceRead {
-  return {
-    uuid: DEVICE_ID,
+/** A device that has reported lately, with a telemetry variant. */
+const device = (overrides: Partial<DeviceRead> = {}): DeviceRead =>
+  deviceFixture({
     node_id: 123456,
-    mesh_id: MESH_ID,
-    label: null,
-    is_gateway: false,
-    is_allowed: true,
-    latitude: null,
-    longitude: null,
-    location_overridden: false,
     name: "Rooftop",
-    short_name: null,
-    hardware_type: null,
     role: "sensor",
-    nodeinfo_overridden: false,
     reading_interval_seconds: 300,
     publish_interval_seconds: 300,
-    absence_detection_enabled: false,
     last_seen: "2026-06-01T12:00:00Z",
-    discovered_at: null,
     protocol: "2.8",
-    observed_protocol: null,
-    observed_protocol_at: null,
-    firmware_version: null,
-    firmware_protocol: null,
-    firmware_seen_at: null,
-    region: null,
-    modem_preset: null,
-    protocol_mismatch: false,
     telemetry_variant_ids: [VARIANT_ID],
-    created_at: STAMP,
-    updated_at: STAMP,
     ...overrides,
-  };
-}
+  });
 
-const MESH: Mesh = {
-  id: MESH_ID,
-  channel_id: "LongFast",
+const MESH = mesh({
   label: null,
-  owner_id: ME.id,
   is_public: false,
   source_id: null,
   terms_accepted_version: "mesh-1",
   terms_expires_at: null,
   paused_at: null,
   protocol: "2.8",
-  protocol_status: "current",
-  protocol_sunset: null,
-  created_at: STAMP,
-  updated_at: STAMP,
-};
+});
 
 const MEASUREMENT: DeviceMeasurement = {
   id: MEASUREMENT_ID,
@@ -228,7 +198,7 @@ test("a device not heard for more than five publish intervals shows Silent", asy
   expect(await screen.findByText("Silent")).toBeTruthy();
 });
 
-test("a device never heard from is Silent, and a discovered gateway counts from its discovery", async () => {
+test("a device never heard from is Silent, and one discovered recently counts from its discovery", async () => {
   at("2026-06-01T12:10:00Z");
   serve(device({ last_seen: null, discovered_at: null }));
   const { unmount } = renderApp(`/console/devices/${DEVICE_ID}`);
@@ -488,7 +458,7 @@ test("a dashboard card opens its chart in a dialog, with the min, max and mean o
     ),
     http.get(`${API}/readings/devices/${DEVICE_ID}`, ({ request }) =>
       HttpResponse.json(
-        new URL(request.url).searchParams.get("channel") === "environment.temperature"
+        new URL(request.url).searchParams.get("payload_kind") === "environment"
           ? {
               ...TRACK,
               payload_kind: "environment",
@@ -519,6 +489,52 @@ test("a dashboard card opens its chart in a dialog, with the min, max and mean o
 
   await user.click(within(dialog).getByRole("button", { name: "Close chart" }));
   await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("the dashboard reads a family's charts in one request, and the chart dialog opens on it", async () => {
+  const humidity: DeviceMeasurement = {
+    ...MEASUREMENT,
+    id: "40000000-0000-4000-8000-000000000002",
+    measurement_type: {
+      ...MEASUREMENT.measurement_type,
+      id: "50000000-0000-4000-8000-000000000002",
+      field_name: "relative_humidity",
+      channel: "environment.relative_humidity",
+      native_unit: "%",
+    },
+  };
+  const asked: string[] = [];
+  serve(device());
+  server.use(
+    http.get(`${API}/measurements`, () => HttpResponse.json([MEASUREMENT.measurement_type, humidity.measurement_type])),
+    http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT, humidity])),
+    http.get(`${API}/readings/devices/${DEVICE_ID}`, ({ request }) => {
+      const params = new URL(request.url).searchParams;
+      if (params.get("payload_kind") === "device:position") return HttpResponse.json(TRACK);
+      asked.push(params.get("channel") ?? `payload_kind=${params.get("payload_kind")}`);
+      return HttpResponse.json({
+        ...TRACK,
+        payload_kind: "environment",
+        series: [
+          { channel: "environment.temperature", points: [{ time: "2026-06-01T10:00:00Z", value: 18 }] },
+          { channel: "environment.relative_humidity", points: [{ time: "2026-06-01T10:00:00Z", value: 55 }] },
+        ],
+      });
+    }),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("tab", { name: "Dashboard" }));
+  await screen.findByRole("button", { name: "Open the Relative humidity chart" });
+  await waitFor(() => expect(asked).toContain("payload_kind=environment"));
+  expect(asked).toEqual(["payload_kind=environment"]);
+
+  await user.click(screen.getByRole("button", { name: "Open the Relative humidity chart" }));
+  const dialog = await screen.findByRole("dialog", { name: "Relative humidity" });
+  // The dialog reads the dashboard's family query, cached, rather than asking for its channel alone. The test
+  // client keeps nothing fresh (staleTime 0), so the dialog refetches that same query: only its scope is checked.
+  expect(within(dialog).getAllByText("55 %")).not.toHaveLength(0);
+  expect(new Set(asked)).toEqual(new Set(["payload_kind=environment"]));
 });
 
 test("View chart on the Processing tab opens the chart dialog there, without leaving the tab", async () => {

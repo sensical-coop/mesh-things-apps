@@ -104,7 +104,7 @@ export function parseParam(text: string): unknown {
 }
 
 /** Only params that were typed; blank ones fall back to the algorithm default. */
-export function paramValues(params: Record<string, string>): Record<string, unknown> {
+function paramValues(params: Record<string, string>): Record<string, unknown> {
   return Object.fromEntries(
     Object.entries(params)
       .filter(([, text]) => text.trim() !== "")
@@ -112,7 +112,6 @@ export function paramValues(params: Record<string, string>): Record<string, unkn
   );
 }
 
-/** The `inputs` + `steps` of a version body. */
 export function versionBody(draft: BlueprintDraft): { inputs: { slot: string; default_channel: string | null }[]; steps: PostprocessingStep[]; notes: string | null } {
   return {
     inputs: draft.slots.map((slot) => ({ slot: slot.slot.trim(), default_channel: slot.defaultChannel.trim() || null })),
@@ -143,12 +142,4 @@ export function draftProblems(draft: BlueprintDraft, algorithms: readonly Algori
     })),
     algorithms,
   );
-}
-
-/** Every message in an error body, however DRF nested it (`{steps: [{function_name: [...]}]}`, or a bare list). */
-export function errorMessages(error: unknown): string[] {
-  if (typeof error === "string") return [error];
-  if (Array.isArray(error)) return error.flatMap(errorMessages);
-  if (typeof error !== "object" || error === null) return [];
-  return Object.entries(error).flatMap(([key, value]) => (key === "status" ? [] : errorMessages(value)));
 }

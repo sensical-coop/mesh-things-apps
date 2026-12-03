@@ -5,7 +5,6 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { deviceTitle } from "@/features/device/model";
 import { trafficNodeLabel } from "../model";
 import { TrafficNodeLink } from "./traffic-node-link";
 
@@ -28,7 +27,7 @@ export function GatewaysTable({
     </span>
   );
   const columns = [
-    col.accessor((row) => trafficNodeLabel(row, byUuid, deviceTitle), {
+    col.accessor((row) => trafficNodeLabel(row, byUuid), {
       id: "gateway",
       header: formatMessage({ id: "page.meshes.detail.network.gateways.columns.gateway", defaultMessage: "Gateway" }),
       meta: { icon: RiRouterLine },

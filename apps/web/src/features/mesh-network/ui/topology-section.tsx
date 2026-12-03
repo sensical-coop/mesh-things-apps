@@ -3,7 +3,6 @@ import { EChartsGraphChart } from "@mtt/ui/components/evilcharts/charts/echarts-
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
 import { RiMapLine, RiShareLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useNavigate } from "@tanstack/react-router";
 import { routes } from "@/router";
@@ -14,9 +13,7 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
-import { meshRepository } from "@/features/mesh/repository";
 import {
-  LINK_WINDOWS,
   type MeshStatsRange,
   hullAreaKm2,
   linkGraph,
@@ -27,7 +24,8 @@ import {
   snrStrength,
   UNKNOWN_NODE,
 } from "../model";
-import { tokenColor } from "../token-color";
+import { tokenColor } from "@/lib/token-color";
+import { useMeshLinksQuery, useMeshTraceroutesQuery } from "../queries";
 import { LinkList } from "./link-list";
 import { LinksMap } from "./links-map";
 import { LongestLinksFrame } from "./longest-links-frame";
@@ -37,7 +35,6 @@ import { TracerouteKpis } from "./traceroute-kpis";
 import { type TopologyPanel, TopologySidePanel } from "./topology-side-panel";
 import { TraceroutePanel } from "./traceroute-panel";
 
-const REFRESH_MS = 60_000;
 const TRACEROUTE_PAGE = 20;
 const LINK_VIEWS = ["graph"] as const;
 
@@ -62,14 +59,8 @@ export function TopologySection({
   const [selected, setSelected] = useState<number | null>(null);
   const [selectedLink, setSelectedLink] = useState<string | null>(null);
   const [panel, setPanel] = useState<TopologyPanel>("traceroutes");
-  const links = useQuery({
-    ...meshRepository.links(meshId, { since: LINK_WINDOWS[range] }),
-    refetchInterval: REFRESH_MS,
-  });
-  const traceroutes = useQuery({
-    ...meshRepository.traceroutes(meshId, { limit: traceLimit }),
-    refetchInterval: REFRESH_MS,
-  });
+  const links = useMeshLinksQuery(meshId, range);
+  const traceroutes = useMeshTraceroutesQuery(meshId, traceLimit);
 
   const byNode = useMemo(() => new Map(devices.map((d) => [d.node_id, d])), [devices]);
   const positions = useMemo(() => nodePositions(devices), [devices]);

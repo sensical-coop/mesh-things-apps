@@ -7,11 +7,10 @@ import { DeviceCsvDialog } from "@/features/export/ui/device-csv-dialog";
 
 export type DeviceCsvButtonProps = {
   device: DeviceRead;
-  className?: string;
 };
 
 /** On a device's page only: in a table a button per row would crowd it. */
-export function DeviceCsvButton({ device, className }: DeviceCsvButtonProps): ReactElement {
+export function DeviceCsvButton({ device }: DeviceCsvButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
   return (
@@ -21,7 +20,6 @@ export function DeviceCsvButton({ device, className }: DeviceCsvButtonProps): Re
         size="small"
         variant="secondary"
         leadingIcon={RiFileDownloadLine}
-        className={className}
         onClick={() => setOpen(true)}
       >
         {formatMessage({ id: "feature.export.device.button", defaultMessage: "Download CSV" })}

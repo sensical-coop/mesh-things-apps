@@ -41,7 +41,7 @@ import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { useMeshDevicesQuery, useMeshQuery, useRefreshMeshDevices } from "@/features/mesh/queries";
+import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
 import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
@@ -63,7 +63,7 @@ import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
 import { PanelFrame } from "@/components/panel-frame";
 import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
-import { MeshOverviewKpis } from "@/features/mesh/ui/mesh-overview-kpis";
+import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
 import { MeshAttentionPanel, type DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
 import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
@@ -76,7 +76,7 @@ const MAP_RADIO = ["all", "live", "silent"] as const;
 type MapRadio = (typeof MAP_RADIO)[number];
 
 export function MeshDetailPage(): ReactElement {
-  const { formatMessage, formatDate, locale } = useIntl();
+  const { formatMessage, formatDate } = useIntl();
   const { formatLastSeen } = useFormatters();
   const navigate = useNavigate();
   const { meshId } = useParams({ from: routes.mesh });
@@ -86,7 +86,6 @@ export function MeshDetailPage(): ReactElement {
   const tableLabels = useDataTableLabels();
   if (isNotFoundError(mesh.error)) throw notFound();
   const devices = useMeshDevicesQuery(meshId);
-  const refreshMeshDevices = useRefreshMeshDevices();
   const { me, isOperator, ownerName } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
   const [open, setOpen] = useState(false);
@@ -97,7 +96,7 @@ export function MeshDetailPage(): ReactElement {
   const canEdit = mesh.data != null && canEditMesh(mesh.data, me);
   // A self-hosted instance asks for no terms: no chip, no notice.
   const termsEnforced = useTermsEnforced() === true;
-  const meshTerms = useMeshTermsQuery(locale, termsEnforced);
+  const meshTerms = useMeshTermsQuery(termsEnforced);
   const termsStanding =
     termsEnforced && mesh.data ? meshTermsStanding(mesh.data, meshTerms.data?.version, new Date()) : null;
   const meshState = mesh.data
@@ -609,14 +608,13 @@ export function MeshDetailPage(): ReactElement {
       <DeleteMeshDialog
         mesh={deleteOpen ? (mesh.data ?? null) : null}
         onClose={() => setDeleteOpen(false)}
-        onDeleted={() => void navigate({ to: routes.meshes })}
+        onDeleted={() => navigate({ to: routes.meshes })}
       />
       {settingsDevice ? (
         <DeviceSettingsDialog
           device={settingsDevice}
           open
           onClose={() => setSettingsDevice(null)}
-          onSaved={() => refreshMeshDevices(meshId)}
         />
       ) : null}
     </>

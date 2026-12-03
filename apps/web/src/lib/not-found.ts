@@ -5,7 +5,7 @@ import { readApiError } from "./api-errors.ts";
 const uuid = z.uuid();
 
 /** Same check the generated request validator runs on `{…_id}` path params. */
-export function isUuid(value: string): boolean {
+function isUuid(value: string): boolean {
   return uuid.safeParse(value).success;
 }
 

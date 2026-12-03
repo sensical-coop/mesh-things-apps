@@ -2479,7 +2479,8 @@ function MapClusterLayer<
       filter: ["has", "point_count"],
       layout: {
         "text-field": "{point_count_abbreviated}",
-        "text-font": ["Open Sans Semibold"],
+        // A stack Carto's glyph server has: "Open Sans Semibold" alone answers 404.
+        "text-font": ["Montserrat SemiBold", "Open Sans Bold", "Noto Sans Regular"],
         "text-size": 12,
       },
       paint: {

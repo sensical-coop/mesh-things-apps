@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
 import { RiDeleteBinLine } from "@remixicon/react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -12,12 +12,12 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
 import { formatUnit } from "@mtt/domain/measurement/unit";
-import { errorMessages, formatParam, parseParam, valueMap } from "@/features/blueprint/model";
+import { formatParam, parseParam, valueMap } from "@/features/blueprint/model";
 import { calibratedSteps, calibrationInForce, localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
-import { readApiError } from "@/lib/api-errors";
+import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type CalibrationDialogProps = {
@@ -44,7 +44,6 @@ export function CalibrationDialog({
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
   const { formatWhen } = useFormatters();
-  const queryClient = useQueryClient();
   const history = useQuery(postprocessingRepository.calibrations(deviceUuid, postprocessing.id));
   const steps = calibratedSteps(version, algorithms);
   const [stepKey, setStepKey] = useState(steps[0]?.key ?? "");
@@ -52,22 +51,15 @@ export function CalibrationDialog({
   const inForce = calibrationInForce(history.data ?? [], stepKey);
   const [messages, setMessages] = useState<string[]>([]);
 
-  async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: postprocessingRepository.calibrationsKey(deviceUuid, postprocessing.id) });
-    await queryClient.invalidateQueries({ queryKey: postprocessingRepository.listKey(deviceUuid) });
-  }
-
   const calibrate = useMutation({
     ...postprocessingRepository.calibrate(),
-    onSuccess: async () => {
+    onSuccess: () => {
       setMessages([]);
-      await refresh();
     },
     onError: (error) => setMessages(errorMessages(error)),
   });
   const remove = useMutation({
     ...postprocessingRepository.removeCalibration(),
-    onSuccess: refresh,
     onError: (error) =>
       setMessages(
         readApiError(error).status === 409

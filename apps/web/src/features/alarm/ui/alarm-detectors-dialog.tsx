@@ -2,7 +2,7 @@ import { DetectorEnum } from "@mtt/contracts";
 import { validRangeIsPair } from "@mtt/domain/measurement/detectors";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -32,7 +32,6 @@ export function AlarmDetectorsDialog({
 }): ReactElement {
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
-  const queryClient = useQueryClient();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -83,7 +82,6 @@ export function AlarmDetectorsDialog({
           valid_max: validMax,
         },
       });
-      await queryClient.invalidateQueries({ queryKey: deviceRepository.measurementsKey(deviceUuid) });
       onClose();
     } catch (failure) {
       const { fields } = readApiError(failure);

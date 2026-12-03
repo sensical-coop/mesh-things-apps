@@ -12,7 +12,7 @@ function termsDocument(version: string, request: Request) {
   return HttpResponse.json({ version, locale, title: "Terms", description: "", statements: [], footnote: "" });
 }
 
-// Forms ask for the CSRF cookie before an unsafe request; every page asks who is signed in; the
+// `apiFetch` asks for the CSRF cookie before the first unsafe request; every page asks who is signed in; the
 // console shell's terms banner reads both terms and the owner's meshes. Tests override these and
 // declare the other routes they exercise.
 export const server = setupServer(

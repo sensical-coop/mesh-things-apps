@@ -54,7 +54,6 @@ export function LoginForm(): ReactElement {
     const form = new FormData(event.currentTarget);
     setError(null);
     try {
-      await authRepository.csrf();
       await login.mutateAsync({
         data: {
           email: String(form.get("email") ?? ""),

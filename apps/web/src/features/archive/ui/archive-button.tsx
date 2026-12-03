@@ -9,11 +9,10 @@ import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-di
 
 export type ArchiveButtonProps = {
   device: DeviceRead;
-  className?: string;
 };
 
 /** Opens the device's archive setting. Filled, in the accent, while the device is archived. */
-export function ArchiveButton({ device, className }: ArchiveButtonProps): ReactElement {
+export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
   const archived = device.archive_enabled === true;
@@ -34,7 +33,7 @@ export function ArchiveButton({ device, className }: ArchiveButtonProps): ReactE
         variant="secondary"
         iconOnly
         leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
-        className={cx(archived && "text-accent-500", className)}
+        className={cx(archived && "text-accent-500")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

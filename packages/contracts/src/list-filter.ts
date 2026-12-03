@@ -1,7 +1,7 @@
 // The list-filter wire of the API's list routes: `?field=operator:v1|v2`. Web filters loaded rows
 // with it and the API filters server-side, so both read the query the same way.
 
-export const listFilterOperators = [
+const listFilterOperators = [
   "is",
   "is_not",
   "is_any_of",
@@ -20,9 +20,9 @@ export const listFilterOperators = [
   "has_none_of",
 ] as const;
 
-export type ListFilterOperator = (typeof listFilterOperators)[number];
+type ListFilterOperator = (typeof listFilterOperators)[number];
 
-export type ListFilter = {
+type ListFilter = {
   field: string;
   operator: ListFilterOperator;
   values: string[];
@@ -36,7 +36,7 @@ const sets = new Set<string>(["is_any_of", "is_not_any_of", "has_any_of", "has_a
  * `operator:value1|value2`. A bare value is `is:<value>`, and so is a token with an unknown
  * operator. An operator that needs one value and has none is dropped.
  */
-export function parseListFilterValue(raw: string): { operator: ListFilterOperator; values: string[] } | null {
+function parseListFilterValue(raw: string): { operator: ListFilterOperator; values: string[] } | null {
   if (!raw) return null;
   const idx = raw.indexOf(":");
   const operator = raw.slice(0, idx);
@@ -49,31 +49,14 @@ export function parseListFilterValue(raw: string): { operator: ListFilterOperato
   return { operator: operator as ListFilterOperator, values };
 }
 
-function parseEntries(entries: Iterable<[string, string | undefined]>): ListFilter[] {
+/** Every `field=operator:values` of a query string. */
+function parseListQuery(queryString: string): ListFilter[] {
   const out: ListFilter[] = [];
-  for (const [field, raw] of entries) {
-    const parsed = raw ? parseListFilterValue(raw) : null;
+  for (const [field, raw] of new URLSearchParams(queryString)) {
+    const parsed = parseListFilterValue(raw);
     if (parsed) out.push({ field, ...parsed });
   }
   return out;
-}
-
-/** The filters of a parsed query, one per field. */
-export function parseListFilters(query: Record<string, string | undefined>): ListFilter[] {
-  return parseEntries(Object.entries(query));
-}
-
-/** Every `field=operator:values` of a query string. */
-export function parseListQuery(queryString: string): ListFilter[] {
-  return parseEntries(new URLSearchParams(queryString));
-}
-
-/** Whether a row passes every filter. `get` returns the row's text for a field, or undefined to ignore it. */
-export function matchesListFilters(get: (field: string) => string | undefined, filters: ListFilter[]): boolean {
-  return filters.every((filter) => {
-    const value = get(filter.field);
-    return value === undefined || matchCell(value, filter);
-  });
 }
 
 /**

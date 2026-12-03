@@ -1,5 +1,6 @@
 import type {
   DeviceQualityResponse,
+  Point,
   ReadingsDevicesQualityRetrieveParams,
   ReadingsDevicesRetrieveParams,
 } from "@mtt/contracts";
@@ -21,17 +22,41 @@ export function useReadingsQualityQuery(deviceUuid: string, params?: ReadingsDev
   return useQuery(readingsRepository.quality(deviceUuid, params));
 }
 
-/** One series per channel, all sharing the same range, window and aggregation. */
+/** A charted channel and, when the catalog knows it, the payload kind it belongs to. */
+export type SeriesChannel = { channel: string; payloadKind?: string };
+
+export type ChannelSeries = { points: Point[] | undefined; isPending: boolean; error: ErrorType<unknown> | null };
+
+const scopeKey = ({ channel, payloadKind }: SeriesChannel) => (payloadKind ? `kind:${payloadKind}` : `channel:${channel}`);
+
+/**
+ * Series for charted channels, all sharing the same range, window and aggregation. A channel with a known
+ * payload kind is read with its whole family, so the charts of one family share one request (and its cache
+ * with the chart dialog); a channel without one is read alone. Returns the series of a channel.
+ */
 export function useReadingsSeriesQueries(
   deviceUuid: string,
-  channels: string[],
-  params: Omit<ReadingsDevicesRetrieveParams, "channel">,
+  channels: SeriesChannel[],
+  params: Omit<ReadingsDevicesRetrieveParams, "channel" | "payload_kind">,
   enabled: boolean,
-) {
-  return useQueries({
-    queries: channels.map((channel) => ({
-      ...readingsRepository.series(deviceUuid, { channel, ...params }),
+): (channel: string) => ChannelSeries {
+  const scopes = new Map(
+    channels.map((c) => [scopeKey(c), c.payloadKind ? { payload_kind: c.payloadKind } : { channel: c.channel }]),
+  );
+  const keys = [...scopes.keys()];
+  const results = useQueries({
+    queries: [...scopes.values()].map((scope) => ({
+      ...readingsRepository.series(deviceUuid, { ...scope, ...params }),
       enabled,
     })),
   });
+  return (channel) => {
+    const charted = channels.find((c) => c.channel === channel);
+    const result = charted ? results[keys.indexOf(scopeKey(charted))] : undefined;
+    return {
+      points: result?.data?.series.find((s) => s.channel === channel)?.points,
+      isPending: result?.isPending ?? false,
+      error: result?.error ?? null,
+    };
+  };
 }

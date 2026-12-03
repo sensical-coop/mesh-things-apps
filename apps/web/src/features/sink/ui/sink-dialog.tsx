@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Checkbox } from "@mtt/ui/components/ui/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useMemo, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -47,10 +47,8 @@ function toggled(set: ReadonlySet<string>, id: string, on: boolean): Set<string>
 
 export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, onSaved }: SinkDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const { me } = useMe();
   const editing = sink !== undefined;
-  // A self-hosted instance asks for no terms; unknown counts as enforced.
   const termsEnforced = useTermsEnforced() !== false;
   const [streams, setStreams] = useState<ReadonlySet<string>>(() => new Set(sink?.streams ?? ["decoded"]));
   const [meshIds, setMeshIds] = useState<ReadonlySet<string>>(() => new Set(sink?.mesh_ids ?? []));
@@ -83,10 +81,6 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
       label: formatMessage({ id: "feature.sink.dialog.stream.alarms", defaultMessage: "Alarms" }),
     },
   };
-
-  async function refresh() {
-    await queryClient.invalidateQueries({ queryKey: sinkRepository.listKey() });
-  }
 
   // Nothing changes on any failure: the API drops a new sink, or rolls an edit back,
   // when the broker or the pipeline can't be told.
@@ -141,8 +135,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
 
   const create = useMutation({
     ...sinkRepository.create(),
-    onSuccess: async (created) => {
-      await refresh();
+    onSuccess: (created) => {
       onCreated(created);
       close();
     },
@@ -150,8 +143,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
   });
   const update = useMutation({
     ...sinkRepository.update(),
-    onSuccess: async (saved) => {
-      await refresh();
+    onSuccess: (saved) => {
       onSaved(saved);
       close();
     },

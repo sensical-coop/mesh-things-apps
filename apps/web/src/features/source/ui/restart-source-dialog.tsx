@@ -1,6 +1,6 @@
 import type { SourceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
@@ -19,11 +19,9 @@ export type RestartSourceDialogProps = {
 /** Reconnect a source's bridge, for one that shows connected but has stopped bringing in data. */
 export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSourceDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const restart = useMutation({
     ...sourceRepository.restart(),
-    onSuccess: async (restarted) => {
-      await queryClient.invalidateQueries({ queryKey: sourceRepository.listKey() });
+    onSuccess: (restarted) => {
       onRestarted(restarted);
       close();
     },

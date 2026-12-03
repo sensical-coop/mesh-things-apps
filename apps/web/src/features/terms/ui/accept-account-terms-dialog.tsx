@@ -1,8 +1,7 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
-import { authRepository } from "@/features/auth/repository";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 
@@ -14,11 +13,9 @@ export type AcceptAccountTermsDialogProps = {
 /** Accept the current account terms, e.g. after they changed since signing up. */
 export function AcceptAccountTermsDialog({ open, onClose }: AcceptAccountTermsDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const accept = useMutation({
     ...termsRepository.acceptAccount(),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+    onSuccess: () => {
       close();
     },
   });

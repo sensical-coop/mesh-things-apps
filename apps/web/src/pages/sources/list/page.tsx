@@ -11,7 +11,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
-import { sourcesQueryKey, useSourcesQuery } from "@/features/source/queries";
+import { useSourcesQuery } from "@/features/source/queries";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
@@ -24,7 +24,7 @@ import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useFormatters } from "@/hooks/use-formatters";
-import { DeleteSourceDialog } from "@/features/source/ui/delete-source-dialog";
+import { DeleteSourceDialog } from "./delete-source-dialog";
 import { ListFrame } from "@/components/list-frame";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 
@@ -33,15 +33,14 @@ type SourceRow = SourceRead & { meshes: number };
 const col = legacyCreateColumnHelper<SourceRow>();
 
 export function SourcesPage(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
-  // Flows treat "unknown" as enforced; the version lookup waits for a definite yes.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   // The current version, to tell a source accepted under older terms.
-  const currentTerms = useSourceTermsQuery(locale, enforced === true);
+  const currentTerms = useSourceTermsQuery(enforced === true);
   const sources = useSourcesQuery();
   const meshes = useMeshesQuery();
   const tableLabels = useDataTableLabels();
@@ -279,7 +278,6 @@ export function SourcesPage(): ReactElement {
       <RenewTermsDialog
         kind="source"
         entity={sourceToRenew && { id: sourceToRenew.id, name: sourceTitle(sourceToRenew) }}
-        refresh={[sourcesQueryKey()]}
         onClose={() => setSourceToRenew(null)}
         onRenewed={(source) => setSaved({ source, action: "updated" })}
       />

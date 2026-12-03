@@ -5,17 +5,13 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { toggleTheme } from "@mtt/ui/theme";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useEffect, useState } from "react";
+import { type ReactElement, type ReactNode, useEffect, useState } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { useTheme } from "@mtt/ui/hooks/use-theme";
 
-/**
- * Sticky top bar for standalone content pages (terms, etc.) that don't have
- * the landing page's own sections to anchor-link to — logo, theme toggle,
- * language switcher, sign in. No in-page nav links.
- */
-export function SiteHeader(): ReactElement {
+/** Sticky top bar of the public pages: logo, docs, language, theme, sign in. `nav` sits next to the logo. */
+export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
   const { formatMessage } = useIntl();
   const theme = useTheme();
   const [scrolled, setScrolled] = useState(false);
@@ -31,13 +27,16 @@ export function SiteHeader(): ReactElement {
     <header data-scrolled={scrolled} className="landing-header-morph group sticky top-0 z-sticky h-16 w-full px-4 sm:h-20 sm:px-6">
       <div className="landing-header-pill relative mx-auto flex h-14 w-full max-w-full items-center justify-between px-0 sm:h-16 sm:max-w-4xl sm:px-4">
         <span aria-hidden className="glass-noise absolute inset-0 rounded-full" />
-        <Link
-          to={routes.home}
-          aria-label="Sensical"
-          className="relative z-10 shrink-0 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-        >
-          <BrandMark />
-        </Link>
+        <div className="relative z-10 flex items-center gap-7">
+          <Link
+            to={routes.home}
+            aria-label="Sensical"
+            className="shrink-0 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            <BrandMark />
+          </Link>
+          {nav}
+        </div>
         <div className="relative z-10 flex items-center gap-2">
           <a
             href={routes.docs}

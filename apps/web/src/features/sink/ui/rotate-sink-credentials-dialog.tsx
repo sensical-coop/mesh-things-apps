@@ -1,6 +1,6 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
@@ -19,11 +19,9 @@ export type RotateSinkCredentialsDialogProps = {
 /** A lost or leaked password: issue a new one, which also disconnects current consumers. */
 export function RotateSinkCredentialsDialog({ sink, onClose, onRotated }: RotateSinkCredentialsDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const rotate = useMutation({
     ...sinkRepository.rotateCredentials(),
-    onSuccess: async (credentials) => {
-      await queryClient.invalidateQueries({ queryKey: sinkRepository.listKey() });
+    onSuccess: (credentials) => {
       rotate.reset();
       onRotated(credentials);
     },

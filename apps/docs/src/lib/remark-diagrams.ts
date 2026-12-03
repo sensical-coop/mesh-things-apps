@@ -28,7 +28,7 @@ const colours = {
   padding: 8,
 };
 
-export function renderDiagram(chart: string): string {
+function renderDiagram(chart: string): string {
   return renderMermaidSVG(chart, colours).replace(embeddedStyle, "");
 }
 

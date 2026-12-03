@@ -3,7 +3,7 @@ import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Checkbox } from "@mtt/ui/components/ui/checkbox";
 import { Field, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
@@ -41,18 +41,15 @@ function optional(value: FormDataEntryValue | null): string | null {
 
 export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }: SourceDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const queryClient = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   // Editing only: the stored password is never returned. Kept unless unticked;
   // unticked and left blank removes it.
   const [keepPassword, setKeepPassword] = useState(true);
   const editing = source !== undefined;
-  // A self-hosted instance asks for no terms; unknown counts as enforced.
   const termsEnforced = useTermsEnforced() !== false;
 
-  async function onSuccess(saved: SourceRead) {
-    await queryClient.invalidateQueries({ queryKey: sourceRepository.listKey() });
+  function onSuccess(saved: SourceRead) {
     onSaved(saved);
     close();
   }
@@ -151,7 +148,6 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
       server: String(form.get("server") ?? "").trim(),
       ssl: form.get("ssl") === "on",
       username: optional(form.get("username")),
-      // Passwords are never returned, so an edit leaves a blank field out to keep the current one.
       ...passwordField,
       ...(editing || !termsAcceptance
         ? {}

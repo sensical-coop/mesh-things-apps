@@ -27,7 +27,7 @@ import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { DeviceStatusKpis } from "./device-status-kpis";
-import { Item } from "./item";
+import { DetailItem } from "@/components/detail-item";
 import type { NamesByChannel } from "./device-detail";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
@@ -110,7 +110,7 @@ export function DeviceStatusTab({
             {device.isPending ? <SkeletonRows rows={4} /> : null}
             {device.data ? (
               <dl className="oa-arrive grid gap-3 sm:grid-cols-2">
-                <Item
+                <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.nodeId", defaultMessage: "Node ID" })}
                   value={
                     <HintTooltip
@@ -124,19 +124,19 @@ export function DeviceStatusTab({
                   }
                 />
                 {device.data.label && device.data.label.trim() !== deviceTitle(device.data) ? (
-                  <Item
+                  <DetailItem
                     label={formatMessage({ id: "page.devices.detail.identity.label", defaultMessage: "Label" })}
                     value={device.data.label}
                   />
                 ) : null}
-                <Item
+                <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.hardware", defaultMessage: "Hardware" })}
                   value={
                     device.data.hardware_type ??
                     formatMessage({ id: "page.devices.detail.identity.unknownHardware", defaultMessage: "Unknown" })
                   }
                 />
-                <Item
+                <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.protocol", defaultMessage: "Protocol" })}
                   value={
                     <HintTooltip
@@ -182,7 +182,7 @@ export function DeviceStatusTab({
                     </HintTooltip>
                   }
                 />
-                <Item
+                <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.firmware", defaultMessage: "Firmware" })}
                   value={
                     device.data.firmware_version ? (
@@ -213,7 +213,7 @@ export function DeviceStatusTab({
                   }
                 />
                 {device.data.region || device.data.modem_preset ? (
-                  <Item
+                  <DetailItem
                     label={formatMessage({
                       id: "page.devices.detail.identity.radio",
                       defaultMessage: "Region / preset",
@@ -225,7 +225,7 @@ export function DeviceStatusTab({
                     }
                   />
                 ) : null}
-                <Item
+                <DetailItem
                   label={formatMessage({
                     id: "page.devices.detail.identity.readPublish",
                     defaultMessage: "Read / publish",
@@ -233,7 +233,7 @@ export function DeviceStatusTab({
                   value={`${formatSecondsAsHms(device.data.reading_interval_seconds)} / ${formatSecondsAsHms(device.data.publish_interval_seconds)}`}
                 />
                 {device.data.archive_enabled !== undefined ? (
-                  <Item
+                  <DetailItem
                     label={formatMessage({ id: "page.devices.detail.identity.archive", defaultMessage: "S3 storage" })}
                     value={
                       device.data.archive_enabled
@@ -248,7 +248,7 @@ export function DeviceStatusTab({
                   />
                 ) : null}
                 {device.data.absence_detection_enabled !== undefined ? (
-                  <Item
+                  <DetailItem
                     label={formatMessage({ id: "page.devices.detail.identity.absence", defaultMessage: "Absence alarm" })}
                     value={
                       device.data.absence_detection_enabled
@@ -258,12 +258,12 @@ export function DeviceStatusTab({
                   />
                 ) : null}
                 {device.data.discovered_at ? (
-                  <Item
+                  <DetailItem
                     label={formatMessage({ id: "page.devices.detail.identity.firstHeard", defaultMessage: "First heard" })}
                     value={formatWhen(device.data.discovered_at)}
                   />
                 ) : null}
-                <Item
+                <DetailItem
                   label={formatMessage({
                     id: "page.devices.detail.identity.coordinates",
                     defaultMessage: "Coordinates",
@@ -284,7 +284,7 @@ export function DeviceStatusTab({
                         })
                   }
                 />
-                <Item
+                <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.updated", defaultMessage: "Last changed" })}
                   value={formatWhen(device.data.updated_at)}
                 />

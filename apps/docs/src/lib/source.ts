@@ -4,7 +4,7 @@ import { defineDocs } from "fumadocs-mdx/macro";
 
 const docs = defineDocs({ dir: "content/docs" });
 
-export const docsI18n = defineI18n({
+const docsI18n = defineI18n({
   languages: ["en", "es"],
   defaultLanguage: "en",
   hideLocale: "always",

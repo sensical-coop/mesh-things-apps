@@ -1,37 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import {
-  listQueryBoolean,
-  matchesListFilters,
-  matchesListQuery,
-  parseListFilters,
-  parseListFilterValue,
-  parseListQuery,
-} from "@mtt/contracts/list-filter";
+import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 
 const hill: Record<string, string> = { label: "Hill", status: "active", source: "default", devices: "true" };
 const get = (field: string) => hill[field];
 
-test("parseListFilterValue reads unknown operators and bare values as is, and drops an empty scalar", () => {
-  assert.deepEqual(parseListFilterValue("contains:Hill"), { operator: "contains", values: ["Hill"] });
-  assert.deepEqual(parseListFilterValue("true"), { operator: "is", values: ["true"] });
-  assert.deepEqual(parseListFilterValue("nope:x"), { operator: "is", values: ["nope:x"] });
-  assert.deepEqual(parseListFilterValue("empty:"), { operator: "empty", values: [] });
-  assert.equal(parseListFilterValue("contains:"), null);
+test("a bare value or an unknown operator matches as is, and an empty scalar doesn't narrow", () => {
+  assert.equal(matchesListQuery(get, "source=default"), true);
+  assert.equal(matchesListQuery(get, "source=custom"), false);
+  assert.equal(matchesListQuery((field) => (field === "label" ? "nope:x" : undefined), "label=nope:x"), true);
+  assert.equal(matchesListQuery(get, "label=contains:"), true);
+  assert.equal(matchesListQuery(get, "label=empty:"), false);
 });
 
-test("matchesListFilters filters store rows from a parsed query", () => {
-  const filters = parseListFilters({ label: "contains:ill", channel_id: undefined });
-  assert.equal(matchesListFilters(get, filters), true);
-  assert.equal(matchesListFilters((field) => (field === "label" ? "River" : undefined), filters), false);
-});
-
-test("parseListQuery reads the smart-filter wire", () => {
-  assert.deepEqual(parseListQuery("label=contains%3Ahi&status=is_any_of%3Aactive%7CrenewSoon"), [
-    { field: "label", operator: "contains", values: ["hi"] },
-    { field: "status", operator: "is_any_of", values: ["active", "renewSoon"] },
-  ]);
-  assert.deepEqual(parseListQuery("source=default"), [{ field: "source", operator: "is", values: ["default"] }]);
+test("the wire is read URL-encoded, with `|` between set values", () => {
+  assert.equal(matchesListQuery(get, "label=contains%3Ahi&status=is_any_of%3Aactive%7CrenewSoon"), true);
+  assert.equal(matchesListQuery(get, "label=contains%3Ahi&status=is_any_of%3ArenewSoon%7CtermsChanged"), false);
 });
 
 test("matchesListQuery needs every filter to pass", () => {

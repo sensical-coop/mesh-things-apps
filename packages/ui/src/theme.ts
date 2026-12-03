@@ -1,4 +1,4 @@
-export const THEME_STORAGE_KEY = "boardui:theme";
+const THEME_STORAGE_KEY = "boardui:theme";
 export const THEME_EVENT = "boardui-theme";
 
 export const THEMES = {
@@ -8,30 +8,20 @@ export const THEMES = {
 
 export type Theme = (typeof THEMES)[keyof typeof THEMES];
 
-/** ponytail: OA body is white; first visit stays light. Toggle still persists. */
-export const DEFAULT_THEME: Theme = THEMES.light;
+/** OA body is white, so a first visit is light. */
+const DEFAULT_THEME: Theme = THEMES.light;
 
 export const themeInitScript = [
   "(function(){try{",
   `var stored=localStorage.getItem("${THEME_STORAGE_KEY}");`,
-  `var dark=stored?stored==="${THEMES.dark}":false;`,
+  `var dark=(stored||"${DEFAULT_THEME}")==="${THEMES.dark}";`,
   'document.documentElement.classList.toggle("dark",dark)',
   "}catch(e){",
   'document.documentElement.classList.remove("dark")',
   "}})();",
 ].join("");
 
-export function readStoredTheme(): Theme | null {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === THEMES.dark || stored === THEMES.light) return stored;
-  } catch {
-    return null;
-  }
-  return null;
-}
-
-export function applyTheme(theme: Theme): void {
+function applyTheme(theme: Theme): void {
   const root = globalThis.document?.documentElement;
   if (!root) return;
   root.classList.toggle("dark", theme === THEMES.dark);

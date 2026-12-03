@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
-import { ShareDonut } from "@/features/mesh-network/ui/share-donut";
+import { ShareDonut } from "@/components/charts/share-donut";
 import { deviceShares } from "../model";
 
 /** What the fleet is made of: hardware, firmware and modem preset, as each device last reported them. */

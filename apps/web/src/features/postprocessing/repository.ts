@@ -1,30 +1,24 @@
 import {
   getDevicesPostprocessingsBackfillsCreateMutationOptions,
   getDevicesPostprocessingsBackfillsListQueryOptions,
-  getDevicesPostprocessingsBackfillsListQueryKey,
   getDevicesPostprocessingsCalibrationsCreateMutationOptions,
   getDevicesPostprocessingsCalibrationsDestroyMutationOptions,
   getDevicesPostprocessingsCalibrationsListQueryOptions,
-  getDevicesPostprocessingsCalibrationsListQueryKey,
   getDevicesPostprocessingsCreateMutationOptions,
   getDevicesPostprocessingsDestroyMutationOptions,
   getDevicesPostprocessingsListQueryOptions,
-  getDevicesPostprocessingsListQueryKey,
   getDevicesPostprocessingsUpdateMutationOptions,
 } from "@mtt/contracts/api";
 
 /** Blueprints attached to one device: wiring, calibration history and backfills. */
 export const postprocessingRepository = {
   list: getDevicesPostprocessingsListQueryOptions,
-  listKey: getDevicesPostprocessingsListQueryKey,
   attach: getDevicesPostprocessingsCreateMutationOptions,
   update: getDevicesPostprocessingsUpdateMutationOptions,
   detach: getDevicesPostprocessingsDestroyMutationOptions,
   calibrations: getDevicesPostprocessingsCalibrationsListQueryOptions,
-  calibrationsKey: getDevicesPostprocessingsCalibrationsListQueryKey,
   calibrate: getDevicesPostprocessingsCalibrationsCreateMutationOptions,
   removeCalibration: getDevicesPostprocessingsCalibrationsDestroyMutationOptions,
   backfills: getDevicesPostprocessingsBackfillsListQueryOptions,
-  backfillsKey: getDevicesPostprocessingsBackfillsListQueryKey,
   backfill: getDevicesPostprocessingsBackfillsCreateMutationOptions,
 };

@@ -49,7 +49,7 @@ type MeshRow = Mesh & { devices: number; deviceRows: DeviceRead[] };
 const col = legacyCreateColumnHelper<MeshRow>();
 
 export function MeshesPage(): ReactElement {
-  const { formatMessage, locale } = useIntl();
+  const { formatMessage } = useIntl();
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const tableLabels = useDataTableLabels();
@@ -71,11 +71,9 @@ export function MeshesPage(): ReactElement {
     else if (isOperator && (sources.data?.length ?? 0) > 0) setOriginOpen(true);
     else setTermsOpen(true);
   }
-  // A self-hosted instance asks for no terms; unknown counts as enforced.
-  // Flows treat "unknown" as enforced; the version lookup waits for a definite yes.
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
-  const meshTerms = useMeshTermsQuery(locale, enforced === true);
+  const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<MeshRow | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<MeshRow | null>(null);
   const rows = useMemo<MeshRow[]>(() => {
@@ -92,10 +90,10 @@ export function MeshesPage(): ReactElement {
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== meId);
   // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
-  // Display only: terms count once confirmed, so a lite instance never flashes terms states.
   const sourceStatusById = new Map((sources.data ?? []).map((source) => [source.id, source.status]));
   const statusOf = (row: MeshRow) =>
     meshStatus(row, {
+      // Display only: terms count once confirmed, so a lite instance never flashes terms states.
       termsEnforced: enforced === true,
       currentTermsVersion: meshTerms.data?.version,
       sourceStatus: row.source_id ? sourceStatusById.get(row.source_id) : undefined,

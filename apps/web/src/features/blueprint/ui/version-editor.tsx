@@ -7,6 +7,7 @@ import { type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
+import { AlgorithmMode } from "@mtt/domain/algorithm/Algorithm";
 import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { draftId, stepForAlgorithm, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
 import { StepEditor } from "@/features/blueprint/ui/step-editor";
@@ -33,7 +34,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
   const [adding, setAdding] = useState("");
-  const pointwise = algorithms.filter((algorithm) => algorithm.mode === "pointwise");
+  const pointwise = algorithms.filter((algorithm) => algorithm.mode === AlgorithmMode.Pointwise);
 
   function renameSlot(index: number, slot: string) {
     const before = draft.slots[index]?.slot ?? "";

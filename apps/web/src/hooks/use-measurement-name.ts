@@ -1,4 +1,5 @@
 import { defineMessages, type MessageDescriptor, useIntl } from "react-intl";
+import { humanize } from "@/lib/format";
 
 // One name per Meshtastic Telemetry field (and blueprint output), shared by every variant that carries it.
 const NAMES = defineMessages({
@@ -126,7 +127,6 @@ export function useMeasurementName(): (channel: string, displayName?: string | n
     if ((match = field.match(/^pm(\d+)_(standard|environmental)$/)))
       return say(match[2] === "standard" ? PATTERNS.pmStandard : PATTERNS.pmEnvironmental, { size: Number(match[1]) / 10 });
     if (displayName) return displayName;
-    const words = field.replaceAll("_", " ");
-    return words.charAt(0).toUpperCase() + words.slice(1);
+    return humanize(field);
   };
 }

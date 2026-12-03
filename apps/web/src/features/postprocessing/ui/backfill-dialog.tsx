@@ -3,17 +3,17 @@ import { Chip } from "@mtt/ui/components/base/badges/chip";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { Input } from "@mtt/ui/components/ui/input";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { type FormEvent, type ReactElement, useState } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { BackfillStatus } from "@mtt/domain/postprocessing/status";
-import { errorMessages } from "@/features/blueprint/model";
 import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
+import { errorMessages } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type BackfillDialogProps = {
@@ -34,7 +34,6 @@ const STATUS_COLOR = {
 export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }: BackfillDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const queryClient = useQueryClient();
   const backfills = useQuery({
     ...postprocessingRepository.backfills(deviceUuid, postprocessing.id),
     // Keep an eye on the worker while something is queued or running.
@@ -44,9 +43,8 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
   const [messages, setMessages] = useState<string[]>([]);
   const request = useMutation({
     ...postprocessingRepository.backfill(),
-    onSuccess: async () => {
+    onSuccess: () => {
       setMessages([]);
-      await queryClient.invalidateQueries({ queryKey: postprocessingRepository.backfillsKey(deviceUuid, postprocessing.id) });
     },
     onError: (error) => setMessages(errorMessages(error)),
   });

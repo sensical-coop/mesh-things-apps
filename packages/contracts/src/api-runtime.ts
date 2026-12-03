@@ -43,6 +43,8 @@ export async function apiFetch<T>(url: string, options: RequestInit & { schema?:
   const { schema, ...init } = options;
   const headers = new Headers(init.headers);
   if (!SAFE_METHODS.has((init.method ?? "GET").toUpperCase())) {
+    // Django sets the cookie on any GET to this route; a visitor's first write has none yet.
+    if (readCookie(CSRF_COOKIE_NAME) === undefined) await fetch(`${API_URL}/owners/csrf-cookie`, { credentials: "include" });
     const token = readCookie(CSRF_COOKIE_NAME);
     if (token) headers.set(CSRF_HEADER_NAME, token);
   }

@@ -1,22 +1,21 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { Sparkline } from "@/components/series/sparkline";
 import { isDeviceLive } from "@/features/device/model";
-import { RANGE_MS, newDevices, stackedTraffic, windowMs } from "@/features/mesh-network/model";
-import { readingsRepository } from "@/features/readings/repository";
+import { parseWindowMs } from "@/lib/time";
+import { newDevices, stackedTraffic } from "../model";
+import { useMeshStatsQuery } from "../queries";
 
 const PANEL = "bg-background-secondary-default";
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
-const REFRESH_MS = 60_000;
 
 /** How the mesh did over the last day: who spoke, how much, how busy the channel was and how well gateways cover it. */
 export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices: DeviceRead[] | undefined }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const stats = useQuery({ ...readingsRepository.meshStats(meshId, { range: "24h" }), refetchInterval: REFRESH_MS });
+  const stats = useMeshStatsQuery(meshId, "24h");
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const data = stats.data;
   const summary = data?.summary;
@@ -41,7 +40,7 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
                   id: "page.meshes.detail.overview.activeHint",
                   defaultMessage: "of {total} registered, {fresh, plural, =0 {none new} other {# new}}",
                 },
-                { total: list.length, fresh: newDevices(list, RANGE_MS["24h"], Date.parse(data.generated_at)) },
+                { total: list.length, fresh: newDevices(list, parseWindowMs("24h")!, Date.parse(data.generated_at)) },
               )
             : undefined
         }
@@ -50,7 +49,7 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
             <Sparkline
               points={data.activity.nodes}
               label={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
-              windowMs={windowMs(data.activity_window)}
+              windowMs={parseWindowMs(data.activity_window)}
             />
           ) : null
         }
@@ -80,12 +79,12 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
           data ? (
             <Sparkline
               // Every kind summed into the one `other` column.
-              points={stackedTraffic(data.traffic, 0, windowMs(data.window)).rows.map((row) => ({
+              points={stackedTraffic(data.traffic, 0, parseWindowMs(data.window)).rows.map((row) => ({
                 time: String(row.time),
                 value: row.other ?? 0,
               }))}
               label={receptionsLabel}
-              windowMs={windowMs(data.window)}
+              windowMs={parseWindowMs(data.window)}
             />
           ) : null
         }
@@ -113,7 +112,7 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
             <Sparkline
               points={utilization.points}
               label={formatMessage({ id: "page.meshes.detail.network.kpi.utilization", defaultMessage: "Channel utilization" })}
-              windowMs={windowMs(data.window)}
+              windowMs={parseWindowMs(data.window)}
             />
           ) : null
         }
