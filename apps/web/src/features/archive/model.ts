@@ -1,4 +1,4 @@
-import type { ArchiveCredentials, ArchivePartition, DeviceRead } from "@mtt/contracts";
+import type { ArchiveCredentials, ArchivePartition, DeviceRead, Mesh } from "@mtt/contracts";
 import { canReadArchive } from "@mtt/domain/authz/authz";
 import { principalOf } from "../auth/principal.ts";
 
@@ -23,15 +23,20 @@ export function canArchiveDevice(
 }
 
 export type MeshArchiveState = {
-  /** Devices whose setting the API sent, so it can be changed from here. */
   devices: number;
   archived: number;
 };
 
-/** How many of a mesh's devices are stored, out of those whose setting is known. */
-export function meshArchiveState(devices: readonly Pick<DeviceRead, "archive_enabled">[]): MeshArchiveState {
-  const known = devices.filter((device) => device.archive_enabled !== undefined);
-  return { devices: known.length, archived: known.filter((device) => device.archive_enabled === true).length };
+/**
+ * How many of a mesh's devices are stored. Null where the API leaves the count out,
+ * which it does for everyone but the mesh's owner and superusers.
+ */
+export function meshArchiveState(
+  mesh: Pick<Mesh, "device_count" | "archived_device_count">,
+): MeshArchiveState | null {
+  return mesh.archived_device_count === undefined
+    ? null
+    : { devices: mesh.device_count, archived: mesh.archived_device_count };
 }
 
 /** The devices a mesh-wide switch has to change to leave every one of them `enabled`. */

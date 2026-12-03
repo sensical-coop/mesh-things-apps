@@ -5,7 +5,7 @@ import type {
   DeviceTelemetryVariant,
   LatestReadingsResponse,
   Mesh,
-  OwnerProfile,
+  OwnerRead,
 } from "@mtt/contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -124,7 +124,7 @@ const TRAFFIC = {
 const TRACK = { mesh_id: MESH_ID, node_id: 123456, payload_kind: "device:position", series: [] };
 
 /** Every route the device page calls on open; `dev` is what `GET /devices/{uuid}` answers. */
-function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerProfile; mesh?: Mesh } = {}) {
+function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh?: Mesh } = {}) {
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
     http.get(`${API}/owners/me`, () => HttpResponse.json(me)),

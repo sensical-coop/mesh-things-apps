@@ -1,11 +1,11 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { useMeQuery } from "@/features/auth/queries";
 import { canManageSources } from "@mtt/domain/authz/authz";
 import { principalOf } from "@/features/auth/principal";
 
 /** The signed-in owner and its roles, from the one shared `GET /owners/me` query. */
 export function useMe(): {
-  me: OwnerProfile | undefined;
+  me: OwnerRead | undefined;
   isSuperuser: boolean;
   isOperator: boolean;
   meId: string | undefined;

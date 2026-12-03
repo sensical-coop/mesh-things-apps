@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh, OwnerProfile } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead } from "@mtt/contracts";
 import { isSilent } from "@mtt/domain/shared/silence";
 import { deviceLastSeen } from "../device/model.ts";
 import { canWriteMesh } from "@mtt/domain/authz/authz";
@@ -147,7 +147,7 @@ export function meshStatus(
 }
 
 /** Whether the caller may change the mesh; unknown while `me` loads, so write affordances stay hidden. */
-export function canEditMesh(mesh: Pick<Mesh, "owner_id">, me: OwnerProfile | undefined): boolean {
+export function canEditMesh(mesh: Pick<Mesh, "owner_id">, me: OwnerRead | undefined): boolean {
   return me !== undefined && canWriteMesh(principalOf(me), { ownerId: mesh.owner_id });
 }
 

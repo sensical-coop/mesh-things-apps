@@ -1,6 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { DeviceRead, Mesh, OwnerProfile, SinkRead } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead, SinkRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -18,7 +18,7 @@ const SECOND = mesh({ id: "20000000-0000-4000-8000-000000000003", label: "Garden
 const SECOND_NODE = device({ uuid: "30000000-0000-4000-8000-000000000004", node_id: 4, mesh_id: SECOND.id, name: "Garden node" });
 
 function console_(
-  owner: OwnerProfile,
+  owner: OwnerRead,
   sinks: SinkRead[],
   { meshes = [MINE, THEIRS, SECOND], devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE] }: { meshes?: Mesh[]; devices?: DeviceRead[] } = {},
 ) {

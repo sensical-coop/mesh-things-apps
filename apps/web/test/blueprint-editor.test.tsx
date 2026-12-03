@@ -1,4 +1,4 @@
-import type { Algorithm, BlueprintVersion, OwnerProfile, PostprocessingBlueprint } from "@mtt/contracts";
+import type { Algorithm, BlueprintVersion, OwnerRead, PostprocessingBlueprint } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -59,7 +59,7 @@ function blueprint(overrides: Partial<PostprocessingBlueprint> = {}, version: Bl
   };
 }
 
-type Setup = { me?: OwnerProfile; algorithms?: () => Response; stored?: PostprocessingBlueprint[] };
+type Setup = { me?: OwnerRead; algorithms?: () => Response; stored?: PostprocessingBlueprint[] };
 
 /** The routes the blueprint pages call; `algorithms` can fail the catalog. */
 function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
