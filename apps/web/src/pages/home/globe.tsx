@@ -1,5 +1,5 @@
 import { cx } from "@mtt/ui/utils";
-import { useMemo, type ReactElement } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { Map, MapArc, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
 import { DeviceDot } from "@/features/device/ui/device-dot";
 import { landingHops, landingNodes } from "./mesh";
@@ -28,47 +28,68 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
     });
   }, []);
 
+  // Below the fold: MapLibre and its tiles (~2 MB) wait until the section nears the viewport, so they don't
+  // compete with the hero's first paint.
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "200px 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <div className={cx("pointer-events-none relative isolate h-full min-h-52 overflow-hidden", className)} aria-hidden>
-      <Map
-        className="absolute inset-0 h-full w-full"
-        styles={OPEN_FREE_MAP}
-        cooperativeGestures={false}
-        dragPan={false}
-        dragRotate={false}
-        scrollZoom={false}
-        boxZoom={false}
-        doubleClickZoom={false}
-        keyboard={false}
-        touchZoomRotate={false}
-        touchPitch={false}
-        attributionControl={false}
-        renderWorldCopies={false}
-        center={[1.2, 40.8]}
-        zoom={4.2}
-        pitch={0}
-        bearing={0}
-        unsupported={<MapUnsupported />}
-      >
-        <MapArc
-          data={arcs}
-          curvature={0.22}
-          interactive={false}
-          paint={{
-            "line-color": ["get", "color"],
-            "line-width": 1.6,
-            "line-opacity": 0.72,
-          }}
-        />
-        {landingNodes.map((node) => (
-          <MapMarker key={node.id} longitude={node.lng} latitude={node.lat}>
-            <MarkerContent>
-              <DeviceDot isGateway={node.gateway} />
-            </MarkerContent>
-          </MapMarker>
-        ))}
-      </Map>
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-gradient-to-t from-background-primary-default/90 to-transparent px-3 pb-2.5 pt-8">
+    <div ref={ref} className={cx("pointer-events-none relative isolate h-full min-h-52 overflow-hidden", className)} aria-hidden>
+      {near && (
+        <Map
+          className="absolute inset-0 size-full"
+          styles={OPEN_FREE_MAP}
+          cooperativeGestures={false}
+          dragPan={false}
+          dragRotate={false}
+          scrollZoom={false}
+          boxZoom={false}
+          doubleClickZoom={false}
+          keyboard={false}
+          touchZoomRotate={false}
+          touchPitch={false}
+          attributionControl={false}
+          renderWorldCopies={false}
+          center={[1.2, 40.8]}
+          zoom={4.2}
+          pitch={0}
+          bearing={0}
+          unsupported={<MapUnsupported />}
+        >
+          <MapArc
+            data={arcs}
+            curvature={0.22}
+            interactive={false}
+            paint={{
+              "line-color": ["get", "color"],
+              "line-width": 1.6,
+              "line-opacity": 0.72,
+            }}
+          />
+          {landingNodes.map((node) => (
+            <MapMarker key={node.id} longitude={node.lng} latitude={node.lat}>
+              <MarkerContent>
+                <DeviceDot isGateway={node.gateway} />
+              </MarkerContent>
+            </MapMarker>
+          ))}
+        </Map>
+      )}
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 bg-linear-to-t from-background-primary-default/90 to-transparent px-3 pt-8 pb-2.5">
         <ul className="flex items-center gap-3">
           <li className="flex items-center gap-1.5">
             <DeviceDot isGateway />

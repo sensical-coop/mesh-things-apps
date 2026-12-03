@@ -1,8 +1,8 @@
-import { Calendar } from "@mtt/ui/components/ui/calendar";
+import { Spinner } from "@mtt/ui/components/ui/spinner";
 import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/components/ui/popover";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { RiCalendarLine } from "@remixicon/react";
-import { type ReactElement, useEffect, useState } from "react";
+import { lazy, type ReactElement, Suspense, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useIntl } from "react-intl";
 import { useLocale } from "@mtt/ui/hooks/use-locale";
@@ -15,6 +15,11 @@ import {
 } from "./chart-range";
 import { RangeRow } from "./range-row";
 
+// The calendar (react-day-picker + date-fns) only shows in the open popover: its own chunk,
+// fetched as soon as the trigger is hovered, focused or touched.
+const loadCalendar = () => import("@mtt/ui/components/ui/calendar");
+const Calendar = lazy(() => loadCalendar().then(({ Calendar }) => ({ default: Calendar })));
+
 type DeviceChartRangePickerProps = {
   value: DeviceChartRange;
   onChange: (range: DeviceChartRange) => void;
@@ -26,9 +31,11 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<DateRange | undefined>();
 
-  useEffect(() => {
-    if (open) setDraft(customRangeSelection(value));
-  }, [open, value]);
+  function onOpenChange(next: boolean) {
+    // Each opening starts from the range on screen, not from an abandoned edit.
+    if (next) setDraft(customRangeSelection(value));
+    setOpen(next);
+  }
 
   function applyPreset(preset: (typeof CHART_RANGE_PRESETS)[number]) {
     onChange({
@@ -53,10 +60,18 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
     : value.label;
 
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={onOpenChange}>
       <PopoverTrigger
         render={
-          <Button type="button" size="xs" variant="secondary" leadingIcon={RiCalendarLine} className="max-w-full">
+          <Button
+            type="button"
+            size="xs"
+            variant="secondary"
+            leadingIcon={RiCalendarLine}
+            className="max-w-full"
+            onPointerEnter={() => void loadCalendar()}
+            onFocus={() => void loadCalendar()}
+          >
             <span className="truncate">{displayLabel}</span>
           </Button>
         }
@@ -87,24 +102,26 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
             ))}
           </div>
           <div className="flex flex-col gap-3 p-3">
-            <Calendar
-              mode="range"
-              selected={draft}
-              onSelect={setDraft}
-              defaultMonth={draft?.to ?? draft?.from}
-              disabled={{ after: new Date() }}
-              weekStartsOn={1}
-              numberOfMonths={1}
-              className="bg-transparent p-0"
-              classNames={{
-                // The footer row is wider than a fit calendar; stretch the grid to the column so they end together.
-                root: "w-full",
-                weekday: "flex-1 rounded-(--cell-radius) text-caption-1-regular text-text-tertiary select-none",
-                caption_label: "text-body-medium text-text-primary select-none",
-              }}
-            />
+            <Suspense fallback={<Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />}>
+              <Calendar
+                mode="range"
+                selected={draft}
+                onSelect={setDraft}
+                defaultMonth={draft?.to ?? draft?.from}
+                disabled={{ after: new Date() }}
+                weekStartsOn={1}
+                numberOfMonths={1}
+                className="bg-transparent p-0"
+                classNames={{
+                  // The footer row is wider than a fit calendar; stretch the grid to the column so they end together.
+                  root: "w-full",
+                  weekday: "flex-1 rounded-(--cell-radius) text-caption-1-regular text-text-tertiary select-none",
+                  caption_label: "text-body-medium text-text-primary select-none",
+                }}
+              />
+            </Suspense>
             <div className="flex items-center justify-between gap-3">
-              <p className="min-w-0 truncate tabular-nums text-caption-1-regular text-text-secondary" aria-live="polite">
+              <p className="min-w-0 truncate text-caption-1-regular text-text-secondary tabular-nums" aria-live="polite">
                 {draft?.from
                   ? formatCustomRangeLabel(draft.from, draft.to ?? draft.from, locale)
                   : formatMessage({ id: "page.devices.detail.chartRange.pickDays", defaultMessage: "Pick the first and last day" })}
