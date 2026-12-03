@@ -70,7 +70,8 @@ export function FleetMap({
       setStack({ lng, lat, uuids: features.map((feature) => feature.properties.uuid) }),
     [],
   );
-  const stacked = stack ? points.filter(({ device }) => stack.uuids.includes(device.uuid)).map(({ device }) => device) : [];
+  const stackUuids = new Set(stack?.uuids);
+  const stacked = points.filter(({ device }) => stackUuids.has(device.uuid)).map(({ device }) => device);
 
   return (
     <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", className)}>

@@ -171,7 +171,7 @@ export function MeshAttentionPanel({
         </ul>
       ) : null}
       {attention?.longSilent ? (
-        <div className="mt-5 flex flex-col gap-1.5 border-t border-border-primary pt-4">
+        <div className="mt-5 flex flex-col gap-1.5 border-t border-separator-border pt-4">
           <p className="text-caption-1-regular text-pretty text-text-tertiary">
             {formatMessage(
               {

@@ -12,6 +12,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useEffectEvent,
   useId,
   useImperativeHandle,
   useMemo,
@@ -269,8 +270,9 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
 
   const isControlled = viewport !== undefined && onViewportChange !== undefined;
 
-  const onViewportChangeRef = useRef(onViewportChange);
-  onViewportChangeRef.current = onViewportChange;
+  const reportViewportChange = useEffectEvent((next: MapViewport) =>
+    onViewportChange?.(next),
+  );
 
   const stableStyles = useStableValue(styles);
 
@@ -297,7 +299,18 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     const container = containerRef.current;
     if (!container) return;
     let unmounted = false;
-    let teardown: (() => void) | undefined;
+    let map: MapLibreGL.Map | undefined;
+
+    const styleLoadHandler = () => {
+      styleSwapInFlightRef.current = false;
+      setIsStyleLoaded(true);
+    };
+    const loadHandler = () => setIsLoaded(true);
+    // Viewport change handler - skip if triggered by internal update
+    const handleMove = () => {
+      if (internalUpdateRef.current || !map) return;
+      reportViewportChange(getViewport(map));
+    };
 
     void loadMapLibre().then(() => {
       if (unmounted) return;
@@ -305,7 +318,6 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
         resolvedTheme === "dark" ? mapStyles.dark : mapStyles.light;
       currentStyleRef.current = initialStyle;
 
-      let map: MapLibreGL.Map;
       try {
         map = new maplibre.Map({
           container,
@@ -325,39 +337,23 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
       }
       setUnsupportedBrowser(false);
 
-      const styleLoadHandler = () => {
-        styleSwapInFlightRef.current = false;
-        setIsStyleLoaded(true);
-      };
-      const loadHandler = () => setIsLoaded(true);
-
-      // Viewport change handler - skip if triggered by internal update
-      const handleMove = () => {
-        if (internalUpdateRef.current) return;
-        onViewportChangeRef.current?.(getViewport(map));
-      };
-
       map.on("load", loadHandler);
       map.on("style.load", styleLoadHandler);
       map.on("move", handleMove);
       setMapInstance(map);
-
-      teardown = () => {
-        map.off("load", loadHandler);
-        map.off("style.load", styleLoadHandler);
-        map.off("move", handleMove);
-        map.remove();
-        setIsLoaded(false);
-        setIsStyleLoaded(false);
-        setMapInstance(null);
-      };
     }, () => {
       if (!unmounted) setUnsupportedBrowser(true);
     });
 
     return () => {
       unmounted = true;
-      teardown?.();
+      map?.off("load", loadHandler);
+      map?.off("style.load", styleLoadHandler);
+      map?.off("move", handleMove);
+      map?.remove();
+      setIsLoaded(false);
+      setIsStyleLoaded(false);
+      setMapInstance(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -435,7 +431,7 @@ const Map = forwardRef<MapRef, MapProps>(function Map(
     <MapContext.Provider value={contextValue}>
       <div
         ref={containerRef}
-        className={cn("relative h-full w-full", className)}
+        className={cn("relative size-full", className)}
       >
         {unsupportedBrowser
           ? (unsupported ?? <DefaultUnsupported />)
@@ -498,65 +494,59 @@ function MapMarker({
 }: MapMarkerProps) {
   const { map } = useMap();
 
-  const callbacksRef = useRef({
+  const callbacks = useEffectEvent(() => ({
     onClick,
     onMouseEnter,
     onMouseLeave,
     onDragStart,
     onDrag,
     onDragEnd,
-  });
-  callbacksRef.current = {
-    onClick,
-    onMouseEnter,
-    onMouseLeave,
-    onDragStart,
-    onDrag,
-    onDragEnd,
-  };
+  }));
 
-  const marker = useMemo(() => {
-    const markerInstance = new maplibre.Marker({
-      ...markerOptions,
-      element: document.createElement("div"),
-      draggable,
-    }).setLngLat([longitude, latitude]);
+  const marker = useMemo(
+    () =>
+      new maplibre.Marker({
+        ...markerOptions,
+        element: document.createElement("div"),
+        draggable,
+      }).setLngLat([longitude, latitude]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
-    const handleClick = (e: MouseEvent) => callbacksRef.current.onClick?.(e);
-    const handleMouseEnter = (e: MouseEvent) =>
-      callbacksRef.current.onMouseEnter?.(e);
-    const handleMouseLeave = (e: MouseEvent) =>
-      callbacksRef.current.onMouseLeave?.(e);
-
-    markerInstance.getElement()?.addEventListener("click", handleClick);
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseenter", handleMouseEnter);
-    markerInstance
-      .getElement()
-      ?.addEventListener("mouseleave", handleMouseLeave);
-
+  useEffect(() => {
+    const element = marker.getElement();
+    const handleClick = (e: MouseEvent) => callbacks().onClick?.(e);
+    const handleMouseEnter = (e: MouseEvent) => callbacks().onMouseEnter?.(e);
+    const handleMouseLeave = (e: MouseEvent) => callbacks().onMouseLeave?.(e);
     const handleDragStart = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDragStart?.({ lng: lngLat.lng, lat: lngLat.lat });
+      const lngLat = marker.getLngLat();
+      callbacks().onDragStart?.({ lng: lngLat.lng, lat: lngLat.lat });
     };
     const handleDrag = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDrag?.({ lng: lngLat.lng, lat: lngLat.lat });
+      const lngLat = marker.getLngLat();
+      callbacks().onDrag?.({ lng: lngLat.lng, lat: lngLat.lat });
     };
     const handleDragEnd = () => {
-      const lngLat = markerInstance.getLngLat();
-      callbacksRef.current.onDragEnd?.({ lng: lngLat.lng, lat: lngLat.lat });
+      const lngLat = marker.getLngLat();
+      callbacks().onDragEnd?.({ lng: lngLat.lng, lat: lngLat.lat });
     };
 
-    markerInstance.on("dragstart", handleDragStart);
-    markerInstance.on("drag", handleDrag);
-    markerInstance.on("dragend", handleDragEnd);
-
-    return markerInstance;
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    element.addEventListener("click", handleClick);
+    element.addEventListener("mouseenter", handleMouseEnter);
+    element.addEventListener("mouseleave", handleMouseLeave);
+    marker.on("dragstart", handleDragStart);
+    marker.on("drag", handleDrag);
+    marker.on("dragend", handleDragEnd);
+    return () => {
+      element.removeEventListener("click", handleClick);
+      element.removeEventListener("mouseenter", handleMouseEnter);
+      element.removeEventListener("mouseleave", handleMouseLeave);
+      marker.off("dragstart", handleDragStart);
+      marker.off("drag", handleDrag);
+      marker.off("dragend", handleDragEnd);
+    };
+  }, [marker]);
 
   useEffect(() => {
     if (!map) return;
@@ -638,7 +628,7 @@ function MarkerContent({ children, className }: MarkerContentProps) {
 
 function DefaultMarkerIcon() {
   return (
-    <div className="relative h-4 w-4 rounded-full border-2 border-text-white bg-chart-6-active shadow-lg" />
+    <div className="relative size-4 rounded-full border-2 border-text-white bg-chart-6-active shadow-lg" />
   );
 }
 
@@ -713,7 +703,6 @@ function MarkerPopup({
     <div
       className={cn(
         "relative max-w-62 rounded-md border bg-popover p-3 text-popover-foreground shadow-md",
-        "animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
         className,
       )}
     >
@@ -757,17 +746,18 @@ function MarkerTooltip({
 
     tooltip.setDOMContent(container);
 
+    const element = marker.getElement();
     const handleMouseEnter = () => {
       tooltip.setLngLat(marker.getLngLat()).addTo(map);
     };
     const handleMouseLeave = () => tooltip.remove();
 
-    marker.getElement()?.addEventListener("mouseenter", handleMouseEnter);
-    marker.getElement()?.addEventListener("mouseleave", handleMouseLeave);
+    element.addEventListener("mouseenter", handleMouseEnter);
+    element.addEventListener("mouseleave", handleMouseLeave);
 
     return () => {
-      marker.getElement()?.removeEventListener("mouseenter", handleMouseEnter);
-      marker.getElement()?.removeEventListener("mouseleave", handleMouseLeave);
+      element.removeEventListener("mouseenter", handleMouseEnter);
+      element.removeEventListener("mouseleave", handleMouseLeave);
       tooltip.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -785,7 +775,6 @@ function MarkerTooltip({
     <div
       className={cn(
         "pointer-events-none rounded-md bg-foreground px-2 py-1 text-xs text-balance text-background shadow-md",
-        "animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
         className,
       )}
     >
@@ -1067,8 +1056,7 @@ function MapPopup({
   ...popupOptions
 }: MapPopupProps) {
   const { map } = useMap();
-  const onCloseRef = useRef(onClose);
-  onCloseRef.current = onClose;
+  const reportClose = useEffectEvent(() => onClose?.());
   const container = useMemo(() => document.createElement("div"), []);
   const { offset, maxWidth } = popupOptions;
 
@@ -1088,7 +1076,7 @@ function MapPopup({
   useEffect(() => {
     if (!map) return;
 
-    const onCloseProp = () => onCloseRef.current?.();
+    const onCloseProp = () => reportClose();
 
     popup.on("close", onCloseProp);
 
@@ -1124,7 +1112,6 @@ function MapPopup({
     <div
       className={cn(
         "relative max-w-62 rounded-md border bg-popover p-3 text-popover-foreground shadow-md",
-        "animate-in fade-in-0 zoom-in-95 duration-200 ease-out",
         className,
       )}
     >
@@ -1860,8 +1847,7 @@ function MapGeoJSON<
     }),
     [defaults.line, linePaint],
   );
-  const latestRef = useRef({ onClick, onHover });
-  latestRef.current = { onClick, onHover };
+  const latest = useEffectEvent(() => ({ onClick, onHover }));
 
   // Add source on mount.
   useEffect(() => {
@@ -1989,7 +1975,7 @@ function MapGeoJSON<
       const featureId = feature.id;
       if (featureId === hoveredId) return;
       setHover(featureId ?? null);
-      latestRef.current.onHover?.({
+      latest().onHover?.({
         feature: feature as unknown as MapGeoJSONFeature<P>,
         longitude: e.lngLat.lng,
         latitude: e.lngLat.lat,
@@ -2000,13 +1986,13 @@ function MapGeoJSON<
     const handleMouseLeave = () => {
       setHover(null);
       map.getCanvas().style.cursor = "";
-      latestRef.current.onHover?.(null);
+      latest().onHover?.(null);
     };
 
     const handleClick = (e: MapLibreGL.MapLayerMouseEvent) => {
       const feature = e.features?.[0];
       if (!feature) return;
-      latestRef.current.onClick?.({
+      latest().onClick?.({
         feature: feature as unknown as MapGeoJSONFeature<P>,
         longitude: e.lngLat.lng,
         latitude: e.lngLat.lat,
@@ -2211,8 +2197,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     [data, curvature, samples],
   );
 
-  const latestRef = useRef({ data, onClick, onHover });
-  latestRef.current = { data, onClick, onHover };
+  const latest = useEffectEvent(() => ({ data, onClick, onHover }));
 
   // Add source and layers on mount.
   useEffect(() => {
@@ -2317,7 +2302,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     const findArc = (featureId: string | number | undefined) =>
       featureId == null
         ? undefined
-        : latestRef.current.data.find(
+        : latest().data.find(
             (arc) => String(arc.id) === String(featureId),
           );
 
@@ -2330,7 +2315,7 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
 
       const arc = findArc(featureId);
       if (arc) {
-        latestRef.current.onHover?.({
+        latest().onHover?.({
           arc: arc as T,
           longitude: e.lngLat.lng,
           latitude: e.lngLat.lat,
@@ -2342,13 +2327,13 @@ function MapArc<T extends MapArcDatum = MapArcDatum>({
     const handleMouseLeave = () => {
       setHover(null);
       map.getCanvas().style.cursor = "";
-      latestRef.current.onHover?.(null);
+      latest().onHover?.(null);
     };
 
     const handleClick = (e: MapLibreGL.MapLayerMouseEvent) => {
       const arc = findArc(e.features?.[0]?.id as string | number | undefined);
       if (!arc) return;
-      latestRef.current.onClick?.({
+      latest().onClick?.({
         arc: arc as T,
         longitude: e.lngLat.lng,
         latitude: e.lngLat.lat,
@@ -2713,8 +2698,7 @@ function MapClusterLayer<
     clusterMaxZoom,
   ]);
 
-  const onSettleRef = useRef(onSettle);
-  onSettleRef.current = onSettle;
+  const reportSettle = useEffectEvent((view: MapClusterView<P>) => onSettle?.(view));
   const reportsSettle = Boolean(onSettle);
 
   // Report what is on the map once it settles, so callers can draw over it.
@@ -2770,7 +2754,7 @@ function MapClusterLayer<
       };
       if (ticket !== run) return;
       last = signature;
-      onSettleRef.current?.(view);
+      reportSettle(view);
     };
 
     map.on("idle", settle);

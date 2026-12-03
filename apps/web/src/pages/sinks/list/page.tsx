@@ -103,7 +103,7 @@ export function SinksPage(): ReactElement {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
         meta: { icon: RiUserLine },
         cell: (info) => (
-          <span className="tabular-nums text-text-secondary">{info.getValue() ?? "—"}</span>
+          <span className="text-text-secondary tabular-nums">{info.getValue() ?? "—"}</span>
         ),
       }),
       col.accessor("paused_at", {

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Agent skills ship reference CSS that nothing imports.
+  "ignoreFiles": [".agents/**", ".cursor/**"],
+  // Components export their prop types by convention, even when only the component uses them.
+  "ignoreExportsUsedInFile": { "type": true, "interface": true },
+  // `#components`, `#hooks`, `#lib` are the aliases `components.json` gives the shadcn CLI.
+  "ignoreIssues": {
+    "apps/web/package.json": ["subpaths"],
+    "packages/ui/package.json": ["subpaths"]
+  },
+  "workspaces": {
+    ".": {
+      // Resolves the `browserslist` field in package.json ("baseline widely available").
+      "ignoreDependencies": ["browserslist"]
+    },
+    "packages/ui": {
+      // The shadcn and BoardUI installers read these to pick Tailwind v4 and the form primitives.
+      "ignoreDependencies": ["tailwindcss", "react-aria-components"]
+    }
+  }
+}

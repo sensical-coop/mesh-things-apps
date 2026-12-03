@@ -105,7 +105,8 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 | `pnpm dev:remote` | Same, against the deployed API (see [Remote API](#remote-api)) |
 | `pnpm build` | Build every app and package |
 | `pnpm typecheck` | Type-check the workspace |
-| `pnpm lint` | Stylelint and ESLint |
+| `pnpm lint` | Stylelint, Tailwind class rules (ESLint) and dead code (Knip) |
+| `pnpm doctor` | React Doctor on what the branch changed against `origin/main` |
 | `pnpm test` | Run the tests |
 | `pnpm openapi:sync` | Fetch the API schema and regenerate `packages/contracts` |
 

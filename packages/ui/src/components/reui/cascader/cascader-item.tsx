@@ -417,10 +417,10 @@ const CascaderItem = React.memo(function CascaderItem({
       className: cn(
         ROW_SHELL_CLASS,
         ROW_FLUSH_CLASS,
-        "text-muted-foreground justify-center gap-1.5 text-xs",
+        "justify-center gap-1.5 text-xs text-muted-foreground",
         !error && !loading && "hover:text-foreground",
         mode === "tree" &&
-          "ps-[calc(var(--cascader-row-inset,8px)_+_var(--cascader-indent,0px))]!",
+          "ps-[calc(var(--cascader-row-inset,8px)+var(--cascader-indent,0px))]!",
         className
       ),
     }
@@ -434,7 +434,7 @@ const CascaderItem = React.memo(function CascaderItem({
         {/* TEXT, not a button: a focusable element inside a `role="option"`
             row is a `nested-interactive` violation. */}
         {error ? (
-          <span className="text-foreground font-medium">{labels.retry}</span>
+          <span className="font-medium text-foreground">{labels.retry}</span>
         ) : null}
       </>
     )
@@ -507,7 +507,7 @@ const CascaderItem = React.memo(function CascaderItem({
   const checkbox = (
     <span
       data-slot="cascader-item-checkbox"
-      className="border-input in-data-[selected]:bg-primary in-data-[selected]:border-primary in-data-[selected]:text-primary-foreground in-data-[indeterminate]:bg-primary in-data-[indeterminate]:border-primary in-data-[indeterminate]:text-primary-foreground flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors"
+      className="flex size-4 shrink-0 items-center justify-center rounded-[4px] border border-input transition-colors in-data-indeterminate:border-primary in-data-indeterminate:bg-primary in-data-indeterminate:text-primary-foreground in-data-selected:border-primary in-data-selected:bg-primary in-data-selected:text-primary-foreground"
     >
       {/* Colour declared ON THE ICON with `!`; see `CHECKBOX_MARK_CLASS`. */}
       {indeterminate ? (
@@ -515,7 +515,7 @@ const CascaderItem = React.memo(function CascaderItem({
       ) : (
         <CheckIcon data-slot="cascader-item-tick" className={cn(
                               CHECKBOX_MARK_CLASS,
-                              "size-3 opacity-0 in-data-[selected]:opacity-100"
+                              "size-3 opacity-0 in-data-selected:opacity-100"
                             )} />
       )}
     </span>
@@ -595,7 +595,7 @@ const CascaderItem = React.memo(function CascaderItem({
       {node.icon ? (
         <span
           data-slot="cascader-item-icon"
-          className="text-muted-foreground flex shrink-0 items-center justify-center"
+          className="flex shrink-0 items-center justify-center text-muted-foreground"
         >
           {node.icon}
         </span>
@@ -610,7 +610,7 @@ const CascaderItem = React.memo(function CascaderItem({
             {node.description ? (
               <span
                 data-slot="cascader-item-description"
-                className="text-muted-foreground w-full truncate text-start text-xs"
+                className="w-full truncate text-start text-xs text-muted-foreground"
               >
                 {node.description}
               </span>
@@ -632,7 +632,7 @@ const CascaderItem = React.memo(function CascaderItem({
         <span
           data-slot="cascader-item-trailing"
           aria-hidden="true"
-          className="text-muted-foreground ms-auto flex shrink-0 items-center gap-1 text-xs tabular-nums"
+          className="ms-auto flex shrink-0 items-center gap-1 text-xs text-muted-foreground tabular-nums"
         >
           {showCount ? (
             <span
@@ -682,7 +682,7 @@ const CascaderItem = React.memo(function CascaderItem({
           /* The count is spoken by the sr-only details span instead. */
           aria-hidden="true"
           className={cn(
-            "text-muted-foreground ms-auto shrink-0 text-xs tabular-nums",
+            "ms-auto shrink-0 text-xs text-muted-foreground tabular-nums",
             showsSelectedCount && "text-primary!"
           )}
         >
@@ -759,7 +759,7 @@ const CascaderItem = React.memo(function CascaderItem({
          depth 0 at 12px and depth 1 at 16px in maia, luma and sera, a 4px step.
          `_+_` because Tailwind's parser splits on whitespace. */
       mode === "tree" &&
-        "ps-[calc(var(--cascader-row-inset,8px)_+_var(--cascader-indent,0px))]!",
+        "ps-[calc(var(--cascader-row-inset,8px)+var(--cascader-indent,0px))]!",
       className
     ),
   }
@@ -835,7 +835,7 @@ function CascaderItemPath({ node }: { node: CascaderNode }) {
   return (
     <span
       data-slot="cascader-item-path"
-      className="text-muted-foreground flex w-full items-center gap-0.5 truncate text-start text-xs"
+      className="flex w-full items-center gap-0.5 truncate text-start text-xs text-muted-foreground"
     >
       {ancestors.map((ancestor, i) => (
         <React.Fragment key={ancestor.value}>

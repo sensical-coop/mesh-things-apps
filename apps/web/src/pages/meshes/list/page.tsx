@@ -11,7 +11,7 @@ import {
   RiUserLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement, useMemo, useState } from "react";
+import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { DataTable } from "@mtt/ui/components/data-table";
@@ -90,16 +90,22 @@ export function MeshesPage(): ReactElement {
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== meId);
   // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
-  const sourceStatusById = new Map((sources.data ?? []).map((source) => [source.id, source.status]));
-  const statusOf = (row: MeshRow) =>
-    meshStatus(row, {
-      // Display only: terms count once confirmed, so a lite instance never flashes terms states.
-      termsEnforced: enforced === true,
-      currentTermsVersion: meshTerms.data?.version,
-      sourceStatus: row.source_id ? sourceStatusById.get(row.source_id) : undefined,
-      now: new Date(),
-    });
-  const sourceRows = sources.data ?? [];
+  const sourceStatusById = useMemo(
+    () => new Map((sources.data ?? []).map((source) => [source.id, source.status])),
+    [sources.data],
+  );
+  const statusOf = useCallback(
+    (row: MeshRow) =>
+      meshStatus(row, {
+        // Display only: terms count once confirmed, so a lite instance never flashes terms states.
+        termsEnforced: enforced === true,
+        currentTermsVersion: meshTerms.data?.version,
+        sourceStatus: row.source_id ? sourceStatusById.get(row.source_id) : undefined,
+        now: new Date(),
+      }),
+    [enforced, meshTerms.data?.version, sourceStatusById],
+  );
+  const sourceRows = useMemo(() => sources.data ?? [], [sources.data]);
 
   const ownerIds = useMemo(() => [...new Set(rows.map((row) => row.owner_id))], [rows]);
   const specs = useMemo<FilterSpec[]>(
@@ -211,8 +217,7 @@ export function MeshesPage(): ReactElement {
           ]
         : []),
     ],
-    // ownerName is rebuilt on every render; the owner ids are what change the options.
-    [formatMessage, showSource, showOwner, sourceRows, ownerIds, meId],
+    [formatMessage, showSource, showOwner, sourceRows, ownerIds, meId, ownerName],
   );
   const filters = useSmartFilters({ specs });
   const shownRows = rows.filter((row) =>
@@ -349,7 +354,7 @@ export function MeshesPage(): ReactElement {
         },
       }),
     ],
-    [formatMessage, me, meId, ownerName, showOwner, showSource, sources.data, meshTerms.data?.version, enforced],
+    [formatMessage, me, meId, ownerName, showOwner, showSource, sourceRows, statusOf],
   );
 
   return (

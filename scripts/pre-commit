@@ -10,7 +10,7 @@ git diff --cached --name-only --diff-filter=ACMR -z | while IFS= read -r -d '' f
     *.css)
       git show ":$file" | pnpm exec stylelint --stdin --stdin-filename "$file"
       ;;
-    *.tsx|*.jsx)
+    *.ts|*.tsx|*.jsx)
       git show ":$file" | pnpm exec eslint --stdin --stdin-filename "$file"
       ;;
   esac

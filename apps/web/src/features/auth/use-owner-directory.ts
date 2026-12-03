@@ -1,5 +1,6 @@
 import type { OwnerProfile } from "@mtt/contracts";
 import { useQuery } from "@tanstack/react-query";
+import { useCallback, useMemo } from "react";
 import { authRepository } from "@/features/auth/repository";
 import { useMe } from "@/features/auth/use-me";
 
@@ -18,7 +19,8 @@ export function useOwnerDirectory(): {
   // The directory (id + name) is readable by every verified owner, and now that
   // public meshes show up in lists, everyone needs names for them.
   const owners = useQuery({ ...authRepository.list(), enabled: self.me != null });
-  const namesById = new Map((owners.data ?? []).map((owner) => [owner.id, owner.name]));
+  const namesById = useMemo(() => new Map((owners.data ?? []).map((owner) => [owner.id, owner.name])), [owners.data]);
+  const ownerName = useCallback((ownerId: string) => namesById.get(ownerId) ?? ownerId, [namesById]);
 
-  return { ...self, ownerName: (ownerId) => namesById.get(ownerId) ?? ownerId };
+  return { ...self, ownerName };
 }

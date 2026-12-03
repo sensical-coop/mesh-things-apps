@@ -1766,7 +1766,8 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
     // matching what the tooltip already does. Registered ONCE here rather than in
     // the sync effect, which re-runs on every prop/theme change and would stack
     // duplicate listeners; it calls through live.animateExpand, always the current one.
-    chart.getZr().on("mousemove", (event: { offsetX: number; offsetY: number }) => {
+    const zr = chart.getZr();
+    const onExpandMove = (event: { offsetX: number; offsetY: number }) => {
       const { expandableKey } = live.handlers;
       if (!expandableKey) return;
       const point = [event.offsetX, event.offsetY];
@@ -1779,11 +1780,13 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
       const converted = chart.convertFromPixel({ gridIndex: 0 }, point);
       const index = Array.isArray(converted) ? converted[0] : converted;
       live.animateExpand(expandableKey, typeof index === "number" ? Math.round(index) : null);
-    });
-    chart.getZr().on("globalout", () => {
+    };
+    const onExpandOut = () => {
       const { expandableKey } = live.handlers;
       if (expandableKey) live.animateExpand(expandableKey, null);
-    });
+    };
+    zr.on("mousemove", onExpandMove);
+    zr.on("globalout", onExpandOut);
 
     chart.on("click", (params) => {
       const { clickableKeys: clickable, seriesKeys: keys } = live.handlers;
@@ -1830,7 +1833,6 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
 
     // Hover tracking for the overlay: labels show while the pointer is over the
     // brush, and each pill brightens when the pointer is near its edge.
-    const zr = chart.getZr();
     const applyHover = (next: { inside: boolean; left: boolean; right: boolean }) => {
       const prev = live.brushHover;
       if (prev.inside === next.inside && prev.left === next.left && prev.right === next.right) {
@@ -1862,6 +1864,8 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
     zr.on("globalout", onZrOut);
 
     return () => {
+      zr.off("mousemove", onExpandMove);
+      zr.off("globalout", onExpandOut);
       zr.off("mousemove", onZrMove);
       zr.off("globalout", onZrOut);
       resizeObserver.disconnect();
@@ -2165,7 +2169,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <div className="relative min-h-0 w-full flex-1">
-        <div ref={mountRef} className="h-full min-h-0 w-full" />
+        <div ref={mountRef} className="size-full min-h-0" />
       </div>
 
       {legendSlot.present && !isLoading && (
@@ -2189,9 +2193,9 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="flex items-center justify-center gap-2 rounded-md border bg-background px-2 py-0.5 text-sm text-primary"
           >
-            <div className="border-border border-t-primary h-3 w-3 animate-spin rounded-full border" />
+            <div className="size-3 animate-spin rounded-full border border-border border-t-primary" />
             <span>Loading</span>
           </motion.div>
         </div>

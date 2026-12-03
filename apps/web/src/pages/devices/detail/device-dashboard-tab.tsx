@@ -59,6 +59,7 @@ export function DeviceDashboardTab({
     { start: rangeQuery.start, stop: rangeQuery.stop, window: resolution, agg },
     ready,
   );
+  const chartedChannels = new Set(chartChannels);
   // The channel whose chart dialog is open.
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -133,7 +134,7 @@ export function DeviceDashboardTab({
                     <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
                   ) : undefined,
               };
-              const charted = chartChannels.includes(channel);
+              const charted = chartedChannels.has(channel);
               return (
                 <div key={channel}>
                   <ChannelCard

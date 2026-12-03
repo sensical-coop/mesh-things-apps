@@ -1,0 +1,33 @@
+{
+  "$schema": "https://react.doctor/schema/config.json",
+  "ignore": {
+    "files": [
+      // Build output.
+      "**/.output/**",
+      // Registry code installed by BoardUI, shadcn, ReUI, EvilCharts and mapcn: kept close to upstream, not linted line by line.
+      "**/components/base/**",
+      "**/components/ui/**",
+      "**/components/reui/**",
+      "**/components/evilcharts/**"
+    ],
+    "rules": [
+      // Size and complexity are review calls, not findings.
+      "react-doctor/no-giant-component",
+      "react-doctor/no-high-complexity-react-function",
+      // The MutationCache in apps/web/src/lib/query-client.ts refetches every query after any successful write.
+      "react-doctor/query-mutation-missing-invalidation"
+    ],
+    "overrides": [
+      {
+        // AGENTS.md: layout.tsx is the one file that exports two components (Layout and Shell).
+        "files": ["**/src/layout.tsx"],
+        "rules": ["react-doctor/only-export-components"]
+      },
+      {
+        // The SVG comes from remarkDiagrams at build time, from the page's own MDX.
+        "files": ["**/src/components/diagram.tsx"],
+        "rules": ["react-doctor/dangerous-html-sink"]
+      }
+    ]
+  }
+}
