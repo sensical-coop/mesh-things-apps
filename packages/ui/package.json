@@ -65,7 +65,7 @@
     "@types/geojson": "^7946.0.16",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.5",
-    "typescript": "^5.8.3"
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "react": "^19.0.0",
