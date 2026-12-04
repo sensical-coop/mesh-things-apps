@@ -194,7 +194,7 @@ export function DeviceDetailPage(): ReactElement {
                 </p>
               ) : null}
               <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <h1 className="min-w-0 text-title-2-semibold text-balance break-words text-text-primary">
+                <h1 className="min-w-0 text-title-2-semibold text-balance wrap-break-word text-text-primary">
                   {device.data
                     ? deviceTitle(device.data)
                     : formatMessage({ id: "page.devices.detail.fallbackTitle", defaultMessage: "Device" })}

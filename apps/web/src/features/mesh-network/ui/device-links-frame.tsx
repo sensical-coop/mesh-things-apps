@@ -94,8 +94,8 @@ export function DeviceLinksFrame({
       ) : null}
       {neighbours.length ? (
         <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
-          {mappable ? <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-[32rem]" /> : null}
-          <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-[32rem]")}>
+          {mappable ? <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" /> : null}
+          <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-128")}>
             <NeighbourList
               neighbours={neighbours}
               selected={selected}

@@ -1,15 +1,14 @@
 import { useMap } from "@mtt/ui/components/ui/map";
-import { useEffect, useRef } from "react";
+import { useEffect, useEffectEvent } from "react";
 import type { LngLat } from "@/features/device/model";
 
 export function PickOnClick({ onPick }: { onPick: (point: LngLat) => void }): null {
   const { map } = useMap();
-  const onPickRef = useRef(onPick);
-  onPickRef.current = onPick;
+  const pick = useEffectEvent(onPick);
   useEffect(() => {
     if (!map) return;
     const canvas = map.getCanvas();
-    const handleClick = (event: { lngLat: LngLat }) => onPickRef.current(event.lngLat);
+    const handleClick = (event: { lngLat: LngLat }) => pick(event.lngLat);
     map.on("click", handleClick);
     canvas.style.cursor = "crosshair";
     return () => {

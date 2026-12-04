@@ -575,7 +575,7 @@ function BackgroundLayer({ variant }: { variant: BackgroundVariant }) {
 
   return (
     <svg
-      className="pointer-events-none absolute inset-0 h-full w-full"
+      className="pointer-events-none absolute inset-0 size-full"
       aria-hidden
       preserveAspectRatio="none"
     >
@@ -1191,7 +1191,7 @@ export function EChartsPieChart<TData extends Record<string, unknown>>({
         {backgroundSlot.present && !isLoading && (
           <BackgroundLayer variant={backgroundSlot.variant} />
         )}
-        <div ref={mountRef} className="relative h-full min-h-0 w-full" />
+        <div ref={mountRef} className="relative size-full min-h-0" />
       </div>
 
       {legendSlot.present && !isLoading && (
@@ -1215,9 +1215,9 @@ export function EChartsPieChart<TData extends Record<string, unknown>>({
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.92 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
-            className="text-primary bg-background flex items-center justify-center gap-2 rounded-md border px-2 py-0.5 text-sm"
+            className="flex items-center justify-center gap-2 rounded-md border bg-background px-2 py-0.5 text-sm text-primary"
           >
-            <div className="border-border border-t-primary h-3 w-3 animate-spin rounded-full border" />
+            <div className="size-3 animate-spin rounded-full border border-border border-t-primary" />
             <span>Loading</span>
           </motion.div>
         </div>

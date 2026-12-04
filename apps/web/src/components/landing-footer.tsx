@@ -11,7 +11,7 @@ const linkClass =
 export function LandingFooter(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <footer className="mx-auto w-full max-w-[76rem] px-4 pb-12 sm:px-6 sm:pb-20">
+    <footer className="mx-auto w-full max-w-304 px-4 pb-12 sm:px-6 sm:pb-20">
       <div className="flex flex-col gap-10 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex max-w-sm flex-col gap-3">
           <a

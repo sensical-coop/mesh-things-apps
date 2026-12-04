@@ -37,7 +37,7 @@ export function ConsoleProfileMenu({ onNavigate }: { onNavigate?: () => void }):
           <button
             type="button"
             aria-label={formatMessage({ id: "console.header.profile", defaultMessage: "Profile" })}
-            className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring group-data-[collapsed=true]/sidebar:w-auto group-data-[collapsed=true]/sidebar:gap-0"
+            className="flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-full outline-hidden group-data-[collapsed=true]/sidebar:w-auto group-data-[collapsed=true]/sidebar:gap-0 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           />
         }
       >

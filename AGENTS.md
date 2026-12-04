@@ -54,7 +54,7 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | Sitio | Contenido |
 |---|---|
 | `src/main.tsx` | `<Layout router={router} queryClient={createQueryClient()} />`. El instance sale de `@/router/app-router`; el cache, de `lib/query-client.ts`. |
-| `src/layout.tsx` | `Layout` (todos los providers: QueryClient, idioma, Intl, Tooltip, `RouterProvider`) y `Shell` (auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
+| `src/layout.tsx` | `Layout` (todos los providers: QueryClient, idioma, Intl, Tooltip, `RouterProvider`) y `Shell` (lazy: `components/console-shell.tsx` con auth + rail + breadcrumb + outlet + footer). Única excepción a un componente por fichero. |
 | `src/footer.tsx` | Footer de consola, mismo nivel que `layout.tsx`. |
 | `src/components/console-*.tsx` | Chrome de consola: `console-sidebar` (rail), `console-nav`, `console-breadcrumbs`, `console-prefs`, `console-profile-menu`. Páginas del rail en `hooks/use-console-nav.ts`. |
 | `src/router/router.ts` | Paths + `href()`. Import `@/router`. |
@@ -87,6 +87,7 @@ La consola copia el admin de taller (tema Fresh): el `Shell` monta `data-console
 - Breadcrumb: marca / sección / registro. Una página de detalle nombra su registro con `useBreadcrumbLabel(title)`.
 - Contenido: tarjeta blanca con scroll propio (`#console-scroll`). Breadcrumb, página y footer van en una sola columna (`max-w-360` + `--page-gutter`) que pone el `Shell`: una página no fija su propio ancho. Una lista va en `ListFrame` (título, descripción, acción, toolbar de filtros y tabla en una sola plate). `ListFrame` es la plate de `PanelFrame` (título en blanco, panel de contenido gris) con el panel sin padding: la tabla va a ras dentro de él, y la cabecera de toda tabla lleva el gris del panel (`bg-background-secondary-default`).
 - Tablas: `DataTable` con `meta: { icon: RiX }` en cada columna (cabecera con icono, filas alternas, paginación numerada) y `{...useDataTableLabels()}`. Una tabla a mano copia la cabecera de `DataTable`. Ninguna tabla flota con aire alrededor: una tabla que es una sección de una página de detalle va en `ListFrame heading="h2"` (`"h3"` si cuelga de una sección con su propio `h2`, como en la pestaña Tráfico de una malla); una tabla dentro de un panel con más contenido va en `TableCard`.
+- Ejes (gridlines, 2026-12-03): en el rail, los iconos centran en una columna (28px desde el borde), las etiquetas empiezan en 44px y los títulos de sección en el borde de tinta de los iconos; logo y avatar (32px) centran en esa columna. En `PanelFrame`, título y acción comparten línea central, con o sin descripción. Las KPI de una fila alinean su contenido arriba. Comprobar con el skill `gridlines`.
 
 Instalar primitivas:
 

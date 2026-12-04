@@ -85,6 +85,8 @@ export default defineConfig({
   optimizeDeps: {
     include: ["cobe"],
   },
+  // scripts/check-bundle.mjs reads it to measure what a cold visit downloads.
+  build: { manifest: true },
   // MapLibre starts its worker as a module worker, from the app's own bundle.
   worker: { format: "es" },
   // ponytail: SPA + Nitro node_server, not TanStack Start. Start if we need SSR/server fns.

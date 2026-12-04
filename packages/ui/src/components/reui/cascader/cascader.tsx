@@ -2838,7 +2838,7 @@ function CascaderEmpty({
           /* A real button because this lives OUTSIDE the listbox; a focusable
              element inside a `role="option"` is `nested-interactive`. */
           onClick={() => retryLevel(levelKey)}
-          className="hover:bg-accent rounded-md px-2 py-0.5 font-medium text-foreground outline-hidden transition-colors focus-visible:ring-2 focus-visible:ring-ring/50"
+          className="rounded-md px-2 py-0.5 font-medium text-foreground outline-hidden transition-colors hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/50"
         >
           {labels.retry}
         </button>

@@ -1,0 +1,49 @@
+name: React Doctor
+
+on:
+  # Reports only the issues a pull request introduces against its merge base, and fails on new errors.
+  pull_request:
+    branches: [main]
+  # Records the score on main; never fails over existing issues.
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+  statuses: write
+
+concurrency:
+  group: react-doctor-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  react-doctor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          # The changed scope needs the merge base, or it reports every issue in the touched files.
+          fetch-depth: 0
+
+      - name: Enable corepack
+        run: corepack enable
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # The action runs the react-doctor installed from the lockfile, the same one `pnpm doctor` runs.
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: React Doctor
+        uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e  # v2.4.0
+        with:
+          node-version: 22
+          blocking: error
+          comment-on-clean: false

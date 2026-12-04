@@ -126,7 +126,7 @@ export function DataTable<T>({
   return (
     <div className="oa-arrive flex min-h-0 flex-col">
       <div ref={scrollRef} className="overflow-x-auto" style={fadeMask(edges)}>
-        <table className="w-full min-w-[36rem] caption-bottom text-start text-body-2-regular tabular-nums">
+        <table className="w-full min-w-xl caption-bottom text-start text-body-2-regular tabular-nums">
           <thead>
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>

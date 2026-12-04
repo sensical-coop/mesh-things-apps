@@ -56,7 +56,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
             ) : (
               <RiArrowRightSLine className="size-4 shrink-0" aria-hidden />
             )}
-            <span className="min-w-0 break-words">{deviceTitle(device)}</span>
+            <span className="min-w-0 wrap-break-word">{deviceTitle(device)}</span>
           </button>
           <DeviceKindBadge isGateway={device.is_gateway} />
         </div>
@@ -88,14 +88,14 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
           ) : null}
           {groups.map((group) => (
             <div key={group.key} className="flex flex-col gap-2">
-              <h4 className="min-w-0 text-caption-1-medium break-words text-text-secondary">
+              <h4 className="min-w-0 text-caption-1-medium wrap-break-word text-text-secondary">
                 {group.title ?? formatMessage({ id: "page.alarms.list.otherVariant", defaultMessage: "Other" })}
               </h4>
               <TableCard className="oa-arrive">
-                <table className="w-full min-w-[32rem] table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
+                <table className="w-full min-w-lg table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
-                      <th className={cx(headClass, "w-72 break-words")}>
+                      <th className={cx(headClass, "w-72 wrap-break-word")}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiText aria-hidden className="size-3.5 shrink-0" />
                           {formatMessage({ id: "page.alarms.list.columns.measurement", defaultMessage: "Measurement" })}
@@ -118,7 +118,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                   <tbody>
                     {group.channels.map((channel) => (
                       <tr key={channel.key} className="text-text-primary hover:bg-background-primary-hover">
-                        <td className="h-8 w-72 px-3.5 py-0 align-middle break-words">{channel.label}</td>
+                        <td className="h-8 w-72 px-3.5 py-0 align-middle wrap-break-word">{channel.label}</td>
                         <td className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary">
                           {channel.detectors.length
                             ? channel.detectors.map(detectorName).join(", ")

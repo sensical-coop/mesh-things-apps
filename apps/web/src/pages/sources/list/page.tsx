@@ -96,7 +96,7 @@ export function SourcesPage(): ReactElement {
         id: "qos",
         header: formatMessage({ id: "page.sources.list.columns.qos", defaultMessage: "QoS" }),
         meta: { icon: RiStackLine },
-        cell: (info) => <span className="tabular-nums text-text-secondary">{info.getValue()}</span>,
+        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
@@ -144,7 +144,7 @@ export function SourcesPage(): ReactElement {
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
         meta: { icon: RiNodeTree },
-        cell: (info) => <span className="tabular-nums text-text-secondary">{info.getValue()}</span>,
+        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
       col.display({
         id: "actions",

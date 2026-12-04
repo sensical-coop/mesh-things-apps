@@ -32,7 +32,7 @@ const headClass =
 /** What's stored for the mesh, a row per UTC day, newest first; each opens into its hours. */
 export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested }: ArchiveFilesFrameProps): ReactElement {
   const { formatMessage, locale } = useIntl();
-  const partitions = manifest?.partitions ?? [];
+  const partitions = useMemo(() => manifest?.partitions ?? [], [manifest]);
   const summary = summarizeArchive(partitions);
   const days = useMemo(() => groupByDay(partitions), [partitions]);
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
@@ -110,7 +110,7 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
             {days.length ? (
               <div className="flex flex-col gap-3">
                 <TableCard>
-                  <table className="w-full min-w-[40rem] text-left text-body-2-regular tabular-nums">
+                  <table className="w-full min-w-160 text-left text-body-2-regular tabular-nums">
                     <thead>
                       <tr>
                         <th className={headClass}>

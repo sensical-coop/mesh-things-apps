@@ -39,6 +39,7 @@ export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: Te
                 {splitLinks(statement.text).map((segment, index) =>
                   segment.href ? (
                     <a
+                      // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- segments of a fixed string never reorder
                       key={index}
                       href={segment.href}
                       target="_blank"
