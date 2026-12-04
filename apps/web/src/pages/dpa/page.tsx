@@ -286,7 +286,7 @@ const subProcessors: SubProcessor[] = [
 
 const tocLinkClass =
   "text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary";
-const tocHeadingClass = "text-body-regular text-accent-500 underline underline-offset-2";
+const tocHeadingClass = "text-body-regular text-accent-600 underline underline-offset-2";
 
 export function DpaPage(): ReactElement {
   const { formatMessage } = useIntl();
@@ -301,7 +301,7 @@ export function DpaPage(): ReactElement {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:pt-16 sm:pb-20">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-1-medium tracking-tight text-text-primary">
+          <h1 className="text-title-1-medium text-text-primary">
             {formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
@@ -317,7 +317,7 @@ export function DpaPage(): ReactElement {
         </div>
 
         <nav aria-label={formatMessage({ id: "page.dpa.toc.heading", defaultMessage: "Contents" })}>
-          <p className="text-caption-1-medium tracking-[0.12em] text-text-tertiary uppercase">
+          <p className="text-caption-1-caps text-text-tertiary uppercase">
             {formatMessage({ id: "page.dpa.toc.heading", defaultMessage: "Contents" })}
           </p>
           <ol className="mt-3 flex flex-col gap-1">
@@ -358,7 +358,7 @@ export function DpaPage(): ReactElement {
         </nav>
 
         <div className="flex flex-col gap-6">
-          <h2 id="agreement" className="scroll-mt-20 text-title-2-medium tracking-tight text-text-primary">
+          <h2 id="agreement" className="scroll-mt-20 text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.dpa.agreement.heading", defaultMessage: "Agreement" })}
           </h2>
           {sections.map((section) => (
@@ -375,7 +375,7 @@ export function DpaPage(): ReactElement {
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h2 id="annexes" className="scroll-mt-20 text-title-2-medium tracking-tight text-text-primary">
+            <h2 id="annexes" className="scroll-mt-20 text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.dpa.annexes.heading", defaultMessage: "Annexes" })}
             </h2>
             <p className="text-body-regular text-text-secondary">

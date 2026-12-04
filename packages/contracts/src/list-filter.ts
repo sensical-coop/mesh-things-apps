@@ -49,6 +49,11 @@ function parseListFilterValue(raw: string): { operator: ListFilterOperator; valu
   return { operator: operator as ListFilterOperator, values };
 }
 
+/** The inverse of `parseListFilterValue`: `operator:value1|value2`. */
+export function formatListFilterValue(filter: { operator: string; values: readonly string[] }): string {
+  return `${filter.operator}:${filter.values.join("|")}`;
+}
+
 /** Every `field=operator:values` of a query string. */
 function parseListQuery(queryString: string): ListFilter[] {
   const out: ListFilter[] = [];

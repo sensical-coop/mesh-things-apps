@@ -14,7 +14,7 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactElement 
   const { formatMessage } = useIntl();
   return (
     <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
-      <h1 className="text-title-2-medium tracking-tight text-text-primary">
+      <h1 className="text-title-2-medium text-text-primary">
         {formatMessage({ id: "routeError.title", defaultMessage: "This page couldn't be shown" })}
       </h1>
       <p className="max-w-prose text-body-regular text-text-secondary">

@@ -3,7 +3,7 @@
 #   docker build -f docker/Dockerfile --build-arg VITE_API_URL=http://localhost \
 #     -t mtt-web-local .
 #   docker run --rm -p 5174:80 mtt-web-local
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV NODE_OPTIONS=--max-old-space-size=2048
@@ -20,7 +20,7 @@ ARG VITE_CSRF_COOKIE_NAME
 ENV VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME
 RUN pnpm --filter web build
 
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY --from=build /app/apps/web/.output ./.output
 ENV NODE_ENV=production

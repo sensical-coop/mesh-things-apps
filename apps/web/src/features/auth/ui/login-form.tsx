@@ -69,7 +69,7 @@ export function LoginForm(): ReactElement {
     <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium tracking-tight text-text-primary">
+          <h1 className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.login.form.title", defaultMessage: "Welcome back" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
@@ -80,7 +80,7 @@ export function LoginForm(): ReactElement {
           </p>
         </div>
         {accountDeleted ? (
-          <StatusCopy className="text-accent-500">
+          <StatusCopy className="text-accent-600">
             {formatMessage({
               id: "page.login.form.accountDeleted",
               defaultMessage: "Your account has been deleted.",
@@ -133,7 +133,7 @@ export function LoginForm(): ReactElement {
             defaultMessage="Don't have an account? <link>Sign up</link>."
             values={{
               link: (chunks: ReactNode) => (
-                <Link to={routes.signup} className="text-accent-500 underline underline-offset-2">
+                <Link to={routes.signup} className="text-accent-600 underline underline-offset-2">
                   {chunks}
                 </Link>
               ),

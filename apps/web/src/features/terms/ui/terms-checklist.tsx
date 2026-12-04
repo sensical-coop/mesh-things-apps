@@ -18,7 +18,7 @@ export type TermsChecklistProps = {
   idPrefix: string;
 };
 
-const linkClass = "underline underline-offset-2 text-accent-500";
+const linkClass = "underline underline-offset-2 text-accent-600";
 
 /** The statements the API served, one checkbox each, and its footnote. */
 export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: TermsChecklistProps): ReactElement {

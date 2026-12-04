@@ -1825,6 +1825,7 @@ export function FiltersAdvancedPanel<V, O>({
       ) : null}
 
       {query.rules.length > 0 ? (
+        // eslint-disable-next-line jsx-a11y/no-static-element-interactions -- keydown bubbles up from each rule's controls; the body handles none itself.
         <div
           ref={bodyRef}
           data-slot="filters-advanced-body"

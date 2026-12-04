@@ -20,10 +20,12 @@
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "devDependencies": {
+    "@google/design.md": "0.4.0",
     "@typescript-eslint/parser": "^8.74.0",
     "browserslist": "^4.29.6",
     "eslint": "^10.16.0",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
     "knip": "^6.51.0",
     "react-doctor": "^0.9.23",
     "stylelint": "^17.16.0",
@@ -41,9 +43,11 @@
       "esbuild"
     ],
     "overrides": {
-      "zod@>=4.0.0 <4.6.6": "4.6.6",
+      "zod@<4.6.6": "4.6.6",
       "source-map-js@<1.2.2": "1.2.2",
-      "minimatch@<11.0.1": "^11.0.1"
+      "minimatch@<11.0.8": "^11.0.8",
+      "cross-spawn@<7.1.0": "^7.1.0",
+      "react-router@>=8.0.0 <8.5.1": "^8.5.1"
     }
   },
   "browserslist": [

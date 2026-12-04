@@ -1,4 +1,20 @@
-import type { TermsLocale } from "@mtt/domain/terms/Terms";
+import type { SourceRead } from "@mtt/contracts";
+import { type TermsLocale, termsStanding } from "@mtt/domain/terms/Terms";
+import type { TermsStanding } from "@mtt/domain/terms/status";
+
+/** A source's or a sink's terms against the version served now. */
+export function grantTermsStanding(
+  grant: Pick<SourceRead, "terms_accepted_version" | "terms_expires_at" | "paused_at">,
+  currentVersion: string | undefined,
+): TermsStanding {
+  return termsStanding({
+    acceptedVersion: grant.terms_accepted_version,
+    expiresAt: grant.terms_expires_at,
+    pausedAt: grant.paused_at,
+    currentVersion,
+    now: new Date(),
+  });
+}
 
 /** What was accepted: sent back as `terms_version` and `terms_locale`. */
 export type TermsAcceptance = { version: string; locale: TermsLocale };

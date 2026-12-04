@@ -1,4 +1,5 @@
-import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement, useMemo } from "react";
 import { useIntl } from "react-intl";

@@ -1,6 +1,6 @@
 import { TooltipProvider } from "@mtt/ui/components/ui/tooltip";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
-import { type Locale } from "@mtt/ui/lib/locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { type Locale } from "@mtt/features/locale/locale";
 import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { type AnyRouter, lazyRouteComponent, RouterProvider } from "@tanstack/react-router";
 import { type ReactElement, Suspense } from "react";

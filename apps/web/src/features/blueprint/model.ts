@@ -1,7 +1,17 @@
-import type { Algorithm, BlueprintVersion, PostprocessingStep } from "@mtt/contracts";
+import type { Algorithm, BlueprintVersion, PostprocessingBlueprint, PostprocessingStep } from "@mtt/contracts";
+import { canWriteBlueprint } from "@mtt/domain/authz/authz";
 import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
 import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { type VersionProblem, versionProblems } from "@mtt/domain/blueprint/validateVersion";
+import { principalOf } from "../auth/principal.ts";
+
+/** Whether the caller may edit a blueprint and add versions to it. */
+export function canEditBlueprint(
+  me: Parameters<typeof principalOf>[0],
+  blueprint: Pick<PostprocessingBlueprint, "owner_id" | "is_public">,
+): boolean {
+  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id, isPublic: blueprint.is_public });
+}
 
 /** A step's `inputs` / `outputs`: `{ name: string }`, which the schema leaves untyped. */
 export function stringMap(value: unknown): Record<string, string> {

@@ -4,7 +4,7 @@ import { cx } from "@mtt/ui/utils";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import type { ComponentProps } from "react";
 import { useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { useTheme } from "@mtt/ui/hooks/use-theme";
 
 export type DocumentationActionsProps = ComponentProps<"div">;
