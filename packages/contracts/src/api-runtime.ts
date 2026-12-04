@@ -3,13 +3,18 @@ import type { ZodType } from "zod";
 /** Where requests go. Vite inlines `VITE_API_URL` at build; local dev falls back to the local backend behind Caddy. */
 export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost";
 
-const CSRF_COOKIE_NAME = "csrftoken";
+/** Matches the API's CSRF cookie name; a staging API on the same parent domain uses its own. */
+const CSRF_COOKIE_NAME: string = import.meta.env.VITE_CSRF_COOKIE_NAME || "csrftoken";
 const CSRF_HEADER_NAME = "X-CSRFToken";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
 
 function readCookie(name: string): string | undefined {
-  const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`));
-  return match ? decodeURIComponent(match[1] ?? "") : undefined;
+  // Compared literally: the name comes from configuration and may hold regex characters.
+  for (const pair of document.cookie.split("; ")) {
+    const separator = pair.indexOf("=");
+    if (separator !== -1 && pair.slice(0, separator) === name) return decodeURIComponent(pair.slice(separator + 1));
+  }
+  return undefined;
 }
 
 /** What a failed request throws: DRF's body with the HTTP status put on it. */
