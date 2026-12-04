@@ -31,6 +31,49 @@ const featuresPackage = {
   message: "@mtt/features imports @mtt/ui, @mtt/domain and @mtt/contracts only; its own files relatively, never an app.",
 };
 
+// Classes are joined with the tailwind-merge-aware `cx`, which knows the composite text utilities.
+const classJoin = {
+  group: ["clsx", "classnames", "tailwind-merge"],
+  message: "Join classes with `cx` from @mtt/ui/utils/cx.",
+};
+
+// no-restricted-syntax options do not merge either: each block below lists every selector its files take.
+const noBarrels = { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." };
+const houseStyle = [
+  noBarrels,
+  {
+    selector: "TSInterfaceDeclaration:not(TSModuleDeclaration TSInterfaceDeclaration)",
+    message: "Use `type`; `interface` only augments a module (`declare module`).",
+  },
+  { selector: "ExportDefaultDeclaration", message: "Named exports only." },
+  {
+    selector: "TSTypeReference[typeName.name=/^(FC|FunctionComponent)$/], TSQualifiedName[right.name=/^(FC|FunctionComponent)$/]",
+    message: "Type the props as `<Name>Props` and the return as `ReactElement`; no `FC`.",
+  },
+];
+// User-facing copy lives in the locale catalogs. Brand names and identifier-like placeholders are not copy.
+const copyInCatalogs = [
+  ...houseStyle,
+  {
+    selector: "JSXText[value=/[A-Za-z]{2,}/]:not([value=/^\\s*(Mesh Things|Sensical)\\s*$/], [value=/©/])",
+    message: "Copy goes through react-intl (`formatMessage` or `<FormattedMessage>`) and both locale files.",
+  },
+  {
+    selector:
+      "JSXAttribute[name.name=/^(aria-label|title|alt|placeholder)$/] > Literal[value=/[A-Za-z]{2,}/]:not([value=/^(Mesh Things|Sensical|[a-z0-9_.]+)$/])",
+    message: "Copy goes through react-intl (`formatMessage`) and both locale files.",
+  },
+];
+const consolePaths = [
+  ...copyInCatalogs,
+  {
+    selector: "Literal[value=/^\\/console/], TemplateElement[value.raw=/^\\/console/]",
+    message: "Use `routes` or `href()` from @/router; only router/router.ts spells a path.",
+  },
+];
+const appCode = ["apps/*/src/**/*.{ts,tsx}", "packages/{features,domain,contracts}/src/**/*.{ts,tsx}"];
+const notDeclarations = ["**/*.d.ts", "packages/contracts/src/generated/**", "**/routeTree.gen.ts"];
+
 // Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
 // palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
 const palette =
@@ -67,7 +110,6 @@ export default [
       "**/.turbo/**",
       "**/dist/**",
       "**/.output/**",
-      "**/openspec/**",
       "packages/contracts/src/generated/**",
       "**/routeTree.gen.ts",
     ],
@@ -129,10 +171,23 @@ export default [
     // Vendored kits keep the shape they ship with.
     ignores: ["packages/ui/src/components/reui/**"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." },
-      ],
+      "no-restricted-syntax": ["error", noBarrels],
+    },
+  },
+  {
+    files: appCode,
+    ignores: notDeclarations,
+    rules: { "no-restricted-syntax": ["error", ...houseStyle] },
+  },
+  {
+    files: ["apps/web/src/**/*.tsx", "packages/features/src/**/*.tsx"],
+    rules: { "no-restricted-syntax": ["error", ...copyInCatalogs] },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/router/router.ts", "**/*.d.ts"],
+    rules: {
+      "no-restricted-syntax": ["error", ...consolePaths],
     },
   },
   {
@@ -165,20 +220,20 @@ export default [
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     ignores: ["apps/web/src/features/*/repository.ts"],
-    rules: restrictImports([apiClient, permissionsInFeatures]),
+    rules: restrictImports([apiClient, permissionsInFeatures, classJoin]),
   },
   {
     files: ["apps/web/src/features/**/*.{ts,tsx}"],
     ignores: ["apps/web/src/features/*/repository.ts"],
-    rules: restrictImports([apiClient, featuresBelowPages]),
+    rules: restrictImports([apiClient, featuresBelowPages, classJoin]),
   },
   {
     files: ["apps/web/src/features/*/repository.ts"],
-    rules: restrictImports([featuresBelowPages]),
+    rules: restrictImports([featuresBelowPages, classJoin]),
   },
   {
     files: ["apps/web/src/pages/**/*.{ts,tsx}"],
-    rules: restrictImports([apiClient, pagesComposeFeatures, permissionsInFeatures]),
+    rules: restrictImports([apiClient, pagesComposeFeatures, permissionsInFeatures, classJoin]),
   },
   {
     files: ["packages/domain/src/**/*.ts"],
@@ -198,10 +253,10 @@ export default [
   {
     files: ["packages/features/src/**/*.{ts,tsx}"],
     ignores: ["packages/features/src/*/repository.ts"],
-    rules: restrictImports([apiClient, featuresPackage]),
+    rules: restrictImports([apiClient, featuresPackage, classJoin]),
   },
   {
     files: ["packages/features/src/*/repository.ts"],
-    rules: restrictImports([featuresPackage]),
+    rules: restrictImports([featuresPackage, classJoin]),
   },
 ];

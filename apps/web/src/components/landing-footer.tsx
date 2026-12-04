@@ -28,7 +28,10 @@ export function LandingFooter(): ReactElement {
             })}
           </p>
         </div>
-        <nav aria-label="Landing" className="flex flex-wrap gap-x-10 gap-y-6">
+        <nav
+          aria-label={formatMessage({ id: "page.home.footer.navLabel", defaultMessage: "Site" })}
+          className="flex flex-wrap gap-x-10 gap-y-6"
+        >
           <div className="flex flex-col gap-2">
             <p className="text-caption-1-caps text-text-tertiary uppercase">
               {formatMessage({ id: "page.home.footer.product", defaultMessage: "Product" })}

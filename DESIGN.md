@@ -299,11 +299,7 @@ the CSS that ships: `@packages/ui/src/oa.css`, `@apps/web/src/styles.css`,
 When code and this file disagree, the code wins and this file is fixed in the
 same pull request.
 
-Validate after an edit:
-
-```sh
-npx @google/design.md lint DESIGN.md
-```
+`pnpm test:repo` lints this file and checks its colors against the CSS.
 
 ## Overview
 
@@ -381,10 +377,8 @@ console applies on top.
   `@fontsource`; no font CDN.
 - Use the composed BoardUI utilities, named like the tokens:
   `text-body-medium`, `text-title-2-medium`, `text-caption-1-medium`. Never
-  assemble `text-sm font-medium leading-5`, and never add `leading-*` or
-  `tracking-*` to a composite: they already set both. Uppercase labels use
-  `text-caption-1-caps`, code `text-code`. ESLint rejects the rest, along
-  with raw palette colors, `z-20` and up, `outline-none` and `!important`.
+  assemble `text-sm font-medium leading-5`. Uppercase labels use
+  `text-caption-1-caps`, code `text-code`.
 - Public pages stop at weight 500; hierarchy comes from size, color and
   spacing. Console page titles are the exception: `text-title-3-semibold` for
   a list page heading, `text-title-2-semibold` elsewhere, with the tighter
@@ -432,8 +426,8 @@ Inside a plate, depth comes from tone: a white frame holding a grey stage
 panel, then white again for content inside the panel. Hover never lifts or
 scales a card; it only changes color.
 
-Stacking order: sticky chrome 30, overlay 40, modal 50, dropdown 60 (a menu
-can open on a dialog), toast 80.
+Stacking uses the named layers, lowest first: sticky chrome, overlay, modal,
+dropdown (a menu can open on a dialog), toast.
 
 ## Shapes
 
@@ -441,9 +435,8 @@ can open on a dialog), toast 80.
   `corner-shape: squircle` where the browser supports it. A panel nested in a
   plate uses `oa-squircle-inset` (16px, 20px from `sm`), so the two arcs stay
   parallel across the 3px frame gap.
-- **Controls** use the radius scale, one base of 10px multiplied
-  (`rounded-sm` 6px to `rounded-4xl` 26px). Buttons are `rounded-lg`. Never a
-  bespoke radius.
+- **Controls** use the radius scale (`rounded-sm` to `rounded-4xl`). Buttons
+  are `rounded-lg`. Never a bespoke radius.
 - **Pills** (`rounded-full`) are for chips, badges, segmented controls and
   status dots.
 
@@ -453,18 +446,8 @@ Chrome never waits: layout, titles and the rail render at once. Only data
 swaps, from a pixel-matched skeleton, and it arrives by focus
 (`.oa-arrive`: opacity 0.4 and 4px blur to sharp, 300ms) rather than by pop.
 
-Interaction motion uses one family of springs from `@mtt/ui/oa/springs`
-(stiffness / damping). A new component borrows one; nobody invents an eighth.
-
-| Spring | Value | Used for |
-|---|---|---|
-| `PANEL` | 550 / 38 | Dropdowns, menus, toggles |
-| `LAYOUT` | 550 / 40 | Measured width and height, sliding highlights |
-| `POP` | 400 / 26 | Dialog entrance |
-| `POP_EXIT` | 380 / 28 | Dialog exit |
-| `BANNER` | 400 / 30 | Floating pills, page banners |
-| `FLICK` | 900 / 50 | Icon micro-moves |
-| `CHART` | 300 / 28 | Chart tooltips, crosshair |
+Interaction motion uses the springs in `@mtt/ui/oa/springs`, each commented
+with its use. A new component borrows one; nobody invents an eighth.
 
 - Fades accompany springs: 160ms in, 100ms out. Nothing in app chrome tweens
   longer than 200ms; if it feels slow, lower the damping instead.

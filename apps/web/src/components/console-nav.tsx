@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { type ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { NavCount } from "@/components/nav-count";
 import { SidebarLabel } from "@/components/sidebar-label";
 import { type ConsoleNavSection } from "@/hooks/use-console-nav";
@@ -13,10 +14,11 @@ export type ConsoleNavProps = {
 /** The rail's page links: a caption per section, an icon and a title per page. */
 export function ConsoleNav({ sections, collapsed, onNavigate }: ConsoleNavProps): ReactElement {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { formatMessage } = useIntl();
 
   return (
     <nav
-      aria-label="Primary"
+      aria-label={formatMessage({ id: "console.nav.primaryLabel", defaultMessage: "Primary" })}
       className="flex w-full flex-col gap-1 group-data-[collapsed=true]/sidebar:items-center"
     >
       {sections.map((section) => (
