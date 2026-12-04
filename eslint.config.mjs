@@ -131,16 +131,20 @@ export default [
     },
   },
   {
-    // WCAG static checks (jsx-a11y strict) and the token bans; vendored kits keep the shape they ship with.
+    // WCAG static checks (jsx-a11y strict), vendored kits included: they are what the user operates.
     ...jsxA11y.flatConfigs.strict,
     files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
-    ignores: ["packages/ui/src/components/{ui,reui,evilcharts}/**"],
     rules: {
       ...jsxA11y.flatConfigs.strict.rules,
       // A scrollable region must take focus so the keyboard can scroll it (axe scrollable-region-focusable).
       "jsx-a11y/no-noninteractive-tabindex": ["error", { roles: ["tabpanel", "region"] }],
-      "better-tailwindcss/no-restricted-classes": ["error", { restrict: tokenBans }],
     },
+  },
+  {
+    // The token bans; vendored kits keep the styling they ship with.
+    files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+    ignores: ["packages/ui/src/components/{ui,reui,evilcharts}/**"],
+    rules: { "better-tailwindcss/no-restricted-classes": ["error", { restrict: tokenBans }] },
   },
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],

@@ -647,6 +647,7 @@ const CascaderItem = React.memo(function CascaderItem({
           ) : null}
           {/* ONLY the chevron is the drill target: sharing a hit area with
               the count made a number pressable. */}
+          {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- pointer shortcut: the keyboard drills in with ArrowRight on the focused item (cascader-nav). */}
           <span
             data-slot="cascader-item-chevron"
             data-state={
