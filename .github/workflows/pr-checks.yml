@@ -80,3 +80,6 @@ jobs:
 
       - name: Bundle budget
         run: pnpm --filter web check-bundle
+
+      - name: Built servers boot and serve
+        run: scripts/smoke-servers.sh
