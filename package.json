@@ -21,17 +21,17 @@
   },
   "devDependencies": {
     "@google/design.md": "0.4.0",
-    "@typescript-eslint/parser": "^8.72.0",
-    "browserslist": "^4.29.4",
-    "eslint": "^10.13.0",
-    "eslint-plugin-better-tailwindcss": "^4.10.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "browserslist": "^4.29.6",
+    "eslint": "^10.16.0",
+    "eslint-plugin-better-tailwindcss": "^4.11.0",
     "eslint-plugin-jsx-a11y": "^6.10.2",
     "knip": "^6.51.0",
     "react-doctor": "^0.9.23",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
-    "tailwindcss": "^4.1.13",
-    "turbo": "^2.5.4",
+    "tailwindcss": "^4.3.5",
+    "turbo": "^2.11.13",
     "typescript": "^5.8.3"
   },
   "engines": {
