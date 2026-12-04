@@ -1,4 +1,3 @@
-import { isOverdue } from "@mtt/domain/data-deletion/DataDeletion";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import type { DataDeletion } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
@@ -13,6 +12,7 @@ import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import {
   DATA_DELETION_STATUSES,
   type DataDeletionStatusFilter,
+  isDeletionOverdue,
 } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { DataDeletionStatusChip } from "@/features/data-deletion/ui/data-deletion-status-chip";
@@ -145,7 +145,7 @@ export function DataDeletionsPage(): ReactElement {
             <span className="flex flex-col items-start gap-1">
               <DataDeletionStatusChip
                 status={row.status}
-                overdue={isOverdue({ status: row.status, deleteAfter: row.delete_after }, Date.now())}
+                overdue={isDeletionOverdue(row, Date.now())}
               />
               {row.completed_at ? (
                 <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>

@@ -17,6 +17,14 @@ const pagesComposeFeatures = {
   group: ["**/repository", "**/repository.ts", "@tanstack/react-query"],
   message: "Pages read with features/<name>/queries.ts and write from features/<name>/ui/ or a use-*.ts hook.",
 };
+// A permission check needs the caller as a domain Principal: features/auth/principal.ts and the feature models
+// adapt the DTO once, everything else calls them.
+const permissionsInFeatures = {
+  group: ["@mtt/domain/authz/**"],
+  message: "Check permissions through features/auth/principal.ts or features/<name>/model.ts.",
+};
+// docs/architecture.md: the apps import the packages; a package imports no other @mtt package.
+const onlyItself = (name) => ({ regex: `^@mtt/(?!${name}(/|$))`, message: `@mtt/${name} imports no other @mtt package.` });
 
 // Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
 // palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
@@ -148,7 +156,7 @@ export default [
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
     ignores: ["apps/web/src/features/*/repository.ts"],
-    rules: restrictImports([apiClient]),
+    rules: restrictImports([apiClient, permissionsInFeatures]),
   },
   {
     files: ["apps/web/src/features/**/*.{ts,tsx}"],
@@ -161,6 +169,21 @@ export default [
   },
   {
     files: ["apps/web/src/pages/**/*.{ts,tsx}"],
-    rules: restrictImports([apiClient, pagesComposeFeatures]),
+    rules: restrictImports([apiClient, pagesComposeFeatures, permissionsInFeatures]),
+  },
+  {
+    files: ["packages/domain/src/**/*.ts"],
+    rules: restrictImports([
+      onlyItself("domain"),
+      { group: ["react", "react-dom", "zod"], message: "Domain is pure rules over plain shapes: no React, no Zod." },
+    ]),
+  },
+  {
+    files: ["packages/ui/src/**/*.{ts,tsx}"],
+    rules: restrictImports([onlyItself("ui")]),
+  },
+  {
+    files: ["packages/contracts/src/**/*.ts"],
+    rules: restrictImports([onlyItself("contracts")]),
   },
 ];

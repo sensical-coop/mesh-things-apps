@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/use-me";
-import { isOverdue } from "@mtt/domain/data-deletion/DataDeletion";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
+import { isDeletionOverdue } from "@/features/data-deletion/model";
 import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { dataDeletionRepository } from "@/features/data-deletion/repository";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
@@ -20,11 +20,9 @@ export function useSuperuserCounts(): { pendingRequests: number; overdueDeletion
     ...dataDeletionRepository.list({ status: DataDeletionStatus.Pending }),
     enabled: isSuperuser,
   });
-  const now = new Date();
+  const now = Date.now();
   return {
     pendingRequests: requests.data?.length ?? 0,
-    overdueDeletions: (deletions.data ?? []).filter((row) =>
-      isOverdue({ status: row.status, deleteAfter: row.delete_after }, now.getTime()),
-    ).length,
+    overdueDeletions: (deletions.data ?? []).filter((row) => isDeletionOverdue(row, now)).length,
   };
 }

@@ -28,14 +28,16 @@ apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas pur
 
 ```
 web        -->  ui, contracts, domain (funciones puras, constantes, status)
-domain     -->  (nada de apps ni contracts)
-ui         -->  (React, tokens; no domain)
-contracts  -->  (solo runtime generado: fetch client, zod)
+domain     -->  (ningún otro paquete; sin React ni Zod)
+ui         -->  (React, tokens; ningún otro paquete @mtt)
+contracts  -->  (solo runtime generado: fetch client, zod; ningún otro paquete @mtt)
 ```
 
-Domain no importa `@meshtastic-things/contracts`. Los DTO del YAML y las reglas de dominio son dos capas: `model.ts` de cada feature adapta el DTO a la firma de domain.
+ESLint (`no-restricted-imports` en `eslint.config.mjs`) hace cumplir esta cascada: un paquete que importa otro `@mtt/*` no pasa `pnpm lint`.
 
-Domain lo consume solo la web: reglas puras, sin puertos ni entidades. La web importa de `packages/domain`: funciones, constantes, objetos `const` de status y tipos de firma plana (permisos, validaciones, estados derivados). Nunca entidades (clases) ni puertos de repositorio. Las importa desde `features/<name>/model.ts` (o su `ui/`); las páginas siguen componiendo features. Los DTO siguen siendo los tipos generados de `@mtt/contracts`: el `model.ts` adapta el DTO a la firma de domain (p. ej. `principalOf(me)` en `features/auth/principal.ts` para los permisos). Una regla vive una vez, en domain; la web no guarda copia.
+Domain lo consume solo la web: reglas puras, sin puertos ni entidades. La web importa de `packages/domain` funciones, constantes, objetos `const` de status y tipos de firma plana (permisos, validaciones, estados derivados), desde cualquier carpeta: una constante o una función sobre primitivas (`formatUnit`, `isSilent`, `OperatorRequestStatus`) no necesita intermediario. Nunca entidades (clases) ni puertos de repositorio.
+
+Lo que no se repite es la **adaptación**: los DTO son los tipos generados de `@mtt/contracts`, y construir con un DTO la forma plana que pide domain se hace una vez, en la feature (`features/<name>/model.ts` o un helper de la feature). La página llama a ese adaptador: `isOperator(me)` y `principalOf(me)` en `features/auth/principal.ts`, `canEditBlueprint(me, row)`, `grantTermsStanding(row, version)`, `isDeletionOverdue(row, now)`. Los permisos (`@mtt/domain/authz/*`) siempre necesitan el `Principal`, así que fuera de `features/` el lint no deja importarlos. Una regla vive una vez, en domain; la web no guarda copia.
 
 ---
 
