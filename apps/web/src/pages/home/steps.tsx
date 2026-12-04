@@ -23,7 +23,7 @@ export function LandingSteps(): ReactElement {
   return (
     <section id="why" className="scroll-mt-24">
       <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium tracking-tight text-balance text-text-primary sm:text-display-3-medium">
+        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.steps.heading"
             defaultMessage="Get started in three steps. <secondary>Name your network, add your devices and visualize your data.</secondary>"

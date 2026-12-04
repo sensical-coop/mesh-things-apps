@@ -61,7 +61,7 @@ export function ChannelCard({
         type="button"
         onClick={onExpand}
         aria-label={formatMessage({ id: "page.devices.detail.dashboard.expand", defaultMessage: "Open the {label} chart" }, { label })}
-        className="absolute inset-0 z-0 cursor-pointer rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        className="absolute inset-0 z-0 cursor-pointer rounded-2xl outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       />
       {kpi}
     </div>

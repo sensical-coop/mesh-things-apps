@@ -130,6 +130,9 @@
   --color-oa-primary: var(--oa-primary);
   --color-oa-ring: var(--oa-ring);
 
+  /* A selected traceroute: cyan, so it stands apart from the coral links on the map and in the lists. */
+  --color-route: var(--color-cyan-500);
+
   /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
   --color-primary: var(--oa-primary-text);
   --color-primary-foreground: var(--oa-on-primary);

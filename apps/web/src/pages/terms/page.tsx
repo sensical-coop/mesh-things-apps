@@ -227,7 +227,7 @@ export function TermsPage(): ReactElement {
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:pt-16 sm:pb-20">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-1-medium tracking-tight text-text-primary">
+          <h1 className="text-title-1-medium text-text-primary">
             {formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
@@ -236,7 +236,7 @@ export function TermsPage(): ReactElement {
         </div>
 
         <nav aria-label={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}>
-          <p className="text-caption-1-medium tracking-[0.12em] text-text-tertiary uppercase">
+          <p className="text-caption-1-caps text-text-tertiary uppercase">
             {formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
           </p>
           <ol className="mt-3 flex flex-col gap-1">
@@ -283,7 +283,7 @@ export function TermsPage(): ReactElement {
         </nav>
 
         <div className="flex flex-col gap-6">
-          <h2 id="terms-of-use" className="text-title-2-medium tracking-tight text-text-primary">
+          <h2 id="terms-of-use" className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" })}
           </h2>
           {termsOfUse.map((section) => (
@@ -300,7 +300,7 @@ export function TermsPage(): ReactElement {
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h2 id="privacy-policy" className="scroll-mt-20 text-title-2-medium tracking-tight text-text-primary">
+            <h2 id="privacy-policy" className="scroll-mt-20 text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" })}
             </h2>
             <p className="text-body-regular text-text-secondary">
@@ -324,7 +324,7 @@ export function TermsPage(): ReactElement {
         </div>
 
         <section id="data-processing" className="flex scroll-mt-20 flex-col gap-2">
-          <h2 className="text-title-2-medium tracking-tight text-text-primary">
+          <h2 className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" })}
           </h2>
           <p className="text-body-regular text-text-secondary">

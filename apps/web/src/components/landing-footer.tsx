@@ -30,7 +30,7 @@ export function LandingFooter(): ReactElement {
         </div>
         <nav aria-label="Landing" className="flex flex-wrap gap-x-10 gap-y-6">
           <div className="flex flex-col gap-2">
-            <p className="text-caption-1-medium tracking-[0.12em] text-text-tertiary uppercase">
+            <p className="text-caption-1-caps text-text-tertiary uppercase">
               {formatMessage({ id: "page.home.footer.product", defaultMessage: "Product" })}
             </p>
             <a href="/#why" className={linkClass}>
@@ -56,7 +56,7 @@ export function LandingFooter(): ReactElement {
             </Link>
           </div>
           <div className="flex flex-col gap-2">
-            <p className="text-caption-1-medium tracking-[0.12em] text-text-tertiary uppercase">Sensical</p>
+            <p className="text-caption-1-caps text-text-tertiary uppercase">Sensical</p>
             <a href={SITE} className={linkClass}>
               {formatMessage({ id: "page.home.footer.website", defaultMessage: "Website" })}
             </a>

@@ -65,7 +65,7 @@ export function NotFound({ kind = "page" }: NotFoundProps): ReactElement {
   return (
     <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
       <p className="font-mono text-caption-1-regular text-text-tertiary">404</p>
-      <h1 className="text-title-2-medium tracking-tight text-text-primary">{copy.title}</h1>
+      <h1 className="text-title-2-medium text-text-primary">{copy.title}</h1>
       <p className="max-w-prose text-body-regular text-text-secondary">{copy.description}</p>
       <RouterButtonLink to={copy.to} size="small" variant="secondary" leadingIcon={RiArrowLeftLine} className="mt-2">
         {copy.back}

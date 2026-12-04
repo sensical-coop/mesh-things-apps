@@ -28,7 +28,7 @@ export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(lab
         </div>
         {action}
       </div>
-      <p className="min-w-0 text-title-2-medium tracking-tight wrap-break-word text-text-primary tabular-nums">
+      <p className="min-w-0 text-title-2-medium wrap-break-word text-text-primary tabular-nums">
         {value}
       </p>
       {hint ? <p className="text-caption-1-regular text-pretty text-text-tertiary">{hint}</p> : null}

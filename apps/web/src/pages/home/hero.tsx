@@ -13,7 +13,7 @@ export function LandingHero(): ReactElement {
     <section className="relative -mt-16 min-h-dvh overflow-hidden sm:-mt-20">
       <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-44">
         <LandingReveal delayMs={80}>
-          <h1 className="text-display-3-medium tracking-tight text-balance text-text-primary sm:text-display-2-medium">
+          <h1 className="text-display-3-medium text-balance text-text-primary sm:text-display-2-medium">
             <FormattedMessage
               id="page.home.hero.title"
               defaultMessage="The world's first <accent>storage and data solution for Meshtastic sensors</accent>"
