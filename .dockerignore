@@ -3,7 +3,6 @@ node_modules
 **/dist
 **/.output
 .git
-.cursor
 .tmp
 **/.turbo
 openspec
