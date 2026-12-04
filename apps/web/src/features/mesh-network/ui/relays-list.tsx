@@ -31,7 +31,7 @@ export function RelaysList({
   const gatewayLink = (node: number) => {
     const device = byNode.get(node);
     return device ? (
-      <Link to={routes.device} params={{ deviceUuid: device.uuid }} className="hover:text-accent-500">
+      <Link to={routes.device} params={{ deviceUuid: device.uuid }} className="hover:text-accent-600">
         {nodeName(node)}
       </Link>
     ) : (
@@ -48,7 +48,7 @@ export function RelaysList({
     );
     const body = (
       <>
-        {confirmed ? <RiCheckLine className="size-3 text-accent-500" aria-label={heardDirectly} /> : null}
+        {confirmed ? <RiCheckLine className="size-3 text-accent-600" aria-label={heardDirectly} /> : null}
         {nodeName(node)}
       </>
     );
@@ -58,7 +58,7 @@ export function RelaysList({
         to={routes.device}
         params={{ deviceUuid: device.uuid }}
         title={confirmed ? heardDirectly : undefined}
-        className={cx(pill, "hover:text-accent-500")}
+        className={cx(pill, "hover:text-accent-600")}
       >
         {body}
       </Link>

@@ -74,7 +74,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
                   <Link
                     to={routes.mesh}
                     params={{ meshId: mesh.id }}
-                    className="text-body-medium text-accent-500 underline underline-offset-2"
+                    className="text-body-medium text-accent-600 underline underline-offset-2"
                   >
                     {meshTitle(mesh)}
                   </Link>

@@ -8,24 +8,28 @@ description: >-
   cooler greys.
 colors:
   primary: "#ff495f"
+  primary-fill: "#e22848"
   on-primary: "#ffffff"
   primary-deep: "#b81f38"
-  primary-tint: "#ff495f14"
-  primary-container: "#ff495f29"
-  on-primary-container: "#f14157"
+  primary-text: "#d1083b"
+  primary-tint: "#fff0f2"
+  primary-container: "#ffe2e5"
+  on-primary-container: "#d1083b"
   ink: "#1b1c1f"
   on-surface-variant: "#6d6d6d"
+  on-surface-tertiary: "#727274"
   surface: "#ffffff"
   stage: "#f6f6f6"
   secondary: "#e9e9e9"
-  outline: "#1b1c1f1f"
-  hover: "#1b1c1f0d"
-  error: "oklch(63.7% 0.237 25.331)"
-  warning-container: "oklch(98.7% 0.026 102.212)"
-  warning-outline: "oklch(85.2% 0.199 91.936)"
-  on-warning-container: "oklch(47.6% 0.114 61.907)"
+  outline: "#e4e4e4"
+  hover: "#f4f4f4"
+  error: "#e7000b"
+  warning-container: "#fefce8"
+  warning-outline: "#fdc700"
+  on-warning-container: "#894b00"
   dark:
     primary: "#ff6b7c"
+    primary-text: "#ff8c95"
     ink: "#ededed"
     on-surface-variant: "#969696"
     surface: "#212121"
@@ -102,6 +106,12 @@ typography:
     fontSize: 12px
     fontWeight: 500
     lineHeight: 16px
+  caption-1-caps:
+    fontFamily: Inter Tight
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.12em
   caption-2-medium:
     fontFamily: Inter Tight
     fontSize: 11px
@@ -109,9 +119,9 @@ typography:
     lineHeight: 15px
   code:
     fontFamily: Geist Mono
-    fontSize: 13px
+    fontSize: 12px
     fontWeight: 400
-    lineHeight: 18px
+    lineHeight: 20px
   console-title-1-semibold:
     fontFamily: Figtree
     fontSize: 24px
@@ -200,7 +210,7 @@ motion:
     timingFunction: cubic-bezier(0.5, 1, 0.89, 1)
 components:
   button-primary:
-    backgroundColor: "{colors.primary}"
+    backgroundColor: "{colors.primary-fill}"
     textColor: "{colors.on-primary}"
     typography: "{typography.body-medium}"
     rounded: "{rounded.lg}"
@@ -219,7 +229,7 @@ components:
     backgroundColor: "{colors.hover}"
   button-ghost:
     backgroundColor: "{colors.primary-tint}"
-    textColor: "{colors.primary}"
+    textColor: "{colors.primary-text}"
     typography: "{typography.body-medium}"
     rounded: "{rounded.lg}"
     height: 36px
@@ -320,17 +330,31 @@ clashes with this file (for example `rounded-3xl` on a card), this file wins.
 One ink, one stage, one accent. Every neutral is the ink mixed into
 transparency at a fixed percentage; nobody picks a second grey.
 
-- **Primary, coral (#ff495f):** primary buttons, the primary chart series,
-  the focus ring, the accent status chip. Spent once per view.
+- **Brand coral (#ff495f):** the logo, the primary chart series, the focus
+  ring, dots, bars and the coral tints. Spent once per view. It is about 3:1
+  on white: enough for graphics, not for text.
+- **Coral fill (#e22848):** the primary button, under its white label
+  (4.5:1). Hover never lightens it; pressed darkens it.
+- **Coral text (#d1083b):** coral words, the ghost button label and the accent
+  status chip (`text-accent-600`). It keeps 4.5:1 on white, on the stage and on
+  the coral tints. shadcn's `primary` is both a fill and a text colour, so it
+  takes this shade.
 - **Ink (#1b1c1f):** text and icons. Hairlines are ink at 12%, strong
   hairlines 14%, hover washes 5%, pressed 10%.
 - **Muted text (#6d6d6d):** secondary lines, table headers, captions.
+  Tertiary text is ink at 62% (#727274), the faintest text that keeps 4.5:1.
 - **Surface (#ffffff):** plates, cards, popovers, and the `body`.
 - **Stage (#f6f6f6):** the grey that sits *inside* a plate (panels, table
   headers). The page itself stays white: overscroll shows the body, and grey
   past a white screen reads as another page.
 - **Error, warning:** text, icons, outlines and 8px dots. Never a panel fill,
-  except the warning banner's pale yellow.
+  except the warning banner's pale yellow. The danger button starts at
+  red-600 (#e7000b) so its white label keeps 4.5:1.
+
+Tokens with transparency (hairlines, hover, tints, tertiary text) are listed
+as they render on a white plate. `pnpm test:repo` checks that every color
+here matches the CSS, and that every text pair meets WCAG AA in all four
+themes.
 
 Use the semantic utilities, never raw hex or palette classes:
 
@@ -340,12 +364,13 @@ Use the semantic utilities, never raw hex or palette classes:
 | Surfaces | `bg-background-full` (body), `bg-background-primary-default` (plate), `bg-background-secondary-default` (stage inside a plate) |
 | Hover and pressed | `bg-background-primary-hover`, `bg-background-primary-active` |
 | Hairlines | `border-separator-border`, `border-separator-border-strong` |
-| Accent | `bg-accent-500`, `text-status-accent-text`, `bg-status-accent-background` |
+| Accent | `bg-accent-500` (dots, bars), `text-accent-600` (coral text), `text-status-accent-text`, `bg-status-accent-background` |
 | Status | `text-text-error-primary`, `text-status-yellow-text`, `bg-warning-background`, `border-warning-border` |
 
 Dark mode is the `.dark` class on `<html>`, persisted in `boardui:theme`. It
-re-inks the same recipe: hairlines rise by 2 points and the coral lightens to
-#ff6b7c. Never write `dark:` variants with raw palette colors; the tokens
+re-inks the same recipe: hairlines rise by 2 points, the coral lightens to
+#ff6b7c, coral text to #ff8c95, and labels on a coral fill turn dark. Never
+write `dark:` variants with raw palette colors; the tokens
 already switch. The `console` and `console-dark` groups are the overrides the
 console applies on top.
 
@@ -356,7 +381,10 @@ console applies on top.
   `@fontsource`; no font CDN.
 - Use the composed BoardUI utilities, named like the tokens:
   `text-body-medium`, `text-title-2-medium`, `text-caption-1-medium`. Never
-  assemble `text-sm font-medium leading-5`.
+  assemble `text-sm font-medium leading-5`, and never add `leading-*` or
+  `tracking-*` to a composite: they already set both. Uppercase labels use
+  `text-caption-1-caps`, code `text-code`. ESLint rejects the rest, along
+  with raw palette colors, `z-20` and up, `outline-none` and `!important`.
 - Public pages stop at weight 500; hierarchy comes from size, color and
   spacing. Console page titles are the exception: `text-title-3-semibold` for
   a list page heading, `text-title-2-semibold` elsewhere, with the tighter
@@ -486,8 +514,8 @@ inside `packages/ui`, or `pnpm shadcn add` from the root. Icons come from
 not elements. Classes are joined with `cx` / `cn` from `@mtt/ui/utils`.
 
 - **Button** → `@packages/ui/src/components/base/buttons/button.tsx`:
-  `primary` (coral gradient, white text), `secondary` (white, hairline
-  border; the workhorse), `ghost` (coral on a coral tint), `danger` (confirm
+  `primary` (coral fill gradient, white text), `secondary` (white, hairline
+  border; the workhorse), `ghost` (coral text on a coral tint), `danger` (confirm
   steps only). Sizes `medium` and `small` (36px), `xs` (32px). Console chrome
   runs mostly on `small` and `xs`.
 - **PanelFrame** → `@apps/web/src/components/panel-frame.tsx`: the titled
@@ -527,5 +555,6 @@ not elements. Classes are joined with `cx` / `cn` from `@mtt/ui/utils`.
   icons, and labels tied to inputs.
 - Don't animate layout you haven't measured, and don't read the wall clock
   during render.
-- Don't put white text on coral below 18px without checking it: #ff495f on
-  white is about 3:1, under WCAG AA for body text.
+- Don't put text in the brand coral (#ff495f, about 3:1 on white) or white
+  text on it; use `text-accent-600` for coral words and the coral fill under
+  white labels.

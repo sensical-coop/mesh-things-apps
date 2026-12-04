@@ -44,7 +44,7 @@ export function ForgotPasswordForm(): ReactElement {
       <Frame className="w-full shadow-card" spacing="lg">
         <FramePanel className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h1 className="text-title-2-medium tracking-tight text-text-primary">
+            <h1 className="text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.forgotPassword.sent.title", defaultMessage: "Check your email" })}
             </h1>
             <StatusCopy>
@@ -67,7 +67,7 @@ export function ForgotPasswordForm(): ReactElement {
     <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium tracking-tight text-text-primary">
+          <h1 className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.forgotPassword.form.title", defaultMessage: "Reset your password" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
@@ -99,7 +99,7 @@ export function ForgotPasswordForm(): ReactElement {
             defaultMessage="Remembered your password? <link>Sign in</link>."
             values={{
               link: (chunks: ReactNode) => (
-                <Link to={routes.login} className="text-accent-500 underline underline-offset-2">
+                <Link to={routes.login} className="text-accent-600 underline underline-offset-2">
                   {chunks}
                 </Link>
               ),

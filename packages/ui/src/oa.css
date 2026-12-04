@@ -7,16 +7,23 @@
   --ink: #1b1c1f;
   --oa-stage: #f6f6f6;
 
-  /* sensical.es CTAs: rgb(255, 73, 95). Mixes use a darker coral, not OA's indigo. */
+  /*
+   * sensical.es CTAs: rgb(255, 73, 95), the brand coral: logo, charts, focus ring, dots and tints (3:1 is
+   * enough there). Text needs 4.5:1, so fills under white text use --oa-primary-fill (4.53:1) and coral text
+   * uses --oa-primary-text (4.5:1 on the coral tints). Mixes use a darker coral, not OA's indigo.
+   */
   --oa-primary: #ff495f;
+  --oa-primary-fill: #e22848;
+  --oa-primary-text: #d1083b;
   --oa-primary-deep: #b81f38;
   --oa-ring: #ff495f;
+  --oa-on-primary: #fff;
   --oa-secondary: #e9e9e9;
   --oa-muted-foreground: #6d6d6d;
   --color-text-primary: var(--ink);
   --color-text-secondary: var(--oa-muted-foreground);
-  --color-text-tertiary: color-mix(in oklch, var(--ink) 40%, transparent);
-  --color-text-placeholder: color-mix(in oklch, var(--ink) 40%, transparent);
+  --color-text-tertiary: color-mix(in oklch, var(--ink) 62%, transparent);
+  --color-text-placeholder: color-mix(in oklch, var(--ink) 62%, transparent);
   --color-foreground-icon-primary: var(--ink);
   --color-foreground-icon-secondary: var(--oa-muted-foreground);
   --color-background-full: #fff;
@@ -34,13 +41,13 @@
   --color-border-focus-ring: var(--oa-ring);
   --color-border-table: color-mix(in oklch, var(--ink) 12%, transparent);
   --color-accent-500: var(--oa-primary);
-  --color-accent-600: color-mix(in oklch, var(--oa-primary) 80%, var(--oa-primary-deep));
+  --color-accent-600: var(--oa-primary-text);
   --color-accent-400: color-mix(in oklch, var(--oa-primary) 80%, var(--color-background-full));
 
   /* Accent status chip: the coral as a tint, like the other status pairs. */
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 16%, transparent);
   --color-status-accent-text: var(--color-accent-600);
-  --color-button-ghost-foreground: var(--oa-primary);
+  --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 8%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 12%, transparent);
   --color-button-ghost-active: color-mix(in oklch, var(--oa-primary) 16%, transparent);
@@ -57,17 +64,24 @@
   --shadow-sidebar: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-resting: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-floating: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
+
+  /* Never lighter than --oa-primary-fill, so the white label keeps 4.5:1 in every state. */
   --gradient-button-primary-default: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--oa-primary) 90%, var(--oa-primary-deep)) 0%,
-    var(--oa-primary) 100%
+    color-mix(in oklch, var(--oa-primary-fill) 90%, black) 0%,
+    var(--oa-primary-fill) 100%
   );
-  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary) 0%, var(--oa-primary) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-fill) 0%, var(--oa-primary-fill) 100%);
   --gradient-button-primary-active: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--oa-primary) 80%, var(--oa-primary-deep)) 0%,
-    color-mix(in oklch, var(--oa-primary) 80%, var(--oa-primary-deep)) 100%
+    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 0%,
+    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 100%
   );
+
+  /* BoardUI starts at red-500 (3.81:1 under white) and lightens on hover; these start at red-600. */
+  --gradient-button-danger-default: linear-gradient(180deg, var(--color-red-600) 0%, var(--color-red-700) 100%);
+  --gradient-button-danger-hover: linear-gradient(180deg, var(--color-red-600) 0%, var(--color-red-600) 100%);
+  --gradient-button-danger-active: linear-gradient(180deg, var(--color-red-700) 0%, var(--color-red-800) 100%);
 }
 
 .dark {
@@ -79,7 +93,7 @@
   --oa-muted-foreground: #969696;
   --color-text-primary: var(--ink);
   --color-text-secondary: var(--oa-muted-foreground);
-  --color-text-tertiary: color-mix(in oklch, var(--ink) 42%, transparent);
+  --color-text-tertiary: color-mix(in oklch, var(--ink) 54%, transparent);
   --color-foreground-icon-primary: var(--ink);
   --color-foreground-icon-secondary: var(--oa-muted-foreground);
   --color-background-full: #191919;
@@ -94,10 +108,15 @@
   --color-border-button-default: color-mix(in oklch, var(--ink) 14%, transparent);
   --color-border-focus-ring: var(--oa-ring);
   --color-accent-500: var(--oa-primary);
+
+  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and labels on a coral fill turn dark. */
+  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 80%, white);
+  --oa-on-primary: var(--oa-stage);
+  --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
-  --color-status-accent-text: var(--oa-primary);
+  --color-status-accent-text: var(--oa-primary-text);
   --color-chart-1: var(--oa-primary);
-  --color-button-ghost-foreground: var(--oa-primary);
+  --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 12%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 18%, transparent);
   --color-button-ghost-active: color-mix(in oklch, var(--oa-primary) 24%, transparent);
@@ -110,8 +129,13 @@
   --color-oa-stage: var(--oa-stage);
   --color-oa-primary: var(--oa-primary);
   --color-oa-ring: var(--oa-ring);
-  --color-primary: var(--oa-primary);
-  --color-primary-foreground: #fff;
+
+  /* A selected traceroute: cyan, so it stands apart from the coral links on the map and in the lists. */
+  --color-route: var(--color-cyan-500);
+
+  /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
+  --color-primary: var(--oa-primary-text);
+  --color-primary-foreground: var(--oa-on-primary);
   --color-secondary: var(--oa-secondary);
   --color-secondary-foreground: var(--ink);
   --color-ring: var(--oa-ring);

@@ -1,6 +1,6 @@
 import { useTheme } from "@mtt/ui/hooks/use-theme";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
-import { SUPPORTED_LOCALES } from "@mtt/ui/lib/locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { SUPPORTED_LOCALES } from "@mtt/features/locale/locale";
 import { toggleTheme } from "@mtt/ui/theme";
 import { cx } from "@mtt/ui/utils";
 import { RiMoonLine, RiScales3Line, RiSunLine } from "@remixicon/react";

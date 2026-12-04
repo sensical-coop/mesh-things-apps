@@ -15,7 +15,8 @@ import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
 import { sourceTitle } from "@/features/source/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useDevicesQuery } from "@/features/device/queries";
@@ -254,7 +255,7 @@ export function MeshesPage(): ReactElement {
             <Link
               to={routes.mesh}
               params={{ meshId: info.row.original.id }}
-              className="rounded-full outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>

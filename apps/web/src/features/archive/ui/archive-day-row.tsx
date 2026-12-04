@@ -39,7 +39,7 @@ export function ArchiveDayRow({ meshId, day, expanded, onToggle, onExport, expor
         <td className={cellClass}>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-full text-start outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="inline-flex items-center gap-1.5 rounded-full text-start outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             aria-expanded={expanded}
             aria-controls={hoursId}
             onClick={onToggle}

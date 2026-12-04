@@ -5,7 +5,7 @@ import { type ReactElement, type ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { routes } from "@/router";
 import { API_URL } from "@mtt/contracts/runtime";
-import { BrandMark } from "@mtt/ui/components/brand";
+import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import { SITE } from "@/lib/site";
 
 const socials = [
@@ -23,7 +23,7 @@ const footerLinkClass =
 function FooterColumn({ title, children }: { title: string; children: ReactNode }): ReactElement {
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-caption-1-medium tracking-[0.12em] text-text-tertiary uppercase">{title}</p>
+      <p className="text-caption-1-caps text-text-tertiary uppercase">{title}</p>
       {children}
     </div>
   );

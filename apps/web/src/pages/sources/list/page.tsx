@@ -15,9 +15,8 @@ import { useSourcesQuery } from "@/features/source/queries";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
-import { termsStanding } from "@mtt/domain/terms/Terms";
 import { TermsStanding } from "@mtt/domain/terms/status";
-import type { TermsAcceptance } from "@/features/terms/model";
+import { grantTermsStanding, type TermsAcceptance } from "@/features/terms/model";
 import { useSourceTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
@@ -111,13 +110,7 @@ export function SourcesPage(): ReactElement {
             meta: { icon: RiFileTextLine },
             cell: (info) => {
               const row = info.row.original;
-              const standing = termsStanding({
-                acceptedVersion: row.terms_accepted_version,
-                expiresAt: row.terms_expires_at,
-                pausedAt: row.paused_at,
-                currentVersion: currentTerms.data?.version,
-                now: new Date(),
-              });
+              const standing = grantTermsStanding(row, currentTerms.data?.version);
               return (
                 <span className="flex items-center gap-2">
                   <span className="text-text-secondary">

@@ -3,7 +3,7 @@ import { Frame, FramePanel } from "@mtt/ui/reui/frame";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useMeQuery } from "@/features/auth/queries";
@@ -31,7 +31,7 @@ export function VerifyPendingPage(): ReactElement {
         <Frame className="w-full shadow-card" spacing="lg">
           <FramePanel className="flex flex-col gap-6">
             <div className="flex flex-col gap-2">
-              <h1 className="text-title-2-medium tracking-tight text-text-primary">
+              <h1 className="text-title-2-medium text-text-primary">
                 {formatMessage({ id: "page.verifyPending.title", defaultMessage: "Check your email" })}
               </h1>
               <StatusCopy>

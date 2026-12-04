@@ -14,7 +14,8 @@ import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { useIntl } from "react-intl";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
@@ -205,7 +206,7 @@ export function DevicesPage(): ReactElement {
           <Link
             to={routes.device}
             params={{ deviceUuid: info.row.original.uuid }}
-            className="rounded-full outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             {info.getValue()}
           </Link>

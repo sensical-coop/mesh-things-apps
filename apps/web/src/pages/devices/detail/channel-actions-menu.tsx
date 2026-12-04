@@ -54,7 +54,7 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
               {formatMessage({ id: "feature.device.channelActions.archive", defaultMessage: "S3 storage" })}
             </span>
             {device.archive_enabled ? (
-              <span className="text-caption-1-regular text-accent-500">
+              <span className="text-caption-1-regular text-accent-600">
                 {formatMessage({ id: "feature.device.channelActions.archiveOn", defaultMessage: "On" })}
               </span>
             ) : null}

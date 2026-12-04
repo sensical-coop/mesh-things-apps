@@ -40,11 +40,22 @@ pnpm + Turborepo. Scope npm `@mtt/*`.
 | Pieza | Rol |
 |---|---|
 | `packages/tsconfig` | TS compartido |
-| `packages/ui` | BoardUI + shadcn + ReUI + EvilCharts + mapcn. Destino de `pnpm shadcn`. Árbol en architecture. |
+| `packages/ui` | BoardUI + shadcn + ReUI + EvilCharts + mapcn, tokens y tema. Destino de `pnpm shadcn`. Frontera: no sabe nada de la app (ver *Cascada de paquetes*). Árbol en architecture. |
 | `apps/web` | Vite + React 19. Landing y consola. Ver tabla siguiente. |
 | `apps/docs` | TanStack Start + Fumadocs. Docs de producto en `apps/docs/content/docs`. La app se construye con base `/docs` (`/docs/overview`) y Caddy le pasa el `/docs` del sitio. El logo del header enlaza a `VITE_WEB_URL`. |
 | `packages/contracts` | Orval + Zod 4.6 generado, y el formato de filtros de lista (`@mtt/contracts/list-filter`, `?campo=operador:v1\|v2`) que usa la web. Solo borde HTTP. |
 | `packages/domain` | Vertical slices por entidad (sin Zod): `status.ts` con objetos `const`, reglas puras que consume la web. Sin barrels; imports relativos con extensión `.ts`. |
+| `packages/features` | `@mtt/features`: features que usan dos apps o más (`locale`, `brand`). `src/<name>/` con la forma de `apps/web/src/features/<name>`. |
+
+### Cascada de paquetes
+
+Los imports solo bajan: app → `@mtt/features` → `@mtt/ui`, `@mtt/domain`, `@mtt/contracts`. Una app también importa directamente los tres de abajo. `pnpm lint` lo hace cumplir.
+
+- **Ningún paquete importa de una app.** Quien decide qué se construye es la app.
+- **`packages/ui` no importa ningún otro paquete `@mtt/*`**: solo npm y a sí mismo. Además no sabe nada de la app: ni idiomas ni catálogo de mensajes (los textos le llegan por props), ni estado de la URL, ni el formato de la API, ni la marca. Una pieza que necesita algo de eso no es de `ui`: va a la app o a `packages/features`.
+- **`packages/domain` y `packages/contracts` tampoco importan ningún otro `@mtt/*`.** Domain, además, sin React ni Zod.
+- **`packages/features/src/<name>/`** importa `ui`, `domain` y `contracts`, nunca una app. Misma forma que una feature de web (`repository.ts`, `queries.ts`, `model.ts`, `ui/`); solo `repository.ts` llama al cliente de la API. Imports relativos con extensión (`../locale.ts`), como domain.
+- **Una feature sube a `packages/features` cuando la usa una segunda app (`web`, `docs`, `web-mobile`), no antes.** Mientras la use una sola, vive en esa app.
 
 ### `apps/web` — dónde va cada cosa
 
@@ -64,7 +75,7 @@ Detalle y árbol: [docs/architecture.md](./docs/architecture.md). Resumen:
 | `src/pages/` | Rutas (`home`, `login`, `meshes`, `devices`, `blueprints`). `route.ts` + `page.tsx`; componen features. Leen con `features/<name>/queries.ts` y escriben desde `features/<name>/ui/` (o un hook `features/<name>/use-*.ts` compartido): no importan `repository` ni `@tanstack/react-query`. |
 | `test/` | vitest. `*.test.ts` para models y helpers; `*.test.tsx` para páginas con `renderApp(path)` (jsdom + Testing Library) y MSW (`test/server.ts`) en lugar de la API. Prohibido `*.test.ts` bajo `src/`. |
 
-Web importa de `@mtt/domain` solo reglas puras (funciones, constantes, objetos `const` de status, tipos), desde `features/<name>/model.ts` o su `ui/`; nunca entidades ni puertos. Una regla de negocio vive una vez, en domain: la web no guarda copia. Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).
+Web importa de `@mtt/domain` solo reglas puras (funciones, constantes, objetos `const` de status, tipos), desde cualquier carpeta; nunca entidades ni puertos. Adaptar un DTO a la forma plana de domain se hace una vez, en la feature (`model.ts` o un helper suyo), y la página llama al adaptador; los permisos (`@mtt/domain/authz/*`) solo se importan desde `features/`. Una regla de negocio vive una vez, en domain: la web no guarda copia. Domain, ui y contracts no se importan entre sí (lint). Primitivas **no** viven en `apps/web/src`. Zod 4.6 generado vive en `@mtt/contracts` (borde HTTP); el cliente en `@mtt/contracts/api`, solo desde `features/<name>/repository.ts`. No editar output de Orval (`pnpm openapi:generate`).
 
 ## Diseño visual
 
