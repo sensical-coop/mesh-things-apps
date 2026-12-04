@@ -42,7 +42,7 @@ export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactEleme
       flush
     >
       <div className="oa-arrive oa-squircle-inset relative h-80 overflow-hidden">
-        <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="h-full w-full">
+        <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="size-full">
           <MapControls />
           <FitToPoints points={track.map(([lng, lat]) => ({ lng, lat }))} />
           {track.length > 1 ? (

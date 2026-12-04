@@ -1,8 +1,14 @@
 import { createMemoryHistory } from "@tanstack/react-router";
 import { render } from "@testing-library/react";
 import { Layout } from "@/layout";
+import { loadMessages } from "@/lib/messages";
 import { createQueryClient } from "@/lib/query-client";
 import { createAppRouter } from "@/router/app-router";
+
+// The app imports each page and the language catalog lazily. Tests load them with the file, as the
+// static imports did, so a test's first findBy doesn't run out of time on a module transform.
+import.meta.glob("../src/pages/**/page.tsx", { eager: true });
+await loadMessages("en");
 
 /**
  * Renders the whole app at `path`, in English (jsdom's navigator), with React Query not

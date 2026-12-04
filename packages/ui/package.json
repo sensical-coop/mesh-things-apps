@@ -46,7 +46,6 @@
   "dependencies": {
     "@base-ui/react": "^1.8.0",
     "@remixicon/react": "^4.9.0",
-    "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-table": "^9.2.4",
     "@tanstack/react-virtual": "^3.14.13",
     "class-variance-authority": "^0.7.1",
@@ -55,7 +54,7 @@
     "date-fns": "^4.4.0",
     "echarts": "^6.1.0",
     "lucide-react": "^1.47.0",
-    "maplibre-gl": "^6",
+    "maplibre-gl": "^6.10.0",
     "motion": "^13.4.0",
     "nuqs": "^2.10.1",
     "react-aria-components": "^1.21.1",

@@ -39,6 +39,7 @@ export function CsvRequestForm({ meshes, initial, requested, busy }: CsvRequestF
   const devices = useMeshDevicesQuery(meshId || undefined);
   const problem = rangeProblem(range.start, range.stop);
   const noneChosen = nodeIds !== null && nodeIds.length === 0;
+  const chosen = new Set(nodeIds);
 
   function toggle(node: number, checked: boolean) {
     requested.reset();
@@ -98,7 +99,7 @@ export function CsvRequestForm({ meshes, initial, requested, busy }: CsvRequestF
                   <Field orientation="horizontal">
                     <Checkbox
                       id={`csv-device-${device.node_id}`}
-                      checked={nodeIds.includes(device.node_id)}
+                      checked={chosen.has(device.node_id)}
                       onCheckedChange={(checked) => toggle(device.node_id, checked === true)}
                     />
                     <FieldLabel htmlFor={`csv-device-${device.node_id}`} className="text-body-regular text-text-primary">

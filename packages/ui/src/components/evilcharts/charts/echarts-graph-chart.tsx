@@ -3,7 +3,7 @@
 import { DEFAULT_ECHARTS_RENDERER, type EChartsRenderer } from "@mtt/ui/components/evilcharts/ui/echarts-chart";
 import { GraphChart } from "echarts/charts";
 import * as echarts from "echarts/core";
-import { useEffect, useRef, useState, type ReactElement } from "react";
+import { useEffect, useEffectEvent, useRef, useState, type ReactElement } from "react";
 import { cn } from "@mtt/ui/utils";
 
 echarts.use([GraphChart]);
@@ -57,12 +57,11 @@ export function EChartsGraphChart({
 }): ReactElement {
   const mountRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<ReturnType<typeof echarts.init> | null>(null);
-  const clickRef = useRef(onNodeClick);
-  clickRef.current = onNodeClick;
+  const clickNode = useEffectEvent((id: string) => onNodeClick?.(id));
   // Hover labels are drawn on the canvas, so they need the theme's text colour as a value.
   const [labelColor, setLabelColor] = useState<string>();
-  const labelColorRef = useRef(labelColor);
-  labelColorRef.current = labelColor;
+  // Read by the data effect without making a theme flip restart the layout.
+  const currentLabelColor = useEffectEvent(() => labelColor);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -72,7 +71,7 @@ export function EChartsGraphChart({
     // The force layout spreads to a fixed scale, so a narrow chart starts zoomed out to fit it.
     chart.setOption({ series: [{ id: SERIES_ID, type: "graph", zoom: Math.min(1, Math.max(0.35, mount.clientWidth / 900)) }] });
     chart.on("click", (params) => {
-      if (params.dataType === "node") clickRef.current?.((params.data as { id: string }).id);
+      if (params.dataType === "node") clickNode((params.data as { id: string }).id);
     });
     const resizeObserver = new ResizeObserver(() => chart.resize());
     resizeObserver.observe(mount);
@@ -128,7 +127,7 @@ export function EChartsGraphChart({
                 ? { color: highlightColor, width: 4, opacity: 1 }
                 : { color, width: 1 + edge.strength * 3, opacity: 0.25 + edge.strength * 0.65 },
             })),
-            emphasis: { focus: "adjacency", label: { show: true, color: labelColorRef.current, textBorderWidth: 0 } },
+            emphasis: { focus: "adjacency", label: { show: true, color: currentLabelColor(), textBorderWidth: 0 } },
           },
         ],
       },
@@ -140,5 +139,5 @@ export function EChartsGraphChart({
     chartRef.current?.setOption({ series: [{ id: SERIES_ID, emphasis: { label: { color: labelColor } } }] });
   }, [labelColor]);
 
-  return <div ref={mountRef} className={cn("h-full w-full", className)} />;
+  return <div ref={mountRef} className={cn("size-full", className)} />;
 }

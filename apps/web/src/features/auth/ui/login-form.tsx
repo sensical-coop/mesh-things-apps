@@ -66,7 +66,7 @@ export function LoginForm(): ReactElement {
   }
 
   return (
-    <Frame className="shadow-card w-full" spacing="lg">
+    <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
           <h1 className="text-title-2-medium tracking-tight text-text-primary">
@@ -133,7 +133,7 @@ export function LoginForm(): ReactElement {
             defaultMessage="Don't have an account? <link>Sign up</link>."
             values={{
               link: (chunks: ReactNode) => (
-                <Link to={routes.signup} className="underline underline-offset-2 text-accent-500">
+                <Link to={routes.signup} className="text-accent-500 underline underline-offset-2">
                   {chunks}
                 </Link>
               ),

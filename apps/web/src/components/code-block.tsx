@@ -35,7 +35,7 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
         variant="secondary"
         iconOnly
         leadingIcon={copied ? RiCheckLine : RiFileCopyLine}
-        className="absolute end-3 top-3"
+        className="absolute inset-e-3 top-3"
         aria-label={
           copied
             ? formatMessage({ id: "common.codeBlock.copied", defaultMessage: "Copied" })

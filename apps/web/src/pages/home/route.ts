@@ -1,5 +1,7 @@
 import { routes } from "@/router";
-import { LandingPage } from "./page";
+import { lazyRouteComponent } from "@tanstack/react-router";
+
+const LandingPage = lazyRouteComponent(() => import("./page"), "LandingPage");
 
 export const landingHomePage = {
   path: routes.home,

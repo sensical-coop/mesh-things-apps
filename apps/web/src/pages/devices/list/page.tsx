@@ -162,17 +162,15 @@ export function DevicesPage(): ReactElement {
   const devices = useDevicesQuery(
     hasPostprocessing === undefined ? undefined : { has_postprocessing: hasPostprocessing },
   );
-  const meshNames = new Map((meshes.data ?? []).map((m) => [m.id, meshTitle(m)]));
-  const meshOwners = new Map((meshes.data ?? []).map((m) => [m.id, m.owner_id]));
-  const rows = useMemo<DeviceRow[]>(
-    () =>
-      (devices.data ?? []).map((device) => ({
-        ...device,
-        meshLabel: meshNames.get(device.mesh_id) ?? device.mesh_id,
-        ownerId: meshOwners.get(device.mesh_id) ?? "",
-      })),
-    [devices.data, meshes.data],
-  );
+  const rows = useMemo<DeviceRow[]>(() => {
+    const meshNames = new Map((meshes.data ?? []).map((m) => [m.id, meshTitle(m)]));
+    const meshOwners = new Map((meshes.data ?? []).map((m) => [m.id, m.owner_id]));
+    return (devices.data ?? []).map((device) => ({
+      ...device,
+      meshLabel: meshNames.get(device.mesh_id) ?? device.mesh_id,
+      ownerId: meshOwners.get(device.mesh_id) ?? "",
+    }));
+  }, [devices.data, meshes.data]);
   const shownRows = rows.filter((row) =>
     matchesListQuery((field) => {
       switch (field) {

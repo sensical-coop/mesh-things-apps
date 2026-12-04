@@ -31,8 +31,11 @@ jobs:
       - name: Stylelint
         run: pnpm lint:css
 
-      - name: Lint
+      - name: Tailwind classes
         run: pnpm lint:classes
+
+      - name: Dead code and dependencies
+        run: pnpm lint:dead
 
       - name: Typecheck
         run: pnpm typecheck
@@ -42,3 +45,6 @@ jobs:
 
       - name: Build
         run: pnpm build
+
+      - name: Bundle budget
+        run: pnpm --filter web check-bundle

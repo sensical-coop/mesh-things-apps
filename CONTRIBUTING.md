@@ -26,7 +26,7 @@ pnpm test
 pnpm build
 ```
 
-The pre-commit hook is installed by `pnpm install`.
+The pre-commit hook is installed by `pnpm install`. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `pnpm doctor` runs the same scan locally.
 
 ## API contract
 

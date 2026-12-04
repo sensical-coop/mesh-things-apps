@@ -51,7 +51,8 @@ export function AlarmDetectorsDialog({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!row) return;
+    // A double submit would send the same update twice.
+    if (!row || updateMeasurement.isPending) return;
     const form = new FormData(event.currentTarget);
     const enabledDetectors = measurementDetectors.flatMap((d) => {
       const name = DetectorEnum.safeParse(d.name);

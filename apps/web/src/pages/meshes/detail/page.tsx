@@ -354,7 +354,7 @@ export function MeshDetailPage(): ReactElement {
             </Link>
           </p>
           <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 text-title-2-semibold break-words text-text-primary">
+            <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
               {mesh.data
                 ? meshTitle(mesh.data)
                 : formatMessage({ id: "page.meshes.detail.fallbackTitle", defaultMessage: "Mesh" })}

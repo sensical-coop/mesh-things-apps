@@ -139,7 +139,7 @@ export function ChannelDetail({
                   <dt className="text-caption-1-regular text-text-secondary">
                     {formatMessage({ id: option.messageId, defaultMessage: option.label })}
                   </dt>
-                  <dd className="tabular-nums text-body-medium text-text-primary">{withUnit(totals[option.value])}</dd>
+                  <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
                 </div>
               ))}
             </dl>

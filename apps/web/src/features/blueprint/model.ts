@@ -67,8 +67,9 @@ export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "ste
 
 /** A new step for an algorithm: inputs read slots of the same name, outputs keep the algorithm's names. */
 export function stepForAlgorithm(algorithm: Algorithm, takenKeys: readonly string[]): StepDraft {
+  const taken = new Set(takenKeys);
   let key = algorithm.name;
-  for (let n = 2; takenKeys.includes(key); n += 1) key = `${algorithm.name}_${n}`;
+  for (let n = 2; taken.has(key); n += 1) key = `${algorithm.name}_${n}`;
   return {
     id: draftId(),
     key,
