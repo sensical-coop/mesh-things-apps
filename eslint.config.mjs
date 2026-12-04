@@ -2,12 +2,22 @@ import parser from "@typescript-eslint/parser";
 import betterTailwindcss from "eslint-plugin-better-tailwindcss";
 
 const off = { create: () => ({}) };
+const restrictImports = (patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
+const apiClient = {
+  group: ["@mtt/contracts/api"],
+  message: "Only features/<name>/repository.ts calls the API client.",
+};
+const featuresBelowPages = { group: ["@/pages/**"], message: "Features never import pages: pages compose features." };
+const pagesComposeFeatures = {
+  group: ["**/repository", "@tanstack/react-query"],
+  message: "Pages read with features/<name>/queries.ts and write from features/<name>/ui/ or a use-*.ts hook.",
+};
 
 /**
- * Tailwind classes only: the recommended better-tailwindcss rules, as errors. Each app checks its classes
- * against its own Tailwind entry. The TypeScript parser is here so TS and TSX parse; there are no type-aware
- * rules. The stub rules exist because copied components already carry disable comments for them, and this
- * repo did not ship an ESLint config.
+ * Tailwind classes (the recommended better-tailwindcss rules, as errors) and the import boundaries AGENTS.md
+ * describes. Each app checks its classes against its own Tailwind entry. The TypeScript parser is here so TS and
+ * TSX parse; there are no type-aware rules. The stub rules exist because copied components already carry disable
+ * comments for them, and this repo did not ship an ESLint config.
  */
 export default [
   {
@@ -73,5 +83,41 @@ export default [
     settings: {
       "better-tailwindcss": { entryPoint: "apps/docs/src/styles.css" },
     },
+  },
+  {
+    files: ["apps/**/*.{ts,tsx,jsx}", "packages/**/*.{ts,tsx,jsx}"],
+    // Vendored kits keep the shape they ship with.
+    ignores: ["packages/ui/src/components/reui/**"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." },
+      ],
+    },
+  },
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "Call the API from features/<name>/repository.ts with the @mtt/contracts/api client." },
+      ],
+    },
+  },
+  // no-restricted-imports options do not merge across config objects: the last match wins, so each one lists
+  // every restriction that applies to its files.
+  {
+    files: ["apps/web/src/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/features/*/repository.ts"],
+    rules: restrictImports([apiClient]),
+  },
+  {
+    files: ["apps/web/src/features/**/*.{ts,tsx}"],
+    ignores: ["apps/web/src/features/*/repository.ts"],
+    rules: restrictImports([apiClient, featuresBelowPages]),
+  },
+  {
+    files: ["apps/web/src/pages/**/*.{ts,tsx}"],
+    rules: restrictImports([apiClient, pagesComposeFeatures]),
   },
 ];
