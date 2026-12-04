@@ -4,44 +4,76 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# The jobs run in parallel; each one installs from the pnpm cache and stops at its time budget.
 jobs:
-  checks:
-    name: Lint, typecheck, test, build
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
 
-      - name: Enable corepack
+      - &corepack
+        name: Enable corepack
         run: corepack enable
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - &setup-node
+        name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Install dependencies
+      - &install
+        name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Stylelint
         run: pnpm lint:css
 
-      - name: Tailwind classes
-        run: pnpm lint:classes
+      - name: ESLint (Tailwind classes, import boundaries)
+        run: pnpm lint:ts
 
       - name: Dead code and dependencies
         run: pnpm lint:dead
+
+      - name: Messages in sync with en.json
+        run: pnpm --filter web check-messages
+
+  test:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *corepack
+      - *setup-node
+      - *install
 
       - name: Typecheck
         run: pnpm typecheck
 
       - name: Test
         run: pnpm test
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *corepack
+      - *setup-node
+      - *install
 
       - name: Build
         run: pnpm build

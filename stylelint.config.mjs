@@ -8,7 +8,18 @@ export default {
     "**/dist/**",
     "**/.output/**",
   ],
+  // A disable must name its rule, say why after `--`, and still be needed.
+  reportNeedlessDisables: true,
+  reportInvalidScopeDisables: true,
+  reportDescriptionlessDisables: true,
   rules: {
+    "declaration-no-important": true,
+    "selector-max-id": 0,
+    "declaration-property-value-disallowed-list": [
+      { transition: ["/\\ball\\b/"], "transition-property": ["/\\ball\\b/"] },
+      { message: "List the animated properties instead of `all`" },
+    ],
+    "unit-disallowed-list": [["vh"], { message: "Use dvh or svh: vh ignores the mobile browser toolbars" }],
     "at-rule-no-unknown": [
       true,
       {
