@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -12,7 +12,7 @@ afterEach(() => vi.useRealTimers());
 const pending = (sentAt: string | null) => ownerProfile({ is_active: false, email_verified_at: null, email_verification_sent_at: sentAt });
 
 /** A signed-in owner whose email is not verified yet; `resends` collects each resend request. */
-function pendingOwner(owner: OwnerProfile) {
+function pendingOwner(owner: OwnerRead) {
   const resends: unknown[] = [];
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(owner)),
@@ -100,7 +100,7 @@ test("a failed resend explains itself", async () => {
 });
 
 test("signing out from verify-pending ends the session and opens the login page", async () => {
-  let session: OwnerProfile | null = pending(null);
+  let session: OwnerRead | null = pending(null);
   let loggedOut = 0;
   server.use(
     http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),

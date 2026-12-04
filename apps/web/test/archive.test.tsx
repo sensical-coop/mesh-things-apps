@@ -1,6 +1,6 @@
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ArchiveManifest, Export, ExportRequest, OwnerProfile } from "@mtt/contracts";
+import type { ArchiveManifest, Export, ExportRequest, OwnerRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
@@ -21,7 +21,7 @@ const operator = () => ownerProfile({ role: "operator" });
 const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 
 /** The archive page's routes for `me`; returns the bodies POSTed to the mesh's exports. */
-function serve(me: OwnerProfile, opts: { archived?: string[]; exports?: Export[]; manifestStatus?: number } = {}) {
+function serve(me: OwnerRead, opts: { archived?: string[]; exports?: Export[]; manifestStatus?: number } = {}) {
   const sent: ExportRequest[] = [];
   serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(

@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh } from "@mtt/contracts";
+import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import { type ReactElement } from "react";
@@ -6,28 +6,31 @@ import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { devicesToSwitch, meshArchiveState } from "@/features/archive/model";
+import { type MeshArchiveState, devicesToSwitch } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { useMeshDevicesQuery } from "@/features/mesh/queries";
 
 export type MeshArchiveDialogProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
-  devices: readonly DeviceRead[];
+  state: MeshArchiveState;
   open: boolean;
   onClose: () => void;
 };
 
 /**
  * Switches S3 storage on or off for every device of a mesh at once. The API has no
- * mesh-wide setting, so it saves each device that has to change.
+ * mesh-wide setting, so it loads the mesh's devices and saves each one that has to change.
  */
-export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveDialogProps): ReactElement {
+export function MeshArchiveDialog({ mesh, state, open, onClose }: MeshArchiveDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const state = meshArchiveState(devices);
+  const devices = useMeshDevicesQuery(mesh.id);
   const apply = useMutation({
     mutationFn: async (enabled: boolean) => {
       const results = await Promise.allSettled(
-        devicesToSwitch(devices, enabled).map((device) => archiveRepository.setDeviceArchive(device.uuid, enabled)),
+        devicesToSwitch(devices.data ?? [], enabled).map((device) =>
+          archiveRepository.setDeviceArchive(device.uuid, enabled),
+        ),
       );
       return results.filter((result) => result.status === "rejected").length;
     },
@@ -35,6 +38,7 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
       if (failed === 0) onClose();
     },
   });
+  const busy = apply.isPending || !devices.data;
 
   return (
     <Modal
@@ -88,14 +92,14 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
               type="button"
               variant={state.archived < state.devices ? "secondary" : "primary"}
               size="small"
-              disabled={apply.isPending}
+              disabled={busy}
               onClick={() => apply.mutate(false)}
             >
               {formatMessage({ id: "feature.archive.meshDialog.disable", defaultMessage: "Stop storing all" })}
             </Button>
           ) : null}
           {state.archived < state.devices ? (
-            <Button type="button" size="small" disabled={apply.isPending} onClick={() => apply.mutate(true)}>
+            <Button type="button" size="small" disabled={busy} onClick={() => apply.mutate(true)}>
               {formatMessage(
                 {
                   id: "feature.archive.meshDialog.enable",

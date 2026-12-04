@@ -23,6 +23,7 @@ export function mesh(overrides: Partial<Mesh> = {}): Mesh {
     owner_id: OWNER_ID,
     protocol_status: "current",
     protocol_sunset: null,
+    device_count: 0,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
     ...overrides,

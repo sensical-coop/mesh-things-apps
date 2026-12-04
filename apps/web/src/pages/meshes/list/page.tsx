@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh } from "@mtt/contracts";
+import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import {
   RiAddLine,
@@ -18,7 +18,6 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { SmartFilterToolbar, useSmartFilters, type FilterSpec } from "@mtt/ui/components/smart-filters";
 import { sourceTitle } from "@/features/source/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { useDevicesQuery } from "@/features/device/queries";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
@@ -44,9 +43,7 @@ import { RouterButtonLink } from "@/components/router-button-link";
 import { canUseArchive, meshArchiveState } from "@/features/archive/model";
 import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
 
-type MeshRow = Mesh & { devices: number; deviceRows: DeviceRead[] };
-
-const col = legacyCreateColumnHelper<MeshRow>();
+const col = legacyCreateColumnHelper<Mesh>();
 
 export function MeshesPage(): ReactElement {
   const { formatMessage } = useIntl();
@@ -54,9 +51,8 @@ export function MeshesPage(): ReactElement {
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const tableLabels = useDataTableLabels();
   // Every visible mesh loads at once and the filters run on the rows, so they can cover
-  // what the table derives (status, device count) as well as what the API returns.
+  // what the table derives (status) as well as what the API returns.
   const meshes = useMeshesQuery();
-  const devices = useDevicesQuery();
   const { me, isSuperuser, isOperator, meId, ownerName } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
   // Creating a mesh: operators with sources first pick where its traffic comes from;
@@ -74,24 +70,15 @@ export function MeshesPage(): ReactElement {
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   const meshTerms = useMeshTermsQuery(enforced === true);
-  const [meshToDelete, setMeshToDelete] = useState<MeshRow | null>(null);
-  const [meshToEdit, setMeshToEdit] = useState<MeshRow | null>(null);
-  const rows = useMemo<MeshRow[]>(() => {
-    const byMesh = new Map<string, DeviceRead[]>();
-    for (const device of devices.data ?? []) {
-      byMesh.set(device.mesh_id, [...(byMesh.get(device.mesh_id) ?? []), device]);
-    }
-    return (meshes.data ?? []).map((mesh) => {
-      const deviceRows = byMesh.get(mesh.id) ?? [];
-      return { ...mesh, devices: deviceRows.length, deviceRows };
-    });
-  }, [meshes.data, devices.data]);
+  const [meshToDelete, setMeshToDelete] = useState<Mesh | null>(null);
+  const [meshToEdit, setMeshToEdit] = useState<Mesh | null>(null);
+  const rows = useMemo(() => meshes.data ?? [], [meshes.data]);
   // Public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== meId);
   // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
   const sourceStatusById = new Map((sources.data ?? []).map((source) => [source.id, source.status]));
-  const statusOf = (row: MeshRow) =>
+  const statusOf = (row: Mesh) =>
     meshStatus(row, {
       // Display only: terms count once confirmed, so a lite instance never flashes terms states.
       termsEnforced: enforced === true,
@@ -229,7 +216,7 @@ export function MeshesPage(): ReactElement {
         case "access":
           return row.is_public ? "public" : "private";
         case "devices":
-          return String(row.devices > 0);
+          return String(row.device_count > 0);
         case "owner":
           return row.owner_id;
         default:
@@ -280,7 +267,8 @@ export function MeshesPage(): ReactElement {
         meta: { icon: RiPulseLine },
         cell: (info) => <MeshStatusChip status={statusOf(info.row.original)} />,
       }),
-      col.accessor("devices", {
+      col.accessor("device_count", {
+        id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
         meta: { icon: RiRouterLine },
         cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
@@ -315,9 +303,8 @@ export function MeshesPage(): ReactElement {
         enableSorting: false,
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
-          // Only where the API sent each device's setting, which it does for the owner and superusers.
-          const canArchive =
-            canUseArchive(me, row.original.owner_id) && meshArchiveState(row.original.deviceRows).devices > 0;
+          // Only where the API sent the archive count, which it does for the owner and superusers.
+          const archive = canUseArchive(me, row.original.owner_id) ? meshArchiveState(row.original) : null;
           return (
             <div className="flex justify-end gap-2 whitespace-nowrap">
               <RouterButtonLink to={routes.mesh} params={{ meshId: row.original.id }} size="xs" variant="secondary">
@@ -329,7 +316,7 @@ export function MeshesPage(): ReactElement {
                   onClick={() => setMeshToEdit(row.original)}
                 />
               ) : null}
-              {canArchive ? <MeshArchiveButton mesh={row.original} devices={row.original.deviceRows} /> : null}
+              {archive && archive.devices > 0 ? <MeshArchiveButton mesh={row.original} state={archive} /> : null}
               {canEdit ? (
                 <Button
                   type="button"

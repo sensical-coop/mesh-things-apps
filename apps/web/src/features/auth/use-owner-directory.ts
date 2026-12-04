@@ -1,4 +1,4 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { useQuery } from "@tanstack/react-query";
 import { authRepository } from "@/features/auth/repository";
 import { useMe } from "@/features/auth/use-me";
@@ -8,7 +8,7 @@ import { useMe } from "@/features/auth/use-me";
  * Fetches the whole directory, so use `useMe` when names aren't shown.
  */
 export function useOwnerDirectory(): {
-  me: OwnerProfile | undefined;
+  me: OwnerRead | undefined;
   isSuperuser: boolean;
   isOperator: boolean;
   meId: string | undefined;

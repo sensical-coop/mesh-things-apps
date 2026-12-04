@@ -1,4 +1,4 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { Navigate } from "@tanstack/react-router";
 import { type ReactElement, type ReactNode } from "react";
 import { useMe } from "@/features/auth/use-me";
@@ -12,7 +12,7 @@ export function RequireRole({
   allow,
   children,
 }: {
-  allow: (me: OwnerProfile) => boolean;
+  allow: (me: OwnerRead) => boolean;
   children: ReactNode;
 }): ReactElement | null {
   const { me } = useMe();
