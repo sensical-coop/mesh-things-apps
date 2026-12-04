@@ -289,7 +289,7 @@ No lanzar shadcn “a pelo” contra `apps/web/src/components`. Si un add deja f
 
 - Apps importan `@mtt/ui/boardui.css`. `@source` del paquete UI en `apps/web/src/styles.css`.
 - Tema: clase `.dark` + `boardui:theme`. Default light (cuerpo blanco OA).
-- Skill: `.cursor/skills/oa-design/`. Compilado: [oa-design.md](./oa-design.md).
+- Look, tokens y reglas de UI: [DESIGN.md](../DESIGN.md).
 
 ## Tests
 
@@ -352,4 +352,4 @@ Arranca Vite (`5173`) contra el backend local que lee `apps/web/.env` (`VITE_API
 
 `GET /meshes` sigue el schema OpenAPI `Mesh` (incluye `psk_b64`). La UI no lo pinta; `Mesh.toListItem()` es la forma de dominio sin PSK.
 
-Historias: [ui-stories.md](./ui-stories.md). API: [meshtastic-things-frontend-briefing.md](./meshtastic-things-frontend-briefing.md). Look: [oa-design.md](./oa-design.md).
+Historias: [ui-stories.md](./ui-stories.md). API: [meshtastic-things-frontend-briefing.md](./meshtastic-things-frontend-briefing.md). Look: [DESIGN.md](../DESIGN.md).

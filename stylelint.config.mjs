@@ -7,8 +7,6 @@ export default {
     "**/.turbo/**",
     "**/dist/**",
     "**/.output/**",
-    "**/.agents/**",
-    "**/.cursor/**",
   ],
   rules: {
     "at-rule-no-unknown": [

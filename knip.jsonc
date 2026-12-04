@@ -1,7 +1,5 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
-  // Agent skills ship reference CSS that nothing imports.
-  "ignoreFiles": [".agents/**", ".cursor/**"],
   // Components export their prop types by convention, even when only the component uses them.
   "ignoreExportsUsedInFile": { "type": true, "interface": true },
   // `#components`, `#hooks`, `#lib` are the aliases `components.json` gives the shadcn CLI.
