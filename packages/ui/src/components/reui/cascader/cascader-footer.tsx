@@ -104,6 +104,7 @@ function CascaderFooter({
   if (!hasChildren && actions.length === 0) return null
 
   return (
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- keydown bubbles up from the action buttons; the group handles none itself.
     <div
       data-slot="cascader-footer"
       /* Named, not a bare div: without it a screen reader reaches the actions
