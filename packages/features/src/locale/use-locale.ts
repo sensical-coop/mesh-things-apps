@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { getLocale, LOCALE_EVENT, type Locale, setLocale } from "@mtt/ui/lib/locale";
+import { getLocale, LOCALE_EVENT, type Locale, setLocale } from "./locale.ts";
 
 function subscribeLocale(onStoreChange: () => void): () => void {
   globalThis.addEventListener(LOCALE_EVENT, onStoreChange);

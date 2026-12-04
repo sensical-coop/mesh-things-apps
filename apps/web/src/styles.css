@@ -10,6 +10,7 @@
 @import "@fontsource/geist-mono/500.css";
 
 @source "../../../packages/ui/src";
+@source "../../../packages/features/src";
 
 /* Not inline: utilities read the variables, so the console scope below can swap the family. */
 @theme {

@@ -10,6 +10,7 @@ Esto **anula** el “no generar Zod al inicio” del briefing frontend: la web u
 
 ```
 mesh-things (snapshot) --> docs/openapi.json --> packages/contracts (Orval)
+apps/web, apps/docs --> packages/features --> packages/ui + packages/contracts + packages/domain
 apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas puras)
 ```
 
@@ -19,6 +20,7 @@ apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas pur
 | `packages/domain` | Vertical slices por entidad (lista en [Domain](#domain-vertical-slicing)). Reglas puras, constantes y status que consume la web. Como `@torqo/domain` en taller. | Tipos generados. No fetch. No React. No `process.env`. |
 | `apps/web` | Vite + React + TanStack. Chrome de consola (`layout` + `components/console-*`), `router/`, `pages/`, `features/`, `components/` de app, `lib/`. Tests en `test/`. | Primitivas shadcn/BoardUI/ReUI/EvilCharts. Reglas de negocio propias: las importa de `@mtt/domain`. |
 | `packages/ui` | Tokens OA/BoardUI y **todas** las primitivas instaladas (BoardUI, shadcn, ReUI, EvilCharts, mapcn). Destino del CLI `pnpm shadcn`. | Páginas, fetch, features, chrome de consola. |
+| `packages/features` | `@mtt/features`: lo que usan dos apps o más, en `src/<name>/` con la forma de una feature de web (`repository.ts`, `queries.ts`, `model.ts`, `ui/`). Hoy `locale` (idioma, `LanguageSwitcher`) y `brand` (`BrandMark`). | Lo que usa una sola app: vive en esa app hasta que la use una segunda. |
 
 `packages/tsconfig` compartido, mismo patrón que taller.
 
@@ -27,13 +29,14 @@ apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas pur
 ## Dirección de dependencias
 
 ```
-web        -->  ui, contracts, domain (funciones puras, constantes, status)
+web, docs  -->  features, ui, contracts, domain (funciones puras, constantes, status)
+features   -->  ui, contracts, domain (nunca una app; entre sí, imports relativos)
 domain     -->  (ningún otro paquete; sin React ni Zod)
-ui         -->  (React, tokens; ningún otro paquete @mtt)
-contracts  -->  (solo runtime generado: fetch client, zod; ningún otro paquete @mtt)
+ui         -->  (React, tokens; ningún otro paquete @mtt; nada de la app: ni idiomas, ni mensajes, ni URL, ni API, ni marca)
+contracts  -->  (solo runtime generado: fetch client, zod, formato de list-filter; ningún otro paquete @mtt)
 ```
 
-ESLint (`no-restricted-imports` en `eslint.config.mjs`) hace cumplir esta cascada: un paquete que importa otro `@mtt/*` no pasa `pnpm lint`.
+ESLint (`no-restricted-imports` en `eslint.config.mjs`) hace cumplir esta cascada: un paquete que importa otro `@mtt/*` fuera de su flecha no pasa `pnpm lint`.
 
 Domain lo consume solo la web: reglas puras, sin puertos ni entidades. La web importa de `packages/domain` funciones, constantes, objetos `const` de status y tipos de firma plana (permisos, validaciones, estados derivados), desde cualquier carpeta: una constante o una función sobre primitivas (`formatUnit`, `isSilent`, `OperatorRequestStatus`) no necesita intermediario. Nunca entidades (clases) ni puertos de repositorio.
 
@@ -78,12 +81,13 @@ apps/web/
       series/              # series-plot, sparkline, fill-gaps.ts
       charts/              # share-donut, series-colors.ts
       map/                 # map-fit, map-legend, state-pin
-      brand.tsx            # logo + pageWidth
+      smart-filter-toolbar.tsx  # filtros de lista; estado en la URL con hooks/use-smart-filters.ts
       flag.tsx
       modal.tsx
       skeleton-rows.tsx
       status-copy.tsx
     lib/                   # sin JSX
+      filter-url.ts        # filtros ↔ query string (nuqs); el formato lo pone @mtt/contracts/list-filter
       format.ts
       time.ts              # parseWindowMs, días UTC
       query-client.ts      # createQueryClient: defaults y refresco tras mutación
@@ -117,7 +121,7 @@ Arranque (para no ciclar `layout` ↔ `app-router`):
 | Instance | `export const router` en `app-router.tsx` | Solo `main.tsx` lo monta. `index.ts` no lo reexporta. |
 | Layout | `src/layout.tsx` | `Layout` = proveedores (`QueryClientProvider`, idioma + `IntlProvider`, `TooltipProvider`) + `RouterProvider` (props `router`, `queryClient`). `Shell` = `lazyRouteComponent` de `ConsoleShell` (`src/components/console-shell.tsx`): auth gate (`useMeQuery`) + `ConsoleSidebar` (rail; `Sheet` en móvil) + una columna de ancho único (`max-w-360`) con `ConsoleBreadcrumbs`, `main#main-content` con `<Outlet />` y `Footer`. Va en su propio chunk para que las páginas públicas pinten sin la consola ni el cliente de la API. Las páginas no fijan ancho. Única excepción a “un componente por fichero”. |
 | Chrome de consola | `src/components/console-*.tsx`, `src/hooks/use-console-nav.ts`, `src/hooks/use-breadcrumb-label.ts` | Rail, navegación, breadcrumb, preferencias y cuenta. El look (Figtree, grises Fresh) cuelga de `data-console-shell` en `styles.css`. No hay carpeta `chrome/`. |
-| Brand | `src/components/brand.tsx` | Logo y `pageWidth`. |
+| Brand | `@mtt/features/brand/ui/brand-mark` | `BrandMark`, compartido con docs. |
 | KPI / series | `src/components/kpi/`, `src/components/series/` | Un componente por `.tsx`. Helpers sin UI en `.ts` junto al KPI. |
 | Forms de app | `src/components/form/` | Wrappers de producto. Inputs shadcn en `@mtt/ui`. |
 | Format | `src/lib/format.ts` | Fechas, duraciones, números. |
@@ -232,7 +236,7 @@ Login web: `/login` (shader OA + Frame), email/password. No OAuth ni magic link.
 
 ## UI (`packages/ui`)
 
-Un paquete. **No** hay `apps/web/src/components/{ui,reui,evilcharts}`: esas carpetas son el registry y viven aquí. La app envuelve (form, kpi, series, modal), no reinstala.
+Un paquete. **No** hay `apps/web/src/components/{ui,reui,evilcharts}`: esas carpetas son el registry y viven aquí. La app envuelve (form, kpi, series, modal), no reinstala. `ui` es una frontera: no importa ningún otro paquete `@mtt` ni sabe nada de la app (idiomas, mensajes, URL, API, marca); los textos le llegan por props.
 
 ```
 packages/ui/src/
@@ -242,15 +246,13 @@ packages/ui/src/
   theme.ts
   utils.ts                 # cn / cx  →  @mtt/ui/utils
   utils/                   # cx, dismiss-on-outside-press
-  hooks/                   # use-mobile
-  lib/                     # filter-url → query string
+  hooks/                   # use-mobile, use-theme
   components/
     base/                  # BoardUI (npx boardui add)
     ui/                    # shadcn (button, dialog, map, …)
     reui/                  # frame, filters, cascader, date-selector, number-field
     evilcharts/            # charts/ + ui/
     data-table.tsx
-    smart-filters.tsx
 ```
 
 `package.json` de `@mtt/ui` exporta por segmento (`./components/ui/*`, `./components/reui/*`, …) y aliases `#components/*` para que el CLI de shadcn resuelva imports internos **dentro** del paquete.
@@ -264,10 +266,9 @@ Importar por el export del paquete, no por `@/` de web:
 | Frame ReUI | `@mtt/ui/reui/frame` (archivo: `components/reui/frame.tsx`) |
 | Filtros / cascader / number-field | `@mtt/ui/components/reui/…` |
 | Charts | `@mtt/ui/components/evilcharts/charts/…` |
-| Data table / smart filters | `@mtt/ui/components/data-table`, `@mtt/ui/components/smart-filters` |
+| Data table | `@mtt/ui/components/data-table` |
 | `cn` / `cx` | `@mtt/ui/utils` o `@mtt/ui/utils/cx` |
 | Tema | `@mtt/ui/theme` |
-| Query string de filtros | `@mtt/ui/lib/filter-url` |
 
 Instalar (las primitivas **siempre** caen en `packages/ui`):
 
@@ -292,6 +293,23 @@ No lanzar shadcn “a pelo” contra `apps/web/src/components`. Si un add deja f
 - Apps importan `@mtt/ui/boardui.css`. `@source` del paquete UI en `apps/web/src/styles.css`.
 - Tema: clase `.dark` + `boardui:theme`. Default light (cuerpo blanco OA).
 - Look, tokens y reglas de UI: [DESIGN.md](../DESIGN.md).
+
+## Features compartidas (`packages/features`)
+
+`@mtt/features` guarda lo que usan dos apps o más. Una feature sube aquí cuando la usa una segunda app, no antes.
+
+```
+packages/features/src/
+  locale/                  # locale.ts (idiomas, init script), use-locale.ts, ui/language-switcher.tsx
+  brand/                   # ui/brand-mark.tsx
+  <name>/                  # repository.ts, queries.ts, model.ts, ui/: la forma de apps/web/src/features/<name>
+```
+
+| Qué | Import |
+|---|---|
+| Idioma | `@mtt/features/locale/locale`, `@mtt/features/locale/use-locale` |
+| Selector de idioma | `@mtt/features/locale/ui/language-switcher` |
+| Logo | `@mtt/features/brand/ui/brand-mark` |
 
 ## Tests
 

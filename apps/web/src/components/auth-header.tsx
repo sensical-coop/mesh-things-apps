@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { BrandMark } from "@mtt/ui/components/brand";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
+import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { routes } from "@/router";
 
 export function AuthHeader(): ReactElement {

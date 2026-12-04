@@ -1,8 +1,8 @@
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { IntlProvider } from "react-intl";
 import appCss from "@/styles.css?url";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
-import { DEFAULT_LOCALE, localeInitScript } from "@mtt/ui/lib/locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { DEFAULT_LOCALE, localeInitScript } from "@mtt/features/locale/locale";
 import { themeInitScript } from "@mtt/ui/theme";
 import { MESSAGES } from "@/lib/messages";
 

@@ -1,4 +1,5 @@
 import { createParser } from "nuqs";
+import { formatListFilterValue } from "@mtt/contracts/list-filter";
 import {
   createFilterQuery,
   createFilterRule,
@@ -52,13 +53,9 @@ export const parseAsFilterValue = createParser({
   serialize(value) {
     if (!value) return "";
     if (!value.values.length && !NONE_ARITY.has(value.operator)) return "";
-    return serializeListFilterValue(value);
+    return formatListFilterValue(value);
   },
 });
-
-export function serializeListFilterValue(filter: { operator: string; values: string[] }): string {
-  return `${filter.operator}:${filter.values.join("|")}`;
-}
 
 export function filterUrlPatchEquals(
   a: Record<string, ParsedFilterValue | null>,

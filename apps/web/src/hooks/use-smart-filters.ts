@@ -1,20 +1,15 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useQueryStates } from "nuqs";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { RiFilter3Line } from "@remixicon/react";
-import { Filters } from "@mtt/ui/components/reui/filters/filters";
-import { resolveFilterLabels } from "@mtt/ui/components/reui/filters/filters-i18n";
-import type { FilterOperatorLabels } from "@mtt/ui/components/reui/filters/filters-operators";
+import { formatListFilterValue } from "@mtt/contracts/list-filter";
 import { createFilterQuery, flattenFilterConditions } from "@mtt/ui/components/reui/filters/filters-query";
-import type { FilterField, FilterLabels, FilterQuery } from "@mtt/ui/components/reui/filters/filters-types";
+import type { FilterField, FilterQuery } from "@mtt/ui/components/reui/filters/filters-types";
 import {
   filterUrlPatchEquals,
   parseAsFilterValue,
   queryToUrlPatch,
-  serializeListFilterValue,
   toWireOperator,
   urlStateToQuery,
-} from "@mtt/ui/lib/filter-url";
+} from "@/lib/filter-url";
 
 const NONE_ARITY = new Set(["empty", "not_empty"]);
 
@@ -95,7 +90,7 @@ export function useSmartFilters({ specs }: { specs: FilterSpec[] }): SmartFilter
       active
         .map((c) => {
           const wire = { operator: toWireOperator(c.operator), values: c.values.map(String) };
-          return `${encodeURIComponent(c.field)}=${encodeURIComponent(serializeListFilterValue(wire))}`;
+          return `${encodeURIComponent(c.field)}=${encodeURIComponent(formatListFilterValue(wire))}`;
         })
         .join("&"),
     [active],
@@ -111,34 +106,4 @@ export function useSmartFilters({ specs }: { specs: FilterSpec[] }): SmartFilter
     clear,
     queryString: debouncedQueryString,
   };
-}
-
-export function SmartFilterToolbar({
-  filters,
-  labels: labelsProp,
-  operatorLabels,
-}: {
-  filters: SmartFilters;
-  labels?: Partial<FilterLabels>;
-  operatorLabels?: FilterOperatorLabels;
-}): ReactNode {
-  const labels = resolveFilterLabels(labelsProp);
-  return (
-    <div className="flex flex-wrap items-start gap-2">
-      <Filters
-        fields={filters.fields}
-        query={filters.query}
-        onQueryChange={filters.onChange}
-        size="default"
-        showClear
-        labels={labels}
-        operatorLabels={operatorLabels}
-        trigger={
-          <Button type="button" variant="secondary" size="xs" leadingIcon={RiFilter3Line}>
-            {labels.addFilter}
-          </Button>
-        }
-      />
-    </div>
-  );
 }

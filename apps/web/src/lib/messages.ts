@@ -1,4 +1,4 @@
-import type { Locale } from "@mtt/ui/lib/locale";
+import type { Locale } from "@mtt/features/locale/locale";
 
 type Messages = Record<string, string>;
 

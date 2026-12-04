@@ -1,4 +1,4 @@
-import { BrandMark } from "@mtt/ui/components/brand";
+import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import {
   Breadcrumb,
   BreadcrumbItem,
