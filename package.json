@@ -43,9 +43,11 @@
       "esbuild"
     ],
     "overrides": {
-      "zod@>=4.0.0 <4.6.6": "4.6.6",
+      "zod@<4.6.6": "4.6.6",
       "source-map-js@<1.2.2": "1.2.2",
-      "minimatch@<11.0.1": "^11.0.1"
+      "minimatch@<11.0.8": "^11.0.8",
+      "cross-spawn@<7.1.0": "^7.1.0",
+      "react-router@>=8.0.0 <8.5.1": "^8.5.1"
     }
   },
   "browserslist": [
