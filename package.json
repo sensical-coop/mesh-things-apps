@@ -20,6 +20,7 @@
     "prepare": "node scripts/install-git-hooks.mjs"
   },
   "devDependencies": {
+    "@google/design.md": "0.4.0",
     "@typescript-eslint/parser": "^8.72.0",
     "browserslist": "^4.29.4",
     "eslint": "^10.13.0",

@@ -80,7 +80,7 @@ export function LoginForm(): ReactElement {
           </p>
         </div>
         {accountDeleted ? (
-          <StatusCopy className="text-accent-500">
+          <StatusCopy className="text-accent-600">
             {formatMessage({
               id: "page.login.form.accountDeleted",
               defaultMessage: "Your account has been deleted.",
@@ -133,7 +133,7 @@ export function LoginForm(): ReactElement {
             defaultMessage="Don't have an account? <link>Sign up</link>."
             values={{
               link: (chunks: ReactNode) => (
-                <Link to={routes.signup} className="text-accent-500 underline underline-offset-2">
+                <Link to={routes.signup} className="text-accent-600 underline underline-offset-2">
                   {chunks}
                 </Link>
               ),

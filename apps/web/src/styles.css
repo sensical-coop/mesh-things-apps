@@ -22,8 +22,8 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-foreground: var(--color-text-primary);
   --color-background: var(--color-background-primary-default);
-  --color-primary: var(--oa-primary);
-  --color-primary-foreground: var(--color-text-white);
+  --color-primary: var(--oa-primary-text);
+  --color-primary-foreground: var(--oa-on-primary);
   --color-muted: var(--color-background-secondary-default);
   --color-muted-foreground: var(--color-text-secondary);
   --color-border: var(--color-separator-border);
