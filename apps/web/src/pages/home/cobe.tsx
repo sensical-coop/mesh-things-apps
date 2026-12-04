@@ -18,7 +18,6 @@ export function LandingCobe(): ReactElement {
     return {
       width: 800,
       height: 800,
-      onRender: () => {},
       devicePixelRatio: 2,
       phi: 5.85,
       theta: 0.42,
@@ -31,7 +30,7 @@ export function LandingCobe(): ReactElement {
       glowColor: glow,
       markers: landingGlobeNodes.map((node) => ({
         location: [node.lat, node.lng] as [number, number],
-        size: node.gateway ? 0.1 : 0.04,
+        size: node.gateway ? 0.035 : 0.015,
       })),
     };
   }, [dark]);

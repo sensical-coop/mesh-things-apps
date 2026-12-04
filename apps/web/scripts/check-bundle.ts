@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { brotliCompressSync } from "node:zlib";
 
-const BUDGET_KB = { coldJs: 195, coldCss: 65, route: 460 };
+const BUDGET_KB = { coldJs: 195, coldCss: 65, route: 465 };
 
 type Chunk = { file: string; isEntry?: boolean; imports?: string[]; css?: string[] };
 

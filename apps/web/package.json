@@ -32,7 +32,7 @@
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-router": "^1.170.46",
     "@tanstack/react-table": "^9.3.1",
-    "cobe": "^0.6.5",
+    "cobe": "^2.0.1",
     "nitro": "3.0.260903-beta",
     "nuqs": "^2.10.3",
     "react": "^19.3.1",
