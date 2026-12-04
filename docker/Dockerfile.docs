@@ -1,6 +1,6 @@
 # Product docs (TanStack Start + Nitro). From repo root:
 # docker build -f docker/Dockerfile.docs -t mtt-docs .
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV NODE_OPTIONS=--max-old-space-size=2048
@@ -15,7 +15,7 @@ ARG VITE_WEB_URL
 ENV VITE_WEB_URL=$VITE_WEB_URL
 RUN pnpm --filter docs build
 
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY --from=build /app/apps/docs/.output ./.output
 ENV NODE_ENV=production
