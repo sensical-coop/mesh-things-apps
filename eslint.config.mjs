@@ -7,9 +7,13 @@ const apiClient = {
   group: ["@mtt/contracts/api"],
   message: "Only features/<name>/repository.ts calls the API client.",
 };
-const featuresBelowPages = { group: ["@/pages/**"], message: "Features never import pages: pages compose features." };
+// The patterns match the import string, unresolved: each one covers the alias, relative paths and the `.ts` spelling.
+const featuresBelowPages = {
+  group: ["@/pages/**", "**/pages/**"],
+  message: "Features never import pages: pages compose features.",
+};
 const pagesComposeFeatures = {
-  group: ["**/repository", "@tanstack/react-query"],
+  group: ["**/repository", "**/repository.ts", "@tanstack/react-query"],
   message: "Pages read with features/<name>/queries.ts and write from features/<name>/ui/ or a use-*.ts hook.",
 };
 
@@ -115,6 +119,10 @@ export default [
     files: ["apps/web/src/features/**/*.{ts,tsx}"],
     ignores: ["apps/web/src/features/*/repository.ts"],
     rules: restrictImports([apiClient, featuresBelowPages]),
+  },
+  {
+    files: ["apps/web/src/features/*/repository.ts"],
+    rules: restrictImports([featuresBelowPages]),
   },
   {
     files: ["apps/web/src/pages/**/*.{ts,tsx}"],
