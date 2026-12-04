@@ -5,7 +5,7 @@ import { request } from "node:http";
 import { request as httpsRequest } from "node:https";
 import { defineConfig, loadEnv, type Plugin } from "vite";
 // Relative, so the config bundle inlines them: Node can't import the package's .ts exports.
-import { localeInitScript } from "../../packages/ui/src/lib/locale.ts";
+import { localeInitScript } from "../../packages/features/src/locale/locale.ts";
 import { themeInitScript } from "../../packages/ui/src/theme.ts";
 
 // Theme and language land on <html> before first paint, from the code that switches them later.

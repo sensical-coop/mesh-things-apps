@@ -63,6 +63,9 @@ importers:
       '@fontsource/geist-mono':
         specifier: ^5.2.7
         version: 5.3.0
+      '@mtt/features':
+        specifier: workspace:*
+        version: link:../../packages/features
       '@mtt/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -148,6 +151,9 @@ importers:
       '@mtt/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@mtt/features':
+        specifier: workspace:*
+        version: link:../../packages/features
       '@mtt/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -283,6 +289,28 @@ importers:
         specifier: ^4.1.12
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.3)(jsdom@31.0.1(@noble/hashes@2.4.0))(msw@3.0.8(@types/node@22.20.3)(typescript@5.9.3)(vite@8.3.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1)))(vite@8.3.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.13)(yaml@2.9.1))
 
+  packages/features:
+    dependencies:
+      '@mtt/ui':
+        specifier: workspace:*
+        version: link:../ui
+      react:
+        specifier: ^19.0.0
+        version: 19.3.0
+    devDependencies:
+      '@mtt/tsconfig':
+        specifier: workspace:^
+        version: link:../tsconfig
+      '@types/react':
+        specifier: ^19.1.5
+        version: 19.3.0
+      react-intl:
+        specifier: ^12.1.1
+        version: 12.1.1(@types/react@19.3.0)(react@19.3.0)
+      typescript:
+        specifier: ^5.8.3
+        version: 5.9.3
+
   packages/tsconfig: {}
 
   packages/ui:
@@ -323,9 +351,6 @@ importers:
       motion:
         specifier: ^13.4.0
         version: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      nuqs:
-        specifier: ^2.10.1
-        version: 2.10.1(@tanstack/react-router@1.170.46(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0)
       react:
         specifier: ^19.0.0
         version: 19.3.0
@@ -357,9 +382,6 @@ importers:
       '@types/react-dom':
         specifier: ^19.1.5
         version: 19.3.0(@types/react@19.3.0)
-      react-intl:
-        specifier: ^12.1.1
-        version: 12.1.1(@types/react@19.3.0)(react@19.3.0)
       typescript:
         specifier: ^5.8.3
         version: 5.9.3
@@ -9702,13 +9724,6 @@ snapshots:
       react: 19.3.0
     optionalDependencies:
       '@tanstack/react-router': 1.170.38(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-
-  nuqs@2.10.1(@tanstack/react-router@1.170.46(react-dom@19.3.0(react@19.3.0))(react@19.3.0))(react@19.3.0):
-    dependencies:
-      '@standard-schema/spec': 1.1.0
-      react: 19.3.0
-    optionalDependencies:
-      '@tanstack/react-router': 1.170.46(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
 
   object-inspect@1.14.0: {}
 

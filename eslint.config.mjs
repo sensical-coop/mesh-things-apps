@@ -25,6 +25,11 @@ const permissionsInFeatures = {
 };
 // docs/architecture.md: the apps import the packages; a package imports no other @mtt package.
 const onlyItself = (name) => ({ regex: `^@mtt/(?!${name}(/|$))`, message: `@mtt/${name} imports no other @mtt package.` });
+// @mtt/features sits between the apps and the base packages; inside it, imports between features are relative.
+const featuresPackage = {
+  regex: "^@mtt/(?!(ui|domain|contracts)(/|$))|^@/",
+  message: "@mtt/features imports @mtt/ui, @mtt/domain and @mtt/contracts only; its own files relatively, never an app.",
+};
 
 // Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
 // palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
@@ -189,5 +194,14 @@ export default [
   {
     files: ["packages/contracts/src/**/*.ts"],
     rules: restrictImports([onlyItself("contracts")]),
+  },
+  {
+    files: ["packages/features/src/**/*.{ts,tsx}"],
+    ignores: ["packages/features/src/*/repository.ts"],
+    rules: restrictImports([apiClient, featuresPackage]),
+  },
+  {
+    files: ["packages/features/src/*/repository.ts"],
+    rules: restrictImports([featuresPackage]),
   },
 ];

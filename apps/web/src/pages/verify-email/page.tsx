@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { parseAsString, useQueryState } from "nuqs";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useVerifyEmailQuery } from "@/features/auth/queries";

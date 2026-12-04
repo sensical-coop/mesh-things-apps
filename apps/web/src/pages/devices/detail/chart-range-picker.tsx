@@ -5,7 +5,7 @@ import { RiCalendarLine } from "@remixicon/react";
 import { lazy, type ReactElement, Suspense, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useIntl } from "react-intl";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
 import {
   CHART_RANGE_PRESETS,
   type DeviceChartRange,

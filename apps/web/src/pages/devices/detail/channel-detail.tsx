@@ -1,6 +1,6 @@
 import { Button } from "@mtt/ui/components/base/buttons/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/components/ui/dialog";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
 import { RiArrowGoBackLine, RiZoomOutLine, type RemixiconComponentType } from "@remixicon/react";
 import { type ReactElement } from "react";
 import { useIntl } from "react-intl";

@@ -1,8 +1,8 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useLocale } from "@mtt/ui/hooks/use-locale";
-import { SUPPORTED_LOCALES, type Locale } from "@mtt/ui/lib/locale";
+import { useLocale } from "../use-locale.ts";
+import { SUPPORTED_LOCALES, type Locale } from "../locale.ts";
 
 const LOCALE_LABELS: Record<Locale, string> = {
   en: "EN",
