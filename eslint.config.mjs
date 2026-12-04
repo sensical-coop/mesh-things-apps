@@ -23,8 +23,8 @@ const permissionsInFeatures = {
   group: ["@mtt/domain/authz/**"],
   message: "Check permissions through features/auth/principal.ts or features/<name>/model.ts.",
 };
-// docs/architecture.md: web → ui, contracts, domain; the packages never import one another.
-const otherPackages = (...names) => names.flatMap((name) => [`@mtt/${name}`, `@mtt/${name}/**`]);
+// docs/architecture.md: the apps import the packages; a package imports no other @mtt package.
+const onlyItself = (name) => ({ regex: `^@mtt/(?!${name}(/|$))`, message: `@mtt/${name} imports no other @mtt package.` });
 
 // Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
 // palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
@@ -174,20 +174,16 @@ export default [
   {
     files: ["packages/domain/src/**/*.ts"],
     rules: restrictImports([
-      {
-        group: [...otherPackages("ui", "contracts"), "react", "react-dom", "zod"],
-        message: "Domain is pure rules over plain shapes: no other package, no React, no Zod.",
-      },
+      onlyItself("domain"),
+      { group: ["react", "react-dom", "zod"], message: "Domain is pure rules over plain shapes: no React, no Zod." },
     ]),
   },
   {
     files: ["packages/ui/src/**/*.{ts,tsx}"],
-    rules: restrictImports([
-      { group: otherPackages("domain", "contracts"), message: "UI primitives know no domain and no API." },
-    ]),
+    rules: restrictImports([onlyItself("ui")]),
   },
   {
     files: ["packages/contracts/src/**/*.ts"],
-    rules: restrictImports([{ group: otherPackages("domain", "ui"), message: "Contracts is the HTTP edge only." }]),
+    rules: restrictImports([onlyItself("contracts")]),
   },
 ];

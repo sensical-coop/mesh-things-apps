@@ -29,11 +29,11 @@ apps/web --> packages/ui + packages/contracts + packages/domain (solo reglas pur
 ```
 web        -->  ui, contracts, domain (funciones puras, constantes, status)
 domain     -->  (ningún otro paquete; sin React ni Zod)
-ui         -->  (React, tokens; ni domain ni contracts)
-contracts  -->  (solo runtime generado: fetch client, zod; ni domain ni ui)
+ui         -->  (React, tokens; ningún otro paquete @mtt)
+contracts  -->  (solo runtime generado: fetch client, zod; ningún otro paquete @mtt)
 ```
 
-ESLint (`no-restricted-imports` en `eslint.config.mjs`) hace cumplir esta cascada: un paquete que importa a otro no pasa `pnpm lint`.
+ESLint (`no-restricted-imports` en `eslint.config.mjs`) hace cumplir esta cascada: un paquete que importa otro `@mtt/*` no pasa `pnpm lint`.
 
 Domain lo consume solo la web: reglas puras, sin puertos ni entidades. La web importa de `packages/domain` funciones, constantes, objetos `const` de status y tipos de firma plana (permisos, validaciones, estados derivados), desde cualquier carpeta: una constante o una función sobre primitivas (`formatUnit`, `isSilent`, `OperatorRequestStatus`) no necesita intermediario. Nunca entidades (clases) ni puertos de repositorio.
 
