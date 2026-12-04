@@ -1,7 +1,6 @@
 {
   "extends": "@mtt/tsconfig/react-vite.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "@/*": ["./src/*"]
     },
