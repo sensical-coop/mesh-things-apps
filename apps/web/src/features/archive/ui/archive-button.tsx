@@ -33,7 +33,7 @@ export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
         variant="secondary"
         iconOnly
         leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
-        className={cx(archived && "text-accent-500")}
+        className={cx(archived && "text-accent-600")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

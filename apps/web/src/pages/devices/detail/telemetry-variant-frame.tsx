@@ -121,7 +121,7 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
         <button
           type="button"
           onClick={() => onViewChart(original)}
-          className="rounded-full text-caption-1-medium whitespace-nowrap text-accent-500 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          className="rounded-full text-caption-1-medium whitespace-nowrap text-accent-600 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
           {formatMessage({ id: "page.devices.detail.variants.viewChart", defaultMessage: "View chart" })}
         </button>

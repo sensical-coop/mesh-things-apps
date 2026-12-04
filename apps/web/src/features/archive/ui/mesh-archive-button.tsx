@@ -38,7 +38,7 @@ export function MeshArchiveButton({ mesh, devices }: MeshArchiveButtonProps): Re
         variant="secondary"
         iconOnly
         leadingIcon={all ? RiArchiveFill : RiArchiveLine}
-        className={cx(state.archived > 0 && "text-accent-500")}
+        className={cx(state.archived > 0 && "text-accent-600")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

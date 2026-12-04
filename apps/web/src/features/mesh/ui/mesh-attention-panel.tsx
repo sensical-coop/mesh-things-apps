@@ -147,7 +147,7 @@ export function MeshAttentionPanel({
                         <Link
                           to={routes.device}
                           params={{ deviceUuid: device.uuid }}
-                          className="truncate rounded-full text-text-secondary outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                          className="truncate rounded-full text-text-secondary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                         >
                           {deviceTitle(device)}
                         </Link>

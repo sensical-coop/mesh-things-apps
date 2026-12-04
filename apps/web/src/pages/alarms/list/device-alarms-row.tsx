@@ -46,7 +46,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-full text-start text-body-medium text-text-primary outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-full text-start text-body-medium text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             aria-expanded={expanded}
             aria-controls={channelsId}
             onClick={onToggle}

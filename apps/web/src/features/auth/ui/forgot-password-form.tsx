@@ -99,7 +99,7 @@ export function ForgotPasswordForm(): ReactElement {
             defaultMessage="Remembered your password? <link>Sign in</link>."
             values={{
               link: (chunks: ReactNode) => (
-                <Link to={routes.login} className="text-accent-500 underline underline-offset-2">
+                <Link to={routes.login} className="text-accent-600 underline underline-offset-2">
                   {chunks}
                 </Link>
               ),

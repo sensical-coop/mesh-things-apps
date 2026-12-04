@@ -286,7 +286,7 @@ const subProcessors: SubProcessor[] = [
 
 const tocLinkClass =
   "text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary";
-const tocHeadingClass = "text-body-regular text-accent-500 underline underline-offset-2";
+const tocHeadingClass = "text-body-regular text-accent-600 underline underline-offset-2";
 
 export function DpaPage(): ReactElement {
   const { formatMessage } = useIntl();

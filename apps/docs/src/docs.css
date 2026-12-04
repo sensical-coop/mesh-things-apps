@@ -38,8 +38,8 @@
   --color-fd-card: var(--color-background-secondary-default);
   --color-fd-card-foreground: var(--color-text-primary);
   --color-fd-border: var(--color-separator-border);
-  --color-fd-primary: var(--oa-primary);
-  --color-fd-primary-foreground: var(--color-text-white);
+  --color-fd-primary: var(--oa-primary-text);
+  --color-fd-primary-foreground: var(--oa-on-primary);
   --color-fd-secondary: var(--oa-secondary);
   --color-fd-secondary-foreground: var(--color-text-primary);
   --color-fd-accent: var(--color-background-primary-hover);
