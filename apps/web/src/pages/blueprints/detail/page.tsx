@@ -8,8 +8,7 @@ import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { canWriteBlueprint } from "@mtt/domain/authz/authz";
-import { principalOf } from "@/features/auth/principal";
+import { canEditBlueprint } from "@/features/blueprint/model";
 import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
 import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
@@ -37,7 +36,7 @@ export function BlueprintPage(): ReactElement {
   const [addingVersion, setAddingVersion] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const row = blueprint.data;
-  const editable = row && me ? canWriteBlueprint(principalOf(me), { ownerId: row.owner_id, isPublic: row.is_public }) : false;
+  const editable = row && me ? canEditBlueprint(me, row) : false;
   const newestFirst = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
 
   return (

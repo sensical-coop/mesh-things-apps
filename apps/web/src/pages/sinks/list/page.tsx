@@ -16,9 +16,8 @@ import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-cred
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
-import { termsStanding } from "@mtt/domain/terms/Terms";
 import { TermsStanding } from "@mtt/domain/terms/status";
-import type { TermsAcceptance } from "@/features/terms/model";
+import { grantTermsStanding, type TermsAcceptance } from "@/features/terms/model";
 import { useSinkTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
@@ -120,13 +119,7 @@ export function SinksPage(): ReactElement {
               meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
-                const standing = termsStanding({
-                  acceptedVersion: row.terms_accepted_version,
-                  expiresAt: row.terms_expires_at,
-                  pausedAt: row.paused_at,
-                  currentVersion: currentTerms.data?.version,
-                  now: new Date(),
-                });
+                const standing = grantTermsStanding(row, currentTerms.data?.version);
                 return (
                   <span className="flex items-center gap-2">
                     <span className="text-text-secondary">
