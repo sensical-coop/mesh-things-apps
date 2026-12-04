@@ -23,7 +23,9 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   return (
     <div className="oa-squircle-inset relative bg-background-secondary-default">
       <pre
-        className="overflow-x-auto p-4 pe-14 font-mono text-caption-1-regular leading-5 text-text-primary"
+        className="overflow-x-auto p-4 pe-14 font-mono text-code text-text-primary"
+        // A scrollable region: focusable so the keyboard can scroll it, a region so its label is announced.
+        role="region"
         aria-label={label}
         tabIndex={0}
       >

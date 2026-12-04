@@ -97,7 +97,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
   return (
     <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
-        <h1 className="text-title-2-medium tracking-tight text-text-primary">
+        <h1 className="text-title-2-medium text-text-primary">
           {formatMessage({ id: "page.resetPassword.form.title", defaultMessage: "Set a new password" })}
         </h1>
         <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>

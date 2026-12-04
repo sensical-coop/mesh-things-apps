@@ -15,6 +15,18 @@
 @theme {
   --font-heading: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+
+  /* Uppercase section labels (footer columns, legal pages). */
+  --text-caption-1-caps: 0.75rem;
+  --text-caption-1-caps--line-height: 1rem;
+  --text-caption-1-caps--letter-spacing: 0.12em;
+  --text-caption-1-caps--font-weight: 500;
+
+  /* Code blocks: caption size with room between lines. */
+  --text-code: 0.75rem;
+  --text-code--line-height: 1.25rem;
+  --text-code--letter-spacing: 0;
+  --text-code--font-weight: 400;
 }
 
 @theme inline {

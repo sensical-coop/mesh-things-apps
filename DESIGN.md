@@ -106,6 +106,12 @@ typography:
     fontSize: 12px
     fontWeight: 500
     lineHeight: 16px
+  caption-1-caps:
+    fontFamily: Inter Tight
+    fontSize: 12px
+    fontWeight: 500
+    lineHeight: 16px
+    letterSpacing: 0.12em
   caption-2-medium:
     fontFamily: Inter Tight
     fontSize: 11px
@@ -113,9 +119,9 @@ typography:
     lineHeight: 15px
   code:
     fontFamily: Geist Mono
-    fontSize: 13px
+    fontSize: 12px
     fontWeight: 400
-    lineHeight: 18px
+    lineHeight: 20px
   console-title-1-semibold:
     fontFamily: Figtree
     fontSize: 24px
@@ -375,7 +381,10 @@ console applies on top.
   `@fontsource`; no font CDN.
 - Use the composed BoardUI utilities, named like the tokens:
   `text-body-medium`, `text-title-2-medium`, `text-caption-1-medium`. Never
-  assemble `text-sm font-medium leading-5`.
+  assemble `text-sm font-medium leading-5`, and never add `leading-*` or
+  `tracking-*` to a composite: they already set both. Uppercase labels use
+  `text-caption-1-caps`, code `text-code`. ESLint rejects the rest, along
+  with raw palette colors, `z-20` and up, `outline-none` and `!important`.
 - Public pages stop at weight 500; hierarchy comes from size, color and
   spacing. Console page titles are the exception: `text-title-3-semibold` for
   a list page heading, `text-title-2-semibold` elsewhere, with the tighter

@@ -47,7 +47,7 @@ export function LandingCobe(): ReactElement {
           transformOrigin: "bottom center",
         }}
       >
-        <Globe className="relative inset-auto size-full max-w-none!" config={config} />
+        <Globe className="relative inset-auto size-full max-w-none" config={config} />
       </div>
       <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-background-full to-transparent" />
     </div>

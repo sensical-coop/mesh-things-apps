@@ -74,7 +74,7 @@ export function LandingExtras(): ReactElement {
   return (
     <section id="more" className="scroll-mt-24">
       <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium tracking-tight text-balance text-text-primary sm:text-display-3-medium">
+        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.extras.heading"
             defaultMessage="Store, process and access <secondary>your sensor data.</secondary>"

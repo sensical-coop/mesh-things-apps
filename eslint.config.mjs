@@ -1,5 +1,6 @@
 import parser from "@typescript-eslint/parser";
 import betterTailwindcss from "eslint-plugin-better-tailwindcss";
+import jsxA11y from "eslint-plugin-jsx-a11y";
 
 const off = { create: () => ({}) };
 const restrictImports = (patterns) => ({ "no-restricted-imports": ["error", { patterns }] });
@@ -16,6 +17,28 @@ const pagesComposeFeatures = {
   group: ["**/repository", "**/repository.ts", "@tanstack/react-query"],
   message: "Pages read with features/<name>/queries.ts and write from features/<name>/ui/ or a use-*.ts hook.",
 };
+
+// Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
+// palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
+const palette =
+  "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
+const tokenBans = [
+  {
+    pattern: `(^|:)-?(bg|text|border|ring|outline|fill|stroke|from|via|to|divide|decoration|shadow|caret|accent)-(${palette})-\\d+(/\\d+)?$`,
+    message: "Use a semantic token (`bg-background-*`, `text-text-*`, `*-status-*`), never the Tailwind palette.",
+  },
+  {
+    pattern: "(^|:)(leading|tracking)-",
+    message: "Use a composite `text-{style}-{weight}` utility; it already sets line height and tracking.",
+  },
+  // z-10 stacks inside a component; page layers (headers, overlays, menus) take the tokens.
+  {
+    pattern: "(^|:)z-([2-9]\\d|\\d{3,})$",
+    message: "Use a z token (`z-sticky`, `z-overlay`, `z-modal`, `z-dropdown`, `z-toast`).",
+  },
+  { pattern: "(^|:)outline-none$", message: "Use `outline-hidden` with the ring on `:focus-visible`." },
+  { pattern: "(^|:)!|!$", message: "Use a variant or a token; no `!important`." },
+];
 
 /**
  * Tailwind classes (the recommended better-tailwindcss rules, as errors) and the import boundaries AGENTS.md
@@ -97,6 +120,18 @@ export default [
         "error",
         { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." },
       ],
+    },
+  },
+  {
+    // WCAG static checks (jsx-a11y strict) and the token bans; vendored kits keep the shape they ship with.
+    ...jsxA11y.flatConfigs.strict,
+    files: ["apps/**/*.{ts,tsx}", "packages/**/*.{ts,tsx}"],
+    ignores: ["packages/ui/src/components/{ui,reui,evilcharts}/**"],
+    rules: {
+      ...jsxA11y.flatConfigs.strict.rules,
+      // A scrollable region must take focus so the keyboard can scroll it (axe scrollable-region-focusable).
+      "jsx-a11y/no-noninteractive-tabindex": ["error", { roles: ["tabpanel", "region"] }],
+      "better-tailwindcss/no-restricted-classes": ["error", { restrict: tokenBans }],
     },
   },
   {

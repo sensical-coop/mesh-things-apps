@@ -23,7 +23,7 @@ export function VerifyEmailPage(): ReactElement {
       <div className="relative w-full max-w-md">
         <Frame className="w-full shadow-card" spacing="lg">
           <FramePanel className="flex flex-col gap-6">
-            <h1 className="text-title-2-medium tracking-tight text-text-primary">
+            <h1 className="text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.verifyEmail.title", defaultMessage: "Email verification" })}
             </h1>
             {!token || verify.isPending ? (

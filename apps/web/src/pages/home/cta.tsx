@@ -13,7 +13,7 @@ export function LandingCta(): ReactElement {
     >
       <div className="flex flex-col items-center px-4 py-16 text-center sm:px-6 sm:py-14">
         <LandingReveal>
-          <h2 className="max-w-4xl text-title-1-medium tracking-tight text-balance text-background-full sm:text-display-3-medium">
+          <h2 className="max-w-4xl text-title-1-medium text-balance text-background-full sm:text-display-3-medium">
             {formatMessage({ id: "page.home.cta.title", defaultMessage: "Contact us for deployment options" })}
           </h2>
         </LandingReveal>

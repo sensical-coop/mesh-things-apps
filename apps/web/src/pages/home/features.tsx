@@ -54,7 +54,7 @@ export function LandingFeatures(): ReactElement {
   return (
     <section id="features" className="scroll-mt-24">
       <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium tracking-tight text-balance text-text-primary sm:text-display-3-medium">
+        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.features.heading"
             defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
@@ -125,7 +125,7 @@ export function LandingFeatures(): ReactElement {
                 </FrameDescription>
               </FrameHeader>
               <FramePanel className="flex h-44 flex-col justify-end gap-3">
-                <p className="font-mono text-title-1-medium tracking-tight text-text-primary tabular-nums">22.4 °C</p>
+                <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
                 <p className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
                     id: "page.home.features.channels.sample",
