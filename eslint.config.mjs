@@ -23,7 +23,7 @@ const permissionsInFeatures = {
   group: ["@mtt/domain/authz/**"],
   message: "Check permissions through features/auth/principal.ts or features/<name>/model.ts.",
 };
-// docs/architecture.md: the apps import the packages; a package imports no other @mtt package.
+// The apps import the packages; a package imports no other @mtt package.
 const onlyItself = (name) => ({ regex: `^@mtt/(?!${name}(/|$))`, message: `@mtt/${name} imports no other @mtt package.` });
 // @mtt/features sits between the apps and the base packages; inside it, imports between features are relative.
 const featuresPackage = {
@@ -71,10 +71,23 @@ const consolePaths = [
     message: "Use `routes` or `href()` from @/router; only router/router.ts spells a path.",
   },
 ];
+// Both fire in eval runs: agents compared a DTO's status to a literal and re-fetched the owner list for names.
+const webRules = [
+  ...consolePaths,
+  {
+    selector:
+      "BinaryExpression[operator=/^[!=]==$/]:has(> MemberExpression[property.name=/^(status|reason|decision)$/]):has(> Literal[value=/^[a-z][a-z_]*$/]:not([value=/^(fulfilled|rejected)$/]))",
+    message: "Compare with the `const` object in `@mtt/domain/<entity>/status` (e.g. `DataDeletionStatus.Pending`).",
+  },
+  {
+    selector: "MemberExpression[object.name='authRepository'][property.name='list']",
+    message: "Owner names come from `useOwnerDirectory().ownerName`.",
+  },
+];
 const appCode = ["apps/*/src/**/*.{ts,tsx}", "packages/{features,domain,contracts}/src/**/*.{ts,tsx}"];
 const notDeclarations = ["**/*.d.ts", "packages/contracts/src/generated/**", "**/routeTree.gen.ts"];
 
-// Classes that bypass DESIGN.md's tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
+// Classes that bypass the theme tokens. A class arrives with its variants, so `(^|:)` anchors the utility; the
 // palette ban catches `dark:` with raw colors, while `dark:hidden` still swaps the logo.
 const palette =
   "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
@@ -185,9 +198,9 @@ export default [
   },
   {
     files: ["apps/web/src/**/*.{ts,tsx}"],
-    ignores: ["apps/web/src/router/router.ts", "**/*.d.ts"],
+    ignores: ["apps/web/src/router/router.ts", "apps/web/src/features/auth/use-owner-directory.ts", "**/*.d.ts"],
     rules: {
-      "no-restricted-syntax": ["error", ...consolePaths],
+      "no-restricted-syntax": ["error", ...webRules],
     },
   },
   {

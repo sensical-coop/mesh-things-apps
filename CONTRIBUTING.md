@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. Code structure follows [AGENTS.md](AGENTS.md) and [docs/architecture.md](docs/architecture.md); the look follows [DESIGN.md](DESIGN.md).
+Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
 
 ## Contributor License Agreement
 

@@ -160,5 +160,3 @@ export function contrast(first, second) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-export const toHex = ({ r, g, b }) =>
-  `#${[r, g, b].map((c) => Math.round(c * 255).toString(16).padStart(2, "0")).join("")}`;
