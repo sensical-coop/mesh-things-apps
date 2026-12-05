@@ -81,7 +81,11 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
         ) : null}
         {manifest ? (
           <>
-            <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Archive summary">
+            <div
+              className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              role="group"
+              aria-label={formatMessage({ id: "feature.archive.files.summaryLabel", defaultMessage: "Archive summary" })}
+            >
               <Kpi
                 icon={RiArchiveStackLine}
                 label={formatMessage({ id: "feature.archive.files.kpi.files", defaultMessage: "Files" })}

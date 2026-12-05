@@ -31,7 +31,8 @@ It is a pnpm + Turborepo monorepo:
 | `apps/web` | React dashboard (Vite, React 19, TanStack Router/Query). Console at `/console` |
 | `apps/docs` | Documentation site (TanStack Start + Fumadocs) |
 | `packages/contracts` | API client, types and Zod schemas generated from `docs/openapi.json` |
-| `packages/domain` | Shared domain entities |
+| `packages/domain` | Business rules and permissions, pure functions without React or Zod |
+| `packages/features` | Features shared by more than one app (locale, brand) |
 | `packages/ui` | Design tokens and UI primitives |
 
 ### Get started

@@ -10,7 +10,10 @@ export function LandingHeader(): ReactElement {
   return (
     <SiteHeader
       nav={
-        <nav aria-label="Main" className="hidden items-center gap-7 md:flex">
+        <nav
+          aria-label={formatMessage({ id: "page.home.header.navLabel", defaultMessage: "Main" })}
+          className="hidden items-center gap-7 md:flex"
+        >
           <a href="/#why" className={navLinkClass}>
             {formatMessage({ id: "page.home.header.howItWorks", defaultMessage: "How it works" })}
           </a>

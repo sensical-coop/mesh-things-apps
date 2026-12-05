@@ -51,7 +51,10 @@ export function Footer(): ReactElement {
         </div>
         <div className="flex flex-wrap gap-10">
           <FooterColumn title={formatMessage({ id: "console.footer.product", defaultMessage: "Product" })}>
-            <nav aria-label="Product" className="flex flex-col gap-2">
+            <nav
+              aria-label={formatMessage({ id: "console.footer.product", defaultMessage: "Product" })}
+              className="flex flex-col gap-2"
+            >
               <Link to={routes.meshes} className={footerLinkClass}>
                 {formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" })}
               </Link>

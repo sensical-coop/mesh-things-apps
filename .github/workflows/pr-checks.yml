@@ -49,6 +49,9 @@ jobs:
       - name: Messages in sync with en.json
         run: pnpm --filter web check-messages
 
+      - name: Generated client matches docs/openapi.json
+        run: pnpm openapi:generate && git diff --exit-code packages/contracts/src/generated
+
   test:
     name: Typecheck and test
     runs-on: ubuntu-latest
