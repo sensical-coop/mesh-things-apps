@@ -1,8 +1,9 @@
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { Link, notFound, useParams } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -10,11 +11,11 @@ import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useOperatorRequestQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 
 /** The page the "operator role requested" email links to. Superusers only. */
 export function OperatorRequestPage(): ReactElement {
@@ -24,7 +25,9 @@ export function OperatorRequestPage(): ReactElement {
   const { requestId } = useParams({ from: routes.operatorRequest });
   const request = useOperatorRequestQuery(requestId);
   useBreadcrumbLabel(request.data?.owner_name);
-  if (isNotFoundError(request.error)) throw notFound();
+  if (isNotFoundError(request.error)) {
+    throw notFound();
+  }
   const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
 
   const row = request.data;
@@ -47,7 +50,12 @@ export function OperatorRequestPage(): ReactElement {
         </div>
         {row?.status === OperatorRequestStatus.Pending ? (
           <div className="flex gap-2">
-            <Button type="button" size="small" variant="secondary" onClick={() => setDecision(OperatorRequestDecision.Reject)}>
+            <Button
+              type="button"
+              size="small"
+              variant="secondary"
+              onClick={() => setDecision(OperatorRequestDecision.Reject)}
+            >
               {formatMessage({ id: "page.operatorRequest.reject", defaultMessage: "Reject" })}
             </Button>
             <Button type="button" size="small" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
@@ -58,7 +66,9 @@ export function OperatorRequestPage(): ReactElement {
       </div>
       <Frame className="shadow-card">
         <FrameHeader>
-          <FrameTitle>{formatMessage({ id: "page.operatorRequest.panel.title", defaultMessage: "Request" })}</FrameTitle>
+          <FrameTitle>
+            {formatMessage({ id: "page.operatorRequest.panel.title", defaultMessage: "Request" })}
+          </FrameTitle>
           <FrameDescription>
             {row
               ? formatMessage(

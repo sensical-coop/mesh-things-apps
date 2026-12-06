@@ -1,34 +1,29 @@
 import type { DeviceQualityResponse } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
+import { formatNodeId } from "@mtt/domain/device/NodeId";
 import { DataTable } from "@mtt/ui/components/data-table";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement } from "react";
-import { type IntlShape, useIntl } from "react-intl";
-import { HintTooltip } from "@/components/hint-tooltip";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import type { IntlShape } from "react-intl";
+import { DetailItem } from "@/components/detail-item";
 import { Flag } from "@/components/flag";
+import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
+import { SkeletonRows } from "@/components/skeleton-rows";
+import { StatusCopy } from "@/components/status-copy";
+import { deviceTitle } from "@/features/device/model";
+import type { DeviceQueryResult } from "@/features/device/queries";
+import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
+import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
-import { SkeletonRows } from "@/components/skeleton-rows";
-import { StatusCopy } from "@/components/status-copy";
-import { formatNodeId } from "@mtt/domain/device/NodeId";
-import { deviceTitle } from "@/features/device/model";
-import type { DeviceQueryResult } from "@/features/device/queries";
-import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
-import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
-import { DeviceStatusKpis } from "./device-status-kpis";
-import { DetailItem } from "@/components/detail-item";
 import type { NamesByChannel } from "./device-detail";
+import { DeviceStatusKpis } from "./device-status-kpis";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
 
@@ -145,7 +140,8 @@ export function DeviceStatusTab({
                           ? [
                               formatMessage({
                                 id: "page.devices.detail.identity.protocolMismatch",
-                                defaultMessage: "Some of this device's readings do not decode with its mesh's protocol.",
+                                defaultMessage:
+                                  "Some of this device's readings do not decode with its mesh's protocol.",
                               }),
                               observed && device.data.observed_protocol_at
                                 ? formatMessage(
@@ -207,7 +203,10 @@ export function DeviceStatusTab({
                           defaultMessage: "Only a device with its own MQTT uplink and map reports sends it.",
                         })}
                       >
-                        {formatMessage({ id: "page.devices.detail.identity.noFirmware", defaultMessage: "Not reported" })}
+                        {formatMessage({
+                          id: "page.devices.detail.identity.noFirmware",
+                          defaultMessage: "Not reported",
+                        })}
                       </HintTooltip>
                     )
                   }
@@ -249,7 +248,10 @@ export function DeviceStatusTab({
                 ) : null}
                 {device.data.absence_detection_enabled !== undefined ? (
                   <DetailItem
-                    label={formatMessage({ id: "page.devices.detail.identity.absence", defaultMessage: "Absence alarm" })}
+                    label={formatMessage({
+                      id: "page.devices.detail.identity.absence",
+                      defaultMessage: "Absence alarm",
+                    })}
                     value={
                       device.data.absence_detection_enabled
                         ? formatMessage({ id: "page.devices.detail.identity.absenceOn", defaultMessage: "On" })
@@ -259,7 +261,10 @@ export function DeviceStatusTab({
                 ) : null}
                 {device.data.discovered_at ? (
                   <DetailItem
-                    label={formatMessage({ id: "page.devices.detail.identity.firstHeard", defaultMessage: "First heard" })}
+                    label={formatMessage({
+                      id: "page.devices.detail.identity.firstHeard",
+                      defaultMessage: "First heard",
+                    })}
                     value={formatWhen(device.data.discovered_at)}
                   />
                 ) : null}
@@ -299,7 +304,7 @@ export function DeviceStatusTab({
         title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
         description={formatMessage({
           id: "page.devices.detail.quality.descriptionByChannel",
-          defaultMessage: "Completeness and gaps per channel over the last 24 hours.",
+          defaultMessage: "Last 24 hours",
         })}
       >
         {quality.isPending ? (
@@ -312,7 +317,7 @@ export function DeviceStatusTab({
             <StatusCopy>
               {formatMessage({
                 id: "page.devices.detail.quality.error",
-                defaultMessage: "Quality did not load. Please check again soon.",
+                defaultMessage: "Quality didn't load. Try again shortly.",
               })}
             </StatusCopy>
           </div>

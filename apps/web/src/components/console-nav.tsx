@@ -1,12 +1,12 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { NavCount } from "@/components/nav-count";
 import { SidebarLabel } from "@/components/sidebar-label";
-import { type ConsoleNavSection } from "@/hooks/use-console-nav";
+import type { ConsoleNavSection } from "@/hooks/use-console-nav";
 
 export type ConsoleNavProps = {
-  sections: ConsoleNavSection[];
+  sections: Array<ConsoleNavSection>;
   collapsed: boolean;
   onNavigate?: () => void;
 };
@@ -22,7 +22,10 @@ export function ConsoleNav({ sections, collapsed, onNavigate }: ConsoleNavProps)
       className="flex w-full flex-col gap-1 group-data-[collapsed=true]/sidebar:items-center"
     >
       {sections.map((section) => (
-        <div key={section.label ?? "unlabelled"} className="flex w-full flex-col gap-1 group-data-[collapsed=true]/sidebar:items-center">
+        <div
+          key={section.label ?? "unlabelled"}
+          className="flex w-full flex-col gap-1 group-data-[collapsed=true]/sidebar:items-center"
+        >
           {section.label && !collapsed ? (
             <p className="ps-2.5 pe-2 pt-3 text-caption-1-medium text-text-secondary">{section.label}</p>
           ) : null}

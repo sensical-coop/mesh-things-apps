@@ -8,7 +8,7 @@ import { API, server } from "./server.ts";
 const NEW_PASSWORD = "a-brand-new-passphrase";
 
 test("requesting a reset sends the email and confirms without confirming the account exists", async () => {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/request-password-reset`, async ({ request }) => {
       sent.push(await request.json());
@@ -54,7 +54,7 @@ test("a failure with no field detail falls back to a generic retry message", asy
 });
 
 test("the emailed link's token is sent with the new password and the owner is told to sign in", async () => {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/reset-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -75,7 +75,7 @@ test("the emailed link's token is sent with the new password and the owner is to
 });
 
 test("different confirmation sends nothing", async () => {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/reset-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -94,7 +94,7 @@ test("different confirmation sends nothing", async () => {
 });
 
 test("a password under 8 characters is refused before anything is sent", async () => {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/reset-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -131,7 +131,9 @@ test("a password the API refuses is explained and the form stays usable", async 
 
 test("an expired token replaces the form with a link to request a new one", async () => {
   server.use(
-    http.post(`${API}/owners/reset-password`, () => HttpResponse.json({ token: ["Invalid or expired."] }, { status: 400 })),
+    http.post(`${API}/owners/reset-password`, () =>
+      HttpResponse.json({ token: ["Invalid or expired."] }, { status: 400 }),
+    ),
   );
   const { router } = renderApp("/reset-password?token=old");
   const user = userEvent.setup();

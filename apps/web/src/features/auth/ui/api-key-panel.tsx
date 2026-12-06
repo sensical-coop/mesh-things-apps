@@ -1,6 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { type ReactElement, useState } from "react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RotateApiKeyDialog } from "@/features/auth/ui/rotate-api-key-dialog";
 
@@ -16,8 +17,7 @@ export function ApiKeyPanel(): ReactElement {
         <FrameDescription>
           {formatMessage({
             id: "feature.auth.apiKey.description",
-            defaultMessage:
-              "Your API key can be used to access the REST API.",
+            defaultMessage: "Your API key can be used to access the REST API.",
           })}
         </FrameDescription>
       </FrameHeader>

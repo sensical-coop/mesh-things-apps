@@ -1,13 +1,13 @@
 import type { DeviceRead } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
-import { ShareDonut } from "@/components/charts/share-donut";
 import { deviceShares } from "../model";
 
 /** What the fleet is made of: hardware, firmware and modem preset, as each device last reported them. */
-export function MeshComposition({ devices }: { devices: DeviceRead[] }): ReactElement {
+export function MeshComposition({ devices }: { devices: Array<DeviceRead> }): ReactElement {
   const { formatMessage } = useIntl();
   const unit = formatMessage({ id: "page.meshes.detail.composition.unit", defaultMessage: "devices" });
   const panels = [

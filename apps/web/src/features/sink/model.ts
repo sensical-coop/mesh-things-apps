@@ -6,15 +6,15 @@ export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
 }
 
 /** Mirrors the API: a sink must send at least one stream. */
-export function sinkStreamsError(streams: readonly string[]): string | undefined {
+export function sinkStreamsError(streams: ReadonlyArray<string>): string | undefined {
   return streamsError(streams) ? "Choose at least one stream." : undefined;
 }
 
 /** Each mesh with its devices, in the meshes' order; devices keep the order they came in. */
 export function devicesByMesh<M extends { id: string }, D extends { mesh_id: string }>(
-  meshes: readonly M[],
-  devices: readonly D[],
-): { mesh: M; devices: D[] }[] {
+  meshes: ReadonlyArray<M>,
+  devices: ReadonlyArray<D>,
+): Array<{ mesh: M; devices: Array<D> }> {
   return meshes.map((mesh) => ({ mesh, devices: devices.filter((device) => device.mesh_id === mesh.id) }));
 }
 
@@ -26,7 +26,7 @@ export function singleDeviceIds(
   picked: Iterable<string>,
   wholeMeshIds: ReadonlySet<string>,
   meshOf: (deviceId: string) => string | undefined,
-): string[] {
+): Array<string> {
   return [...picked].filter((id) => {
     const meshId = meshOf(id);
     return meshId === undefined || !wholeMeshIds.has(meshId);
@@ -36,7 +36,9 @@ export function singleDeviceIds(
 /** `host:port` split for a client's flags; a bare host keeps MQTT over TLS's usual 8883. */
 function brokerHostPort(broker: string): { host: string; port: string } {
   const at = broker.lastIndexOf(":");
-  if (at <= 0 || !/^\d+$/.test(broker.slice(at + 1))) return { host: broker, port: "8883" };
+  if (at <= 0 || !/^\d+$/.test(broker.slice(at + 1))) {
+    return { host: broker, port: "8883" };
+  }
   return { host: broker.slice(0, at), port: broker.slice(at + 1) };
 }
 
@@ -50,7 +52,9 @@ function shellQuote(value: string): string {
  * credentials just issued. `-c` with a client id keeps a persistent session, so the broker
  * queues messages while the consumer is offline.
  */
-export function consumerCommand(credentials: Pick<SinkCredentials, "broker" | "username" | "password" | "topic_filter">): string {
+export function consumerCommand(
+  credentials: Pick<SinkCredentials, "broker" | "username" | "password" | "topic_filter">,
+): string {
   const { host, port } = brokerHostPort(credentials.broker);
   return [
     `mosquitto_sub -h ${host} -p ${port} --capath /etc/ssl/certs \\`,

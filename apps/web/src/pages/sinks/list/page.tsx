@@ -1,10 +1,23 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiAddLine, RiBroadcastLine, RiDeleteBinLine, RiFileTextLine, RiKey2Line, RiNodeTree, RiPulseLine, RiServerLine, RiUserLine } from "@remixicon/react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiAddLine,
+  RiBroadcastLine,
+  RiDeleteBinLine,
+  RiFileTextLine,
+  RiKey2Line,
+  RiNodeTree,
+  RiPulseLine,
+  RiServerLine,
+  RiUserLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -16,17 +29,16 @@ import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-cred
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
-import { TermsStanding } from "@mtt/domain/terms/status";
-import { grantTermsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { grantTermsStanding } from "@/features/terms/model";
+import type { TermsAcceptance } from "@/features/terms/model";
 import { useSinkTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { readApiError } from "@/lib/api-errors";
-import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 
 const col = legacyCreateColumnHelper<SinkRead>();
 
@@ -101,9 +113,7 @@ export function SinksPage(): ReactElement {
       col.accessor("connections", {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
         meta: { icon: RiUserLine },
-        cell: (info) => (
-          <span className="text-text-secondary tabular-nums">{info.getValue() ?? "—"}</span>
-        ),
+        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue() ?? "—"}</span>,
       }),
       col.accessor("paused_at", {
         id: "status",
@@ -191,7 +201,8 @@ export function SinksPage(): ReactElement {
           unavailable
             ? formatMessage({
                 id: "page.sinks.list.panel.unavailable",
-                defaultMessage: "This instance doesn't offer sinks: it has no broker for third parties to subscribe to.",
+                defaultMessage:
+                  "This instance doesn't offer sinks. It has no broker for third parties to subscribe to.",
               })
             : sinks.error
               ? formatMessage({
@@ -219,7 +230,10 @@ export function SinksPage(): ReactElement {
         {saved ? (
           <div className="px-4 pt-4">
             <StatusCopy>
-              {formatMessage({ id: "page.sinks.list.saved", defaultMessage: "{sink} was saved." }, { sink: sinkTitle(saved) })}
+              {formatMessage(
+                { id: "page.sinks.list.saved", defaultMessage: "{sink} was saved." },
+                { sink: sinkTitle(saved) },
+              )}
             </StatusCopy>
           </div>
         ) : null}

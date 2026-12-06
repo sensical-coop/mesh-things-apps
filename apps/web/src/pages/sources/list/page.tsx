@@ -1,10 +1,25 @@
 import type { SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiAddLine, RiDeleteBinLine, RiFileTextLine, RiHashtag, RiLinkM, RiLock2Line, RiNodeTree, RiPulseLine, RiRestartLine, RiServerLine, RiStackLine } from "@remixicon/react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiAddLine,
+  RiDeleteBinLine,
+  RiFileTextLine,
+  RiHashtag,
+  RiLinkM,
+  RiLock2Line,
+  RiNodeTree,
+  RiPulseLine,
+  RiRestartLine,
+  RiServerLine,
+  RiStackLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -12,20 +27,19 @@ import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
-import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
+import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
-import { TermsStanding } from "@mtt/domain/terms/status";
-import { grantTermsStanding, type TermsAcceptance } from "@/features/terms/model";
+import { grantTermsStanding } from "@/features/terms/model";
+import type { TermsAcceptance } from "@/features/terms/model";
 import { useSourceTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { DeleteSourceDialog } from "./delete-source-dialog";
-import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 
 type SourceRow = SourceRead & { meshes: number };
 
@@ -53,10 +67,12 @@ export function SourcesPage(): ReactElement {
   const [sourceToDelete, setSourceToDelete] = useState<SourceRow | null>(null);
   const [sourceToRestart, setSourceToRestart] = useState<SourceRow | null>(null);
 
-  const rows = useMemo<SourceRow[]>(() => {
+  const rows = useMemo<Array<SourceRow>>(() => {
     const counts = new Map<string, number>();
     for (const mesh of meshes.data ?? []) {
-      if (mesh.source_id) counts.set(mesh.source_id, (counts.get(mesh.source_id) ?? 0) + 1);
+      if (mesh.source_id) {
+        counts.set(mesh.source_id, (counts.get(mesh.source_id) ?? 0) + 1);
+      }
     }
     return (sources.data ?? []).map((source) => ({ ...source, meshes: counts.get(source.id) ?? 0 }));
   }, [sources.data, meshes.data]);
@@ -104,34 +120,34 @@ export function SourcesPage(): ReactElement {
       }),
       ...(termsEnforced
         ? [
-          col.accessor("terms_expires_at", {
-            id: "terms",
-            header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
-            meta: { icon: RiFileTextLine },
-            cell: (info) => {
-              const row = info.row.original;
-              const standing = grantTermsStanding(row, currentTerms.data?.version);
-              return (
-                <span className="flex items-center gap-2">
-                  <span className="text-text-secondary">
-                    {row.terms_expires_at
-                      ? formatMessage(
-                          { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
-                          { when: formatWhen(row.terms_expires_at) },
-                        )
-                      : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
+            col.accessor("terms_expires_at", {
+              id: "terms",
+              header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
+              meta: { icon: RiFileTextLine },
+              cell: (info) => {
+                const row = info.row.original;
+                const standing = grantTermsStanding(row, currentTerms.data?.version);
+                return (
+                  <span className="flex items-center gap-2">
+                    <span className="text-text-secondary">
+                      {row.terms_expires_at
+                        ? formatMessage(
+                            { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
+                            { when: formatWhen(row.terms_expires_at) },
+                          )
+                        : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
+                    </span>
+                    <TermsStandingChip standing={standing} />
+                    {/* Only the operator who created a source accepts its terms. */}
+                    {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
+                      <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
+                        {formatMessage({ id: "page.sources.list.renew", defaultMessage: "Renew" })}
+                      </Button>
+                    ) : null}
                   </span>
-                  <TermsStandingChip standing={standing} />
-                  {/* Only the operator who created a source accepts its terms. */}
-                  {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
-                    <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
-                      {formatMessage({ id: "page.sources.list.renew", defaultMessage: "Renew" })}
-                    </Button>
-                  ) : null}
-                </span>
-              );
-            },
-          }),
+                );
+              },
+            }),
           ]
         : []),
       col.accessor("meshes", {
@@ -195,7 +211,12 @@ export function SourcesPage(): ReactElement {
             : undefined
         }
         action={
-          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}>
+          <Button
+            type="button"
+            size="small"
+            leadingIcon={RiAddLine}
+            onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}
+          >
             {formatMessage({ id: "page.sources.list.addSource", defaultMessage: "Add source" })}
           </Button>
         }

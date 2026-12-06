@@ -1,6 +1,6 @@
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement, type ReactNode } from "react";
-import { type RemixiconComponentType } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
+import type { ReactElement, ReactNode } from "react";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
 import { kpiShellClass } from "@/components/kpi/kpi-shell";
 
@@ -17,7 +17,16 @@ export type KpiProps = {
   chart?: ReactNode;
 };
 
-export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(label), action, badge, chart }: KpiProps): ReactElement {
+export function Kpi({
+  label,
+  value,
+  hint,
+  className,
+  icon: Icon = kpiIconFor(label),
+  action,
+  badge,
+  chart,
+}: KpiProps): ReactElement {
   return (
     <div className={cx(kpiShellClass, "min-h-24 gap-1", className)}>
       <div className="flex items-center justify-between gap-2">
@@ -28,9 +37,7 @@ export function Kpi({ label, value, hint, className, icon: Icon = kpiIconFor(lab
         </div>
         {action}
       </div>
-      <p className="min-w-0 text-title-2-medium wrap-break-word text-text-primary tabular-nums">
-        {value}
-      </p>
+      <p className="min-w-0 text-title-2-medium wrap-break-word text-text-primary tabular-nums">{value}</p>
       {hint ? <p className="text-caption-1-regular text-pretty text-text-tertiary">{hint}</p> : null}
       {chart}
     </div>

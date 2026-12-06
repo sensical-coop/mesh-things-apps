@@ -1,6 +1,7 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
-import { type ReactElement, useState } from "react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { GatewayPairsTable } from "./gateway-pairs-table";
@@ -25,7 +26,9 @@ export function GatewaysFrame({
       className="gap-0"
       value={view}
       onValueChange={(value) => {
-        if ((VIEWS as readonly string[]).includes(value as string)) setView(value as View);
+        if ((VIEWS as ReadonlyArray<string>).includes(value as string)) {
+          setView(value as View);
+        }
       }}
     >
       <ListFrame
@@ -35,8 +38,7 @@ export function GatewaysFrame({
           view === "receptions"
             ? formatMessage({
                 id: "page.meshes.detail.network.gateways.description",
-                defaultMessage:
-                  "Receptions per gateway and their share of all receptions. Direct ones came with no hop; SNR and RSSI are means over the air.",
+                defaultMessage: "Direct receptions came with no hop. SNR and RSSI are means over the air.",
               })
             : formatMessage({
                 id: "page.meshes.detail.network.overlap.hint",
@@ -47,7 +49,10 @@ export function GatewaysFrame({
         action={
           <TabsList className="bg-background-tertiary-default p-1">
             <TabsTrigger value="receptions" className="px-3 py-1">
-              {formatMessage({ id: "page.meshes.detail.network.gateways.tab.receptions", defaultMessage: "Receptions" })}
+              {formatMessage({
+                id: "page.meshes.detail.network.gateways.tab.receptions",
+                defaultMessage: "Receptions",
+              })}
             </TabsTrigger>
             <TabsTrigger value="overlap" className="px-3 py-1">
               {formatMessage({ id: "page.meshes.detail.network.overlap.title", defaultMessage: "Overlap" })}

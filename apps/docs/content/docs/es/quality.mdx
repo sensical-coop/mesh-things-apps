@@ -20,15 +20,17 @@ sequenceDiagram
 ```
 
 <Callout type="info" title="Detectores en flujo">
-`flat_value`, `range` y `absence` evalúan las lecturas a medida que llegan. Solo están disponibles en las instancias que ofrecen procesamiento en flujo. Las comprobaciones de completitud y las plantillas se ejecutan como trabajos programados.
+  `flat_value`, `range` y `absence` evalúan las lecturas a medida que llegan. Solo están disponibles en las instancias
+  que ofrecen procesamiento en flujo. Las comprobaciones de completitud y las plantillas se ejecutan como trabajos
+  programados.
 </Callout>
 
-| Detector | Ámbito | Evaluación | Requisitos |
-| --- | --- | --- | --- |
-| `flat_value` | Canal | En flujo | Un intervalo de lectura. La ventana abarca aproximadamente tres horas de muestras. |
-| `range` | Canal | En flujo | `valid_min` y `valid_max` en el canal, establecidos conjuntamente. |
-| `absence` | Dispositivo | En flujo | `absence_detection_enabled` y `publish_interval_seconds`. |
-| `completeness` | Canal | Programada | `reading_interval_seconds`. Genera una alarma cuando la proporción de datos es baja o un hueco es largo. |
+| Detector       | Ámbito      | Evaluación | Requisitos                                                                                               |
+| -------------- | ----------- | ---------- | -------------------------------------------------------------------------------------------------------- |
+| `flat_value`   | Canal       | En flujo   | Un intervalo de lectura. La ventana abarca aproximadamente tres horas de muestras.                       |
+| `range`        | Canal       | En flujo   | `valid_min` y `valid_max` en el canal, establecidos conjuntamente.                                       |
+| `absence`      | Dispositivo | En flujo   | `absence_detection_enabled` y `publish_interval_seconds`.                                                |
+| `completeness` | Canal       | Programada | `reading_interval_seconds`. Genera una alarma cuando la proporción de datos es baja o un hueco es largo. |
 
 Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional y `source` (`stream` o `batch`).
 

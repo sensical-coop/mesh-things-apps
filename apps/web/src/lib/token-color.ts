@@ -6,11 +6,13 @@
 export function tokenColor(token: string, fallback: string): string {
   const probe = document.createElement("span");
   probe.style.color = `var(${token}, ${fallback})`;
-  document.body.appendChild(probe);
+  document.body.append(probe);
   const resolved = getComputedStyle(probe).color;
   probe.remove();
   const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  if (!context) return fallback;
+  if (!context) {
+    return fallback;
+  }
   context.fillStyle = resolved;
   context.fillRect(0, 0, 1, 1);
   const [r, g, b] = context.getImageData(0, 0, 1, 1).data;

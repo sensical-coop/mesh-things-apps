@@ -1,10 +1,5 @@
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@mtt/ui/components/ui/field";
-import { type ReactElement, type ReactNode } from "react";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import type { ReactElement, ReactNode } from "react";
 
 export function FormField({
   id,
@@ -25,9 +20,7 @@ export function FormField({
         {label}
       </FieldLabel>
       {children}
-      {hint ? (
-        <FieldDescription className="text-caption-1-regular text-text-tertiary">{hint}</FieldDescription>
-      ) : null}
+      {hint ? <FieldDescription className="text-caption-1-regular text-text-tertiary">{hint}</FieldDescription> : null}
       {error ? <FieldError>{error}</FieldError> : null}
     </Field>
   );

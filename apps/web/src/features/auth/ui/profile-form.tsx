@@ -1,16 +1,18 @@
-import { OwnerUpdate, type OwnerProfile } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { OwnerUpdate } from "@mtt/contracts";
+import type { OwnerProfile } from "@mtt/contracts";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { authRepository } from "@/features/auth/repository";
+import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function ProfileForm({
   me,
@@ -63,14 +65,7 @@ export function ProfileForm({
           })}
           error={errors.email}
         >
-          <Input
-            id="profile-email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            defaultValue={me?.email}
-          />
+          <Input id="profile-email" name="email" type="email" required autoComplete="email" defaultValue={me?.email} />
         </FormField>
       </FieldGroup>
       {update.error ? (

@@ -1,6 +1,6 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiSettings3Line } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 export type SettingsButtonProps = {
   /** What it edits, e.g. "Edit mesh": the accessible name and the tooltip. */

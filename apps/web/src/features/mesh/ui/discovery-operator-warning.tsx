@@ -1,5 +1,5 @@
 import { RiErrorWarningLine } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 /** Under the discovery checkbox while a non-operator turns it on with a default or blank PSK; saving is blocked. */

@@ -1,5 +1,6 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { parseWindowMs } from "@/lib/time";
@@ -9,7 +10,7 @@ import { NetworkFigures } from "./network-figures";
 import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
 
 /** A mesh's traffic: totals, charts and how packets and gateways break down. */
-export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: DeviceRead[] }): ReactElement {
+export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const [range] = useStatsRange();
   // react-query pauses the interval while the tab is hidden; the tab unmounts this when it is not selected.
@@ -37,7 +38,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: D
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.network.error",
-            defaultMessage: "Network figures did not load. Please check again soon.",
+            defaultMessage: "Network figures didn't load. Try again in a moment.",
           })}
         </StatusCopy>
       ) : null}

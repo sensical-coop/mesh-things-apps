@@ -1,10 +1,11 @@
 import { cx } from "@mtt/ui/utils";
-import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
+import { Map, MapArc, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Map, MapArc, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
+import { MapUnsupported } from "@/components/map-unsupported";
 import { DeviceDot } from "@/features/device/ui/device-dot";
 import { landingHops, landingNodes } from "./mesh";
-import { MapUnsupported } from "@/components/map-unsupported";
 
 const OPEN_FREE_MAP = {
   light: "https://tiles.openfreemap.org/styles/positron",
@@ -12,7 +13,9 @@ const OPEN_FREE_MAP = {
 } as const;
 
 function cssToken(name: string, fallback: string): string {
-  if (typeof document === "undefined") return fallback;
+  if (typeof document === "undefined") {
+    return fallback;
+  }
   const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   return value || fallback;
 }
@@ -25,8 +28,12 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
     return landingHops.flatMap((hop) => {
       const from = byId[hop.from];
       const to = byId[hop.to];
-      if (!from || !to) return [];
-      return [{ id: hop.id, from: [from.lng, from.lat] as [number, number], to: [to.lng, to.lat] as [number, number], color }];
+      if (!from || !to) {
+        return [];
+      }
+      return [
+        { id: hop.id, from: [from.lng, from.lat] as [number, number], to: [to.lng, to.lat] as [number, number], color },
+      ];
     });
   }, []);
 
@@ -36,10 +43,14 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
   const [near, setNear] = useState(false);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
+        if (!entry?.isIntersecting) {
+          return;
+        }
         setNear(true);
         observer.disconnect();
       },
@@ -50,7 +61,11 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
   }, []);
 
   return (
-    <div ref={ref} className={cx("pointer-events-none relative isolate h-full min-h-52 overflow-hidden", className)} aria-hidden>
+    <div
+      ref={ref}
+      className={cx("pointer-events-none relative isolate h-full min-h-52 overflow-hidden", className)}
+      aria-hidden
+    >
       {near && (
         <Map
           className="absolute inset-0 size-full"

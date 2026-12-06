@@ -1,9 +1,9 @@
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import { parseAsString, useQueryState } from "nuqs";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useVerifyEmailQuery } from "@/features/auth/queries";
@@ -41,10 +41,7 @@ export function VerifyEmailPage(): ReactElement {
                     defaultMessage: "Your email address has been verified. You can now sign in.",
                   })}
                 </StatusCopy>
-                <Link
-                  to={routes.login}
-                  className="text-body-medium text-text-primary underline underline-offset-2"
-                >
+                <Link to={routes.login} className="text-body-medium text-text-primary underline underline-offset-2">
                   {formatMessage({ id: "page.verifyEmail.goToSignIn", defaultMessage: "Go to sign in" })}
                 </Link>
               </>

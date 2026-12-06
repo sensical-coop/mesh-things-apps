@@ -1,5 +1,5 @@
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
 import { cx } from "@mtt/ui/utils/cx";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement, ReactNode } from "react";
 
 /** A titled plate for a chart, map or list: title and description on grey, the content inset on white. */
@@ -31,7 +31,9 @@ export function PanelFrame({
           <FrameTitle>{title}</FrameTitle>
           {description ? <FrameDescription className="sm:col-start-1">{description}</FrameDescription> : null}
           {action ? (
-            <div className="mt-2 flex shrink-0 flex-wrap gap-2 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">{action}</div>
+            <div className="mt-2 flex shrink-0 flex-wrap gap-2 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">
+              {action}
+            </div>
           ) : null}
         </div>
       </FrameHeader>

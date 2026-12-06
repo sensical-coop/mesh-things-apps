@@ -1,4 +1,6 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
+import { DataTable } from "@mtt/ui/components/data-table";
 import {
   RiBroadcastLine,
   RiCheckboxCircleLine,
@@ -9,36 +11,36 @@ import {
   RiTimeLine,
   RiUserLine,
 } from "@remixicon/react";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DataTable } from "@mtt/ui/components/data-table";
+import { ListFrame } from "@/components/list-frame";
+import { RouterButtonLink } from "@/components/router-button-link";
+import { SettingsButton } from "@/components/settings-button";
+import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
-import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
+import { canArchiveDevice } from "@/features/archive/model";
+import { ArchiveButton } from "@/features/archive/ui/archive-button";
+import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { deviceLastSeen, deviceTitle } from "@/features/device/model";
+import { useDevicesQuery } from "@/features/device/queries";
+import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
+import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
+import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
+import { canEditMesh, meshTitle } from "@/features/mesh/model";
+import { useMeshesQuery } from "@/features/mesh/queries";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
+import { useSmartFilters } from "@/hooks/use-smart-filters";
+import type { FilterSpec } from "@/hooks/use-smart-filters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { routes } from "@/router";
-import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
-import { SettingsButton } from "@/components/settings-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
-import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { useDevicesQuery } from "@/features/device/queries";
-import { deviceLastSeen, deviceTitle } from "@/features/device/model";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
-import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
-import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
-import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
-import { canArchiveDevice } from "@/features/archive/model";
-import { ArchiveButton } from "@/features/archive/ui/archive-button";
-import { useMeshesQuery } from "@/features/mesh/queries";
-import { canEditMesh, meshTitle } from "@/features/mesh/model";
-import { RouterButtonLink } from "@/components/router-button-link";
 
 type DeviceRow = DeviceRead & { meshLabel: string; ownerId: string };
 
@@ -58,7 +60,7 @@ export function DevicesPage(): ReactElement {
     [meshes.data],
   );
   const variantOptions = useTelemetryVariantOptions();
-  const specs = useMemo<FilterSpec[]>(
+  const specs = useMemo<Array<FilterSpec>>(
     () => [
       {
         key: "label",
@@ -148,7 +150,10 @@ export function DevicesPage(): ReactElement {
               type: "select" as const,
               options: [
                 { value: "true", label: formatMessage({ id: "page.devices.list.filters.s3On", defaultMessage: "On" }) },
-                { value: "false", label: formatMessage({ id: "page.devices.list.filters.s3Off", defaultMessage: "Off" }) },
+                {
+                  value: "false",
+                  label: formatMessage({ id: "page.devices.list.filters.s3Off", defaultMessage: "Off" }),
+                },
               ],
             },
           ]
@@ -163,7 +168,7 @@ export function DevicesPage(): ReactElement {
   const devices = useDevicesQuery(
     hasPostprocessing === undefined ? undefined : { has_postprocessing: hasPostprocessing },
   );
-  const rows = useMemo<DeviceRow[]>(() => {
+  const rows = useMemo<Array<DeviceRow>>(() => {
     const meshNames = new Map((meshes.data ?? []).map((m) => [m.id, meshTitle(m)]));
     const meshOwners = new Map((meshes.data ?? []).map((m) => [m.id, m.owner_id]));
     return (devices.data ?? []).map((device) => ({
@@ -265,7 +270,10 @@ export function DevicesPage(): ReactElement {
         cell: (info) => {
           const seen = info.getValue();
           return (
-            <span className="whitespace-nowrap text-text-secondary tabular-nums" title={seen ? formatWhen(seen) : undefined}>
+            <span
+              className="whitespace-nowrap text-text-secondary tabular-nums"
+              title={seen ? formatWhen(seen) : undefined}
+            >
               {seen ? (toRelative(seen) ?? formatWhen(seen)) : formatLastSeen(null)}
             </span>
           );
@@ -282,7 +290,12 @@ export function DevicesPage(): ReactElement {
         ),
         cell: ({ row }) => (
           <div className="flex justify-end gap-2 whitespace-nowrap">
-            <RouterButtonLink to={routes.device} params={{ deviceUuid: row.original.uuid }} size="xs" variant="secondary">
+            <RouterButtonLink
+              to={routes.device}
+              params={{ deviceUuid: row.original.uuid }}
+              size="xs"
+              variant="secondary"
+            >
               {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
             </RouterButtonLink>
             {canEditMesh({ owner_id: row.original.ownerId }, me) ? (
@@ -330,7 +343,7 @@ export function DevicesPage(): ReactElement {
                   })
                 : formatMessage({
                     id: "page.devices.list.empty.default",
-                    defaultMessage: "No devices yet. Register a device in a Mesh.",
+                    defaultMessage: "No devices yet. Register a device in a mesh.",
                   })
             }
           />

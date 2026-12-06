@@ -1,13 +1,10 @@
-import { http, HttpResponse } from "msw";
 import type { DeviceRead, Export, Mesh, OperatorRequestAdmin } from "@mtt/contracts";
-
+import { http, HttpResponse } from "msw";
 import { API, server } from "./server.ts";
 
 /** Overrides the default `/meshes` answer with these meshes. */
-export function serveShell(meshes: Mesh[] = []) {
-  server.use(
-    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
-  );
+export function serveShell(meshes: Array<Mesh> = []) {
+  server.use(http.get(`${API}/meshes`, () => HttpResponse.json(meshes)));
 }
 
 export const MESH_ID = "10000000-0000-4000-8000-000000000001";

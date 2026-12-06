@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 /** Shape says the kind of device; fill whether it is live, and a live one pulses. */
@@ -9,7 +9,7 @@ export function DeviceMapLegend(): ReactElement {
     <div className="oa-squircle absolute top-3 left-3 z-10 flex items-center gap-3 bg-background-primary-default/90 px-3 py-1.5 shadow-card backdrop-blur-sm">
       <ul className="flex items-center gap-3">
         <li className={item}>
-          <span className="size-2.5 rounded-[3px] ring-1 ring-text-primary/50 ring-inset" aria-hidden />
+          <span className="size-2.5 rounded-swatch ring-1 ring-text-primary/50 ring-inset" aria-hidden />
           {formatMessage({ id: "feature.device.kindBadge.gateway", defaultMessage: "Gateway" })}
         </li>
         <li className={item}>

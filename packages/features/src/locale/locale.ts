@@ -15,7 +15,9 @@ function matchNavigatorLocale(): Locale | null {
   const candidates = globalThis.navigator?.languages ?? [globalThis.navigator?.language].filter(Boolean);
   for (const candidate of candidates) {
     const prefix = candidate.split("-")[0];
-    if (isSupportedLocale(prefix)) return prefix;
+    if (isSupportedLocale(prefix)) {
+      return prefix;
+    }
   }
   return null;
 }
@@ -23,7 +25,9 @@ function matchNavigatorLocale(): Locale | null {
 function readStoredLocale(): Locale | null {
   try {
     const stored = localStorage.getItem(LOCALE_STORAGE_KEY);
-    if (isSupportedLocale(stored)) return stored;
+    if (isSupportedLocale(stored)) {
+      return stored;
+    }
   } catch {
     return null;
   }
@@ -54,7 +58,9 @@ export const localeInitScript = [
 
 function applyLocale(locale: Locale): void {
   const root = globalThis.document?.documentElement;
-  if (root) root.lang = locale;
+  if (root) {
+    root.lang = locale;
+  }
   try {
     localStorage.setItem(LOCALE_STORAGE_KEY, locale);
   } catch {
@@ -66,7 +72,9 @@ function applyLocale(locale: Locale): void {
 let currentLocale: Locale | null = null;
 
 export function getLocale(): Locale {
-  if (currentLocale) return currentLocale;
+  if (currentLocale) {
+    return currentLocale;
+  }
   currentLocale = detectInitialLocale();
   return currentLocale;
 }

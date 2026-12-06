@@ -4,7 +4,11 @@ import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 
 /** The Meshtastic firmware a device last reported, for a table cell; a dash while it has reported none. */
-export function DeviceFirmwareCell({ device }: { device: Pick<DeviceRead, "firmware_version" | "firmware_seen_at"> }): ReactElement {
+export function DeviceFirmwareCell({
+  device,
+}: {
+  device: Pick<DeviceRead, "firmware_version" | "firmware_seen_at">;
+}): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   return device.firmware_version ? (

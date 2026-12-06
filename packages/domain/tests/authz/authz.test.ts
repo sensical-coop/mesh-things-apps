@@ -8,10 +8,9 @@ import {
   canSeeDataDeletions,
   canWriteBlueprint,
   canWriteMesh,
-  type Principal,
-  type Role,
   roleFromFlags,
 } from "../../src/authz/authz.ts";
+import type { Principal, Role } from "../../src/authz/authz.ts";
 
 const actor = (role: Role, id = "ada"): Principal => ({ id, role, isActive: true });
 const hill = { ownerId: "ada" };

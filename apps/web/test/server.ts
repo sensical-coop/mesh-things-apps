@@ -5,7 +5,8 @@ import { setupServer } from "msw/node";
 export const API = "http://api.test";
 
 /** DRF's answer to a request without a session. */
-export const signedOut = () => HttpResponse.json({ detail: "Authentication credentials were not provided." }, { status: 401 });
+export const signedOut = () =>
+  HttpResponse.json({ detail: "Authentication credentials were not provided." }, { status: 401 });
 
 function termsDocument(version: string, request: Request) {
   const locale = new URL(request.url).searchParams.get("locale") ?? "en";

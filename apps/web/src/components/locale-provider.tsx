@@ -1,5 +1,7 @@
-import { DEFAULT_LOCALE, type Locale } from "@mtt/features/locale/locale";
-import { type ReactElement, type ReactNode, use } from "react";
+import { DEFAULT_LOCALE } from "@mtt/features/locale/locale";
+import type { Locale } from "@mtt/features/locale/locale";
+import { use } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { IntlProvider } from "react-intl";
 import { loadedMessages, loadMessages } from "@/lib/messages";
 

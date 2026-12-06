@@ -37,7 +37,9 @@ const EN_FORMAT_LABELS: FormatLabels = {
 };
 
 export function formatWhen(iso: string | null, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
-  if (!iso) return labels.neverSeen;
+  if (!iso) {
+    return labels.neverSeen;
+  }
   return toZoned(iso)?.toLocaleString(locale, whenOpts) ?? iso;
 }
 
@@ -46,7 +48,9 @@ const relativeUnits = ["year", "month", "week", "day", "hour", "minute", "second
 /** Temporal has no toRelative; Instant.until + RelativeTimeFormat is the MDN path. */
 export function toRelative(iso: string, locale?: string): string | null {
   const zoned = toZoned(iso);
-  if (!zoned) return null;
+  if (!zoned) {
+    return null;
+  }
   const now = Temporal.Now.zonedDateTimeISO(zoned.timeZoneId);
   const duration = zoned.until(now, { largestUnit: "year", smallestUnit: "second" });
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
@@ -61,13 +65,17 @@ export function toRelative(iso: string, locale?: string): string | null {
   };
   for (const unit of relativeUnits) {
     const n = parts[unit];
-    if (n !== 0) return rtf.format(-n, unit);
+    if (n !== 0) {
+      return rtf.format(-n, unit);
+    }
   }
   return rtf.format(0, "second");
 }
 
 export function formatLastSeen(iso: string | null, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
-  if (!iso) return labels.neverSeen;
+  if (!iso) {
+    return labels.neverSeen;
+  }
   const abs = formatWhen(iso, locale, labels);
   const rel = toRelative(iso, locale);
   return rel ? `${abs} (${rel})` : abs;
@@ -85,7 +93,7 @@ export function formatAxisTime(iso: string, spanMs: number, locale?: string): st
 }
 
 /** From the first to the last time of a chart's rows, for {@link formatAxisTime}. */
-export function timeSpanMs(rows: readonly { time?: string | number }[]): number {
+export function timeSpanMs(rows: ReadonlyArray<{ time?: string | number }>): number {
   return rows.length ? Date.parse(String(rows.at(-1)!.time)) - Date.parse(String(rows[0]!.time)) : 0;
 }
 
@@ -93,14 +101,22 @@ export function formatValue(value: unknown, locale?: string, labels: FormatLabel
   if (typeof value === "number" && Number.isFinite(value)) {
     return value.toLocaleString(locale, { maximumFractionDigits: 2 });
   }
-  if (typeof value === "boolean") return value ? labels.yes : labels.no;
-  if (value == null) return labels.emDash;
+  if (typeof value === "boolean") {
+    return value ? labels.yes : labels.no;
+  }
+  if (value == null) {
+    return labels.emDash;
+  }
   return String(value);
 }
 
 export function asNumber(value: unknown): number | null {
-  if (typeof value === "number" && Number.isFinite(value)) return value;
-  if (typeof value === "string" && value !== "" && Number.isFinite(Number(value))) return Number(value);
+  if (typeof value === "number" && Number.isFinite(value)) {
+    return value;
+  }
+  if (typeof value === "string" && value !== "" && Number.isFinite(Number(value))) {
+    return Number(value);
+  }
   return null;
 }
 
@@ -109,7 +125,9 @@ export function formatRatio(
   locale?: string,
   labels: FormatLabels = EN_FORMAT_LABELS,
 ): string {
-  if (value == null || !Number.isFinite(value)) return labels.emDash;
+  if (value == null || !Number.isFinite(value)) {
+    return labels.emDash;
+  }
   return value.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
 }
 
@@ -118,15 +136,23 @@ export function formatSecondsAsHms(
   seconds: number | null | undefined,
   labels: FormatLabels = EN_FORMAT_LABELS,
 ): string {
-  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return labels.emDash;
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) {
+    return labels.emDash;
+  }
   const total = Math.trunc(seconds);
   const h = Math.floor(total / 3600);
   const m = Math.floor((total % 3600) / 60);
   const s = total % 60;
-  const parts: string[] = [];
-  if (h) parts.push(`${h} ${labels.hourUnit}`);
-  if (m) parts.push(`${m} ${labels.minuteUnit}`);
-  if (s || parts.length === 0) parts.push(`${s} ${labels.secondUnit}`);
+  const parts: Array<string> = [];
+  if (h) {
+    parts.push(`${h} ${labels.hourUnit}`);
+  }
+  if (m) {
+    parts.push(`${m} ${labels.minuteUnit}`);
+  }
+  if (s || parts.length === 0) {
+    parts.push(`${s} ${labels.secondUnit}`);
+  }
   return parts.join(" ");
 }
 

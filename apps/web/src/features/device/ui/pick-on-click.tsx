@@ -1,4 +1,4 @@
-import { useMap } from "@mtt/ui/components/ui/map";
+import { useMap } from "@mtt/ui/vendor/mapcn/map";
 import { useEffect, useEffectEvent } from "react";
 import type { LngLat } from "@/features/device/model";
 
@@ -6,7 +6,9 @@ export function PickOnClick({ onPick }: { onPick: (point: LngLat) => void }): nu
   const { map } = useMap();
   const pick = useEffectEvent(onPick);
   useEffect(() => {
-    if (!map) return;
+    if (!map) {
+      return;
+    }
     const canvas = map.getCanvas();
     const handleClick = (event: { lngLat: LngLat }) => pick(event.lngLat);
     map.on("click", handleClick);

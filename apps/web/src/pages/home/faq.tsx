@@ -1,8 +1,8 @@
 import { RiArrowDownSLine } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const faqs = [
   {
@@ -25,8 +25,7 @@ const faqs = [
     qId: "page.home.faq.globe.q",
     qDefault: "Is the platform open source?",
     aId: "page.home.faq.globe.a",
-    aDefault:
-      "Yes, we are working on releasing the platform and its front-end application.",
+    aDefault: "Yes, we are working on releasing the platform and its front-end application.",
   },
   {
     id: "signIn",
@@ -57,7 +56,10 @@ export function LandingFaq(): ReactElement {
             <details key={item.id} className="group border-b border-separator-border">
               <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-1 text-left text-body-medium text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
                 {formatMessage({ id: item.qId, defaultMessage: item.qDefault })}
-                <RiArrowDownSLine className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180" aria-hidden />
+                <RiArrowDownSLine
+                  className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180"
+                  aria-hidden
+                />
               </summary>
               <p className="px-1 pb-4 text-body-regular text-text-secondary">
                 {formatMessage({ id: item.aId, defaultMessage: item.aDefault })}

@@ -1,27 +1,28 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
-import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement, useMemo } from "react";
+import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { TableCard } from "@/components/table-card";
 import { alarmVariantGroups } from "@/features/alarm/model";
-import { useDetectorName } from "@/hooks/use-detector-name";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
+import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { useDetectorName } from "@/hooks/use-detector-name";
 import { routes } from "@/router";
-import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 
 const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
-  variants: readonly TelemetryVariantRead[];
+  variants: ReadonlyArray<TelemetryVariantRead>;
   expanded: boolean;
   onToggle: () => void;
 };
@@ -34,10 +35,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
   const measurements = useDeviceMeasurementsQuery(device.uuid, expanded);
-  const groups = useMemo(
-    () => alarmVariantGroups(measurements.data ?? [], variants),
-    [measurements.data, variants],
-  );
+  const groups = useMemo(() => alarmVariantGroups(measurements.data ?? [], variants), [measurements.data, variants]);
   const channelsId = `alarm-channels-${device.uuid}`;
 
   return (
@@ -104,7 +102,10 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                       <th className={headClass}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
-                          {formatMessage({ id: "page.alarms.list.columns.detectors", defaultMessage: "Active detectors" })}
+                          {formatMessage({
+                            id: "page.alarms.list.columns.detectors",
+                            defaultMessage: "Active detectors",
+                          })}
                         </span>
                       </th>
                       <th className={cx(headClass, "text-end")}>

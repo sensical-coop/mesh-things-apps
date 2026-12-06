@@ -1,10 +1,10 @@
 import type { Terms } from "@mtt/contracts";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode } from "react";
-import { useIntl } from "react-intl";
 import type { TermsKind } from "@mtt/domain/terms/Terms";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { Link } from "@tanstack/react-router";
+import type { ReactElement, ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { splitLinks } from "@/lib/text-links";
 import { routes } from "@/router";
 

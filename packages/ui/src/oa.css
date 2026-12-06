@@ -133,6 +133,20 @@
   /* A selected traceroute: cyan, so it stands apart from the coral links on the map and in the lists. */
   --color-route: var(--color-cyan-500);
 
+  /* Table header band: hairlines below and between columns, as inset shadows so they never detach. */
+  --shadow-table-head: inset 0 -1px 0 var(--color-separator-border), inset -1px 0 0 var(--color-separator-border);
+  --shadow-table-head-end: inset 0 -1px 0 var(--color-separator-border);
+
+  /* Every second table row, tinted halfway to the hover grey. */
+  --color-background-row-alt: color-mix(
+    in oklab,
+    var(--color-background-secondary-default) 50%,
+    var(--color-background-primary-default)
+  );
+
+  /* Legend swatches (chart series, map pins): a 10px square, barely rounded. */
+  --radius-swatch: 3px;
+
   /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
   --color-primary: var(--oa-primary-text);
   --color-primary-foreground: var(--oa-on-primary);
@@ -150,6 +164,19 @@
   --radius-2xl: calc(0.625rem * 1.8);
   --radius-3xl: calc(0.625rem * 2.2);
   --radius-4xl: calc(0.625rem * 2.6);
+}
+
+/* Tailwind ships transition-colors, -opacity and -transform; these name what the console sidebar animates. */
+@utility transition-width {
+  transition-property: width;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility transition-collapse {
+  transition-property: max-width, opacity, filter;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+  transition-duration: var(--tw-duration, var(--default-transition-duration));
 }
 
 @layer base {
@@ -310,18 +337,43 @@
 }
 
 @keyframes oa-toast-success {
-  0% { scale: 1; }
-  30% { scale: 1.025; }
-  60% { scale: 0.99; }
-  100% { scale: 1; }
+  0% {
+    scale: 1;
+  }
+
+  30% {
+    scale: 1.025;
+  }
+
+  60% {
+    scale: 0.99;
+  }
+
+  100% {
+    scale: 1;
+  }
 }
 
 @keyframes oa-toast-error {
-  0% { translate: 0 0; }
-  25% { translate: -3px 0; }
-  50% { translate: 3px 0; }
-  75% { translate: -3px 0; }
-  100% { translate: 0 0; }
+  0% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: -3px 0;
+  }
+
+  50% {
+    translate: 3px 0;
+  }
+
+  75% {
+    translate: -3px 0;
+  }
+
+  100% {
+    translate: 0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

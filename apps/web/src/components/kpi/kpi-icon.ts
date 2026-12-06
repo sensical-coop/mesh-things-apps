@@ -14,10 +14,10 @@ import {
   RiWaterPercentLine,
   RiWifiLine,
   RiWindyLine,
-  type RemixiconComponentType,
 } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 
-const kpiIconRules: [string, RemixiconComponentType][] = [
+const kpiIconRules: Array<[string, RemixiconComponentType]> = [
   ["dew", RiDropLine],
   ["temp", RiTempHotLine],
   ["humid", RiWaterPercentLine],

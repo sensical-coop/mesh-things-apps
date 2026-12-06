@@ -1,5 +1,5 @@
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import type { MeshStatus } from "@/features/mesh/model";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -12,12 +12,17 @@ export type MeshStatusChipProps = {
 export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  if (status.kind === "hidden") return <span className="text-text-tertiary">—</span>;
+  if (status.kind === "hidden") {
+    return <span className="text-text-tertiary">—</span>;
+  }
   const shown = {
     active: {
       color: "lime",
       label: formatMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }),
-      title: formatMessage({ id: "feature.mesh.status.activeTitle", defaultMessage: "Storing data from its gateways." }),
+      title: formatMessage({
+        id: "feature.mesh.status.activeTitle",
+        defaultMessage: "Storing data from its gateways.",
+      }),
     },
     renewSoon: {
       color: "yellow",
@@ -51,7 +56,10 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
     },
     scheduledForDeletion: {
       color: "rose",
-      label: formatMessage({ id: "feature.mesh.status.scheduledForDeletion", defaultMessage: "Scheduled for deletion" }),
+      label: formatMessage({
+        id: "feature.mesh.status.scheduledForDeletion",
+        defaultMessage: "Scheduled for deletion",
+      }),
       title: formatMessage({
         id: "feature.mesh.status.scheduledForDeletionTitle",
         defaultMessage:

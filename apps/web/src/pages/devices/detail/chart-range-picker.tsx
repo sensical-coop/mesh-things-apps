@@ -1,23 +1,19 @@
-import { Spinner } from "@mtt/ui/components/ui/spinner";
-import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/components/ui/popover";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/vendor/shadcn/popover";
+import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
 import { RiCalendarLine } from "@remixicon/react";
-import { lazy, type ReactElement, Suspense, useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import type { ReactElement } from "react";
 import type { DateRange } from "react-day-picker";
 import { useIntl } from "react-intl";
-import { useLocale } from "@mtt/features/locale/use-locale";
-import {
-  CHART_RANGE_PRESETS,
-  type DeviceChartRange,
-  customRangeFromDays,
-  customRangeSelection,
-  formatCustomRangeLabel,
-} from "./chart-range";
+import { CHART_RANGE_PRESETS, customRangeFromDays, customRangeSelection, formatCustomRangeLabel } from "./chart-range";
+import type { DeviceChartRange } from "./chart-range";
 import { RangeRow } from "./range-row";
 
 // The calendar (react-day-picker + date-fns) only shows in the open popover: its own chunk,
 // fetched as soon as the trigger is hovered, focused or touched.
-const loadCalendar = () => import("@mtt/ui/components/ui/calendar");
+const loadCalendar = () => import("@mtt/ui/vendor/shadcn/calendar");
 const Calendar = lazy(() => loadCalendar().then(({ Calendar }) => ({ default: Calendar })));
 
 type DeviceChartRangePickerProps = {
@@ -33,7 +29,9 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
 
   function onOpenChange(next: boolean) {
     // Each opening starts from the range on screen, not from an abandoned edit.
-    if (next) setDraft(customRangeSelection(value));
+    if (next) {
+      setDraft(customRangeSelection(value));
+    }
     setOpen(next);
   }
 
@@ -48,7 +46,9 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
   }
 
   function applyCustom() {
-    if (!draft?.from) return;
+    if (!draft?.from) {
+      return;
+    }
     onChange(customRangeFromDays(draft.from, draft.to ?? draft.from, new Date(), locale));
     setOpen(false);
   }
@@ -121,10 +121,16 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
               />
             </Suspense>
             <div className="flex items-center justify-between gap-3">
-              <p className="min-w-0 truncate text-caption-1-regular text-text-secondary tabular-nums" aria-live="polite">
+              <p
+                className="min-w-0 truncate text-caption-1-regular text-text-secondary tabular-nums"
+                aria-live="polite"
+              >
                 {draft?.from
                   ? formatCustomRangeLabel(draft.from, draft.to ?? draft.from, locale)
-                  : formatMessage({ id: "page.devices.detail.chartRange.pickDays", defaultMessage: "Pick the first and last day" })}
+                  : formatMessage({
+                      id: "page.devices.detail.chartRange.pickDays",
+                      defaultMessage: "Pick the first and last day",
+                    })}
               </p>
               <Button type="button" size="xs" className="shrink-0" disabled={!draft?.from} onClick={applyCustom}>
                 {formatMessage({ id: "page.devices.detail.chartRange.applyDates", defaultMessage: "Apply dates" })}

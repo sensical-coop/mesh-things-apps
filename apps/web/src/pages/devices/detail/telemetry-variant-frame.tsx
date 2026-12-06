@@ -1,21 +1,29 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
+import { formatUnit } from "@mtt/domain/measurement/unit";
 import { isSilent } from "@mtt/domain/shared/silence";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiAlarmWarningLine, RiDatabase2Line, RiInformationLine, RiPriceTag3Line, RiPulseLine, RiText, RiTimeLine } from "@remixicon/react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import {
+  RiAlarmWarningLine,
+  RiDatabase2Line,
+  RiInformationLine,
+  RiPriceTag3Line,
+  RiPulseLine,
+  RiText,
+  RiTimeLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
-import { formatUnit } from "@mtt/domain/measurement/unit";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useFormatters } from "@/hooks/use-formatters";
 import { channelShortName } from "@/lib/measurement";
 
 /** The channels of one reported variant, or (variant null) the ones blueprints derive. */
-export type MeasurementGroup = { key: string; variant: DeviceTelemetryVariant | null; rows: DeviceMeasurement[] };
+export type MeasurementGroup = { key: string; variant: DeviceTelemetryVariant | null; rows: Array<DeviceMeasurement> };
 
 export type TelemetryVariantFrameProps = {
   group: MeasurementGroup;
@@ -28,7 +36,13 @@ export type TelemetryVariantFrameProps = {
 const col = legacyCreateColumnHelper<DeviceMeasurement>();
 
 /** One telemetry variant as a console table plate: its channels, ranges, last reading and actions. */
-export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onViewChart }: TelemetryVariantFrameProps): ReactElement {
+export function TelemetryVariantFrame({
+  group,
+  device,
+  canEdit,
+  canArchive,
+  onViewChart,
+}: TelemetryVariantFrameProps): ReactElement {
   const { formatMessage } = useIntl();
   const tableLabels = useDataTableLabels();
   const { formatLastSeen, formatWhen, toRelative, formatSecondsAsHms } = useFormatters();
@@ -58,15 +72,14 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
           )
         : tv.default_reading_interval_seconds
           ? formatMessage(
-              { id: "page.devices.detail.variants.defaultInterval", defaultMessage: "reads every {interval} by default" },
+              {
+                id: "page.devices.detail.variants.defaultInterval",
+                defaultMessage: "reads every {interval} by default",
+              },
               { interval: formatSecondsAsHms(tv.default_reading_interval_seconds) },
             )
           : null;
-    const last = formatMessage(
-      { id: "page.devices.detail.variants.last", defaultMessage: "seen {when}" },
-      { when: (variant.last_seen && toRelative(variant.last_seen)) ?? formatWhen(variant.last_seen) },
-    );
-    return [tv.description, interval, last].filter(Boolean).join(" · ");
+    return [tv.description, interval].filter(Boolean).join(" · ");
   };
 
   const columns = [
@@ -87,7 +100,9 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
       meta: { icon: RiInformationLine },
       cell: ({ row: { original } }) => {
         const { valid_min: min, valid_max: max } = original;
-        if (min == null && max == null) return <span className="text-text-tertiary">{dash}</span>;
+        if (min == null && max == null) {
+          return <span className="text-text-tertiary">{dash}</span>;
+        }
         return (
           <span className="text-text-secondary tabular-nums">
             {min != null && max != null ? `${min} – ${max}` : min != null ? `≥ ${min}` : `≤ ${max}`}
@@ -100,7 +115,9 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
       meta: { icon: RiTimeLine },
       cell: (info) => {
         const seen = info.getValue();
-        if (!seen) return <span className="text-text-secondary">{formatLastSeen(null)}</span>;
+        if (!seen) {
+          return <span className="text-text-secondary">{formatLastSeen(null)}</span>;
+        }
         return (
           <span className="flex items-center gap-2 text-text-secondary" title={formatWhen(seen)}>
             {toRelative(seen) ?? formatWhen(seen)}
@@ -158,7 +175,11 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
   return (
     <ListFrame
       heading="h2"
-      title={tv ? (tv.name ?? tv.payload_kind) : formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" })}
+      title={
+        tv
+          ? (tv.name ?? tv.payload_kind)
+          : formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" })
+      }
       description={meta()}
     >
       <DataTable data={rows} columns={columns} getRowId={(row) => row.id} {...tableLabels} />

@@ -1,17 +1,11 @@
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingGlobe } from "./globe";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const privacy = [
   {
@@ -77,7 +71,7 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
                     })}
                   </FrameDescription>
                 </FrameHeader>
-                <FramePanel className="h-52 overflow-hidden mask-[linear-gradient(to_bottom,#000_72%,transparent)] p-0">
+                <FramePanel className="h-52 overflow-hidden mask-b-from-72% p-0">
                   <LandingPacketFeed />
                 </FramePanel>
               </Frame>
@@ -104,7 +98,10 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
               <Frame className="h-full shadow-card">
                 <FrameHeader>
                   <FrameTitle>
-                    {formatMessage({ id: "page.home.proof.lora.title", defaultMessage: "Deploy locally or on the cloud" })}
+                    {formatMessage({
+                      id: "page.home.proof.lora.title",
+                      defaultMessage: "Deploy locally or on the cloud",
+                    })}
                   </FrameTitle>
                   <FrameDescription>
                     {formatMessage({

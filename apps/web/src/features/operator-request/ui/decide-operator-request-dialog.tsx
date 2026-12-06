@@ -1,17 +1,19 @@
-import { OperatorRequestDecision as OperatorRequestDecisionSchema, type OperatorRequestAdmin } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Textarea } from "@mtt/ui/components/ui/textarea";
+import { OperatorRequestDecision as OperatorRequestDecisionSchema } from "@mtt/contracts";
+import type { OperatorRequestAdmin } from "@mtt/contracts";
+import { OperatorRequestDecision } from "@mtt/domain/operator-request/status";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
+import { operatorRequestRepository } from "@/features/operator-request/repository";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { operatorRequestRepository } from "@/features/operator-request/repository";
-import { OperatorRequestDecision } from "@mtt/domain/operator-request/status";
 
 export type DecideOperatorRequestDialogProps = {
   request: Pick<OperatorRequestAdmin, "id" | "owner_name" | "owner_email" | "reason"> | null;
@@ -45,7 +47,9 @@ export function DecideOperatorRequestDialog({
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!request) return;
+    if (!request) {
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const parsed = OperatorRequestDecisionSchema.safeParse({ decision, note: String(form.get("note") ?? "").trim() });
     if (!parsed.success) {
@@ -61,8 +65,14 @@ export function DecideOperatorRequestDialog({
       open={request !== null}
       title={
         approving
-          ? formatMessage({ id: "feature.operatorRequest.decide.approveTitle", defaultMessage: "Approve operator request" })
-          : formatMessage({ id: "feature.operatorRequest.decide.rejectTitle", defaultMessage: "Reject operator request" })
+          ? formatMessage({
+              id: "feature.operatorRequest.decide.approveTitle",
+              defaultMessage: "Approve operator request",
+            })
+          : formatMessage({
+              id: "feature.operatorRequest.decide.rejectTitle",
+              defaultMessage: "Reject operator request",
+            })
       }
       description={
         request
@@ -95,7 +105,10 @@ export function DecideOperatorRequestDialog({
         <FieldGroup>
           <FormField
             id="operator-request-note"
-            label={formatMessage({ id: "feature.operatorRequest.decide.note", defaultMessage: "Note to the requester" })}
+            label={formatMessage({
+              id: "feature.operatorRequest.decide.note",
+              defaultMessage: "Note to the requester",
+            })}
             hint={formatMessage({
               id: "feature.operatorRequest.decide.noteHint",
               defaultMessage: "Optional. Included in the email.",
@@ -127,7 +140,10 @@ export function DecideOperatorRequestDialog({
             {decide.isPending
               ? formatMessage({ id: "feature.operatorRequest.decide.saving", defaultMessage: "Saving" })
               : approving
-                ? formatMessage({ id: "feature.operatorRequest.decide.approve", defaultMessage: "Approve and make operator" })
+                ? formatMessage({
+                    id: "feature.operatorRequest.decide.approve",
+                    defaultMessage: "Approve and make operator",
+                  })
                 : formatMessage({ id: "feature.operatorRequest.decide.reject", defaultMessage: "Reject request" })}
           </Button>
         </div>

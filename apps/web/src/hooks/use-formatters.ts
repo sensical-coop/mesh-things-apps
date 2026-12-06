@@ -1,6 +1,14 @@
-import { useIntl } from "react-intl";
 import { useLocale } from "@mtt/features/locale/use-locale";
-import * as format from "@/lib/format";
+import { useIntl } from "react-intl";
+import {
+  formatAxisTime,
+  formatLastSeen,
+  formatRatio,
+  formatSecondsAsHms,
+  formatValue,
+  formatWhen,
+  toRelative,
+} from "@/lib/format";
 import type { FormatLabels } from "@/lib/format";
 
 export type Formatters = {
@@ -28,12 +36,12 @@ export function useFormatters(): Formatters {
   };
 
   return {
-    formatWhen: (iso) => format.formatWhen(iso, locale, labels),
-    toRelative: (iso) => format.toRelative(iso, locale),
-    formatLastSeen: (iso) => format.formatLastSeen(iso, locale, labels),
-    formatAxisTime: (iso, spanMs) => format.formatAxisTime(iso, spanMs, locale),
-    formatValue: (value) => format.formatValue(value, locale, labels),
-    formatRatio: (value) => format.formatRatio(value, locale, labels),
-    formatSecondsAsHms: (seconds) => format.formatSecondsAsHms(seconds, labels),
+    formatWhen: (iso) => formatWhen(iso, locale, labels),
+    toRelative: (iso) => toRelative(iso, locale),
+    formatLastSeen: (iso) => formatLastSeen(iso, locale, labels),
+    formatAxisTime: (iso, spanMs) => formatAxisTime(iso, spanMs, locale),
+    formatValue: (value) => formatValue(value, locale, labels),
+    formatRatio: (value) => formatRatio(value, locale, labels),
+    formatSecondsAsHms: (seconds) => formatSecondsAsHms(seconds, labels),
   };
 }

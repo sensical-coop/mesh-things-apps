@@ -25,7 +25,7 @@ type ListFilterOperator = (typeof listFilterOperators)[number];
 type ListFilter = {
   field: string;
   operator: ListFilterOperator;
-  values: string[];
+  values: Array<string>;
 };
 
 const operators = new Set<string>(listFilterOperators);
@@ -36,30 +36,38 @@ const sets = new Set<string>(["is_any_of", "is_not_any_of", "has_any_of", "has_a
  * `operator:value1|value2`. A bare value is `is:<value>`, and so is a token with an unknown
  * operator. An operator that needs one value and has none is dropped.
  */
-function parseListFilterValue(raw: string): { operator: ListFilterOperator; values: string[] } | null {
-  if (!raw) return null;
+function parseListFilterValue(raw: string): { operator: ListFilterOperator; values: Array<string> } | null {
+  if (!raw) {
+    return null;
+  }
   const idx = raw.indexOf(":");
   const operator = raw.slice(0, idx);
-  if (idx === -1 || !operators.has(operator)) return { operator: "is", values: [raw] };
+  if (idx === -1 || !operators.has(operator)) {
+    return { operator: "is", values: [raw] };
+  }
   const values = raw
     .slice(idx + 1)
     .split("|")
     .filter((value) => value.length > 0);
-  if (!values.length && !valueless.has(operator) && !sets.has(operator)) return null;
+  if (!values.length && !valueless.has(operator) && !sets.has(operator)) {
+    return null;
+  }
   return { operator: operator as ListFilterOperator, values };
 }
 
 /** The inverse of `parseListFilterValue`: `operator:value1|value2`. */
-export function formatListFilterValue(filter: { operator: string; values: readonly string[] }): string {
+export function formatListFilterValue(filter: { operator: string; values: ReadonlyArray<string> }): string {
   return `${filter.operator}:${filter.values.join("|")}`;
 }
 
 /** Every `field=operator:values` of a query string. */
-function parseListQuery(queryString: string): ListFilter[] {
-  const out: ListFilter[] = [];
+function parseListQuery(queryString: string): Array<ListFilter> {
+  const out: Array<ListFilter> = [];
   for (const [field, raw] of new URLSearchParams(queryString)) {
     const parsed = parseListFilterValue(raw);
-    if (parsed) out.push({ field, ...parsed });
+    if (parsed) {
+      out.push({ field, ...parsed });
+    }
   }
   return out;
 }
@@ -69,12 +77,14 @@ function parseListQuery(queryString: string): ListFilter[] {
  * for a multi-valued field (matched with `has_any_of`, `has_all_of`, `has_none_of`), or undefined to ignore it.
  */
 export function matchesListQuery(
-  get: (field: string) => string | readonly string[] | undefined,
+  get: (field: string) => string | ReadonlyArray<string> | undefined,
   queryString: string,
 ): boolean {
   return parseListQuery(queryString).every((filter) => {
     const value = get(filter.field);
-    if (value === undefined) return true;
+    if (value === undefined) {
+      return true;
+    }
     return typeof value === "string" ? matchCell(value, filter) : matchList(value, filter);
   });
 }
@@ -82,12 +92,14 @@ export function matchesListQuery(
 /** A boolean filter reduced to the bare `true`/`false` the API takes, or undefined when it doesn't narrow. */
 export function listQueryBoolean(queryString: string, field: string): boolean | undefined {
   const filter = parseListQuery(queryString).find((candidate) => candidate.field === field);
-  if (!filter) return undefined;
+  if (!filter) {
+    return undefined;
+  }
   const passing = ["true", "false"].filter((value) => matchCell(value, filter));
   return passing.length === 1 ? passing[0] === "true" : undefined;
 }
 
-function matchList(values: readonly string[], filter: ListFilter): boolean {
+function matchList(values: ReadonlyArray<string>, filter: ListFilter): boolean {
   const have = new Set(values.map((value) => value.toLowerCase()));
   const needles = filter.values.map((needle) => needle.toLowerCase());
   switch (filter.operator) {

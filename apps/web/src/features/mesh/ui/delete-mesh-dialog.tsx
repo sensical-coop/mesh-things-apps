@@ -1,13 +1,13 @@
 import type { Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { meshRepository } from "@/features/mesh/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { meshRepository } from "@/features/mesh/repository";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function DeleteMeshDialog({
   mesh,
@@ -38,7 +38,7 @@ export function DeleteMeshDialog({
               {
                 id: "feature.mesh.deleteDialog.description",
                 defaultMessage:
-                  "This deletes {mesh} and every device registered on it. This can't be undone. Its stored readings are deleted after a grace period. Make sure to export them first if you need them.",
+                  "This deletes {mesh} and every device registered on it. This can't be undone. Its stored readings are deleted after a grace period. Export them first if you need them.",
               },
               { mesh: meshTitle(mesh) },
             )

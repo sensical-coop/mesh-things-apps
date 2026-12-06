@@ -26,14 +26,14 @@ Gateways forward the mesh traffic over MQTT. The [mesh-things](https://github.co
 
 It is a pnpm + Turborepo monorepo:
 
-| Package | Purpose |
-| --- | --- |
-| `apps/web` | React dashboard (Vite, React 19, TanStack Router/Query). Console at `/console` |
-| `apps/docs` | Documentation site (TanStack Start + Fumadocs) |
-| `packages/contracts` | API client, types and Zod schemas generated from `docs/openapi.json` |
-| `packages/domain` | Business rules and permissions, pure functions without React or Zod |
-| `packages/features` | Features shared by more than one app (locale, brand) |
-| `packages/ui` | Design tokens and UI primitives |
+| Package              | Purpose                                                                        |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `apps/web`           | React dashboard (Vite, React 19, TanStack Router/Query). Console at `/console` |
+| `apps/docs`          | Documentation site (TanStack Start + Fumadocs)                                 |
+| `packages/contracts` | API client, types and Zod schemas generated from `docs/openapi.json`           |
+| `packages/domain`    | Business rules and permissions, pure functions without React or Zod            |
+| `packages/features`  | Features shared by more than one app (locale, brand)                           |
+| `packages/ui`        | Design tokens and UI primitives; third-party kits in `src/vendor/<registry>`   |
 
 ### Get started
 
@@ -100,16 +100,18 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | Web app and docs site |
-| `pnpm dev:remote` | Same, against the deployed API (see [Remote API](#remote-api)) |
-| `pnpm build` | Build every app and package |
-| `pnpm typecheck` | Type-check the workspace |
-| `pnpm lint` | Stylelint, Tailwind class rules (ESLint) and dead code (Knip) |
-| `pnpm doctor` | React Doctor on what the branch changed against `origin/main` |
-| `pnpm test` | Run the tests |
-| `pnpm openapi:sync` | Fetch the API schema and regenerate `packages/contracts` |
+| Command                  | What it does                                                                           |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Web app and docs site                                                                  |
+| `pnpm dev:remote`        | Same, against the deployed API (see [Remote API](#remote-api))                         |
+| `pnpm build`             | Build every app and package                                                            |
+| `pnpm typecheck`         | Type-check the workspace                                                               |
+| `pnpm lint`              | Stylelint, oxfmt check, oxlint and dead code (Knip)                                    |
+| `pnpm fmt`               | Format with oxfmt                                                                      |
+| `pnpm doctor`            | React Doctor on what the branch changed against `origin/main`                          |
+| `pnpm test`              | Run the tests                                                                          |
+| `pnpm openapi:sync`      | Fetch the API schema and regenerate `packages/contracts`                               |
+| `pnpm shadcn add <item>` | Install a shadcn registry item (`@reui/x`, …) into `packages/ui/src/vendor/<registry>` |
 
 ## License
 

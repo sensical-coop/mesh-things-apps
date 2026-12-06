@@ -1,7 +1,7 @@
 import type { Point } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils/cx";
-import { type RemixiconComponentType } from "@remixicon/react";
-import { type ReactElement, type ReactNode } from "react";
+import type { RemixiconComponentType } from "@remixicon/react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { ComputedFlag } from "@/components/computed-flag";
 import { Kpi } from "@/components/kpi/kpi";
@@ -29,7 +29,7 @@ export function ChannelCard({
   icon: RemixiconComponentType;
   computed: boolean;
   action?: ReactNode;
-  points?: Point[];
+  points?: Array<Point>;
   windowMs: number | null;
   /** Shown after each value in the sparkline's tooltip. */
   unit?: string | null;
@@ -50,17 +50,26 @@ export function ChannelCard({
       hint={hint}
       badge={computed ? <ComputedFlag /> : undefined}
       action={action ? <span className="pointer-events-auto relative z-10">{action}</span> : undefined}
-      chart={points ? <Sparkline points={points} label={label} windowMs={windowMs} unit={unit} className="h-16 w-full" /> : undefined}
+      chart={
+        points ? (
+          <Sparkline points={points} label={label} windowMs={windowMs} unit={unit} className="h-16 w-full" />
+        ) : undefined
+      }
     />
   );
-  if (!onExpand) return kpi;
+  if (!onExpand) {
+    return kpi;
+  }
 
   return (
     <div className="group relative h-full">
       <button
         type="button"
         onClick={onExpand}
-        aria-label={formatMessage({ id: "page.devices.detail.dashboard.expand", defaultMessage: "Open the {label} chart" }, { label })}
+        aria-label={formatMessage(
+          { id: "page.devices.detail.dashboard.expand", defaultMessage: "Open the {label} chart" },
+          { label },
+        )}
         className="absolute inset-0 z-0 cursor-pointer rounded-2xl outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       />
       {kpi}

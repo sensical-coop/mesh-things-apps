@@ -1,5 +1,7 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { matchesListQuery } from "@mtt/contracts/list-filter";
+import { DataTable } from "@mtt/ui/components/data-table";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
   RiDeleteBinLine,
@@ -10,42 +12,43 @@ import {
   RiRouterLine,
   RiUserLine,
 } from "@remixicon/react";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { type ReactElement, useCallback, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
-import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
-import { sourceTitle } from "@/features/source/model";
-import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { useDevicesQuery } from "@/features/device/queries";
-import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { routes } from "@/router";
 import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { canUseArchive, meshArchiveState } from "@/features/archive/model";
+import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
+import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { useDevicesQuery } from "@/features/device/queries";
 import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
+import { CreateMeshDialog } from "@/features/mesh/ui/create-mesh-dialog";
+import type { CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
+import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
+import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
+import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
+import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
+import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
-import { CreateMeshDialog, type CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
+import { sourceTitle } from "@/features/source/model";
+import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
-import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
-import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
-import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
-import { useSourcesQuery } from "@/features/source/queries";
-import { RouterButtonLink } from "@/components/router-button-link";
-import { canUseArchive, meshArchiveState } from "@/features/archive/model";
-import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useSmartFilters } from "@/hooks/use-smart-filters";
+import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
+import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
+import { routes } from "@/router";
 
-type MeshRow = Mesh & { devices: number; deviceRows: DeviceRead[] };
+type MeshRow = Mesh & { devices: number; deviceRows: Array<DeviceRead> };
 
 const col = legacyCreateColumnHelper<MeshRow>();
 
@@ -68,17 +71,21 @@ export function MeshesPage(): ReactElement {
 
   function startCreate() {
     // With no terms, the origin step has nothing to decide: the form's select covers it.
-    if (!termsEnforced) setCreateStart({ sourceId: null, termsAcceptance: null });
-    else if (isOperator && (sources.data?.length ?? 0) > 0) setOriginOpen(true);
-    else setTermsOpen(true);
+    if (!termsEnforced) {
+      setCreateStart({ sourceId: null, termsAcceptance: null });
+    } else if (isOperator && (sources.data?.length ?? 0) > 0) {
+      setOriginOpen(true);
+    } else {
+      setTermsOpen(true);
+    }
   }
   const enforced = useTermsEnforced();
   const termsEnforced = enforced !== false;
   const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<MeshRow | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<MeshRow | null>(null);
-  const rows = useMemo<MeshRow[]>(() => {
-    const byMesh = new Map<string, DeviceRead[]>();
+  const rows = useMemo<Array<MeshRow>>(() => {
+    const byMesh = new Map<string, Array<DeviceRead>>();
     for (const device of devices.data ?? []) {
       byMesh.set(device.mesh_id, [...(byMesh.get(device.mesh_id) ?? []), device]);
     }
@@ -109,7 +116,7 @@ export function MeshesPage(): ReactElement {
   const sourceRows = useMemo(() => sources.data ?? [], [sources.data]);
 
   const ownerIds = useMemo(() => [...new Set(rows.map((row) => row.owner_id))], [rows]);
-  const specs = useMemo<FilterSpec[]>(
+  const specs = useMemo<Array<FilterSpec>>(
     () => [
       {
         key: "label",
@@ -147,7 +154,10 @@ export function MeshesPage(): ReactElement {
         type: "select",
         options: [
           { value: "active", label: formatMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }) },
-          { value: "renewSoon", label: formatMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }) },
+          {
+            value: "renewSoon",
+            label: formatMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
+          },
           {
             value: "termsChanged",
             label: formatMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
@@ -158,7 +168,10 @@ export function MeshesPage(): ReactElement {
           },
           {
             value: "scheduledForDeletion",
-            label: formatMessage({ id: "feature.mesh.status.scheduledForDeletion", defaultMessage: "Scheduled for deletion" }),
+            label: formatMessage({
+              id: "feature.mesh.status.scheduledForDeletion",
+              defaultMessage: "Scheduled for deletion",
+            }),
           },
           {
             value: "sourcePaused",
@@ -166,7 +179,10 @@ export function MeshesPage(): ReactElement {
           },
           {
             value: "sourceDisconnected",
-            label: formatMessage({ id: "feature.mesh.status.sourceDisconnected", defaultMessage: "Source disconnected" }),
+            label: formatMessage({
+              id: "feature.mesh.status.sourceDisconnected",
+              defaultMessage: "Source disconnected",
+            }),
           },
           {
             value: "sourceUnknown",
@@ -180,8 +196,14 @@ export function MeshesPage(): ReactElement {
         label: formatMessage({ id: "page.meshes.list.filters.access", defaultMessage: "Access" }),
         type: "select",
         options: [
-          { value: "public", label: formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" }) },
-          { value: "private", label: formatMessage({ id: "page.meshes.list.filters.accessPrivate", defaultMessage: "Private" }) },
+          {
+            value: "public",
+            label: formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" }),
+          },
+          {
+            value: "private",
+            label: formatMessage({ id: "page.meshes.list.filters.accessPrivate", defaultMessage: "Private" }),
+          },
         ],
       },
       {
@@ -211,7 +233,10 @@ export function MeshesPage(): ReactElement {
                 value: ownerId,
                 label:
                   ownerId === meId
-                    ? formatMessage({ id: "common.ownerColumn.me", defaultMessage: "{name} (me)" }, { name: ownerName(ownerId) })
+                    ? formatMessage(
+                        { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
+                        { name: ownerName(ownerId) },
+                      )
                     : ownerName(ownerId),
               })),
             },
@@ -409,8 +434,11 @@ export function MeshesPage(): ReactElement {
         onClose={() => setOriginOpen(false)}
         onChoose={(sourceId) => {
           setOriginOpen(false);
-          if (sourceId === null) setTermsOpen(true);
-          else setCreateStart({ sourceId, termsAcceptance: null });
+          if (sourceId === null) {
+            setTermsOpen(true);
+          } else {
+            setCreateStart({ sourceId, termsAcceptance: null });
+          }
         }}
       />
       <TermsDialog
@@ -426,11 +454,7 @@ export function MeshesPage(): ReactElement {
       {meshToEdit ? (
         <EditMeshDialog key={meshToEdit.id} mesh={meshToEdit} open onClose={() => setMeshToEdit(null)} />
       ) : null}
-      <DeleteMeshDialog
-        key={meshToDelete?.id ?? "none"}
-        mesh={meshToDelete}
-        onClose={() => setMeshToDelete(null)}
-      />
+      <DeleteMeshDialog key={meshToDelete?.id ?? "none"} mesh={meshToDelete} onClose={() => setMeshToDelete(null)} />
     </>
   );
 }

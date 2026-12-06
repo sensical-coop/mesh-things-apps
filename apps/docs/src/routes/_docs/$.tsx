@@ -1,9 +1,9 @@
+import { useLocale } from "@mtt/features/locale/use-locale";
 import { createFileRoute, notFound, useParams } from "@tanstack/react-router";
 import { DocsBody, DocsDescription, DocsPage, DocsTitle } from "fumadocs-ui/layouts/spacious/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { DocumentationNotFound } from "@/components/not-found";
 import { DocsDiagram } from "@/components/diagram";
-import { useLocale } from "@mtt/features/locale/use-locale";
+import { DocumentationNotFound } from "@/components/not-found";
 import { docsSource } from "@/lib/source";
 
 export const Route = createFileRoute("/_docs/$")({
@@ -12,7 +12,9 @@ export const Route = createFileRoute("/_docs/$")({
   notFoundComponent: DocumentationNotFound,
   loader: async ({ params }) => {
     const slugs = params._splat?.split("/").filter(Boolean) ?? [];
-    if (!docsSource.getPage(slugs)) throw notFound();
+    if (!docsSource.getPage(slugs)) {
+      throw notFound();
+    }
   },
 });
 
@@ -21,7 +23,9 @@ function DocumentationPage() {
   const [locale] = useLocale();
   const slugs = _splat?.split("/").filter(Boolean) ?? [];
   const page = docsSource.getPage(slugs, locale) ?? docsSource.getPage(slugs);
-  if (!page) throw notFound();
+  if (!page) {
+    throw notFound();
+  }
   const Content = page.data.body;
 
   return (

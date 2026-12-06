@@ -1,4 +1,4 @@
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -21,10 +21,7 @@ export function InvalidLinkPanel(): ReactElement {
             })}
           </StatusCopy>
         </div>
-        <Link
-          to={routes.forgotPassword}
-          className="text-body-medium text-text-primary underline underline-offset-2"
-        >
+        <Link to={routes.forgotPassword} className="text-body-medium text-text-primary underline underline-offset-2">
           {formatMessage({ id: "page.resetPassword.invalidLink.requestNew", defaultMessage: "Request a new link" })}
         </Link>
       </FramePanel>

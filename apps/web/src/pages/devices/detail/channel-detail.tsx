@@ -1,22 +1,26 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/components/ui/dialog";
 import { useLocale } from "@mtt/features/locale/use-locale";
-import { RiArrowGoBackLine, RiZoomOutLine, type RemixiconComponentType } from "@remixicon/react";
-import { type ReactElement } from "react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
+import { RiArrowGoBackLine, RiZoomOutLine } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ComputedFlag } from "@/components/computed-flag";
-import { parseWindowMs } from "@/lib/time";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { asNumber } from "@/lib/format";
-import { chartRangeQuery, zoomInRange, zoomOutRange, type DeviceChartRange } from "./chart-range";
-import { CHART_AGG_OPTIONS, zoomResolution, type ChartAgg } from "./chart-resolution";
+import { parseWindowMs } from "@/lib/time";
+import { chartRangeQuery, zoomInRange, zoomOutRange } from "./chart-range";
+import type { DeviceChartRange } from "./chart-range";
 import { DeviceChartRangePicker } from "./chart-range-picker";
+import { CHART_AGG_OPTIONS, zoomResolution } from "./chart-resolution";
+import type { ChartAgg } from "./chart-resolution";
 import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
-import { useChartControls, type ChartControls } from "./use-chart-controls";
+import { useChartControls } from "./use-chart-controls";
+import type { ChartControls } from "./use-chart-controls";
 
 /**
  * A dashboard card opened in a dialog: the channel's chart large, with its own range, bucket and aggregate,
@@ -79,7 +83,9 @@ export function ChannelDetail({
     <Dialog
       open
       onOpenChange={(next) => {
-        if (!next) onClose();
+        if (!next) {
+          onClose();
+        }
       }}
     >
       <DialogContent
@@ -108,7 +114,10 @@ export function ChannelDetail({
                   setResolution(seed.resolution);
                 }}
               >
-                {formatMessage({ id: "page.devices.detail.dashboard.zoomReset", defaultMessage: "Back to the dashboard range" })}
+                {formatMessage({
+                  id: "page.devices.detail.dashboard.zoomReset",
+                  defaultMessage: "Back to the dashboard range",
+                })}
               </Button>
             ) : null}
             <Button
@@ -131,23 +140,18 @@ export function ChannelDetail({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-          {values.length ? (
-            <dl className="flex flex-wrap gap-x-8 gap-y-2">
-              {CHART_AGG_OPTIONS.map((option) => (
-                <div key={option.value} className="flex flex-col">
-                  <dt className="text-caption-1-regular text-text-secondary">
-                    {formatMessage({ id: option.messageId, defaultMessage: option.label })}
-                  </dt>
-                  <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          <p className="text-caption-1-regular text-text-tertiary sm:ms-auto">
-            {formatMessage({ id: "page.devices.detail.dashboard.zoomHint", defaultMessage: "Drag across the chart to zoom in" })}
-          </p>
-        </div>
+        {values.length ? (
+          <dl className="flex flex-wrap gap-x-8 gap-y-2">
+            {CHART_AGG_OPTIONS.map((option) => (
+              <div key={option.value} className="flex flex-col">
+                <dt className="text-caption-1-regular text-text-secondary">
+                  {formatMessage({ id: option.messageId, defaultMessage: option.label })}
+                </dt>
+                <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
         {series.isPending ? (
           <div className="h-80" aria-hidden>
@@ -155,7 +159,10 @@ export function ChannelDetail({
           </div>
         ) : series.error ? (
           <StatusCopy>
-            {formatMessage({ id: "page.devices.detail.dashboard.history.seriesError", defaultMessage: "This series did not load." })}
+            {formatMessage({
+              id: "page.devices.detail.dashboard.history.seriesError",
+              defaultMessage: "This series did not load.",
+            })}
           </StatusCopy>
         ) : points.length ? (
           <SeriesPlot

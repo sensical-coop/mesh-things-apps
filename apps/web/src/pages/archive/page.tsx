@@ -1,24 +1,25 @@
 import { parseAsString, useQueryState } from "nuqs";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { pageHeadingClass } from "@/lib/page-heading";
-import { readApiError } from "@/lib/api-errors";
-import { useMe } from "@/features/auth/use-me";
-import { canUseArchive, summarizeArchive } from "@/features/archive/model";
+import { canUseArchive } from "@/features/archive/model";
 import { useArchiveManifestQuery } from "@/features/archive/queries";
-import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
 import { ArchiveConnectFrame } from "@/features/archive/ui/archive-connect-frame";
 import { ArchiveExportsFrame } from "@/features/archive/ui/archive-exports-frame";
 import { ArchiveFilesFrame } from "@/features/archive/ui/archive-files-frame";
 import { ArchiveMeshSummary } from "@/features/archive/ui/archive-mesh-summary";
+import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
+import { useMe } from "@/features/auth/use-me";
+import { useDevicesQuery } from "@/features/device/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { useRequestExport } from "@/features/export/use-request-export";
-import { useDevicesQuery } from "@/features/device/queries";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
+import { readApiError } from "@/lib/api-errors";
+import { pageHeadingClass } from "@/lib/page-heading";
 
 export function ArchivePage(): ReactElement {
   const { formatMessage } = useIntl();
@@ -33,7 +34,9 @@ export function ArchivePage(): ReactElement {
     for (const device of devices.data ?? []) {
       const row = counts.get(device.mesh_id) ?? { devices: 0, archived: 0 };
       row.devices += 1;
-      if (device.archive_enabled) row.archived += 1;
+      if (device.archive_enabled) {
+        row.archived += 1;
+      }
       counts.set(device.mesh_id, row);
     }
     return counts;
@@ -64,8 +67,7 @@ export function ArchivePage(): ReactElement {
           <p className="max-w-2xl text-body-regular text-text-secondary">
             {formatMessage({
               id: "page.archive.description",
-              defaultMessage:
-                "Long-term storage (S3) for devices of your choice.",
+              defaultMessage: "Long-term storage (S3) for devices of your choice.",
             })}
           </p>
         </div>
@@ -109,16 +111,23 @@ export function ArchivePage(): ReactElement {
                   requested={requested}
                   picker={
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <MeshPicker meshes={archivable} value={current.id} onChange={(meshId) => void setSelected(meshId)} />
+                      <MeshPicker
+                        meshes={archivable}
+                        value={current.id}
+                        onChange={(meshId) => void setSelected(meshId)}
+                      />
                       <ArchiveMeshSummary
                         devices={archivedByMesh.get(current.id)?.devices ?? 0}
                         archived={archivedByMesh.get(current.id)?.archived ?? 0}
-                        summary={currentManifest.data ? summarizeArchive(currentManifest.data.partitions) : null}
                       />
                     </div>
                   }
                 />
-                <ArchiveConnectFrame access={access} prefix={currentManifest.data?.prefix} meshTitle={meshTitle(current)} />
+                <ArchiveConnectFrame
+                  access={access}
+                  prefix={currentManifest.data?.prefix}
+                  meshTitle={meshTitle(current)}
+                />
                 <ArchiveFilesFrame
                   key={current.id}
                   meshId={current.id}

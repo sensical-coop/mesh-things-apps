@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 /** Fills a map's frame when MapLibre can't start: no WebGL2, or its code failed to download. */

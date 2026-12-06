@@ -1,23 +1,25 @@
-import { SourceCreateRequest, SourceUpdateRequest, type SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { SourceCreateRequest, SourceUpdateRequest } from "@mtt/contracts";
+import type { SourceRead } from "@mtt/contracts";
+import { validateSource } from "@mtt/domain/source/Source";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { validateSource } from "@mtt/domain/source/Source";
 import { sourceTitle } from "@/features/source/model";
+import { sourceRepository } from "@/features/source/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { sourceRepository } from "@/features/source/repository";
+import { issueErrors, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type SourceDialogProps = {
   open: boolean;
@@ -30,8 +32,8 @@ export type SourceDialogProps = {
 };
 
 const QOS_ITEMS = [
-  { label: "1 — at least once", value: "1" },
-  { label: "0 — at most once", value: "0" },
+  { label: "1 (at least once)", value: "1" },
+  { label: "0 (at most once)", value: "0" },
 ] as const;
 
 function optional(value: FormDataEntryValue | null): string | null {
@@ -65,7 +67,8 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
       setFormError(
         formatMessage({
           id: "feature.source.dialog.termsChanged",
-          defaultMessage: "The source terms have changed. Close this dialog and accept the current terms to add the source.",
+          defaultMessage:
+            "The source terms have changed. Close this dialog and accept the current terms to add the source.",
         }),
       );
     } else if (status === 502) {
@@ -161,13 +164,17 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
       const parsed = SourceUpdateRequest.safeParse(body);
       const next = { ...checks, ...(parsed.success ? {} : issueErrors(parsed.error.issues)) };
       setErrors(next);
-      if (parsed.success && Object.keys(next).length === 0) update.mutate({ sourceId: source.id, data: parsed.data });
+      if (parsed.success && Object.keys(next).length === 0) {
+        update.mutate({ sourceId: source.id, data: parsed.data });
+      }
       return;
     }
     const parsed = SourceCreateRequest.safeParse(body);
     const next = { ...checks, ...(parsed.success ? {} : issueErrors(parsed.error.issues)) };
     setErrors(next);
-    if (parsed.success && Object.keys(next).length === 0) create.mutate({ data: parsed.data });
+    if (parsed.success && Object.keys(next).length === 0) {
+      create.mutate({ data: parsed.data });
+    }
   }
 
   return (

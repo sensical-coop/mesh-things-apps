@@ -32,7 +32,9 @@ function myOperatorRequestQuery() {
         const data = await ownersMeOperatorRequestRetrieve({ signal });
         return data;
       } catch (error) {
-        if (readApiError(error).status === 404) return null;
+        if (readApiError(error).status === 404) {
+          return null;
+        }
         throw error;
       }
     },

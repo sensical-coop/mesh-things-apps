@@ -1,19 +1,21 @@
-import { isOwnerSession } from "@/features/auth/session";
-import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/components/ui/sheet";
 import { cx } from "@mtt/ui/utils";
+import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/vendor/shadcn/sheet";
 import { Navigate, Outlet } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Footer } from "@/footer";
-import { pageWidth } from "@/lib/site";
-import { useMeQuery } from "@/features/auth/queries";
-import { TermsBanner } from "@/features/mesh/ui/terms-banner";
-import { routes } from "@/router";
 import { ConsoleBreadcrumbs } from "@/components/console-breadcrumbs";
 import { ConsoleSidebar } from "@/components/console-sidebar";
 import { RouteError } from "@/components/route-error";
-import { BreadcrumbLabelContext, type BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
+import { useMeQuery } from "@/features/auth/queries";
+import { isOwnerSession } from "@/features/auth/session";
+import { TermsBanner } from "@/features/mesh/ui/terms-banner";
+import { Footer } from "@/footer";
+import { BreadcrumbLabelContext } from "@/hooks/use-breadcrumb-label";
+import type { BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { readApiError } from "@/lib/api-errors";
+import { pageWidth } from "@/lib/site";
+import { routes } from "@/router";
 
 /** The console: auth gate, rail, breadcrumb, page and footer. */
 export function ConsoleShell(): ReactElement {
@@ -28,7 +30,9 @@ export function ConsoleShell(): ReactElement {
   if (me.error) {
     // Only a refused session signs the visitor out; a 429, a 5xx or the network going away does not.
     const status = readApiError(me.error).status;
-    if (status === 401 || status === 403) return <Navigate to={routes.login} />;
+    if (status === 401 || status === 403) {
+      return <Navigate to={routes.login} />;
+    }
     return (
       <main className={cx(pageWidth, "py-24")}>
         <RouteError error={me.error} reset={() => void me.refetch()} />
@@ -41,7 +45,10 @@ export function ConsoleShell(): ReactElement {
 
   // `data-console-shell` switches the console theme in styles.css (Figtree, Fresh greys, the rail).
   return (
-    <div data-console-shell className="flex min-h-svh min-w-0 bg-background-full md:h-svh md:overflow-hidden md:bg-rail">
+    <div
+      data-console-shell
+      className="flex min-h-svh min-w-0 bg-background-full md:h-svh md:overflow-hidden md:bg-rail"
+    >
       <a
         href="#main-content"
         className="sr-only z-toast rounded-full bg-background-primary-default px-3 py-1.5 text-body-medium text-text-primary focus:not-sr-only focus:fixed focus:inset-s-3 focus:top-3"

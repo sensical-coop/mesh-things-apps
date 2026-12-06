@@ -1,14 +1,15 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { type ReactElement, useState } from "react";
-import { useIntl } from "react-intl";
-import { StatusCopy } from "@/components/status-copy";
 import { TermsStanding } from "@mtt/domain/terms/status";
-import { useMe } from "@/features/auth/use-me";
-import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
-import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { useState } from "react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { DetailItem } from "@/components/detail-item";
+import { StatusCopy } from "@/components/status-copy";
+import { useMe } from "@/features/auth/use-me";
+import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
+import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 
 /** Profile: the account terms accepted at signup. Mesh and source terms live on each mesh and source. */
 export function AccountTermsPanel(): ReactElement | null {
@@ -16,7 +17,9 @@ export function AccountTermsPanel(): ReactElement | null {
   const { me } = useMe();
   const standing = useAccountTermsStanding();
   const [open, setOpen] = useState(false);
-  if (!standing) return null;
+  if (!standing) {
+    return null;
+  }
 
   const accepted = standing !== TermsStanding.None && me?.terms_accepted_version;
   const notice =

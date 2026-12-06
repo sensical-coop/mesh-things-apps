@@ -1,14 +1,14 @@
 import type { SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
+import { readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RestartSourceDialogProps = {
   source: Pick<SourceRead, "id" | "label" | "server" | "topic"> | null;

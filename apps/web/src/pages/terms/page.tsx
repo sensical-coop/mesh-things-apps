@@ -1,9 +1,9 @@
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { Link } from "@tanstack/react-router";
-import { routes } from "@/router";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
 import { SiteHeader } from "@/components/site-header";
+import { routes } from "@/router";
 
 const termsOfUse = [
   {
@@ -12,7 +12,7 @@ const termsOfUse = [
     headingDefault: "1. Your relationship with Sensical",
     bodyId: "page.terms.tou.relationship.body",
     bodyDefault:
-      "Your use of the Mesh Things website and console (the \"Platform\") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain (\"Sensical\"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the \"Terms\".",
+      'Your use of the Mesh Things website and console (the "Platform") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain ("Sensical"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the "Terms".',
   },
   {
     id: "accepting",
@@ -36,7 +36,7 @@ const termsOfUse = [
     headingDefault: "4. The Mesh Things Platform",
     bodyId: "page.terms.tou.platform.body",
     bodyDefault:
-      "Mesh Things is a storage and console layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware — you're responsible for the Meshtastic devices and networks you connect to it. api.sensical.es and things.sensical.es are a demo instance of Mesh Things.",
+      "Mesh Things is a storage and console layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware. You're responsible for the Meshtastic devices and networks you connect to it. api.sensical.es and things.sensical.es are a demo instance of Mesh Things.",
   },
   {
     id: "account",
@@ -207,7 +207,7 @@ const privacyPolicy = [
     headingDefault: "11. Other websites and applications",
     bodyId: "page.terms.privacy.otherSites.body",
     bodyDefault:
-      "The Platform may link to other websites. Sensical isn't responsible for their privacy practices — review their own policies before sharing information with them.",
+      "The Platform may link to other websites. Sensical isn't responsible for their privacy practices. Review their own policies before sharing information with them.",
   },
   {
     id: "data-controller",

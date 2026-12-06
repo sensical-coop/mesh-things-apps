@@ -1,6 +1,6 @@
+import type { FilterLabels } from "@mtt/ui/vendor/reui/filters/filters-types";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
-import type { FilterLabels } from "@mtt/ui/components/reui/filters/filters-types";
 
 export function useTranslatedFilterLabels(): Partial<FilterLabels> {
   const { formatMessage } = useIntl();
@@ -25,10 +25,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
       ungroup: formatMessage({ id: "common.filters.ungroup", defaultMessage: "Ungroup" }),
       moveToTopLevel: formatMessage({ id: "common.filters.moveToTopLevel", defaultMessage: "Move to top" }),
       moveToGroup: (position: number) =>
-        formatMessage(
-          { id: "common.filters.moveToGroup", defaultMessage: "Move to group {position}" },
-          { position },
-        ),
+        formatMessage({ id: "common.filters.moveToGroup", defaultMessage: "Move to group {position}" }, { position }),
       reorder: formatMessage({ id: "common.filters.reorder", defaultMessage: "Reorder" }),
       reorderHint: formatMessage({
         id: "common.filters.reorderHint",
@@ -69,10 +66,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
       or: formatMessage({ id: "common.filters.or", defaultMessage: "Or" }),
       combinator: formatMessage({ id: "common.filters.combinator", defaultMessage: "Change combinator" }),
       combinatorLabel: (word: string) =>
-        formatMessage(
-          { id: "common.filters.combinatorLabel", defaultMessage: "{word}, change combinator" },
-          { word },
-        ),
+        formatMessage({ id: "common.filters.combinatorLabel", defaultMessage: "{word}, change combinator" }, { word }),
       duplicate: formatMessage({ id: "common.filters.duplicate", defaultMessage: "Duplicate" }),
       negate: formatMessage({ id: "common.filters.negate", defaultMessage: "Negate" }),
       convertToAdvanced: formatMessage({
@@ -81,10 +75,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
       }),
       remove: formatMessage({ id: "common.filters.remove", defaultMessage: "Remove" }),
       chipMenu: (fieldLabel: string) =>
-        formatMessage(
-          { id: "common.filters.chipMenu", defaultMessage: "{fieldLabel} filter options" },
-          { fieldLabel },
-        ),
+        formatMessage({ id: "common.filters.chipMenu", defaultMessage: "{fieldLabel} filter options" }, { fieldLabel }),
       filtersLabel: formatMessage({ id: "common.filters.filtersLabel", defaultMessage: "Filters" }),
       filterLabel: (condition: string) => condition,
       readOnly: formatMessage({
@@ -143,7 +134,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
             ),
       valueCount: (count: number) =>
         formatMessage({ id: "common.filters.valueCount", defaultMessage: "{count} selected" }, { count }),
-      valueDetail: (summary: string, values: string[]) =>
+      valueDetail: (summary: string, values: Array<string>) =>
         formatMessage(
           { id: "common.filters.valueDetail", defaultMessage: "{summary}: {values}" },
           { summary, values: values.join(", ") },

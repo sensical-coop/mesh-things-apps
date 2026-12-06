@@ -1,9 +1,11 @@
-import { Input } from "@mtt/ui/components/ui/input";
-import { type ReactElement, useState } from "react";
+import { formatNodeId, parseNodeId } from "@mtt/domain/device/NodeId";
+import type { NodeIdFormat } from "@mtt/domain/device/NodeId";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import { formatNodeId, type NodeIdFormat, parseNodeId } from "@mtt/domain/device/NodeId";
 
 export type NodeIdFieldProps = {
   id: string;

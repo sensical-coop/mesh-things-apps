@@ -1,4 +1,5 @@
-import { clsx, type ClassValue } from "clsx";
+import { clsx } from "clsx";
+import type { ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 const TEXT_FAMILIES = [
@@ -19,9 +20,7 @@ const TEXT_FAMILIES = [
 
 const TEXT_WEIGHTS = ["regular", "medium", "semibold", "bold"] as const;
 
-const TEXT_STYLE_SUFFIXES = TEXT_FAMILIES.flatMap((family) =>
-  TEXT_WEIGHTS.map((weight) => `${family}-${weight}`),
-);
+const TEXT_STYLE_SUFFIXES = TEXT_FAMILIES.flatMap((family) => TEXT_WEIGHTS.map((weight) => `${family}-${weight}`));
 
 const twMerge = extendTailwindMerge({
   extend: {
@@ -31,7 +30,7 @@ const twMerge = extendTailwindMerge({
   },
 });
 
-export function cn(...inputs: ClassValue[]) {
+export function cn(...inputs: Array<ClassValue>) {
   return twMerge(clsx(inputs));
 }
 

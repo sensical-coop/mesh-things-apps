@@ -1,14 +1,16 @@
-import { RiInformationLine } from "@remixicon/react";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, EXPORT_MAX_DAYS } from "@mtt/domain/export/Export";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 
 /** The limits every download form states up front, so a refusal is never a surprise. */
 export function ExportLimits(): ReactElement {
   const { formatMessage } = useIntl();
   const items = [
     formatMessage(
-      { id: "feature.export.limits.days", defaultMessage: "Up to {days} days per download. For longer periods, request several files." },
+      {
+        id: "feature.export.limits.days",
+        defaultMessage: "Up to {days} days per download. For longer periods, request several files.",
+      },
       { days: EXPORT_MAX_DAYS },
     ),
     formatMessage({
@@ -29,7 +31,6 @@ export function ExportLimits(): ReactElement {
       className="oa-squircle-inset flex gap-3 bg-background-secondary-default p-4"
       aria-label={formatMessage({ id: "feature.export.limits.title", defaultMessage: "Download limits" })}
     >
-      <RiInformationLine className="size-4 shrink-0 text-text-secondary" aria-hidden />
       <ul className="flex min-w-0 flex-col gap-1 text-caption-1-regular text-text-secondary">
         {items.map((item) => (
           <li key={item}>{item}</li>

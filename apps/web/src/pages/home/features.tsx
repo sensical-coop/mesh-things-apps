@@ -1,16 +1,10 @@
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const gateways = [
   {
@@ -77,7 +71,7 @@ export function LandingFeatures(): ReactElement {
                   })}
                 </FrameDescription>
               </FrameHeader>
-              <FramePanel className="h-44 overflow-hidden mask-[linear-gradient(to_bottom,#000_72%,transparent)] p-0">
+              <FramePanel className="h-44 overflow-hidden mask-b-from-72% p-0">
                 <LandingPacketFeed />
               </FramePanel>
             </Frame>
@@ -136,8 +130,8 @@ export function LandingFeatures(): ReactElement {
                   {bars.map((h, i) => (
                     <span
                       key={`${h}-${i}`}
-                      className="min-w-0 flex-1 rounded-sm bg-accent-500/80"
-                      style={{ height: `${h}%` }}
+                      className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
+                      style={{ "--fill": `${h}%` }}
                     />
                   ))}
                 </div>

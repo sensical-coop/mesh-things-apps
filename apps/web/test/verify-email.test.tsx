@@ -1,6 +1,6 @@
+import type { OwnerProfile } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerProfile } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -9,11 +9,12 @@ import { API, server, signedOut } from "./server.ts";
 
 afterEach(() => vi.useRealTimers());
 
-const pending = (sentAt: string | null) => ownerProfile({ is_active: false, email_verified_at: null, email_verification_sent_at: sentAt });
+const pending = (sentAt: string | null) =>
+  ownerProfile({ is_active: false, email_verified_at: null, email_verification_sent_at: sentAt });
 
 /** A signed-in owner whose email is not verified yet; `resends` collects each resend request. */
 function pendingOwner(owner: OwnerProfile) {
-  const resends: unknown[] = [];
+  const resends: Array<unknown> = [];
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(owner)),
     http.post(`${API}/owners/me/resend-verification`, async ({ request }) => {
@@ -91,7 +92,9 @@ test("the resend button unlocks once the cooldown has passed and posts the reque
 
 test("a failed resend explains itself", async () => {
   pendingOwner(pending(null));
-  server.use(http.post(`${API}/owners/me/resend-verification`, () => HttpResponse.json({ detail: "x" }, { status: 429 })));
+  server.use(
+    http.post(`${API}/owners/me/resend-verification`, () => HttpResponse.json({ detail: "x" }, { status: 429 })),
+  );
   renderApp("/verify-pending");
 
   await userEvent.setup().click(await screen.findByRole("button", { name: "Resend email" }));

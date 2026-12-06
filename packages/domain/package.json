@@ -21,8 +21,8 @@
     "./export/*": "./src/export/*.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",

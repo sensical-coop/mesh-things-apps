@@ -1,8 +1,9 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiDeleteBinLine } from "@remixicon/react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -15,11 +16,11 @@ import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-detail
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { DeleteBlueprintDialog } from "@/features/blueprint/ui/delete-blueprint-dialog";
 import { VersionSummary } from "@/features/blueprint/ui/version-summary";
-import { useFormatters } from "@/hooks/use-formatters";
-import { pageHeadingClass } from "@/lib/page-heading";
-import { isNotFoundError } from "@/lib/not-found";
-import { routes } from "@/router";
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useFormatters } from "@/hooks/use-formatters";
+import { isNotFoundError } from "@/lib/not-found";
+import { pageHeadingClass } from "@/lib/page-heading";
+import { routes } from "@/router";
 
 /** One blueprint and its versions, newest first. Versions are immutable: changing steps adds one. */
 export function BlueprintPage(): ReactElement {
@@ -30,7 +31,9 @@ export function BlueprintPage(): ReactElement {
   const { me, meId, ownerName } = useOwnerDirectory();
   const blueprint = useBlueprintQuery(blueprintId);
   useBreadcrumbLabel(blueprint.data?.name);
-  if (isNotFoundError(blueprint.error)) throw notFound();
+  if (isNotFoundError(blueprint.error)) {
+    throw notFound();
+  }
   const versions = useBlueprintVersionsQuery(blueprintId);
   const [editing, setEditing] = useState(false);
   const [addingVersion, setAddingVersion] = useState(false);
@@ -93,7 +96,10 @@ export function BlueprintPage(): ReactElement {
             ? formatMessage({ id: "page.blueprint.ownerGone", defaultMessage: "Its owner deleted their account." })
             : row.owner_id === meId
               ? null
-              : formatMessage({ id: "page.blueprint.ownedBy", defaultMessage: "By {owner}." }, { owner: ownerName(row.owner_id) })}
+              : formatMessage(
+                  { id: "page.blueprint.ownedBy", defaultMessage: "By {owner}." },
+                  { owner: ownerName(row.owner_id) },
+                )}
         </p>
       ) : null}
       <div className="flex flex-col gap-6">
@@ -113,7 +119,10 @@ export function BlueprintPage(): ReactElement {
                       { id: "page.blueprint.version.latest", defaultMessage: "Version {number} (latest)" },
                       { number: version.number },
                     )
-                  : formatMessage({ id: "page.blueprint.version.title", defaultMessage: "Version {number}" }, { number: version.number })}
+                  : formatMessage(
+                      { id: "page.blueprint.version.title", defaultMessage: "Version {number}" },
+                      { number: version.number },
+                    )}
               </FrameTitle>
               <FrameDescription>
                 {formatMessage(

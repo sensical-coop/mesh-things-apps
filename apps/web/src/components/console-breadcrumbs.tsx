@@ -1,17 +1,18 @@
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { cx } from "@mtt/ui/utils";
 import {
   Breadcrumb,
   BreadcrumbItem,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@mtt/ui/components/ui/breadcrumb";
-import { cx } from "@mtt/ui/utils";
+} from "@mtt/ui/vendor/shadcn/breadcrumb";
 import { RiSideBarLine } from "@remixicon/react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Fragment, type ReactElement } from "react";
+import { Fragment } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { type BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
+import type { BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
 
@@ -67,7 +68,9 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
                 <BreadcrumbSeparator className="hidden text-text-tertiary md:inline-flex">/</BreadcrumbSeparator>
                 <BreadcrumbItem className={cx("min-w-0 shrink", !last && "hidden md:inline-flex")}>
                   {last ? (
-                    <BreadcrumbPage className="min-w-0 truncate text-body-medium text-text-primary">{crumb.label}</BreadcrumbPage>
+                    <BreadcrumbPage className="min-w-0 truncate text-body-medium text-text-primary">
+                      {crumb.label}
+                    </BreadcrumbPage>
                   ) : (
                     <Link
                       to={crumb.to}

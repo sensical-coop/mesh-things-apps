@@ -13,8 +13,8 @@ export function RouteStrip({
   active,
   nodeName,
 }: {
-  towards: number[];
-  snrs: (number | null)[];
+  towards: Array<number>;
+  snrs: Array<number | null>;
   complete: boolean;
   active: boolean;
   nodeName: (node: number) => string;
@@ -28,8 +28,11 @@ export function RouteStrip({
           <span key={`${node}-${index}`} className="flex items-center">
             {index > 0 ? (
               <span
-                className={cx("h-0.5 w-4 rounded-full", snr == null ? "bg-separator-border" : active ? "bg-route" : "bg-accent-500")}
-                style={snr == null ? undefined : { opacity: 0.3 + 0.7 * snrStrength(snr) }}
+                className={cx(
+                  "h-0.5 w-4 rounded-full opacity-(--strength)",
+                  snr == null ? "bg-separator-border" : active ? "bg-route" : "bg-accent-500",
+                )}
+                style={snr == null ? undefined : { "--strength": 0.3 + 0.7 * snrStrength(snr) }}
               />
             ) : null}
             <span

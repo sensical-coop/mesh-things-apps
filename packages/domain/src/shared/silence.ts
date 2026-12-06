@@ -5,9 +5,13 @@ export function isSilent(
   nowMs = Date.now(),
   missed = 5,
 ): boolean {
-  if (!lastSeen) return true;
+  if (!lastSeen) {
+    return true;
+  }
   const intervalMs = (publishIntervalSeconds && publishIntervalSeconds > 0 ? publishIntervalSeconds : 300) * 1000;
   const seen = Date.parse(lastSeen);
-  if (!Number.isFinite(seen)) return true;
+  if (!Number.isFinite(seen)) {
+    return true;
+  }
   return seen + missed * intervalMs < nowMs;
 }

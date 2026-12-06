@@ -1,20 +1,21 @@
 import type { DeviceRead, MeshRelay } from "@mtt/contracts";
-import { EChartsGraphChart } from "@mtt/ui/components/evilcharts/charts/echarts-graph-chart";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { EChartsGraphChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-graph-chart";
 import { RiMapLine, RiShareLine } from "@remixicon/react";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useNavigate } from "@tanstack/react-router";
-import { routes } from "@/router";
-import { type ReactElement, useMemo, useState } from "react";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
+import { tokenColor } from "@/lib/token-color";
+import { routes } from "@/router";
 import {
-  type MeshStatsRange,
   hullAreaKm2,
   linkGraph,
   nodeHex,
@@ -24,15 +25,16 @@ import {
   snrStrength,
   UNKNOWN_NODE,
 } from "../model";
-import { tokenColor } from "@/lib/token-color";
+import type { MeshStatsRange } from "../model";
 import { useMeshLinksQuery, useMeshTraceroutesQuery } from "../queries";
 import { LinkList } from "./link-list";
 import { LinksMap } from "./links-map";
 import { LongestLinksFrame } from "./longest-links-frame";
 import { RelaysList } from "./relays-list";
 import { TopologyKpis } from "./topology-kpis";
+import { TopologySidePanel } from "./topology-side-panel";
+import type { TopologyPanel } from "./topology-side-panel";
 import { TracerouteKpis } from "./traceroute-kpis";
-import { type TopologyPanel, TopologySidePanel } from "./topology-side-panel";
 import { TraceroutePanel } from "./traceroute-panel";
 
 const TRACEROUTE_PAGE = 20;
@@ -47,8 +49,8 @@ export function TopologySection({
 }: {
   meshId: string;
   range: MeshStatsRange;
-  devices: DeviceRead[];
-  relays: MeshRelay[];
+  devices: Array<DeviceRead>;
+  relays: Array<MeshRelay>;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const navigate = useNavigate();
@@ -67,7 +69,9 @@ export function TopologySection({
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const nodeName = (node: number) => {
     const device = byNode.get(node);
-    if (device) return deviceTitle(device);
+    if (device) {
+      return deviceTitle(device);
+    }
     return node === UNKNOWN_NODE
       ? formatMessage({ id: "page.meshes.detail.network.unknownNode", defaultMessage: "Unknown relay" })
       : nodeHex(node);
@@ -110,11 +114,11 @@ export function TopologySection({
     setSelected(null);
     setSelectedLink((current) => (current === key ? null : key));
   };
-  const sidePanel = (className: string) => (
+  const sidePanel = (fullScreen: boolean) => (
     <TopologySidePanel
       value={panel}
       onValueChange={setPanel}
-      className={className}
+      className={fullScreen ? "min-h-96 lg:h-full" : "max-h-152"}
       panels={{
         traceroutes: {
           label: formatMessage({ id: "page.meshes.detail.network.traceroutes.title", defaultMessage: "Traceroutes" }),
@@ -178,12 +182,19 @@ export function TopologySection({
           highlightColor={tokenColor("--color-cyan-500", "#06b6d4")}
           onNodeClick={(id) => {
             const device = byNode.get(Number(id));
-            if (device) void navigate({ to: routes.device, params: { deviceUuid: device.uuid } });
+            if (device) {
+              void navigate({ to: routes.device, params: { deviceUuid: device.uuid } });
+            }
           }}
         />
       </div>
     ) : !pairs.length || !positions.size ? (
-      <div className={cx("oa-squircle-inset flex items-center justify-center bg-background-secondary-default p-6", className)}>
+      <div
+        className={cx(
+          "oa-squircle-inset flex items-center justify-center bg-background-secondary-default p-6",
+          className,
+        )}
+      >
         <StatusCopy>
           {pairs.length
             ? formatMessage({
@@ -237,7 +248,7 @@ export function TopologySection({
               <FullScreenDialog title={linksTitle}>
                 <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_24rem]">
                   {linksView("h-full min-h-96")}
-                  {sidePanel("min-h-96 lg:h-full")}
+                  {sidePanel(true)}
                 </div>
               </FullScreenDialog>
             </>
@@ -250,7 +261,7 @@ export function TopologySection({
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
               {linksView("h-[38rem]")}
-              {sidePanel("max-h-[38rem]")}
+              {sidePanel(false)}
             </div>
             {hidden > 0 && positions.size > 0 && !graph ? (
               <p className={caption}>

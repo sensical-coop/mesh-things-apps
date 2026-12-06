@@ -1,16 +1,16 @@
+import type { OwnerProfile, SourceRead } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerProfile, SourceRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { ownerProfile } from "./fixtures.ts";
 import { device, mesh } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
+import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
-function console_(owner: OwnerProfile, sources: SourceRead[], meshes = [mesh()]) {
+function console_(owner: OwnerProfile, sources: Array<SourceRead>, meshes = [mesh()]) {
   const state = { sources, sourceListings: 0 };
   server.use(
     // A self-hosted instance (no terms), so "Add source" opens the form straight away.
@@ -56,18 +56,25 @@ test("a member is sent back to the meshes instead of the sources", async () => {
   expect(screen.queryByText("Valencia bridge")).toBeNull();
 });
 
-test.each<"operator" | "superuser">(["operator", "superuser"])("a %s sees their sources with the meshes attached to each", async (role) => {
-  console_(ownerProfile(role === "superuser" ? { is_superuser: true } : { role }), [source(), source({ id: "10000000-0000-4000-8000-000000000002", label: "Idle", topic: "msh/US/#" })], [
-    mesh({ source_id: "10000000-0000-4000-8000-000000000001" }),
-    mesh({ id: "20000000-0000-4000-8000-000000000002", source_id: "10000000-0000-4000-8000-000000000001" }),
-  ]);
-  renderApp("/console/sources");
+test.each<"operator" | "superuser">(["operator", "superuser"])(
+  "a %s sees their sources with the meshes attached to each",
+  async (role) => {
+    console_(
+      ownerProfile(role === "superuser" ? { is_superuser: true } : { role }),
+      [source(), source({ id: "10000000-0000-4000-8000-000000000002", label: "Idle", topic: "msh/US/#" })],
+      [
+        mesh({ source_id: "10000000-0000-4000-8000-000000000001" }),
+        mesh({ id: "20000000-0000-4000-8000-000000000002", source_id: "10000000-0000-4000-8000-000000000001" }),
+      ],
+    );
+    renderApp("/console/sources");
 
-  const row = (await screen.findByText("Valencia bridge")).closest("tr")!;
-  expect(within(row).getByText("mqtt.example.org:1883")).toBeTruthy();
-  expect(within(row).getByText("2")).toBeTruthy();
-  expect(within(screen.getByText("Idle").closest("tr")!).getByText("0")).toBeTruthy();
-});
+    const row = (await screen.findByText("Valencia bridge")).closest("tr")!;
+    expect(within(row).getByText("mqtt.example.org:1883")).toBeTruthy();
+    expect(within(row).getByText("2")).toBeTruthy();
+    expect(within(screen.getByText("Idle").closest("tr")!).getByText("0")).toBeTruthy();
+  },
+);
 
 test("an operator with no sources is invited to add one", async () => {
   console_(operator(), []);
@@ -79,7 +86,7 @@ test("an operator with no sources is invited to add one", async () => {
 test("refuses a server without a port or a $SYS topic and sends nothing", async () => {
   console_(operator(), []);
   let created = 0;
-  server.use(http.post(`${API}/sources`, () => (created += 1, HttpResponse.json(source(), { status: 201 }))));
+  server.use(http.post(`${API}/sources`, () => ((created += 1), HttpResponse.json(source(), { status: 201 }))));
   renderApp("/console/sources");
   const user = await openAddDialog();
 
@@ -104,8 +111,13 @@ test("refuses an out-of-range port", async () => {
 
 test("adds a source with the trimmed server and topic, closes, and shows the refreshed list", async () => {
   const state = console_(operator(), []);
-  const sent: unknown[] = [];
-  const created = source({ id: "10000000-0000-4000-8000-000000000009", label: "Madrid", server: "mqtt.madrid.test:8883", topic: "msh/ES/#" });
+  const sent: Array<unknown> = [];
+  const created = source({
+    id: "10000000-0000-4000-8000-000000000009",
+    label: "Madrid",
+    server: "mqtt.madrid.test:8883",
+    topic: "msh/ES/#",
+  });
   server.use(
     http.post(`${API}/sources`, async ({ request }) => {
       sent.push(await request.json());
@@ -122,7 +134,16 @@ test("adds a source with the trimmed server and topic, closes, and shows the ref
 
   await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
   expect(sent).toEqual([
-    { label: "Madrid", server: "mqtt.madrid.test:8883", ssl: true, username: null, password: null, topic: "msh/ES/#", qos: 1, terms_locale: "en" },
+    {
+      label: "Madrid",
+      server: "mqtt.madrid.test:8883",
+      ssl: true,
+      username: null,
+      password: null,
+      topic: "msh/ES/#",
+      qos: 1,
+      terms_locale: "en",
+    },
   ]);
   expect(await screen.findByText(/Madrid was added/)).toBeTruthy();
   expect(await screen.findByText("mqtt.madrid.test:8883")).toBeTruthy();
@@ -132,7 +153,9 @@ test("adds a source with the trimmed server and topic, closes, and shows the ref
 test("shows the API's field error and keeps the dialog open", async () => {
   console_(operator(), []);
   server.use(
-    http.post(`${API}/sources`, () => HttpResponse.json({ server: ["This broker is already bridged."] }, { status: 400 })),
+    http.post(`${API}/sources`, () =>
+      HttpResponse.json({ server: ["This broker is already bridged."] }, { status: 400 }),
+    ),
   );
   renderApp("/console/sources");
   const user = await openAddDialog();
@@ -160,7 +183,7 @@ test("a source used by meshes cannot be deleted: the meshes are listed and nothi
   const used = source();
   console_(operator(), [used], [mesh({ source_id: used.id, label: "Rooftop" })]);
   let deleted = 0;
-  server.use(http.delete(`${API}/sources/${used.id}`, () => (deleted += 1, new HttpResponse(null, { status: 204 }))));
+  server.use(http.delete(`${API}/sources/${used.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))));
   renderApp("/console/sources");
   const user = userEvent.setup();
 

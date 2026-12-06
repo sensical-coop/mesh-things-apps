@@ -1,4 +1,5 @@
-import { EChartsBarChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-bar-chart";
+import { EChartsBarChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
@@ -15,7 +16,7 @@ export function LongestLinksFrame({
   pairs,
   nodeName,
 }: {
-  pairs: LinkPair[];
+  pairs: Array<LinkPair>;
   nodeName: (node: number) => string;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
@@ -45,7 +46,7 @@ export function LongestLinksFrame({
       })}
     >
       {rows.length ? (
-        <div style={{ height: rows.length * ROW_PX + 48 }}>
+        <div className="h-(--chart-height)" style={{ "--chart-height": `${rows.length * ROW_PX + 48}px` }}>
           <ol aria-label={title} className="sr-only">
             {rows.map((row) => (
               <li key={row.key}>{`${row.label}: ${formatNumber(row.km)} km`}</li>

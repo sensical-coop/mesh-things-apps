@@ -1,15 +1,15 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { Navigate } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
+import { Navigate } from "@tanstack/react-router";
+import type { ReactElement, ReactNode } from "react";
+import { FormattedMessage, useIntl } from "react-intl";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useMeQuery } from "@/features/auth/queries";
-import { useLogout } from "@/features/auth/use-logout";
 import { isOwnerSession } from "@/features/auth/session";
 import { ResendVerificationButton } from "@/features/auth/ui/resend-verification-button";
+import { useLogout } from "@/features/auth/use-logout";
 import { routes } from "@/router";
 
 export function VerifyPendingPage(): ReactElement {
@@ -17,9 +17,15 @@ export function VerifyPendingPage(): ReactElement {
   const me = useMeQuery();
   const logout = useLogout();
 
-  if (me.isPending) return <div className="min-h-svh bg-background-full" />;
-  if (me.error) return <Navigate to={routes.signup} />;
-  if (isOwnerSession(me)) return <Navigate to={routes.meshes} />;
+  if (me.isPending) {
+    return <div className="min-h-svh bg-background-full" />;
+  }
+  if (me.error) {
+    return <Navigate to={routes.signup} />;
+  }
+  if (isOwnerSession(me)) {
+    return <Navigate to={routes.meshes} />;
+  }
 
   return (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">

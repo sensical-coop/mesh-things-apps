@@ -1,12 +1,13 @@
 import type { Algorithm, DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { formatUnit } from "@mtt/domain/measurement/unit";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@mtt/ui/components/ui/dropdown-menu";
+} from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiArrowRightLine,
   RiDeleteBinLine,
@@ -18,24 +19,24 @@ import {
 } from "@remixicon/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { formatUnit } from "@mtt/domain/measurement/unit";
-import { errorMessages } from "@/lib/api-errors";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessing-channel";
 import { PostprocessingStateChip } from "@/features/postprocessing/ui/postprocessing-state-chip";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
+import { errorMessages } from "@/lib/api-errors";
 import { channelShortName } from "@/lib/measurement";
 import { routes } from "@/router";
 
 export type PostprocessingItemProps = {
   deviceUuid: string;
   postprocessing: DevicePostprocessing;
-  measurements: readonly DeviceMeasurement[];
-  algorithms: readonly Algorithm[];
+  measurements: ReadonlyArray<DeviceMeasurement>;
+  algorithms: ReadonlyArray<Algorithm>;
   /** The blueprint's newest version number, when the caller can see the blueprint. */
   latestVersion: number | undefined;
   canEdit: boolean;
@@ -59,10 +60,8 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
-  const version = useQuery(
-    blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version),
-  );
-  const [refused, setRefused] = useState<string[]>([]);
+  const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
+  const [refused, setRefused] = useState<Array<string>>([]);
   const toggle = useMutation({
     ...postprocessingRepository.update(),
     onSuccess: () => {
@@ -86,7 +85,9 @@ export function PostprocessingItem({
           >
             {postprocessing.blueprint_name}
           </Link>
-          <span className="text-caption-1-regular text-text-tertiary tabular-nums">v{postprocessing.blueprint_version}</span>
+          <span className="text-caption-1-regular text-text-tertiary tabular-nums">
+            v{postprocessing.blueprint_version}
+          </span>
           <PostprocessingStateChip postprocessing={postprocessing} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
@@ -161,22 +162,22 @@ export function PostprocessingItem({
             {formatMessage({ id: "feature.postprocessing.item.reads", defaultMessage: "Inputs" })}
           </p>
           <ul className="flex flex-col gap-1.5">
-          {slots.map((slot) => {
-            const bound = postprocessing.input_bindings[slot];
-            const row = bound ? byId.get(bound) : undefined;
-            return (
-              <PostprocessingChannel
-                key={slot}
-                name={
-                  row
-                    ? (row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel))
-                    : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
-                }
-                detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}
-                missing={!row}
-              />
-            );
-          })}
+            {slots.map((slot) => {
+              const bound = postprocessing.input_bindings[slot];
+              const row = bound ? byId.get(bound) : undefined;
+              return (
+                <PostprocessingChannel
+                  key={slot}
+                  name={
+                    row
+                      ? (row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel))
+                      : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
+                  }
+                  detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}
+                  missing={!row}
+                />
+              );
+            })}
           </ul>
         </div>
         <RiArrowRightLine aria-hidden className="mt-7 hidden size-4 text-text-tertiary sm:block" />
@@ -185,18 +186,21 @@ export function PostprocessingItem({
             {formatMessage({ id: "feature.postprocessing.item.writes", defaultMessage: "Outputs" })}
           </p>
           <ul className="flex flex-col gap-1.5">
-          {postprocessing.outputs.map((output) => (
-            <PostprocessingChannel
-              key={output.measurement_id}
-              name={output.unit ? `${output.field_name} (${formatUnit(output.unit)})` : output.field_name}
-              detail={output.channel}
-            />
-          ))}
+            {postprocessing.outputs.map((output) => (
+              <PostprocessingChannel
+                key={output.measurement_id}
+                name={output.unit ? `${output.field_name} (${formatUnit(output.unit)})` : output.field_name}
+                detail={output.channel}
+              />
+            ))}
           </ul>
         </div>
       </div>
       {postprocessing.problems.length ? (
-        <ul role="status" className="flex flex-col gap-1 rounded-lg border border-warning-border bg-warning-background px-3 py-2">
+        <ul
+          role="status"
+          className="flex flex-col gap-1 rounded-lg border border-warning-border bg-warning-background px-3 py-2"
+        >
           {postprocessing.problems.map((problem) => (
             <li key={problem} className="flex items-start gap-2 text-caption-1-regular text-status-yellow-text">
               <RiErrorWarningLine aria-hidden className="mt-0.5 size-3.5 shrink-0" />

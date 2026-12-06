@@ -1,22 +1,24 @@
-import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
-import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
+import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { parseAsString, useQueryState } from "nuqs";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
-import { useVariantCatalogQuery } from "@/features/device/queries";
+import { PanelFrame } from "@/components/panel-frame";
+import { SkeletonRows } from "@/components/skeleton-rows";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { StatusCopy } from "@/components/status-copy";
+import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
+import { useVariantCatalogQuery } from "@/features/device/queries";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshesQuery } from "@/features/mesh/queries";
-import { useMe } from "@/features/auth/use-me";
-import { StatusCopy } from "@/components/status-copy";
-import { SkeletonRows } from "@/components/skeleton-rows";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { PanelFrame } from "@/components/panel-frame";
-import { MeshAlarmsList } from "./mesh-alarms-list";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
+import { useSmartFilters } from "@/hooks/use-smart-filters";
+import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
+import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
+import { MeshAlarmsList } from "./mesh-alarms-list";
 
 // One mesh at a time, its devices collapsed until opened: listing every device's channels
 // up front cost two requests per device and ran a large mesh into the API's rate limit.
@@ -41,7 +43,7 @@ export function AlarmsPage(): ReactElement {
   const variants = useVariantCatalogQuery(me != null);
 
   const variantOptions = useTelemetryVariantOptions();
-  const specs = useMemo<FilterSpec[]>(
+  const specs = useMemo<Array<FilterSpec>>(
     () => [
       {
         key: "label",
@@ -131,7 +133,11 @@ export function AlarmsPage(): ReactElement {
           {current ? (
             <>
               <div className="flex flex-wrap items-center gap-3">
-                <MeshPicker meshes={editableMeshes} value={current.id} onChange={(meshId) => void setSelected(meshId)} />
+                <MeshPicker
+                  meshes={editableMeshes}
+                  value={current.id}
+                  onChange={(meshId) => void setSelected(meshId)}
+                />
                 <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
               </div>
               {devices.isPending ? <SkeletonRows rows={3} /> : null}

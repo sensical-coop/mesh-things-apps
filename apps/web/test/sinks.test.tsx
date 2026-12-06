@@ -1,26 +1,44 @@
+import type { DeviceRead, Mesh, OwnerProfile, SinkRead } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { DeviceRead, Mesh, OwnerProfile, SinkRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { ownerProfile } from "./fixtures.ts";
 import { device, mesh, serveShell, STRANGER_ID } from "./fixtures-data.ts";
 import { sink, sinkCredentials } from "./fixtures-sources.ts";
+import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const MINE = mesh({ id: "20000000-0000-4000-8000-000000000001", label: "Rooftop" });
 const MINE_NODE = device({ uuid: "30000000-0000-4000-8000-000000000001", mesh_id: MINE.id, name: "Roof node" });
-const MINE_NODE_2 = device({ uuid: "30000000-0000-4000-8000-000000000002", node_id: 2, mesh_id: MINE.id, name: "Roof node 2" });
+const MINE_NODE_2 = device({
+  uuid: "30000000-0000-4000-8000-000000000002",
+  node_id: 2,
+  mesh_id: MINE.id,
+  name: "Roof node 2",
+});
 const THEIRS = mesh({ id: "20000000-0000-4000-8000-000000000002", label: "Neighbour", owner_id: STRANGER_ID });
-const THEIR_NODE = device({ uuid: "30000000-0000-4000-8000-000000000003", node_id: 3, mesh_id: THEIRS.id, name: "Their node" });
+const THEIR_NODE = device({
+  uuid: "30000000-0000-4000-8000-000000000003",
+  node_id: 3,
+  mesh_id: THEIRS.id,
+  name: "Their node",
+});
 const SECOND = mesh({ id: "20000000-0000-4000-8000-000000000003", label: "Garden" });
-const SECOND_NODE = device({ uuid: "30000000-0000-4000-8000-000000000004", node_id: 4, mesh_id: SECOND.id, name: "Garden node" });
+const SECOND_NODE = device({
+  uuid: "30000000-0000-4000-8000-000000000004",
+  node_id: 4,
+  mesh_id: SECOND.id,
+  name: "Garden node",
+});
 
 function console_(
   owner: OwnerProfile,
-  sinks: SinkRead[],
-  { meshes = [MINE, THEIRS, SECOND], devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE] }: { meshes?: Mesh[]; devices?: DeviceRead[] } = {},
+  sinks: Array<SinkRead>,
+  {
+    meshes = [MINE, THEIRS, SECOND],
+    devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE],
+  }: { meshes?: Array<Mesh>; devices?: Array<DeviceRead> } = {},
 ) {
   const state = { sinks, sinkListings: 0 };
   serveShell(meshes);
@@ -105,7 +123,7 @@ test("a superuser is offered every mesh", async () => {
 test("a sink with no stream ticked is refused and nothing is sent", async () => {
   console_(operator(), []);
   let created = 0;
-  server.use(http.post(`${API}/sinks`, () => (created += 1, HttpResponse.json(sinkCredentials(), { status: 201 }))));
+  server.use(http.post(`${API}/sinks`, () => ((created += 1), HttpResponse.json(sinkCredentials(), { status: 201 }))));
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
 
@@ -118,7 +136,7 @@ test("a sink with no stream ticked is refused and nothing is sent", async () => 
 
 test("sends the streams in canonical order and a ticked mesh without its own devices", async () => {
   const state = console_(operator(), []);
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/sinks`, async ({ request }) => {
       sent.push(await request.json());
@@ -149,7 +167,7 @@ test("sends the streams in canonical order and a ticked mesh without its own dev
 
 test("a blank label is sent as null", async () => {
   console_(operator(), []);
-  const sent: Record<string, unknown>[] = [];
+  const sent: Array<Record<string, unknown>> = [];
   server.use(
     http.post(`${API}/sinks`, async ({ request }) => {
       sent.push((await request.json()) as Record<string, unknown>);
@@ -193,14 +211,18 @@ test("a broker failure on create is explained, with the API's detail", async () 
 
   await user.click(create(dialog));
 
-  expect(await within(dialog).findByText(/The broker could not be set up, so the sink was not created\. Broker offline\./)).toBeTruthy();
+  expect(
+    await within(dialog).findByText(/The broker could not be set up, so the sink was not created\. Broker offline\./),
+  ).toBeTruthy();
 });
 
 test("a sink that still sends meshes cannot be deleted, only edited", async () => {
   const attached = sink({ mesh_ids: [MINE.id] });
   console_(operator(), [attached]);
   let deleted = 0;
-  server.use(http.delete(`${API}/sinks/${attached.id}`, () => (deleted += 1, new HttpResponse(null, { status: 204 }))));
+  server.use(
+    http.delete(`${API}/sinks/${attached.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))),
+  );
   renderApp("/console/sinks");
   const user = userEvent.setup();
 

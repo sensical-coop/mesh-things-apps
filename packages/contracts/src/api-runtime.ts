@@ -12,7 +12,9 @@ function readCookie(name: string): string | undefined {
   // Compared literally: the name comes from configuration and may hold regex characters.
   for (const pair of document.cookie.split("; ")) {
     const separator = pair.indexOf("=");
-    if (separator !== -1 && pair.slice(0, separator) === name) return decodeURIComponent(pair.slice(separator + 1));
+    if (separator !== -1 && pair.slice(0, separator) === name) {
+      return decodeURIComponent(pair.slice(separator + 1));
+    }
   }
   return undefined;
 }
@@ -20,8 +22,12 @@ function readCookie(name: string): string | undefined {
 /** What a failed request throws: DRF's body with the HTTP status put on it. */
 function toApiError(body: unknown, status: number): unknown {
   // DRF answers some refusals with a bare list of messages: those belong to no field.
-  if (Array.isArray(body)) return { non_field_errors: body, status };
-  if (typeof body === "object" && body !== null) return { ...body, status };
+  if (Array.isArray(body)) {
+    return { non_field_errors: body, status };
+  }
+  if (typeof body === "object" && body !== null) {
+    return { ...body, status };
+  }
   return { detail: typeof body === "string" && body ? body : "Request failed", status };
 }
 
@@ -30,8 +36,12 @@ export type ErrorType<_Body> = Error | { status?: number; detail?: string; [key:
 
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text();
-  if (!text) return undefined;
-  if (!response.headers.get("content-type")?.includes("json")) return text;
+  if (!text) {
+    return undefined;
+  }
+  if (!response.headers.get("content-type")?.includes("json")) {
+    return text;
+  }
   return JSON.parse(text);
 }
 
@@ -44,13 +54,19 @@ export async function apiFetch<T>(url: string, options: RequestInit & { schema?:
   const headers = new Headers(init.headers);
   if (!SAFE_METHODS.has((init.method ?? "GET").toUpperCase())) {
     // Django sets the cookie on any GET to this route; a visitor's first write has none yet.
-    if (readCookie(CSRF_COOKIE_NAME) === undefined) await fetch(`${API_URL}/owners/csrf-cookie`, { credentials: "include" });
+    if (readCookie(CSRF_COOKIE_NAME) === undefined) {
+      await fetch(`${API_URL}/owners/csrf-cookie`, { credentials: "include" });
+    }
     const token = readCookie(CSRF_COOKIE_NAME);
-    if (token) headers.set(CSRF_HEADER_NAME, token);
+    if (token) {
+      headers.set(CSRF_HEADER_NAME, token);
+    }
   }
   const response = await fetch(`${API_URL}${url}`, { ...init, headers, credentials: "include" });
   const body = await readBody(response);
-  if (!response.ok) throw toApiError(body, response.status);
+  if (!response.ok) {
+    throw toApiError(body, response.status);
+  }
   // Orval types each operation's T from the same spec the schema comes from.
   return (schema ? schema.parse(body) : body) as T;
 }

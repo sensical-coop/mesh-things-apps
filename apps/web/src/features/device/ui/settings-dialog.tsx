@@ -1,19 +1,20 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { parseCoordinate } from "@mtt/domain/device/Coordinate";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
-import { deviceRepository } from "@/features/device/repository";
-import { parseCoordinate } from "@mtt/domain/device/Coordinate";
 import { deviceTitle } from "@/features/device/model";
+import { deviceRepository } from "@/features/device/repository";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
+import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function DeviceSettingsDialog({
@@ -99,7 +100,8 @@ export function DeviceSettingsDialog({
             label={formatMessage({ id: "feature.device.settingsDialog.allowed", defaultMessage: "Allowed" })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.allowedHint",
-              defaultMessage: "Only allowed devices have their packets decoded and stored. Disallow a device before moving it to another mesh.",
+              defaultMessage:
+                "Only allowed devices have their packets decoded and stored. Disallow a device before moving it to another mesh.",
             })}
             defaultChecked={device.is_allowed}
           />
@@ -121,8 +123,7 @@ export function DeviceSettingsDialog({
             })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.alarmsHint",
-              defaultMessage:
-                "Per-channel detectors are configured separately.",
+              defaultMessage: "Per-channel detectors are configured separately.",
             })}
             defaultChecked={device.absence_detection_enabled}
           />
@@ -159,7 +160,8 @@ export function DeviceSettingsDialog({
             label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.latitudeHint",
-              defaultMessage: "Decimal degrees, -90 to 90. Overrides the position the node reports. Leave both blank to use it.",
+              defaultMessage:
+                "Decimal degrees, -90 to 90. Overrides the position the node reports. Leave both blank to use it.",
             })}
             error={fieldErrors.latitude}
           >

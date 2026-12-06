@@ -1,13 +1,14 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@mtt/ui/components/ui/dropdown-menu";
+} from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import { RiArchiveLine, RiBellLine, RiMoreLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
@@ -62,7 +63,13 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
         </DropdownMenuContent>
       </DropdownMenu>
       {dialog === "alarms" ? (
-        <AlarmDetectorsDialog open onClose={() => setDialog(null)} deviceUuid={device.uuid} channel={channel} label={label} />
+        <AlarmDetectorsDialog
+          open
+          onClose={() => setDialog(null)}
+          deviceUuid={device.uuid}
+          channel={channel}
+          label={label}
+        />
       ) : null}
       {dialog === "archive" ? <ArchiveSettingsDialog device={device} open onClose={() => setDialog(null)} /> : null}
     </>

@@ -1,6 +1,6 @@
+import type { ArchiveManifest, Export, ExportRequest, OwnerProfile } from "@mtt/contracts";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ArchiveManifest, Export, ExportRequest, OwnerProfile } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
@@ -21,8 +21,11 @@ const operator = () => ownerProfile({ role: "operator" });
 const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 
 /** The archive page's routes for `me`; returns the bodies POSTed to the mesh's exports. */
-function serve(me: OwnerProfile, opts: { archived?: string[]; exports?: Export[]; manifestStatus?: number } = {}) {
-  const sent: ExportRequest[] = [];
+function serve(
+  me: OwnerProfile,
+  opts: { archived?: Array<string>; exports?: Array<Export>; manifestStatus?: number } = {},
+) {
+  const sent: Array<ExportRequest> = [];
   serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
@@ -76,7 +79,12 @@ test("only Parquet exports are listed, and a ready one links to its file", async
   serve(operator(), {
     exports: [
       exportRow({ format: "parquet", url: "http://files.test/p.zip" }),
-      exportRow({ id: "30000000-0000-4000-8000-000000000002", format: "csv", filename: "c.zip", url: "http://files.test/c.zip" }),
+      exportRow({
+        id: "30000000-0000-4000-8000-000000000002",
+        format: "csv",
+        filename: "c.zip",
+        url: "http://files.test/c.zip",
+      }),
     ],
   });
   renderApp("/console/archive");
@@ -89,7 +97,9 @@ test("only Parquet exports are listed, and a ready one links to its file", async
 test("a refusal from the API is shown", async () => {
   serve(operator());
   server.use(
-    http.post(`${API}/readings/meshes/:meshId/exports`, () => HttpResponse.json({ detail: "Throttled" }, { status: 429 })),
+    http.post(`${API}/readings/meshes/:meshId/exports`, () =>
+      HttpResponse.json({ detail: "Throttled" }, { status: 429 }),
+    ),
   );
   renderApp("/console/archive");
 

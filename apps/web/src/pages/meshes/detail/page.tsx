@@ -1,5 +1,10 @@
-import { type DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import type { DeviceRead } from "@mtt/contracts";
+import { matchesListQuery } from "@mtt/contracts/list-filter";
+import { isSilent } from "@mtt/domain/shared/silence";
+import { DataTable } from "@mtt/ui/components/data-table";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import {
   RiAddLine,
   RiBroadcastLine,
@@ -10,65 +15,63 @@ import {
   RiTimeLine,
   RiUserStarLine,
 } from "@remixicon/react";
-import { type ReactElement, useMemo, useState } from "react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
-import { useIntl } from "react-intl";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
-import { useSmartFilters, type FilterSpec } from "@/hooks/use-smart-filters";
-import { createFilterQuery, createFilterRule } from "@mtt/ui/components/reui/filters/filters-query";
-import { isSilent } from "@mtt/domain/shared/silence";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
-import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
-import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
-import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive } from "@/features/device/model";
-import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
-import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { useFormatters } from "@/hooks/use-formatters";
-import { isNotFoundError } from "@/lib/not-found";
-import { routes } from "@/router";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { ListFrame } from "@/components/list-frame";
+import { PanelFrame } from "@/components/panel-frame";
+import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatusCopy } from "@/components/status-copy";
-import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
-import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
-import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
-import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
-import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
-import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
-import { MeshProtocolChip } from "@/features/mesh/ui/mesh-protocol-chip";
-import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
-import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
-import { useMeshTermsQuery } from "@/features/terms/queries";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { useSourcesQuery } from "@/features/source/queries";
-import { FleetMap } from "@/features/mesh/ui/fleet-map";
-import { FullScreenDialog } from "@/components/full-screen-dialog";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
+import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive } from "@/features/device/model";
+import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
+import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
+import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
+import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
+import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
 import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
-import { PanelFrame } from "@/components/panel-frame";
-import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
-import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
-import { MeshAttentionPanel, type DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
+import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
+import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
+import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
+import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
+import { FleetMap } from "@/features/mesh/ui/fleet-map";
+import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
+import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
+import type { DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
 import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
-import { StatsSection } from "@/features/mesh-network/ui/stats-section";
-import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
+import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
+import { MeshProtocolChip } from "@/features/mesh/ui/mesh-protocol-chip";
+import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
+import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
+import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
+import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
+import { useSourcesQuery } from "@/features/source/queries";
+import { useMeshTermsQuery } from "@/features/terms/queries";
+import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useFormatters } from "@/hooks/use-formatters";
+import { useSmartFilters } from "@/hooks/use-smart-filters";
+import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
+import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
+import { isNotFoundError } from "@/lib/not-found";
+import { pageHeadingClass } from "@/lib/page-heading";
+import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<DeviceRead>();
 
@@ -85,7 +88,9 @@ export function MeshDetailPage(): ReactElement {
   const mesh = useMeshQuery(meshId);
   useBreadcrumbLabel(mesh.data ? meshTitle(mesh.data) : undefined);
   const tableLabels = useDataTableLabels();
-  if (isNotFoundError(mesh.error)) throw notFound();
+  if (isNotFoundError(mesh.error)) {
+    throw notFound();
+  }
   const devices = useMeshDevicesQuery(meshId);
   const { me, isOperator, ownerName } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
@@ -121,12 +126,20 @@ export function MeshDetailPage(): ReactElement {
   );
   const [mapRadio, setMapRadio] = useState<MapRadio>("live");
   const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device)), [plotted]);
-  const mapCounts: Record<MapRadio, number> = { all: plotted.length, live: live.length, silent: plotted.length - live.length };
+  const mapCounts: Record<MapRadio, number> = {
+    all: plotted.length,
+    live: live.length,
+    silent: plotted.length - live.length,
+  };
   // A state left with no devices falls back to all, so the map (and this filter on it) never vanishes.
   const shownRadio = mapCounts[mapRadio] ? mapRadio : "all";
   const mapPoints = useMemo(
     () =>
-      shownRadio === "all" ? plotted : shownRadio === "live" ? live : plotted.filter(({ device }) => !isDeviceLive(device)),
+      shownRadio === "all"
+        ? plotted
+        : shownRadio === "live"
+          ? live
+          : plotted.filter(({ device }) => !isDeviceLive(device)),
     [shownRadio, plotted, live],
   );
   const mapRadioLabels: Record<MapRadio, string> = {
@@ -138,7 +151,9 @@ export function MeshDetailPage(): ReactElement {
     <Tabs
       value={shownRadio}
       onValueChange={(value) => {
-        if ((MAP_RADIO as readonly string[]).includes(value as string)) setMapRadio(value as MapRadio);
+        if ((MAP_RADIO as ReadonlyArray<string>).includes(value as string)) {
+          setMapRadio(value as MapRadio);
+        }
       }}
     >
       <TabsList
@@ -159,7 +174,7 @@ export function MeshDetailPage(): ReactElement {
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const variantOptions = useTelemetryVariantOptions();
   // Same keys as the devices list, so a filtered URL reads the same on both pages.
-  const specs = useMemo<FilterSpec[]>(
+  const specs = useMemo<Array<FilterSpec>>(
     () => [
       {
         key: "label",
@@ -220,7 +235,10 @@ export function MeshDetailPage(): ReactElement {
         options: [
           {
             value: "false",
-            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolMesh", defaultMessage: "The mesh's" }),
+            label: formatMessage({
+              id: "page.meshes.detail.devices.filters.protocolMesh",
+              defaultMessage: "The mesh's",
+            }),
           },
           {
             value: "true",
@@ -328,7 +346,12 @@ export function MeshDetailPage(): ReactElement {
         meta: { align: "end" },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
-            <RouterButtonLink to={routes.device} params={{ deviceUuid: row.original.uuid }} size="xs" variant="secondary">
+            <RouterButtonLink
+              to={routes.device}
+              params={{ deviceUuid: row.original.uuid }}
+              size="xs"
+              variant="secondary"
+            >
               {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
             </RouterButtonLink>
             {canEdit ? (
@@ -446,7 +469,9 @@ export function MeshDetailPage(): ReactElement {
         className="flex flex-col gap-0"
         value={tab}
         onValueChange={(value) => {
-          if ((MESH_TABS as readonly string[]).includes(value as string)) void setTab(value as (typeof MESH_TABS)[number]);
+          if ((MESH_TABS as ReadonlyArray<string>).includes(value as string)) {
+            void setTab(value as (typeof MESH_TABS)[number]);
+          }
         }}
       >
         <TabsList className="p-1">
@@ -477,11 +502,6 @@ export function MeshDetailPage(): ReactElement {
           <div className="grid gap-3 lg:grid-cols-3">
             <PanelFrame
               title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-              description={
-                plotted.length
-                  ? undefined
-                  : formatMessage({ id: "page.meshes.detail.fleet.noCoords", defaultMessage: "No coordinates on this mesh yet." })
-              }
               action={
                 plotted.length ? (
                   <FullScreenDialog
@@ -531,51 +551,51 @@ export function MeshDetailPage(): ReactElement {
               ) : undefined
             }
             description={
-                devices.isPending
-                  ? formatMessage({
-                      id: "page.meshes.detail.devices.loading",
-                      defaultMessage: "Loading devices on this mesh.",
-                    })
-                  : devices.data?.length && filters.active
+              devices.isPending
+                ? formatMessage({
+                    id: "page.meshes.detail.devices.loading",
+                    defaultMessage: "Loading devices on this mesh.",
+                  })
+                : devices.data?.length && filters.active
+                  ? formatMessage(
+                      {
+                        id: "page.meshes.detail.devices.filteredCount",
+                        defaultMessage: "{shown, number} of {total, plural, one {# device} other {# devices}} match.",
+                      },
+                      { shown: shownDevices.length, total: devices.data.length },
+                    )
+                  : devices.data?.length
                     ? formatMessage(
                         {
-                          id: "page.meshes.detail.devices.filteredCount",
-                          defaultMessage: "{shown, number} of {total, plural, one {# device} other {# devices}} match.",
+                          id: "page.meshes.detail.devices.count",
+                          defaultMessage:
+                            "{total, plural, one {# device} other {# devices}}: {gateways, plural, one {# gateway} other {# gateways}} and {nodes, plural, one {# node} other {# nodes}}.",
                         },
-                        { shown: shownDevices.length, total: devices.data.length },
+                        {
+                          total: devices.data.length,
+                          gateways: devices.data.filter((d) => d.is_gateway).length,
+                          nodes: devices.data.filter((d) => !d.is_gateway).length,
+                        },
                       )
-                    : devices.data?.length
-                      ? formatMessage(
-                          {
-                            id: "page.meshes.detail.devices.count",
-                            defaultMessage:
-                              "{total, plural, one {# device} other {# devices}} on this channel: {gateways, plural, one {# gateway} other {# gateways}} and {nodes, plural, one {# node} other {# nodes}}.",
-                          },
-                          {
-                            total: devices.data.length,
-                            gateways: devices.data.filter((d) => d.is_gateway).length,
-                            nodes: devices.data.filter((d) => !d.is_gateway).length,
-                          },
-                        )
-                      : formatMessage({
-                          id: "page.meshes.detail.devices.none",
-                          defaultMessage: "No devices registered on this mesh.",
-                        })
+                    : formatMessage({
+                        id: "page.meshes.detail.devices.none",
+                        defaultMessage: "No devices registered on this mesh.",
+                      })
             }
           >
-              {devices.isPending ? <SkeletonRows /> : null}
-              {devices.data?.length ? (
-                <DataTable
-                  data={shownDevices}
-                  columns={columns}
-                  getRowId={(row) => row.uuid}
-                  {...tableLabels}
-                  empty={formatMessage({
-                    id: "page.meshes.detail.devices.noMatch",
-                    defaultMessage: "No devices on this mesh match these filters.",
-                  })}
-                />
-              ) : null}
+            {devices.isPending ? <SkeletonRows /> : null}
+            {devices.data?.length ? (
+              <DataTable
+                data={shownDevices}
+                columns={columns}
+                getRowId={(row) => row.uuid}
+                {...tableLabels}
+                empty={formatMessage({
+                  id: "page.meshes.detail.devices.noMatch",
+                  defaultMessage: "No devices on this mesh match these filters.",
+                })}
+              />
+            ) : null}
             {devices.data && devices.data.length === 0 ? (
               <div className="p-4">
                 <StatusCopy>
@@ -612,11 +632,7 @@ export function MeshDetailPage(): ReactElement {
         onDeleted={() => navigate({ to: routes.meshes })}
       />
       {settingsDevice ? (
-        <DeviceSettingsDialog
-          device={settingsDevice}
-          open
-          onClose={() => setSettingsDevice(null)}
-        />
+        <DeviceSettingsDialog device={settingsDevice} open onClose={() => setSettingsDevice(null)} />
       ) : null}
     </>
   );

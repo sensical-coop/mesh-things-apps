@@ -1,5 +1,5 @@
 import { RiErrorWarningLine } from "@remixicon/react";
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export type WarningBannerProps = {
   title: string;

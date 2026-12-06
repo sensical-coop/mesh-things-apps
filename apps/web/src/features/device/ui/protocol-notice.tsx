@@ -1,9 +1,9 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { type ReactElement } from "react";
+import { protocolMismatch } from "@mtt/domain/mesh/protocol";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { WarningBanner } from "@/components/warning-banner";
-import { protocolMismatch } from "@mtt/domain/mesh/protocol";
 
 export type DeviceProtocolNoticeProps = {
   device: Pick<DeviceRead, "protocol" | "observed_protocol" | "firmware_protocol" | "protocol_mismatch">;
@@ -20,7 +20,9 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
     firmwareProtocol: device.firmware_protocol,
     mismatch: device.protocol_mismatch,
   });
-  if (!mismatch) return null;
+  if (!mismatch) {
+    return null;
+  }
   const message = {
     unsupported: formatMessage(
       {
@@ -42,7 +44,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
       {
         id: "feature.device.protocolNotice.behind",
         defaultMessage:
-          "This device's firmware speaks Meshtastic {version}, older than its mesh's {protocol}, so some of its values are read differently. Update its firmware.",
+          "This device's firmware uses Meshtastic {version}, older than its mesh's {protocol}, so some of its values are read differently. Update its firmware.",
       },
       { protocol: device.protocol, version: mismatch.kind === "behind" ? mismatch.version : "" },
     ),

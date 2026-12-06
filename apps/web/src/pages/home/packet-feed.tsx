@@ -1,6 +1,6 @@
-import { Chip } from "@mtt/ui/components/base/badges/chip";
 import { cx } from "@mtt/ui/utils";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 
 const packets = [
   { node: "gw-barcelona", kind: "nodeinfo", age: "2s", gateway: true },
@@ -18,10 +18,7 @@ export function LandingPacketFeed(): ReactElement {
         <li key={packet.node} className="flex h-8 items-center justify-between gap-3 px-3">
           <span className="flex min-w-0 items-center gap-2">
             <span
-              className={cx(
-                "size-1.5 shrink-0 rounded-full",
-                packet.gateway ? "bg-accent-500" : "bg-text-tertiary",
-              )}
+              className={cx("size-1.5 shrink-0 rounded-full", packet.gateway ? "bg-accent-500" : "bg-text-tertiary")}
             />
             <span className="truncate text-body-medium text-text-primary">{packet.node}</span>
             <Chip variant="caption" color="soft" className="hidden rounded-full sm:inline-flex">

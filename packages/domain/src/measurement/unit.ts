@@ -14,5 +14,5 @@ const TOKENS: Record<string, string> = {
 
 /** A catalog unit (`degC`, `ug/m3`) as it reads on screen (`°C`, `µg/m³`); unknown units are kept as given. */
 export function formatUnit(unit: string | null | undefined): string {
-  return unit ? unit.replace(/[A-Za-z0-9]+/g, (token) => TOKENS[token] ?? token) : "";
+  return unit ? unit.replaceAll(/[A-Za-z0-9]+/g, (token) => TOKENS[token] ?? token) : "";
 }

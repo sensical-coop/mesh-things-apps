@@ -10,21 +10,21 @@
     "./list-filter": "./src/list-filter.ts"
   },
   "scripts": {
-    "openapi:sync": "node --experimental-strip-types scripts/sync-openapi.ts",
     "openapi:generate": "orval",
+    "openapi:sync": "node --experimental-strip-types scripts/sync-openapi.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.4",
     "zod": "^4.6.6"
   },
-  "peerDependencies": {
-    "react": "^19.0.0"
-  },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/node": "^22.15.21",
     "orval": "8.51.0",
     "typescript": "^6.0.3"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
   }
 }

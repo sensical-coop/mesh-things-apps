@@ -1,5 +1,5 @@
 import { parseAsString, useQueryState } from "nuqs";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { AuthHeader } from "@/components/auth-header";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { ResetPasswordForm } from "@/features/auth/ui/reset-password-form";

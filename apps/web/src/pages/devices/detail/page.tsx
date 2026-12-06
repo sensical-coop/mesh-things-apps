@@ -1,40 +1,42 @@
 import type { MeasurementTypeRead } from "@mtt/contracts";
-import { buttonStyles } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement, useCallback, useMemo, useState } from "react";
-import { Link, notFound, useParams } from "@tanstack/react-router";
+import { buttonStyles } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import { RiArrowLeftLine } from "@remixicon/react";
+import { Link, notFound, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/components/ui/tabs";
-import { useMeshQuery } from "@/features/mesh/queries";
-import { canEditMesh, meshTitle } from "@/features/mesh/model";
-import { useMe } from "@/features/auth/use-me";
-import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
-import { isNotFoundError } from "@/lib/not-found";
-import { href, routes } from "@/router";
-import { canArchiveDevice } from "@/features/archive/model";
-import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
-import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { SettingsButton } from "@/components/settings-button";
-import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
+import { canArchiveDevice } from "@/features/archive/model";
+import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
+import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
+import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
 import { DeviceRoleBadge } from "@/features/device/ui/role-badge";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
-import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
-import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
-import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { COMPUTED_GROUP, type ChartChannelGroup, type LatestKpiGroup } from "./device-detail";
-import { DeviceDashboardTab } from "./device-dashboard-tab";
-import { DeviceStatusTab } from "./device-status-tab";
-import { DeviceProcessingTab } from "./device-processing-tab";
-import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
+import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { DeviceLinksFrame } from "@/features/mesh-network/ui/device-links-frame";
 import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpis";
 import { DeviceTrackFrame } from "@/features/mesh-network/ui/device-track-frame";
+import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
 import { StatsRangeBar } from "@/features/mesh-network/ui/stats-range-bar";
+import { canEditMesh, meshTitle } from "@/features/mesh/model";
+import { useMeshQuery } from "@/features/mesh/queries";
+import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
+import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
+import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
+import { isNotFoundError } from "@/lib/not-found";
+import { href, routes } from "@/router";
+import { DeviceDashboardTab } from "./device-dashboard-tab";
+import { COMPUTED_GROUP } from "./device-detail";
+import type { ChartChannelGroup, LatestKpiGroup } from "./device-detail";
+import { DeviceProcessingTab } from "./device-processing-tab";
+import { DeviceStatusTab } from "./device-status-tab";
 
 const DEVICE_TABS = ["status", "dashboard", "processing", "network"] as const;
 
@@ -43,7 +45,9 @@ export function DeviceDetailPage(): ReactElement {
   const { deviceUuid } = useParams({ from: routes.device });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("status"));
   const device = useDeviceQuery(deviceUuid);
-  if (isNotFoundError(device.error)) throw notFound();
+  if (isNotFoundError(device.error)) {
+    throw notFound();
+  }
   const mesh = useMeshQuery(device.data?.mesh_id);
   useBreadcrumbLabel(
     device.data ? deviceTitle(device.data) : undefined,
@@ -116,11 +120,13 @@ export function DeviceDetailPage(): ReactElement {
     [variantById, formatMessage],
   );
 
-  const latestGroups = useMemo<LatestKpiGroup[]>(() => {
+  const latestGroups = useMemo<Array<LatestKpiGroup>>(() => {
     const groups = new globalThis.Map<string, LatestKpiGroup>();
-    const order: string[] = [];
+    const order: Array<string> = [];
     for (const reading of latestKpis) {
-      const variantId = isDerivedMeasurement(reading) ? COMPUTED_GROUP : (variantIdByChannel.get(reading.channel) ?? "");
+      const variantId = isDerivedMeasurement(reading)
+        ? COMPUTED_GROUP
+        : (variantIdByChannel.get(reading.channel) ?? "");
       if (!groups.has(variantId)) {
         groups.set(variantId, { key: variantId || "other", title: groupTitle(variantId), readings: [] });
         order.push(variantId);
@@ -134,9 +140,9 @@ export function DeviceDetailPage(): ReactElement {
   }, [latestKpis, variantIdByChannel, groupTitle]);
 
   // Same grouping, applied to the History section's chart channels.
-  const chartChannelGroups = useMemo<ChartChannelGroup[]>(() => {
+  const chartChannelGroups = useMemo<Array<ChartChannelGroup>>(() => {
     const groups = new globalThis.Map<string, ChartChannelGroup>();
-    const order: string[] = [];
+    const order: Array<string> = [];
     for (const channel of chartChannels) {
       const variantId = isDerivedMeasurement({ channel }) ? COMPUTED_GROUP : (variantIdByChannel.get(channel) ?? "");
       if (!groups.has(variantId)) {
@@ -154,20 +160,23 @@ export function DeviceDetailPage(): ReactElement {
   return (
     <>
       {device.data && canEdit ? (
-        <DeviceSettingsDialog
-          device={device.data}
-          open={settingsOpen}
-          onClose={() => setSettingsOpen(false)}
-        />
+        <DeviceSettingsDialog device={device.data} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
       ) : null}
       {mesh.data && canEdit ? (
-        <EditMeshDialog key={mesh.data.id} mesh={mesh.data} open={meshEditOpen} onClose={() => setMeshEditOpen(false)} />
+        <EditMeshDialog
+          key={mesh.data.id}
+          mesh={mesh.data}
+          open={meshEditOpen}
+          onClose={() => setMeshEditOpen(false)}
+        />
       ) : null}
       <Tabs
         className="flex flex-col gap-0"
         value={tab}
         onValueChange={(value) => {
-          if ((DEVICE_TABS as readonly string[]).includes(value as string)) void setTab(value as (typeof DEVICE_TABS)[number]);
+          if ((DEVICE_TABS as ReadonlyArray<string>).includes(value as string)) {
+            void setTab(value as (typeof DEVICE_TABS)[number]);
+          }
         }}
       >
         <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
@@ -275,11 +284,15 @@ export function DeviceDetailPage(): ReactElement {
               <StatsRangeBar
                 description={formatMessage({
                   id: "page.devices.detail.network.scope",
-                  defaultMessage: "What this device sent over the radio, which nodes hear it and where it reported itself.",
+                  defaultMessage:
+                    "What this device sent over the radio, which nodes hear it and where it reported itself.",
                 })}
               />
               <DeviceNetworkKpis device={device.data} />
-              <DeviceLinksFrame device={device.data} onSetLocation={canEdit ? () => setSettingsOpen(true) : undefined} />
+              <DeviceLinksFrame
+                device={device.data}
+                onSetLocation={canEdit ? () => setSettingsOpen(true) : undefined}
+              />
               <DeviceTrafficFrame device={device.data} />
               <DeviceTrackFrame device={device.data} />
             </>
@@ -290,7 +303,6 @@ export function DeviceDetailPage(): ReactElement {
   );
 }
 
-function computedLast(order: string[]): string[] {
+function computedLast(order: Array<string>): Array<string> {
   return [...order.filter((id) => id !== COMPUTED_GROUP), ...order.filter((id) => id === COMPUTED_GROUP)];
 }
-
