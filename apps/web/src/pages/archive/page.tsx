@@ -6,7 +6,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { readApiError } from "@/lib/api-errors";
 import { useMe } from "@/features/auth/use-me";
-import { canUseArchive, summarizeArchive } from "@/features/archive/model";
+import { canUseArchive } from "@/features/archive/model";
 import { useArchiveManifestQuery } from "@/features/archive/queries";
 import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
 import { ArchiveConnectFrame } from "@/features/archive/ui/archive-connect-frame";
@@ -113,7 +113,6 @@ export function ArchivePage(): ReactElement {
                       <ArchiveMeshSummary
                         devices={archivedByMesh.get(current.id)?.devices ?? 0}
                         archived={archivedByMesh.get(current.id)?.archived ?? 0}
-                        summary={currentManifest.data ? summarizeArchive(currentManifest.data.partitions) : null}
                       />
                     </div>
                   }

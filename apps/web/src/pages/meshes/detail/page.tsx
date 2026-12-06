@@ -477,11 +477,6 @@ export function MeshDetailPage(): ReactElement {
           <div className="grid gap-3 lg:grid-cols-3">
             <PanelFrame
               title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-              description={
-                plotted.length
-                  ? undefined
-                  : formatMessage({ id: "page.meshes.detail.fleet.noCoords", defaultMessage: "No coordinates on this mesh yet." })
-              }
               action={
                 plotted.length ? (
                   <FullScreenDialog
@@ -549,7 +544,7 @@ export function MeshDetailPage(): ReactElement {
                           {
                             id: "page.meshes.detail.devices.count",
                             defaultMessage:
-                              "{total, plural, one {# device} other {# devices}} on this channel: {gateways, plural, one {# gateway} other {# gateways}} and {nodes, plural, one {# node} other {# nodes}}.",
+                              "{total, plural, one {# device} other {# devices}}: {gateways, plural, one {# gateway} other {# gateways}} and {nodes, plural, one {# node} other {# nodes}}.",
                           },
                           {
                             total: devices.data.length,

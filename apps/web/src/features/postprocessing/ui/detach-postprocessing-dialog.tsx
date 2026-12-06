@@ -34,7 +34,7 @@ export function DetachPostprocessingDialog({ deviceUuid, postprocessing, onClose
               {
                 id: "feature.postprocessing.detach.description",
                 defaultMessage:
-                  "{name} will stop running on this device and its channels ({channels}) will be removed, including their alarm settings and calibrations. Readings that have been stored will remain accessible.",
+                  "{name} will stop running on this device and its channels ({channels}) will be removed, including their alarm settings and calibrations. Stored readings stay accessible.",
               },
               {
                 name: postprocessing.blueprint_name,

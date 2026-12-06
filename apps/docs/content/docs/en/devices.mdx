@@ -17,7 +17,7 @@ flowchart TD
 ```
 
 <Callout type="info" title="Rejection is not deletion">
-`is_allowed = false` instructs every decoder to discard the node's packets. The device record is retained, so the device can be allowed again. Public readers cannot view rejected devices.
+`is_allowed = false` makes every decoder discard the node's packets. The device record is retained, so the device can be allowed again. Public readers cannot view rejected devices.
 </Callout>
 
 The inventory at `/console/devices` lists every device the user can access. It can be filtered by mesh, gateway, allowed status, and attached blueprint. Each row opens the device page.

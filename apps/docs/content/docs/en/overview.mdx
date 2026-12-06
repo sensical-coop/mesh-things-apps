@@ -9,7 +9,7 @@ Mesh Things manages a [Meshtastic](https://meshtastic.org/) LoRa mesh as a fleet
 
 ![Illustration of a mesh network: radio nodes linked to each other, three gateways highlighted, and the route of a packet towards one of them.](../assets/mesh-grid.svg)
 
-Each stage of the pipeline stores a different kind of data. The message bus carries the raw packets, PostgreSQL holds the device registry, and InfluxDB holds the measurements.
+The message bus carries the raw packets, PostgreSQL holds the device registry, and InfluxDB holds the measurements.
 
 ```mermaid
 flowchart TD
@@ -24,11 +24,11 @@ flowchart TD
 
 ## Intended users
 
-- Owners who operate one or more meshes and require a durable record of sensor data.
+- Owners who operate one or more meshes and need a durable record of sensor data.
 - Users who need to be notified when a node stops transmitting, a sensor reports a constant value, or a value leaves its valid range.
 - Teams that derive additional channels from raw readings, with a calibration that may change over time.
 - Operators who import traffic from a remote MQTT broker, or who publish a subset of readings to a third party.
-- Viewers who require read-only access to a public mesh.
+- Viewers who need read-only access to a public mesh.
 
 ## Packet processing
 

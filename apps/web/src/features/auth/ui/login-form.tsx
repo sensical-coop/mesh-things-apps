@@ -68,17 +68,9 @@ export function LoginForm(): ReactElement {
   return (
     <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium text-text-primary">
-            {formatMessage({ id: "page.login.form.title", defaultMessage: "Welcome back" })}
-          </h1>
-          <p className="text-body-regular text-text-secondary">
-            {formatMessage({
-              id: "page.login.form.subtitle",
-              defaultMessage: "Sign in with the email on your owner account.",
-            })}
-          </p>
-        </div>
+        <h1 className="text-title-2-medium text-text-primary">
+          {formatMessage({ id: "page.login.form.title", defaultMessage: "Sign in" })}
+        </h1>
         {accountDeleted ? (
           <StatusCopy className="text-accent-600">
             {formatMessage({

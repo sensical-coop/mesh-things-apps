@@ -34,7 +34,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
           <StatusCopy>
             {formatMessage({
               id: "page.devices.detail.traffic.error",
-              defaultMessage: "Traffic did not load. Please check again soon.",
+              defaultMessage: "Traffic didn't load. Try again in a moment.",
             })}
           </StatusCopy>
         ) : null}

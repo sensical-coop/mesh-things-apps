@@ -229,7 +229,7 @@ test("a device on an older firmware than its mesh is told to update, with no mes
   serve(device({ protocol_mismatch: true, protocol: "2.8", firmware_protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/firmware speaks Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
+  expect(await screen.findByText(/firmware uses Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
 });
 

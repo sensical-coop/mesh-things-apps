@@ -42,7 +42,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
       {
         id: "feature.device.protocolNotice.behind",
         defaultMessage:
-          "This device's firmware speaks Meshtastic {version}, older than its mesh's {protocol}, so some of its values are read differently. Update its firmware.",
+          "This device's firmware uses Meshtastic {version}, older than its mesh's {protocol}, so some of its values are read differently. Update its firmware.",
       },
       { protocol: device.protocol, version: mismatch.kind === "behind" ? mismatch.version : "" },
     ),

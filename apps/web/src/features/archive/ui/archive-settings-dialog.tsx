@@ -99,13 +99,6 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
             </p>
           ) : null}
         </div>
-        <p className="text-caption-1-regular text-text-tertiary">
-          {formatMessage({
-            id: "feature.archive.settingsDialog.terms",
-            defaultMessage:
-              "Store only the devices you need, and only while you need them.",
-          })}
-        </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}
         <div className={dialogActionsClass}>
           <Button type="button" variant="secondary" size="small" onClick={onClose}>

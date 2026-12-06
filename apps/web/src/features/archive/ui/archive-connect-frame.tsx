@@ -155,7 +155,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
                 {
                   id: "feature.archive.connect.expires",
                   defaultMessage:
-                    "Valid until {when}, even if you lose access before then. The secret isn't shown again: copy the command now.",
+                    "Valid until {when}, even if you lose access before then. The secret isn't shown again, so copy the command now.",
                 },
                 { when: formatWhen(credentials.expires_at) },
               )

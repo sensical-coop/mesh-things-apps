@@ -35,7 +35,7 @@ An account cannot pass the standard access checks until its email address is ver
 
 ## Authentication
 
-The console authenticates with a session cookie, using `POST /owners/login` and `POST /owners/logout`. Unverified owners can sign in in order to complete verification. Sign-in attempts are rate-limited per client IP address and per email address. Failed attempts expire after a period of time and do not accumulate indefinitely.
+The console authenticates with a session cookie, using `POST /owners/login` and `POST /owners/logout`. Unverified owners can sign in to complete verification. Sign-in attempts are rate-limited per client IP address and per email address. Failed attempts expire.
 
 The readings API accepts the same session cookie as the registry API.
 

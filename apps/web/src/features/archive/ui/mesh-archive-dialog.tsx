@@ -61,12 +61,6 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
               "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
           })}
         </p>
-        <p className="text-caption-1-regular text-text-tertiary">
-          {formatMessage({
-            id: "feature.archive.settingsDialog.terms",
-            defaultMessage: "Store only the devices you need, and only while you need them.",
-          })}
-        </p>
         {apply.data ? (
           <StatusCopy>
             {formatMessage(

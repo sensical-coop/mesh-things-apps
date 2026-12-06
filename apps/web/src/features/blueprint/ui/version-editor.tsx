@@ -88,7 +88,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
             {formatMessage({
               id: "feature.blueprint.editor.slotsHint",
               defaultMessage:
-                "Each device links an input to one of its channels. If you define a default channel, it will get linked automatically if the device has it. Select steps below to automatically add inputs.",
+                "Each device links an input to one of its channels. An input with a default channel links to it when the device has it. Select steps below to add inputs.",
             })}
           </p>
         </div>

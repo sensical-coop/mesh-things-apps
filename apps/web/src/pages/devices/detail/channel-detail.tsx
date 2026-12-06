@@ -131,23 +131,18 @@ export function ChannelDetail({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-2">
-          {values.length ? (
-            <dl className="flex flex-wrap gap-x-8 gap-y-2">
-              {CHART_AGG_OPTIONS.map((option) => (
-                <div key={option.value} className="flex flex-col">
-                  <dt className="text-caption-1-regular text-text-secondary">
-                    {formatMessage({ id: option.messageId, defaultMessage: option.label })}
-                  </dt>
-                  <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          <p className="text-caption-1-regular text-text-tertiary sm:ms-auto">
-            {formatMessage({ id: "page.devices.detail.dashboard.zoomHint", defaultMessage: "Drag across the chart to zoom in" })}
-          </p>
-        </div>
+        {values.length ? (
+          <dl className="flex flex-wrap gap-x-8 gap-y-2">
+            {CHART_AGG_OPTIONS.map((option) => (
+              <div key={option.value} className="flex flex-col">
+                <dt className="text-caption-1-regular text-text-secondary">
+                  {formatMessage({ id: option.messageId, defaultMessage: option.label })}
+                </dt>
+                <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : null}
 
         {series.isPending ? (
           <div className="h-80" aria-hidden>

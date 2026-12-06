@@ -64,28 +64,15 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   }
 
   const label = device ? deviceTitle(device) : "";
-  // Instructions while editing and the empty state stay visible; the source of saved coordinates is on the badge.
+  // Instructions stay visible while editing; the badge names the source of saved coordinates.
   const description = editing
     ? formatMessage({
         id: "feature.device.location.editHint",
         defaultMessage:
           "Click the map or drag the pin. Once saved, the position is set manually and the node's reported position is ignored.",
       })
-    : !saved
-      ? formatMessage({
-          id: "page.devices.detail.location.noCoords",
-          defaultMessage: "This device has no coordinates yet.",
-        })
-      : null;
-  const sourceHint = device?.location_overridden
-    ? formatMessage({
-        id: "feature.device.location.manualHint",
-        defaultMessage: "Set by hand. The node's reported position is ignored.",
-      })
-    : formatMessage({
-        id: "page.devices.detail.location.hasCoords",
-        defaultMessage: "Last reported coordinates on the map.",
-      });
+    : null;
+  const badge = device && saved ? <DeviceLocationSourceBadge overridden={device.location_overridden} /> : null;
 
   return (
     <Frame className="shadow-card">
@@ -93,11 +80,18 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
             <FrameTitle>{formatMessage({ id: "page.devices.detail.location.title", defaultMessage: "Location" })}</FrameTitle>
-            {device && saved ? (
-              <HintTooltip hint={sourceHint}>
-                <DeviceLocationSourceBadge overridden={device.location_overridden} />
+            {badge && device?.location_overridden ? (
+              <HintTooltip
+                hint={formatMessage({
+                  id: "feature.device.location.manualHint",
+                  defaultMessage: "Set by hand. The node's reported position is ignored.",
+                })}
+              >
+                {badge}
               </HintTooltip>
-            ) : null}
+            ) : (
+              badge
+            )}
           </div>
           {description ? <FrameDescription>{description}</FrameDescription> : null}
         </div>
@@ -147,7 +141,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
             <StatusCopy>
               {formatMessage({
                 id: "page.devices.detail.location.noCoordsToPlot",
-                defaultMessage: "No coordinates to plot.",
+                defaultMessage: "This device has no coordinates yet.",
               })}
             </StatusCopy>
           )

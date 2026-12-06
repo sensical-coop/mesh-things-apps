@@ -36,7 +36,7 @@ export function GatewaysFrame({
             ? formatMessage({
                 id: "page.meshes.detail.network.gateways.description",
                 defaultMessage:
-                  "Receptions per gateway and their share of all receptions. Direct ones came with no hop; SNR and RSSI are means over the air.",
+                  "Direct receptions came with no hop. SNR and RSSI are means over the air.",
               })
             : formatMessage({
                 id: "page.meshes.detail.network.overlap.hint",

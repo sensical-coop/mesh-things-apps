@@ -61,7 +61,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
           {formatMessage({
             id: "feature.archive.exports.description",
             defaultMessage:
-              "Trigger a new Parquet file export. Each export contains a folder per day with hourly Parquet files on each.",
+              "Each export has a folder per day, with one Parquet file per hour.",
           })}
         </FrameDescription>
       </FrameHeader>

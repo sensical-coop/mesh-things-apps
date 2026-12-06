@@ -23,7 +23,7 @@ Las claves de las mallas se almacenan únicamente en el registro. La API de lect
 
 PostgreSQL contiene el registro: cuentas, mallas, dispositivos, el catálogo de telemetría, plantillas, fuentes y destinos. También registra las condiciones aceptadas y las eliminaciones de datos programadas.
 
-Las relaciones principales son las siguientes. Un propietario tiene cualquier número de mallas y plantillas. Una malla tiene cualquier número de dispositivos. Un dispositivo tiene cualquier número de canales de medida y postprocesados. Una plantilla pública puede asignarla un propietario que no es su autor, pero solo su propietario puede editarla.
+Un propietario tiene cualquier número de mallas y plantillas. Una malla tiene cualquier número de dispositivos. Un dispositivo tiene cualquier número de canales de medida y postprocesados. Una plantilla pública puede asignarla un propietario que no es su autor, pero solo su propietario puede editarla.
 
 Cada tipo de medición del catálogo tiene un tipo de magnitud: `physical_property`, `concentration`, `count`, `ratio` u `other`. Un `vocabulary_uri` opcional hace referencia a un concepto de QUDT o EIONET.
 

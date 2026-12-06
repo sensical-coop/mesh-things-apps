@@ -37,7 +37,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: D
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.network.error",
-            defaultMessage: "Network figures did not load. Please check again soon.",
+            defaultMessage: "Network figures didn't load. Try again in a moment.",
           })}
         </StatusCopy>
       ) : null}

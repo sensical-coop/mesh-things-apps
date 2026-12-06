@@ -249,7 +249,7 @@ export function EditMeshDialog({
               {formatMessage({
                 id: "feature.mesh.editDialog.discoverGatewaysHint",
                 defaultMessage:
-                  "Register gateways automatically. Already discovered gateways are not removed if disabled.",
+                  "Gateways already discovered are not removed if you turn this off.",
               })}
             </p>
             {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}

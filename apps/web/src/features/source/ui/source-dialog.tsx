@@ -30,8 +30,8 @@ export type SourceDialogProps = {
 };
 
 const QOS_ITEMS = [
-  { label: "1 — at least once", value: "1" },
-  { label: "0 — at most once", value: "0" },
+  { label: "1 (at least once)", value: "1" },
+  { label: "0 (at most once)", value: "0" },
 ] as const;
 
 function optional(value: FormDataEntryValue | null): string | null {

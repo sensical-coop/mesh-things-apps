@@ -44,12 +44,12 @@ export function SinkCredentialsDialog({ credentials, rotated, onClose }: SinkCre
           ? formatMessage({
               id: "feature.sink.credentials.rotatedDescription",
               defaultMessage:
-                "The old password no longer works and connected consumers were disconnected. Copy the new password now: it isn't shown again.",
+                "The old password no longer works and connected consumers were disconnected. Copy the new password now. It isn't shown again.",
             })
           : formatMessage({
               id: "feature.sink.credentials.description",
               defaultMessage:
-                "Give these to the service that consumes the sink. Copy the password now: it isn't shown again.",
+                "Give these to the service that consumes the sink. Copy the password now. It isn't shown again.",
             })
       }
       onClose={onClose}

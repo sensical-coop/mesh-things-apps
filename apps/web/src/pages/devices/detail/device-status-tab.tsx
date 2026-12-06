@@ -299,7 +299,7 @@ export function DeviceStatusTab({
         title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
         description={formatMessage({
           id: "page.devices.detail.quality.descriptionByChannel",
-          defaultMessage: "Completeness and gaps per channel over the last 24 hours.",
+          defaultMessage: "Last 24 hours",
         })}
       >
         {quality.isPending ? (
@@ -312,7 +312,7 @@ export function DeviceStatusTab({
             <StatusCopy>
               {formatMessage({
                 id: "page.devices.detail.quality.error",
-                defaultMessage: "Quality did not load. Please check again soon.",
+                defaultMessage: "Quality didn't load. Try again shortly.",
               })}
             </StatusCopy>
           </div>

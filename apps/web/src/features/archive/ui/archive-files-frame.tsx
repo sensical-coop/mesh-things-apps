@@ -58,7 +58,7 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
               ? formatMessage(
                   {
                     id: "feature.archive.files.description",
-                    defaultMessage: "Stored under {prefix}. Open a day to download single hours, or export a whole day as a zip.",
+                    defaultMessage: "Stored under {prefix}.",
                   },
                   { prefix: manifest.prefix },
                 )

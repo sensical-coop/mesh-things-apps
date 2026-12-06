@@ -62,11 +62,7 @@ export function TelemetryVariantFrame({ group, device, canEdit, canArchive, onVi
               { interval: formatSecondsAsHms(tv.default_reading_interval_seconds) },
             )
           : null;
-    const last = formatMessage(
-      { id: "page.devices.detail.variants.last", defaultMessage: "seen {when}" },
-      { when: (variant.last_seen && toRelative(variant.last_seen)) ?? formatWhen(variant.last_seen) },
-    );
-    return [tv.description, interval, last].filter(Boolean).join(" · ");
+    return [tv.description, interval].filter(Boolean).join(" · ");
   };
 
   const columns = [
