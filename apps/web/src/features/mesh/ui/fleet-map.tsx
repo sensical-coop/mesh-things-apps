@@ -1,23 +1,18 @@
 import type { DeviceRead } from "@mtt/contracts";
-import {
-  Map,
-  MapClusterLayer,
-  type MapClusterView,
-  MapControls,
-  MapMarker,
-  MarkerContent,
-} from "@mtt/ui/components/ui/map";
 import { cx } from "@mtt/ui/utils/cx";
+import { Map, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
+import type { MapClusterView } from "@mtt/ui/vendor/mapcn/map";
 import type { Feature, FeatureCollection, Point } from "geojson";
-import { type ReactElement, type ReactNode, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { FitToPoints } from "@/components/map/map-fit";
 import { DeviceMapLegend } from "@/components/map/map-legend";
-import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
 import { DeviceStatePin } from "@/components/map/state-pin";
-import { tokenColor } from "@/lib/token-color";
+import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
+import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
 import { useFormatters } from "@/hooks/use-formatters";
+import { tokenColor } from "@/lib/token-color";
 
 export type FleetPoint = { device: DeviceRead; lng: number; lat: number };
 type FleetProps = { uuid: string };
@@ -32,14 +27,14 @@ export function FleetMap({
   controls,
   className,
 }: {
-  points: FleetPoint[];
+  points: Array<FleetPoint>;
   /** Floats over the map's top-right corner, e.g. a filter. */
   controls?: ReactNode;
   className?: string;
 }): ReactElement {
   const { formatLastSeen, toRelative } = useFormatters();
   const [loose, setLoose] = useState<ReadonlySet<string>>(new Set());
-  const [stack, setStack] = useState<{ lng: number; lat: number; uuids: string[] } | null>(null);
+  const [stack, setStack] = useState<{ lng: number; lat: number; uuids: Array<string> } | null>(null);
   const heard = (device: DeviceRead) => {
     const seen = deviceLastSeen(device);
     return seen ? (toRelative(seen) ?? formatLastSeen(seen)) : formatLastSeen(null);
@@ -66,7 +61,7 @@ export function FleetMap({
   );
   // Devices that report the same (often privacy-rounded) position never split, however far one zooms.
   const onStackClick = useCallback(
-    (features: Feature<Point, FleetProps>[], [lng, lat]: [number, number]) =>
+    (features: Array<Feature<Point, FleetProps>>, [lng, lat]: [number, number]) =>
       setStack({ lng, lat, uuids: features.map((feature) => feature.properties.uuid) }),
     [],
   );

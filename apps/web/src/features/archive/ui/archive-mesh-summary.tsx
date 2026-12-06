@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 export type ArchiveMeshSummaryProps = {

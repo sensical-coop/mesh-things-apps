@@ -1,6 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
-import { type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 export type CodeBlockProps = {
@@ -15,7 +16,9 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
+    if (!copied) {
+      return;
+    }
     const timer = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(timer);
   }, [copied]);

@@ -1,7 +1,7 @@
 import type { BlueprintVersion } from "@mtt/contracts";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { DERIVED_PREFIX, parseRef } from "@mtt/domain/blueprint/refs";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { formatParam, stringMap, valueMap } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
@@ -17,8 +17,12 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
 
   function refText(ref: string): string {
     const parsed = parseRef(ref);
-    if (parsed?.kind === "slot") return parsed.slot;
-    if (parsed?.kind === "step") return `${parsed.key}.${parsed.output}`;
+    if (parsed?.kind === "slot") {
+      return parsed.slot;
+    }
+    if (parsed?.kind === "step") {
+      return `${parsed.key}.${parsed.output}`;
+    }
     return ref;
   }
 
@@ -34,7 +38,10 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
               <li key={input.slot} className="text-body-regular text-text-primary">
                 <span className="font-mono">{input.slot}</span>
                 {input.default_channel ? (
-                  <span className="text-text-tertiary"> ← <span className="font-mono">{input.default_channel}</span></span>
+                  <span className="text-text-tertiary">
+                    {" "}
+                    ← <span className="font-mono">{input.default_channel}</span>
+                  </span>
                 ) : null}
               </li>
             ))}

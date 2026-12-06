@@ -1,14 +1,15 @@
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
-import { routes } from "@/router";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 import { toggleTheme } from "@mtt/ui/theme";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { useTheme } from "@mtt/ui/hooks/use-theme";
+import { routes } from "@/router";
 
 /** Sticky top bar of the public pages: logo, docs, language, theme, sign in. `nav` sits next to the logo. */
 export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {

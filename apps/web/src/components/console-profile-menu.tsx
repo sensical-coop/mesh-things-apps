@@ -1,14 +1,14 @@
-import { Avatar, AvatarFallback } from "@mtt/ui/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@mtt/ui/vendor/shadcn/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from "@mtt/ui/components/ui/dropdown-menu";
+} from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import { RiLogoutBoxRLine, RiUserLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SidebarLabel } from "@/components/sidebar-label";
 import { useLogout } from "@/features/auth/use-logout";

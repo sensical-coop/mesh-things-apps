@@ -1,19 +1,29 @@
-import { TableCard } from "@/components/table-card";
 import type { Export } from "@mtt/contracts";
-import { Button, ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { RiCalendarLine, RiCalendarScheduleLine, RiDownloadLine, RiHardDrive3Line, RiNodeTree, RiPulseLine, RiRefreshLine, RiRouterLine, RiTimeLine } from "@remixicon/react";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
-import { formatBytes } from "@/lib/format";
-import { progressOf } from "@/features/export/model";
 import { isActive } from "@mtt/domain/export/Export";
 import { ExportStatus } from "@mtt/domain/export/status";
-import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
 import { cn } from "@mtt/ui/utils";
+import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiCalendarLine,
+  RiCalendarScheduleLine,
+  RiDownloadLine,
+  RiHardDrive3Line,
+  RiNodeTree,
+  RiPulseLine,
+  RiRefreshLine,
+  RiRouterLine,
+  RiTimeLine,
+} from "@remixicon/react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { TableCard } from "@/components/table-card";
+import { progressOf } from "@/features/export/model";
+import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
+import { useFormatters } from "@/hooks/use-formatters";
+import { formatBytes } from "@/lib/format";
 
 export type ExportsTableProps = {
-  rows: readonly Export[];
+  rows: ReadonlyArray<Export>;
   /** Mesh titles by id; the column is left out without them, as on a page about one mesh. */
   meshTitles?: ReadonlyMap<string, string>;
   /** Device titles by `<mesh_id>:<node_id>`. */
@@ -25,7 +35,7 @@ export type ExportsTableProps = {
 };
 
 const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 const cellClass = "px-3.5 py-2.5 align-middle";
 
 /** Downloads, newest first: what each holds, how it's going, and what can be done with it. */
@@ -43,7 +53,9 @@ export function ExportsTable({
   const anyActive = rows.some((row) => isActive(row.status));
 
   function devicesLabel(row: Export): string {
-    if (!row.node_ids?.length) return formatMessage({ id: "feature.export.table.allDevices", defaultMessage: "All devices" });
+    if (!row.node_ids?.length) {
+      return formatMessage({ id: "feature.export.table.allDevices", defaultMessage: "All devices" });
+    }
     return row.node_ids.map((node) => deviceTitles?.get(`${row.mesh_id}:${node}`) ?? `Node ${node}`).join(", ");
   }
 
@@ -95,7 +107,9 @@ export function ExportsTable({
               </span>
             </th>
             <th className={cn(headClass, "text-end")}>
-              <span className="sr-only">{formatMessage({ id: "feature.export.table.actions", defaultMessage: "Actions" })}</span>
+              <span className="sr-only">
+                {formatMessage({ id: "feature.export.table.actions", defaultMessage: "Actions" })}
+              </span>
             </th>
           </tr>
         </thead>
@@ -122,7 +136,10 @@ export function ExportsTable({
                         { done: row.days_done, total: row.days_total },
                       )}
                     >
-                      <div className="h-full rounded-full bg-accent-500 transition-[width]" style={{ width: `${progressOf(row) * 100}%` }} />
+                      <div
+                        className="h-full w-(--fill) rounded-full bg-accent-500 transition-width"
+                        style={{ "--fill": `${progressOf(row) * 100}%` }}
+                      />
                     </div>
                   ) : null}
                   {row.status === ExportStatus.Failed && row.error ? (

@@ -1,7 +1,15 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { RiBroadcastLine, RiCheckDoubleLine, RiRulerLine, RiShareLine, RiSignalTowerLine, RiStackLine } from "@remixicon/react";
+import {
+  RiBroadcastLine,
+  RiCheckDoubleLine,
+  RiRulerLine,
+  RiShareLine,
+  RiSignalTowerLine,
+  RiStackLine,
+} from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { deviceTitle } from "@/features/device/model";
@@ -63,7 +71,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       : null,
     hears
       ? formatMessage(
-          { id: "page.devices.detail.network.kpi.hears", defaultMessage: "Hears {count, plural, one {# node} other {# nodes}}" },
+          {
+            id: "page.devices.detail.network.kpi.hears",
+            defaultMessage: "Hears {count, plural, one {# node} other {# nodes}}",
+          },
           { count: hears },
         )
       : null,
@@ -88,7 +99,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       <Kpi
         className={PANEL}
         icon={RiBroadcastLine}
-        label={formatMessage({ id: "page.devices.detail.network.kpi.redundancy", defaultMessage: "Gateways per packet" })}
+        label={formatMessage({
+          id: "page.devices.detail.network.kpi.redundancy",
+          defaultMessage: "Gateways per packet",
+        })}
         value={sent ? `${formatNumber(sent.receptions / sent.packets, { maximumFractionDigits: 1 })}×` : dash}
         hint={
           sent
@@ -106,7 +120,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
         <Kpi
           className={PANEL}
           icon={RiCheckDoubleLine}
-          label={formatMessage({ id: "page.devices.detail.network.kpi.delivery", defaultMessage: "Telemetry delivered" })}
+          label={formatMessage({
+            id: "page.devices.detail.network.kpi.delivery",
+            defaultMessage: "Telemetry delivered",
+          })}
           value={formatNumber(Math.min(1, delivered / owed), { style: "percent" })}
           hint={formatMessage(
             { id: "page.devices.detail.network.kpi.deliveryHint", defaultMessage: "{got} of {owed} expected per hour" },
@@ -152,7 +169,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
         <Kpi
           className={PANEL}
           icon={RiRulerLine}
-          label={formatMessage({ id: "page.devices.detail.network.kpi.furthest", defaultMessage: "Furthest neighbour" })}
+          label={formatMessage({
+            id: "page.devices.detail.network.kpi.furthest",
+            defaultMessage: "Furthest neighbour",
+          })}
           value={formatMessage(
             { id: "page.meshes.detail.topology.kpi.km", defaultMessage: "{km} km" },
             { km: formatNumber(furthest.distanceKm!, { maximumFractionDigits: 1 }) },

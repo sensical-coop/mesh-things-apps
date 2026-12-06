@@ -1,28 +1,33 @@
-import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import type { DataDeletion } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiCalendarLine, RiCheckboxCircleLine, RiDatabase2Line, RiInformationLine, RiNodeTree, RiUserLine } from "@remixicon/react";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiCalendarLine,
+  RiCheckboxCircleLine,
+  RiDatabase2Line,
+  RiInformationLine,
+  RiNodeTree,
+  RiUserLine,
+} from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useMemo, useState } from "react";
+import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import {
-  DATA_DELETION_STATUSES,
-  type DataDeletionStatusFilter,
-  isDeletionOverdue,
-} from "@/features/data-deletion/model";
+import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
+import type { DataDeletionStatusFilter } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { DataDeletionStatusChip } from "@/features/data-deletion/ui/data-deletion-status-chip";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useFormatters } from "@/hooks/use-formatters";
-import { ListFrame } from "@/components/list-frame";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<DataDeletion>();
@@ -42,19 +47,25 @@ export function DataDeletionsPage(): ReactElement {
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
   const statusLabels: Record<DataDeletionStatusFilter, string> = {
-    [DataDeletionStatus.Pending]: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
+    [DataDeletionStatus.Pending]: formatMessage({
+      id: "page.dataDeletions.filter.pending",
+      defaultMessage: "Scheduled",
+    }),
     [DataDeletionStatus.Done]: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
-    [DataDeletionStatus.Cancelled]: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
+    [DataDeletionStatus.Cancelled]: formatMessage({
+      id: "page.dataDeletions.filter.cancelled",
+      defaultMessage: "Cancelled",
+    }),
     all: formatMessage({ id: "page.dataDeletions.filter.all", defaultMessage: "All" }),
   };
   const reasonLabels = useMemo<Record<DataDeletion["reason"], string>>(
     () => ({
-    mesh_deleted: formatMessage({ id: "page.dataDeletions.reason.meshDeleted", defaultMessage: "Mesh deleted" }),
-    source_detached: formatMessage({
-      id: "page.dataDeletions.reason.sourceDetached",
-      defaultMessage: "Moved off its source",
-    }),
-    terms_lapsed: formatMessage({ id: "page.dataDeletions.reason.termsLapsed", defaultMessage: "Terms lapsed" }),
+      mesh_deleted: formatMessage({ id: "page.dataDeletions.reason.meshDeleted", defaultMessage: "Mesh deleted" }),
+      source_detached: formatMessage({
+        id: "page.dataDeletions.reason.sourceDetached",
+        defaultMessage: "Moved off its source",
+      }),
+      terms_lapsed: formatMessage({ id: "page.dataDeletions.reason.termsLapsed", defaultMessage: "Terms lapsed" }),
     }),
     [formatMessage],
   );
@@ -143,10 +154,7 @@ export function DataDeletionsPage(): ReactElement {
           const row = info.row.original;
           return (
             <span className="flex flex-col items-start gap-1">
-              <DataDeletionStatusChip
-                status={row.status}
-                overdue={isDeletionOverdue(row, Date.now())}
-              />
+              <DataDeletionStatusChip status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
               {row.completed_at ? (
                 <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>
               ) : null}

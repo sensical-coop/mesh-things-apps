@@ -2,8 +2,8 @@ import type { ArchiveCredentials } from "@mtt/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { useIntl } from "react-intl";
-import { readApiError } from "@/lib/api-errors";
 import { archiveRepository } from "@/features/archive/repository";
+import { readApiError } from "@/lib/api-errors";
 
 export type ArchiveCredentialsState = {
   /** Null until issued for this mesh. The secret is never fetched again. */
@@ -42,7 +42,9 @@ export function useArchiveCredentials(meshId: string | undefined): ArchiveCreden
   return {
     credentials: issued && issued.meshId === meshId ? issued.credentials : null,
     issue: () => {
-      if (meshId) mutation.mutate({ meshId });
+      if (meshId) {
+        mutation.mutate({ meshId });
+      }
     },
     pending: mutation.isPending,
     error: failure && failure.meshId === meshId ? failure.message : null,

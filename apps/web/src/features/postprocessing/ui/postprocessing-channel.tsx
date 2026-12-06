@@ -1,5 +1,5 @@
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 export type PostprocessingChannelProps = {
   name: string;
@@ -13,7 +13,9 @@ export type PostprocessingChannelProps = {
 export function PostprocessingChannel({ name, detail, missing = false }: PostprocessingChannelProps): ReactElement {
   return (
     <li className="flex min-w-0 flex-col rounded-lg bg-background-secondary-default px-3 py-2">
-      <span className={cx("text-body-2-medium", missing ? "text-status-yellow-text" : "text-text-primary")}>{name}</span>
+      <span className={cx("text-body-2-medium", missing ? "text-status-yellow-text" : "text-text-primary")}>
+        {name}
+      </span>
       <span className="font-mono text-caption-1-regular break-all text-text-tertiary">{detail}</span>
     </li>
   );

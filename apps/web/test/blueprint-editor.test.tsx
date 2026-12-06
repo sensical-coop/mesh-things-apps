@@ -13,7 +13,7 @@ const BLUEPRINT_ID = "70000000-0000-4000-8000-000000000001";
 const STAMP = "2026-01-01T00:00:00Z";
 
 /** A pointwise algorithm with one required setting, and one that cannot run in a blueprint. */
-const ALGORITHMS: Algorithm[] = [
+const ALGORITHMS: Array<Algorithm> = [
   {
     name: "scale",
     inputs: ["value"],
@@ -23,7 +23,15 @@ const ALGORITHMS: Algorithm[] = [
     doc: null,
     output_units: {},
   },
-  { name: "rolling_mean", inputs: ["value"], outputs: ["mean"], params: [], mode: "windowed", doc: null, output_units: {} },
+  {
+    name: "rolling_mean",
+    inputs: ["value"],
+    outputs: ["mean"],
+    params: [],
+    mode: "windowed",
+    doc: null,
+    output_units: {},
+  },
 ];
 
 const VERSION: BlueprintVersion = {
@@ -45,7 +53,10 @@ const VERSION: BlueprintVersion = {
   created_at: STAMP,
 };
 
-function blueprint(overrides: Partial<PostprocessingBlueprint> = {}, version: BlueprintVersion = VERSION): PostprocessingBlueprint {
+function blueprint(
+  overrides: Partial<PostprocessingBlueprint> = {},
+  version: BlueprintVersion = VERSION,
+): PostprocessingBlueprint {
   return {
     id: BLUEPRINT_ID,
     name: "Doubler",
@@ -59,7 +70,7 @@ function blueprint(overrides: Partial<PostprocessingBlueprint> = {}, version: Bl
   };
 }
 
-type Setup = { me?: OwnerProfile; algorithms?: () => Response; stored?: PostprocessingBlueprint[] };
+type Setup = { me?: OwnerProfile; algorithms?: () => Response; stored?: Array<PostprocessingBlueprint> };
 
 /** The routes the blueprint pages call; `algorithms` can fail the catalog. */
 function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
@@ -78,7 +89,7 @@ function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
 
 /** Records the body of every POST to `path` and answers with `answer`. */
 function capture(path: string, answer: () => Response) {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}${path}`, async ({ request }) => {
       sent.push(await request.json());
@@ -174,7 +185,9 @@ test("input names must be lowercase identifiers", async () => {
   await user.click(within(dialog).getByRole("button", { name: "Create blueprint" }));
 
   expect(
-    await within(dialog).findByText("Input “Temp 1”: use lowercase letters, digits and underscores, starting with a letter."),
+    await within(dialog).findByText(
+      "Input “Temp 1”: use lowercase letters, digits and underscores, starting with a letter.",
+    ),
   ).toBeTruthy();
   expect(sent).toEqual([]);
 });
@@ -282,10 +295,17 @@ test("a new version starts from the latest one and sends its notes", async () =>
 test("a new version of a blueprint using an algorithm that is gone lists it and sends nothing", async () => {
   const row = blueprint(
     {},
-    { ...VERSION, steps: [{ key: "legacy", order: 0, function_name: "retired", inputs: {}, params: {}, outputs: { out: "legacy_out" } }] },
+    {
+      ...VERSION,
+      steps: [
+        { key: "legacy", order: 0, function_name: "retired", inputs: {}, params: {}, outputs: { out: "legacy_out" } },
+      ],
+    },
   );
   serve({ stored: [row] });
-  const sent = capture(`/postprocessing-blueprints/${row.id}/versions`, () => HttpResponse.json(VERSION, { status: 201 }));
+  const sent = capture(`/postprocessing-blueprints/${row.id}/versions`, () =>
+    HttpResponse.json(VERSION, { status: 201 }),
+  );
   const { user, dialog } = await openNewVersion(row);
 
   await user.click(await within(dialog).findByRole("button", { name: "Save version" }));

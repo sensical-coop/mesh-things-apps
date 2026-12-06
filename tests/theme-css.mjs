@@ -34,13 +34,17 @@ function declarations(source, selectors) {
       if (depth === 0) {
         selector = text.slice(start, i).split(";").pop().trim();
         body = "";
-      } else if (depth === 1) body += `${text.slice(start, i)};`;
+      } else if (depth === 1) {
+        body += `${text.slice(start, i)};`;
+      }
       depth++;
       start = i + 1;
     } else if (text[i] === "}") {
       if (depth === 1) {
         body += text.slice(start, i);
-        if (selectors.includes(selector)) out.push(body);
+        if (selectors.includes(selector)) {
+          out.push(body);
+        }
       }
       depth--;
       start = i + 1;
@@ -103,8 +107,9 @@ function args(text) {
   const out = [""];
   let depth = 0;
   for (const char of text) {
-    if (char === "," && depth === 0) out.push("");
-    else {
+    if (char === "," && depth === 0) {
+      out.push("");
+    } else {
       depth += char === "(" ? 1 : char === ")" ? -1 : 0;
       out[out.length - 1] += char;
     }
@@ -116,7 +121,9 @@ function args(text) {
 function mix(first, second, p) {
   const [x, y] = [rgbToOklch(first), rgbToOklch(second)];
   const a = x.a * p + y.a * (1 - p);
-  if (a === 0) return { r: 0, g: 0, b: 0, a: 0 };
+  if (a === 0) {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
   const [from, to] = [x.C < 1e-4 ? y.H : x.H, y.C < 1e-4 ? x.H : y.H];
   const turn = ((((to - from) % 360) + 540) % 360) - 180;
   const weigh = (key) => (x[key] * x.a * p + y[key] * y.a * (1 - p)) / a;
@@ -126,17 +133,25 @@ function mix(first, second, p) {
 /** A resolved CSS colour (hex, white, black, transparent, oklch(), color-mix(in oklch, …)) as sRGB 0–1 plus alpha. */
 export function color(value) {
   const text = value.trim();
-  if (text === "white") return { r: 1, g: 1, b: 1, a: 1 };
-  if (text === "black") return { r: 0, g: 0, b: 0, a: 1 };
-  if (text === "transparent") return { r: 0, g: 0, b: 0, a: 0 };
+  if (text === "white") {
+    return { r: 1, g: 1, b: 1, a: 1 };
+  }
+  if (text === "black") {
+    return { r: 0, g: 0, b: 0, a: 1 };
+  }
+  if (text === "transparent") {
+    return { r: 0, g: 0, b: 0, a: 0 };
+  }
   const hex = /^#([\da-f]{3,8})$/i.exec(text)?.[1];
   if (hex) {
-    const full = hex.length <= 4 ? [...hex].map((digit) => digit + digit).join("") : hex;
-    const [r, g, b, a = 1] = full.match(/../g).map((pair, i) => parseInt(pair, 16) / 255);
+    const full = hex.length <= 4 ? hex.replaceAll(/./g, (digit) => digit + digit) : hex;
+    const [r, g, b, a = 1] = full.match(/../g).map((pair, i) => Number.parseInt(pair, 16) / 255);
     return { r, g, b, a };
   }
   const lch = /^oklch\(([\d.]+)(%?) ([\d.]+) ([\d.]+)(?:deg)?\)$/.exec(text);
-  if (lch) return oklchToRgb({ L: lch[1] / (lch[2] ? 100 : 1), C: Number(lch[3]), H: Number(lch[4]), a: 1 });
+  if (lch) {
+    return oklchToRgb({ L: lch[1] / (lch[2] ? 100 : 1), C: Number(lch[3]), H: Number(lch[4]), a: 1 });
+  }
   const colorMix = /^color-mix\(in oklch,([\s\S]+)\)$/.exec(text);
   assert.ok(colorMix, `not a colour this test reads: ${text}`);
   const [[first, p1], [second, p2]] = args(colorMix[1]).map((part) => {
@@ -159,4 +174,3 @@ export function contrast(first, second) {
   const [light, dark] = [luminance(first), luminance(second)].sort((x, y) => y - x);
   return (light + 0.05) / (dark + 0.05);
 }
-

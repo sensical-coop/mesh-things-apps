@@ -1,19 +1,8 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@mtt/ui/components/ui/dialog";
-import { type ReactElement, type ReactNode } from "react";
+import { cx } from "@mtt/ui/utils";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
+import type { ReactElement, ReactNode } from "react";
 
 export type ModalSize = "default" | "wide" | "large";
-
-const SIZE_CLASS: Record<ModalSize, string | undefined> = {
-  default: undefined,
-  wide: "max-w-2xl",
-  large: "max-w-4xl max-h-[90dvh]",
-};
 
 export function Modal({
   open,
@@ -32,8 +21,18 @@ export function Modal({
   children: ReactNode;
 }): ReactElement {
   return (
-    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
-      <DialogContent showCloseButton={false} className={SIZE_CLASS[size]}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) {
+          onClose();
+        }
+      }}
+    >
+      <DialogContent
+        showCloseButton={false}
+        className={cx(size === "wide" && "max-w-2xl", size === "large" && "max-h-[90dvh] max-w-4xl")}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

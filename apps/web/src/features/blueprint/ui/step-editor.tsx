@@ -1,20 +1,21 @@
 import type { Algorithm } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Input } from "@mtt/ui/components/ui/input";
+import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
+import { formatUnit } from "@mtt/domain/measurement/unit";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { RiArrowDownLine, RiArrowUpLine, RiDeleteBinLine } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
-import { refChoices, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
+import { refChoices } from "@/features/blueprint/model";
+import type { BlueprintDraft, StepDraft } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
-import { formatUnit } from "@mtt/domain/measurement/unit";
 
 export type StepEditorProps = {
   draft: BlueprintDraft;
   index: number;
-  algorithms: readonly Algorithm[];
+  algorithms: ReadonlyArray<Algorithm>;
   onChange: (step: StepDraft) => void;
   onMove: (offset: -1 | 1) => void;
   onRemove: () => void;
@@ -25,7 +26,9 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
   const step = draft.steps[index];
-  if (!step) throw new Error(`No step ${index}`);
+  if (!step) {
+    throw new Error(`No step ${index}`);
+  }
   const algorithm = algorithms.find((candidate) => candidate.name === step.functionName);
   const choices = refChoices(draft, index).map((choice) => ({
     value: choice.value,
@@ -81,14 +84,17 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
         </div>
       </div>
       {algorithm?.doc ? (
-        <p className="line-clamp-3 text-caption-1-regular whitespace-pre-line text-text-tertiary">{algorithm.doc.trim()}</p>
+        <p className="line-clamp-3 text-caption-1-regular whitespace-pre-line text-text-tertiary">
+          {algorithm.doc.trim()}
+        </p>
       ) : null}
       <FormField
         id={`${id}-key`}
         label={formatMessage({ id: "feature.blueprint.step.key", defaultMessage: "Step name" })}
         hint={formatMessage({
           id: "feature.blueprint.step.keyHint",
-          defaultMessage: "Later steps and device calibrations refer to this step name. Keep it consistent across versions to keep calibrations.",
+          defaultMessage:
+            "Later steps and device calibrations refer to this step name. Keep it consistent across versions to keep calibrations.",
         })}
       >
         <Input
@@ -112,7 +118,10 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
                   name={`${id}-in-${input}`}
                   items={choices}
                   value={choices.some((choice) => choice.value === step.inputs[input]) ? step.inputs[input] : ""}
-                  placeholder={formatMessage({ id: "feature.blueprint.step.inputPlaceholder", defaultMessage: "Choose" })}
+                  placeholder={formatMessage({
+                    id: "feature.blueprint.step.inputPlaceholder",
+                    defaultMessage: "Choose",
+                  })}
                   onValueChange={(value) => onChange({ ...step, inputs: { ...step.inputs, [input]: value } })}
                 />
               </FormField>
@@ -146,7 +155,9 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
                           { value: JSON.stringify(param.default) },
                         )
                   }
-                  onChange={(event) => onChange({ ...step, params: { ...step.params, [param.name]: event.target.value } })}
+                  onChange={(event) =>
+                    onChange({ ...step, params: { ...step.params, [param.name]: event.target.value } })
+                  }
                 />
               </FormField>
             ))}
@@ -176,7 +187,10 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
                 id={`${id}-out-${output}`}
                 label={output}
                 hint={formatMessage(
-                  { id: "feature.blueprint.step.outputHint", defaultMessage: "Stored as derived.{field}. Leave blank to skip." },
+                  {
+                    id: "feature.blueprint.step.outputHint",
+                    defaultMessage: "Stored as derived.{field}. Leave blank to skip.",
+                  },
                   { field: step.outputs[output] || "…" },
                 )}
               >
@@ -185,7 +199,9 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
                   value={step.outputs[output] ?? ""}
                   autoComplete="off"
                   className="font-mono"
-                  onChange={(event) => onChange({ ...step, outputs: { ...step.outputs, [output]: event.target.value } })}
+                  onChange={(event) =>
+                    onChange({ ...step, outputs: { ...step.outputs, [output]: event.target.value } })
+                  }
                 />
               </FormField>
             ))}

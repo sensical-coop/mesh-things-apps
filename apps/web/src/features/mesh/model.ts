@@ -1,11 +1,11 @@
 import type { DeviceRead, Mesh, OwnerProfile } from "@mtt/contracts";
-import { isSilent } from "@mtt/domain/shared/silence";
-import { deviceLastSeen } from "../device/model.ts";
 import { canWriteMesh } from "@mtt/domain/authz/authz";
+import { isSilent } from "@mtt/domain/shared/silence";
 import { SourceStatus } from "@mtt/domain/source/status";
-import { principalOf } from "../auth/principal.ts";
-import { termsStanding } from "@mtt/domain/terms/Terms";
 import { TermsStanding } from "@mtt/domain/terms/status";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { principalOf } from "../auth/principal.ts";
+import { deviceLastSeen } from "../device/model.ts";
 
 /** Select value for "no source": the instance's own broker. */
 export const DEFAULT_BROKER = "default";
@@ -17,26 +17,30 @@ export function meshTitle(mesh: Pick<Mesh, "channel_id" | "label">): string {
 /** What on a mesh's fleet wants a look, worst first. Lists run from the most recently heard. */
 export type MeshAttention = {
   /** Allowed gateways past their publish interval: whatever only they hear goes missing. */
-  gatewaysDown: DeviceRead[];
+  gatewaysDown: Array<DeviceRead>;
   /** Allowed nodes heard within the last day that have gone silent since. */
-  wentQuiet: DeviceRead[];
+  wentQuiet: Array<DeviceRead>;
   /** Devices speaking another protocol than the mesh's: some readings are lost or misread. */
-  mismatched: DeviceRead[];
+  mismatched: Array<DeviceRead>;
   /** Devices on another modem preset than most of the mesh: they can't hear the rest. */
-  offPreset: DeviceRead[];
+  offPreset: Array<DeviceRead>;
   /** The preset most of the mesh is on, or null without a clear majority. */
   usualPreset: string | null;
   /** Devices the owner rejected: their packets are dropped. */
-  blocked: DeviceRead[];
+  blocked: Array<DeviceRead>;
   /** Allowed nodes silent for over a day or never heard: on a public mesh, mostly nodes passing through. */
   longSilent: number;
 };
 
 const DAY_MS = 86_400_000;
 
-export function meshAttention(devices: DeviceRead[], now: number): MeshAttention {
+export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
   const presets = new Map<string, number>();
-  for (const { modem_preset: preset } of devices) if (preset) presets.set(preset, (presets.get(preset) ?? 0) + 1);
+  for (const { modem_preset: preset } of devices) {
+    if (preset) {
+      presets.set(preset, (presets.get(preset) ?? 0) + 1);
+    }
+  }
   const ranked = [...presets].sort((a, b) => b[1] - a[1]);
   // A tie has no majority to stray from.
   const usualPreset = ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
@@ -50,7 +54,9 @@ export function meshAttention(devices: DeviceRead[], now: number): MeshAttention
     gatewaysDown,
     wentQuiet,
     mismatched: devices.filter((device) => device.protocol_mismatch),
-    offPreset: usualPreset ? devices.filter((device) => device.modem_preset && device.modem_preset !== usualPreset) : [],
+    offPreset: usualPreset
+      ? devices.filter((device) => device.modem_preset && device.modem_preset !== usualPreset)
+      : [],
     usualPreset,
     blocked: devices.filter((device) => !device.is_allowed),
     longSilent: silent.length - gatewaysDown.length - wentQuiet.length,
@@ -59,13 +65,15 @@ export function meshAttention(devices: DeviceRead[], now: number): MeshAttention
 
 /** How many devices report each value of `field`, and how many report one at all. */
 export function deviceShares(
-  devices: DeviceRead[],
+  devices: Array<DeviceRead>,
   field: "hardware_type" | "firmware_version" | "modem_preset",
-): { slices: { name: string; value: number }[]; total: number } {
+): { slices: Array<{ name: string; value: number }>; total: number } {
   const counts = new Map<string, number>();
   for (const device of devices) {
     const value = device[field];
-    if (value) counts.set(value, (counts.get(value) ?? 0) + 1);
+    if (value) {
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
   }
   const slices = [...counts].map(([name, value]) => ({ name, value }));
   return { slices, total: slices.reduce((sum, slice) => sum + slice.value, 0) };
@@ -81,7 +89,9 @@ export function meshTermsStanding(
   currentVersion: string | undefined,
   now: Date,
 ): TermsStanding | null {
-  if (mesh.source_id !== null || mesh.terms_accepted_version === undefined) return null;
+  if (mesh.source_id !== null || mesh.terms_accepted_version === undefined) {
+    return null;
+  }
   return termsStanding({
     acceptedVersion: mesh.terms_accepted_version,
     expiresAt: mesh.terms_expires_at ?? null,
@@ -123,14 +133,24 @@ export function meshStatus(
     now: Date;
   },
 ): MeshStatus {
-  if (mesh.source_id === undefined) return { kind: "hidden" };
+  if (mesh.source_id === undefined) {
+    return { kind: "hidden" };
+  }
   if (mesh.source_id !== null) {
-    if (context.sourceStatus === SourceStatus.Paused) return { kind: "sourcePaused" };
-    if (context.sourceStatus === SourceStatus.Disconnected) return { kind: "sourceDisconnected" };
-    if (context.sourceStatus === SourceStatus.Connected) return { kind: "active" };
+    if (context.sourceStatus === SourceStatus.Paused) {
+      return { kind: "sourcePaused" };
+    }
+    if (context.sourceStatus === SourceStatus.Disconnected) {
+      return { kind: "sourceDisconnected" };
+    }
+    if (context.sourceStatus === SourceStatus.Connected) {
+      return { kind: "active" };
+    }
     return { kind: "sourceUnknown" };
   }
-  if (!context.termsEnforced) return { kind: "active" };
+  if (!context.termsEnforced) {
+    return { kind: "active" };
+  }
   const standing = meshTermsStanding(mesh, context.currentTermsVersion, context.now);
   switch (standing) {
     case TermsStanding.Lapsed:

@@ -4,14 +4,15 @@ set -eu
 
 cd "$(git rev-parse --show-toplevel)"
 
-# Lint the staged blob. A partial stage must not be judged by unstaged edits.
-git diff --cached --name-only --diff-filter=ACMR -z | while IFS= read -r -d '' file; do
+staged() { git diff --cached --name-only --diff-filter=ACMR -z; }
+
+# Stylelint reads the staged blob: a partial stage must not be judged by unstaged edits.
+staged | while IFS= read -r -d '' file; do
   case "$file" in
-    *.css)
-      git show ":$file" | pnpm exec stylelint --stdin --stdin-filename "$file"
-      ;;
-    *.ts|*.tsx|*.jsx)
-      git show ":$file" | pnpm exec eslint --stdin --stdin-filename "$file"
-      ;;
+    *.css) git show ":$file" | pnpm exec stylelint --stdin --stdin-filename "$file" ;;
   esac
 done
+
+# oxfmt and oxlint read files, not stdin: they judge the working copy of the staged paths.
+staged | xargs -0 -r pnpm exec oxfmt --check --no-error-on-unmatched-pattern
+staged | xargs -0 -r pnpm exec oxlint --no-error-on-unmatched-pattern

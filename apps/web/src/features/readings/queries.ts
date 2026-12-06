@@ -5,7 +5,8 @@ import type {
   ReadingsDevicesRetrieveParams,
 } from "@mtt/contracts";
 import type { ErrorType } from "@mtt/contracts/runtime";
-import { type UseQueryResult, useQueries, useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { readingsRepository } from "./repository";
 
 export type ReadingsQualityQueryResult = UseQueryResult<DeviceQualityResponse, ErrorType<unknown>>;
@@ -25,9 +26,10 @@ export function useReadingsQualityQuery(deviceUuid: string, params?: ReadingsDev
 /** A charted channel and, when the catalog knows it, the payload kind it belongs to. */
 export type SeriesChannel = { channel: string; payloadKind?: string };
 
-export type ChannelSeries = { points: Point[] | undefined; isPending: boolean; error: ErrorType<unknown> | null };
+export type ChannelSeries = { points: Array<Point> | undefined; isPending: boolean; error: ErrorType<unknown> | null };
 
-const scopeKey = ({ channel, payloadKind }: SeriesChannel) => (payloadKind ? `kind:${payloadKind}` : `channel:${channel}`);
+const scopeKey = ({ channel, payloadKind }: SeriesChannel) =>
+  payloadKind ? `kind:${payloadKind}` : `channel:${channel}`;
 
 /**
  * Series for charted channels, all sharing the same range, window and aggregation. A channel with a known
@@ -36,7 +38,7 @@ const scopeKey = ({ channel, payloadKind }: SeriesChannel) => (payloadKind ? `ki
  */
 export function useReadingsSeriesQueries(
   deviceUuid: string,
-  channels: SeriesChannel[],
+  channels: Array<SeriesChannel>,
   params: Omit<ReadingsDevicesRetrieveParams, "channel" | "payload_kind">,
   enabled: boolean,
 ): (channel: string) => ChannelSeries {

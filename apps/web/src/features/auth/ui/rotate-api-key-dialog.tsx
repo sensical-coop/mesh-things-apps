@@ -1,12 +1,12 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { CodeBlock } from "@/components/code-block";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { authRepository } from "@/features/auth/repository";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 /** Issues a new API key and shows it once. The previous key stops working straight away. */
 export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {

@@ -1,4 +1,4 @@
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { PanelFrame } from "@/components/panel-frame";
 
 export type ListFrameProps = {
@@ -29,7 +29,9 @@ export function ListFrame({
     <PanelFrame
       id={id}
       className="w-full"
-      title={<Heading className={Heading === "h1" ? "text-title-3-semibold text-text-primary" : undefined}>{title}</Heading>}
+      title={
+        <Heading className={Heading === "h1" ? "text-title-3-semibold text-text-primary" : undefined}>{title}</Heading>
+      }
       description={description}
       action={action}
       flush

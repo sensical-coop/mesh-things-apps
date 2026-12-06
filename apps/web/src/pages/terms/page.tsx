@@ -1,9 +1,9 @@
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { Link } from "@tanstack/react-router";
-import { routes } from "@/router";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
 import { SiteHeader } from "@/components/site-header";
+import { routes } from "@/router";
 
 const termsOfUse = [
   {
@@ -12,7 +12,7 @@ const termsOfUse = [
     headingDefault: "1. Your relationship with Sensical",
     bodyId: "page.terms.tou.relationship.body",
     bodyDefault:
-      "Your use of the Mesh Things website and console (the \"Platform\") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain (\"Sensical\"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the \"Terms\".",
+      'Your use of the Mesh Things website and console (the "Platform") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain ("Sensical"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the "Terms".',
   },
   {
     id: "accepting",

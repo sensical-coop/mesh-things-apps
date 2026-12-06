@@ -1,8 +1,9 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Spinner } from "@mtt/ui/components/ui/spinner";
 import { cx } from "@mtt/ui/utils/cx";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
 import { RiCheckLine } from "@remixicon/react";
-import { type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 /** How long the button says "Saved" before going back to "Save changes". */
@@ -22,7 +23,9 @@ export function SaveButton({ pending, saved, savedKey }: SaveButtonProps): React
   const { formatMessage } = useIntl();
   const [expiredKey, setExpiredKey] = useState<number | null>(null);
   useEffect(() => {
-    if (!saved) return;
+    if (!saved) {
+      return;
+    }
     const timer = setTimeout(() => setExpiredKey(savedKey), SAVED_MS);
     return () => clearTimeout(timer);
   }, [saved, savedKey]);

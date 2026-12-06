@@ -3,38 +3,46 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "build": "turbo run build",
     "dev": "turbo run dev --filter=web --filter=docs",
     "dev:remote": "turbo run dev:remote --filter=web --filter=docs",
-    "build": "turbo run build",
-    "typecheck": "turbo run typecheck",
-    "lint": "pnpm lint:css && pnpm lint:ts && pnpm lint:dead",
+    "doctor": "react-doctor --yes --no-score --scope changed --base origin/main",
+    "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
+    "lint": "pnpm lint:css && pnpm fmt:check && pnpm lint:ts && pnpm lint:dead",
+    "lint:css": "stylelint \"apps/**/*.css\" \"packages/**/*.css\"",
+    "lint:dead": "knip",
+    "lint:ts": "oxlint",
+    "openapi:generate": "pnpm --filter @mtt/contracts openapi:generate",
+    "openapi:sync": "pnpm --filter @mtt/contracts openapi:sync && pnpm --filter @mtt/contracts openapi:generate",
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "shadcn": "node scripts/shadcn.mjs",
     "test": "turbo run test && pnpm test:repo",
     "test:repo": "node --test tests/*.test.mjs",
-    "openapi:sync": "pnpm --filter @mtt/contracts openapi:sync && pnpm --filter @mtt/contracts openapi:generate",
-    "openapi:generate": "pnpm --filter @mtt/contracts openapi:generate",
-    "shadcn": "pnpm dlx shadcn@latest --cwd apps/web",
-    "lint:css": "stylelint \"apps/**/*.css\" \"packages/**/*.css\"",
-    "lint:ts": "eslint \"apps/**/*.{ts,tsx}\" \"packages/**/*.{ts,tsx}\"",
-    "lint:dead": "knip",
-    "doctor": "react-doctor --yes --no-score --scope changed --base origin/main",
-    "prepare": "node scripts/install-git-hooks.mjs"
+    "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
-    "@typescript-eslint/parser": "^8.74.0",
+    "@cloudflare/oxlint-config": "0.2.0",
+    "@shadcn/lint": "0.2.5",
     "browserslist": "^4.29.6",
-    "eslint": "^10.16.0",
     "eslint-plugin-better-tailwindcss": "^4.11.0",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
     "knip": "^6.51.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-plugin-eslint": "1.96.0",
     "react-doctor": "^0.9.23",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
     "tailwindcss": "^4.3.5",
+    "tsrs": "7.1.0-rc.1",
     "turbo": "^2.11.13",
     "typescript": "^6.0.3"
   },
+  "browserslist": [
+    "baseline widely available"
+  ],
   "engines": {
-    "node": ">=22"
+    "node": ">=22.18"
   },
   "packageManager": "pnpm@10.6.1",
   "pnpm": {
@@ -48,8 +56,5 @@
       "cross-spawn@<7.1.0": "^7.1.0",
       "react-router@>=8.0.0 <8.5.1": "^8.5.1"
     }
-  },
-  "browserslist": [
-    "baseline widely available"
-  ]
+  }
 }

@@ -1,16 +1,16 @@
 import type { SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { sourceTitle } from "@/features/source/model";
-import { useDeleteSource } from "@/features/source/use-delete-source";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
+import { sourceTitle } from "@/features/source/model";
+import { useDeleteSource } from "@/features/source/use-delete-source";
+import { readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
 
 export type DeleteSourceDialogProps = {
@@ -31,7 +31,9 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
         onSuccess: onClose,
         // A mesh attached since the dialog opened: show it in the list.
         onError: (error) => {
-          if (readApiError(error).status === 409) void attached.refetch();
+          if (readApiError(error).status === 409) {
+            void attached.refetch();
+          }
         },
       },
     );

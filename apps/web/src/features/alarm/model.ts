@@ -5,21 +5,23 @@ import { isChartableMeasurement } from "../../lib/measurement.ts";
 export type AlarmMeasurement = Pick<DeviceMeasurement, "id" | "telemetry_variant_id" | "effective_detectors"> & {
   measurement_type: Pick<MeasurementTypeRead, "channel" | "origin" | "display_name">;
 };
-export type AlarmChannel = { key: string; channel: string; label: string; detectors: string[] };
-export type AlarmVariantGroup = { key: string; title: string | undefined; channels: AlarmChannel[] };
+export type AlarmChannel = { key: string; channel: string; label: string; detectors: Array<string> };
+export type AlarmVariantGroup = { key: string; title: string | undefined; channels: Array<AlarmChannel> };
 
 /**
  * A device's chartable channels grouped by the telemetry variant that reports them, in
  * the order the API lists them. `title` is undefined for a variant missing from the catalog.
  */
 export function alarmVariantGroups(
-  measurements: readonly AlarmMeasurement[],
-  variants: readonly Pick<TelemetryVariantRead, "id" | "name" | "payload_kind">[],
-): AlarmVariantGroup[] {
+  measurements: ReadonlyArray<AlarmMeasurement>,
+  variants: ReadonlyArray<Pick<TelemetryVariantRead, "id" | "name" | "payload_kind">>,
+): Array<AlarmVariantGroup> {
   const variantById = new Map(variants.map((variant) => [variant.id, variant]));
   const groups = new Map<string, AlarmVariantGroup>();
   for (const row of measurements) {
-    if (!isChartableMeasurement(row.measurement_type)) continue;
+    if (!isChartableMeasurement(row.measurement_type)) {
+      continue;
+    }
     let group = groups.get(row.telemetry_variant_id);
     if (!group) {
       const variant = variantById.get(row.telemetry_variant_id);

@@ -3,20 +3,26 @@ import { defineConfig, defineTransformer } from "orval";
 type Schema = {
   $ref?: string;
   properties?: Record<string, Schema>;
-  required?: string[];
+  required?: Array<string>;
   readOnly?: boolean;
   writeOnly?: boolean;
   items?: Schema;
-  allOf?: Schema[];
-  oneOf?: Schema[];
-  anyOf?: Schema[];
+  allOf?: Array<Schema>;
+  oneOf?: Array<Schema>;
+  anyOf?: Array<Schema>;
   default?: unknown;
 };
 
 const REF = "#/components/schemas/";
 
-function withoutProperties(schema: Schema, drop: (property: Schema) => boolean, map = (property: Schema) => property): Schema {
-  if (!schema.properties) return { ...schema };
+function withoutProperties(
+  schema: Schema,
+  drop: (property: Schema) => boolean,
+  map = (property: Schema) => property,
+): Schema {
+  if (!schema.properties) {
+    return { ...schema };
+  }
   const properties = Object.fromEntries(
     Object.entries(schema.properties)
       .filter(([, property]) => !drop(property))
@@ -31,9 +37,13 @@ function withoutProperties(schema: Schema, drop: (property: Schema) => boolean, 
 function withoutDefaults(schema: Schema): Schema {
   const { default: _, ...rest } = schema;
   const result = withoutProperties(rest, () => false, withoutDefaults);
-  if (schema.items) result.items = withoutDefaults(schema.items);
+  if (schema.items) {
+    result.items = withoutDefaults(schema.items);
+  }
   for (const key of ["allOf", "oneOf", "anyOf"] as const) {
-    if (schema[key]) result[key] = schema[key].map(withoutDefaults);
+    if (schema[key]) {
+      result[key] = schema[key].map(withoutDefaults);
+    }
   }
   return result;
 }
@@ -53,38 +63,56 @@ const splitRequestSchemas = defineTransformer((spec) => {
 
   function requestName(name: string): string {
     const known = requests.get(name);
-    if (known) return known;
+    if (known) {
+      return known;
+    }
     requests.set(name, name); // cycle guard: a self-reference keeps the original
     const original = schemas[name];
     const request = original && toRequest(original);
     const split = request !== undefined && JSON.stringify(request) !== JSON.stringify(original);
     const result = split ? `${name}Request` : name;
-    if (split && originals.includes(result)) throw new Error(`${result} is already a schema in the spec`);
-    if (split) schemas[result] = request;
+    if (split && originals.includes(result)) {
+      throw new Error(`${result} is already a schema in the spec`);
+    }
+    if (split) {
+      schemas[result] = request;
+    }
     requests.set(name, result);
     return result;
   }
 
   function toRequest(schema: Schema): Schema {
-    if (schema.$ref?.startsWith(REF)) return { ...schema, $ref: REF + requestName(schema.$ref.slice(REF.length)) };
+    if (schema.$ref?.startsWith(REF)) {
+      return { ...schema, $ref: REF + requestName(schema.$ref.slice(REF.length)) };
+    }
     const request = withoutProperties(schema, (property) => property.readOnly === true, toRequest);
-    if (schema.items) request.items = toRequest(schema.items);
+    if (schema.items) {
+      request.items = toRequest(schema.items);
+    }
     for (const key of ["allOf", "oneOf", "anyOf"] as const) {
-      if (schema[key]) request[key] = schema[key].map(toRequest);
+      if (schema[key]) {
+        request[key] = schema[key].map(toRequest);
+      }
     }
     return request;
   }
 
   for (const path of Object.values(spec.paths ?? {})) {
-    for (const operation of Object.values(path ?? {}) as { requestBody?: { content?: Record<string, { schema?: Schema }> } }[]) {
+    for (const operation of Object.values(path ?? {}) as Array<{
+      requestBody?: { content?: Record<string, { schema?: Schema }> };
+    }>) {
       for (const media of Object.values(operation?.requestBody?.content ?? {})) {
-        if (media.schema) media.schema = toRequest(media.schema);
+        if (media.schema) {
+          media.schema = toRequest(media.schema);
+        }
       }
     }
   }
 
   for (const name of originals) {
-    if (requests.get(name) === name) continue;
+    if (requests.get(name) === name) {
+      continue;
+    }
     schemas[name] = withoutDefaults(withoutProperties(schemas[name]!, (property) => property.writeOnly === true));
   }
   return spec;

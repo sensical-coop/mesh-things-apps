@@ -2,7 +2,8 @@ import type { Algorithm, BlueprintVersion, PostprocessingBlueprint, Postprocessi
 import { canWriteBlueprint } from "@mtt/domain/authz/authz";
 import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
 import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
-import { type VersionProblem, versionProblems } from "@mtt/domain/blueprint/validateVersion";
+import { versionProblems } from "@mtt/domain/blueprint/validateVersion";
+import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
 import { principalOf } from "../auth/principal.ts";
 
 /** Whether the caller may edit a blueprint and add versions to it. */
@@ -15,19 +16,27 @@ export function canEditBlueprint(
 
 /** A step's `inputs` / `outputs`: `{ name: string }`, which the schema leaves untyped. */
 export function stringMap(value: unknown): Record<string, string> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
-  return Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"));
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
+  return Object.fromEntries(
+    Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+  );
 }
 
 /** A step's `params` or a calibration's. */
 export function valueMap(value: unknown): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return {};
+  }
   return { ...value };
 }
 
 /** The derived fields a version writes, in step order. */
-export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): string[] {
-  return outputFieldsOf({ steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })) });
+export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): Array<string> {
+  return outputFieldsOf({
+    steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })),
+  });
 }
 
 /** One slot of a version being edited. `id` only keys the row in the form. */
@@ -43,7 +52,7 @@ export type StepDraft = {
   outputs: Record<string, string>;
 };
 
-export type BlueprintDraft = { slots: SlotDraft[]; steps: StepDraft[]; notes: string };
+export type BlueprintDraft = { slots: Array<SlotDraft>; steps: Array<StepDraft>; notes: string };
 
 let draftIds = 0;
 export function draftId(): string {
@@ -58,7 +67,11 @@ export function emptyDraft(): BlueprintDraft {
 /** A version as an editable draft, to start the next one from. */
 export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "steps">): BlueprintDraft {
   return {
-    slots: version.inputs.map((input) => ({ id: draftId(), slot: input.slot, defaultChannel: input.default_channel ?? "" })),
+    slots: version.inputs.map((input) => ({
+      id: draftId(),
+      slot: input.slot,
+      defaultChannel: input.default_channel ?? "",
+    })),
     steps: [...version.steps]
       .sort((a, b) => a.order - b.order)
       .map((step) => ({
@@ -76,10 +89,12 @@ export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "ste
 }
 
 /** A new step for an algorithm: inputs read slots of the same name, outputs keep the algorithm's names. */
-export function stepForAlgorithm(algorithm: Algorithm, takenKeys: readonly string[]): StepDraft {
+export function stepForAlgorithm(algorithm: Algorithm, takenKeys: ReadonlyArray<string>): StepDraft {
   const taken = new Set(takenKeys);
   let key = algorithm.name;
-  for (let n = 2; taken.has(key); n += 1) key = `${algorithm.name}_${n}`;
+  for (let n = 2; taken.has(key); n += 1) {
+    key = `${algorithm.name}_${n}`;
+  }
   return {
     id: draftId(),
     key,
@@ -91,7 +106,10 @@ export function stepForAlgorithm(algorithm: Algorithm, takenKeys: readonly strin
 }
 
 /** What a step input can read: a declared slot, or an output of an earlier step. */
-export function refChoices(draft: BlueprintDraft, stepIndex: number): { value: string; slot?: string; step?: string; output?: string }[] {
+export function refChoices(
+  draft: BlueprintDraft,
+  stepIndex: number,
+): Array<{ value: string; slot?: string; step?: string; output?: string }> {
   const slots = draft.slots.filter((slot) => slot.slot).map((slot) => ({ value: slotRef(slot.slot), slot: slot.slot }));
   const earlier = draft.steps.slice(0, stepIndex).flatMap((step) =>
     Object.entries(step.outputs)
@@ -123,23 +141,34 @@ function paramValues(params: Record<string, string>): Record<string, unknown> {
   );
 }
 
-export function versionBody(draft: BlueprintDraft): { inputs: { slot: string; default_channel: string | null }[]; steps: PostprocessingStep[]; notes: string | null } {
+export function versionBody(draft: BlueprintDraft): {
+  inputs: Array<{ slot: string; default_channel: string | null }>;
+  steps: Array<PostprocessingStep>;
+  notes: string | null;
+} {
   return {
-    inputs: draft.slots.map((slot) => ({ slot: slot.slot.trim(), default_channel: slot.defaultChannel.trim() || null })),
+    inputs: draft.slots.map((slot) => ({
+      slot: slot.slot.trim(),
+      default_channel: slot.defaultChannel.trim() || null,
+    })),
     steps: draft.steps.map((step, order) => ({
       key: step.key.trim(),
       order,
       function_name: step.functionName,
       inputs: step.inputs,
       params: paramValues(step.params),
-      outputs: Object.fromEntries(Object.entries(step.outputs).filter(([, field]) => field.trim() !== "").map(([name, field]) => [name, field.trim()])),
+      outputs: Object.fromEntries(
+        Object.entries(step.outputs)
+          .filter(([, field]) => field.trim() !== "")
+          .map(([name, field]) => [name, field.trim()]),
+      ),
     })),
     notes: draft.notes.trim() || null,
   };
 }
 
 /** What the registry would refuse, found before sending: the version the draft would send, against the domain rules. */
-export function draftProblems(draft: BlueprintDraft, algorithms: readonly Algorithm[]): VersionProblem[] {
+export function draftProblems(draft: BlueprintDraft, algorithms: ReadonlyArray<Algorithm>): Array<VersionProblem> {
   const { inputs, steps } = versionBody(draft);
   return versionProblems(
     inputs,

@@ -1,18 +1,18 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { devicesToSwitch, meshArchiveState } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshArchiveDialogProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
-  devices: readonly DeviceRead[];
+  devices: ReadonlyArray<DeviceRead>;
   open: boolean;
   onClose: () => void;
 };
@@ -32,7 +32,9 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
       return results.filter((result) => result.status === "rejected").length;
     },
     onSuccess: (failed) => {
-      if (failed === 0) onClose();
+      if (failed === 0) {
+        onClose();
+      }
     },
   });
 

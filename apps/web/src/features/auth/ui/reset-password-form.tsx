@@ -1,12 +1,13 @@
 import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { FormField } from "@/components/form/form-field";
-import { Input } from "@mtt/ui/components/ui/input";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { InvalidLinkPanel } from "./reset-password-invalid-link-panel";
@@ -15,7 +16,7 @@ import { SuccessPanel } from "./reset-password-success-panel";
 type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
 
 /** Django validation errors come back as `{ field: ["message", ...] }`. */
-function fieldErrorMessages(body: Record<string, unknown>): string[] {
+function fieldErrorMessages(body: Record<string, unknown>): Array<string> {
   const value = body.new_password;
   return Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === "string") : [];
 }
@@ -34,7 +35,9 @@ function formatResetError(error: unknown, formatMessage: FormatMessage): { messa
   }
 
   const fieldMessages = fieldErrorMessages(body);
-  if (fieldMessages.length > 0) return { expired: false, message: fieldMessages.join(" ") };
+  if (fieldMessages.length > 0) {
+    return { expired: false, message: fieldMessages.join(" ") };
+  }
 
   return {
     expired: false,
@@ -56,7 +59,9 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!token) return;
+    if (!token) {
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const newPassword = String(form.get("new_password") ?? "");
     const confirmPassword = String(form.get("confirm_password") ?? "");
@@ -65,7 +70,10 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
     if (newPassword.length < MIN_PASSWORD_LENGTH) {
       setError(
         formatMessage(
-          { id: "page.resetPassword.form.error.tooShort", defaultMessage: "Use at least {min} characters for the password." },
+          {
+            id: "page.resetPassword.form.error.tooShort",
+            defaultMessage: "Use at least {min} characters for the password.",
+          },
           { min: MIN_PASSWORD_LENGTH },
         ),
       );
@@ -81,8 +89,8 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
     try {
       await resetPassword.mutateAsync({ data: { token, new_password: newPassword } });
       setSucceeded(true);
-    } catch (caught) {
-      const formatted = formatResetError(caught, formatMessage);
+    } catch (error_) {
+      const formatted = formatResetError(error_, formatMessage);
       if (formatted.expired) {
         setExpired(true);
       } else {
@@ -91,8 +99,12 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
     }
   }
 
-  if (succeeded) return <SuccessPanel />;
-  if (!token || expired) return <InvalidLinkPanel />;
+  if (succeeded) {
+    return <SuccessPanel />;
+  }
+  if (!token || expired) {
+    return <InvalidLinkPanel />;
+  }
 
   return (
     <Frame className="w-full shadow-card" spacing="lg">

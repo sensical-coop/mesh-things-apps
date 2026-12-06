@@ -1,4 +1,5 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import {
   Select,
   SelectContent,
@@ -6,16 +7,16 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@mtt/ui/components/ui/select";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+} from "@mtt/ui/vendor/shadcn/select";
 import { RiKey2Line } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { CodeBlock } from "@/components/code-block";
 import { StatusCopy } from "@/components/status-copy";
-import { useFormatters } from "@/hooks/use-formatters";
 import { awsCliCommand, duckdbCommand, duckdbExportCommand, meshSlug } from "@/features/archive/model";
 import type { ArchiveCredentialsState } from "@/features/archive/use-archive-credentials";
+import { useFormatters } from "@/hooks/use-formatters";
 
 export type ArchiveConnectFrameProps = {
   access: ArchiveCredentialsState;
@@ -27,7 +28,7 @@ export type ArchiveConnectFrameProps = {
 
 type QueryMode = "query" | "file" | "mirror";
 
-const QUERY_MODES: readonly QueryMode[] = ["query", "file", "mirror"];
+const QUERY_MODES: ReadonlyArray<QueryMode> = ["query", "file", "mirror"];
 
 function isQueryMode(value: unknown): value is QueryMode {
   return QUERY_MODES.some((mode) => mode === value);
@@ -48,10 +49,14 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
 
   const modes: Record<QueryMode, { label: string; hint: string; command: string; commandLabel: string }> = {
     query: {
-      label: formatMessage({ id: "feature.archive.query.modes.query", defaultMessage: "Query the whole mesh (DuckDB)" }),
+      label: formatMessage({
+        id: "feature.archive.query.modes.query",
+        defaultMessage: "Query the whole mesh (DuckDB)",
+      }),
       hint: formatMessage({
         id: "feature.archive.query.modes.queryHint",
-        defaultMessage: "Reads every hour as one dataset without downloading it. Works the same in pandas, pyarrow or any S3 client.",
+        defaultMessage:
+          "Reads every hour as one dataset without downloading it. Works the same in pandas, pyarrow or any S3 client.",
       }),
       command: duckdbCommand(credentials, path),
       commandLabel: formatMessage({ id: "feature.archive.query.modes.queryLabel", defaultMessage: "DuckDB command" }),
@@ -66,14 +71,21 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         { file: `${name}.parquet` },
       ),
       command: duckdbExportCommand(credentials, path, `${name}.parquet`),
-      commandLabel: formatMessage({ id: "feature.archive.query.modes.fileLabel", defaultMessage: "DuckDB export command" }),
+      commandLabel: formatMessage({
+        id: "feature.archive.query.modes.fileLabel",
+        defaultMessage: "DuckDB export command",
+      }),
     },
     mirror: {
-      label: formatMessage({ id: "feature.archive.query.modes.mirror", defaultMessage: "Every file as stored (AWS CLI)" }),
+      label: formatMessage({
+        id: "feature.archive.query.modes.mirror",
+        defaultMessage: "Every file as stored (AWS CLI)",
+      }),
       hint: formatMessage(
         {
           id: "feature.archive.query.modes.mirrorHint",
-          defaultMessage: "Copies the dt=…/hour=… folders into {folder}. Run it again later to fetch only new or rewritten hours.",
+          defaultMessage:
+            "Copies the dt=…/hour=… folders into {folder}. Run it again later to fetch only new or rewritten hours.",
         },
         { folder: name },
       ),
@@ -83,17 +95,23 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
   };
   const current = modes[mode];
 
-  const rows: [string, string][] = credentials
+  const rows: Array<[string, string]> = credentials
     ? [
         [formatMessage({ id: "feature.archive.connect.bucket", defaultMessage: "Bucket" }), credentials.bucket],
         [formatMessage({ id: "feature.archive.connect.path", defaultMessage: "Path" }), credentials.s3_path],
         [
           formatMessage({ id: "feature.archive.connect.endpoint", defaultMessage: "Endpoint" }),
           credentials.endpoint ??
-            formatMessage({ id: "feature.archive.connect.endpointDefault", defaultMessage: "The provider's default (AWS)" }),
+            formatMessage({
+              id: "feature.archive.connect.endpointDefault",
+              defaultMessage: "The provider's default (AWS)",
+            }),
         ],
         [formatMessage({ id: "feature.archive.connect.region", defaultMessage: "Region" }), credentials.region],
-        [formatMessage({ id: "feature.archive.connect.keyId", defaultMessage: "Access key ID" }), credentials.access_key_id],
+        [
+          formatMessage({ id: "feature.archive.connect.keyId", defaultMessage: "Access key ID" }),
+          credentials.access_key_id,
+        ],
       ]
     : [];
 
@@ -119,7 +137,10 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
             <SelectTrigger
               size="sm"
               className="min-w-64"
-              aria-label={formatMessage({ id: "feature.archive.query.modeLabel", defaultMessage: "How to use the archive" })}
+              aria-label={formatMessage({
+                id: "feature.archive.query.modeLabel",
+                defaultMessage: "How to use the archive",
+              })}
             >
               <SelectValue />
             </SelectTrigger>

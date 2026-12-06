@@ -41,11 +41,11 @@ flowchart TD
 
 ## Almacenamiento de datos
 
-| Datos | Almacén |
-| --- | --- |
-| Cuentas, mallas, claves, dispositivos, catálogo, plantillas | PostgreSQL |
-| Telemetría, posiciones, información de nodo, canales derivados, métricas de calidad, alarmas | InfluxDB |
-| Eventos descifrados archivados, para los dispositivos que lo activan | Almacenamiento de objetos compatible con S3, en formato Parquet |
+| Datos                                                                                        | Almacén                                                         |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Cuentas, mallas, claves, dispositivos, catálogo, plantillas                                  | PostgreSQL                                                      |
+| Telemetría, posiciones, información de nodo, canales derivados, métricas de calidad, alarmas | InfluxDB                                                        |
+| Eventos descifrados archivados, para los dispositivos que lo activan                         | Almacenamiento de objetos compatible con S3, en formato Parquet |
 
 El contrato HTTP se publica como documento OpenAPI en `/schema` en el host de la API, con una interfaz Swagger interactiva. Esa referencia se mantiene por separado de esta guía.
 
@@ -54,6 +54,10 @@ El contrato HTTP se publica como documento OpenAPI en `/schema` en el host de la
 <Cards>
   <Card title="Conceptos" href="/concepts" description="Malla, pasarela, nodo y los dos significados de canal." />
   <Card title="Cuentas" href="/accounts" description="Alta, autenticación y acceso a la clave de la malla." />
-  <Card title="Arquitectura" href="/architecture" description="Componentes de la plataforma y flujo de datos entre ellos." />
+  <Card
+    title="Arquitectura"
+    href="/architecture"
+    description="Componentes de la plataforma y flujo de datos entre ellos."
+  />
   <Card title="Almacenes de datos" href="/data" description="Contenido de PostgreSQL, InfluxDB y el archivo Parquet." />
 </Cards>

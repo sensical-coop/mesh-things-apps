@@ -1,7 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArrowLeftLine, RiRefreshLine } from "@remixicon/react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router";

@@ -1,7 +1,8 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiFileDownloadLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DeviceCsvDialog } from "@/features/export/ui/device-csv-dialog";
 

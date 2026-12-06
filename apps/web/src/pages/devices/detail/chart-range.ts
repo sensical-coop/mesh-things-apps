@@ -53,11 +53,19 @@ export function chartRangeQuery(range: DeviceChartRange): {
 // The resolution picker's starting point for a span, about 60–170 buckets: "1m" up to an hour,
 // "5m" up to 6 hours, "1h" up to 2 days, "6h" up to 14, else "1d". The user may then widen or narrow it.
 export function windowForSpanMs(spanMs: number): string {
-  if (spanMs <= 3_600_000) return "1m";
-  if (spanMs <= 6 * 3_600_000) return "5m";
+  if (spanMs <= 3_600_000) {
+    return "1m";
+  }
+  if (spanMs <= 6 * 3_600_000) {
+    return "5m";
+  }
   const days = spanMs / 86_400_000;
-  if (days <= 2) return "1h";
-  if (days <= 14) return "6h";
+  if (days <= 2) {
+    return "1h";
+  }
+  if (days <= 14) {
+    return "6h";
+  }
   return "1d";
 }
 
@@ -74,7 +82,9 @@ export function formatCustomRangeLabel(start: Date, end: Date, locale?: string):
     day: "numeric",
     year: "numeric",
   });
-  if (sameDay) return endFmt.format(start);
+  if (sameDay) {
+    return endFmt.format(start);
+  }
   return `${startFmt.format(start)} – ${endFmt.format(end)}`;
 }
 
@@ -99,7 +109,9 @@ export function customRangeFromDays(first: Date, last: Date, now: Date, locale?:
 }
 
 export function customRangeSelection(range: DeviceChartRange): { from: Date; to: Date } | undefined {
-  if (range.kind !== "custom") return undefined;
+  if (range.kind !== "custom") {
+    return undefined;
+  }
   // `stop` is exclusive: a range ending at midnight covers the day before it.
   return { from: new Date(range.start), to: new Date(Date.parse(range.stop) - 1) };
 }
@@ -109,7 +121,12 @@ const MIN_ZOOM_MS = 15 * 60_000;
 
 // A zoom is often inside one day, so its label carries the times the day-level custom label drops.
 function zoomedRange(start: number, end: number, locale?: string): DeviceChartRange {
-  const format = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+  const format = new Intl.DateTimeFormat(locale, {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   return { ...customRangeFromDates(new Date(start), new Date(end), locale), label: format.formatRange(start, end) };
 }
 

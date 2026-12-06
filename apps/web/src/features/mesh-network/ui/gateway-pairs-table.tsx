@@ -16,7 +16,7 @@ export function GatewayPairsTable({
   receptions,
   byUuid,
 }: {
-  pairs: MeshGatewayPair[];
+  pairs: Array<MeshGatewayPair>;
   /** Each gateway's receptions over the range, by node number. */
   receptions: Map<number, number>;
   byUuid: Map<string, DeviceRead>;
@@ -44,7 +44,10 @@ export function GatewayPairsTable({
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.a", defaultMessage: "Gateway A" }),
       meta: { icon: RiRouterLine },
       cell: ({ row }) => (
-        <TrafficNodeLink node={{ node_id: row.original.gateway_a, device_uuid: row.original.device_uuid_a }} byUuid={byUuid} />
+        <TrafficNodeLink
+          node={{ node_id: row.original.gateway_a, device_uuid: row.original.device_uuid_a }}
+          byUuid={byUuid}
+        />
       ),
     }),
     col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_b, device_uuid: row.device_uuid_b }, byUuid), {
@@ -52,7 +55,10 @@ export function GatewayPairsTable({
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.b", defaultMessage: "Gateway B" }),
       meta: { icon: RiRouterLine },
       cell: ({ row }) => (
-        <TrafficNodeLink node={{ node_id: row.original.gateway_b, device_uuid: row.original.device_uuid_b }} byUuid={byUuid} />
+        <TrafficNodeLink
+          node={{ node_id: row.original.gateway_b, device_uuid: row.original.device_uuid_b }}
+          byUuid={byUuid}
+        />
       ),
     }),
     col.accessor("common_packets", {
@@ -78,7 +84,10 @@ export function GatewayPairsTable({
       cell: (info) => signed(info.getValue(), 1),
     }),
     col.accessor("rssi_diff_mean", {
-      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.rssi", defaultMessage: "RSSI A − B (dBm)" }),
+      header: formatMessage({
+        id: "page.meshes.detail.network.overlap.columns.rssi",
+        defaultMessage: "RSSI A − B (dBm)",
+      }),
       meta: { icon: RiSignalTowerLine, align: "end" },
       cell: (info) => signed(info.getValue(), 0),
     }),

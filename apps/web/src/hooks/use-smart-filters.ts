@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useQueryStates } from "nuqs";
 import { formatListFilterValue } from "@mtt/contracts/list-filter";
-import { createFilterQuery, flattenFilterConditions } from "@mtt/ui/components/reui/filters/filters-query";
-import type { FilterField, FilterQuery } from "@mtt/ui/components/reui/filters/filters-types";
+import { createFilterQuery, flattenFilterConditions } from "@mtt/ui/vendor/reui/filters/filters-query";
+import type { FilterField, FilterQuery } from "@mtt/ui/vendor/reui/filters/filters-types";
+import { useQueryStates } from "nuqs";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   filterUrlPatchEquals,
   parseAsFilterValue,
@@ -13,8 +13,10 @@ import {
 
 const NONE_ARITY = new Set(["empty", "not_empty"]);
 
-function isActiveCondition(operator: string, values: unknown[]): boolean {
-  if (NONE_ARITY.has(operator)) return true;
+function isActiveCondition(operator: string, values: Array<unknown>): boolean {
+  if (NONE_ARITY.has(operator)) {
+    return true;
+  }
   return values.some((v) => v !== "" && v != null && String(v).trim() !== "");
 }
 
@@ -33,7 +35,7 @@ export type FilterSpec = Omit<FilterField, "id"> & {
 };
 
 export type SmartFilters = {
-  fields: FilterField[];
+  fields: Array<FilterField>;
   query: FilterQuery;
   active: boolean;
   onChange: (next: FilterQuery) => void;
@@ -41,14 +43,13 @@ export type SmartFilters = {
   queryString: string;
 };
 
-export function useSmartFilters({ specs }: { specs: FilterSpec[] }): SmartFilters {
-  const fields = useMemo<FilterField[]>(
+export function useSmartFilters({ specs }: { specs: Array<FilterSpec> }): SmartFilters {
+  const fields = useMemo<Array<FilterField>>(
     () =>
       specs.map(({ urlKey: _urlKey, key, ...field }) => ({
         ...field,
         id: key,
-        defaultOperator:
-          field.type === "text" && !field.defaultOperator ? "contains" : field.defaultOperator,
+        defaultOperator: field.type === "text" && !field.defaultOperator ? "contains" : field.defaultOperator,
       })),
     [specs],
   );
@@ -56,7 +57,9 @@ export function useSmartFilters({ specs }: { specs: FilterSpec[] }): SmartFilter
 
   const parsers = useMemo(() => {
     const p: Record<string, typeof parseAsFilterValue> = {};
-    for (const urlKey of new Set(Object.values(urlKeys))) p[urlKey] = parseAsFilterValue;
+    for (const urlKey of new Set(Object.values(urlKeys))) {
+      p[urlKey] = parseAsFilterValue;
+    }
     return p;
   }, [urlKeys]);
 
@@ -73,7 +76,9 @@ export function useSmartFilters({ specs }: { specs: FilterSpec[] }): SmartFilter
     (next: FilterQuery) => {
       setDraft(next);
       const patch = queryToUrlPatch(next, urlKeys);
-      if (!filterUrlPatchEquals(patch, urlState)) void setUrlState(patch);
+      if (!filterUrlPatchEquals(patch, urlState)) {
+        void setUrlState(patch);
+      }
     },
     [setUrlState, urlKeys, urlState],
   );

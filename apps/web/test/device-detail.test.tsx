@@ -17,12 +17,12 @@ import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 // jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
-vi.mock("@mtt/ui/components/evilcharts/charts/echarts-area-chart", () => {
+vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
   const part = () => null;
   const parts = { Grid: part, XAxis: part, YAxis: part, Tooltip: part, Legend: part, Area: part, ActiveDot: part };
   return { EChartsAreaChart: Object.assign(() => null, parts) };
 });
-vi.mock("@mtt/ui/components/evilcharts/charts/echarts-pie-chart", () => {
+vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
   const part = () => null;
   return { EChartsPieChart: Object.assign(() => null, { Tooltip: part, Pie: part }) };
 });
@@ -36,7 +36,7 @@ const STAMP = "2026-01-01T00:00:00Z";
 /** A device that has reported lately, with a telemetry variant. */
 const device = (overrides: Partial<DeviceRead> = {}): DeviceRead =>
   deviceFixture({
-    node_id: 123456,
+    node_id: 123_456,
     name: "Rooftop",
     role: "sensor",
     reading_interval_seconds: 300,
@@ -98,10 +98,10 @@ const VARIANT: DeviceTelemetryVariant = {
   last_seen: STAMP,
 };
 
-const LATEST: LatestReadingsResponse = { mesh_id: MESH_ID, node_id: 123456, readings: [] };
+const LATEST: LatestReadingsResponse = { mesh_id: MESH_ID, node_id: 123_456, readings: [] };
 const QUALITY: DeviceQualityResponse = {
   mesh_id: MESH_ID,
-  node_id: 123456,
+  node_id: 123_456,
   start: STAMP,
   stop: STAMP,
   points_ingested: 0,
@@ -112,7 +112,7 @@ const QUALITY: DeviceQualityResponse = {
 
 const TRAFFIC = {
   mesh_id: MESH_ID,
-  node_id: 123456,
+  node_id: 123_456,
   range: "7d",
   window: "1h",
   hourly_start: STAMP,
@@ -121,7 +121,7 @@ const TRAFFIC = {
   ports: [],
   points: [],
 };
-const TRACK = { mesh_id: MESH_ID, node_id: 123456, payload_kind: "device:position", series: [] };
+const TRACK = { mesh_id: MESH_ID, node_id: 123_456, payload_kind: "device:position", series: [] };
 
 /** Every route the device page calls on open; `dev` is what `GET /devices/{uuid}` answers. */
 function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerProfile; mesh?: Mesh } = {}) {
@@ -152,7 +152,6 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerProfile; m
   );
 }
 
-
 afterEach(() => vi.useRealTimers());
 
 /** Frozen clock the silence rule reads; the timers still advance so requests resolve. */
@@ -161,7 +160,12 @@ function at(iso: string) {
   vi.setSystemTime(new Date(iso));
 }
 
-const OTHERS_MESH: Mesh = { ...MESH, owner_id: "00000000-0000-4000-8000-000000000002", is_public: true, source_id: undefined };
+const OTHERS_MESH: Mesh = {
+  ...MESH,
+  owner_id: "00000000-0000-4000-8000-000000000002",
+  is_public: true,
+  source_id: undefined,
+};
 
 async function openSettings() {
   const user = userEvent.setup();
@@ -171,7 +175,7 @@ async function openSettings() {
 
 /** Records the body of every PUT to the device. */
 function captureDeviceUpdates(updated: DeviceRead = device()) {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.put(`${API}/devices/${DEVICE_ID}`, async ({ request }) => {
       sent.push(await request.json());
@@ -318,7 +322,11 @@ test("clearing both coordinates sends null so the node's own position is used ag
 
 test("a DRF 400 on saving settings is reported in the dialog", async () => {
   serve(device());
-  server.use(http.put(`${API}/devices/${DEVICE_ID}`, () => HttpResponse.json({ detail: "Device is archived." }, { status: 400 })));
+  server.use(
+    http.put(`${API}/devices/${DEVICE_ID}`, () =>
+      HttpResponse.json({ detail: "Device is archived." }, { status: 400 }),
+    ),
+  );
   renderApp(`/console/devices/${DEVICE_ID}`);
   const { user, dialog } = await openSettings();
 
@@ -337,7 +345,7 @@ async function openAlarms() {
 }
 
 function captureMeasurementUpdates() {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, async ({ request }) => {
       sent.push(await request.json());
@@ -413,7 +421,12 @@ test("the dashboard has a chip per section, computed outputs included, each live
     ...MEASUREMENT,
     id: "40000000-0000-4000-8000-000000000003",
     telemetry_variant_id: "30000000-0000-4000-8000-000000000003",
-    measurement_type: { ...MEASUREMENT.measurement_type, field_name: "dew_point", channel: "derived.dew_point", origin: "computed" },
+    measurement_type: {
+      ...MEASUREMENT.measurement_type,
+      field_name: "dew_point",
+      channel: "derived.dew_point",
+      origin: "computed",
+    },
   };
   server.use(
     http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT, derived])),
@@ -503,14 +516,16 @@ test("the dashboard reads a family's charts in one request, and the chart dialog
       native_unit: "%",
     },
   };
-  const asked: string[] = [];
+  const asked: Array<string> = [];
   serve(device());
   server.use(
     http.get(`${API}/measurements`, () => HttpResponse.json([MEASUREMENT.measurement_type, humidity.measurement_type])),
     http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT, humidity])),
     http.get(`${API}/readings/devices/${DEVICE_ID}`, ({ request }) => {
       const params = new URL(request.url).searchParams;
-      if (params.get("payload_kind") === "device:position") return HttpResponse.json(TRACK);
+      if (params.get("payload_kind") === "device:position") {
+        return HttpResponse.json(TRACK);
+      }
       asked.push(params.get("channel") ?? `payload_kind=${params.get("payload_kind")}`);
       return HttpResponse.json({
         ...TRACK,
@@ -550,8 +565,13 @@ test("View chart on the Processing tab opens the chart dialog there, without lea
 });
 
 test("the Network tab follows its range picker and leaves out what the device never reported", async () => {
-  const GATEWAY = device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 999, name: "Roof gateway", is_gateway: true });
-  const asked: string[] = [];
+  const GATEWAY = device({
+    uuid: "20000000-0000-4000-8000-000000000002",
+    node_id: 999,
+    name: "Roof gateway",
+    is_gateway: true,
+  });
+  const asked: Array<string> = [];
   serve(device());
   server.use(
     http.get(`${API}/readings/devices/${DEVICE_ID}/traffic`, ({ request }) => {
@@ -572,7 +592,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
       asked.push(`links ${new URL(request.url).searchParams.get("since")}`);
       return HttpResponse.json([
         {
-          from_node: 123456,
+          from_node: 123_456,
           to_node: 999,
           from_device_uuid: DEVICE_ID,
           to_device_uuid: GATEWAY.uuid,
@@ -617,8 +637,20 @@ test("the status KPIs average channel completeness and total the alarms of the l
         range_ratio: 0.75,
         alarms_by_detector: { range: 3, flat_value: 1, completeness: 0 },
         channels: [
-          { channel: "environment.temperature", completeness_ratio: 1, observed: 288, expected: 288, largest_gap_seconds: 300 },
-          { channel: "environment.humidity", completeness_ratio: 0.5, observed: 144, expected: 288, largest_gap_seconds: 3600 },
+          {
+            channel: "environment.temperature",
+            completeness_ratio: 1,
+            observed: 288,
+            expected: 288,
+            largest_gap_seconds: 300,
+          },
+          {
+            channel: "environment.humidity",
+            completeness_ratio: 0.5,
+            observed: 144,
+            expected: 288,
+            largest_gap_seconds: 3600,
+          },
         ],
       }),
     ),

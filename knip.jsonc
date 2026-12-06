@@ -5,16 +5,16 @@
   // `#components`, `#hooks`, `#lib` are the aliases `components.json` gives the shadcn CLI.
   "ignoreIssues": {
     "apps/web/package.json": ["subpaths"],
-    "packages/ui/package.json": ["subpaths"]
+    "packages/ui/package.json": ["subpaths"],
   },
   "workspaces": {
     ".": {
       // Resolves the `browserslist` field in package.json ("baseline widely available").
-      "ignoreDependencies": ["browserslist"]
+      "ignoreDependencies": ["browserslist"],
     },
     "packages/ui": {
       // The shadcn and BoardUI installers read these to pick Tailwind v4 and the form primitives.
-      "ignoreDependencies": ["tailwindcss", "react-aria-components"]
-    }
-  }
+      "ignoreDependencies": ["tailwindcss", "react-aria-components"],
+    },
+  },
 }

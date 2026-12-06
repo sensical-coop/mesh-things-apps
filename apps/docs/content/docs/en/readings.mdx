@@ -18,16 +18,17 @@ flowchart LR
 ```
 
 <Callout type="info" title="One export at a time">
-A new export requested while another is still being prepared returns 429. The download link remains valid for 24 hours; after that period, the file is deleted and the export must be requested again.
+  A new export requested while another is still being prepared returns 429. The download link remains valid for 24
+  hours; after that period, the file is deleted and the export must be requested again.
 </Callout>
 
-| Data | Endpoint |
-| --- | --- |
-| Historical samples | `GET /readings/devices/{uuid}` or `GET /readings/meshes/{mesh}/nodes/{node}` |
-| Latest value per channel | `.../latest` |
-| Quality series | `.../quality` |
-| Packet traffic for one node | `.../traffic` |
-| Traffic for the whole mesh | `GET /readings/meshes/{mesh}/stats` |
+| Data                        | Endpoint                                                                     |
+| --------------------------- | ---------------------------------------------------------------------------- |
+| Historical samples          | `GET /readings/devices/{uuid}` or `GET /readings/meshes/{mesh}/nodes/{node}` |
+| Latest value per channel    | `.../latest`                                                                 |
+| Quality series              | `.../quality`                                                                |
+| Packet traffic for one node | `.../traffic`                                                                |
+| Traffic for the whole mesh  | `GET /readings/meshes/{mesh}/stats`                                          |
 
 A series is queried with the parameters `channel`, `start`, `stop`, `window`, and `agg`. By default, the device page shows the last 24 hours, aggregated as the mean over one-hour windows, and selects `environment_metrics.temperature` when that channel exists.
 
@@ -41,12 +42,12 @@ Mesh owners and superusers can export readings as CSV. The device page provides 
 
 Each export is a ZIP file, prepared in the background.
 
-| Limit | Value |
-| --- | --- |
-| Maximum range | 366 days |
-| Exports in preparation | One at a time. A second request returns 429. |
-| Link validity | 24 hours. An email is sent when the export is ready. |
-| Export history | 30 days, so that an export can be requested again |
+| Limit                  | Value                                                |
+| ---------------------- | ---------------------------------------------------- |
+| Maximum range          | 366 days                                             |
+| Exports in preparation | One at a time. A second request returns 429.         |
+| Link validity          | 24 hours. An email is sent when the export is ready. |
+| Export history         | 30 days, so that an export can be requested again    |
 
 The export states are `queued`, `running` (with the number of days processed out of the total), `ready` (with a signed URL valid until `expires_at`), `failed` (with an error message), and `expired` (the file has been deleted and must be requested again).
 

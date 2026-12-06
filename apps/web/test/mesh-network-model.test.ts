@@ -1,5 +1,5 @@
-import type { Traceroute } from "@mtt/contracts";
 import assert from "node:assert/strict";
+import type { Traceroute } from "@mtt/contracts";
 import { test } from "vitest";
 import {
   confirmedRelays,
@@ -22,7 +22,7 @@ import {
   weakestHop,
 } from "../src/features/mesh-network/model.ts";
 
-const kind = (name: string, receptions: number, points: [string, number][]) => ({
+const kind = (name: string, receptions: number, points: Array<[string, number]>) => ({
   portnum: 1,
   name,
   packets: receptions,
@@ -96,7 +96,7 @@ test("trafficNodeLabel names registered nodes and falls back to the hex node ID"
   const device = { uuid: "u1", name: "Hilltop" } as never;
   const devices = new Map([["u1", device]]);
   assert.equal(trafficNodeLabel({ node_id: 1, device_uuid: "u1" }, devices), "Hilltop");
-  assert.equal(trafficNodeLabel({ node_id: 0x1a2b3c4d, device_uuid: null }, devices), "!1a2b3c4d");
+  assert.equal(trafficNodeLabel({ node_id: 0x1a_2b_3c_4d, device_uuid: null }, devices), "!1a2b3c4d");
 });
 
 const link = (from_node: number, to_node: number, overrides: Record<string, unknown> = {}) =>
@@ -204,7 +204,7 @@ test("tracerouteSummary counts each relay once per route, busiest first", () => 
     traceroute({ towards: [1, 5, 6, 9], back: [9, 6, 1] }),
     traceroute({ towards: [1, 9] }),
     // Never answered: its relays still carried it; the unnamed hop is nobody's.
-    traceroute({ towards: [1, 5, 0xffffffff, 7], complete: false }),
+    traceroute({ towards: [1, 5, 0xff_ff_ff_ff, 7], complete: false }),
   ]);
   assert.equal(summary.total, 4);
   assert.equal(summary.complete, 3);
@@ -230,25 +230,44 @@ test("newDevices counts discovery, or registration when not discovered", () => {
     { created_at: "2026-10-07T12:00:00Z", discovered_at: null },
     { created_at: "2026-01-01T00:00:00Z", discovered_at: "2026-10-07T20:00:00Z" },
     { created_at: "2026-10-01T00:00:00Z", discovered_at: null },
-  ] as never[];
+  ] as Array<never>;
   assert.equal(newDevices(devices, 86_400_000, now), 2);
 });
 
 test("nodeHex pads to eight digits", () => {
-  assert.equal(nodeHex(0xabcd), "!0000abcd");
+  assert.equal(nodeHex(0xab_cd), "!0000abcd");
 });
 
 test("hullAreaKm2 measures the hull, ignoring points inside it", () => {
   // About 1.11 km by 1.11 km at the equator, with one point in the middle.
-  const square: [number, number][] = [[0, 0], [0.01, 0], [0.01, 0.01], [0, 0.01], [0.005, 0.005]];
+  const square: Array<[number, number]> = [
+    [0, 0],
+    [0.01, 0],
+    [0.01, 0.01],
+    [0, 0.01],
+    [0.005, 0.005],
+  ];
   assert.ok(Math.abs(hullAreaKm2(square)! - 1.239) < 0.01);
-  assert.equal(hullAreaKm2([[0, 0], [1, 1]]), null);
-  assert.equal(hullAreaKm2([[0, 0], [1, 1], [2, 2]]), null);
+  assert.equal(
+    hullAreaKm2([
+      [0, 0],
+      [1, 1],
+    ]),
+    null,
+  );
+  assert.equal(
+    hullAreaKm2([
+      [0, 0],
+      [1, 1],
+      [2, 2],
+    ]),
+    null,
+  );
 });
 
 test("confirmedRelays keeps candidates the gateway heard", () => {
-  const links = [link(0x114d, 100), link(0x224d, 200), link(100, 0x334d)];
-  assert.deepEqual([...confirmedRelays([0x114d, 0x224d, 0x334d], 100, links)], [0x114d]);
+  const links = [link(0x11_4d, 100), link(0x22_4d, 200), link(100, 0x33_4d)];
+  assert.deepEqual([...confirmedRelays([0x11_4d, 0x22_4d, 0x33_4d], 100, links)], [0x11_4d]);
 });
 
 test("positionTrack pairs latitude and longitude by time, oldest first", () => {

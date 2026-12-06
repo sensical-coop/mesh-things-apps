@@ -8,7 +8,7 @@ type Extracted = Record<string, { defaultMessage: string }>;
 
 function readStdin(): Promise<string> {
   return new Promise((resolve, reject) => {
-    const chunks: Buffer[] = [];
+    const chunks: Array<Buffer> = [];
     process.stdin.on("data", (chunk) => chunks.push(chunk));
     process.stdin.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
     process.stdin.on("error", reject);
@@ -17,13 +17,13 @@ function readStdin(): Promise<string> {
 
 async function main() {
   const input = await readStdin();
-  const extracted: Extracted = JSON.parse(input);
+  const extracted = JSON.parse(input) as Extracted;
 
   const enPath = fileURLToPath(new URL("../src/locales/en.json", import.meta.url));
-  const en: Record<string, string> = JSON.parse(readFileSync(enPath, "utf8"));
+  const en = JSON.parse(readFileSync(enPath, "utf8")) as Record<string, string>;
 
-  const missing: string[] = [];
-  const mismatched: string[] = [];
+  const missing: Array<string> = [];
+  const mismatched: Array<string> = [];
 
   for (const [id, { defaultMessage }] of Object.entries(extracted)) {
     if (!(id in en)) {
@@ -42,13 +42,17 @@ async function main() {
 
   if (missing.length) {
     console.error(`Missing from src/locales/en.json (${missing.length}):`);
-    for (const id of missing) console.error(`  ${id}`);
+    for (const id of missing) {
+      console.error(`  ${id}`);
+    }
   }
   if (mismatched.length) {
     console.error(`\ndefaultMessage differs from src/locales/en.json (${mismatched.length}):`);
-    for (const id of mismatched) console.error(`  ${id}`);
+    for (const id of mismatched) {
+      console.error(`  ${id}`);
+    }
   }
   process.exitCode = 1;
 }
 
-void main();
+await main();

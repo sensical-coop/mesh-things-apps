@@ -1,19 +1,28 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiAddLine, RiFileList3Line, RiFlowChart, RiHashtag, RiLock2Line, RiRouterLine, RiUserLine } from "@remixicon/react";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiAddLine,
+  RiFileList3Line,
+  RiFlowChart,
+  RiHashtag,
+  RiLock2Line,
+  RiRouterLine,
+  RiUserLine,
+} from "@remixicon/react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { type ReactElement, useMemo, useState } from "react";
+import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
-import { ListFrame } from "@/components/list-frame";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
+import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
@@ -104,8 +113,7 @@ export function BlueprintsPage(): ReactElement {
               })
             : formatMessage({
                 id: "page.blueprints.list.panel.description",
-                defaultMessage:
-                  "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
+                defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
               })
         }
         action={

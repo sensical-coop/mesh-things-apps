@@ -1,6 +1,6 @@
+import type { OwnerProfile, OwnerWithApiKey } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerProfile, OwnerWithApiKey } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -35,7 +35,7 @@ const dialogSubmit = () => screen.getAllByRole("button", { name: "Change passwor
 
 test("changing the password sends the current and new one and closes the dialog", async () => {
   signedInOperator();
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/me/change-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -55,7 +55,7 @@ test("changing the password sends the current and new one and closes the dialog"
 
 test("a new password equal to the current one is refused before any request", async () => {
   signedInOperator();
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/me/change-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -75,7 +75,7 @@ test("a new password equal to the current one is refused before any request", as
 
 test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
   signedInOperator();
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/me/change-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -95,7 +95,7 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
 
 test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
   signedInOperator();
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/owners/me/change-password`, async ({ request }) => {
       sent.push(await request.json());
@@ -187,7 +187,7 @@ test("a failed rotation says the current key still works", async () => {
 
 test("saving the profile sends the edited name and email", async () => {
   signedInOperator();
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.put(`${API}/owners/me`, async ({ request }) => {
       sent.push(await request.json());
@@ -208,7 +208,9 @@ test("saving the profile sends the edited name and email", async () => {
 test("a taken email is reported on the email field", async () => {
   signedInOperator();
   server.use(
-    http.put(`${API}/owners/me`, () => HttpResponse.json({ email: ["That email is already in use."] }, { status: 400 })),
+    http.put(`${API}/owners/me`, () =>
+      HttpResponse.json({ email: ["That email is already in use."] }, { status: 400 }),
+    ),
   );
   renderApp("/console/profile");
   const user = userEvent.setup();

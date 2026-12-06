@@ -1,6 +1,6 @@
+import type { DataTableProps } from "@mtt/ui/components/data-table";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
-import type { DataTableProps } from "@mtt/ui/components/data-table";
 
 type DataTableLabels = Pick<
   DataTableProps<unknown>,

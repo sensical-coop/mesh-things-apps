@@ -1,15 +1,15 @@
 import type { SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArrowRightSLine } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { sourceTitle } from "@/features/source/model";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshOriginDialogProps = {
   open: boolean;
-  sources: readonly Pick<SourceRead, "id" | "label" | "server" | "topic">[];
+  sources: ReadonlyArray<Pick<SourceRead, "id" | "label" | "server" | "topic">>;
   onClose: () => void;
   /** Null for the default broker, which asks for the mesh terms next; a source id skips them. */
   onChoose: (sourceId: string | null) => void;
@@ -28,7 +28,10 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
   return (
     <Modal
       open={open}
-      title={formatMessage({ id: "feature.mesh.originDialog.title", defaultMessage: "Where does this mesh's traffic come from?" })}
+      title={formatMessage({
+        id: "feature.mesh.originDialog.title",
+        defaultMessage: "Where does this mesh's traffic come from?",
+      })}
       description={formatMessage({
         id: "feature.mesh.originDialog.description",
         defaultMessage:

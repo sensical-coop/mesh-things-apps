@@ -1,7 +1,8 @@
-import { Globe } from "@mtt/ui/components/ui/globe";
-import { type ReactElement, useMemo } from "react";
-import { landingGlobeNodes } from "./mesh";
 import { useTheme } from "@mtt/ui/hooks/use-theme";
+import { Globe } from "@mtt/ui/vendor/magicui/globe";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
+import { landingGlobeNodes } from "./mesh";
 
 const coral: [number, number, number] = [255 / 255, 73 / 255, 95 / 255];
 const inkLight: [number, number, number] = [0.96, 0.96, 0.96];
@@ -23,7 +24,7 @@ export function LandingCobe(): ReactElement {
       theta: 0.42,
       dark: dark ? 1 : 0,
       diffuse: 0.4,
-      mapSamples: 16000,
+      mapSamples: 16_000,
       mapBrightness: dark ? 6 : 1.4,
       baseColor: ink,
       markerColor: coral,
@@ -37,15 +38,7 @@ export function LandingCobe(): ReactElement {
 
   return (
     <div className="pointer-events-none absolute inset-x-0 top-[42%] bottom-0 overflow-hidden" aria-hidden>
-      <div
-        className="absolute aspect-square w-[min(120vw,52rem)]"
-        style={{
-          left: "50%",
-          bottom: 0,
-          transform: "translateX(-50%) translateY(28%)",
-          transformOrigin: "bottom center",
-        }}
-      >
+      <div className="absolute bottom-0 left-1/2 aspect-square w-[min(120vw,52rem)] origin-bottom -translate-x-1/2 translate-y-[28%]">
         <Globe className="relative inset-auto size-full max-w-none" config={config} />
       </div>
       <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-background-full to-transparent" />

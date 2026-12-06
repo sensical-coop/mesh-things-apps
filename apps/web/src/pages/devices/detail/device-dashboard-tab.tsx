@@ -1,23 +1,25 @@
 import type { DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
-import { type ReactElement, useState } from "react";
-import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
 import { formatUnit } from "@mtt/domain/measurement/unit";
-import { useMeasurementName } from "@/hooks/use-measurement-name";
-import { useReadingsSeriesQueries } from "@/features/readings/queries";
-import { parseWindowMs } from "@/lib/time";
+import { useState } from "react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
-import { StatsSection } from "@/features/mesh-network/ui/stats-section";
-import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
-import { ChannelActionsMenu } from "./channel-actions-menu";
-import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
 import { StatusCopy } from "@/components/status-copy";
-import { chartRangeQuery } from "./chart-range";
-import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
-import { DeviceChartRangePicker } from "./chart-range-picker";
+import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
+import { useReadingsSeriesQueries } from "@/features/readings/queries";
+import { useFormatters } from "@/hooks/use-formatters";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
+import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
+import { parseWindowMs } from "@/lib/time";
+import { ChannelActionsMenu } from "./channel-actions-menu";
 import { ChannelCard } from "./channel-card";
 import { ChannelDetail } from "./channel-detail";
-import { moduleAnchorId, type ChartChannelGroup, type LatestKpiGroup, type NamesByChannel } from "./device-detail";
+import { chartRangeQuery } from "./chart-range";
+import { DeviceChartRangePicker } from "./chart-range-picker";
+import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
+import { moduleAnchorId } from "./device-detail";
+import type { ChartChannelGroup, LatestKpiGroup, NamesByChannel } from "./device-detail";
 import { DeviceModuleStrip } from "./device-module-strip";
 import { useChartControls } from "./use-chart-controls";
 
@@ -38,12 +40,12 @@ export function DeviceDashboardTab({
   device: DeviceRead | undefined;
   ready: boolean;
   latestPending: boolean;
-  latestGroups: LatestKpiGroup[];
-  chartChannels: string[];
-  chartChannelGroups: ChartChannelGroup[];
+  latestGroups: Array<LatestKpiGroup>;
+  chartChannels: Array<string>;
+  chartChannelGroups: Array<ChartChannelGroup>;
   names: NamesByChannel;
   /** The device's telemetry variants: the Meshtastic Telemetry module metrics it has sent. */
-  modules: DeviceTelemetryVariant[];
+  modules: Array<DeviceTelemetryVariant>;
   canEdit: boolean;
   canArchive: boolean;
 }): ReactElement {
@@ -64,10 +66,7 @@ export function DeviceDashboardTab({
   const [expanded, setExpanded] = useState<string | null>(null);
 
   // One section per telemetry variant, one card per channel: its latest reading, then the charted ones without one.
-  const sections = [
-    ...latestGroups.map((group) => group.key),
-    ...chartChannelGroups.map((group) => group.key),
-  ]
+  const sections = [...latestGroups.map((group) => group.key), ...chartChannelGroups.map((group) => group.key)]
     .filter((key, index, keys) => keys.indexOf(key) === index)
     .map((key) => {
       const latest = latestGroups.find((group) => group.key === key);
@@ -109,7 +108,9 @@ export function DeviceDashboardTab({
           key={section.key}
           id={moduleAnchorId(section.key)}
           title={section.title}
-          description={modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant.description ?? undefined}
+          description={
+            modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant.description ?? undefined
+          }
         >
           <div
             className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"

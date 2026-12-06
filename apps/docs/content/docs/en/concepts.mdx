@@ -17,7 +17,9 @@ flowchart TD
 ```
 
 <Callout type="info" title="Two meanings of channel">
-The Meshtastic channel is the radio channel name together with its key. A measurement channel is a single quantity reported by a single device, such as `environment_metrics.temperature`. In this documentation, channel refers to a measurement channel unless the radio channel is stated explicitly.
+  The Meshtastic channel is the radio channel name together with its key. A measurement channel is a single quantity
+  reported by a single device, such as `environment_metrics.temperature`. In this documentation, channel refers to a
+  measurement channel unless the radio channel is stated explicitly.
 </Callout>
 
 A mesh has a channel name and a pre-shared key (PSK). The decoder uses this pair to decrypt packets into readings. Once stored, the PSK is write-only in the API. The owner can view it in the console, and the readings API never exposes it.
@@ -52,12 +54,12 @@ A reading is a single numeric sample, stored in InfluxDB with the mesh identifie
 
 ## Roles
 
-| Role | Permissions |
-| --- | --- |
+| Role           | Permissions                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------ |
 | Member (owner) | Create and manage owned meshes and devices. Read public meshes. Request the operator role. |
-| Operator | All member permissions, plus sources, sinks, and the Parquet archive on owned meshes. |
-| Staff | Read the catalogue. No access to PSKs and no write access. |
-| Superuser | Read and write access to every mesh, including keys. |
+| Operator       | All member permissions, plus sources, sinks, and the Parquet archive on owned meshes.      |
+| Staff          | Read the catalogue. No access to PSKs and no write access.                                 |
+| Superuser      | Read and write access to every mesh, including keys.                                       |
 
 An operator remains the owner of their own meshes. The additional permissions concern shared ingestion and the publication of data to third parties.
 

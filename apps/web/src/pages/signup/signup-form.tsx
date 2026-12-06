@@ -1,34 +1,37 @@
 import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
-import { Link } from "@tanstack/react-router";
-import { type FormEvent, type ReactElement, type ReactNode, useRef, useState } from "react";
-import { RiArrowDownSLine } from "@remixicon/react";
 import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import { RiArrowDownSLine } from "@remixicon/react";
+import { Link } from "@tanstack/react-router";
+import { useRef, useState } from "react";
+import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { Input } from "@mtt/ui/components/ui/input";
-import { routes } from "@/router";
-import { StatusCopy } from "@/components/status-copy";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { readApiError } from "@/lib/api-errors";
+import { StatusCopy } from "@/components/status-copy";
 import { useSignup } from "@/features/auth/use-signup";
 import { allStatementsAccepted, termsLocale } from "@/features/terms/model";
 import { useAccountTermsQuery } from "@/features/terms/queries";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { TermsChecklist } from "@/features/terms/ui/terms-checklist";
+import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { readApiError } from "@/lib/api-errors";
+import { routes } from "@/router";
 
 type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
 
 const THROTTLE_SECONDS_PATTERN = /available in (\d+) seconds/i;
 
 /** Django validation errors come back as `{ field: ["message", ...] }`; these are the fields this form can produce. */
-function fieldErrorMessages(body: Record<string, unknown>): string[] {
-  const messages: string[] = [];
+function fieldErrorMessages(body: Record<string, unknown>): Array<string> {
+  const messages: Array<string> = [];
   for (const field of ["password", "email", "name", "terms_version"]) {
     const value = body[field];
-    if (Array.isArray(value)) messages.push(...value.filter((entry): entry is string => typeof entry === "string"));
+    if (Array.isArray(value)) {
+      messages.push(...value.filter((entry): entry is string => typeof entry === "string"));
+    }
   }
   return messages;
 }
@@ -56,7 +59,9 @@ function formatSignupError(error: unknown, formatMessage: FormatMessage): string
   }
 
   const fieldMessages = fieldErrorMessages(body);
-  if (fieldMessages.length > 0) return fieldMessages.join(" ");
+  if (fieldMessages.length > 0) {
+    return fieldMessages.join(" ");
+  }
 
   if (status === 409) {
     return formatMessage({
@@ -84,7 +89,10 @@ export function SignupForm(): ReactElement {
   const autoOpened = useRef(false);
   const credentialsReady = credentials.email.trim() !== "" && credentials.password !== "";
   const passwordMismatch = credentials.confirm !== "" && credentials.confirm !== credentials.password;
-  const mismatchMessage = formatMessage({ id: "page.signup.form.error.mismatch", defaultMessage: "Passwords don't match." });
+  const mismatchMessage = formatMessage({
+    id: "page.signup.form.error.mismatch",
+    defaultMessage: "Passwords don't match.",
+  });
 
   function onCredential(field: "email" | "password" | "confirm", value: string) {
     const next = { ...credentials, [field]: value };
@@ -97,10 +105,10 @@ export function SignupForm(): ReactElement {
   const termsAccepted =
     termsOff ||
     (terms.data !== undefined &&
-    allStatementsAccepted(
-      terms.data.statements.map((statement) => statement.id),
-      accepted,
-    ));
+      allStatementsAccepted(
+        terms.data.statements.map((statement) => statement.id),
+        accepted,
+      ));
   const [error, setError] = useState<string | null>(null);
   const signup = useSignup();
 
@@ -140,10 +148,10 @@ export function SignupForm(): ReactElement {
           ...(terms.data ? { terms_version: terms.data.version, terms_locale: termsLocale(terms.data.locale) } : {}),
         },
       });
-    } catch (caught) {
-      setError(formatSignupError(caught, formatMessage));
+    } catch (error_) {
+      setError(formatSignupError(error_, formatMessage));
       // Out-of-date terms: load the current text so it can be accepted again.
-      if (readApiError(caught).fields.terms_version) {
+      if (readApiError(error_).fields.terms_version) {
         setAccepted(new Set());
         setTermsOpen(true);
         void terms.refetch();
@@ -159,10 +167,7 @@ export function SignupForm(): ReactElement {
         </h1>
         <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
           <FieldGroup>
-            <FormField
-              id="signup-name"
-              label={formatMessage({ id: "page.signup.form.name", defaultMessage: "Name" })}
-            >
+            <FormField id="signup-name" label={formatMessage({ id: "page.signup.form.name", defaultMessage: "Name" })}>
               <Input id="signup-name" name="name" type="text" required autoComplete="name" />
             </FormField>
             <FormField
@@ -220,9 +225,13 @@ export function SignupForm(): ReactElement {
                 onClick={() => setTermsOpen((open) => !open)}
               >
                 <span className="flex flex-col gap-0.5">
-                  <span className={cx("text-body-medium", credentialsReady || termsOpen ? "text-text-primary" : "text-text-tertiary")}>
-                    {terms.data?.title ??
-                      formatMessage({ id: "page.signup.form.termsTitle", defaultMessage: "Terms" })}
+                  <span
+                    className={cx(
+                      "text-body-medium",
+                      credentialsReady || termsOpen ? "text-text-primary" : "text-text-tertiary",
+                    )}
+                  >
+                    {terms.data?.title ?? formatMessage({ id: "page.signup.form.termsTitle", defaultMessage: "Terms" })}
                   </span>
                   <span className="text-caption-1-regular text-text-tertiary">
                     {!credentialsReady && !termsOpen
@@ -257,7 +266,8 @@ export function SignupForm(): ReactElement {
                     <StatusCopy>
                       {formatMessage({
                         id: "page.signup.form.termsLoadError",
-                        defaultMessage: "The terms didn't load, and the account can't be created yet. Reload the page to try again.",
+                        defaultMessage:
+                          "The terms didn't load, and the account can't be created yet. Reload the page to try again.",
                       })}
                     </StatusCopy>
                   ) : null}
@@ -270,8 +280,11 @@ export function SignupForm(): ReactElement {
                       onToggle={(id, checked) =>
                         setAccepted((current) => {
                           const next = new Set(current);
-                          if (checked) next.add(id);
-                          else next.delete(id);
+                          if (checked) {
+                            next.add(id);
+                          } else {
+                            next.delete(id);
+                          }
                           return next;
                         })
                       }

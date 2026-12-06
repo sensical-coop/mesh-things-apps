@@ -37,7 +37,9 @@ test("a .tsx exports one component (layout.tsx holds Layout and Shell)", () => {
 
 test("each web route folder pairs route.ts with page.tsx", () => {
   const folders = new Set(find(/^apps\/web\/src\/pages\/.*\/(route\.ts|page\.tsx)$/).map(dirname));
-  const unpaired = [...folders].filter((folder) => !existsSync(`${folder}/route.ts`) || !existsSync(`${folder}/page.tsx`));
+  const unpaired = [...folders].filter(
+    (folder) => !existsSync(`${folder}/route.ts`) || !existsSync(`${folder}/page.tsx`),
+  );
   assert.deepEqual(unpaired, []);
 });
 
@@ -45,14 +47,16 @@ test("each web route folder pairs route.ts with page.tsx", () => {
 const untestedConsolePages = ["/console/devices", "/console/alarms", "/console/operator-requests/$requestId"];
 
 test("every console page is rendered by a web test", () => {
-  const paths = [...read("apps/web/src/router/router.ts").split("consoleChild")[0].matchAll(/:\s*"(\/console\/[^"]+)"/g)].map(
-    (match) => match[1],
-  );
+  const paths = [
+    ...read("apps/web/src/router/router.ts")
+      .split("consoleChild")[0]
+      .matchAll(/:\s*"(\/console\/[^"]+)"/g),
+  ].map((match) => match[1]);
   const rendered = find(/^apps\/web\/test\/.*\.test\.tsx$/).flatMap((file) =>
     [...read(file).matchAll(/renderApp\(\s*[`"]([^`"?]+)/g)].map((match) => match[1]),
   );
   const untested = paths.filter((path) => {
-    const pattern = new RegExp(`^${path.replace(/\$\w+/g, "[^/]+")}$`);
+    const pattern = new RegExp(`^${path.replaceAll(/\$\w+/g, "[^/]+")}$`);
     return !rendered.some((url) => pattern.test(url));
   });
   assert.deepEqual(untested, untestedConsolePages);

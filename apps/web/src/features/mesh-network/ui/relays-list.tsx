@@ -15,13 +15,16 @@ export function RelaysList({
   nodeName,
   byNode,
 }: {
-  relays: MeshRelay[];
-  links: RfLink[];
+  relays: Array<MeshRelay>;
+  links: Array<RfLink>;
   nodeName: (node: number) => string;
   byNode: Map<number, DeviceRead>;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const title = formatMessage({ id: "page.meshes.detail.network.relays.title", defaultMessage: "Relays into gateways" });
+  const title = formatMessage({
+    id: "page.meshes.detail.network.relays.title",
+    defaultMessage: "Relays into gateways",
+  });
   const heardDirectly = formatMessage({
     id: "page.meshes.detail.network.relays.heardDirectly",
     defaultMessage: "Heard directly by the gateway",
@@ -105,14 +108,17 @@ export function RelaysList({
                 </div>
                 <span className="h-1 overflow-hidden rounded-full bg-separator-border" aria-hidden>
                   <span
-                    className="block h-full rounded-full bg-accent-500"
-                    style={{ width: `${busiest ? Math.max(2, (relay.receptions / busiest) * 100) : 0}%` }}
+                    className="block h-full w-(--fill) rounded-full bg-accent-500"
+                    style={{ "--fill": `${busiest ? Math.max(2, (relay.receptions / busiest) * 100) : 0}%` }}
                   />
                 </span>
                 {candidates.length ? (
                   <span className="flex flex-wrap items-center gap-1.5">
                     <span className="text-caption-1-regular text-text-tertiary">
-                      {formatMessage({ id: "page.meshes.detail.network.relays.candidates", defaultMessage: "Could be" })}
+                      {formatMessage({
+                        id: "page.meshes.detail.network.relays.candidates",
+                        defaultMessage: "Could be",
+                      })}
                     </span>
                     {candidates.map((node) => candidatePill(node, confirmed.has(node)))}
                   </span>

@@ -1,28 +1,30 @@
 import type { Algorithm } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Input } from "@mtt/ui/components/ui/input";
-import { Textarea } from "@mtt/ui/components/ui/textarea";
+import { AlgorithmMode } from "@mtt/domain/algorithm/Algorithm";
+import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
-import { AlgorithmMode } from "@mtt/domain/algorithm/Algorithm";
-import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
-import { draftId, stepForAlgorithm, type BlueprintDraft, type StepDraft } from "@/features/blueprint/model";
+import { draftId, stepForAlgorithm } from "@/features/blueprint/model";
+import type { BlueprintDraft, StepDraft } from "@/features/blueprint/model";
 import { StepEditor } from "@/features/blueprint/ui/step-editor";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type VersionEditorProps = {
   draft: BlueprintDraft;
-  algorithms: readonly Algorithm[];
+  algorithms: ReadonlyArray<Algorithm>;
   onChange: (draft: BlueprintDraft) => void;
   /** Shown for a new version; a new blueprint's first version needs none. */
   withNotes?: boolean;
 };
 
 /** Rewrite step inputs that read `from` so they read `to` instead. */
-function renameRefs(steps: StepDraft[], rename: (ref: string) => string): StepDraft[] {
+function renameRefs(steps: Array<StepDraft>, rename: (ref: string) => string): Array<StepDraft> {
   return steps.map((step) => ({
     ...step,
     inputs: Object.fromEntries(Object.entries(step.inputs).map(([input, ref]) => [input, rename(ref)])),
@@ -58,21 +60,30 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
   function moveStep(index: number, offset: -1 | 1) {
     const steps = [...draft.steps];
     const [moved] = steps.splice(index, 1);
-    if (!moved) return;
+    if (!moved) {
+      return;
+    }
     steps.splice(index + offset, 0, moved);
     onChange({ ...draft, steps });
   }
 
   function addStep(name: string) {
     const algorithm = algorithms.find((candidate) => candidate.name === name);
-    if (!algorithm) return;
-    const step = stepForAlgorithm(algorithm, draft.steps.map((row) => row.key));
+    if (!algorithm) {
+      return;
+    }
+    const step = stepForAlgorithm(
+      algorithm,
+      draft.steps.map((row) => row.key),
+    );
     // Declare the slots a first step reads, so a simple recipe needs no extra typing.
     const declared = new Set(draft.slots.map((row) => row.slot));
     const missing = Object.values(step.inputs)
       .map((ref) => parseRef(ref))
       .flatMap((ref) => (ref?.kind === "slot" && !declared.has(ref.slot) ? [ref.slot] : []));
-    const slots = draft.steps.length ? draft.slots : [...draft.slots, ...missing.map((slot) => ({ id: draftId(), slot, defaultChannel: "" }))];
+    const slots = draft.steps.length
+      ? draft.slots
+      : [...draft.slots, ...missing.map((slot) => ({ id: draftId(), slot, defaultChannel: "" }))];
     onChange({ ...draft, slots, steps: [...draft.steps, step] });
     setAdding("");
   }
@@ -111,7 +122,10 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
                 </FormField>
                 <FormField
                   id={`slot-default-${row.id}`}
-                  label={formatMessage({ id: "feature.blueprint.editor.defaultChannel", defaultMessage: "Default channel" })}
+                  label={formatMessage({
+                    id: "feature.blueprint.editor.defaultChannel",
+                    defaultMessage: "Default channel",
+                  })}
                 >
                   <Input
                     id={`slot-default-${row.id}`}
@@ -122,7 +136,9 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
                     onChange={(event) =>
                       onChange({
                         ...draft,
-                        slots: draft.slots.map((slot, i) => (i === index ? { ...slot, defaultChannel: event.target.value } : slot)),
+                        slots: draft.slots.map((slot, i) =>
+                          i === index ? { ...slot, defaultChannel: event.target.value } : slot,
+                        ),
                       })
                     }
                   />
@@ -133,7 +149,10 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
                   variant="ghost"
                   iconOnly
                   leadingIcon={RiDeleteBinLine}
-                  aria-label={formatMessage({ id: "feature.blueprint.editor.removeSlot", defaultMessage: "Remove input" })}
+                  aria-label={formatMessage({
+                    id: "feature.blueprint.editor.removeSlot",
+                    defaultMessage: "Remove input",
+                  })}
                   onClick={() => onChange({ ...draft, slots: draft.slots.filter((_, i) => i !== index) })}
                 />
               </li>
@@ -146,7 +165,9 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
             size="xs"
             variant="secondary"
             leadingIcon={RiAddLine}
-            onClick={() => onChange({ ...draft, slots: [...draft.slots, { id: draftId(), slot: "", defaultChannel: "" }] })}
+            onClick={() =>
+              onChange({ ...draft, slots: [...draft.slots, { id: draftId(), slot: "", defaultChannel: "" }] })
+            }
           >
             {formatMessage({ id: "feature.blueprint.editor.addSlot", defaultMessage: "Add input" })}
           </Button>
@@ -187,7 +208,10 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
             id="blueprint-add-step"
             name="add_step"
             value={adding}
-            placeholder={formatMessage({ id: "feature.blueprint.editor.addStepPlaceholder", defaultMessage: "Choose an algorithm" })}
+            placeholder={formatMessage({
+              id: "feature.blueprint.editor.addStepPlaceholder",
+              defaultMessage: "Choose an algorithm",
+            })}
             items={pointwise.map((algorithm) => ({ label: algorithmName(algorithm.name), value: algorithm.name }))}
             onValueChange={addStep}
           />

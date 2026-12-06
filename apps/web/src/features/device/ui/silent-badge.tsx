@@ -1,8 +1,8 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { type ReactElement } from "react";
+import { isSilent } from "@mtt/domain/shared/silence";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Flag } from "@/components/flag";
-import { isSilent } from "@mtt/domain/shared/silence";
 import { deviceLastSeen } from "../model";
 
 export type DeviceSilentBadgeProps = {

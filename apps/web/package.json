@@ -3,22 +3,17 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "imports": {
-    "#components/*": "./src/components/*.tsx",
-    "#hooks/*": "./src/hooks/*.ts",
-    "#lib/*": "./src/lib/*.ts"
-  },
   "scripts": {
+    "build": "vite build",
+    "check-bundle": "node --experimental-strip-types scripts/check-bundle.ts",
+    "check-messages": "formatjs extract 'src/**/*.{ts,tsx}' '../../packages/features/src/**/*.{ts,tsx}' --flatten | node --experimental-strip-types scripts/check-messages.ts",
     "dev": "vite --port 5173",
     "dev:remote": "vite --port 5173 --mode remote",
-    "build": "vite build",
-    "start": "node .output/server/index.mjs",
-    "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run",
     "extract-messages": "formatjs extract 'src/**/*.{ts,tsx}' '../../packages/features/src/**/*.{ts,tsx}' --out-file src/locales/en.extracted.json --flatten",
-    "check-messages": "formatjs extract 'src/**/*.{ts,tsx}' '../../packages/features/src/**/*.{ts,tsx}' --flatten | node --experimental-strip-types scripts/check-messages.ts",
-    "check-bundle": "node --experimental-strip-types scripts/check-bundle.ts"
+    "preview": "vite preview",
+    "start": "node .output/server/index.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.0",

@@ -1,6 +1,6 @@
+import type { OwnerProfile, OwnerWithApiKey, Terms } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerProfile, OwnerWithApiKey, Terms } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -22,7 +22,7 @@ const PASSWORD = "correct-horse-battery";
 
 /** The API with account terms on; `POST /owners` is answered by `onSignup`. */
 function mockApi(onSignup: (body: unknown) => Response | Promise<Response>) {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   let session: OwnerProfile | null = null;
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json(TERMS)),
@@ -72,7 +72,10 @@ test("the submit stays disabled until every term statement is accepted", async (
 test("posts the typed account with the accepted terms version and lands on verify-pending", async () => {
   const api = mockApi(() => {
     api.startSession(ownerProfile({ is_active: false, email_verified_at: null }));
-    const created: OwnerWithApiKey = { ...ownerProfile({ is_active: false, email_verified_at: null }), api_key: "mtt_secret" };
+    const created: OwnerWithApiKey = {
+      ...ownerProfile({ is_active: false, email_verified_at: null }),
+      api_key: "mtt_secret",
+    };
     return HttpResponse.json(created, { status: 201 });
   });
   const { router } = renderApp("/signup");
@@ -118,7 +121,10 @@ test("a password under 8 characters is refused before anything is sent", async (
 
 test("DRF field errors are shown to the user and keep them on the form", async () => {
   mockApi(() =>
-    HttpResponse.json({ email: ["A user with that email already exists."], password: ["This password is too common."] }, { status: 400 }),
+    HttpResponse.json(
+      { email: ["A user with that email already exists."], password: ["This password is too common."] },
+      { status: 400 },
+    ),
   );
   const { router } = renderApp("/signup");
   const user = userEvent.setup();
@@ -133,7 +139,9 @@ test("DRF field errors are shown to the user and keep them on the form", async (
 });
 
 test("a throttled signup says how long to wait, in minutes", async () => {
-  mockApi(() => HttpResponse.json({ detail: "Request was throttled. Expected available in 125 seconds." }, { status: 429 }));
+  mockApi(() =>
+    HttpResponse.json({ detail: "Request was throttled. Expected available in 125 seconds." }, { status: 429 }),
+  );
   renderApp("/signup");
   const user = userEvent.setup();
 
@@ -155,7 +163,9 @@ test("out-of-date terms reset the acceptance so they must be accepted again", as
 
   expect(await screen.findByText("These terms are out of date.")).toBeTruthy();
   await expect.poll(() => (submit() as HTMLButtonElement).disabled).toBe(true);
-  expect((screen.getByRole("checkbox", { name: TERMS.statements[0]!.text }) as HTMLElement).getAttribute("aria-checked")).toBe("false");
+  expect(
+    (screen.getByRole("checkbox", { name: TERMS.statements[0]!.text }) as HTMLElement).getAttribute("aria-checked"),
+  ).toBe("false");
 });
 
 test("an instance without terms shows none and signs up without a terms version", async () => {

@@ -1,6 +1,6 @@
 import type { Export } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 export type ExportStatusChipProps = {

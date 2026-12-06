@@ -26,18 +26,22 @@ const mesh = (overrides: Partial<Mesh> = {}): Mesh =>
     ...overrides,
   });
 
-const PROTOCOLS: Protocol[] = [
+const PROTOCOLS: Array<Protocol> = [
   { version: "2.8", status: "current", sunset: null, source_ref: "v2.8", is_default: true },
   { version: "2.7", status: "sunset", sunset: "2026-01-01", source_ref: "v2.7", is_default: false },
 ];
 
 /** The routes the meshes page calls; `/terms` answers 404, like a self-hosted instance with no terms. */
-function serve(me: OwnerProfile, meshes: Mesh[]) {
+function serve(me: OwnerProfile, meshes: Array<Mesh>) {
   serveShell(meshes);
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
     http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
-    http.get(`${API}/owners`, () => HttpResponse.json([ME, OTHER].map(({ id, name }): OwnerPublic => ({ id, name, created_at: "2026-01-01T00:00:00Z" })))),
+    http.get(`${API}/owners`, () =>
+      HttpResponse.json(
+        [ME, OTHER].map(({ id, name }): OwnerPublic => ({ id, name, created_at: "2026-01-01T00:00:00Z" })),
+      ),
+    ),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/protocols`, () => HttpResponse.json(PROTOCOLS)),
     // The shell of a superuser also asks what awaits their decision.
@@ -68,7 +72,7 @@ test("lists the owner's meshes, showing the label over the channel ID", async ()
 
 test("creating a mesh sends the typed fields and opens the new mesh", async () => {
   serve(ME, []);
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   const created = mesh({ id: "10000000-0000-4000-8000-0000000000aa", channel_id: "Fresh" });
   serveDetail(created);
   server.use(
@@ -99,9 +103,7 @@ test("creating a mesh sends the typed fields and opens the new mesh", async () =
 
 test("a DRF 400 on create shows the field's message and keeps the dialog open", async () => {
   serve(ME, []);
-  server.use(
-    http.post(`${API}/meshes`, () => HttpResponse.json({ psk_b64: ["Not valid base64."] }, { status: 400 })),
-  );
+  server.use(http.post(`${API}/meshes`, () => HttpResponse.json({ psk_b64: ["Not valid base64."] }, { status: 400 })));
   const { router } = renderApp("/console/meshes");
   const { user, dialog } = await openCreateDialog();
 
@@ -152,7 +154,7 @@ test("the protocol choice offers the current version but not one past its sunset
 test("a member edits their own mesh: the PSK is sent only when typed", async () => {
   const own = mesh({ label: "Garden" });
   serve(ME, [own]);
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.put(`${API}/meshes/${own.id}`, async ({ request }) => {
       sent.push(await request.json());
@@ -174,7 +176,9 @@ test("a member edits their own mesh: the PSK is sent only when typed", async () 
 });
 
 test("someone else's public mesh is listed with no edit or delete", async () => {
-  serve(ME, [mesh({ owner_id: OTHER.id, is_public: true, source_id: undefined, psk_b64: undefined, channel_id: "Shared" })]);
+  serve(ME, [
+    mesh({ owner_id: OTHER.id, is_public: true, source_id: undefined, psk_b64: undefined, channel_id: "Shared" }),
+  ]);
   renderApp("/console/meshes");
 
   expect((await screen.findAllByText("Shared")).length).toBeGreaterThan(0);
@@ -194,7 +198,7 @@ test("a superuser can edit a mesh owned by someone else", async () => {
 });
 
 /** The routes the mesh page's overview calls, with a quiet day of traffic. */
-function serveDetail(own: Mesh, devices: DeviceRead[] = []) {
+function serveDetail(own: Mesh, devices: Array<DeviceRead> = []) {
   server.use(
     http.get(`${API}/meshes/${own.id}`, () => HttpResponse.json(own)),
     http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json(devices)),

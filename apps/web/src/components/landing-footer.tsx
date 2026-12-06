@@ -1,9 +1,9 @@
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { Link } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { SITE } from "@/lib/site";
 import { routes } from "@/router";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 
 const linkClass =
   "rounded-full text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring";

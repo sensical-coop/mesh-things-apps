@@ -1,18 +1,17 @@
-import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import type { OperatorRequestAdmin } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { DataTable } from "@mtt/ui/components/data-table";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCalendarLine, RiCheckboxCircleLine, RiInformationLine, RiUserLine } from "@remixicon/react";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useMemo, useState } from "react";
+import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import {
-  OPERATOR_REQUEST_STATUSES,
-  type OperatorRequestStatusFilter,
-} from "@/features/operator-request/model";
+import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
+import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
@@ -32,9 +31,18 @@ export function OperatorRequestsPage(): ReactElement {
     null,
   );
   const statusLabels: Record<OperatorRequestStatusFilter, string> = {
-    [OperatorRequestStatus.Pending]: formatMessage({ id: "page.operatorRequests.filter.pending", defaultMessage: "Pending" }),
-    [OperatorRequestStatus.Approved]: formatMessage({ id: "page.operatorRequests.filter.approved", defaultMessage: "Approved" }),
-    [OperatorRequestStatus.Rejected]: formatMessage({ id: "page.operatorRequests.filter.rejected", defaultMessage: "Rejected" }),
+    [OperatorRequestStatus.Pending]: formatMessage({
+      id: "page.operatorRequests.filter.pending",
+      defaultMessage: "Pending",
+    }),
+    [OperatorRequestStatus.Approved]: formatMessage({
+      id: "page.operatorRequests.filter.approved",
+      defaultMessage: "Approved",
+    }),
+    [OperatorRequestStatus.Rejected]: formatMessage({
+      id: "page.operatorRequests.filter.rejected",
+      defaultMessage: "Rejected",
+    }),
     all: formatMessage({ id: "page.operatorRequests.filter.all", defaultMessage: "All" }),
   };
 

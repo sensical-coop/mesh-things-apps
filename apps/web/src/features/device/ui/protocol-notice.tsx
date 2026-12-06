@@ -1,9 +1,9 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { type ReactElement } from "react";
+import { protocolMismatch } from "@mtt/domain/mesh/protocol";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { WarningBanner } from "@/components/warning-banner";
-import { protocolMismatch } from "@mtt/domain/mesh/protocol";
 
 export type DeviceProtocolNoticeProps = {
   device: Pick<DeviceRead, "protocol" | "observed_protocol" | "firmware_protocol" | "protocol_mismatch">;
@@ -20,7 +20,9 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
     firmwareProtocol: device.firmware_protocol,
     mismatch: device.protocol_mismatch,
   });
-  if (!mismatch) return null;
+  if (!mismatch) {
+    return null;
+  }
   const message = {
     unsupported: formatMessage(
       {

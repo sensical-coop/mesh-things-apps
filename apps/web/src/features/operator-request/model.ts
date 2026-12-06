@@ -1,7 +1,4 @@
-import {
-  canDecideOperatorRequests as canDecide,
-  canRequestOperator as canRequest,
-} from "@mtt/domain/authz/authz";
+import { canDecideOperatorRequests as canDecide, canRequestOperator as canRequest } from "@mtt/domain/authz/authz";
 import { OperatorRequestFilter, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { principalOf } from "../auth/principal.ts";
 

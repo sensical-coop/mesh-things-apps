@@ -1,9 +1,12 @@
-import { TooltipProvider } from "@mtt/ui/components/ui/tooltip";
+import type { Locale } from "@mtt/features/locale/locale";
 import { useLocale } from "@mtt/features/locale/use-locale";
-import { type Locale } from "@mtt/features/locale/locale";
-import { type QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { type AnyRouter, lazyRouteComponent, RouterProvider } from "@tanstack/react-router";
-import { type ReactElement, Suspense } from "react";
+import { TooltipProvider } from "@mtt/ui/vendor/shadcn/tooltip";
+import { QueryClientProvider } from "@tanstack/react-query";
+import type { QueryClient } from "@tanstack/react-query";
+import { lazyRouteComponent, RouterProvider } from "@tanstack/react-router";
+import type { AnyRouter } from "@tanstack/react-router";
+import { Suspense } from "react";
+import type { ReactElement } from "react";
 import { z } from "zod";
 import { en, es } from "zod/locales";
 import { LocaleProvider } from "@/components/locale-provider";

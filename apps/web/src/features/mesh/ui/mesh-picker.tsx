@@ -6,13 +6,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@mtt/ui/components/ui/select";
-import { type ReactElement } from "react";
+} from "@mtt/ui/vendor/shadcn/select";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { meshTitle } from "@/features/mesh/model";
 
 export type MeshPickerProps = {
-  meshes: readonly Mesh[];
+  meshes: ReadonlyArray<Mesh>;
   value: string;
   onChange: (meshId: string) => void;
 };

@@ -1,8 +1,9 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -25,7 +26,7 @@ type Issue = {
   count: number;
   hint: string;
   /** Named in the panel, each with `detail`; the rest are counted. */
-  named?: DeviceRead[];
+  named?: Array<DeviceRead>;
   detail?: (device: DeviceRead) => ReactNode;
   /** Shows them all in the devices table. */
   filter?: DeviceFilter;
@@ -36,14 +37,14 @@ export function MeshAttentionPanel({
   devices,
   onShow,
 }: {
-  devices: DeviceRead[] | undefined;
+  devices: Array<DeviceRead> | undefined;
   onShow: (filter: DeviceFilter) => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatLastSeen } = useFormatters();
   const attention = useMemo(() => (devices ? meshAttention(devices, Date.now()) : null), [devices]);
   const heard = (device: DeviceRead) => formatLastSeen(deviceLastSeen(device));
-  const listed: Issue[] = attention
+  const listed: Array<Issue> = attention
     ? [
         {
           key: "gatewaysDown",
@@ -77,7 +78,8 @@ export function MeshAttentionPanel({
           count: attention.mismatched.length,
           hint: formatMessage({
             id: "page.meshes.detail.attention.mismatchedHint",
-            defaultMessage: "Their firmware speaks another protocol than the mesh, so some of their readings are lost or misread.",
+            defaultMessage:
+              "Their firmware speaks another protocol than the mesh, so some of their readings are lost or misread.",
           }),
           filter: { protocol_mismatch: "true" },
         },
@@ -89,7 +91,8 @@ export function MeshAttentionPanel({
           hint: formatMessage(
             {
               id: "page.meshes.detail.attention.offPresetHint",
-              defaultMessage: "Most of the mesh is on {preset}. On another preset, they and the mesh can't hear each other.",
+              defaultMessage:
+                "Most of the mesh is on {preset}. On another preset, they and the mesh can't hear each other.",
             },
             { preset: attention.usualPreset },
           ),
@@ -117,9 +120,7 @@ export function MeshAttentionPanel({
   );
 
   return (
-    <PanelFrame
-      title={formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}
-    >
+    <PanelFrame title={formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}>
       {!attention ? <SkeletonRows rows={3} /> : null}
       {attention && !issues.length ? (
         <StatusCopy>

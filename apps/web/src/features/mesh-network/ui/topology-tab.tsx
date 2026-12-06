@@ -1,12 +1,12 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useMeshStatsQuery } from "../queries";
 import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
 import { TopologySection } from "./topology-section";
 
 /** Who hears whom on a mesh: topology figures, the links map or graph, traceroutes and relays. */
-export function MeshTopologyTab({ meshId, devices }: { meshId: string; devices: DeviceRead[] }): ReactElement {
+export function MeshTopologyTab({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
   const { formatMessage } = useIntl();
   const [range] = useStatsRange();
   // The same query as the Traffic tab, so switching tabs reuses its cached figures for the relays.

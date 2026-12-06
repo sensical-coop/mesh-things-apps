@@ -1,19 +1,27 @@
 import type { ArchiveManifest } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { RiArchiveStackLine, RiCalendarLine, RiDownloadLine, RiEditLine, RiHardDrive3Line, RiTimeLine } from "@remixicon/react";
-import { type ReactElement, useMemo, useState } from "react";
+import { ExportFormat } from "@mtt/domain/export/status";
+import { cn } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import {
+  RiArchiveStackLine,
+  RiCalendarLine,
+  RiDownloadLine,
+  RiEditLine,
+  RiHardDrive3Line,
+  RiTimeLine,
+} from "@remixicon/react";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { TableCard } from "@/components/table-card";
-import { formatBytes } from "@/lib/format";
 import { groupByDay, summarizeArchive } from "@/features/archive/model";
-import { ExportFormat } from "@mtt/domain/export/status";
-import type { RequestExportState } from "@/features/export/use-request-export";
 import { ArchiveDayRow } from "@/features/archive/ui/archive-day-row";
-import { cn } from "@mtt/ui/utils";
+import type { RequestExportState } from "@/features/export/use-request-export";
+import { formatBytes } from "@/lib/format";
 
 export type ArchiveFilesFrameProps = {
   meshId: string;
@@ -27,10 +35,16 @@ export type ArchiveFilesFrameProps = {
 const DAYS_SHOWN = 14;
 
 const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 /** What's stored for the mesh, a row per UTC day, newest first; each opens into its hours. */
-export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested }: ArchiveFilesFrameProps): ReactElement {
+export function ArchiveFilesFrame({
+  meshId,
+  manifest,
+  pending,
+  failed,
+  requested,
+}: ArchiveFilesFrameProps): ReactElement {
   const { formatMessage, locale } = useIntl();
   const partitions = useMemo(() => manifest?.partitions ?? [], [manifest]);
   const summary = summarizeArchive(partitions);
@@ -43,7 +57,9 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
   function toggle(dt: string) {
     setExpanded((current) => {
       const next = new Set(current);
-      if (!next.delete(dt)) next.add(dt);
+      if (!next.delete(dt)) {
+        next.add(dt);
+      }
       return next;
     });
   }
@@ -84,14 +100,20 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
             <div
               className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
               role="group"
-              aria-label={formatMessage({ id: "feature.archive.files.summaryLabel", defaultMessage: "Archive summary" })}
+              aria-label={formatMessage({
+                id: "feature.archive.files.summaryLabel",
+                defaultMessage: "Archive summary",
+              })}
             >
               <Kpi
                 icon={RiArchiveStackLine}
                 label={formatMessage({ id: "feature.archive.files.kpi.files", defaultMessage: "Files" })}
                 value={summary.files.toLocaleString(locale)}
                 hint={formatMessage(
-                  { id: "feature.archive.files.kpi.days", defaultMessage: "{count, plural, one {# day} other {# days}}" },
+                  {
+                    id: "feature.archive.files.kpi.days",
+                    defaultMessage: "{count, plural, one {# day} other {# days}}",
+                  },
                   { count: days.length },
                 )}
               />
@@ -138,7 +160,10 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
                         <th className={headClass}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiEditLine aria-hidden className="size-3.5 shrink-0" />
-                            {formatMessage({ id: "feature.archive.files.columns.updated", defaultMessage: "Last written" })}
+                            {formatMessage({
+                              id: "feature.archive.files.columns.updated",
+                              defaultMessage: "Last written",
+                            })}
                           </span>
                         </th>
                         <th className={cn(headClass, "text-end")}>
@@ -160,7 +185,9 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
                           exporting={requested.pending}
                           onExport={() => {
                             requested.request(meshId, { format: ExportFormat.Parquet, start: day.dt, stop: day.dt });
-                            document.getElementById("archive-exports")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            document
+                              .getElementById("archive-exports")
+                              ?.scrollIntoView({ behavior: "smooth", block: "start" });
                           }}
                         />
                       ))}
@@ -168,7 +195,13 @@ export function ArchiveFilesFrame({ meshId, manifest, pending, failed, requested
                   </table>
                 </TableCard>
                 {days.length > DAYS_SHOWN ? (
-                  <Button type="button" size="xs" variant="secondary" className="self-start" onClick={() => setShowAll((all) => !all)}>
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="secondary"
+                    className="self-start"
+                    onClick={() => setShowAll((all) => !all)}
+                  >
                     {showAll
                       ? formatMessage(
                           { id: "feature.archive.files.showRecent", defaultMessage: "Show the last {count} days" },

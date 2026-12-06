@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { type AlarmMeasurement, alarmVariantGroups } from "../src/features/alarm/model.ts";
+import { alarmVariantGroups } from "../src/features/alarm/model.ts";
+import type { AlarmMeasurement } from "../src/features/alarm/model.ts";
 
 function measurement(
   id: string,
   variantId: string,
   channel: string,
   origin = "measured",
-  detectors: string[] = [],
+  detectors: Array<string> = [],
 ): AlarmMeasurement {
   return {
     id,

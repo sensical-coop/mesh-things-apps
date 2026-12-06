@@ -5,8 +5,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@mtt/ui/components/ui/select";
-import { type ReactElement } from "react";
+} from "@mtt/ui/vendor/shadcn/select";
+import type { ReactElement } from "react";
 
 export type SelectItemOption = { label: string; value: string };
 
@@ -23,7 +23,7 @@ export function FormSelect({
 }: {
   id: string;
   name: string;
-  items: readonly SelectItemOption[];
+  items: ReadonlyArray<SelectItemOption>;
   defaultValue?: string;
   /** Controlled use: pass both. */
   value?: string;

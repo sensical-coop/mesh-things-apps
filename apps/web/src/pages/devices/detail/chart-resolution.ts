@@ -3,7 +3,7 @@
 // count}) — only the three most useful for a value chart are exposed here.
 export type ChartAgg = "mean" | "min" | "max";
 
-export const CHART_AGG_OPTIONS: { value: ChartAgg; messageId: string; label: string }[] = [
+export const CHART_AGG_OPTIONS: Array<{ value: ChartAgg; messageId: string; label: string }> = [
   { value: "mean", messageId: "page.devices.detail.chartResolution.aggMean", label: "Mean" },
   { value: "min", messageId: "page.devices.detail.chartResolution.aggMin", label: "Min" },
   { value: "max", messageId: "page.devices.detail.chartResolution.aggMax", label: "Max" },
@@ -15,7 +15,7 @@ export type ResolutionOption = { value: string; messageId: string; label: string
 // accepts ms/s/m/h/d/w/mo/y and enforces no minimum or bucket-count cap, so
 // these bounds (MIN/MAX_POINTS below) are purely a client-side guardrail
 // against asking for more points than a browser chart can usefully render.
-const RESOLUTION_LADDER: ResolutionOption[] = [
+const RESOLUTION_LADDER: Array<ResolutionOption> = [
   { value: "1m", messageId: "page.devices.detail.chartResolution.window1m", label: "1 minute", ms: 60_000 },
   { value: "5m", messageId: "page.devices.detail.chartResolution.window5m", label: "5 minutes", ms: 300_000 },
   { value: "15m", messageId: "page.devices.detail.chartResolution.window15m", label: "15 minutes", ms: 900_000 },
@@ -30,7 +30,7 @@ const RESOLUTION_LADDER: ResolutionOption[] = [
 const MIN_POINTS = 3;
 const MAX_POINTS = 1500;
 
-export function availableResolutions(spanMs: number): ResolutionOption[] {
+export function availableResolutions(spanMs: number): Array<ResolutionOption> {
   return RESOLUTION_LADDER.filter((option) => {
     const points = spanMs / option.ms;
     return points >= MIN_POINTS && points <= MAX_POINTS;

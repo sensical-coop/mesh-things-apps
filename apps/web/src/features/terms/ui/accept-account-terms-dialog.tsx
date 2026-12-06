@@ -1,9 +1,9 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
+import { formLevelMessage, readApiError } from "@/lib/api-errors";
 
 export type AcceptAccountTermsDialogProps = {
   open: boolean;
@@ -47,7 +47,10 @@ export function AcceptAccountTermsDialog({ open, onClose }: AcceptAccountTermsDi
                 defaultMessage: "The terms changed while you were reading. Close and open them again.",
               })
             : (formLevelMessage(accept.error) ??
-              formatMessage({ id: "feature.terms.account.error", defaultMessage: "The terms were not accepted. Try again." }))
+              formatMessage({
+                id: "feature.terms.account.error",
+                defaultMessage: "The terms were not accepted. Try again.",
+              }))
           : null
       }
     />

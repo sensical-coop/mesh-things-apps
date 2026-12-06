@@ -17,7 +17,7 @@ export function TracerouteList({
   nodeName,
   snr,
 }: {
-  traceroutes: Traceroute[];
+  traceroutes: Array<Traceroute>;
   selected: number | null;
   onSelect: (id: number) => void;
   nodeName: (node: number) => string;
@@ -67,8 +67,11 @@ export function TracerouteList({
               formatMessage({ id: "page.meshes.detail.network.traceroutes.noReply", defaultMessage: "No reply heard" }),
               relays.length
                 ? formatMessage(
-                    { id: "page.meshes.detail.network.traceroutes.lastHeard", defaultMessage: "last relayed by {node}" },
-                    { node: nodeName(relays[relays.length - 1]!) },
+                    {
+                      id: "page.meshes.detail.network.traceroutes.lastHeard",
+                      defaultMessage: "last relayed by {node}",
+                    },
+                    { node: nodeName(relays.at(-1)!) },
                   )
                 : null,
             ];

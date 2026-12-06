@@ -11,8 +11,12 @@ export type StepRef = { kind: "slot"; slot: string } | { kind: "step"; key: stri
 
 /** `slot:<slot>` or `step:<key>.<output>`; null for anything else. */
 export function parseRef(ref: string): StepRef | null {
-  if (ref.startsWith(SLOT_PREFIX)) return { kind: "slot", slot: ref.slice(SLOT_PREFIX.length) };
-  if (!ref.startsWith(STEP_PREFIX)) return null;
+  if (ref.startsWith(SLOT_PREFIX)) {
+    return { kind: "slot", slot: ref.slice(SLOT_PREFIX.length) };
+  }
+  if (!ref.startsWith(STEP_PREFIX)) {
+    return null;
+  }
   const [key, output] = ref.slice(STEP_PREFIX.length).split(".");
   return key && output ? { kind: "step", key, output } : null;
 }

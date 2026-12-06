@@ -1,12 +1,13 @@
-import { Button, ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { RiArrowDownSLine, RiArrowRightSLine, RiFolderZipLine } from "@remixicon/react";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
 import { API_URL } from "@mtt/contracts/runtime";
-import { formatBytes } from "@/lib/format";
-import { partitionDownloadUrl, partitionLabel, type ArchiveDay } from "@/features/archive/model";
 import { cn } from "@mtt/ui/utils";
+import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiArrowDownSLine, RiArrowRightSLine, RiFolderZipLine } from "@remixicon/react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { partitionDownloadUrl, partitionLabel } from "@/features/archive/model";
+import type { ArchiveDay } from "@/features/archive/model";
+import { useFormatters } from "@/hooks/use-formatters";
+import { formatBytes } from "@/lib/format";
 
 export type ArchiveDayRowProps = {
   meshId: string;
@@ -21,7 +22,14 @@ export type ArchiveDayRowProps = {
 const cellClass = "h-10 px-3.5 py-0 align-middle";
 
 /** One UTC day of files, exportable as one zip; expanded, one link per stored hour. */
-export function ArchiveDayRow({ meshId, day, expanded, onToggle, onExport, exporting }: ArchiveDayRowProps): ReactElement {
+export function ArchiveDayRow({
+  meshId,
+  day,
+  expanded,
+  onToggle,
+  onExport,
+  exporting,
+}: ArchiveDayRowProps): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
   const hoursId = `archive-hours-${day.dt}`;

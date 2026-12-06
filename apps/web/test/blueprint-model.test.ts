@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "vitest";
 import type { Algorithm } from "@mtt/contracts";
+import { test } from "vitest";
 import {
   draftFromVersion,
   draftProblems,
@@ -62,10 +62,19 @@ const NO2_V2 = {
 
 test("a version round-trips through a draft, steps in order", () => {
   const draft = draftFromVersion(NO2_V2);
-  assert.deepEqual(draft.steps.map((step) => step.key), ["ppb", "ugm3"]);
+  assert.deepEqual(
+    draft.steps.map((step) => step.key),
+    ["ppb", "ugm3"],
+  );
   assert.equal(draft.steps[1]?.params.molecular_weight, "46.01");
   const body = versionBody(draft);
-  assert.deepEqual(body.steps.map((step) => [step.key, step.order]), [["ppb", 0], ["ugm3", 1]]);
+  assert.deepEqual(
+    body.steps.map((step) => [step.key, step.order]),
+    [
+      ["ppb", 0],
+      ["ugm3", 1],
+    ],
+  );
   assert.deepEqual(body.steps[1]?.params, { molecular_weight: 46.01 });
   assert.deepEqual(body.inputs[0], { slot: "working", default_channel: "ads1115.channel_0" });
   assert.deepEqual(draftProblems(draft, [EC_SENSOR, PPB_TO_UGM3]), []);
@@ -74,7 +83,10 @@ test("a version round-trips through a draft, steps in order", () => {
 
 test("a step reads slots and earlier steps only", () => {
   const draft = draftFromVersion(NO2_V2);
-  assert.deepEqual(refChoices(draft, 0).map((choice) => choice.value), ["slot:working", "slot:auxiliary", "slot:temperature"]);
+  assert.deepEqual(
+    refChoices(draft, 0).map((choice) => choice.value),
+    ["slot:working", "slot:auxiliary", "slot:temperature"],
+  );
   assert.ok(refChoices(draft, 1).some((choice) => choice.value === "step:ppb.concentration_ppb"));
 });
 
@@ -85,8 +97,15 @@ test("draftProblems catches what the registry refuses", () => {
   assert.ok(ppb && ugm3);
   const broken = {
     ...draft,
-    slots: [...draft.slots, { id: "x", slot: "Unused", defaultChannel: "" }, { id: "y", slot: "spare", defaultChannel: "" }],
-    steps: [{ ...ppb, outputs: { concentration_ppb: "" } }, { ...ugm3, params: {} }],
+    slots: [
+      ...draft.slots,
+      { id: "x", slot: "Unused", defaultChannel: "" },
+      { id: "y", slot: "spare", defaultChannel: "" },
+    ],
+    steps: [
+      { ...ppb, outputs: { concentration_ppb: "" } },
+      { ...ugm3, params: {} },
+    ],
   };
   const kinds = draftProblems(broken, [EC_SENSOR, PPB_TO_UGM3]).map((problem) => problem.kind);
   assert.deepEqual(kinds.sort(), ["inputUnset", "noOutput", "paramRequired", "slotName", "slotUnused"].sort());

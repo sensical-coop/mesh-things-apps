@@ -1,10 +1,11 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
-import { Textarea } from "@mtt/ui/components/ui/textarea";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
@@ -32,7 +33,10 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
       const { status, fields } = readApiError(error);
       setNameError(
         status === 409
-          ? formatMessage({ id: "feature.blueprint.dialog.nameTaken", defaultMessage: "You already have a blueprint with this name." })
+          ? formatMessage({
+              id: "feature.blueprint.dialog.nameTaken",
+              defaultMessage: "You already have a blueprint with this name.",
+            })
           : fields.name,
       );
     },
@@ -40,7 +44,9 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!blueprint) return;
+    if (!blueprint) {
+      return;
+    }
     const form = new FormData(event.currentTarget);
     setNameError(undefined);
     update.mutate({
@@ -91,7 +97,10 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
           </FieldGroup>
           {update.error && !nameError ? (
             <StatusCopy>
-              {formatMessage({ id: "feature.blueprint.detailsDialog.failed", defaultMessage: "The blueprint was not saved." })}
+              {formatMessage({
+                id: "feature.blueprint.detailsDialog.failed",
+                defaultMessage: "The blueprint was not saved.",
+              })}
               {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
             </StatusCopy>
           ) : null}

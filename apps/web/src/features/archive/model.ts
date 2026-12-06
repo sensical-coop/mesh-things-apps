@@ -6,7 +6,9 @@ type Me = Parameters<typeof principalOf>[0];
 
 /** Unknown while `me` loads. */
 export function canUseArchive(me: Me | undefined, meshOwnerId: string | undefined): boolean {
-  if (!me || !meshOwnerId) return false;
+  if (!me || !meshOwnerId) {
+    return false;
+  }
   return canReadArchive(principalOf(me), { ownerId: meshOwnerId });
 }
 
@@ -29,13 +31,16 @@ export type MeshArchiveState = {
 };
 
 /** How many of a mesh's devices are stored, out of those whose setting is known. */
-export function meshArchiveState(devices: readonly Pick<DeviceRead, "archive_enabled">[]): MeshArchiveState {
+export function meshArchiveState(devices: ReadonlyArray<Pick<DeviceRead, "archive_enabled">>): MeshArchiveState {
   const known = devices.filter((device) => device.archive_enabled !== undefined);
   return { devices: known.length, archived: known.filter((device) => device.archive_enabled === true).length };
 }
 
 /** The devices a mesh-wide switch has to change to leave every one of them `enabled`. */
-export function devicesToSwitch<T extends Pick<DeviceRead, "archive_enabled">>(devices: readonly T[], enabled: boolean): T[] {
+export function devicesToSwitch<T extends Pick<DeviceRead, "archive_enabled">>(
+  devices: ReadonlyArray<T>,
+  enabled: boolean,
+): Array<T> {
   return devices.filter((device) => device.archive_enabled !== undefined && device.archive_enabled !== enabled);
 }
 
@@ -52,7 +57,7 @@ export function partitionLabel(partition: Pick<ArchivePartition, "dt" | "hour">)
 }
 
 /** The manifest lists partitions oldest first. */
-export function summarizeArchive(partitions: readonly ArchivePartition[]): ArchiveSummary {
+export function summarizeArchive(partitions: ReadonlyArray<ArchivePartition>): ArchiveSummary {
   const first = partitions[0];
   const last = partitions.at(-1);
   return {
@@ -64,7 +69,11 @@ export function summarizeArchive(partitions: readonly ArchivePartition[]): Archi
 }
 
 /** Where one hour downloads from: a redirect to a temporary link, followed by the browser. */
-export function partitionDownloadUrl(apiUrl: string, meshId: string, partition: Pick<ArchivePartition, "dt" | "hour">): string {
+export function partitionDownloadUrl(
+  apiUrl: string,
+  meshId: string,
+  partition: Pick<ArchivePartition, "dt" | "hour">,
+): string {
   return `${apiUrl.replace(/\/+$/, "")}/readings/archive/meshes/${meshId}/partitions/${partition.dt}/${partition.hour}`;
 }
 
@@ -79,19 +88,26 @@ function shellString(value: string): string {
 export type ArchiveDay = {
   dt: string;
   /** Oldest hour first. */
-  hours: ArchivePartition[];
+  hours: Array<ArchivePartition>;
   bytes: number;
   lastModified: string;
 };
 
 /** Hours grouped by UTC day, newest day first. The manifest lists them oldest first. */
-export function groupByDay(partitions: readonly ArchivePartition[]): ArchiveDay[] {
+export function groupByDay(partitions: ReadonlyArray<ArchivePartition>): Array<ArchiveDay> {
   const days = new Map<string, ArchiveDay>();
   for (const partition of partitions) {
-    const day = days.get(partition.dt) ?? { dt: partition.dt, hours: [], bytes: 0, lastModified: partition.last_modified };
+    const day = days.get(partition.dt) ?? {
+      dt: partition.dt,
+      hours: [],
+      bytes: 0,
+      lastModified: partition.last_modified,
+    };
     day.hours.push(partition);
     day.bytes += partition.size;
-    if (partition.last_modified > day.lastModified) day.lastModified = partition.last_modified;
+    if (partition.last_modified > day.lastModified) {
+      day.lastModified = partition.last_modified;
+    }
     days.set(partition.dt, day);
   }
   return [...days.values()].sort((a, b) => b.dt.localeCompare(a.dt));
@@ -111,7 +127,9 @@ function duckdbSecret(credentials: ArchiveCredentials | null): string {
     const endpoint = credentials?.endpoint ?? "<endpoint>";
     const host = endpoint.replace(/^https?:\/\//, "").replace(/\/+$/, "");
     lines.push(`ENDPOINT ${sqlString(host)}`, "URL_STYLE 'path'");
-    if (endpoint.startsWith("http://")) lines.push("USE_SSL false");
+    if (endpoint.startsWith("http://")) {
+      lines.push("USE_SSL false");
+    }
   }
   return lines.join(",\n  ");
 }
@@ -120,7 +138,7 @@ function s3Root(credentials: ArchiveCredentials | null, prefix: string): string 
   return (credentials?.s3_path ?? `s3://<bucket>/${prefix}`).replace(/\/?$/, "/");
 }
 
-function duckdbSource(credentials: ArchiveCredentials | null): string[] {
+function duckdbSource(credentials: ArchiveCredentials | null): Array<string> {
   return ["INSTALL httpfs; LOAD httpfs;", `CREATE SECRET archive (\n  ${duckdbSecret(credentials)}\n);`];
 }
 
@@ -168,5 +186,10 @@ export function awsCliCommand(credentials: ArchiveCredentials | null, prefix: st
 
 /** A mesh's title as a file or folder name for the commands: `Barcelona Mesh!` → `barcelona-mesh`. */
 export function meshSlug(title: string): string {
-  return title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mesh";
+  return (
+    title
+      .toLowerCase()
+      .replaceAll(/[^a-z0-9]+/g, "-")
+      .replaceAll(/^-|-$/g, "") || "mesh"
+  );
 }

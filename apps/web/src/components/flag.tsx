@@ -1,5 +1,6 @@
-import { Chip, type ChipProps } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ChipProps } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 
 export function Flag({
   on,

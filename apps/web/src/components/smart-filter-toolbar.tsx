@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Filters } from "@mtt/ui/vendor/reui/filters/filters";
+import { resolveFilterLabels } from "@mtt/ui/vendor/reui/filters/filters-i18n";
+import type { FilterOperatorLabels } from "@mtt/ui/vendor/reui/filters/filters-operators";
+import type { FilterLabels } from "@mtt/ui/vendor/reui/filters/filters-types";
 import { RiFilter3Line } from "@remixicon/react";
-import { Filters } from "@mtt/ui/components/reui/filters/filters";
-import { resolveFilterLabels } from "@mtt/ui/components/reui/filters/filters-i18n";
-import type { FilterOperatorLabels } from "@mtt/ui/components/reui/filters/filters-operators";
-import type { FilterLabels } from "@mtt/ui/components/reui/filters/filters-types";
+import type { ReactNode } from "react";
 import type { SmartFilters } from "@/hooks/use-smart-filters";
 
 export function SmartFilterToolbar({

@@ -1,5 +1,5 @@
-import type { IntlShape } from "react-intl";
 import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
+import type { IntlShape } from "react-intl";
 
 export function draftProblemMessage(problem: VersionProblem, formatMessage: IntlShape["formatMessage"]): string {
   switch (problem.kind) {
@@ -20,7 +20,10 @@ export function draftProblemMessage(problem: VersionProblem, formatMessage: Intl
       );
     case "slotUnused":
       return formatMessage(
-        { id: "feature.blueprint.problem.slotUnused", defaultMessage: "Input “{slot}” isn't read by any step. Use it or remove it." },
+        {
+          id: "feature.blueprint.problem.slotUnused",
+          defaultMessage: "Input “{slot}” isn't read by any step. Use it or remove it.",
+        },
         { slot: problem.slot },
       );
     case "stepKey":
@@ -38,12 +41,18 @@ export function draftProblemMessage(problem: VersionProblem, formatMessage: Intl
       );
     case "unknownAlgorithm":
       return formatMessage(
-        { id: "feature.blueprint.problem.unknownAlgorithm", defaultMessage: "Step “{key}”: “{name}” is not an available algorithm." },
+        {
+          id: "feature.blueprint.problem.unknownAlgorithm",
+          defaultMessage: "Step “{key}”: “{name}” is not an available algorithm.",
+        },
         { key: problem.key, name: problem.name },
       );
     case "notPointwise":
       return formatMessage(
-        { id: "feature.blueprint.problem.notPointwise", defaultMessage: "Step “{key}”: “{name}” can't run in a blueprint." },
+        {
+          id: "feature.blueprint.problem.notPointwise",
+          defaultMessage: "Step “{key}”: “{name}” can't run in a blueprint.",
+        },
         { key: problem.key, name: problem.name },
       );
     case "inputUnset":

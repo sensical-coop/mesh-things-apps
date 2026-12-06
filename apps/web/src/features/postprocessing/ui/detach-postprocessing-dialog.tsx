@@ -1,12 +1,12 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { errorMessages } from "@/lib/api-errors";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
+import { errorMessages } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DetachPostprocessingDialogProps = {
@@ -15,7 +15,11 @@ export type DetachPostprocessingDialogProps = {
   onClose: () => void;
 };
 
-export function DetachPostprocessingDialog({ deviceUuid, postprocessing, onClose }: DetachPostprocessingDialogProps): ReactElement {
+export function DetachPostprocessingDialog({
+  deviceUuid,
+  postprocessing,
+  onClose,
+}: DetachPostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const detach = useMutation({
     ...postprocessingRepository.detach(),
@@ -59,9 +63,7 @@ export function DetachPostprocessingDialog({ deviceUuid, postprocessing, onClose
             variant="danger"
             size="small"
             disabled={detach.isPending || !postprocessing}
-            onClick={() =>
-              postprocessing && detach.mutate({ deviceUuid, postprocessingId: postprocessing.id })
-            }
+            onClick={() => postprocessing && detach.mutate({ deviceUuid, postprocessingId: postprocessing.id })}
           >
             {formatMessage({ id: "feature.postprocessing.detach.confirm", defaultMessage: "Detach" })}
           </Button>

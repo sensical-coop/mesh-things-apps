@@ -1,25 +1,27 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Map, MapControls, MapMarker, MarkerContent } from "@mtt/ui/components/ui/map";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { roundCoordinate } from "@mtt/domain/device/Coordinate";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Map, MapControls, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiMapPinLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { HintTooltip } from "@/components/hint-tooltip";
+import { MapUnsupported } from "@/components/map-unsupported";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { formLevelMessage } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { roundCoordinate } from "@mtt/domain/device/Coordinate";
-import { deviceTitle, type LngLat } from "@/features/device/model";
+import { deviceTitle } from "@/features/device/model";
+import type { LngLat } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { DeviceDot } from "@/features/device/ui/device-dot";
-import { DeviceMapPin } from "@/features/device/ui/map-pin";
-import { DeviceLocationSourceBadge } from "@/features/device/ui/location-source-badge";
-import { MapUnsupported } from "@/components/map-unsupported";
 import { FollowPoint } from "@/features/device/ui/follow-point";
+import { DeviceLocationSourceBadge } from "@/features/device/ui/location-source-badge";
+import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { PickOnClick } from "@/features/device/ui/pick-on-click";
+import { formLevelMessage } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 // Where the picker opens for a device that has never reported a position.
 const WORLD_VIEW = { center: [0, 20] as [number, number], zoom: 1.5 };
@@ -40,7 +42,9 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   const update = useMutation({
     ...deviceRepository.update(),
     onSuccess: () => {
-      if (!device) return;
+      if (!device) {
+        return;
+      }
       stopEditing();
     },
   });
@@ -56,7 +60,9 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   }
 
   function save() {
-    if (!device || !draft) return;
+    if (!device || !draft) {
+      return;
+    }
     update.mutate({
       deviceUuid: device.uuid,
       data: { latitude: draft.lat, longitude: draft.lng },
@@ -79,7 +85,9 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
       <FrameHeader className="flex flex-row items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <FrameTitle>{formatMessage({ id: "page.devices.detail.location.title", defaultMessage: "Location" })}</FrameTitle>
+            <FrameTitle>
+              {formatMessage({ id: "page.devices.detail.location.title", defaultMessage: "Location" })}
+            </FrameTitle>
             {badge && device?.location_overridden ? (
               <HintTooltip
                 hint={formatMessage({
@@ -96,7 +104,13 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
           {description ? <FrameDescription>{description}</FrameDescription> : null}
         </div>
         {device && canEdit && !editing ? (
-          <Button type="button" size="xs" variant="secondary" leadingIcon={RiMapPinLine} onClick={() => setEditing(true)}>
+          <Button
+            type="button"
+            size="xs"
+            variant="secondary"
+            leadingIcon={RiMapPinLine}
+            onClick={() => setEditing(true)}
+          >
             {saved
               ? formatMessage({ id: "feature.device.location.edit", defaultMessage: "Edit location" })
               : formatMessage({ id: "feature.device.location.set", defaultMessage: "Set location" })}
@@ -117,7 +131,10 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
               unsupported={<MapUnsupported />}
               className="size-full min-h-80"
             >
-              <MapControls showLocate={editing} onLocate={(coords) => pick({ lng: coords.longitude, lat: coords.latitude })} />
+              <MapControls
+                showLocate={editing}
+                onLocate={(coords) => pick({ lng: coords.longitude, lat: coords.latitude })}
+              />
               {editing ? <PickOnClick onPick={pick} /> : <FollowPoint point={saved} />}
               {pin ? (
                 <MapMarker longitude={pin.lng} latitude={pin.lat} draggable={editing} onDragEnd={pick}>

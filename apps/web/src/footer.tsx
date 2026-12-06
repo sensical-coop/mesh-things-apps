@@ -1,12 +1,12 @@
-import { ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { RiGithubLine, RiLinkedinLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode } from "react";
-import { useIntl } from "react-intl";
-import { routes } from "@/router";
 import { API_URL } from "@mtt/contracts/runtime";
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiGithubLine, RiLinkedinLine } from "@remixicon/react";
+import { Link } from "@tanstack/react-router";
+import type { ReactElement, ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { SITE } from "@/lib/site";
+import { routes } from "@/router";
 
 const socials = [
   { href: "https://github.com/sensical-coop/", label: "GitHub", icon: RiGithubLine },
@@ -32,7 +32,7 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 export function Footer(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <footer className="mt-auto flex flex-col gap-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:pb-[max(2.5rem,env(safe-area-inset-bottom))]">
+    <footer className="mt-auto flex flex-col gap-8 pb-footer sm:pb-footer-sm">
       <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between sm:gap-16">
         <div className="flex max-w-sm flex-col gap-3">
           <a
@@ -45,7 +45,8 @@ export function Footer(): ReactElement {
           <p className="text-body-regular text-text-secondary">
             {formatMessage({
               id: "console.footer.tagline",
-              defaultMessage: "Storage and management interface for Meshtastic-based sensor networks. Built by Sensical SCCL in Barcelona.",
+              defaultMessage:
+                "Storage and management interface for Meshtastic-based sensor networks. Built by Sensical SCCL in Barcelona.",
             })}
           </p>
         </div>

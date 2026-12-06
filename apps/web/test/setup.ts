@@ -16,12 +16,14 @@ globalThis.ResizeObserver = class {
 
 // A request no handler answers fails as a network error in the page, and fails the test: the
 // page called a route the test never declared.
-const unhandled: string[] = [];
+const unhandled: Array<string> = [];
 server.events.on("request:unhandled", ({ request }) => void unhandled.push(`${request.method} ${request.url}`));
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
-  if (unhandled.length > 0) throw new Error(`No handler for ${unhandled.splice(0).join(", ")}`);
+  if (unhandled.length > 0) {
+    throw new Error(`No handler for ${unhandled.splice(0).join(", ")}`);
+  }
 });
 afterAll(() => server.close());

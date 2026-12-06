@@ -1,7 +1,8 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@mtt/ui/components/ui/dialog";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
 import { RiFullscreenLine } from "@remixicon/react";
-import { type ReactElement, type ReactNode, useState } from "react";
+import { useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 
 /** A full screen button that opens `children` in a dialog filling most of the viewport. */

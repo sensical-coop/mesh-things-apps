@@ -1,9 +1,8 @@
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { execSync } from "node:child_process";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { isAbsolute, relative, resolve } from "node:path";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const root = resolve(import.meta.dirname, "..");
 
 function git(args) {
   return execSync(`git ${args}`, { cwd: root, encoding: "utf8" }).trim();
@@ -41,12 +40,16 @@ for (const hook of ["pre-commit", "commit-msg"]) {
     const current = readFileSync(destination);
     const text = current.toString("utf8");
     const ours =
-      current.equals(next) || text.includes(`mesh-things-apps ${hook}`) || text.includes("xargs -0 pnpm exec stylelint");
+      current.equals(next) ||
+      text.includes(`mesh-things-apps ${hook}`) ||
+      text.includes("xargs -0 pnpm exec stylelint");
     if (!ours) {
       console.warn(`Skipping ${hook} install: an existing ${hook} hook was left in place.`);
       continue;
     }
-    if (current.equals(next)) continue;
+    if (current.equals(next)) {
+      continue;
+    }
   }
 
   copyFileSync(resolve(root, "scripts", hook), destination);

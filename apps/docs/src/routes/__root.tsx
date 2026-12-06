@@ -1,15 +1,15 @@
+import { DEFAULT_LOCALE, localeInitScript } from "@mtt/features/locale/locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { themeInitScript } from "@mtt/ui/theme";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { IntlProvider } from "react-intl";
-import appCss from "@/styles.css?url";
-import { useLocale } from "@mtt/features/locale/use-locale";
-import { DEFAULT_LOCALE, localeInitScript } from "@mtt/features/locale/locale";
-import { themeInitScript } from "@mtt/ui/theme";
 import { MESSAGES } from "@/lib/messages";
+import appCss from "@/styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
-      { charSet: "utf-8" },
+      { charSet: "utf8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Docs · Sensical" },
     ],

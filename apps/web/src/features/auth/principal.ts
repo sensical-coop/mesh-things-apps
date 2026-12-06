@@ -1,5 +1,6 @@
 import type { OwnerProfile } from "@mtt/contracts";
-import { canManageSources, roleFromFlags, type Principal } from "@mtt/domain/authz/authz";
+import { canManageSources, roleFromFlags } from "@mtt/domain/authz/authz";
+import type { Principal } from "@mtt/domain/authz/authz";
 
 type Caller = Pick<OwnerProfile, "id" | "role" | "is_superuser" | "is_staff" | "is_active">;
 

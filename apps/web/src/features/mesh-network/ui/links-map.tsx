@@ -1,28 +1,28 @@
 import type { DeviceRead } from "@mtt/contracts";
-import {
-  Map,
-  MapArc,
-  MapClusterLayer,
-  type MapClusterView,
-  MapControls,
-  MapMarker,
-  MarkerContent,
-} from "@mtt/ui/components/ui/map";
 import { cx } from "@mtt/ui/utils/cx";
+import { Map, MapArc, MapClusterLayer, MapControls, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
+import type { MapClusterView } from "@mtt/ui/vendor/mapcn/map";
 import type { Feature, FeatureCollection, Point } from "geojson";
-import { type ReactElement, useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { deviceTitle, isDeviceLive } from "@/features/device/model";
 import { FitToPoints } from "@/components/map/map-fit";
 import { DeviceMapLegend } from "@/components/map/map-legend";
-import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
 import { DeviceStatePin } from "@/components/map/state-pin";
-import { type LinkPair, snrStrength } from "../model";
+import { deviceTitle, isDeviceLive } from "@/features/device/model";
+import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
 import { tokenColor } from "@/lib/token-color";
+import { snrStrength } from "../model";
+import type { LinkPair } from "../model";
 
 type LinkNodeProps = { node: number };
 type Anchors = globalThis.Map<number, [number, number]>;
 const LINK_CURVATURE = 0.15;
+// The default sort's order, by text: a link and the route hop over it keep the same endpoint order, so they bow alike.
+const byText = (a: unknown, b: unknown) => {
+  const [x, y] = [String(a), String(b)];
+  return x < y ? -1 : x > y ? 1 : 0;
+};
 
 /**
  * The positioned nodes that heard each other, and those links weighted by SNR. Nearby nodes merge
@@ -36,10 +36,10 @@ export function LinksMap({
   route,
   className,
 }: {
-  pairs: LinkPair[];
+  pairs: Array<LinkPair>;
   positions: Anchors;
-  devices: DeviceRead[];
-  route: [number, number][] | null;
+  devices: Array<DeviceRead>;
+  route: Array<[number, number]> | null;
   className?: string;
 }): ReactElement {
   // Links take the accent; a selected traceroute stands out in cyan over a light casing.
@@ -52,7 +52,10 @@ export function LinksMap({
     [],
   );
   const byNode = useMemo(() => new globalThis.Map(devices.map((device) => [device.node_id, device])), [devices]);
-  const drawable = useMemo(() => pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)), [pairs, positions]);
+  const drawable = useMemo(
+    () => pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)),
+    [pairs, positions],
+  );
   // Only nodes with a link to draw: every device is on the fleet map already.
   const linked = useMemo(() => [...new Set(drawable.flatMap((pair) => [pair.a, pair.b]))], [drawable]);
   const nodes = useMemo<FeatureCollection<Point, LinkNodeProps>>(
@@ -66,31 +69,52 @@ export function LinksMap({
     }),
     [linked, positions],
   );
-  const shown = useMemo(() => linked.map((node) => ({ lng: positions.get(node)![0], lat: positions.get(node)![1] })), [linked, positions]);
+  const shown = useMemo(
+    () => linked.map((node) => ({ lng: positions.get(node)![0], lat: positions.get(node)![1] })),
+    [linked, positions],
+  );
 
   // Where each node sits right now: its bubble's centre while clustered, else its own position.
-  const [view, setView] = useState<{ anchors: Anchors; loose: number[] } | null>(null);
+  const [view, setView] = useState<{ anchors: Anchors; loose: Array<number> } | null>(null);
   const onSettle = useCallback(
     ({ clusters, points }: MapClusterView<LinkNodeProps>) => {
       const anchors: Anchors = new globalThis.Map();
-      for (const cluster of clusters) for (const leaf of cluster.leaves) anchors.set(leaf.properties.node, cluster.coordinates);
+      for (const cluster of clusters) {
+        for (const leaf of cluster.leaves) {
+          anchors.set(leaf.properties.node, cluster.coordinates);
+        }
+      }
       const loose = points.map((point) => point.properties.node);
-      for (const node of loose) anchors.set(node, positions.get(node)!);
+      for (const node of loose) {
+        anchors.set(node, positions.get(node)!);
+      }
       setView({ anchors, loose });
     },
     [positions],
   );
   const arcs = useMemo(() => {
-    if (!view) return [];
-    const merged = new globalThis.Map<string, { id: string; from: [number, number]; to: [number, number]; links: number; snr: number }>();
+    if (!view) {
+      return [];
+    }
+    const merged = new globalThis.Map<
+      string,
+      { id: string; from: [number, number]; to: [number, number]; links: number; snr: number }
+    >();
     // A node in a tile not loaded (off screen) has no anchor yet: its own position keeps the link drawn.
     const anchor = (node: number) => view.anchors.get(node) ?? positions.get(node);
     for (const pair of drawable) {
-      const [from, to] = [anchor(pair.a), anchor(pair.b)].sort();
-      if (!from || !to || (from[0] === to[0] && from[1] === to[1])) continue;
+      const [from, to] = [anchor(pair.a), anchor(pair.b)].sort(byText);
+      if (!from || !to || (from[0] === to[0] && from[1] === to[1])) {
+        continue;
+      }
       const id = `${from.join()}|${to.join()}`;
       const prev = merged.get(id);
-      merged.set(id, prev ? { ...prev, links: prev.links + 1, snr: Math.max(prev.snr, pair.snr) } : { id, from, to, links: 1, snr: pair.snr });
+      merged.set(
+        id,
+        prev
+          ? { ...prev, links: prev.links + 1, snr: Math.max(prev.snr, pair.snr) }
+          : { id, from, to, links: 1, snr: pair.snr },
+      );
     }
     return [...merged.values()].map(({ snr, ...arc }) => ({ ...arc, strength: snrStrength(snr) }));
   }, [drawable, positions, view]);
@@ -98,15 +122,15 @@ export function LinksMap({
   const routeArcs = useMemo(
     () =>
       (route ?? []).slice(1).map((end, index) => {
-        const [from, to] = [route![index]!, end].sort();
+        const [from, to] = [route![index]!, end].sort(byText);
         return { id: index, from: from!, to: to! };
       }),
     [route],
   );
 
-  const [stack, setStack] = useState<{ lng: number; lat: number; nodes: number[] } | null>(null);
+  const [stack, setStack] = useState<{ lng: number; lat: number; nodes: Array<number> } | null>(null);
   const onStackClick = useCallback(
-    (features: Feature<Point, LinkNodeProps>[], [lng, lat]: [number, number]) =>
+    (features: Array<Feature<Point, LinkNodeProps>>, [lng, lat]: [number, number]) =>
       setStack({ lng, lat, nodes: features.map((feature) => feature.properties.node) }),
     [],
   );

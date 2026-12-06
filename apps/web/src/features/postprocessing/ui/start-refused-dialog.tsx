@@ -1,12 +1,12 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { type ReactElement } from "react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type StartRefusedDialogProps = {
   /** Why the API refused to start; empty keeps the dialog closed. */
-  reasons: readonly string[];
+  reasons: ReadonlyArray<string>;
   blueprintName: string;
   /** Offered when the blueprint has calibrated steps, since that's the usual gap. */
   onCalibrate: (() => void) | undefined;
@@ -14,13 +14,21 @@ export type StartRefusedDialogProps = {
 };
 
 /** Explains why a blueprint couldn't start on a device, and points at the fix when there is one. */
-export function StartRefusedDialog({ reasons, blueprintName, onCalibrate, onClose }: StartRefusedDialogProps): ReactElement {
+export function StartRefusedDialog({
+  reasons,
+  blueprintName,
+  onCalibrate,
+  onClose,
+}: StartRefusedDialogProps): ReactElement {
   const { formatMessage } = useIntl();
 
   return (
     <Modal
       open={reasons.length > 0}
-      title={formatMessage({ id: "feature.postprocessing.startRefused.title", defaultMessage: "Couldn't start this processing" })}
+      title={formatMessage({
+        id: "feature.postprocessing.startRefused.title",
+        defaultMessage: "Couldn't start this processing",
+      })}
       description={formatMessage(
         {
           id: "feature.postprocessing.startRefused.description",
@@ -52,7 +60,10 @@ export function StartRefusedDialog({ reasons, blueprintName, onCalibrate, onClos
                 onCalibrate();
               }}
             >
-              {formatMessage({ id: "feature.postprocessing.startRefused.calibrate", defaultMessage: "Open calibration" })}
+              {formatMessage({
+                id: "feature.postprocessing.startRefused.calibrate",
+                defaultMessage: "Open calibration",
+              })}
             </Button>
           ) : null}
         </div>

@@ -1,15 +1,15 @@
-import { createParser } from "nuqs";
 import { formatListFilterValue } from "@mtt/contracts/list-filter";
 import {
   createFilterQuery,
   createFilterRule,
   flattenFilterConditions,
-} from "@mtt/ui/components/reui/filters/filters-query";
-import type { FilterQuery } from "@mtt/ui/components/reui/filters/filters-types";
+} from "@mtt/ui/vendor/reui/filters/filters-query";
+import type { FilterQuery } from "@mtt/ui/vendor/reui/filters/filters-types";
+import { createParser } from "nuqs";
 
 export type ParsedFilterValue = {
   operator: string;
-  values: string[];
+  values: Array<string>;
 };
 
 export function toWireOperator(operator: string): string {
@@ -30,29 +30,32 @@ export function toWireOperator(operator: string): string {
 }
 
 const NONE_ARITY = new Set(["empty", "not_empty"]);
-const MANY_ARITY = new Set([
-  "is_any_of",
-  "is_none_of",
-  "is_not_any_of",
-  "has_any_of",
-  "has_all_of",
-  "has_none_of",
-]);
+const MANY_ARITY = new Set(["is_any_of", "is_none_of", "is_not_any_of", "has_any_of", "has_all_of", "has_none_of"]);
 
 export const parseAsFilterValue = createParser({
   parse(query) {
-    if (!query) return null;
+    if (!query) {
+      return null;
+    }
     const idx = query.indexOf(":");
-    if (idx === -1) return null;
+    if (idx === -1) {
+      return null;
+    }
     const operator = query.slice(0, idx);
     const valuesPart = query.slice(idx + 1);
     const values = valuesPart ? valuesPart.split("|").filter((v) => v.length > 0) : [];
-    if (!values.length && !NONE_ARITY.has(operator)) return null;
+    if (!values.length && !NONE_ARITY.has(operator)) {
+      return null;
+    }
     return { operator, values };
   },
   serialize(value) {
-    if (!value) return "";
-    if (!value.values.length && !NONE_ARITY.has(value.operator)) return "";
+    if (!value) {
+      return "";
+    }
+    if (!value.values.length && !NONE_ARITY.has(value.operator)) {
+      return "";
+    }
     return formatListFilterValue(value);
   },
 });
@@ -63,19 +66,27 @@ export function filterUrlPatchEquals(
 ): boolean {
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
   for (const key of keys) {
-    if (JSON.stringify(a[key] ?? null) !== JSON.stringify(b[key] ?? null)) return false;
+    if (JSON.stringify(a[key] ?? null) !== JSON.stringify(b[key] ?? null)) {
+      return false;
+    }
   }
   return true;
 }
 
 export function queryToUrlPatch(query: FilterQuery, urlKeys: Record<string, string>) {
   const patch: Record<string, ParsedFilterValue | null> = {};
-  for (const urlKey of Object.values(urlKeys)) patch[urlKey] = null;
+  for (const urlKey of Object.values(urlKeys)) {
+    patch[urlKey] = null;
+  }
   for (const condition of flattenFilterConditions(query)) {
     const urlKey = urlKeys[condition.field];
-    if (!urlKey) continue;
+    if (!urlKey) {
+      continue;
+    }
     const values = condition.values.map(String).filter((v) => v.length > 0);
-    if (!values.length && !NONE_ARITY.has(condition.operator)) continue;
+    if (!values.length && !NONE_ARITY.has(condition.operator)) {
+      continue;
+    }
     patch[urlKey] = { operator: condition.operator, values };
   }
   return patch;
@@ -88,9 +99,13 @@ export function urlStateToQuery(
   const byUrl = new Map(Object.entries(urlKeys).map(([field, urlKey]) => [urlKey, field]));
   const rules = [];
   for (const [urlKey, parsed] of Object.entries(urlState)) {
-    if (!parsed) continue;
+    if (!parsed) {
+      continue;
+    }
     const field = byUrl.get(urlKey);
-    if (!field) continue;
+    if (!field) {
+      continue;
+    }
     const value = NONE_ARITY.has(parsed.operator)
       ? undefined
       : MANY_ARITY.has(parsed.operator) || parsed.values.length > 1

@@ -1,9 +1,10 @@
+import { request } from "node:http";
+import { request as httpsRequest } from "node:https";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { nitro } from "nitro/vite";
-import { request } from "node:http";
-import { request as httpsRequest } from "node:https";
-import { defineConfig, loadEnv, type Plugin } from "vite";
+import { defineConfig, loadEnv } from "vite";
+import type { Plugin } from "vite";
 // Relative, so the config bundle inlines them: Node can't import the package's .ts exports.
 import { localeInitScript } from "../../packages/features/src/locale/locale.ts";
 import { themeInitScript } from "../../packages/ui/src/theme.ts";
@@ -25,7 +26,9 @@ function proxyDocs(target: string): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const url = req.url ?? "";
-        if (url !== "/docs" && !url.startsWith("/docs/") && !url.startsWith("/docs?")) return next();
+        if (url !== "/docs" && !url.startsWith("/docs/") && !url.startsWith("/docs?")) {
+          return next();
+        }
         const upstream = request(new URL(url, target), { method: req.method, headers: req.headers }, (response) => {
           res.writeHead(response.statusCode ?? 502, response.headers);
           response.pipe(res);
@@ -45,7 +48,9 @@ function proxyRemoteApi(): Plugin {
     name: "proxy-remote-api",
     configureServer(server) {
       const target = loadEnv(server.config.mode, server.config.envDir || process.cwd(), "").API_PROXY_TARGET;
-      if (!target) return;
+      if (!target) {
+        return;
+      }
       const { origin, host, hostname, port, protocol } = new URL(target);
       const send = protocol === "https:" ? httpsRequest : request;
       // connect strips the /remote-api mount from req.url
@@ -57,7 +62,9 @@ function proxyRemoteApi(): Plugin {
         const upstream = send(options, (response) => {
           // Session and CSRF cookies come scoped to the API's domain (e.g. .sensical.es); keep them on localhost.
           const cookies = response.headers["set-cookie"];
-          if (cookies) response.headers["set-cookie"] = cookies.map((c) => c.replace(/;\s*domain=[^;]*/i, ""));
+          if (cookies) {
+            response.headers["set-cookie"] = cookies.map((c) => c.replace(/;\s*domain=[^;]*/i, ""));
+          }
           res.writeHead(response.statusCode ?? 502, response.headers);
           response.pipe(res);
         });

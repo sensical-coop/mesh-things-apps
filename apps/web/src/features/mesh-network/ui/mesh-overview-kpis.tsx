@@ -13,7 +13,13 @@ const PANEL = "bg-background-secondary-default";
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
 /** How the mesh did over the last day: who spoke, how much, how busy the channel was and how well gateways cover it. */
-export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices: DeviceRead[] | undefined }): ReactElement {
+export function MeshOverviewKpis({
+  meshId,
+  devices,
+}: {
+  meshId: string;
+  devices: Array<DeviceRead> | undefined;
+}): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const stats = useMeshStatsQuery(meshId, "24h");
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
@@ -24,7 +30,10 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
   const percent = (value: number | null | undefined) =>
     value == null ? dash : formatNumber(value / 100, { style: "percent", maximumFractionDigits: 1 });
   const utilization = data?.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
-  const receptionsLabel = formatMessage({ id: "page.meshes.detail.network.signal.value", defaultMessage: "Receptions" });
+  const receptionsLabel = formatMessage({
+    id: "page.meshes.detail.network.signal.value",
+    defaultMessage: "Receptions",
+  });
 
   return (
     <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
@@ -92,7 +101,10 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
       <Kpi
         className={PANEL}
         icon={RiPulseLine}
-        label={formatMessage({ id: "page.meshes.detail.network.kpi.utilization", defaultMessage: "Channel utilization" })}
+        label={formatMessage({
+          id: "page.meshes.detail.network.kpi.utilization",
+          defaultMessage: "Channel utilization",
+        })}
         value={summary ? percent(summary.channel_utilization_mean) : dash}
         hint={
           summary
@@ -111,7 +123,10 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
           data && utilization ? (
             <Sparkline
               points={utilization.points}
-              label={formatMessage({ id: "page.meshes.detail.network.kpi.utilization", defaultMessage: "Channel utilization" })}
+              label={formatMessage({
+                id: "page.meshes.detail.network.kpi.utilization",
+                defaultMessage: "Channel utilization",
+              })}
               windowMs={parseWindowMs(data.window)}
             />
           ) : null
@@ -120,9 +135,14 @@ export function MeshOverviewKpis({ meshId, devices }: { meshId: string; devices:
       <Kpi
         className={PANEL}
         icon={RiBroadcastLine}
-        label={formatMessage({ id: "page.meshes.detail.network.kpi.perPacket", defaultMessage: "Receptions per packet" })}
+        label={formatMessage({
+          id: "page.meshes.detail.network.kpi.perPacket",
+          defaultMessage: "Receptions per packet",
+        })}
         value={
-          summary?.receptions_per_packet == null ? dash : formatNumber(summary.receptions_per_packet, { maximumFractionDigits: 2 })
+          summary?.receptions_per_packet == null
+            ? dash
+            : formatNumber(summary.receptions_per_packet, { maximumFractionDigits: 2 })
         }
         hint={
           devices

@@ -1,9 +1,10 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils/cx";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiMapPinLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -59,7 +60,10 @@ export function DeviceLinksFrame({
         })
       : null,
     mappable
-      ? formatMessage({ id: "page.devices.detail.links.selectHint", defaultMessage: "Select one to draw it on the map." })
+      ? formatMessage({
+          id: "page.devices.detail.links.selectHint",
+          defaultMessage: "Select one to draw it on the map.",
+        })
       : null,
     locate
       ? formatMessage({
@@ -94,7 +98,9 @@ export function DeviceLinksFrame({
       ) : null}
       {neighbours.length ? (
         <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
-          {mappable ? <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" /> : null}
+          {mappable ? (
+            <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" />
+          ) : null}
           <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-128")}>
             <NeighbourList
               neighbours={neighbours}

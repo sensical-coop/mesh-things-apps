@@ -1,7 +1,7 @@
-import { SITE } from "@/lib/site";
-import { ButtonLink } from "@mtt/ui/components/base/buttons/button";
-import { type ReactElement } from "react";
+import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { SITE } from "@/lib/site";
 import { LandingReveal } from "./reveal";
 
 export function LandingCta(): ReactElement {

@@ -1,16 +1,18 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import type { TermsKind } from "@mtt/domain/terms/Terms";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import type { TermsKind } from "@mtt/domain/terms/Terms";
-import { allStatementsAccepted, termsLocale, type TermsAcceptance } from "@/features/terms/model";
+import { allStatementsAccepted, termsLocale } from "@/features/terms/model";
+import type { TermsAcceptance } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import { TermsChecklist } from "@/features/terms/ui/terms-checklist";
+import { readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type TermsDialogProps = {
   open: boolean;
@@ -61,8 +63,11 @@ export function TermsDialog({
   function toggle(id: string, checked: boolean) {
     setAccepted((current) => {
       const next = new Set(current);
-      if (checked) next.add(id);
-      else next.delete(id);
+      if (checked) {
+        next.add(id);
+      } else {
+        next.delete(id);
+      }
       return next;
     });
   }
@@ -73,12 +78,16 @@ export function TermsDialog({
   }
 
   function accept() {
-    if (!canAccept) return;
+    if (!canAccept) {
+      return;
+    }
     if (notRequired) {
       onAccepted(null);
       return;
     }
-    if (!terms.data) return;
+    if (!terms.data) {
+      return;
+    }
     onAccepted({ version: terms.data.version, locale: termsLocale(terms.data.locale) });
   }
 
@@ -105,7 +114,13 @@ export function TermsDialog({
           </StatusCopy>
         ) : null}
         {terms.data ? (
-          <TermsChecklist terms={terms.data} kind={kind} accepted={accepted} onToggle={toggle} idPrefix={`terms-${kind}`} />
+          <TermsChecklist
+            terms={terms.data}
+            kind={kind}
+            accepted={accepted}
+            onToggle={toggle}
+            idPrefix={`terms-${kind}`}
+          />
         ) : null}
         {error ? <StatusCopy>{error}</StatusCopy> : null}
         <div className={dialogActionsClass}>
@@ -117,8 +132,8 @@ export function TermsDialog({
               ? formatMessage({ id: "feature.terms.dialog.saving", defaultMessage: "Saving" })
               : notRequired
                 ? formatMessage({ id: "feature.terms.dialog.continue", defaultMessage: "Continue" })
-              : (acceptLabel ??
-                formatMessage({ id: "feature.terms.dialog.accept", defaultMessage: "Accept and continue" }))}
+                : (acceptLabel ??
+                  formatMessage({ id: "feature.terms.dialog.accept", defaultMessage: "Accept and continue" }))}
           </Button>
         </div>
       </div>

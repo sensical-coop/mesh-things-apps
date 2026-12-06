@@ -1,3 +1,13 @@
+import { cx } from "@mtt/ui/utils/cx";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import {
+  RiArrowDownLine,
+  RiArrowLeftSLine,
+  RiArrowRightSLine,
+  RiArrowUpLine,
+  RiExpandUpDownLine,
+} from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 import { flexRender } from "@tanstack/react-table";
 import {
   getCoreRowModel,
@@ -5,19 +15,11 @@ import {
   getSortedRowModel,
   useLegacyTable,
 } from "@tanstack/react-table/legacy";
-import { type CSSProperties, type ReactElement, type ReactNode, useEffect, useRef, useState } from "react";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import {
-  RiArrowDownLine,
-  RiArrowLeftSLine,
-  RiArrowRightSLine,
-  RiArrowUpLine,
-  RiExpandUpDownLine,
-  type RemixiconComponentType,
-} from "@remixicon/react";
-import { cx } from "@mtt/ui/utils/cx";
+import { useEffect, useRef, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 // ponytail: TanStack Table v9 column values are invariant across mixed columns.
+// oxlint-disable-next-line typescript/no-explicit-any, no-unused-vars
 export type DataTableColumn<T> = any;
 
 /** What a column declares in `meta`: the header icon, and `end` for figures and row actions. */
@@ -27,8 +29,8 @@ export type DataTableColumnMeta = {
 };
 
 export type DataTableProps<T> = {
-  data: T[];
-  columns: DataTableColumn<T>[];
+  data: Array<T>;
+  columns: Array<DataTableColumn<T>>;
   empty?: ReactNode;
   getRowId?: (row: T) => string;
   previousPageLabel?: string;
@@ -42,7 +44,7 @@ const FADE = "3rem";
 
 /** Header band: hairline below and between columns, as inset shadows so they never detach. */
 const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 /** Which sides of a horizontally scrolling element have content clipped. */
 function useClippedEdges() {
@@ -51,7 +53,9 @@ function useClippedEdges() {
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     const update = () => {
       // A pixel of slack: fractional widths leave scrollLeft just short of the end.
       const start = el.scrollLeft > 1;
@@ -62,7 +66,9 @@ function useClippedEdges() {
     el.addEventListener("scroll", update, { passive: true });
     const observer = new ResizeObserver(update);
     observer.observe(el);
-    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    if (el.firstElementChild) {
+      observer.observe(el.firstElementChild);
+    }
     return () => {
       el.removeEventListener("scroll", update);
       observer.disconnect();
@@ -73,22 +79,25 @@ function useClippedEdges() {
 }
 
 /** Fades the clipped sides, so a table wider than its panel reads as scrollable. */
-function fadeMask({ start, end }: { start: boolean; end: boolean }): CSSProperties | undefined {
-  if (!start && !end) return undefined;
-  const mask = `linear-gradient(to right, ${start ? `transparent, black ${FADE}` : "black"}, ${
+function fadeMask({ start, end }: { start: boolean; end: boolean }): string | undefined {
+  if (!start && !end) {
+    return undefined;
+  }
+  return `linear-gradient(to right, ${start ? `transparent, black ${FADE}` : "black"}, ${
     end ? `black calc(100% - ${FADE}), transparent` : "black"
   })`;
-  return { maskImage: mask, WebkitMaskImage: mask };
 }
 
 /** First, last, the current page and its neighbours; `null` is an ellipsis. */
-function pageWindow(pageIndex: number, pageCount: number): (number | null)[] {
+function pageWindow(pageIndex: number, pageCount: number): Array<number | null> {
   const shown = [...new Set([0, pageIndex - 1, pageIndex, pageIndex + 1, pageCount - 1])]
     .filter((page) => page >= 0 && page < pageCount)
     .sort((a, b) => a - b);
   return shown.flatMap((page, i) => {
     const prev = shown[i - 1];
-    if (prev === undefined || page - prev === 1) return [page];
+    if (prev === undefined || page - prev === 1) {
+      return [page];
+    }
     // A single hidden page is shown instead of an ellipsis that would hide just one.
     return page - prev === 2 ? [prev + 1, page] : [null, page];
   });
@@ -104,17 +113,17 @@ export function DataTable<T>({
   pageRangeOfLabel = "of",
   paginationLabel = "Pagination",
 }: DataTableProps<T>): ReactElement {
-  const [sorting, setSorting] = useState<{ id: string; desc: boolean }[]>([]);
+  const [sorting, setSorting] = useState<Array<{ id: string; desc: boolean }>>([]);
   const table = useLegacyTable({
-    data: data as never[],
+    data: data as Array<never>,
     columns,
-    onSortingChange: setSorting as never,
+    onSortingChange: setSorting,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     state: { sorting },
     initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
-    getRowId: getRowId as never,
+    getRowId,
   });
 
   const { ref: scrollRef, edges } = useClippedEdges();
@@ -125,7 +134,7 @@ export function DataTable<T>({
 
   return (
     <div className="oa-arrive flex min-h-0 flex-col">
-      <div ref={scrollRef} className="overflow-x-auto" style={fadeMask(edges)}>
+      <div ref={scrollRef} className="overflow-x-auto mask-(--fade-mask)" style={{ "--fade-mask": fadeMask(edges) }}>
         <table className="w-full min-w-xl caption-bottom text-start text-body-2-regular tabular-nums">
           <thead>
             {table.getHeaderGroups().map((hg) => (
@@ -133,6 +142,7 @@ export function DataTable<T>({
                 {hg.headers.map((header) => {
                   const canSort = header.column.getCanSort();
                   const sorted = header.column.getIsSorted();
+                  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- tsrs cannot resolve the legacy table's column types; tsc reads `meta` as any.
                   const meta = header.column.columnDef.meta as DataTableColumnMeta | undefined;
                   const Icon = meta?.icon;
                   return (
@@ -144,7 +154,13 @@ export function DataTable<T>({
                         canSort && "cursor-pointer select-none hover:text-text-primary",
                       )}
                       aria-sort={
-                        canSort ? (sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : undefined) : undefined
+                        canSort
+                          ? sorted === "asc"
+                            ? "ascending"
+                            : sorted === "desc"
+                              ? "descending"
+                              : undefined
+                          : undefined
                       }
                       tabIndex={canSort ? 0 : undefined}
                       onClick={canSort ? header.column.getToggleSortingHandler() : undefined}
@@ -159,11 +175,14 @@ export function DataTable<T>({
                           : undefined
                       }
                     >
-                      <span className={cx("inline-flex items-center gap-1.5", meta?.align === "end" && "w-full justify-end")}>
+                      <span
+                        className={cx(
+                          "inline-flex items-center gap-1.5",
+                          meta?.align === "end" && "w-full justify-end",
+                        )}
+                      >
                         {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
-                        {header.isPlaceholder
-                          ? null
-                          : flexRender(header.column.columnDef.header, header.getContext())}
+                        {header.isPlaceholder ? null : flexRender(header.column.columnDef.header, header.getContext())}
                         {canSort ? (
                           sorted === "asc" ? (
                             <RiArrowUpLine aria-hidden className="size-3.5" />
@@ -188,9 +207,7 @@ export function DataTable<T>({
                   className={cx(
                     "text-text-primary transition-colors hover:bg-background-secondary-default",
                     // Every second row tinted halfway to the hover grey.
-                    index % 2 === 1
-                      ? "bg-[color-mix(in_oklab,var(--color-background-secondary-default)_50%,var(--color-background-primary-default))]"
-                      : "bg-background-primary-default",
+                    index % 2 === 1 ? "bg-background-row-alt" : "bg-background-primary-default",
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
@@ -198,6 +215,7 @@ export function DataTable<T>({
                       key={cell.id}
                       className={cx(
                         "h-10 px-3.5 py-0 align-middle whitespace-nowrap first:ps-4 last:pe-4",
+                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
                         (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "text-end",
                       )}
                     >
@@ -249,7 +267,8 @@ export function DataTable<T>({
                   onClick={() => table.setPageIndex(page)}
                   className={cx(
                     "size-7 cursor-pointer rounded-md text-body-2-regular text-text-secondary tabular-nums outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring max-md:hidden",
-                    page === pageIndex && "bg-background-tertiary-default text-body-2-medium text-text-primary max-md:inline-block",
+                    page === pageIndex &&
+                      "bg-background-tertiary-default text-body-2-medium text-text-primary max-md:inline-block",
                   )}
                 >
                   {page + 1}

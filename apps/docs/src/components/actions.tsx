@@ -1,11 +1,11 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 import { toggleTheme } from "@mtt/ui/theme";
 import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import type { ComponentProps } from "react";
 import { useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
-import { useTheme } from "@mtt/ui/hooks/use-theme";
 
 export type DocumentationActionsProps = ComponentProps<"div">;
 

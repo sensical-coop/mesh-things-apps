@@ -1,4 +1,5 @@
-import { EChartsBarChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-bar-chart";
+import { EChartsBarChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
@@ -27,7 +28,7 @@ export function HistogramPanel({
   hint: string;
   /** Names the count in the tooltip. */
   valueLabel: string;
-  columns: HistogramColumn[];
+  columns: Array<HistogramColumn>;
 }): ReactElement {
   const { formatNumber } = useIntl();
   const tickEvery = Math.ceil(columns.length / MAX_TICKS);

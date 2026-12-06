@@ -8,21 +8,25 @@ export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
 /** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
 export type StackedTraffic = {
   /** `name` is the portnum's Meshtastic name, or null for the summed rest. */
-  series: { key: string; name: string | null }[];
-  rows: Record<string, string | number>[];
+  series: Array<{ key: string; name: string | null }>;
+  rows: Array<Record<string, string | number>>;
 };
 
 // A 30-day range at its 6h window is 120 buckets; this only guards a bad window.
-const MAX_TRAFFIC_ROWS = 2_000;
+const MAX_TRAFFIC_ROWS = 2000;
 
 /**
  * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
  * Buckets nobody was heard in are omitted by the API; with `stepMs` they come back as 0 so time keeps its width.
  */
-export function stackedTraffic(traffic: MeshTraffic[], top: number, stepMs: number | null): StackedTraffic {
+export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs: number | null): StackedTraffic {
   const ranked = [...traffic].sort((a, b) => b.receptions - a.receptions);
-  const series: StackedTraffic["series"] = ranked.slice(0, top).map((row, index) => ({ key: `s${index}`, name: row.name }));
-  if (ranked.length > top) series.push({ key: "other", name: null });
+  const series: StackedTraffic["series"] = ranked
+    .slice(0, top)
+    .map((row, index) => ({ key: `s${index}`, name: row.name }));
+  if (ranked.length > top) {
+    series.push({ key: "other", name: null });
+  }
   const byTime = new Map<number, Record<string, string | number>>();
   ranked.forEach((row, index) => {
     const key = series[Math.min(index, top)]!.key;
@@ -38,22 +42,28 @@ export function stackedTraffic(traffic: MeshTraffic[], top: number, stepMs: numb
   const last = times.at(-1);
   if (stepMs && first !== undefined && last !== undefined && (last - first) / stepMs < MAX_TRAFFIC_ROWS) {
     times.length = 0;
-    for (let at = first; at <= last; at += stepMs) times.push(at);
+    for (let at = first; at <= last; at += stepMs) {
+      times.push(at);
+    }
   }
   const rows = times.map((at) => {
     const bucket = byTime.get(at) ?? { time: new Date(at).toISOString() };
-    for (const { key } of series) bucket[key] ??= 0;
+    for (const { key } of series) {
+      bucket[key] ??= 0;
+    }
     return bucket;
   });
   return { series, rows };
 }
 
 /** Signal buckets from the weakest heard to the strongest, the empty `step`s between them as 0. */
-export function fillSignalBuckets(buckets: MeshSignalBucket[], step: number): MeshSignalBucket[] {
+export function fillSignalBuckets(buckets: Array<MeshSignalBucket>, step: number): Array<MeshSignalBucket> {
   const sorted = [...buckets].sort((a, b) => a.bucket - b.bucket);
   const first = sorted[0];
   const last = sorted.at(-1);
-  if (!first || !last) return [];
+  if (!first || !last) {
+    return [];
+  }
   const heard = new Map(sorted.map((row) => [row.bucket.toFixed(2), row.receptions]));
   const steps = Math.round((last.bucket - first.bucket) / step);
   return Array.from({ length: steps + 1 }, (_, index) => {
@@ -63,7 +73,7 @@ export function fillSignalBuckets(buckets: MeshSignalBucket[], step: number): Me
 }
 
 /** Hop counts from direct to the farthest heard, missing ones as 0, unreported last. */
-export function fillHops(hops: MeshHops[]): MeshHops[] {
+export function fillHops(hops: Array<MeshHops>): Array<MeshHops> {
   const known = new Map(hops.flatMap((row) => (row.hops == null ? [] : [[row.hops, row.packets] as const])));
   const farthest = Math.max(-1, ...known.keys());
   const filled = Array.from({ length: farthest + 1 }, (_, hops) => ({ hops, packets: known.get(hops) ?? 0 }));
@@ -73,7 +83,7 @@ export function fillHops(hops: MeshHops[]): MeshHops[] {
 
 /** `TEXT_MESSAGE_APP` -> `text message`: Meshtastic's portnum name without the shouting. */
 export function portnumLabel(name: string): string {
-  return name.replace(/_APP$/, "").replace(/_/g, " ").toLowerCase();
+  return name.replace(/_APP$/, "").replaceAll("_", " ").toLowerCase();
 }
 
 /** A node number in the `!aabbccdd` form Meshtastic shows. */
@@ -106,13 +116,13 @@ export type LinkPair = {
   /** The best mean SNR among the pair's links, in dB. */
   snr: number;
   samples: number;
-  sources: string[];
+  sources: Array<string>;
   distanceKm: number | null;
   lastSeen: string;
 };
 
 /** Merges directional links into one entry per pair of nodes, longest first. */
-export function pairLinks(links: RfLink[]): LinkPair[] {
+export function pairLinks(links: Array<RfLink>): Array<LinkPair> {
   const pairs = new Map<string, LinkPair>();
   for (const link of links) {
     const [a, b] = link.from_node < link.to_node ? [link.from_node, link.to_node] : [link.to_node, link.from_node];
@@ -133,12 +143,14 @@ export function pairLinks(links: RfLink[]): LinkPair[] {
     }
     pair.snr = Math.max(pair.snr, link.snr_mean);
     pair.samples += link.samples;
-    if (!pair.sources.includes(link.source)) pair.sources.push(link.source);
-    if (Date.parse(link.last_seen) > Date.parse(pair.lastSeen)) pair.lastSeen = link.last_seen;
+    if (!pair.sources.includes(link.source)) {
+      pair.sources.push(link.source);
+    }
+    if (Date.parse(link.last_seen) > Date.parse(pair.lastSeen)) {
+      pair.lastSeen = link.last_seen;
+    }
   }
-  return [...pairs.values()].sort(
-    (x, y) => (y.distanceKm ?? -1) - (x.distanceKm ?? -1) || y.samples - x.samples,
-  );
+  return [...pairs.values()].sort((x, y) => (y.distanceKm ?? -1) - (x.distanceKm ?? -1) || y.samples - x.samples);
 }
 
 export type Neighbour = {
@@ -147,18 +159,20 @@ export type Neighbour = {
   hears: number | null;
   /** SNR at which the neighbour hears this device, null if it never did. */
   heardBy: number | null;
-  sources: RfLink["source"][];
+  sources: Array<RfLink["source"]>;
   distanceKm: number | null;
   lastSeen: string;
 };
 
 /** Every node on the other end of `node`'s links, both directions merged, strongest first. */
-export function deviceNeighbours(links: RfLink[], node: number): Neighbour[] {
+export function deviceNeighbours(links: Array<RfLink>, node: number): Array<Neighbour> {
   const best = (current: number | null, snr: number) => (current == null ? snr : Math.max(current, snr));
   const byNode = new Map<number, Neighbour>();
   for (const link of links) {
     const inbound = link.to_node === node;
-    if (!inbound && link.from_node !== node) continue;
+    if (!inbound && link.from_node !== node) {
+      continue;
+    }
     const other = inbound ? link.from_node : link.to_node;
     const entry = byNode.get(other) ?? {
       node: other,
@@ -168,11 +182,18 @@ export function deviceNeighbours(links: RfLink[], node: number): Neighbour[] {
       distanceKm: link.distance_km,
       lastSeen: link.last_seen,
     };
-    if (inbound) entry.hears = best(entry.hears, link.snr_mean);
-    else entry.heardBy = best(entry.heardBy, link.snr_mean);
-    if (!entry.sources.includes(link.source)) entry.sources.push(link.source);
+    if (inbound) {
+      entry.hears = best(entry.hears, link.snr_mean);
+    } else {
+      entry.heardBy = best(entry.heardBy, link.snr_mean);
+    }
+    if (!entry.sources.includes(link.source)) {
+      entry.sources.push(link.source);
+    }
     entry.distanceKm ??= link.distance_km;
-    if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) entry.lastSeen = link.last_seen;
+    if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) {
+      entry.lastSeen = link.last_seen;
+    }
     byNode.set(other, entry);
   }
   const strongest = (n: Neighbour) => Math.max(n.hears ?? -Infinity, n.heardBy ?? -Infinity);
@@ -193,8 +214,10 @@ export function snrGrade(snr: number): SnrGrade {
 }
 
 /** Packets per hour a device owes: one per interval of each variant it reports. Null when an interval is unknown. */
-export function expectedPerHour(intervalsSeconds: (number | null | undefined)[]): number | null {
-  if (!intervalsSeconds.length || intervalsSeconds.some((s) => !s)) return null;
+export function expectedPerHour(intervalsSeconds: Array<number | null | undefined>): number | null {
+  if (!intervalsSeconds.length || intervalsSeconds.some((s) => !s)) {
+    return null;
+  }
   return intervalsSeconds.reduce<number>((sum, s) => sum + 3600 / s!, 0);
 }
 
@@ -204,7 +227,9 @@ export function weakestHop(
 ): { from: number; to: number; snr: number } | null {
   let weakest: { from: number; to: number; snr: number } | null = null;
   traceroute.snr_towards.forEach((snr, index) => {
-    if (snr == null || (weakest && weakest.snr <= snr)) return;
+    if (snr == null || (weakest && weakest.snr <= snr)) {
+      return;
+    }
     const from = traceroute.towards[index] ?? traceroute.origin;
     weakest = { from, to: traceroute.towards[index + 1] ?? traceroute.target, snr };
   });
@@ -212,7 +237,7 @@ export function weakestHop(
 }
 
 /** The firmware's broadcast number, written into a traceroute for a hop that didn't say who it was. */
-export const UNKNOWN_NODE = 0xffffffff;
+export const UNKNOWN_NODE = 0xff_ff_ff_ff;
 
 export type TracerouteSummary = {
   total: number;
@@ -221,10 +246,10 @@ export type TracerouteSummary = {
   /** Hops of the middle complete route, or null when none completed. */
   medianHops: number | null;
   /** The nodes relaying the most routes, busiest first; each route counts a node once. */
-  relays: { node: number; routes: number }[];
+  relays: Array<{ node: number; routes: number }>;
 };
 
-export function tracerouteSummary(traceroutes: Traceroute[], top = 3): TracerouteSummary {
+export function tracerouteSummary(traceroutes: Array<Traceroute>, top = 3): TracerouteSummary {
   const hops = traceroutes
     .filter((t) => t.complete)
     .map((t) => Math.max(0, t.towards.length - 2))
@@ -235,7 +260,9 @@ export function tracerouteSummary(traceroutes: Traceroute[], top = 3): Tracerout
     relays.delete(t.origin);
     relays.delete(t.target);
     relays.delete(UNKNOWN_NODE);
-    for (const node of relays) routes.set(node, (routes.get(node) ?? 0) + 1);
+    for (const node of relays) {
+      routes.set(node, (routes.get(node) ?? 0) + 1);
+    }
   }
   return {
     total: traceroutes.length,
@@ -249,17 +276,22 @@ export function tracerouteSummary(traceroutes: Traceroute[], top = 3): Tracerout
 }
 
 /** [longitude, latitude] of each device with a position, by node number. */
-export function nodePositions(devices: DeviceRead[]): Map<number, [number, number]> {
+export function nodePositions(devices: Array<DeviceRead>): Map<number, [number, number]> {
   const positions = new Map<number, [number, number]>();
   for (const device of devices) {
     const position = devicePosition(device);
-    if (position) positions.set(device.node_id, position);
+    if (position) {
+      positions.set(device.node_id, position);
+    }
   }
   return positions;
 }
 
 /** The positioned stretch of a route; nodes without a position are skipped. */
-export function routeCoordinates(nodes: number[], positions: Map<number, [number, number]>): [number, number][] {
+export function routeCoordinates(
+  nodes: Array<number>,
+  positions: Map<number, [number, number]>,
+): Array<[number, number]> {
   return nodes.flatMap((node) => {
     const position = positions.get(node);
     return position ? [position] : [];
@@ -267,13 +299,15 @@ export function routeCoordinates(nodes: number[], positions: Map<number, [number
 }
 
 /** Devices first registered or discovered within the last `spanMs`. */
-export function newDevices(devices: DeviceRead[], spanMs: number, now: number): number {
+export function newDevices(devices: Array<DeviceRead>, spanMs: number, now: number): number {
   return devices.filter((device) => now - Date.parse(device.discovered_at ?? device.created_at) <= spanMs).length;
 }
 
 /** Area in km² of the convex hull around [longitude, latitude] points, or null for fewer than three. */
-export function hullAreaKm2(points: [number, number][]): number | null {
-  if (points.length < 3) return null;
+export function hullAreaKm2(points: Array<[number, number]>): number | null {
+  if (points.length < 3) {
+    return null;
+  }
   // Equirectangular around the centroid: plenty accurate at mesh scale.
   const lat0 = (points.reduce((sum, [, lat]) => sum + lat, 0) / points.length) * (Math.PI / 180);
   const kmPerDegree = 111.32;
@@ -281,17 +315,21 @@ export function hullAreaKm2(points: [number, number][]): number | null {
   flat.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (o: [number, number], a: [number, number], b: [number, number]) =>
     (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const half = (pts: [number, number][]) => {
-    const out: [number, number][] = [];
+  const half = (pts: Array<[number, number]>) => {
+    const out: Array<[number, number]> = [];
     for (const p of pts) {
-      while (out.length >= 2 && cross(out[out.length - 2]!, out[out.length - 1]!, p) <= 0) out.pop();
+      while (out.length >= 2 && cross(out.at(-2)!, out.at(-1)!, p) <= 0) {
+        out.pop();
+      }
       out.push(p);
     }
     out.pop();
     return out;
   };
   const hull = [...half(flat), ...half([...flat].reverse())];
-  if (hull.length < 3) return null;
+  if (hull.length < 3) {
+    return null;
+  }
   let twice = 0;
   for (let i = 0; i < hull.length; i++) {
     const [x1, y1] = hull[i]!;
@@ -302,7 +340,7 @@ export function hullAreaKm2(points: [number, number][]): number | null {
 }
 
 /** Candidates for a relay byte that were heard directly by the gateway, so most likely the relay. */
-export function confirmedRelays(candidates: number[], gatewayId: number, links: RfLink[]): Set<number> {
+export function confirmedRelays(candidates: Array<number>, gatewayId: number, links: Array<RfLink>): Set<number> {
   const heard = new Set(links.filter((l) => l.to_node === gatewayId).map((l) => l.from_node));
   return new Set(candidates.filter((node) => heard.has(node)));
 }
@@ -311,12 +349,14 @@ export function confirmedRelays(candidates: number[], gatewayId: number, links: 
  * A position history as [longitude, latitude] pairs in time order, from its two channels.
  * Repeats in a row are dropped: a packet heard by several gateways is stored once per gateway.
  */
-export function positionTrack(latitudes: Point[], longitudes: Point[]): [number, number][] {
+export function positionTrack(latitudes: Array<Point>, longitudes: Array<Point>): Array<[number, number]> {
   const lon = new Map(longitudes.map((p) => [p.time, p.value]));
   const ordered = latitudes
     .flatMap((p) => {
       const lng = lon.get(p.time);
-      return typeof p.value === "number" && typeof lng === "number" && isValidLngLat(lng, p.value) ? [{ time: p.time, at: [lng, p.value] as [number, number] }] : [];
+      return typeof p.value === "number" && typeof lng === "number" && isValidLngLat(lng, p.value)
+        ? [{ time: p.time, at: [lng, p.value] as [number, number] }]
+        : [];
     })
     .sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
   return ordered
@@ -326,17 +366,19 @@ export function positionTrack(latitudes: Point[], longitudes: Point[]): [number,
 
 /** Nodes and edges for a graph of every link pair, positioned or not, marking the hops of `route`. */
 export function linkGraph(
-  pairs: LinkPair[],
-  route: number[] = [],
+  pairs: Array<LinkPair>,
+  route: Array<number> = [],
 ): {
-  nodes: { node: number; onRoute: boolean }[];
-  edges: { a: number; b: number; snr: number | null; onRoute: boolean }[];
+  nodes: Array<{ node: number; onRoute: boolean }>;
+  edges: Array<{ a: number; b: number; snr: number | null; onRoute: boolean }>;
 } {
   const key = (a: number, b: number) => (a < b ? `${a}-${b}` : `${b}-${a}`);
   const hops = new Map<string, [number, number]>();
   route.forEach((node, i) => {
     const previous = route[i - 1];
-    if (previous !== undefined && previous !== node) hops.set(key(previous, node), [previous, node]);
+    if (previous !== undefined && previous !== node) {
+      hops.set(key(previous, node), [previous, node]);
+    }
   });
   const nodes = new Set<number>(route);
   const edges = pairs.map(({ a, b, snr }): { a: number; b: number; snr: number | null; onRoute: boolean } => {
@@ -346,7 +388,9 @@ export function linkGraph(
     return { a, b, snr, onRoute };
   });
   // Hops no link pair covers, such as a traceroute older than the range, are still drawn.
-  for (const [a, b] of hops.values()) edges.push({ a, b, snr: null, onRoute: true });
+  for (const [a, b] of hops.values()) {
+    edges.push({ a, b, snr: null, onRoute: true });
+  }
   const onRoute = new Set(route);
   return {
     nodes: [...nodes].sort((x, y) => x - y).map((node) => ({ node, onRoute: onRoute.has(node) })),

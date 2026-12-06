@@ -13,7 +13,7 @@ export function TopologyKpis({
   nodeName,
 }: {
   /** Undefined while the links load. */
-  pairs: LinkPair[] | undefined;
+  pairs: Array<LinkPair> | undefined;
   area: number | null;
   nodeName: (node: number) => string;
 }): ReactElement {
@@ -66,7 +66,10 @@ export function TopologyKpis({
               )
             : dash
         }
-        hint={formatMessage({ id: "page.meshes.detail.topology.kpi.areaHint", defaultMessage: "Spanned by the placed nodes" })}
+        hint={formatMessage({
+          id: "page.meshes.detail.topology.kpi.areaHint",
+          defaultMessage: "Spanned by the placed nodes",
+        })}
       />
     </div>
   );

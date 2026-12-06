@@ -5,12 +5,13 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@mtt/ui/components/ui/select";
+} from "@mtt/ui/vendor/shadcn/select";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
-import { MESH_STATS_RANGES, type MeshStatsRange } from "../model";
+import { MESH_STATS_RANGES } from "../model";
+import type { MeshStatsRange } from "../model";
 
 /** The stats range, in the URL so the Traffic and Topology tabs share it. */
 export function useStatsRange() {
@@ -35,13 +36,16 @@ export function StatsRangeBar({ description, updatedAt }: { description: string;
       <div className="flex shrink-0 items-center gap-3">
         {updated ? (
           <span className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({ id: "page.meshes.detail.network.updated", defaultMessage: "Updated {when}" }, { when: updated })}
+            {formatMessage(
+              { id: "page.meshes.detail.network.updated", defaultMessage: "Updated {when}" },
+              { when: updated },
+            )}
           </span>
         ) : null}
         <Select
           items={MESH_STATS_RANGES.map((value) => ({ value, label: labels[value] }))}
           value={range}
-          onValueChange={(value) => void setRange(value as MeshStatsRange)}
+          onValueChange={(value) => void setRange(value)}
         >
           <SelectTrigger
             size="sm"

@@ -1,8 +1,8 @@
-import { type ReactElement } from "react";
-import { RiRefreshLine } from "@remixicon/react";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { useIntl } from "react-intl";
 import { isChoosableProtocol } from "@mtt/domain/mesh/protocol";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiRefreshLine } from "@remixicon/react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 
@@ -16,7 +16,7 @@ export type ProtocolOption = {
 export type ProtocolFieldProps = {
   id: string;
   /** Undefined while the list loads. */
-  protocols: readonly ProtocolOption[] | undefined;
+  protocols: ReadonlyArray<ProtocolOption> | undefined;
   /** The mesh's version when editing, null when creating. */
   current: string | null;
   /** Null until one is picked: shows the mesh's version, or the default for a new mesh. */
@@ -46,10 +46,12 @@ export function ProtocolField({
     deprecated: formatMessage({ id: "feature.mesh.protocolStatus.deprecated", defaultMessage: "Deprecated" }),
     sunset: formatMessage({ id: "feature.mesh.protocolStatus.sunset", defaultMessage: "Past its sunset" }),
   };
-  const items = (protocols ?? []).filter((protocol) => isChoosableProtocol(protocol, current)).map((protocol) => ({
-    label: `${protocol.version} · ${statusLabel[protocol.status]}`,
-    value: protocol.version,
-  }));
+  const items = (protocols ?? [])
+    .filter((protocol) => isChoosableProtocol(protocol, current))
+    .map((protocol) => ({
+      label: `${protocol.version} · ${statusLabel[protocol.status]}`,
+      value: protocol.version,
+    }));
   const fallback = current ?? protocols?.find((protocol) => protocol.is_default)?.version ?? "";
   return (
     <FormField

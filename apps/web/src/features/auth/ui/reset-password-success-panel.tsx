@@ -1,4 +1,4 @@
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";

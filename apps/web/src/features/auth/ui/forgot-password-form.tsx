@@ -1,16 +1,17 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type FormEvent, type ReactElement, type ReactNode, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
 import { FormField } from "@/components/form/form-field";
-import { Input } from "@mtt/ui/components/ui/input";
-import { routes } from "@/router";
 import { StatusCopy } from "@/components/status-copy";
-import { readApiError } from "@/lib/api-errors";
 import { authRepository } from "@/features/auth/repository";
+import { readApiError } from "@/lib/api-errors";
+import { routes } from "@/router";
 
 export function ForgotPasswordForm(): ReactElement {
   const { formatMessage } = useIntl();
@@ -28,9 +29,9 @@ export function ForgotPasswordForm(): ReactElement {
     try {
       await requestReset.mutateAsync({ data: { email } });
       setSubmittedEmail(email);
-    } catch (failure) {
+    } catch (error_) {
       setError(
-        readApiError(failure).fields.email ??
+        readApiError(error_).fields.email ??
           formatMessage({
             id: "page.forgotPassword.form.error",
             defaultMessage: "We couldn't send the reset link. Try again in a moment.",

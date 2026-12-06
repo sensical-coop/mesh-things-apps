@@ -1,11 +1,11 @@
-import { useTheme } from "@mtt/ui/hooks/use-theme";
-import { useLocale } from "@mtt/features/locale/use-locale";
 import { SUPPORTED_LOCALES } from "@mtt/features/locale/locale";
+import { useLocale } from "@mtt/features/locale/use-locale";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 import { toggleTheme } from "@mtt/ui/theme";
 import { cx } from "@mtt/ui/utils";
 import { RiMoonLine, RiScales3Line, RiSunLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { routes } from "@/router";
 
@@ -36,7 +36,11 @@ export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): React
         aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}
         onClick={() => toggleTheme()}
       >
-        {theme === "dark" ? <RiSunLine aria-hidden className="size-4" /> : <RiMoonLine aria-hidden className="size-4" />}
+        {theme === "dark" ? (
+          <RiSunLine aria-hidden className="size-4" />
+        ) : (
+          <RiMoonLine aria-hidden className="size-4" />
+        )}
       </button>
       <button
         type="button"

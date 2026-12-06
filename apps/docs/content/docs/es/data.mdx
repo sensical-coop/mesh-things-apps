@@ -16,7 +16,7 @@ flowchart LR
 ```
 
 <Callout type="info" title="Claves de las mallas">
-Las claves de las mallas se almacenan únicamente en el registro. La API de lecturas no puede leerlas.
+  Las claves de las mallas se almacenan únicamente en el registro. La API de lecturas no puede leerlas.
 </Callout>
 
 ## PostgreSQL
@@ -31,14 +31,14 @@ Cada tipo de medición del catálogo tiene un tipo de magnitud: `physical_proper
 
 Un canal se denomina `measurement.field`. `payload_kind` tiene siempre la forma `namespace:measurement`, y la parte de la medición es el nombre de la medición en InfluxDB.
 
-| Espacio de nombres | Medición | Origen | Campos habituales |
-| --- | --- | --- | --- |
-| `telemetry` | Nombre de la variante protobuf (`environment_metrics`, …) | Medido | Campos numéricos de ese mensaje |
-| `device` | `position` | Dispositivo | `latitude`, `longitude`, `altitude` |
-| `device` | `nodeinfo` | Dispositivo | `user_id`; etiquetas para el nombre largo, el nombre corto, el hardware y el rol |
-| `computed` | `derived` | Plantilla | Salidas, etiquetadas con `blueprint_id` |
-| `computed` | `quality` | Comprobación de completitud | Proporción de datos y métricas de huecos |
-| `computed` | `alarms` | Detectores | `message` y un `value` opcional |
+| Espacio de nombres | Medición                                                  | Origen                      | Campos habituales                                                                |
+| ------------------ | --------------------------------------------------------- | --------------------------- | -------------------------------------------------------------------------------- |
+| `telemetry`        | Nombre de la variante protobuf (`environment_metrics`, …) | Medido                      | Campos numéricos de ese mensaje                                                  |
+| `device`           | `position`                                                | Dispositivo                 | `latitude`, `longitude`, `altitude`                                              |
+| `device`           | `nodeinfo`                                                | Dispositivo                 | `user_id`; etiquetas para el nombre largo, el nombre corto, el hardware y el rol |
+| `computed`         | `derived`                                                 | Plantilla                   | Salidas, etiquetadas con `blueprint_id`                                          |
+| `computed`         | `quality`                                                 | Comprobación de completitud | Proporción de datos y métricas de huecos                                         |
+| `computed`         | `alarms`                                                  | Detectores                  | `message` y un `value` opcional                                                  |
 
 Los puntos de telemetría llevan las etiquetas `mesh_id` y `node_id`, y opcionalmente `channel_id` y `gateway_id`. Todos los puntos llevan además `packet_id` y `timestamp_quality` (`rx_time` o `payload`). Los puntos de alarma se etiquetan con `detector`, `mesh_id`, `node_id`, un `channel` opcional y `source` (`stream` o `batch`).
 

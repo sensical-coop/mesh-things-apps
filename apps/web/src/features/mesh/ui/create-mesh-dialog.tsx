@@ -1,20 +1,19 @@
 import { MeshCreateRequest } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
 import { DEFAULT_BROKER } from "@/features/mesh/model";
 import { meshRepository } from "@/features/mesh/repository";
 import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
@@ -24,6 +23,8 @@ import { sourceRepository } from "@/features/source/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
 
 /** How "Create mesh" was started: the traffic's origin, and the mesh terms if it's the default broker. */
@@ -81,7 +82,9 @@ export function CreateMeshDialog({
     const form = new FormData(event.currentTarget);
     const label = String(form.get("label") ?? "").trim();
     const picked = String(form.get("source_id") ?? DEFAULT_BROKER);
-    if (discoveryBlocked) return;
+    if (discoveryBlocked) {
+      return;
+    }
     const parsed = MeshCreateRequest.safeParse({
       channel_id: String(form.get("channel_id") ?? "").trim(),
       psk_b64: String(form.get("psk_b64") ?? ""),
@@ -112,7 +115,11 @@ export function CreateMeshDialog({
       title={formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}
       onClose={close}
     >
-      <form key={start ? `${start.sourceId ?? "default"}-${start.termsAcceptance?.version ?? "none"}` : "closed"} className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form
+        key={start ? `${start.sourceId ?? "default"}-${start.termsAcceptance?.version ?? "none"}` : "closed"}
+        className="flex flex-col gap-5"
+        onSubmit={onSubmit}
+      >
         <FieldGroup>
           <FormField
             id="mesh-label"
@@ -167,8 +174,7 @@ export function CreateMeshDialog({
             <p className="pl-7 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "page.meshes.list.createDialog.discoverGatewaysHint",
-                defaultMessage:
-                  "Gateways already discovered are not removed if you turn this off.",
+                defaultMessage: "Gateways already discovered are not removed if you turn this off.",
               })}
             </p>
             {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
@@ -232,9 +238,14 @@ export function CreateMeshDialog({
         open={awaitingTerms !== null}
         kind="mesh"
         onClose={() => setAwaitingTerms(null)}
-        acceptLabel={formatMessage({ id: "page.meshes.list.createDialog.acceptAndCreate", defaultMessage: "Accept and create" })}
+        acceptLabel={formatMessage({
+          id: "page.meshes.list.createDialog.acceptAndCreate",
+          defaultMessage: "Accept and create",
+        })}
         onAccepted={(acceptance) => {
-          if (!awaitingTerms) return;
+          if (!awaitingTerms) {
+            return;
+          }
           create.mutate(
             acceptance
               ? { data: { ...awaitingTerms.data, terms_version: acceptance.version, terms_locale: acceptance.locale } }

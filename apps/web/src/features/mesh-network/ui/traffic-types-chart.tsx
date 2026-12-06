@@ -1,14 +1,16 @@
 import type { MeshTraffic } from "@mtt/contracts";
-import { EChartsAreaChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-area-chart";
-import { type ReactElement, useMemo } from "react";
+import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "@/components/charts/series-colors";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
-import { useFormatters } from "@/hooks/use-formatters";
 import { usePortName } from "@/features/mesh-network/use-port-name";
+import { useFormatters } from "@/hooks/use-formatters";
 import { timeSpanMs } from "@/lib/format";
 import { stackedTraffic } from "../model";
-import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "@/components/charts/series-colors";
 
 /** Receptions over time, stacked by payload kind, so a peak shows what caused it. */
 export function TrafficTypesChart({
@@ -16,7 +18,7 @@ export function TrafficTypesChart({
   windowMs,
   window,
 }: {
-  traffic: MeshTraffic[];
+  traffic: Array<MeshTraffic>;
   windowMs: number | null;
   window: string;
 }): ReactElement {

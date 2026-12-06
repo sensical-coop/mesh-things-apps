@@ -17,7 +17,9 @@ flowchart TD
 ```
 
 <Callout type="info" title="Dos significados de canal">
-El canal de Meshtastic es el nombre del canal de radio junto con su clave. Un canal de medida es una única magnitud informada por un único dispositivo, como `environment_metrics.temperature`. En esta documentación, canal se refiere a un canal de medida salvo que se indique expresamente el canal de radio.
+  El canal de Meshtastic es el nombre del canal de radio junto con su clave. Un canal de medida es una única magnitud
+  informada por un único dispositivo, como `environment_metrics.temperature`. En esta documentación, canal se refiere a
+  un canal de medida salvo que se indique expresamente el canal de radio.
 </Callout>
 
 Una malla tiene un nombre de canal y una clave precompartida (PSK). El servicio de descifrado utiliza este par para convertir los paquetes en lecturas. Una vez almacenada, la PSK es de solo escritura en la API. El propietario puede consultarla en la consola, y la API de lecturas no la expone nunca.
@@ -52,12 +54,12 @@ Una lectura es una única muestra numérica, almacenada en InfluxDB con el ident
 
 ## Roles
 
-| Rol | Permisos |
-| --- | --- |
-| Miembro (propietario) | Crear y gestionar mallas y dispositivos propios. Leer mallas públicas. Solicitar el rol de operador. |
-| Operador | Todos los permisos de miembro, además de fuentes, destinos y el archivo Parquet en las mallas propias. |
-| Staff | Lectura del catálogo. Sin acceso a las PSK y sin permisos de escritura. |
-| Superusuario | Lectura y escritura en todas las mallas, incluidas las claves. |
+| Rol                   | Permisos                                                                                               |
+| --------------------- | ------------------------------------------------------------------------------------------------------ |
+| Miembro (propietario) | Crear y gestionar mallas y dispositivos propios. Leer mallas públicas. Solicitar el rol de operador.   |
+| Operador              | Todos los permisos de miembro, además de fuentes, destinos y el archivo Parquet en las mallas propias. |
+| Staff                 | Lectura del catálogo. Sin acceso a las PSK y sin permisos de escritura.                                |
+| Superusuario          | Lectura y escritura en todas las mallas, incluidas las claves.                                         |
 
 Un operador sigue siendo propietario de sus mallas. Los permisos adicionales se refieren a la ingesta compartida y a la publicación de datos para terceros.
 

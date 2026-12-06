@@ -1,7 +1,7 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const extras = [
   {

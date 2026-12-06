@@ -41,11 +41,11 @@ flowchart TD
 
 ## Data storage
 
-| Data | Store |
-| --- | --- |
-| Accounts, meshes, keys, devices, catalogue, blueprints | PostgreSQL |
-| Telemetry, positions, node information, derived channels, quality metrics, alarms | InfluxDB |
-| Archived decoded events, for devices that opt in | S3-compatible object storage, as Parquet |
+| Data                                                                              | Store                                    |
+| --------------------------------------------------------------------------------- | ---------------------------------------- |
+| Accounts, meshes, keys, devices, catalogue, blueprints                            | PostgreSQL                               |
+| Telemetry, positions, node information, derived channels, quality metrics, alarms | InfluxDB                                 |
+| Archived decoded events, for devices that opt in                                  | S3-compatible object storage, as Parquet |
 
 The HTTP contract is published as an OpenAPI document at `/schema` on the API host, with an interactive Swagger UI. That reference is maintained separately from this guide.
 
@@ -54,6 +54,10 @@ The HTTP contract is published as an OpenAPI document at `/schema` on the API ho
 <Cards>
   <Card title="Concepts" href="/concepts" description="Mesh, gateway, node, and the two meanings of channel." />
   <Card title="Accounts" href="/accounts" description="Registration, authentication, and access to the mesh key." />
-  <Card title="Architecture" href="/architecture" description="Platform components and the flow of data between them." />
+  <Card
+    title="Architecture"
+    href="/architecture"
+    description="Platform components and the flow of data between them."
+  />
   <Card title="Data stores" href="/data" description="Contents of PostgreSQL, InfluxDB, and the Parquet archive." />
 </Cards>

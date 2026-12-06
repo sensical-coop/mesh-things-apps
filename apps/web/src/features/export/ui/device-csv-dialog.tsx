@@ -1,25 +1,27 @@
 import type { DeviceRead, Export, ExportRequest } from "@mtt/contracts";
-import { Button, ButtonLink } from "@mtt/ui/components/base/buttons/button";
+import { isActive, rangeProblem } from "@mtt/domain/export/Export";
+import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
+import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiDownloadLine, RiRefreshLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { deviceTitle } from "@/features/device/model";
+import { pollInterval, progressOf, requestOf } from "@/features/export/model";
+import { useExportsQuery } from "@/features/export/queries";
+import { exportRepository } from "@/features/export/repository";
+import { ExportLimits } from "@/features/export/ui/export-limits";
+import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
+import type { ExportRange } from "@/features/export/ui/export-range-fields";
+import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
+import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { formatBytes } from "@/lib/format";
-import { deviceTitle } from "@/features/device/model";
-import { pollInterval, progressOf, requestOf } from "@/features/export/model";
 import { lastDays } from "@/lib/time";
-import { isActive, rangeProblem } from "@mtt/domain/export/Export";
-import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
-import { exportRepository } from "@/features/export/repository";
-import { useExportsQuery } from "@/features/export/queries";
-import { useRequestExport } from "@/features/export/use-request-export";
-import { ExportLimits } from "@/features/export/ui/export-limits";
-import { ExportRangeFields, type ExportRange } from "@/features/export/ui/export-range-fields";
-import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
 import { routes } from "@/router";
 
 export type DeviceCsvDialogProps = {
@@ -52,17 +54,21 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (rangeProblem(range.start, range.stop) === null) submit();
+    if (rangeProblem(range.start, range.stop) === null) {
+      submit();
+    }
   }
 
   return (
     <Modal
       open
-      title={formatMessage({ id: "feature.export.device.title", defaultMessage: "Download {device} as CSV" }, { device: title })}
+      title={formatMessage(
+        { id: "feature.export.device.title", defaultMessage: "Download {device} as CSV" },
+        { device: title },
+      )}
       description={formatMessage({
         id: "feature.export.device.description",
-        defaultMessage:
-          "This device's readings as one zip, with a CSV file per measurement and day.",
+        defaultMessage: "This device's readings as one zip, with a CSV file per measurement and day.",
       })}
       onClose={onClose}
     >
@@ -118,7 +124,8 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                     ? formatMessage(
                         {
                           id: "feature.export.device.progress",
-                          defaultMessage: "{done} of {total} days prepared. You can close this; we'll email you when it's ready.",
+                          defaultMessage:
+                            "{done} of {total} days prepared. You can close this; we'll email you when it's ready.",
                         },
                         { done: latest.days_done, total: latest.days_total },
                       )
@@ -136,7 +143,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                 </p>
                 {latest.status === ExportStatus.Running ? (
                   <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-background-tertiary-default">
-                    <div className="h-full rounded-full bg-accent-500 transition-[width]" style={{ width: `${progressOf(latest) * 100}%` }} />
+                    <div
+                      className="h-full w-(--fill) rounded-full bg-accent-500 transition-width"
+                      style={{ "--fill": `${progressOf(latest) * 100}%` }}
+                    />
                   </div>
                 ) : null}
               </div>

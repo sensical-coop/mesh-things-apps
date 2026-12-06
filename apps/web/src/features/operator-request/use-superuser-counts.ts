@@ -1,8 +1,8 @@
+import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
+import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/use-me";
-import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
-import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { dataDeletionRepository } from "@/features/data-deletion/repository";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 

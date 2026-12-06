@@ -6,30 +6,36 @@ import { brotliCompressSync } from "node:zlib";
 
 const BUDGET_KB = { coldJs: 195, coldCss: 65, route: 465 };
 
-type Chunk = { file: string; isEntry?: boolean; imports?: string[]; css?: string[] };
+type Chunk = { file: string; isEntry?: boolean; imports?: Array<string>; css?: Array<string> };
 
 const dir = new URL("../.output/public/", import.meta.url);
-const manifest: Record<string, Chunk> = JSON.parse(readFileSync(new URL(".vite/manifest.json", dir), "utf8"));
+const manifest = JSON.parse(readFileSync(new URL(".vite/manifest.json", dir), "utf8")) as Record<string, Chunk>;
 const kb = (file: string) => brotliCompressSync(readFileSync(new URL(file, dir))).length / 1024;
 
 function closure(key: string, skip: ReadonlySet<string> = new Set(), into = new Set<string>()): Set<string> {
-  if (skip.has(key) || into.has(key)) return into;
+  if (skip.has(key) || into.has(key)) {
+    return into;
+  }
   into.add(key);
-  for (const next of manifest[key].imports ?? []) closure(next, skip, into);
+  for (const next of manifest[key].imports ?? []) {
+    closure(next, skip, into);
+  }
   return into;
 }
 
 const entry = Object.keys(manifest).find((key) => manifest[key].isEntry);
-if (!entry) throw new Error("No entry in the Vite manifest; was the build run with build.manifest?");
+if (!entry) {
+  throw new Error("No entry in the Vite manifest; was the build run with build.manifest?");
+}
 const cold = closure(entry);
 const sum = (files: Iterable<string>) => [...files].reduce((total, file) => total + kb(file), 0);
-const rows: [string, number, number][] = [
+const rows: Array<[string, number, number]> = [
   ["cold entry JS", sum([...cold].map((key) => manifest[key].file)), BUDGET_KB.coldJs],
   ["cold entry CSS", sum(new Set([...cold].flatMap((key) => manifest[key].css ?? []))), BUDGET_KB.coldCss],
 ];
 for (const key of Object.keys(manifest).filter((key) => /src\/pages\/.+\/page\.tsx$/.test(key))) {
   const route = [...closure(key, cold)].map((chunk) => manifest[chunk].file);
-  rows.push([key.replace(/^src\/pages\/|\/page\.tsx$/g, ""), sum(route), BUDGET_KB.route]);
+  rows.push([key.replaceAll(/^src\/pages\/|\/page\.tsx$/g, ""), sum(route), BUDGET_KB.route]);
 }
 
 let over = false;
@@ -37,4 +43,6 @@ for (const [name, size, budget] of rows) {
   over ||= size > budget;
   console.log(`${size > budget ? "OVER" : "ok  "} ${size.toFixed(1).padStart(7)} / ${budget} kB  ${name}`);
 }
-if (over) process.exit(1);
+if (over) {
+  process.exit(1);
+}
