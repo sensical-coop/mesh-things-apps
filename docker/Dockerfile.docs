@@ -2,15 +2,15 @@
 # docker build -f docker/Dockerfile.docs -t mtt-docs .
 FROM node:26-bookworm-slim AS build
 WORKDIR /app
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV NODE_OPTIONS=--max-old-space-size=2048
-RUN corepack enable
+# Node 25 and later ship without corepack, so pnpm comes from npm, pinned to packageManager.
+RUN npm install -g pnpm@10.6.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 # `pnpm install` runs the root `prepare` script, which installs the git hooks and skips without git.
 COPY scripts ./scripts
 COPY apps ./apps
 COPY packages ./packages
-RUN corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 ARG VITE_WEB_URL
 ENV VITE_WEB_URL=$VITE_WEB_URL
 RUN pnpm --filter docs build
