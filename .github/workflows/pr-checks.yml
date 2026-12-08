@@ -89,3 +89,35 @@ jobs:
 
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh
+
+  # The servers build these images themselves, from a base image Dependabot moves, so a
+  # Dockerfile that only fails under Docker (Node 26 dropping corepack) stops here first.
+  images:
+    name: Image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: web
+            dockerfile: docker/Dockerfile
+            build-arg: VITE_API_URL=http://localhost
+            path: /
+          - image: docs
+            dockerfile: docker/Dockerfile.docs
+            build-arg: VITE_WEB_URL=http://localhost
+            path: /docs/overview
+    steps:
+      - *checkout
+
+      - name: Build
+        run: docker build -f "${{ matrix.dockerfile }}" --build-arg "${{ matrix.build-arg }}" -t "mtt-${{ matrix.image }}" .
+
+      - name: Serves
+        # Docker's port proxy accepts and then resets connections until Node listens, so every
+        # error is retried, not only refused connections.
+        run: |
+          docker run -d --name "mtt-${{ matrix.image }}" -p 127.0.0.1:8080:80 "mtt-${{ matrix.image }}"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 2 \
+            -o /dev/null "http://127.0.0.1:8080${{ matrix.path }}"
