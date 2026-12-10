@@ -20,16 +20,17 @@ sequenceDiagram
 ```
 
 <Callout type="info" title="Stream detectors">
-  `flat_value`, `range`, and `absence` evaluate readings as they arrive. They are available only on instances that
-  provide stream processing. Completeness checks and blueprints run as scheduled jobs.
+  `flat_value` and `range` evaluate readings as they arrive, and `absence` is checked every minute. All three run on
+  every instance. Blueprints also run on readings as they arrive; completeness checks and blueprint backfills run as
+  scheduled jobs.
 </Callout>
 
-| Detector       | Scope   | Evaluation | Requirements                                                                             |
-| -------------- | ------- | ---------- | ---------------------------------------------------------------------------------------- |
-| `flat_value`   | Channel | Stream     | A reading interval. The window covers approximately three hours of samples.              |
-| `range`        | Channel | Stream     | `valid_min` and `valid_max` on the channel, set together.                                |
-| `absence`      | Device  | Stream     | `absence_detection_enabled` and `publish_interval_seconds`.                              |
-| `completeness` | Channel | Scheduled  | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long. |
+| Detector       | Scope   | Evaluation   | Requirements                                                                             |
+| -------------- | ------- | ------------ | ---------------------------------------------------------------------------------------- |
+| `flat_value`   | Channel | Stream       | A reading interval. The value must stay the same for 12 hours by default.                |
+| `range`        | Channel | Stream       | `valid_min` and `valid_max` on the channel, set together.                                |
+| `absence`      | Device  | Every minute | `absence_detection_enabled` and `publish_interval_seconds`.                              |
+| `completeness` | Channel | Scheduled    | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long. |
 
 Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, and `source` (`stream` or `batch`).
 
