@@ -15,13 +15,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.4",
+    "@tanstack/react-query": "^5.108.7",
     "zod": "^4.6.6"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/node": "^22.15.21",
-    "orval": "8.51.0",
+    "orval": "8.52.0",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
