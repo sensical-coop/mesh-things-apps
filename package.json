@@ -36,7 +36,7 @@
     "tailwindcss": "^4.3.5",
     "tsrs": "7.1.0-rc.1",
     "turbo": "^2.11.13",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "browserslist": [
     "baseline widely available"

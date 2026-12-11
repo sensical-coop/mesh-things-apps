@@ -22,7 +22,7 @@
     "@mtt/tsconfig": "workspace:^",
     "@types/node": "^22.15.21",
     "orval": "8.51.0",
-    "typescript": "^6.0.3"
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "react": "^19.0.0"
