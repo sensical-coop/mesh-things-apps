@@ -38,7 +38,7 @@ Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el 
 
 La primera alarma de un dispositivo envía un correo al propietario de la malla de forma inmediata. Las alarmas posteriores del mismo dispositivo, con independencia del detector o del canal, se retienen durante `alarm_email_cooldown_seconds`. Al terminar ese periodo, un único correo de resumen enumera las alarmas retenidas. Un periodo de 0 envía un correo por cada alarma.
 
-Si un correo de alarma no se puede enviar, por ejemplo mientras el proveedor de correo no funciona, la alarma se retiene y se incluye en un resumen cuando el envío vuelve a funcionar. Lo mismo ocurre cuando ya has recibido el máximo de correos automáticos de una hora: las alarmas siguientes llegan juntas en un resumen al terminar la hora.
+Si un correo de alarma no se puede enviar, por ejemplo mientras el proveedor de correo no funciona, la alarma se retiene y se incluye en un resumen cuando el envío vuelve a funcionar. Lo mismo ocurre cuando ya has recibido el máximo de correos de alarma de una hora: las alarmas siguientes llegan juntas en un resumen al terminar la hora.
 
 El propietario puede sustituir el valor por defecto de la instancia desde la página de perfil. Los correos incluyen enlaces a la consola. Los propietarios reciben además un recordatorio diario mientras haya alarmas activas.
 

@@ -37,7 +37,7 @@ Alarm events are stored in the `alarms` measurement, tagged with the detector, t
 
 The first alarm on a device sends an email to the mesh owner immediately. Later alarms on the same device, regardless of detector or channel, are held for `alarm_email_cooldown_seconds`. When that period ends, a single summary email lists the alarms held. A cooldown of 0 sends an email for every alarm.
 
-If an alarm email cannot be sent, for example while the mail provider is down, the alarm is held instead and reported in a summary once sending works again. The same happens when you have already received the hourly maximum of automatic emails: the alarms that follow arrive together in a summary once the hour ends.
+If an alarm email cannot be sent, for example while the mail provider is down, the alarm is held instead and reported in a summary once sending works again. The same happens when you have already received the hourly maximum of alarm emails: the alarms that follow arrive together in a summary once the hour ends.
 
 The owner can override the instance default from the profile page. Emails link back to the console. Owners also receive a daily reminder while alarms remain active.
 
