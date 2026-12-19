@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
+Thank you for helping with the Mesh Things apps. This guide covers how changes reach `develop`, staging and `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
 
 ## Contributor License Agreement
 
@@ -8,7 +8,9 @@ Before your first pull request can be merged, you sign the [Contributor License 
 
 ## Branches
 
-Each pull request has its own branch, created from `main` with `git switch -c` in this checkout. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
+Each pull request has its own branch, created from `develop` with `git switch -c` in this checkout, and opened against `develop`. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
+
+`develop` is the default branch. Every merge into it deploys the web app to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
 
 ## Commits
 
@@ -80,6 +82,14 @@ Then a short check in the browser, if the change is visible there.
 ````
 
 ## Deploying
+
+### Staging
+
+A merge into `develop` runs the Deploy staging workflow. It builds the web image with the `staging` environment's variables, scans it with Trivy, publishes it to `ghcr.io/sensical-coop/mesh-things-apps-web` tagged with the commit, and deploys it with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs the image, checks that the site answers, and goes back to the previous image if it does not.
+
+To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. The docs app is still built on the server: `docker compose build docs && docker compose up -d docs` in the checkout, which already sits at the deployed commit.
+
+### Production
 
 The server builds its own images. Run the commands from the deploy comment in the repository checkout.
 

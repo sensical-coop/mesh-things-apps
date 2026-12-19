@@ -2,7 +2,7 @@ name: PR checks
 
 on:
   pull_request:
-    branches: [main]
+    branches: [develop, main]
 
 permissions:
   contents: read
@@ -90,8 +90,9 @@ jobs:
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh
 
-  # The servers build these images themselves, from a base image Dependabot moves, so a
-  # Dockerfile that only fails under Docker (Node 26 dropping corepack) stops here first.
+  # Staging runs the web image built from develop, and production builds both itself, from a
+  # base image Dependabot moves, so a Dockerfile that only fails under Docker (Node 26
+  # dropping corepack) stops here first.
   images:
     name: Image (${{ matrix.image }})
     runs-on: ubuntu-latest
