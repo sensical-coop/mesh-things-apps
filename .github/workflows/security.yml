@@ -44,10 +44,11 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # -m includes merge commits, where a conflict resolution can add a secret.
           if [ -n "$BASE_SHA" ]; then
-            gitleaks git --redact --no-banner --log-opts="$BASE_SHA..$HEAD_SHA"
+            gitleaks git --redact --no-banner --log-opts="-m $BASE_SHA..$HEAD_SHA"
           else
-            gitleaks git --redact --no-banner
+            gitleaks git --redact --no-banner --log-opts="-m --all --full-history"
           fi
 
   trivy:

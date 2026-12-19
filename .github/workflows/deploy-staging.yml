@@ -43,7 +43,7 @@ jobs:
             --build-arg "VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:develop" .
+            -t "$IMAGE:$GITHUB_SHA" .
 
       - name: Install Trivy
         run: |
@@ -62,7 +62,11 @@ jobs:
         run: |
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker push "$IMAGE:$GITHUB_SHA"
-          docker push "$IMAGE:develop"
+          # A manual run from another branch publishes its commit, but never as develop.
+          if [ "$GITHUB_REF" = refs/heads/develop ]; then
+            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:develop"
+            docker push "$IMAGE:develop"
+          fi
           docker logout ghcr.io
 
       - name: Deploy
