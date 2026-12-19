@@ -87,7 +87,7 @@ Then a short check in the browser, if the change is visible there.
 
 A merge into `develop` runs the Deploy staging workflow. It builds the web image with the `staging` environment's variables, scans it with Trivy, publishes it to `ghcr.io/sensical-coop/mesh-things-apps-web` tagged with the commit, and deploys it with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs the image, checks that the site answers, and goes back to the previous image if it does not.
 
-To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before CI deploys cannot be deployed this way. If a deploy fails its site check, the script goes back to the last release that passed it.
+To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before CI deploys cannot be deployed this way. If a deploy fails its site check, the script goes back to the last release that passed it. The first CI deploy has no such release yet. If it fails, go back to building on the server: remove `docker-compose.image.yml` from `COMPOSE_FILE` in `.env`, then run `git checkout main && docker compose build web && docker compose up -d web`.
 
 The docs app is still built on the server, in the checkout, which sits at the deployed commit. Take the deploy lock, so a web deploy does not move the checkout halfway:
 
