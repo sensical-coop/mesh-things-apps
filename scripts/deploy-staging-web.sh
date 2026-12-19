@@ -40,7 +40,13 @@ set_web_image() {
 # Moves the checkout to a commit and runs an image, then checks the site answers.
 run() {
   local commit=$1 image=$2
-  git fetch --quiet origin || return 1
+  # A rollback to a commit already here does not depend on reaching GitHub.
+  git cat-file -e "$commit^{commit}" 2>/dev/null || git fetch --quiet origin || return 1
+  # The key deploys reviewed work only, whoever holds it.
+  if ! git merge-base --is-ancestor "$commit" origin/develop 2>/dev/null; then
+    echo "$commit is not on develop" >&2
+    return 1
+  fi
   # Commits from before CI deploys have no image overlay, and Compose could not load them.
   if ! git cat-file -e "$commit:docker-compose.image.yml" 2>/dev/null; then
     echo "$commit predates CI deploys; deploy it by hand" >&2
