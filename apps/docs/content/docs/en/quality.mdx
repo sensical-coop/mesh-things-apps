@@ -25,12 +25,12 @@ sequenceDiagram
   scheduled jobs.
 </Callout>
 
-| Detector       | Scope   | Evaluation   | Requirements                                                                             |
-| -------------- | ------- | ------------ | ---------------------------------------------------------------------------------------- |
-| `flat_value`   | Channel | Stream       | A reading interval. The value must stay the same for 12 hours by default.                |
-| `range`        | Channel | Stream       | `valid_min` and `valid_max` on the channel, set together.                                |
-| `absence`      | Device  | Every minute | `absence_detection_enabled` and `publish_interval_seconds`.                              |
-| `completeness` | Channel | Scheduled    | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long. |
+| Detector       | Scope   | Evaluation   | Requirements                                                                                    |
+| -------------- | ------- | ------------ | ----------------------------------------------------------------------------------------------- |
+| `flat_value`   | Channel | Stream       | A reading interval. The value must stay the same for 12 hours by default.                       |
+| `range`        | Channel | Stream       | `valid_min` and `valid_max` on the channel, set together.                                       |
+| `absence`      | Device  | Every minute | `absence_detection_enabled`, and `publish_interval_seconds` or else `reading_interval_seconds`. |
+| `completeness` | Channel | Scheduled    | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long.        |
 
 Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, and `source` (`stream` or `batch`).
 
