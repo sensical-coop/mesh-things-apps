@@ -59,6 +59,10 @@ La página de la malla muestra la versión junto a su nombre. Te avisa cuando la
 
 Cambiar el protocolo afecta a los paquetes que llegan después. Las lecturas ya guardadas se quedan como están.
 
+## Número de dispositivos
+
+Cada malla que devuelve la API incluye `device_count`, los dispositivos registrados en ella, de modo que un cliente no necesita cargar la lista de dispositivos para contarlos. Los registros rechazados solo cuentan para el propietario de la malla y los superusuarios. El propietario y los superusuarios también reciben `archived_device_count`, los dispositivos con el archivo activado.
+
 ## Mallas públicas
 
 Conviene activar `is_public` cuando otros usuarios necesitan acceso de lectura a la flota y a su histórico. Los lectores públicos no pueden modificar la malla, consultar la PSK ni consultar los dispositivos rechazados.

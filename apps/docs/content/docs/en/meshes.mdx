@@ -59,6 +59,10 @@ The mesh page shows the version next to the mesh name. It tells you when the ver
 
 Changing the protocol applies to packets received afterwards. Readings already stored stay as they are.
 
+## Device counts
+
+Every mesh returned by the API includes `device_count`, the devices registered on it, so a client does not have to load the device list to count them. Rejected registrations count only for the mesh's owner and superusers. The owner and superusers also get `archived_device_count`, the devices with archiving enabled.
+
 ## Public meshes
 
 `is_public` should be enabled when viewers need read access to the fleet and its history. Public readers cannot modify the mesh, view the PSK, or view rejected devices.

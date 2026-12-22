@@ -32,17 +32,17 @@ flowchart TD
 | `neighborinfo` | Un informe de vecinos                       |
 | `direct`       | Un paquete recibido directamente del emisor |
 
-Cada registro almacena el número de muestras, la suma de los valores de SNR, el último SNR y los instantes de la primera y la última observación. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
+Cada enlace indica el número de muestras, el SNR medio (`snr_mean`), el último SNR y los instantes de la primera y la última observación. `from_device` y `to_device` identifican el dispositivo registrado en cada extremo, con su `uuid`, `name`, `label`, `short_name` y su posición, de modo que un cliente puede nombrar y situar un enlace sin cargar los dispositivos de la malla. Cada uno es nulo cuando el nodo no está registrado en la malla, o es un registro rechazado y no eres el propietario de la malla. `distance_km` es la distancia entre los dos extremos cuando ambos tienen posición. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
 
 ## Traceroutes
 
-`GET /meshes/{id}/traceroutes` devuelve los paquetes de traceroute. Cada traceroute se almacena una sola vez, independientemente del número de pasarelas que lo recibieran. `from_node` envió el paquete y `to_node` era su destino. En una respuesta (`request_id` informado), estos dos campos aparecen invertidos respecto al sentido del traceroute original. `route` y `route_back` contienen números de nodo, y `snr_towards` y `snr_back` contienen los valores de SNR correspondientes. `gateway_ids` enumera las pasarelas que recibieron esta copia del paquete.
+`GET /meshes/{id}/traceroutes` devuelve los paquetes de traceroute. Cada traceroute se almacena una sola vez, independientemente del número de pasarelas que lo recibieran. `from_node` envió el paquete y `to_node` era su destino. En una respuesta (`request_id` informado), estos dos campos aparecen invertidos respecto al sentido del traceroute original. `origin` inició el traceroute y `target` es el nodo al que se envió. `towards` enumera los nodos desde el origen hacia el destino, y `back` los del camino de vuelta, con sus valores de SNR en `snr_towards` y `snr_back`. `complete` indica si la ruta llegó al destino. `gateway_ids` enumera las pasarelas que recibieron esta copia del paquete.
 
 ## Tráfico
 
 Se contabiliza cada paquete recibido por una pasarela registrada.
 
 - `GET /readings/meshes/{id}/stats` devuelve las estadísticas de la malla: solapamiento entre pasarelas, retransmisiones y actividad.
-- `GET /readings/devices/{uuid}/traffic`, y el endpoint equivalente por número de nodo, devuelven los tipos de paquete y el volumen de un único nodo.
+- `GET /readings/devices/{uuid}/traffic`, y el endpoint equivalente por número de nodo, devuelven lo que transmitió un único nodo durante `range` (`1h`, `24h`, `7d` o `30d`): el total y una serie por cada tipo de paquete, para poder apilar un gráfico por tipo. `gateways` enumera las pasarelas que oyeron el nodo por radio, de más a menos paquetes, con cuántos de sus paquetes oyó cada una, cuántos de ellos sin saltos intermedios y el SNR medio de esas recepciones directas. Las recepciones reenviadas por MQTT no se cuentan.
 
 Estas estadísticas describen la actividad de radio, no el catálogo de sensores.

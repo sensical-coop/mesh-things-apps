@@ -32,17 +32,17 @@ flowchart TD
 | `neighborinfo` | A neighbour report                         |
 | `direct`       | A packet received directly from the sender |
 
-Each record stores the number of samples, the sum of SNR values, the latest SNR, and the first and last observation times. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
+Each link gives the number of samples, the mean SNR (`snr_mean`), the latest SNR, and the first and last observation times. `from_device` and `to_device` name the registered device at each end, with its `uuid`, `name`, `label`, `short_name` and position, so a client can label and place a link without loading the mesh's devices. Each is null when the node is not registered on the mesh, or is a rejected registration and you are not the mesh's owner. `distance_km` is the distance between the two ends when both have a position. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
 
 ## Traceroutes
 
-`GET /meshes/{id}/traceroutes` returns traceroute packets. Each traceroute is stored once, regardless of how many gateways received it. `from_node` sent the packet and `to_node` was its destination. On a reply (`request_id` set), these two fields are reversed relative to the direction of the original traceroute. `route` and `route_back` contain node numbers, and `snr_towards` and `snr_back` contain the corresponding SNR values. `gateway_ids` lists the gateways that received this copy of the packet.
+`GET /meshes/{id}/traceroutes` returns traceroute packets. Each traceroute is stored once, regardless of how many gateways received it. `from_node` sent the packet and `to_node` was its destination. On a reply (`request_id` set), these two fields are reversed relative to the direction of the original traceroute. `origin` started the traceroute and `target` is the node it was sent to. `towards` lists the nodes from the origin towards the target, and `back` the nodes on the way back, with their SNR values in `snr_towards` and `snr_back`. `complete` tells you whether the route reached the target. `gateway_ids` lists the gateways that received this copy of the packet.
 
 ## Traffic
 
 Every packet received by a registered gateway is counted.
 
 - `GET /readings/meshes/{id}/stats` returns mesh-level statistics: gateway overlap, relays, and activity.
-- `GET /readings/devices/{uuid}/traffic`, and the equivalent endpoint addressed by node number, return the packet types and volume for a single node.
+- `GET /readings/devices/{uuid}/traffic`, and the equivalent endpoint addressed by node number, return what a single node transmitted over `range` (`1h`, `24h`, `7d` or `30d`): the total, and a series for each kind of packet, so a chart can be stacked by kind. `gateways` lists the gateways that heard the node over the air, most packets first, with how many of its packets each heard, how many of those with no hop in between, and the mean SNR of those direct receptions. Receptions forwarded through MQTT are not counted.
 
 These statistics describe radio activity, not the sensor catalogue.
