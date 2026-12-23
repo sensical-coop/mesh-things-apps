@@ -175,7 +175,7 @@ const sections: Array<Section> = [
       {
         id: "page.dpa.deletion.retention",
         defaultMessage:
-          "On the Free plan, Sensical keeps your meshes' readings, in the time-series database and the archive, for at most 6 months: every day it deletes those older than that. On the other plans they are kept for as long as their terms are valid.",
+          "On the Free plan, Sensical keeps your meshes' readings, in the time-series database and the archive, for at most 6 months: every day it deletes those older than that. On the other plans they are kept for as long as their terms are valid. When an account moves to a plan that keeps readings for less time, those it no longer keeps are deleted after the grace period stated in the terms, unless the account moves back first.",
       },
       {
         id: "page.dpa.deletion.p2",
