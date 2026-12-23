@@ -39,6 +39,12 @@ export function meshArchiveState(mesh: Pick<Mesh, "device_count" | "archived_dev
     : { devices: mesh.device_count, archived: mesh.archived_device_count };
 }
 
+/** The same counts from loaded devices, out of those whose setting the API sent. */
+export function devicesArchiveState(devices: ReadonlyArray<Pick<DeviceRead, "archive_enabled">>): MeshArchiveState {
+  const known = devices.filter((device) => device.archive_enabled !== undefined);
+  return { devices: known.length, archived: known.filter((device) => device.archive_enabled === true).length };
+}
+
 /** The devices a mesh-wide switch has to change to leave every one of them `enabled`. */
 export function devicesToSwitch<T extends Pick<DeviceRead, "archive_enabled">>(
   devices: ReadonlyArray<T>,

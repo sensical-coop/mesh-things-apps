@@ -1586,6 +1586,8 @@
   "feature.archive.meshDialog.title": "Almacenamiento S3 de {mesh}",
   "feature.archive.meshDialog.description": "{devices,plural,one{{archived} de # dispositivo de esta malla se guarda en S3. Esto los cambia todos a la vez.} other{{archived} de # dispositivos de esta malla se guardan en S3. Esto los cambia todos a la vez.}}",
   "feature.archive.meshDialog.hint": "Los dispositivos guardados conservan sus lecturas decodificadas y derivadas a partir de ahora. Desactivarlo deja de guardar las nuevas, pero mantiene los datos ya guardados.",
+  "feature.archive.meshDialog.devicesFailed": "No se pudieron cargar los dispositivos de la malla.",
+  "feature.archive.meshDialog.retry": "Reintentar",
   "feature.archive.meshDialog.error": "{failed,plural,one{# dispositivo no se guardó. Inténtalo de nuevo.} other{# dispositivos no se guardaron. Inténtalo de nuevo.}}",
   "feature.archive.meshDialog.disable": "Dejar de guardar todos",
   "feature.archive.meshDialog.enable": "{count,plural,one{Guardar # dispositivo} other{Guardar los # dispositivos}}",

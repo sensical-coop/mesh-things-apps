@@ -1,11 +1,12 @@
 import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiRefreshLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { devicesToSwitch } from "@/features/archive/model";
+import { devicesArchiveState, devicesToSwitch } from "@/features/archive/model";
 import type { MeshArchiveState } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
 import { meshTitle } from "@/features/mesh/model";
@@ -23,9 +24,11 @@ export type MeshArchiveDialogProps = {
  * Switches S3 storage on or off for every device of a mesh at once. The API has no
  * mesh-wide setting, so it loads the mesh's devices and saves each one that has to change.
  */
-export function MeshArchiveDialog({ mesh, state, open, onClose }: MeshArchiveDialogProps): ReactElement {
+export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: MeshArchiveDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const devices = useMeshDevicesQuery(mesh.id);
+  // The list's counts stand in until the devices load, which are what the actions switch.
+  const state = devices.data ? devicesArchiveState(devices.data) : listState;
   const apply = useMutation({
     mutationFn: async (enabled: boolean) => {
       const results = await Promise.allSettled(
@@ -68,6 +71,25 @@ export function MeshArchiveDialog({ mesh, state, open, onClose }: MeshArchiveDia
               "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
           })}
         </p>
+        {devices.isError && !devices.data ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-body-regular text-text-error-primary" role="alert">
+              {formatMessage({
+                id: "feature.archive.meshDialog.devicesFailed",
+                defaultMessage: "Couldn't load the mesh's devices.",
+              })}
+            </p>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              leadingIcon={RiRefreshLine}
+              onClick={() => void devices.refetch()}
+            >
+              {formatMessage({ id: "feature.archive.meshDialog.retry", defaultMessage: "Try again" })}
+            </Button>
+          </div>
+        ) : null}
         {apply.data ? (
           <StatusCopy>
             {formatMessage(

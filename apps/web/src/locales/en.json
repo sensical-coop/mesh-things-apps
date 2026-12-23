@@ -1586,6 +1586,8 @@
   "feature.archive.meshDialog.title": "S3 storage for {mesh}",
   "feature.archive.meshDialog.description": "{devices,plural,one{{archived} of # device on this mesh are stored in S3. This changes every one of them at once.} other{{archived} of # devices on this mesh are stored in S3. This changes every one of them at once.}}",
   "feature.archive.meshDialog.hint": "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
+  "feature.archive.meshDialog.devicesFailed": "Couldn't load the mesh's devices.",
+  "feature.archive.meshDialog.retry": "Try again",
   "feature.archive.meshDialog.error": "{failed,plural,one{# device was not saved. Try again.} other{# devices were not saved. Try again.}}",
   "feature.archive.meshDialog.disable": "Stop storing all",
   "feature.archive.meshDialog.enable": "{count,plural,one{Store all # device} other{Store all # devices}}",

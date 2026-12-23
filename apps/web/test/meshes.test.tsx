@@ -226,6 +226,51 @@ test("an operator stores every device of a mesh from the list, which never loads
   expect(everyDevice).toEqual([]);
 });
 
+test("the mesh storage dialog counts from the loaded devices when the list's counts are stale", async () => {
+  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 2, archived_device_count: 1 })]);
+  server.use(
+    http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
+      HttpResponse.json([
+        device({ archive_enabled: false }),
+        device({ uuid: "20000000-0000-4000-8000-000000000002", archive_enabled: false }),
+      ]),
+    ),
+  );
+  renderApp("/console/meshes");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+
+  expect(await screen.findByRole("button", { name: "Store all 2 devices" })).toBeTruthy();
+  await expect.poll(() => screen.queryByRole("button", { name: "Stop storing all" })).toBeNull();
+});
+
+test("the mesh storage dialog says when the devices fail to load, and loads them again on retry", async () => {
+  let failing = true;
+  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 1, archived_device_count: 0 })]);
+  server.use(
+    http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
+      failing
+        ? HttpResponse.json({ detail: "Unavailable" }, { status: 503 })
+        : HttpResponse.json([device({ archive_enabled: false })]),
+    ),
+  );
+  renderApp("/console/meshes");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 0 of 1 device" }));
+  expect(await screen.findByText("Couldn't load the mesh's devices.")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled).toBe(true);
+
+  failing = false;
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+
+  await expect.poll(() => screen.queryByText("Couldn't load the mesh's devices.")).toBeNull();
+  await expect
+    .poll(() => screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled)
+    .toBe(false);
+});
+
 /** The routes the mesh page's overview calls, with a quiet day of traffic. */
 function serveDetail(own: Mesh, devices: Array<DeviceRead> = []) {
   server.use(

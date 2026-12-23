@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   canArchiveDevice,
+  devicesArchiveState,
   devicesToSwitch,
   meshSlug,
   awsCliCommand,
@@ -142,4 +143,15 @@ test("devicesToSwitch leaves out devices already there and those it can't change
     devicesToSwitch(devices, false).map((d) => d.id),
     ["a"],
   );
+});
+
+test("devicesArchiveState counts only devices whose setting is known", () => {
+  const devices = [
+    { archive_enabled: true },
+    { archive_enabled: false },
+    { archive_enabled: undefined },
+    { archive_enabled: true },
+  ];
+  assert.deepEqual(devicesArchiveState(devices), { devices: 3, archived: 2 });
+  assert.deepEqual(devicesArchiveState([]), { devices: 0, archived: 0 });
 });
