@@ -2,7 +2,10 @@ import type { Algorithm, BlueprintVersion, DeviceMeasurement, StepCalibration } 
 import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
 
 /** Channels a slot can be bound to: any of the device's, except what this postprocessing derives itself. */
-export function bindableChannels(measurements: readonly DeviceMeasurement[], postprocessingId?: string): DeviceMeasurement[] {
+export function bindableChannels(
+  measurements: ReadonlyArray<DeviceMeasurement>,
+  postprocessingId?: string,
+): Array<DeviceMeasurement> {
   return measurements.filter((row) => !postprocessingId || row.produced_by !== postprocessingId);
 }
 
@@ -14,8 +17,8 @@ export function channelLabel(row: Pick<DeviceMeasurement, "measurement_type">): 
 /** Steps whose algorithm has per-device calibration parameters. */
 export function calibratedSteps(
   version: Pick<BlueprintVersion, "steps">,
-  algorithms: readonly Algorithm[],
-): { key: string; algorithm: Algorithm }[] {
+  algorithms: ReadonlyArray<Algorithm>,
+): Array<{ key: string; algorithm: Algorithm }> {
   return [...version.steps]
     .sort((a, b) => a.order - b.order)
     .flatMap((step) => {
@@ -26,7 +29,7 @@ export function calibratedSteps(
 
 /** The calibration each reading taken at `at` is processed with, per step. */
 export function calibrationInForce(
-  history: readonly StepCalibration[],
+  history: ReadonlyArray<StepCalibration>,
   stepKey: string,
   at: Date = new Date(),
 ): StepCalibration | undefined {
@@ -38,7 +41,9 @@ export function calibrationInForce(
 
 /** A `datetime-local` value as ISO, or undefined when empty or unreadable. */
 export function localInputToIso(value: string): string | undefined {
-  if (!value) return undefined;
+  if (!value) {
+    return undefined;
+  }
   const ms = Date.parse(value);
   return Number.isFinite(ms) ? new Date(ms).toISOString() : undefined;
 }

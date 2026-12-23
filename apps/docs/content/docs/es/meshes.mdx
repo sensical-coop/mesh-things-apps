@@ -19,19 +19,20 @@ flowchart TD
 ```
 
 <Callout type="warn" title="El acceso público es de solo lectura">
-`is_public` permite a otros propietarios y a los clientes de la API sin autenticar leer los dispositivos y el histórico. No les permite modificar la malla, consultar la PSK ni consultar los nodos rechazados.
+  `is_public` permite a otros propietarios y a los clientes de la API sin autenticar leer los dispositivos y el
+  histórico. No les permite modificar la malla, consultar la PSK ni consultar los nodos rechazados.
 </Callout>
 
 La consola muestra las mallas del propietario en `/console/meshes`. La página de detalle de una malla muestra sus pasarelas y nodos en conjunto.
 
 ## Control de acceso
 
-| Acción | Permitida para |
-| --- | --- |
-| Leer dispositivos y lecturas | El propietario, un superusuario y cualquier cliente cuando `is_public` está activado. Los clientes de la API sin autenticar solo pueden leer mallas públicas. |
-| Consultar la PSK | El propietario y un superusuario. El staff y los lectores públicos no pueden consultarla. |
-| Consultar los nodos rechazados | El propietario y un superusuario. |
-| Editar o eliminar la malla, registrar dispositivos | El propietario y un superusuario. |
+| Acción                                             | Permitida para                                                                                                                                                |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Leer dispositivos y lecturas                       | El propietario, un superusuario y cualquier cliente cuando `is_public` está activado. Los clientes de la API sin autenticar solo pueden leer mallas públicas. |
+| Consultar la PSK                                   | El propietario y un superusuario. El staff y los lectores públicos no pueden consultarla.                                                                     |
+| Consultar los nodos rechazados                     | El propietario y un superusuario.                                                                                                                             |
+| Editar o eliminar la malla, registrar dispositivos | El propietario y un superusuario.                                                                                                                             |
 
 ## Origen del tráfico
 

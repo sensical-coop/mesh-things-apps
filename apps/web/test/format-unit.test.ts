@@ -1,5 +1,5 @@
-import { expect, test } from "vitest";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { expect, test } from "vitest";
 
 test("formatUnit spells catalog units for reading", () => {
   expect(formatUnit("degC")).toBe("°C");

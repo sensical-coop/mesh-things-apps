@@ -1,5 +1,7 @@
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { routes } from "@/router";
-import { ForgotPasswordPage } from "./page";
+
+const ForgotPasswordPage = lazyRouteComponent(() => import("./page"), "ForgotPasswordPage");
 
 export const authForgotPasswordPage = {
   path: routes.forgotPassword,

@@ -13,5 +13,7 @@ export default defineConfig({
     include: ["test/**/*.test.{ts,tsx}"],
     setupFiles: ["test/setup.ts"],
     env: { VITE_API_URL: "http://api.test" },
+    // Node 25+ ships its own localStorage and warns on every worker; jsdom provides the one the tests use.
+    execArgv: ["--no-experimental-webstorage"],
   },
 });

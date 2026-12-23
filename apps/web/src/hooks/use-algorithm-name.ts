@@ -6,7 +6,10 @@ const NAMES = defineMessages({
   absolute_humidity: { id: "algorithm.absolute_humidity", defaultMessage: "Absolute humidity" },
   dew_point: { id: "algorithm.dew_point", defaultMessage: "Dew point" },
   ec_sensor_ppb: { id: "algorithm.ec_sensor_ppb", defaultMessage: "Electrochemical sensor (ppb)" },
-  linear_temperature_correction: { id: "algorithm.linear_temperature_correction", defaultMessage: "Linear temperature correction" },
+  linear_temperature_correction: {
+    id: "algorithm.linear_temperature_correction",
+    defaultMessage: "Linear temperature correction",
+  },
   lookup_table: { id: "algorithm.lookup_table", defaultMessage: "Lookup table" },
   offset_scale: { id: "algorithm.offset_scale", defaultMessage: "Offset and scale" },
   ppb_to_ugm3: { id: "algorithm.ppb_to_ugm3", defaultMessage: "ppb to µg/m³" },

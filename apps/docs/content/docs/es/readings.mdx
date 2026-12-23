@@ -18,16 +18,17 @@ flowchart LR
 ```
 
 <Callout type="info" title="Una exportación a la vez">
-Una nueva exportación solicitada mientras otra se está preparando devuelve 429. El enlace de descarga es válido durante 24 horas; transcurrido ese plazo, el fichero se elimina y la exportación debe solicitarse de nuevo.
+  Una nueva exportación solicitada mientras otra se está preparando devuelve 429. El enlace de descarga es válido
+  durante 24 horas; transcurrido ese plazo, el fichero se elimina y la exportación debe solicitarse de nuevo.
 </Callout>
 
-| Datos | Endpoint |
-| --- | --- |
-| Muestras históricas | `GET /readings/devices/{uuid}` o `GET /readings/meshes/{mesh}/nodes/{node}` |
-| Último valor por canal | `.../latest` |
-| Serie de calidad | `.../quality` |
-| Tráfico de paquetes de un nodo | `.../traffic` |
-| Tráfico de toda la malla | `GET /readings/meshes/{mesh}/stats` |
+| Datos                          | Endpoint                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| Muestras históricas            | `GET /readings/devices/{uuid}` o `GET /readings/meshes/{mesh}/nodes/{node}` |
+| Último valor por canal         | `.../latest`                                                                |
+| Serie de calidad               | `.../quality`                                                               |
+| Tráfico de paquetes de un nodo | `.../traffic`                                                               |
+| Tráfico de toda la malla       | `GET /readings/meshes/{mesh}/stats`                                         |
 
 Una serie se consulta con los parámetros `channel`, `start`, `stop`, `window` y `agg`. Por defecto, la página del dispositivo muestra las últimas 24 horas, agregadas como media en ventanas de una hora, y selecciona `environment_metrics.temperature` cuando ese canal existe.
 
@@ -41,12 +42,12 @@ Los propietarios de mallas y los superusuarios pueden exportar lecturas en CSV. 
 
 Cada exportación es un fichero ZIP que se prepara en segundo plano.
 
-| Límite | Valor |
-| --- | --- |
-| Rango máximo | 366 días |
-| Exportaciones en preparación | Una cada vez. Una segunda solicitud devuelve 429. |
-| Validez del enlace | 24 horas. Se envía un correo cuando la exportación está lista. |
-| Historial de exportaciones | 30 días, para poder solicitar de nuevo una exportación |
+| Límite                       | Valor                                                          |
+| ---------------------------- | -------------------------------------------------------------- |
+| Rango máximo                 | 366 días                                                       |
+| Exportaciones en preparación | Una cada vez. Una segunda solicitud devuelve 429.              |
+| Validez del enlace           | 24 horas. Se envía un correo cuando la exportación está lista. |
+| Historial de exportaciones   | 30 días, para poder solicitar de nuevo una exportación         |
 
 Los estados de una exportación son `queued`, `running` (con el número de días procesados sobre el total), `ready` (con una URL firmada válida hasta `expires_at`), `failed` (con un mensaje de error) y `expired` (el fichero se ha eliminado y debe solicitarse de nuevo).
 

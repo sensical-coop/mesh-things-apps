@@ -23,7 +23,9 @@ export const themeInitScript = [
 
 function applyTheme(theme: Theme): void {
   const root = globalThis.document?.documentElement;
-  if (!root) return;
+  if (!root) {
+    return;
+  }
   root.classList.toggle("dark", theme === THEMES.dark);
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
@@ -35,7 +37,9 @@ function applyTheme(theme: Theme): void {
 
 export function getTheme(): Theme {
   const root = globalThis.document?.documentElement;
-  if (!root) return DEFAULT_THEME;
+  if (!root) {
+    return DEFAULT_THEME;
+  }
   return root.classList.contains("dark") ? THEMES.dark : THEMES.light;
 }
 

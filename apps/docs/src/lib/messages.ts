@@ -1,4 +1,4 @@
-import type { Locale } from "@mtt/ui/lib/locale";
+import type { Locale } from "@mtt/features/locale/locale";
 import en from "@/locales/en.json";
 import es from "@/locales/es.json";
 

@@ -4,35 +4,66 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 concurrency:
   group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# The jobs run in parallel; each one installs from the pnpm cache and stops at its time budget.
 jobs:
-  checks:
-    name: Lint, typecheck, test, build
+  lint:
+    name: Lint
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - &checkout
+        name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Enable corepack
+      - &corepack
+        name: Enable corepack
         run: corepack enable
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - &setup-node
+        name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
 
-      - name: Install dependencies
+      - &install
+        name: Install dependencies
         run: pnpm install --frozen-lockfile
 
       - name: Stylelint
         run: pnpm lint:css
 
-      - name: Lint
-        run: pnpm lint:classes
+      - name: Formatting (oxfmt)
+        run: pnpm fmt:check
+
+      - name: oxlint (types, Tailwind classes, import boundaries)
+        run: pnpm lint:ts
+
+      - name: Dead code and dependencies
+        run: pnpm lint:dead
+
+      - name: Messages in sync with en.json
+        run: pnpm --filter web check-messages
+
+      - name: Generated client matches docs/openapi.json
+        run: pnpm openapi:generate && git diff --exit-code packages/contracts/src/generated
+
+  test:
+    name: Typecheck and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *corepack
+      - *setup-node
+      - *install
 
       - name: Typecheck
         run: pnpm typecheck
@@ -40,5 +71,53 @@ jobs:
       - name: Test
         run: pnpm test
 
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *corepack
+      - *setup-node
+      - *install
+
       - name: Build
         run: pnpm build
+
+      - name: Bundle budget
+        run: pnpm --filter web check-bundle
+
+      - name: Built servers boot and serve
+        run: scripts/smoke-servers.sh
+
+  # The servers build these images themselves, from a base image Dependabot moves, so a
+  # Dockerfile that only fails under Docker (Node 26 dropping corepack) stops here first.
+  images:
+    name: Image (${{ matrix.image }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: web
+            dockerfile: docker/Dockerfile
+            build-arg: VITE_API_URL=http://localhost
+            path: /
+          - image: docs
+            dockerfile: docker/Dockerfile.docs
+            build-arg: VITE_WEB_URL=http://localhost
+            path: /docs/overview
+    steps:
+      - *checkout
+
+      - name: Build
+        run: docker build -f "${{ matrix.dockerfile }}" --build-arg "${{ matrix.build-arg }}" -t "mtt-${{ matrix.image }}" .
+
+      - name: Serves
+        # Docker's port proxy accepts and then resets connections until Node listens, so every
+        # error is retried, not only refused connections.
+        run: |
+          docker run -d --name "mtt-${{ matrix.image }}" -p 127.0.0.1:8080:80 "mtt-${{ matrix.image }}"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 2 \
+            -o /dev/null "http://127.0.0.1:8080${{ matrix.path }}"

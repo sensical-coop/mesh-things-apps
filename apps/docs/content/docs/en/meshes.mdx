@@ -19,19 +19,20 @@ flowchart TD
 ```
 
 <Callout type="warn" title="Public access is read-only">
-`is_public` allows other owners and unauthenticated API clients to read devices and history. It does not allow them to modify the mesh, view the PSK, or view rejected nodes.
+  `is_public` allows other owners and unauthenticated API clients to read devices and history. It does not allow them to
+  modify the mesh, view the PSK, or view rejected nodes.
 </Callout>
 
 The console lists the owner's meshes at `/console/meshes`. The detail page of a mesh shows its gateways and nodes together.
 
 ## Access control
 
-| Action | Permitted for |
-| --- | --- |
-| Read devices and readings | The owner, a superuser, and any client when `is_public` is set. Unauthenticated API clients can read public meshes only. |
-| View the PSK | The owner and a superuser. Staff and public readers cannot view it. |
-| View rejected nodes | The owner and a superuser. |
-| Edit or delete the mesh, register devices | The owner and a superuser. |
+| Action                                    | Permitted for                                                                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Read devices and readings                 | The owner, a superuser, and any client when `is_public` is set. Unauthenticated API clients can read public meshes only. |
+| View the PSK                              | The owner and a superuser. Staff and public readers cannot view it.                                                      |
+| View rejected nodes                       | The owner and a superuser.                                                                                               |
+| Edit or delete the mesh, register devices | The owner and a superuser.                                                                                               |
 
 ## Traffic origin
 

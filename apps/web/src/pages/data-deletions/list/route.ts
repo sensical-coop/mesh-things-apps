@@ -1,10 +1,11 @@
-import { createElement } from "react";
-import { RequireRole } from "@/features/auth/ui/require-role";
+import { lazyRouteComponent } from "@tanstack/react-router";
+import { guardedPage } from "@/features/auth/guarded-page";
 import { canSeeDataDeletions } from "@/features/data-deletion/model";
 import { routes } from "@/router";
-import { DataDeletionsPage } from "./page";
+
+const DataDeletionsPage = lazyRouteComponent(() => import("./page"), "DataDeletionsPage");
 
 export const dataDeletionListPage = {
   path: routes.consoleChild.dataDeletions,
-  component: () => createElement(RequireRole, { allow: canSeeDataDeletions, children: createElement(DataDeletionsPage) }),
+  component: guardedPage(canSeeDataDeletions, DataDeletionsPage),
 };

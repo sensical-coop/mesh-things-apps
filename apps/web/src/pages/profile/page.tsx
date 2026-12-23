@@ -1,24 +1,19 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { useNavigate } from "@tanstack/react-router";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { pageHeadingClass } from "@/lib/page-heading";
-import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
-import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { useMeQuery } from "@/features/auth/queries";
 import { ApiKeyPanel } from "@/features/auth/ui/api-key-panel";
 import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog";
 import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
 import { ProfileForm } from "@/features/auth/ui/profile-form";
+import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
+import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
+import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
 export function ProfilePage(): ReactElement {
@@ -53,13 +48,16 @@ export function ProfilePage(): ReactElement {
         <AccountTermsPanel />
         <OperatorRolePanel />
         <NotificationsPanel />
-        <Frame className="shadow-card [--frame-border-color:color-mix(in_oklch,var(--color-border-error-default)_35%,transparent)] [--frame-panel-bg:var(--color-background-tertiary-error)] [--frame-panel-border-color:color-mix(in_oklch,var(--color-border-error-default)_30%,transparent)]">
+        <Frame variant="danger" className="shadow-card">
           <FrameHeader>
-            <FrameTitle className="text-text-error-primary">{formatMessage({ id: "page.profile.dangerZone.title", defaultMessage: "Danger zone" })}</FrameTitle>
+            <FrameTitle className="text-text-error-primary">
+              {formatMessage({ id: "page.profile.dangerZone.title", defaultMessage: "Danger zone" })}
+            </FrameTitle>
             <FrameDescription>
               {formatMessage({
                 id: "page.profile.dangerZone.description",
-                defaultMessage: "Delete your account and all its data, including meshes, devices and readings. This can't be undone.",
+                defaultMessage:
+                  "Delete your account and all its data, including meshes, devices and readings. This can't be undone.",
               })}
             </FrameDescription>
           </FrameHeader>

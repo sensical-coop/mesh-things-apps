@@ -1,8 +1,9 @@
 import type { Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArchiveFill, RiArchiveLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import type { MeshArchiveState } from "@/features/archive/model";
 import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
@@ -24,7 +25,8 @@ export function MeshArchiveButton({ mesh, state }: MeshArchiveButtonProps): Reac
   const label = formatMessage(
     {
       id: "feature.archive.meshButton.label",
-      defaultMessage: "{devices,plural,one{S3 storage for {mesh}: {archived} of # device} other{S3 storage for {mesh}: {archived} of # devices}}",
+      defaultMessage:
+        "{devices,plural,one{S3 storage for {mesh}: {archived} of # device} other{S3 storage for {mesh}: {archived} of # devices}}",
     },
     { mesh: meshTitle(mesh), archived: state.archived, devices: state.devices },
   );
@@ -36,7 +38,7 @@ export function MeshArchiveButton({ mesh, state }: MeshArchiveButtonProps): Reac
         variant="secondary"
         iconOnly
         leadingIcon={all ? RiArchiveFill : RiArchiveLine}
-        className={cx(state.archived > 0 && "text-accent-500")}
+        className={cx(state.archived > 0 && "text-accent-600")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

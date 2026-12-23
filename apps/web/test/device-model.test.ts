@@ -1,12 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
+import { deviceLastSeen, devicePosition, deviceRoleLabel, deviceTitle } from "../src/features/device/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
-import {
-  deviceLastSeen,
-  devicePosition,
-  deviceRoleLabel,
-  deviceTitle,
-} from "../src/features/device/model.ts";
 
 const device = deviceFixture({
   uuid: "33333333-3333-4333-8333-333333333333",

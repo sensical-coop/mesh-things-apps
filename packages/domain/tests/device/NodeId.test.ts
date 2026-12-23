@@ -3,11 +3,11 @@ import { formatNodeId, parseNodeId } from "../../src/device/NodeId.ts";
 
 describe("node id", () => {
   it("reads decimal and hex, with or without the !", () => {
-    expect(parseNodeId("2130636288", "decimal")).toBe(2130636288);
-    expect(parseNodeId("!7efeee00", "hex")).toBe(2130636288);
-    expect(parseNodeId("7EFEEE00", "hex")).toBe(2130636288);
-    expect(parseNodeId("0x7efeee00", "hex")).toBe(2130636288);
-    expect(parseNodeId(" !ffffffff ", "hex")).toBe(4294967295);
+    expect(parseNodeId("2130636288", "decimal")).toBe(2_130_636_288);
+    expect(parseNodeId("!7efeee00", "hex")).toBe(2_130_636_288);
+    expect(parseNodeId("7EFEEE00", "hex")).toBe(2_130_636_288);
+    expect(parseNodeId("0x7efeee00", "hex")).toBe(2_130_636_288);
+    expect(parseNodeId(" !ffffffff ", "hex")).toBe(4_294_967_295);
   });
 
   it("rejects empty, malformed, and out-of-range ids", () => {
@@ -25,7 +25,7 @@ describe("node id", () => {
   });
 
   it("writes Meshtastic's !hex form", () => {
-    expect(formatNodeId(2130636288, "hex")).toBe("!7efeee00");
+    expect(formatNodeId(2_130_636_288, "hex")).toBe("!7efeee00");
     expect(formatNodeId(255, "hex")).toBe("!000000ff");
     expect(formatNodeId(255, "decimal")).toBe("255");
   });

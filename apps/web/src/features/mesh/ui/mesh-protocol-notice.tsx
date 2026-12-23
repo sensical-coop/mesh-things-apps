@@ -1,7 +1,7 @@
 import type { Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { ProtocolStatus } from "@mtt/domain/mesh/protocol";
-import { type ReactElement } from "react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { WarningBanner } from "@/components/warning-banner";
 
@@ -21,7 +21,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
       {formatMessage({ id: "feature.mesh.protocolNotice.change", defaultMessage: "Change protocol" })}
     </Button>
   ) : undefined;
-  const banners: ReactElement[] = [];
+  const banners: Array<ReactElement> = [];
   if (mismatched > 0) {
     banners.push(
       <WarningBanner
@@ -47,7 +47,10 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
     banners.push(
       <WarningBanner
         key="deprecated"
-        title={formatMessage({ id: "feature.mesh.protocolNotice.deprecatedTitle", defaultMessage: "Protocol deprecated" })}
+        title={formatMessage({
+          id: "feature.mesh.protocolNotice.deprecatedTitle",
+          defaultMessage: "Protocol deprecated",
+        })}
         action={mismatched > 0 ? undefined : action}
       >
         {mesh.protocol_sunset
@@ -57,7 +60,10 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
                 defaultMessage:
                   "Meshtastic {version} is deprecated and can no longer be chosen after {date}. Move this mesh to a newer protocol once its devices are updated.",
               },
-              { version: mesh.protocol, date: formatDate(mesh.protocol_sunset, { dateStyle: "long", timeZone: "UTC" }) },
+              {
+                version: mesh.protocol,
+                date: formatDate(mesh.protocol_sunset, { dateStyle: "long", timeZone: "UTC" }),
+              },
             )
           : formatMessage(
               {
@@ -74,7 +80,10 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
     banners.push(
       <WarningBanner
         key="sunset"
-        title={formatMessage({ id: "feature.mesh.protocolNotice.sunsetTitle", defaultMessage: "Protocol past its sunset" })}
+        title={formatMessage({
+          id: "feature.mesh.protocolNotice.sunsetTitle",
+          defaultMessage: "Protocol past its sunset",
+        })}
         action={mismatched > 0 ? undefined : action}
       >
         {formatMessage(

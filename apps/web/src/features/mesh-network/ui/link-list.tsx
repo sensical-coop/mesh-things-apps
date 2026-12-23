@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
-import { snrStrength, type LinkPair } from "../model";
+import { snrStrength } from "../model";
+import type { LinkPair } from "../model";
 import { SelectableRow } from "./selectable-row";
 
 /** Every heard pair, longest first; picking one draws it on the map. */
@@ -12,7 +13,7 @@ export function LinkList({
   nodeName,
   snr,
 }: {
-  pairs: LinkPair[];
+  pairs: Array<LinkPair>;
   selected: string | null;
   onSelect: (key: string) => void;
   nodeName: (node: number) => string;
@@ -40,8 +41,8 @@ export function LinkList({
           <span className="flex items-center gap-2 text-caption-1-regular text-text-tertiary tabular-nums">
             <span className="h-1 w-10 shrink-0 overflow-hidden rounded-full bg-separator-border" aria-hidden>
               <span
-                className="block h-full rounded-full bg-accent-500"
-                style={{ width: `${Math.round(snrStrength(pair.snr) * 100)}%` }}
+                className="block h-full w-(--fill) rounded-full bg-accent-500"
+                style={{ "--fill": `${Math.round(snrStrength(pair.snr) * 100)}%` }}
               />
             </span>
             <span>

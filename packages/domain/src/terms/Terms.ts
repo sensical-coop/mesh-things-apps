@@ -23,9 +23,17 @@ export function termsStanding(input: {
 }): TermsStanding {
   const expires = input.expiresAt ? new Date(input.expiresAt).getTime() : null;
   const now = input.now.getTime();
-  if (input.pausedAt || (expires !== null && expires <= now)) return TermsStanding.Lapsed;
-  if (!input.acceptedVersion) return TermsStanding.None;
-  if (input.currentVersion && input.acceptedVersion !== input.currentVersion) return TermsStanding.Outdated;
-  if (expires !== null && expires - now <= TERMS_RENEWAL_NOTICE_DAYS * DAY_MS) return TermsStanding.Expiring;
+  if (input.pausedAt || (expires !== null && expires <= now)) {
+    return TermsStanding.Lapsed;
+  }
+  if (!input.acceptedVersion) {
+    return TermsStanding.None;
+  }
+  if (input.currentVersion && input.acceptedVersion !== input.currentVersion) {
+    return TermsStanding.Outdated;
+  }
+  if (expires !== null && expires - now <= TERMS_RENEWAL_NOTICE_DAYS * DAY_MS) {
+    return TermsStanding.Expiring;
+  }
   return TermsStanding.Ok;
 }

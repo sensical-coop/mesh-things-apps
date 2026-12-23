@@ -1,6 +1,6 @@
-import { readApiError } from "@/lib/api-errors";
 import { termsEnforcedFrom } from "@/features/terms/model";
 import { useAccountTermsQuery } from "@/features/terms/queries";
+import { readApiError } from "@/lib/api-errors";
 
 /**
  * Whether this instance asks for terms: `true`, `false` (a self-hosted instance with

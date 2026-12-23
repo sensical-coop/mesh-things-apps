@@ -1,9 +1,10 @@
 import { OwnerUpdate } from "@mtt/contracts";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldContent, FieldDescription, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
@@ -19,7 +20,9 @@ const SECONDS_PER_HOUR = 3600;
 const MAX_ALARM_COOLDOWN_HOURS = 720; // matches the backend's 30-day (2592000s) cap
 
 function secondsToHours(seconds: number | null | undefined): number | undefined {
-  if (seconds == null) return undefined;
+  if (seconds == null) {
+    return undefined;
+  }
   return Math.round((seconds / SECONDS_PER_HOUR) * 100) / 100;
 }
 
@@ -42,7 +45,10 @@ export function NotificationsPanel(): ReactElement {
     onError: (failure) => {
       const fields = readApiError(failure).fields;
       setError(
-        fields.alarm_email_cooldown_seconds ?? fields.status_alerts_enabled ?? fields.source_rate_alerts_enabled ?? null,
+        fields.alarm_email_cooldown_seconds ??
+          fields.status_alerts_enabled ??
+          fields.source_rate_alerts_enabled ??
+          null,
       );
     },
   });
@@ -84,7 +90,10 @@ export function NotificationsPanel(): ReactElement {
                 </h3>
                 <FormField
                   id="profile-alarm-cooldown"
-                  label={formatMessage({ id: "page.profile.alarmCooldown", defaultMessage: "Alarm email cooldown (hours)" })}
+                  label={formatMessage({
+                    id: "page.profile.alarmCooldown",
+                    defaultMessage: "Alarm email cooldown (hours)",
+                  })}
                   hint={formatMessage({
                     id: "page.profile.alarmCooldownHint",
                     defaultMessage: "Minimum time between quality-alarm emails. Leave empty to use the server default.",

@@ -1,9 +1,9 @@
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { Link } from "@tanstack/react-router";
-import { routes } from "@/router";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
 import { SiteHeader } from "@/components/site-header";
+import { routes } from "@/router";
 
 const termsOfUse = [
   {
@@ -12,7 +12,7 @@ const termsOfUse = [
     headingDefault: "1. Your relationship with Sensical",
     bodyId: "page.terms.tou.relationship.body",
     bodyDefault:
-      "Your use of the Mesh Things website and console (the \"Platform\") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain (\"Sensical\"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the \"Terms\".",
+      'Your use of the Mesh Things website and console (the "Platform") is governed by a legal agreement between you and Sensical SCCL, CIF ESF27637909, a cooperative with its registered office at Diputació 151, 08011 Barcelona, Spain ("Sensical"). These Terms of Use, the Privacy Policy and the Data Processing Agreement below together make up the "Terms".',
   },
   {
     id: "accepting",
@@ -36,7 +36,7 @@ const termsOfUse = [
     headingDefault: "4. The Mesh Things Platform",
     bodyId: "page.terms.tou.platform.body",
     bodyDefault:
-      "Mesh Things is a storage and console layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware — you're responsible for the Meshtastic devices and networks you connect to it. api.sensical.es and things.sensical.es are a demo instance of Mesh Things.",
+      "Mesh Things is a storage and console layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware. You're responsible for the Meshtastic devices and networks you connect to it. api.sensical.es and things.sensical.es are a demo instance of Mesh Things.",
   },
   {
     id: "account",
@@ -207,7 +207,7 @@ const privacyPolicy = [
     headingDefault: "11. Other websites and applications",
     bodyId: "page.terms.privacy.otherSites.body",
     bodyDefault:
-      "The Platform may link to other websites. Sensical isn't responsible for their privacy practices — review their own policies before sharing information with them.",
+      "The Platform may link to other websites. Sensical isn't responsible for their privacy practices. Review their own policies before sharing information with them.",
   },
   {
     id: "data-controller",
@@ -225,9 +225,9 @@ export function TermsPage(): ReactElement {
   return (
     <div className="flex min-h-svh flex-col bg-background-full">
       <SiteHeader />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 pb-12 pt-12 sm:px-6 sm:pb-20 sm:pt-16">
+      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:pt-16 sm:pb-20">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-1-medium tracking-tight text-text-primary">
+          <h1 className="text-title-1-medium text-text-primary">
             {formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
@@ -236,15 +236,15 @@ export function TermsPage(): ReactElement {
         </div>
 
         <nav aria-label={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}>
-          <p className="text-caption-1-medium uppercase tracking-[0.12em] text-text-tertiary">
+          <p className="text-caption-1-caps text-text-tertiary uppercase">
             {formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
           </p>
           <ol className="mt-3 flex flex-col gap-1">
             <li>
-              <a href="#terms-of-use" className="text-body-regular text-accent-500 underline underline-offset-2">
+              <a href="#terms-of-use" className="text-body-regular text-accent-600 underline underline-offset-2">
                 {formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" })}
               </a>
-              <ol className="ml-5 mt-1 flex flex-col gap-1">
+              <ol className="mt-1 ml-5 flex flex-col gap-1">
                 {termsOfUse.map((section) => (
                   <li key={section.id}>
                     <a
@@ -258,10 +258,10 @@ export function TermsPage(): ReactElement {
               </ol>
             </li>
             <li className="mt-2">
-              <a href="#privacy-policy" className="text-body-regular text-accent-500 underline underline-offset-2">
+              <a href="#privacy-policy" className="text-body-regular text-accent-600 underline underline-offset-2">
                 {formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" })}
               </a>
-              <ol className="ml-5 mt-1 flex flex-col gap-1">
+              <ol className="mt-1 ml-5 flex flex-col gap-1">
                 {privacyPolicy.map((section) => (
                   <li key={section.id}>
                     <a
@@ -275,7 +275,7 @@ export function TermsPage(): ReactElement {
               </ol>
             </li>
             <li className="mt-2">
-              <a href="#data-processing" className="text-body-regular text-accent-500 underline underline-offset-2">
+              <a href="#data-processing" className="text-body-regular text-accent-600 underline underline-offset-2">
                 {formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" })}
               </a>
             </li>
@@ -283,11 +283,11 @@ export function TermsPage(): ReactElement {
         </nav>
 
         <div className="flex flex-col gap-6">
-          <h2 id="terms-of-use" className="text-title-2-medium tracking-tight text-text-primary">
+          <h2 id="terms-of-use" className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" })}
           </h2>
           {termsOfUse.map((section) => (
-            <section key={section.id} id={section.id} className="flex flex-col gap-2 scroll-mt-20">
+            <section key={section.id} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
               <h3 className="text-title-3-medium text-text-primary">
                 {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
               </h3>
@@ -300,7 +300,7 @@ export function TermsPage(): ReactElement {
 
         <div className="flex flex-col gap-6">
           <div className="flex flex-col gap-2">
-            <h2 id="privacy-policy" className="text-title-2-medium tracking-tight text-text-primary scroll-mt-20">
+            <h2 id="privacy-policy" className="scroll-mt-20 text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" })}
             </h2>
             <p className="text-body-regular text-text-secondary">
@@ -312,7 +312,7 @@ export function TermsPage(): ReactElement {
             </p>
           </div>
           {privacyPolicy.map((section) => (
-            <section key={section.id} id={section.id} className="flex flex-col gap-2 scroll-mt-20">
+            <section key={section.id} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
               <h3 className="text-title-3-medium text-text-primary">
                 {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
               </h3>
@@ -323,8 +323,8 @@ export function TermsPage(): ReactElement {
           ))}
         </div>
 
-        <section id="data-processing" className="flex flex-col gap-2 scroll-mt-20">
-          <h2 className="text-title-2-medium tracking-tight text-text-primary">
+        <section id="data-processing" className="flex scroll-mt-20 flex-col gap-2">
+          <h2 className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" })}
           </h2>
           <p className="text-body-regular text-text-secondary">
@@ -335,7 +335,7 @@ export function TermsPage(): ReactElement {
             })}
           </p>
           <p>
-            <Link to={routes.dpa} className="text-body-regular text-accent-500 underline underline-offset-2">
+            <Link to={routes.dpa} className="text-body-regular text-accent-600 underline underline-offset-2">
               {formatMessage({ id: "page.terms.dpa.link", defaultMessage: "Read the Data Processing Agreement" })}
             </Link>
           </p>

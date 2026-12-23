@@ -50,7 +50,9 @@ export function deviceRoleLabel(
   labels: DeviceRoleLabels = EN_DEVICE_ROLE_LABELS,
 ): string {
   const role = device.role?.trim();
-  if (!role) return device.is_gateway ? labels.gateway : labels.node;
+  if (!role) {
+    return device.is_gateway ? labels.gateway : labels.node;
+  }
   const key = role.toLowerCase();
   if (KNOWN_DEVICE_ROLES.includes(key as (typeof KNOWN_DEVICE_ROLES)[number])) {
     return labels[key as (typeof KNOWN_DEVICE_ROLES)[number]];
@@ -65,7 +67,9 @@ export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovere
 }
 
 /** Heard within its expected publish interval: the opposite of the Silent badge. */
-export function isDeviceLive(device: Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">): boolean {
+export function isDeviceLive(
+  device: Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">,
+): boolean {
   return !isSilent(deviceLastSeen(device), device.publish_interval_seconds);
 }
 
@@ -76,6 +80,8 @@ export function isDeviceLive(device: Pick<DeviceRead, "last_seen" | "discovered_
  */
 export function devicePosition(device: Pick<DeviceRead, "latitude" | "longitude">): [number, number] | null {
   const { latitude, longitude } = device;
-  if (latitude == null || longitude == null || !isValidLngLat(longitude, latitude)) return null;
+  if (latitude == null || longitude == null || !isValidLngLat(longitude, latitude)) {
+    return null;
+  }
   return [longitude, latitude];
 }

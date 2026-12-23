@@ -10,11 +10,32 @@
 @import "@fontsource/geist-mono/500.css";
 
 @source "../../../packages/ui/src";
+@source "../../../packages/features/src";
 
 /* Not inline: utilities read the variables, so the console scope below can swap the family. */
 @theme {
   --font-heading: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
   --font-sans: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
+
+  /* Uppercase section labels (footer columns, legal pages). */
+  --text-caption-1-caps: 0.75rem;
+  --text-caption-1-caps--line-height: 1rem;
+  --text-caption-1-caps--letter-spacing: 0.12em;
+  --text-caption-1-caps--font-weight: 500;
+
+  /* Code blocks: caption size with room between lines. */
+  --text-code: 0.75rem;
+  --text-code--line-height: 1.25rem;
+  --text-code--letter-spacing: 0;
+  --text-code--font-weight: 400;
+
+  /* The gateway map pin's rounded square. */
+  --radius-pin: 5px;
+
+  /* Notch and home-indicator clearance; the footer keeps its own gap when the inset is smaller. */
+  --spacing-safe-top: env(safe-area-inset-top);
+  --spacing-footer: max(2rem, env(safe-area-inset-bottom));
+  --spacing-footer-sm: max(2.5rem, env(safe-area-inset-bottom));
 }
 
 @theme inline {
@@ -22,8 +43,8 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-foreground: var(--color-text-primary);
   --color-background: var(--color-background-primary-default);
-  --color-primary: var(--oa-primary);
-  --color-primary-foreground: var(--color-text-white);
+  --color-primary: var(--oa-primary-text);
+  --color-primary-foreground: var(--oa-on-primary);
   --color-muted: var(--color-background-secondary-default);
   --color-muted-foreground: var(--color-text-secondary);
   --color-border: var(--color-separator-border);

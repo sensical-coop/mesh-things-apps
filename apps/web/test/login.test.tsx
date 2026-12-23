@@ -1,6 +1,6 @@
+import type { OwnerRead } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OwnerRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
@@ -16,7 +16,7 @@ async function signIn(email: string, password: string) {
 
 /** The API's login: answers `owner` and, from then on, the session is theirs. */
 function acceptLogin(owner: OwnerRead) {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   let session: OwnerRead | null = null;
   server.use(
     http.post(`${API}/owners/login`, async ({ request }) => {

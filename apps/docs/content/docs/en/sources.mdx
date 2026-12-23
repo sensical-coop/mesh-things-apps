@@ -16,21 +16,22 @@ flowchart TD
 ```
 
 <Callout type="warn" title="A failed bridge stores nothing">
-If the bridge cannot be created, the API returns 502 and the source is not saved. When editing, a 502 response means that the stored source is unchanged.
+  If the bridge cannot be created, the API returns 502 and the source is not saved. When editing, a 502 response means
+  that the stored source is unchanged.
 </Callout>
 
 A member requests the operator role from the profile page. See [Accounts](/accounts).
 
 ## Registration fields
 
-| Field | Rule |
-| --- | --- |
-| Label | Optional name shown in the list |
-| Server | `host:port` |
-| Topic | The topic filter to import. `$share` and `$SYS` are rejected. |
-| TLS | Enabled by default |
-| Username and password | The password is write-only and is never returned. |
-| QoS | 0 or 1. The default is 1. |
+| Field                 | Rule                                                          |
+| --------------------- | ------------------------------------------------------------- |
+| Label                 | Optional name shown in the list                               |
+| Server                | `host:port`                                                   |
+| Topic                 | The topic filter to import. `$share` and `$SYS` are rejected. |
+| TLS                   | Enabled by default                                            |
+| Username and password | The password is write-only and is never returned.             |
+| QoS                   | 0 or 1. The default is 1.                                     |
 
 Creating a source accepts the current source terms (`GET /sources/terms`) and sends `terms_version`. The operator acts as data controller for the imported traffic, and Sensical acts as data processor. Acceptance constitutes an agreement with the operator, recorded with a hash of the exact text, and is requested on every creation but not on edits. On instances that do not require acceptance of terms, this step is omitted.
 

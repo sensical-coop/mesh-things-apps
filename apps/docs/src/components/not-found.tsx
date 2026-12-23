@@ -9,7 +9,7 @@ export function DocumentationNotFound(): ReactElement {
     <DocsPage toc={[]}>
       <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
         <p className="font-mono text-caption-1-regular text-text-tertiary">404</p>
-        <h1 className="text-title-2-medium tracking-tight text-text-primary">
+        <h1 className="text-title-2-medium text-text-primary">
           {formatMessage({ id: "notFound.docsPage.title", defaultMessage: "Page not found" })}
         </h1>
         <p className="max-w-prose text-body-regular text-text-secondary">

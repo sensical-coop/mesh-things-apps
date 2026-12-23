@@ -31,7 +31,11 @@ test("devicesByMesh groups devices under their mesh, meshes in order", () => {
   );
   assert.deepEqual(
     groups.map((group) => [group.mesh.id, group.devices.map((device) => device.uuid)]),
-    [["m2", ["b"]], ["m1", ["a", "c"]], ["m3", []]],
+    [
+      ["m2", ["b"]],
+      ["m1", ["a", "c"]],
+      ["m3", []],
+    ],
   );
 });
 

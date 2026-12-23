@@ -18,18 +18,19 @@ flowchart TD
 ```
 
 <Callout type="info" title="El tráfico es independiente de los datos de sensores">
-Las estadísticas de tráfico cuentan paquetes. Un nodo puede generar un tráfico considerable en la malla sin informar de ningún canal de sensor.
+  Las estadísticas de tráfico cuentan paquetes. Un nodo puede generar un tráfico considerable en la malla sin informar
+  de ningún canal de sensor.
 </Callout>
 
 ## Enlaces de radio
 
 `GET /meshes/{id}/links` devuelve saltos dirigidos: `from_node` transmitió el paquete y `to_node` midió su SNR. Un enlace se registra por separado para cada método por el que se observó:
 
-| Método | Significado |
-| --- | --- |
-| `traceroute` | Un salto incluido en un traceroute |
-| `neighborinfo` | Un informe de vecinos |
-| `direct` | Un paquete recibido directamente del emisor |
+| Método         | Significado                                 |
+| -------------- | ------------------------------------------- |
+| `traceroute`   | Un salto incluido en un traceroute          |
+| `neighborinfo` | Un informe de vecinos                       |
+| `direct`       | Un paquete recibido directamente del emisor |
 
 Cada registro almacena el número de muestras, la suma de los valores de SNR, el último SNR y los instantes de la primera y la última observación. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
 

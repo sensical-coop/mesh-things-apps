@@ -1,5 +1,7 @@
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { routes } from "@/router";
-import { TermsPage } from "./page";
+
+const TermsPage = lazyRouteComponent(() => import("./page"), "TermsPage");
 
 export const legalTermsPage = {
   path: routes.terms,

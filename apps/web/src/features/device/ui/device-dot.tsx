@@ -1,5 +1,5 @@
 import { cx } from "@mtt/ui/utils";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 export type DeviceDotProps = {
   isGateway: boolean;
@@ -14,9 +14,13 @@ export type DeviceDotProps = {
 // token turns near-black and the dot vanishes on dark tiles. The plate keeps
 // translucent fills opaque; the outline lifts pale ones off tiles.
 export function DeviceDot({ isGateway, size = "sm", pulse = false, className }: DeviceDotProps): ReactElement {
+  // oxlint-disable-next-line shadcn/no-raw-colors -- the fixed gateway cyan described above.
   const fill = isGateway ? "bg-cyan-200" : "bg-accent-500";
   return (
-    <span className={cx("relative flex items-center justify-center", size === "sm" ? "size-3" : "size-4", className)} aria-hidden>
+    <span
+      className={cx("relative flex items-center justify-center", size === "sm" ? "size-3" : "size-4", className)}
+      aria-hidden
+    >
       {pulse ? (
         <span className={cx("absolute size-5 animate-ping rounded-full opacity-40 motion-reduce:hidden", fill)} />
       ) : null}

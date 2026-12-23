@@ -1,30 +1,32 @@
-import { MeshUpdate, type Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { MeshUpdate } from "@mtt/contracts";
+import type { Mesh } from "@mtt/contracts";
+import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
+import { TermsStanding } from "@mtt/domain/terms/status";
+import { termsStanding } from "@mtt/domain/terms/Terms";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useMe } from "@/features/auth/use-me";
-import { meshRepository } from "@/features/mesh/repository";
-import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
 import { DEFAULT_BROKER, meshTitle } from "@/features/mesh/model";
+import { meshRepository } from "@/features/mesh/repository";
+import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
+import { ProtocolField } from "@/features/mesh/ui/protocol-field";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
-import { termsStanding } from "@mtt/domain/terms/Terms";
-import { TermsStanding } from "@mtt/domain/terms/status";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { ProtocolField } from "@/features/mesh/ui/protocol-field";
-import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
+import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function EditMeshDialog({
   mesh,
@@ -140,18 +142,28 @@ export function EditMeshDialog({
       channel_id: channelId,
       is_public: form.get("is_public") === "on",
     };
-    if (psk !== "") body.psk_b64 = psk;
-    if (discoveryBlocked) return;
+    if (psk !== "") {
+      body.psk_b64 = psk;
+    }
+    if (discoveryBlocked) {
+      return;
+    }
     // Sent only on a change, so saving other fields isn't refused over a default PSK.
     const discover = form.get("discover_gateways") === "on";
-    if (discover !== (mesh.discover_gateways ?? false)) body.discover_gateways = discover;
+    if (discover !== (mesh.discover_gateways ?? false)) {
+      body.discover_gateways = discover;
+    }
     // Only a change redistributes the mesh to its gateways.
-    if (protocol !== null && protocol !== mesh.protocol) body.protocol = protocol;
+    if (protocol !== null && protocol !== mesh.protocol) {
+      body.protocol = protocol;
+    }
     if (canPickSource) {
       const picked = String(form.get("source_id") ?? DEFAULT_BROKER);
       const sourceId = picked === DEFAULT_BROKER ? null : picked;
       // Only a change moves the gateways, so an unchanged source isn't resent.
-      if (sourceId !== currentSource) body.source_id = sourceId;
+      if (sourceId !== currentSource) {
+        body.source_id = sourceId;
+      }
     }
     const parsed = MeshUpdate.safeParse(body);
     if (!parsed.success) {
@@ -248,8 +260,7 @@ export function EditMeshDialog({
             <p className="pl-7 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.mesh.editDialog.discoverGatewaysHint",
-                defaultMessage:
-                  "Register gateways automatically. Already discovered gateways are not removed if disabled.",
+                defaultMessage: "Gateways already discovered are not removed if you turn this off.",
               })}
             </p>
             {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
@@ -328,7 +339,9 @@ export function EditMeshDialog({
           defaultMessage: "Accept and save",
         })}
         onAccepted={(acceptance) => {
-          if (!awaitingTerms) return;
+          if (!awaitingTerms) {
+            return;
+          }
           update.mutate(
             acceptance
               ? {

@@ -1,6 +1,6 @@
 import type { Traceroute } from "@mtt/contracts";
 import type { ErrorType } from "@mtt/contracts/runtime";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import type { UseQueryResult } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -18,7 +18,7 @@ export function TraceroutePanel({
   nodeName,
   snr,
 }: {
-  traceroutes: UseQueryResult<Traceroute[], ErrorType<unknown>>;
+  traceroutes: UseQueryResult<Array<Traceroute>, ErrorType<unknown>>;
   limit: number;
   onMore: () => void;
   selected: number | null;
@@ -28,7 +28,9 @@ export function TraceroutePanel({
   snr: (value: number) => string;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  if (traceroutes.isPending) return <SkeletonRows rows={3} />;
+  if (traceroutes.isPending) {
+    return <SkeletonRows rows={3} />;
+  }
   if (!traceroutes.data?.length) {
     return (
       <StatusCopy>

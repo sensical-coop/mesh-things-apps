@@ -1,16 +1,10 @@
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const gateways = [
   {
@@ -54,7 +48,7 @@ export function LandingFeatures(): ReactElement {
   return (
     <section id="features" className="scroll-mt-24">
       <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-balance text-center text-title-1-medium tracking-tight text-text-primary sm:text-display-3-medium">
+        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.features.heading"
             defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
@@ -77,7 +71,7 @@ export function LandingFeatures(): ReactElement {
                   })}
                 </FrameDescription>
               </FrameHeader>
-              <FramePanel className="h-44 overflow-hidden p-0 [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+              <FramePanel className="h-44 overflow-hidden mask-b-from-72% p-0">
                 <LandingPacketFeed />
               </FramePanel>
             </Frame>
@@ -125,7 +119,7 @@ export function LandingFeatures(): ReactElement {
                 </FrameDescription>
               </FrameHeader>
               <FramePanel className="flex h-44 flex-col justify-end gap-3">
-                <p className="font-mono text-title-1-medium tabular-nums tracking-tight text-text-primary">22.4 °C</p>
+                <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
                 <p className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
                     id: "page.home.features.channels.sample",
@@ -136,8 +130,8 @@ export function LandingFeatures(): ReactElement {
                   {bars.map((h, i) => (
                     <span
                       key={`${h}-${i}`}
-                      className="min-w-0 flex-1 rounded-sm bg-accent-500/80"
-                      style={{ height: `${h}%` }}
+                      className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
+                      style={{ "--fill": `${h}%` }}
                     />
                   ))}
                 </div>

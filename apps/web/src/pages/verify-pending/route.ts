@@ -1,5 +1,7 @@
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { routes } from "@/router";
-import { VerifyPendingPage } from "./page";
+
+const VerifyPendingPage = lazyRouteComponent(() => import("./page"), "VerifyPendingPage");
 
 export const authVerifyPendingPage = {
   path: routes.verifyPending,

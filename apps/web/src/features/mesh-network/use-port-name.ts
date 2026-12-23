@@ -1,6 +1,6 @@
 import { defineMessages, useIntl } from "react-intl";
-import { humanize } from "@/lib/format";
 import { portnumLabel } from "@/features/mesh-network/model";
+import { humanize } from "@/lib/format";
 
 // The Meshtastic ports a mesh carries day to day; any other falls back to its name in words.
 const NAMES = defineMessages({
@@ -27,7 +27,9 @@ const NAMES = defineMessages({
 export function usePortName(): (name: string) => string {
   const { formatMessage } = useIntl();
   return (name) => {
-    if (Object.hasOwn(NAMES, name)) return formatMessage(NAMES[name as keyof typeof NAMES]);
+    if (Object.hasOwn(NAMES, name)) {
+      return formatMessage(NAMES[name as keyof typeof NAMES]);
+    }
     return humanize(portnumLabel(name));
   };
 }

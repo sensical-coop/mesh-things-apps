@@ -1,4 +1,4 @@
-import { useMap } from "@mtt/ui/components/ui/map";
+import { useMap } from "@mtt/ui/vendor/mapcn/map";
 import { useEffect, useRef } from "react";
 import type { LngLat } from "@/features/device/model";
 
@@ -10,7 +10,9 @@ export function FollowPoint({ point }: { point: LngLat | null }): null {
   const lat = point?.lat;
   const first = useRef(true);
   useEffect(() => {
-    if (!map || lng === undefined || lat === undefined) return;
+    if (!map || lng === undefined || lat === undefined) {
+      return;
+    }
     if (first.current) {
       first.current = false;
       return;

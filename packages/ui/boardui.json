@@ -1,13 +1,13 @@
 {
   "paths": {
-    "components": "src/components",
+    "components": "src/vendor/boardui",
     "utils": "src/utils",
     "hooks": "src/hooks",
     "styles": "src/boardui",
     "lib": "src"
   },
   "aliases": {
-    "components": "@mtt/ui/components",
+    "components": "@mtt/ui/vendor/boardui",
     "utils": "@mtt/ui/utils",
     "hooks": "@mtt/ui/hooks",
     "styles": "@mtt/ui/styles",

@@ -1,13 +1,13 @@
 import type { Mesh, SourceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { sourceTitle } from "@/features/source/model";
 
 export type MeshSourceLabelProps = {
   mesh: Pick<Mesh, "source_id">;
   /** The caller's own sources, to name the one the mesh uses. */
-  sources: readonly Pick<SourceRead, "id" | "label" | "server" | "topic">[];
+  sources: ReadonlyArray<Pick<SourceRead, "id" | "label" | "server" | "topic">>;
 };
 
 /**
@@ -16,7 +16,9 @@ export type MeshSourceLabelProps = {
  */
 export function MeshSourceLabel({ mesh, sources }: MeshSourceLabelProps): ReactElement {
   const { formatMessage } = useIntl();
-  if (mesh.source_id === undefined) return <span className="text-text-tertiary">—</span>;
+  if (mesh.source_id === undefined) {
+    return <span className="text-text-tertiary">—</span>;
+  }
   if (mesh.source_id === null) {
     return (
       <span className="text-text-secondary">

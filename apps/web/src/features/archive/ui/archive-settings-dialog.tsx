@@ -1,17 +1,18 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
+import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { deviceTitle } from "@/features/device/model";
+import { deviceRepository } from "@/features/device/repository";
+import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { useFormatters } from "@/hooks/use-formatters";
-import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceRepository } from "@/features/device/repository";
-import { deviceTitle } from "@/features/device/model";
 
 export type ArchiveSettingsDialogProps = {
   device: DeviceRead;
@@ -99,13 +100,6 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
             </p>
           ) : null}
         </div>
-        <p className="text-caption-1-regular text-text-tertiary">
-          {formatMessage({
-            id: "feature.archive.settingsDialog.terms",
-            defaultMessage:
-              "Store only the devices you need, and only while you need them.",
-          })}
-        </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}
         <div className={dialogActionsClass}>
           <Button type="button" variant="secondary" size="small" onClick={onClose}>

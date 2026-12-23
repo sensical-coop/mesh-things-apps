@@ -1,23 +1,19 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
-import { Textarea } from "@mtt/ui/components/ui/textarea";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { draftProblemMessage } from "@/features/blueprint/draft-problem-message";
-import {
-  draftFromVersion,
-  draftProblems,
-  emptyDraft,
-  versionBody,
-  type BlueprintDraft,
-} from "@/features/blueprint/model";
+import { draftFromVersion, draftProblems, emptyDraft, versionBody } from "@/features/blueprint/model";
+import type { BlueprintDraft } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { VersionEditor } from "@/features/blueprint/ui/version-editor";
 import { errorMessages, readApiError } from "@/lib/api-errors";
@@ -37,7 +33,7 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
   const [draft, setDraft] = useState<BlueprintDraft>(() =>
     blueprint ? draftFromVersion(blueprint.latest_version) : emptyDraft(),
   );
-  const [shown, setShown] = useState<string[]>([]);
+  const [shown, setShown] = useState<Array<string>>([]);
   const [nameError, setNameError] = useState<string | undefined>();
 
   function saved(blueprintId: string) {
@@ -49,7 +45,10 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     const { status, fields } = readApiError(error);
     if (status === 409) {
       setNameError(
-        formatMessage({ id: "feature.blueprint.dialog.nameTaken", defaultMessage: "You already have a blueprint with this name." }),
+        formatMessage({
+          id: "feature.blueprint.dialog.nameTaken",
+          defaultMessage: "You already have a blueprint with this name.",
+        }),
       );
       setShown([]);
       return;
@@ -59,7 +58,12 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     setShown(
       messages.length
         ? messages
-        : [formatMessage({ id: "feature.blueprint.dialog.failed", defaultMessage: "The blueprint was not saved. Try again." })],
+        : [
+            formatMessage({
+              id: "feature.blueprint.dialog.failed",
+              defaultMessage: "The blueprint was not saved. Try again.",
+            }),
+          ],
     );
   }
 
@@ -118,8 +122,7 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
             })
           : formatMessage({
               id: "feature.blueprint.dialog.createDescription",
-              defaultMessage:
-                "Once created, attach it to devices from their page, where calibrations are also added.",
+              defaultMessage: "Once created, attach it to devices from their page, where calibrations are also added.",
             })
       }
       onClose={onClose}

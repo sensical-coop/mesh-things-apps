@@ -1,10 +1,12 @@
-import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
-import { defineMessages, type MessageDescriptor, useIntl } from "react-intl";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import type { TermsLocale } from "@mtt/domain/terms/Terms";
-import { termsRepository, type RenewKind, type TermsRenewed } from "@/features/terms/repository";
+import { useMutation } from "@tanstack/react-query";
+import type { ReactElement } from "react";
+import { defineMessages, useIntl } from "react-intl";
+import type { MessageDescriptor } from "react-intl";
+import { termsRepository } from "@/features/terms/repository";
+import type { RenewKind, TermsRenewed } from "@/features/terms/repository";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
+import { formLevelMessage, readApiError } from "@/lib/api-errors";
 
 // A 502 means the terms were saved but what they pause could not be restarted.
 const RESUME_FAILED = defineMessages({
@@ -41,7 +43,7 @@ export function RenewTermsDialog<K extends RenewKind>({
   const renew = useMutation({
     mutationKey: ["terms", "renew", kind],
     mutationFn: ({ id, data }: { id: string; data: { terms_version: string; terms_locale: TermsLocale } }) =>
-      termsRepository.renew[kind](id, data) as Promise<TermsRenewed[K]>,
+      termsRepository.renew[kind](id, data),
     onSuccess: (renewed) => {
       onRenewed?.(renewed);
       close();
@@ -85,7 +87,10 @@ export function RenewTermsDialog<K extends RenewKind>({
             : failure.status === 502
               ? formatMessage(RESUME_FAILED[kind] as MessageDescriptor)
               : (formLevelMessage(renew.error) ??
-                formatMessage({ id: "feature.terms.renew.error", defaultMessage: "The terms were not renewed. Try again." }))
+                formatMessage({
+                  id: "feature.terms.renew.error",
+                  defaultMessage: "The terms were not renewed. Try again.",
+                }))
           : null
       }
     />

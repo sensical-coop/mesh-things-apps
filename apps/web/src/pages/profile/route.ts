@@ -1,5 +1,7 @@
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { routes } from "@/router";
-import { ProfilePage } from "./page";
+
+const ProfilePage = lazyRouteComponent(() => import("./page"), "ProfilePage");
 
 export const profilePage = {
   path: routes.consoleChild.profile,

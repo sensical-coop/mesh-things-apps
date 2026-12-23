@@ -18,18 +18,19 @@ flowchart TD
 ```
 
 <Callout type="info" title="Traffic is independent of sensor data">
-Traffic statistics count packets. A node can generate substantial traffic on the mesh without reporting any sensor channel.
+  Traffic statistics count packets. A node can generate substantial traffic on the mesh without reporting any sensor
+  channel.
 </Callout>
 
 ## Radio links
 
 `GET /meshes/{id}/links` returns directed hops: `from_node` transmitted the packet, and `to_node` measured its SNR. A link is recorded separately for each method by which it was observed:
 
-| Method | Meaning |
-| --- | --- |
-| `traceroute` | A hop listed in a traceroute |
-| `neighborinfo` | A neighbour report |
-| `direct` | A packet received directly from the sender |
+| Method         | Meaning                                    |
+| -------------- | ------------------------------------------ |
+| `traceroute`   | A hop listed in a traceroute               |
+| `neighborinfo` | A neighbour report                         |
+| `direct`       | A packet received directly from the sender |
 
 Each record stores the number of samples, the sum of SNR values, the latest SNR, and the first and last observation times. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
 

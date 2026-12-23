@@ -1,7 +1,7 @@
-import { cx } from "@mtt/ui/utils/cx";
 import type { DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { isSilent } from "@mtt/domain/shared/silence";
-import { type ReactElement } from "react";
+import { cx } from "@mtt/ui/utils/cx";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Flag } from "@/components/flag";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -9,8 +9,8 @@ import { COMPUTED_GROUP, moduleAnchorId } from "./device-detail";
 
 export type DeviceModuleStripProps = {
   /** The dashboard's sections, in order: one chip each, so every chip lands somewhere. */
-  sections: { key: string; title: string }[];
-  modules: DeviceTelemetryVariant[];
+  sections: Array<{ key: string; title: string }>;
+  modules: Array<DeviceTelemetryVariant>;
   device: Pick<DeviceRead, "reading_interval_seconds"> | undefined;
 };
 
@@ -21,7 +21,9 @@ export type DeviceModuleStripProps = {
 export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStripProps): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  if (!sections.length) return null;
+  if (!sections.length) {
+    return null;
+  }
 
   return (
     <nav aria-label={formatMessage({ id: "page.devices.detail.modules.title", defaultMessage: "Detected modules" })}>
@@ -42,7 +44,9 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
               <button
                 type="button"
                 onClick={() =>
-                  document.getElementById(moduleAnchorId(section.key))?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  document
+                    .getElementById(moduleAnchorId(section.key))
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
                 className={cx(
                   "inline-flex h-full items-center gap-2 rounded-full border border-separator-border py-1 ps-3 text-body-2-medium text-text-primary transition-colors hover:bg-background-secondary-default",

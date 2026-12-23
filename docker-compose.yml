@@ -5,6 +5,7 @@ services:
       dockerfile: docker/Dockerfile
       args:
         VITE_API_URL: ${VITE_API_URL}
+        VITE_CSRF_COOKIE_NAME: ${VITE_CSRF_COOKIE_NAME:-}
     restart: unless-stopped
     mem_limit: 256m
     ports:

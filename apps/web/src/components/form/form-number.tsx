@@ -4,8 +4,8 @@ import {
   NumberFieldGroup,
   NumberFieldIncrement,
   NumberFieldInput,
-} from "@mtt/ui/components/reui/number-field";
-import { type ReactElement } from "react";
+} from "@mtt/ui/vendor/reui/number-field";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 // No grouping: with it, Spanish reads "41.38" as 4138. Without it, either
@@ -50,7 +50,7 @@ export function FormNumber({
     >
       <NumberFieldGroup>
         <NumberFieldInput className="text-left" />
-        <NumberFieldDecrement className="rounded-none!" />
+        <NumberFieldDecrement className="rounded-none" />
         <NumberFieldIncrement />
       </NumberFieldGroup>
     </NumberField>

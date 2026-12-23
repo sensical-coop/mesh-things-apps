@@ -1,13 +1,15 @@
-import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { OperatorRequestCreate } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Textarea } from "@mtt/ui/components/ui/textarea";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
+import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
+import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
@@ -19,7 +21,6 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
-import { RouterButtonLink } from "@/components/router-button-link";
 
 /**
  * The profile's "Operator role" panel: operators get a way to their sources,
@@ -41,7 +42,9 @@ export function OperatorRolePanel(): ReactElement | null {
   const approved = mine.data?.status === OperatorRequestStatus.Approved;
   useEffect(() => {
     // Approved: the role changed, so refresh `me` and the Sources tab appears.
-    if (approved && !isOperator) void queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+    if (approved && !isOperator) {
+      void queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+    }
   }, [approved, isOperator, queryClient]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
@@ -53,7 +56,9 @@ export function OperatorRolePanel(): ReactElement | null {
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
-  if (!me || (!isOperator && !canRequest)) return null;
+  if (!me || (!isOperator && !canRequest)) {
+    return null;
+  }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -84,12 +89,15 @@ export function OperatorRolePanel(): ReactElement | null {
   return (
     <Frame className="shadow-card">
       <FrameHeader>
-        <FrameTitle>{formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}</FrameTitle>
+        <FrameTitle>
+          {formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}
+        </FrameTitle>
         <FrameDescription>
           {isOperator
             ? formatMessage({
                 id: "feature.operatorRequest.panel.operatorDescription",
-                defaultMessage: "You are currently an operator. An operator can bridge MQTT data into Mesh Things, forward it, and store data on the Parquet S3 archive.",
+                defaultMessage:
+                  "You are currently an operator. An operator can bridge MQTT data into Mesh Things, forward it, and store data on the Parquet S3 archive.",
               })
             : formatMessage({
                 id: "feature.operatorRequest.panel.memberDescription",
@@ -153,7 +161,8 @@ export function OperatorRolePanel(): ReactElement | null {
                     })}
                     hint={formatMessage({
                       id: "feature.operatorRequest.panel.reasonHint",
-                      defaultMessage: "Which broker and channel you want to bridge, and for which community. This will only be shown to superusers.",
+                      defaultMessage:
+                        "Which broker and channel you want to bridge, and for which community. This will only be shown to superusers.",
                     })}
                     error={errors.reason}
                   >
@@ -167,18 +176,24 @@ export function OperatorRolePanel(): ReactElement | null {
                           id: "feature.operatorRequest.panel.throttled",
                           defaultMessage: "Too many requests today. Try again tomorrow.",
                         })
-                      : formLevelMessage(create.error) ??
+                      : (formLevelMessage(create.error) ??
                         formatMessage({
                           id: "feature.operatorRequest.panel.error",
                           defaultMessage: "The request was not sent. Try again.",
-                        })}
+                        }))}
                   </StatusCopy>
                 ) : null}
                 <div className={dialogActionsClass}>
                   <Button type="submit" size="small" disabled={create.isPending}>
                     {create.isPending
-                      ? formatMessage({ id: "feature.operatorRequest.panel.sending", defaultMessage: "Sending request" })
-                      : formatMessage({ id: "feature.operatorRequest.panel.submit", defaultMessage: "Request operator role" })}
+                      ? formatMessage({
+                          id: "feature.operatorRequest.panel.sending",
+                          defaultMessage: "Sending request",
+                        })
+                      : formatMessage({
+                          id: "feature.operatorRequest.panel.submit",
+                          defaultMessage: "Request operator role",
+                        })}
                   </Button>
                 </div>
               </form>

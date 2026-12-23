@@ -6,7 +6,7 @@ import { deviceRepository } from "@/features/device/repository";
 export type TelemetryVariantOption = { value: string; label: string };
 
 /** The variant catalog as filter options; empty for visitors, who can't read it. */
-export function useTelemetryVariantOptions(): TelemetryVariantOption[] {
+export function useTelemetryVariantOptions(): Array<TelemetryVariantOption> {
   const { me } = useMe();
   const catalog = useQuery({ ...deviceRepository.variantCatalog(), enabled: me != null, retry: false });
   return useMemo(

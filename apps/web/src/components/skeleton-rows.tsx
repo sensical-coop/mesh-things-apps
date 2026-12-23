@@ -1,4 +1,4 @@
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 
 export function SkeletonRows({ rows = 3 }: { rows?: number }): ReactElement {
   return (

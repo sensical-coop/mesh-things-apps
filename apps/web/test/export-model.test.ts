@@ -1,10 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import {
-  pollInterval,
-  progressOf,
-  requestOf,
-} from "../src/features/export/model.ts";
+import { pollInterval, progressOf, requestOf } from "../src/features/export/model.ts";
 
 test("requestOf repeats a download, with its devices only when it had some", () => {
   assert.deepEqual(requestOf({ format: "csv", start: "2026-09-01", stop: "2026-09-02", node_ids: [7, 10] }), {

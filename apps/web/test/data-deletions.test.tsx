@@ -1,6 +1,6 @@
+import type { DataDeletion } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { DataDeletion } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MESH_ID, OTHER_MESH_ID, mesh, serveShell } from "./fixtures-data.ts";
@@ -33,8 +33,8 @@ function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
 }
 
 /** A superuser's session and an API holding `rows`, which filters them by `?status=`. */
-function serve(rows: DataDeletion[]) {
-  const asked: (string | null)[] = [];
+function serve(rows: Array<DataDeletion>) {
+  const asked: Array<string | null> = [];
   serveShell([mesh()]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ is_superuser: true, is_staff: true }))),
@@ -54,8 +54,17 @@ const rowOf = (text: string) => screen.getByText(text).closest("tr") as HTMLElem
 
 test("a pending deletion past its date is marked overdue; a future one is scheduled", async () => {
   const asked = serve([
-    deletion({ id: "50000000-0000-4000-8000-000000000001", delete_after: "2026-06-10T00:00:00Z", attempts: 2, last_error: "S3 timeout" }),
-    deletion({ id: "50000000-0000-4000-8000-000000000002", mesh_id: OTHER_MESH_ID, delete_after: "2026-06-20T00:00:00Z" }),
+    deletion({
+      id: "50000000-0000-4000-8000-000000000001",
+      delete_after: "2026-06-10T00:00:00Z",
+      attempts: 2,
+      last_error: "S3 timeout",
+    }),
+    deletion({
+      id: "50000000-0000-4000-8000-000000000002",
+      mesh_id: OTHER_MESH_ID,
+      delete_after: "2026-06-20T00:00:00Z",
+    }),
   ]);
   renderApp("/console/data-deletions");
 

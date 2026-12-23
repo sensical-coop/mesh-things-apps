@@ -7,7 +7,10 @@ export const ProtocolStatus = {
 export type ProtocolStatus = (typeof ProtocolStatus)[keyof typeof ProtocolStatus];
 
 /** Whether a mesh can be declared on a version: not past its sunset, unless it is already on it. */
-export function isChoosableProtocol(protocol: { version: string; status: ProtocolStatus }, current: string | null | undefined): boolean {
+export function isChoosableProtocol(
+  protocol: { version: string; status: ProtocolStatus },
+  current: string | null | undefined,
+): boolean {
   return protocol.status !== ProtocolStatus.Sunset || protocol.version === current;
 }
 
@@ -17,7 +20,9 @@ function compareProtocols(a: string, b: string): number {
   const right = b.split(".").map(Number);
   for (let i = 0; i < Math.max(left.length, right.length); i++) {
     const diff = (left[i] ?? 0) - (right[i] ?? 0);
-    if (diff !== 0) return diff;
+    if (diff !== 0) {
+      return diff;
+    }
   }
   return 0;
 }
@@ -41,9 +46,15 @@ export function protocolMismatch(device: {
   firmwareProtocol?: string | null;
   mismatch: boolean;
 }): ProtocolMismatch | null {
-  if (!device.mismatch) return null;
+  if (!device.mismatch) {
+    return null;
+  }
   const { observedProtocol: observed, firmwareProtocol: firmware } = device;
-  if (observed === UNSUPPORTED_PROTOCOL || firmware === UNSUPPORTED_PROTOCOL) return { kind: "unsupported" };
-  if (firmware && compareProtocols(firmware, device.protocol) < 0) return { kind: "behind", version: firmware };
+  if (observed === UNSUPPORTED_PROTOCOL || firmware === UNSUPPORTED_PROTOCOL) {
+    return { kind: "unsupported" };
+  }
+  if (firmware && compareProtocols(firmware, device.protocol) < 0) {
+    return { kind: "behind", version: firmware };
+  }
   return { kind: "ahead", version: observed ?? firmware ?? device.protocol };
 }

@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 120,
+  "sortImports": { "newlinesBetween": false },
+  "sortPackageJson": { "sortScripts": true },
+  "ignorePatterns": [
+    "pnpm-lock.yaml",
+    "docs/openapi.json",
+    "packages/contracts/src/generated/**",
+    "**/routeTree.gen.ts",
+    "packages/ui/src/vendor/**"
+  ]
+}

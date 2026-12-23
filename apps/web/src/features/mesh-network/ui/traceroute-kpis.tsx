@@ -1,6 +1,7 @@
 import type { Traceroute } from "@mtt/contracts";
 import { RiCheckDoubleLine, RiNodeTree, RiRouteLine } from "@remixicon/react";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { tracerouteSummary } from "../model";
@@ -13,7 +14,7 @@ export function TracerouteKpis({
   nodeName,
 }: {
   /** Undefined while they load. */
-  traceroutes: Traceroute[] | undefined;
+  traceroutes: Array<Traceroute> | undefined;
   nodeName: (node: number) => string;
 }): ReactElement {
   const { formatMessage, formatNumber, formatList } = useIntl();
@@ -26,12 +27,18 @@ export function TracerouteKpis({
       <Kpi
         className={PANEL}
         icon={RiCheckDoubleLine}
-        label={formatMessage({ id: "page.meshes.detail.topology.kpi.answered", defaultMessage: "Traceroutes answered" })}
+        label={formatMessage({
+          id: "page.meshes.detail.topology.kpi.answered",
+          defaultMessage: "Traceroutes answered",
+        })}
         value={summary?.total ? formatNumber(summary.complete / summary.total, { style: "percent" }) : dash}
         hint={
           summary?.total
             ? formatMessage(
-                { id: "page.meshes.detail.topology.kpi.answeredHint", defaultMessage: "{complete} of the last {total}" },
+                {
+                  id: "page.meshes.detail.topology.kpi.answeredHint",
+                  defaultMessage: "{complete} of the last {total}",
+                },
                 { complete: summary.complete, total: summary.total },
               )
             : undefined
@@ -66,7 +73,10 @@ export function TracerouteKpis({
           busiest && summary
             ? [
                 formatMessage(
-                  { id: "page.meshes.detail.topology.kpi.busiestHint", defaultMessage: "On {routes} of {total} routes" },
+                  {
+                    id: "page.meshes.detail.topology.kpi.busiestHint",
+                    defaultMessage: "On {routes} of {total} routes",
+                  },
                   { routes: busiest.routes, total: summary.total },
                 ),
                 next.length

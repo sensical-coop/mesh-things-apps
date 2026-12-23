@@ -1,18 +1,24 @@
 import type { DeviceMeasurement, LatestReading } from "@mtt/contracts";
-import { PanelFrame } from "@/components/panel-frame";
-import { type ReactElement, useState } from "react";
+import { formatUnit } from "@mtt/domain/measurement/unit";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
+import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import type {
+  DeviceMeasurementsQueryResult,
+  DeviceQueryResult,
+  DeviceTelemetryVariantsQueryResult,
+} from "@/features/device/queries";
+import { PostprocessingsPanel } from "@/features/postprocessing/ui/postprocessings-panel";
 import { useFormatters } from "@/hooks/use-formatters";
-import { formatUnit } from "@mtt/domain/measurement/unit";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { channelShortName, isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
-import type { DeviceMeasurementsQueryResult, DeviceQueryResult, DeviceTelemetryVariantsQueryResult } from "@/features/device/queries";
-import { PostprocessingsPanel } from "@/features/postprocessing/ui/postprocessings-panel";
 import { ChannelDetail } from "./channel-detail";
-import { type MeasurementGroup, TelemetryVariantFrame } from "./telemetry-variant-frame";
+import { TelemetryVariantFrame } from "./telemetry-variant-frame";
+import type { MeasurementGroup } from "./telemetry-variant-frame";
 import { useChartControls } from "./use-chart-controls";
 
 /** What the device sends and what is derived from it: variants with their ranges and alarms, then postprocessings. */
@@ -32,7 +38,7 @@ export function DeviceProcessingTab({
   canArchive: boolean;
   meshOwnerId: string | undefined;
   /** The device's latest reading per channel, for the chart dialog's headline value. */
-  latest: LatestReading[];
+  latest: Array<LatestReading>;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatValue, formatWhen } = useFormatters();
@@ -40,11 +46,13 @@ export function DeviceProcessingTab({
   const { range, resolution, agg } = useChartControls();
   // The channel whose chart dialog is open.
   const [charted, setCharted] = useState<DeviceMeasurement | null>(null);
-  const chartedReading = charted ? latest.find((reading) => reading.channel === charted.measurement_type.channel) : undefined;
+  const chartedReading = charted
+    ? latest.find((reading) => reading.channel === charted.measurement_type.channel)
+    : undefined;
   const chartedUnit = formatUnit(chartedReading?.unit ?? charted?.measurement_type.native_unit);
   const seenRows = seen.data ?? [];
   // A variant whose only channels are quality diagnostics has nothing chartable to show, so it gets no rows.
-  const groups: MeasurementGroup[] = [
+  const groups: Array<MeasurementGroup> = [
     ...(variants.data ?? []).map((variant) => ({
       key: variant.id,
       variant,

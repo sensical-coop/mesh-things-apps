@@ -1,6 +1,6 @@
+import type { FilterOperatorLabels } from "@mtt/ui/vendor/reui/filters/filters-operators";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
-import type { FilterOperatorLabels } from "@mtt/ui/components/reui/filters/filters-operators";
 
 export function useTranslatedFilterOperatorLabels(): FilterOperatorLabels {
   const { formatMessage } = useIntl();

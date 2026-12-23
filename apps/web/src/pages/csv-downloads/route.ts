@@ -1,5 +1,7 @@
+import { lazyRouteComponent } from "@tanstack/react-router";
 import { routes } from "@/router";
-import { CsvDownloadsPage } from "./page";
+
+const CsvDownloadsPage = lazyRouteComponent(() => import("./page"), "CsvDownloadsPage");
 
 export const csvDownloadsPage = {
   path: routes.consoleChild.csvDownloads,

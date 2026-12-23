@@ -1,8 +1,9 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { deviceRoleLabel, type DeviceRoleLabels } from "../model";
+import { deviceRoleLabel } from "../model";
+import type { DeviceRoleLabels } from "../model";
 
 export type DeviceRoleBadgeProps = {
   device: Pick<DeviceRead, "role" | "is_gateway">;

@@ -13,9 +13,9 @@
   "iconLibrary": "lucide",
   "rtl": false,
   "aliases": {
-    "components": "#components",
+    "components": "#vendor",
     "utils": "#lib/utils",
-    "ui": "#components/ui",
+    "ui": "#vendor/shadcn",
     "lib": "#lib",
     "hooks": "#hooks"
   },

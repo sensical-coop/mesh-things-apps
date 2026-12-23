@@ -1,6 +1,7 @@
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { TermsStanding } from "@mtt/domain/terms/status";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { RouterButtonLink } from "@/components/router-button-link";
 import { useMe } from "@/features/auth/use-me";
 import { meshTermsStanding } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -8,7 +9,6 @@ import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { routes } from "@/router";
-import { RouterButtonLink } from "@/components/router-button-link";
 
 /**
  * Across the console: meshes of the owner's that stopped storing data because
@@ -51,7 +51,9 @@ export function TermsBanner(): ReactElement | null {
             href: routes.profile,
           }
         : null;
-  if (!shown) return null;
+  if (!shown) {
+    return null;
+  }
   return (
     <div
       role="alert"

@@ -1,16 +1,17 @@
 import type { DeviceMeasurement, DevicePostprocessing, PostprocessingBlueprint } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { DERIVED_PREFIX, PREFIX_PATTERN } from "@mtt/domain/blueprint/refs";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { DERIVED_PREFIX, PREFIX_PATTERN } from "@mtt/domain/blueprint/refs";
 import { versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
@@ -25,9 +26,9 @@ const UNBOUND = "__none__";
 
 export type PostprocessingDialogProps = {
   deviceUuid: string;
-  measurements: readonly DeviceMeasurement[];
+  measurements: ReadonlyArray<DeviceMeasurement>;
   /** Attach: the blueprints this device may run. */
-  blueprints: readonly PostprocessingBlueprint[];
+  blueprints: ReadonlyArray<PostprocessingBlueprint>;
   /** Given: rewire it or move it to another version. Absent: attach a blueprint. */
   postprocessing?: DevicePostprocessing;
   onClose: () => void;
@@ -46,7 +47,7 @@ export function PostprocessingDialog({
   const [versionNumber, setVersionNumber] = useState<number | null>(postprocessing?.blueprint_version ?? null);
   const [bindings, setBindings] = useState<Record<string, string>>(() => ({ ...postprocessing?.input_bindings }));
   const [prefix, setPrefix] = useState(postprocessing?.output_prefix ?? "");
-  const [messages, setMessages] = useState<string[]>([]);
+  const [messages, setMessages] = useState<Array<string>>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const versions = useQuery({
     ...blueprintRepository.versions(blueprintId),
@@ -73,13 +74,19 @@ export function PostprocessingDialog({
       return;
     }
     // Field errors show under their field; everything else (DRF's bare lists, `problems`) goes below the form.
-    const rest = typeof error === "object" && error !== null ? Object.entries(error).filter(([key]) => !FIELDS.includes(key)) : [];
+    const rest =
+      typeof error === "object" && error !== null ? Object.entries(error).filter(([key]) => !FIELDS.includes(key)) : [];
     const general = errorMessages(Object.fromEntries(rest));
     const shownInField = FIELDS.some((key) => key in fields);
     setMessages(
       general.length || shownInField
         ? general
-        : [formatMessage({ id: "feature.postprocessing.dialog.failed", defaultMessage: "Nothing was saved. Try again." })],
+        : [
+            formatMessage({
+              id: "feature.postprocessing.dialog.failed",
+              defaultMessage: "Nothing was saved. Try again.",
+            }),
+          ],
     );
   }
 
@@ -88,13 +95,17 @@ export function PostprocessingDialog({
   const pending = attach.isPending || update.isPending;
 
   function bindingValue(slot: string): string {
-    if (slot in bindings) return bindings[slot] || UNBOUND;
+    if (slot in bindings) {
+      return bindings[slot] || UNBOUND;
+    }
     return postprocessing ? UNBOUND : AUTO;
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!version) return;
+    if (!version) {
+      return;
+    }
     if (!PREFIX_PATTERN.test(prefix)) {
       setFieldErrors({
         output_prefix: formatMessage({
@@ -112,8 +123,11 @@ export function PostprocessingDialog({
     const inputBindings: Record<string, string | null> = {};
     for (const { slot } of version.inputs) {
       const value = bindingValue(slot);
-      if (value === UNBOUND) inputBindings[slot] = null;
-      else if (value !== AUTO) inputBindings[slot] = value;
+      if (value === UNBOUND) {
+        inputBindings[slot] = null;
+      } else if (value !== AUTO) {
+        inputBindings[slot] = value;
+      }
     }
     const body = {
       blueprint_version: version.number,
@@ -169,7 +183,10 @@ export function PostprocessingDialog({
                 name="blueprint_id"
                 required
                 value={blueprintId}
-                placeholder={formatMessage({ id: "feature.postprocessing.dialog.blueprintPlaceholder", defaultMessage: "Choose a blueprint" })}
+                placeholder={formatMessage({
+                  id: "feature.postprocessing.dialog.blueprintPlaceholder",
+                  defaultMessage: "Choose a blueprint",
+                })}
                 items={blueprints.map((row) => ({ label: row.name, value: row.id }))}
                 onValueChange={(value) => {
                   setBlueprintId(value);
@@ -193,7 +210,10 @@ export function PostprocessingDialog({
                   value: String(row.number),
                   label:
                     index === 0
-                      ? formatMessage({ id: "feature.postprocessing.dialog.versionLatest", defaultMessage: "v{number} (latest)" }, { number: row.number })
+                      ? formatMessage(
+                          { id: "feature.postprocessing.dialog.versionLatest", defaultMessage: "v{number} (latest)" },
+                          { number: row.number },
+                        )
                       : `v${row.number}`,
                 }))}
                 onValueChange={(value) => setVersionNumber(Number(value))}
@@ -221,16 +241,27 @@ export function PostprocessingDialog({
                           value: AUTO,
                           label: input.default_channel
                             ? formatMessage(
-                                { id: "feature.postprocessing.dialog.slotAuto", defaultMessage: "Automatic ({channel})" },
+                                {
+                                  id: "feature.postprocessing.dialog.slotAuto",
+                                  defaultMessage: "Automatic ({channel})",
+                                },
                                 { channel: input.default_channel },
                               )
-                            : formatMessage({ id: "feature.postprocessing.dialog.slotAutoNone", defaultMessage: "Automatic (no default)" }),
+                            : formatMessage({
+                                id: "feature.postprocessing.dialog.slotAutoNone",
+                                defaultMessage: "Automatic (no default)",
+                              }),
                         },
                       ]),
-                  { value: UNBOUND, label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }) },
+                  {
+                    value: UNBOUND,
+                    label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }),
+                  },
                   ...channels.map((row) => ({ value: row.id, label: channelLabel(row) })),
                 ]}
-                onValueChange={(value) => setBindings((current) => ({ ...current, [input.slot]: value === UNBOUND ? "" : value }))}
+                onValueChange={(value) =>
+                  setBindings((current) => ({ ...current, [input.slot]: value === UNBOUND ? "" : value }))
+                }
               />
             </FormField>
           ))}
@@ -259,10 +290,14 @@ export function PostprocessingDialog({
           {version ? (
             <FormField
               id="postprocessing-tolerance"
-              label={formatMessage({ id: "feature.postprocessing.dialog.tolerance", defaultMessage: "Join tolerance (s)" })}
+              label={formatMessage({
+                id: "feature.postprocessing.dialog.tolerance",
+                defaultMessage: "Join tolerance (s)",
+              })}
               hint={formatMessage({
                 id: "feature.postprocessing.dialog.toleranceHint",
-                defaultMessage: "Maximum time difference between two inputs in different measurements for them to be combined. Blank: half the device's reading interval, or 30s.",
+                defaultMessage:
+                  "Maximum time difference between two inputs in different measurements for them to be combined. Blank: half the device's reading interval, or 30s.",
               })}
               error={fieldErrors.tolerance_seconds}
             >

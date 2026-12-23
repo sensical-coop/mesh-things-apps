@@ -1,6 +1,6 @@
+import type { OperatorRequest, OperatorRequestAdmin, OperatorRequestDecision } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { OperatorRequest, OperatorRequestAdmin, OperatorRequestDecision } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { mesh, operatorRequest, serveShell } from "./fixtures-data.ts";
@@ -11,9 +11,9 @@ import { API, server } from "./server.ts";
 const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 
 /** A superuser's session and an API holding `requests`, which filters them by `?status=`. */
-function serveAdmin(requests: OperatorRequestAdmin[], decide?: () => Response) {
-  const asked: (string | null)[] = [];
-  const decisions: { id: string; body: OperatorRequestDecision }[] = [];
+function serveAdmin(requests: Array<OperatorRequestAdmin>, decide?: () => Response) {
+  const asked: Array<string | null> = [];
+  const decisions: Array<{ id: string; body: OperatorRequestDecision }> = [];
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(superuser())),
     http.get(`${API}/operator-requests`, ({ request }) => {
@@ -53,13 +53,15 @@ test("approving sends the decision and the note", async () => {
   await user.type(await screen.findByLabelText("Note to the requester"), "Welcome aboard");
   await user.click(screen.getByRole("button", { name: "Approve and make operator" }));
 
-  await expect.poll(() => decisions).toEqual([
-    { id: "40000000-0000-4000-8000-000000000001", body: { decision: "approve", note: "Welcome aboard" } },
-  ]);
+  await expect
+    .poll(() => decisions)
+    .toEqual([{ id: "40000000-0000-4000-8000-000000000001", body: { decision: "approve", note: "Welcome aboard" } }]);
 });
 
 test("rejecting sends a reject decision, with the note optional", async () => {
-  const { decisions } = serveAdmin([operatorRequest()], () => HttpResponse.json(operatorRequest({ status: "rejected" })));
+  const { decisions } = serveAdmin([operatorRequest()], () =>
+    HttpResponse.json(operatorRequest({ status: "rejected" })),
+  );
   renderApp("/console/operator-requests");
   const user = userEvent.setup();
 
@@ -83,7 +85,12 @@ test("a request someone else already decided shows the conflict", async () => {
 test("decided requests offer no approve or reject", async () => {
   const { asked } = serveAdmin([
     operatorRequest(),
-    operatorRequest({ id: "40000000-0000-4000-8000-000000000002", status: "approved", owner_name: "Bo", owner_email: "bo@example.test" }),
+    operatorRequest({
+      id: "40000000-0000-4000-8000-000000000002",
+      status: "approved",
+      owner_name: "Bo",
+      owner_email: "bo@example.test",
+    }),
   ]);
   renderApp("/console/operator-requests");
   const user = userEvent.setup();
@@ -92,7 +99,7 @@ test("decided requests offer no approve or reject", async () => {
 
   const approvedRow = (await screen.findByText("Bo")).closest("tr") as HTMLElement;
   expect(within(approvedRow).queryByRole("button")).toBeNull();
-  expect(within((screen.getByText("Ada").closest("tr")) as HTMLElement).getAllByRole("button")).toHaveLength(2);
+  expect(within(screen.getByText("Ada").closest("tr") as HTMLElement).getAllByRole("button")).toHaveLength(2);
   expect(asked).toContain("all");
 });
 
@@ -125,7 +132,7 @@ test.each([
 
 // The member's side: the profile's "Operator role" panel.
 function serveMember(mine: OperatorRequest | null, post?: () => Response) {
-  const sent: unknown[] = [];
+  const sent: Array<unknown> = [];
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/owners/me/operator-request`, () =>

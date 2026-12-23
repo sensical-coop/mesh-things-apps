@@ -1,10 +1,10 @@
 import type { Terms } from "@mtt/contracts";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode } from "react";
-import { useIntl } from "react-intl";
 import type { TermsKind } from "@mtt/domain/terms/Terms";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { Link } from "@tanstack/react-router";
+import type { ReactElement, ReactNode } from "react";
+import { useIntl } from "react-intl";
 import { splitLinks } from "@/lib/text-links";
 import { routes } from "@/router";
 
@@ -18,7 +18,7 @@ export type TermsChecklistProps = {
   idPrefix: string;
 };
 
-const linkClass = "underline underline-offset-2 text-accent-500";
+const linkClass = "underline underline-offset-2 text-accent-600";
 
 /** The statements the API served, one checkbox each, and its footnote. */
 export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: TermsChecklistProps): ReactElement {
@@ -39,6 +39,7 @@ export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: Te
                 {splitLinks(statement.text).map((segment, index) =>
                   segment.href ? (
                     <a
+                      // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- segments of a fixed string never reorder
                       key={index}
                       href={segment.href}
                       target="_blank"

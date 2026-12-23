@@ -1,4 +1,5 @@
-import { getTheme, THEME_EVENT, type Theme } from "@mtt/ui/theme";
+import { getTheme, THEME_EVENT } from "@mtt/ui/theme";
+import type { Theme } from "@mtt/ui/theme";
 import { useSyncExternalStore } from "react";
 
 function subscribeTheme(onStoreChange: () => void): () => void {

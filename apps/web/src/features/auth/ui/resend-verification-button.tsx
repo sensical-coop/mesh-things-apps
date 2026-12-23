@@ -1,11 +1,12 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { secondsUntilResendAllowed } from "@mtt/domain/owner/verification";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { useRefreshMe } from "@/features/auth/queries";
 import { authRepository } from "@/features/auth/repository";
-import { secondsUntilResendAllowed } from "@mtt/domain/owner/verification";
 
 export function ResendVerificationButton({ sentAt }: { sentAt: string | null }): ReactElement {
   const { formatMessage } = useIntl();

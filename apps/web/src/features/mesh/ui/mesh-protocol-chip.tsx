@@ -1,7 +1,7 @@
 import type { Mesh } from "@mtt/contracts";
 import { ProtocolStatus } from "@mtt/domain/mesh/protocol";
-import { Chip } from "@mtt/ui/components/base/badges/chip";
-import { type ReactElement } from "react";
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 export type MeshProtocolChipProps = {
@@ -11,8 +11,15 @@ export type MeshProtocolChipProps = {
 /** The mesh's Meshtastic version, tinted once that version is on its way out. */
 export function MeshProtocolChip({ mesh }: MeshProtocolChipProps): ReactElement | null {
   const { formatMessage } = useIntl();
-  if (!mesh.protocol) return null;
-  const color = mesh.protocol_status === ProtocolStatus.Sunset ? "rose" : mesh.protocol_status === ProtocolStatus.Deprecated ? "orange" : "neutral";
+  if (!mesh.protocol) {
+    return null;
+  }
+  const color =
+    mesh.protocol_status === ProtocolStatus.Sunset
+      ? "rose"
+      : mesh.protocol_status === ProtocolStatus.Deprecated
+        ? "orange"
+        : "neutral";
   return (
     <Chip variant="caption" color={color} className="rounded-full">
       {formatMessage(

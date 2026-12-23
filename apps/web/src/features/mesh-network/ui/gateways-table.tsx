@@ -1,6 +1,12 @@
 import type { DeviceRead, MeshGatewayTraffic } from "@mtt/contracts";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiBroadcastLine, RiPercentLine, RiRouterLine, RiSignalTowerLine, RiArrowRightDownLine } from "@remixicon/react";
+import {
+  RiBroadcastLine,
+  RiPercentLine,
+  RiRouterLine,
+  RiSignalTowerLine,
+  RiArrowRightDownLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -15,7 +21,7 @@ export function GatewaysTable({
   gateways,
   byUuid,
 }: {
-  gateways: MeshGatewayTraffic[];
+  gateways: Array<MeshGatewayTraffic>;
   byUuid: Map<string, DeviceRead>;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
@@ -34,7 +40,10 @@ export function GatewaysTable({
       cell: (info) => <TrafficNodeLink node={info.row.original} byUuid={byUuid} />,
     }),
     col.accessor("receptions", {
-      header: formatMessage({ id: "page.meshes.detail.network.gateways.columns.receptions", defaultMessage: "Receptions" }),
+      header: formatMessage({
+        id: "page.meshes.detail.network.gateways.columns.receptions",
+        defaultMessage: "Receptions",
+      }),
       meta: { icon: RiBroadcastLine, align: "end" },
       cell: (info) => <span className="tabular-nums">{formatNumber(info.getValue())}</span>,
     }),
@@ -70,7 +79,10 @@ export function GatewaysTable({
       columns={columns}
       getRowId={(row) => String(row.node_id)}
       {...tableLabels}
-      empty={formatMessage({ id: "page.meshes.detail.network.gateways.none", defaultMessage: "No gateway heard packets in this range." })}
+      empty={formatMessage({
+        id: "page.meshes.detail.network.gateways.none",
+        defaultMessage: "No gateway heard packets in this range.",
+      })}
     />
   );
 }

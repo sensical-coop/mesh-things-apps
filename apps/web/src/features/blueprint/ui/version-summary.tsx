@@ -1,7 +1,7 @@
 import type { BlueprintVersion } from "@mtt/contracts";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { DERIVED_PREFIX, parseRef } from "@mtt/domain/blueprint/refs";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { formatParam, stringMap, valueMap } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
@@ -17,8 +17,12 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
 
   function refText(ref: string): string {
     const parsed = parseRef(ref);
-    if (parsed?.kind === "slot") return parsed.slot;
-    if (parsed?.kind === "step") return `${parsed.key}.${parsed.output}`;
+    if (parsed?.kind === "slot") {
+      return parsed.slot;
+    }
+    if (parsed?.kind === "step") {
+      return `${parsed.key}.${parsed.output}`;
+    }
     return ref;
   }
 
@@ -34,7 +38,10 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
               <li key={input.slot} className="text-body-regular text-text-primary">
                 <span className="font-mono">{input.slot}</span>
                 {input.default_channel ? (
-                  <span className="text-text-tertiary"> ← <span className="font-mono">{input.default_channel}</span></span>
+                  <span className="text-text-tertiary">
+                    {" "}
+                    ← <span className="font-mono">{input.default_channel}</span>
+                  </span>
                 ) : null}
               </li>
             ))}
@@ -56,13 +63,13 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
             const outputs = Object.values(stringMap(step.outputs));
             return (
               <li key={step.key} className="flex min-w-0 flex-col gap-0.5 text-body-regular text-text-primary">
-                <p className="min-w-0 break-words">
-                  <span className="tabular-nums text-text-tertiary">{index + 1}. </span>
+                <p className="min-w-0 wrap-break-word">
+                  <span className="text-text-tertiary tabular-nums">{index + 1}. </span>
                   <span className="font-mono">{step.key}</span>
                   <span className="text-text-tertiary"> · </span>
                   <span className="text-text-secondary">{algorithmName(step.function_name)}</span>
                 </p>
-                <p className="min-w-0 break-words pl-4 text-caption-1-regular text-text-secondary">
+                <p className="min-w-0 pl-4 text-caption-1-regular wrap-break-word text-text-secondary">
                   {formatMessage(
                     { id: "feature.blueprint.summary.flow", defaultMessage: "Inputs: {inputs}. Outputs: {outputs}" },
                     {
@@ -72,7 +79,7 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
                   )}
                 </p>
                 {params.length ? (
-                  <p className="min-w-0 break-words pl-4 font-mono text-caption-1-regular text-text-tertiary">
+                  <p className="min-w-0 pl-4 font-mono text-caption-1-regular wrap-break-word text-text-tertiary">
                     {params.map(([name, value]) => `${name}=${formatParam(value)}`).join("  ")}
                   </p>
                 ) : null}

@@ -38,8 +38,8 @@
   --color-fd-card: var(--color-background-secondary-default);
   --color-fd-card-foreground: var(--color-text-primary);
   --color-fd-border: var(--color-separator-border);
-  --color-fd-primary: var(--oa-primary);
-  --color-fd-primary-foreground: var(--color-text-white);
+  --color-fd-primary: var(--oa-primary-text);
+  --color-fd-primary-foreground: var(--oa-on-primary);
   --color-fd-secondary: var(--oa-secondary);
   --color-fd-secondary-foreground: var(--color-text-primary);
   --color-fd-accent: var(--color-background-primary-hover);
@@ -54,7 +54,8 @@
   color: var(--color-fd-foreground);
 }
 
-.docs-portal #nd-sidebar a,
+/* Fumadocs ids, matched as attributes so they weigh like a class. */
+.docs-portal [id="nd-sidebar"] a,
 .docs-portal button {
   border-radius: calc(infinity * 1px);
 }
@@ -64,7 +65,7 @@
 }
 
 @media (width >= 48rem) {
-  .docs-portal #nd-page-panel {
+  .docs-portal [id="nd-page-panel"] {
     border-radius: 24px;
     corner-shape: squircle;
     box-shadow: var(--shadow-card);

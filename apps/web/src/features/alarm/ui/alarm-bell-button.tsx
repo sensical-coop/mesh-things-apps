@@ -1,6 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiBellLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
 
@@ -23,7 +24,10 @@ export function AlarmBellButton({
         variant="secondary"
         iconOnly
         leadingIcon={RiBellLine}
-        aria-label={formatMessage({ id: "feature.alarm.bellButton.label", defaultMessage: "Alarms for {label}" }, { label })}
+        aria-label={formatMessage(
+          { id: "feature.alarm.bellButton.label", defaultMessage: "Alarms for {label}" },
+          { label },
+        )}
         onClick={() => setOpen(true)}
       />
       {open ? (

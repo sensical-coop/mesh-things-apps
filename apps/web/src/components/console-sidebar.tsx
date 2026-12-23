@@ -1,6 +1,7 @@
 import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ConsoleNav } from "@/components/console-nav";
 import { ConsolePrefs } from "@/components/console-prefs";
@@ -45,7 +46,9 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
   }, []);
 
   useEffect(() => {
-    if (mobile) return;
+    if (mobile) {
+      return;
+    }
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "b" && (event.metaKey || event.ctrlKey)) {
         event.preventDefault();
@@ -65,7 +68,7 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
       data-collapsed={collapsed ? "true" : "false"}
       className={cx(
         "group/sidebar relative flex h-full shrink-0 flex-col gap-3 bg-rail text-foreground-icon-secondary",
-        "duration-300 ease-(--ease-morph) motion-safe:transition-[width]",
+        "duration-300 ease-morph motion-safe:transition-width",
         mobile
           ? "oa-squircle w-full border border-separator-border p-3"
           : "w-64 px-3 py-4 data-[collapsed=true]:w-16 data-[collapsed=true]:px-3.5",
@@ -75,16 +78,21 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
         to={routes.meshes}
         onClick={onClose}
         aria-label="Mesh Things"
-        className="flex items-center gap-2 rounded-2lg p-1 outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0"
+        className="-mx-1 flex items-center gap-2 rounded-2lg p-1 outline-hidden group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <img src="/brand/snscl-b-p-square.svg" alt="" aria-hidden className="size-8 shrink-0 rounded-sm dark:hidden" />
-        <img src="/brand/snscl-w-p-square.svg" alt="" aria-hidden className="hidden size-8 shrink-0 rounded-sm dark:block" />
+        <img
+          src="/brand/snscl-w-p-square.svg"
+          alt=""
+          aria-hidden
+          className="hidden size-8 shrink-0 rounded-sm dark:block"
+        />
         <SidebarLabel>
           <span className="text-body-medium whitespace-nowrap text-text-primary">Mesh Things</span>
         </SidebarLabel>
       </Link>
 
-      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none]">
+      <div className="-mx-1 min-h-0 flex-1 scrollbar-none overflow-y-auto px-1">
         <ConsoleNav sections={sections} collapsed={collapsed} onNavigate={onClose} />
       </div>
 
@@ -95,7 +103,9 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
     </aside>
   );
 
-  if (mobile) return rail;
+  if (mobile) {
+    return rail;
+  }
   return (
     <div className="relative h-full">
       {rail}
@@ -106,7 +116,7 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
         title={toggleLabel}
         aria-expanded={!collapsed}
         onClick={() => persistOpen(!open)}
-        className="group/toggle absolute start-full top-1/2 ms-0.5 flex h-12 w-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        className="group/toggle absolute inset-s-full top-1/2 ms-0.5 flex h-12 w-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <span
           aria-hidden

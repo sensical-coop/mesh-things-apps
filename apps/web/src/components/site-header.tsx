@@ -1,14 +1,15 @@
-import { BrandMark } from "@mtt/ui/components/brand";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
-import { routes } from "@/router";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
+import { useTheme } from "@mtt/ui/hooks/use-theme";
 import { toggleTheme } from "@mtt/ui/theme";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiMoonLine, RiSunLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
-import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { useTheme } from "@mtt/ui/hooks/use-theme";
+import { routes } from "@/router";
 
 /** Sticky top bar of the public pages: logo, docs, language, theme, sign in. `nav` sits next to the logo. */
 export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
@@ -24,9 +25,8 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
   }, []);
 
   return (
-    <header data-scrolled={scrolled} className="landing-header-morph group sticky top-0 z-sticky h-16 w-full px-4 sm:h-20 sm:px-6">
-      <div className="landing-header-pill relative mx-auto flex h-14 w-full max-w-full items-center justify-between px-0 sm:h-16 sm:max-w-4xl sm:px-4">
-        <span aria-hidden className="glass-noise absolute inset-0 rounded-full" />
+    <header data-scrolled={scrolled} className="group sticky top-0 z-sticky h-16 w-full px-4 sm:h-20 sm:px-6">
+      <div className="relative mx-auto flex h-14 w-full max-w-full items-center justify-between px-0 sm:h-16 sm:max-w-4xl sm:px-4">
         <div className="relative z-10 flex items-center gap-7">
           <Link
             to={routes.home}
@@ -40,7 +40,7 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
         <div className="relative z-10 flex items-center gap-2">
           <a
             href={routes.docs}
-            className="rounded-full px-2 py-2 text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="rounded-full p-2 text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
           </a>

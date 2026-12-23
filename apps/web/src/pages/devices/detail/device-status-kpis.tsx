@@ -1,10 +1,10 @@
 import type { DeviceQualityResponse, DeviceRead } from "@mtt/contracts";
 import { RiAlarmWarningLine, RiCheckboxCircleLine, RiFocus3Line, RiStackLine, RiTimeLine } from "@remixicon/react";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
-import { useDetectorName } from "@/hooks/use-detector-name";
 import { deviceLastSeen } from "@/features/device/model";
+import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
 
 const PANEL = "bg-background-secondary-default";
@@ -60,7 +60,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
         value={quality ? formatNumber(quality.points_ingested) : dash}
         hint={
           quality
-            ? formatMessage({ id: "page.devices.detail.status.kpi.pointsHint", defaultMessage: "Ingested in the last 24 hours" })
+            ? formatMessage({
+                id: "page.devices.detail.status.kpi.pointsHint",
+                defaultMessage: "Ingested in the last 24 hours",
+              })
             : undefined
         }
       />
@@ -77,7 +80,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
                   id: "page.devices.detail.status.kpi.inRangeHint",
                   defaultMessage: "Of the hours it reported, without a range alarm",
                 })
-              : formatMessage({ id: "page.devices.detail.status.kpi.inRangeNone", defaultMessage: "No hours reported yet" })
+              : formatMessage({
+                  id: "page.devices.detail.status.kpi.inRangeNone",
+                  defaultMessage: "No hours reported yet",
+                })
         }
       />
       <Kpi
@@ -90,7 +96,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
             ? undefined
             : fired.length
               ? fired.map(([detector, count]) => `${detectorName(detector)} ${formatNumber(count)}`).join(" · ")
-              : formatMessage({ id: "page.devices.detail.status.kpi.alarmsNone", defaultMessage: "None in the last 24 hours" })
+              : formatMessage({
+                  id: "page.devices.detail.status.kpi.alarmsNone",
+                  defaultMessage: "None in the last 24 hours",
+                })
         }
       />
     </div>

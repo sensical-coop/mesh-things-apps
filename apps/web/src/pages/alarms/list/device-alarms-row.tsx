@@ -1,27 +1,28 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
-import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
 import { cx } from "@mtt/ui/utils/cx";
-import { type ReactElement, useMemo } from "react";
+import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { TableCard } from "@/components/table-card";
 import { alarmVariantGroups } from "@/features/alarm/model";
-import { useDetectorName } from "@/hooks/use-detector-name";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
+import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { useDetectorName } from "@/hooks/use-detector-name";
 import { routes } from "@/router";
-import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 
 const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-[inset_0_-1px_0_var(--color-separator-border),inset_-1px_0_0_var(--color-separator-border)] last:shadow-[inset_0_-1px_0_var(--color-separator-border)]";
+  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
-  variants: readonly TelemetryVariantRead[];
+  variants: ReadonlyArray<TelemetryVariantRead>;
   expanded: boolean;
   onToggle: () => void;
 };
@@ -34,10 +35,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
   const measurements = useDeviceMeasurementsQuery(device.uuid, expanded);
-  const groups = useMemo(
-    () => alarmVariantGroups(measurements.data ?? [], variants),
-    [measurements.data, variants],
-  );
+  const groups = useMemo(() => alarmVariantGroups(measurements.data ?? [], variants), [measurements.data, variants]);
   const channelsId = `alarm-channels-${device.uuid}`;
 
   return (
@@ -46,7 +44,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-full text-start text-body-medium text-text-primary outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="inline-flex min-w-0 items-center gap-1.5 rounded-full text-start text-body-medium text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             aria-expanded={expanded}
             aria-controls={channelsId}
             onClick={onToggle}
@@ -56,7 +54,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
             ) : (
               <RiArrowRightSLine className="size-4 shrink-0" aria-hidden />
             )}
-            <span className="min-w-0 break-words">{deviceTitle(device)}</span>
+            <span className="min-w-0 wrap-break-word">{deviceTitle(device)}</span>
           </button>
           <DeviceKindBadge isGateway={device.is_gateway} />
         </div>
@@ -88,14 +86,14 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
           ) : null}
           {groups.map((group) => (
             <div key={group.key} className="flex flex-col gap-2">
-              <h4 className="min-w-0 text-caption-1-medium break-words text-text-secondary">
+              <h4 className="min-w-0 text-caption-1-medium wrap-break-word text-text-secondary">
                 {group.title ?? formatMessage({ id: "page.alarms.list.otherVariant", defaultMessage: "Other" })}
               </h4>
               <TableCard className="oa-arrive">
-                <table className="w-full min-w-[32rem] table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
+                <table className="w-full min-w-lg table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
-                      <th className={cx(headClass, "w-72 break-words")}>
+                      <th className={cx(headClass, "w-72 wrap-break-word")}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiText aria-hidden className="size-3.5 shrink-0" />
                           {formatMessage({ id: "page.alarms.list.columns.measurement", defaultMessage: "Measurement" })}
@@ -104,7 +102,10 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                       <th className={headClass}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
-                          {formatMessage({ id: "page.alarms.list.columns.detectors", defaultMessage: "Active detectors" })}
+                          {formatMessage({
+                            id: "page.alarms.list.columns.detectors",
+                            defaultMessage: "Active detectors",
+                          })}
                         </span>
                       </th>
                       <th className={cx(headClass, "text-end")}>
@@ -118,7 +119,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                   <tbody>
                     {group.channels.map((channel) => (
                       <tr key={channel.key} className="text-text-primary hover:bg-background-primary-hover">
-                        <td className="h-8 w-72 px-3.5 py-0 align-middle break-words">{channel.label}</td>
+                        <td className="h-8 w-72 px-3.5 py-0 align-middle wrap-break-word">{channel.label}</td>
                         <td className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary">
                           {channel.detectors.length
                             ? channel.detectors.map(detectorName).join(", ")

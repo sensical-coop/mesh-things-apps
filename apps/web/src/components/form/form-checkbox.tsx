@@ -1,6 +1,6 @@
-import { Field, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { type ReactElement } from "react";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import type { ReactElement } from "react";
 
 export function FormCheckbox({
   id,
@@ -30,7 +30,9 @@ export function FormCheckbox({
       </FieldLabel>
     </Field>
   );
-  if (!hint) return field;
+  if (!hint) {
+    return field;
+  }
   return (
     <div className="flex flex-col gap-1">
       {field}

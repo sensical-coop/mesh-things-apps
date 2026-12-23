@@ -1,7 +1,13 @@
-import type { DeviceRead } from "@mtt/contracts";
 import assert from "node:assert/strict";
+import type { DeviceRead } from "@mtt/contracts";
 import { test } from "vitest";
-import { MESH_STATUS_RANK, meshAttention, meshStatus, meshTermsStanding, meshTitle } from "../src/features/mesh/model.ts";
+import {
+  MESH_STATUS_RANK,
+  meshAttention,
+  meshStatus,
+  meshTermsStanding,
+  meshTitle,
+} from "../src/features/mesh/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
 
 test("meshTitle falls back to the channel id", () => {
@@ -11,7 +17,12 @@ test("meshTitle falls back to the channel id", () => {
 
 test("meshTermsStanding: only a default-broker mesh the caller may see has mesh terms", () => {
   const now = new Date("2026-09-26T00:00:00Z");
-  const own = { source_id: null, terms_accepted_version: "meshes-2026-09", terms_expires_at: "2027-09-26T00:00:00Z", paused_at: null };
+  const own = {
+    source_id: null,
+    terms_accepted_version: "meshes-2026-09",
+    terms_expires_at: "2027-09-26T00:00:00Z",
+    paused_at: null,
+  };
   assert.equal(meshTermsStanding(own, "meshes-2026-09", now), "ok");
   assert.equal(meshTermsStanding({ ...own, paused_at: "2026-09-20T00:00:00Z" }, "meshes-2026-09", now), "lapsed");
   assert.equal(meshTermsStanding({ ...own, terms_accepted_version: null }, "meshes-2026-09", now), "none");
@@ -24,7 +35,12 @@ test("meshTermsStanding: only a default-broker mesh the caller may see has mesh 
 test("meshStatus covers every state the Status column shows", () => {
   const now = new Date("2026-09-26T00:00:00Z");
   const ctx = { termsEnforced: true, currentTermsVersion: "meshes-2026-09", sourceStatus: undefined, now };
-  const own = { source_id: null, terms_accepted_version: "meshes-2026-09", terms_expires_at: "2027-09-26T00:00:00Z", paused_at: null };
+  const own = {
+    source_id: null,
+    terms_accepted_version: "meshes-2026-09",
+    terms_expires_at: "2027-09-26T00:00:00Z",
+    paused_at: null,
+  };
   const kind = (mesh: object, extra: object = {}) => meshStatus({ ...own, ...mesh }, { ...ctx, ...extra }).kind;
 
   assert.equal(kind({}), "active");
@@ -47,7 +63,9 @@ test("meshStatus covers every state the Status column shows", () => {
 });
 
 test("the Status column sorts the most urgent first", () => {
-  const order = Object.entries(MESH_STATUS_RANK).sort((a, b) => a[1] - b[1]).map(([k]) => k);
+  const order = Object.entries(MESH_STATUS_RANK)
+    .sort((a, b) => a[1] - b[1])
+    .map(([k]) => k);
   assert.deepEqual(order.slice(0, 2), ["scheduledForDeletion", "sourcePaused"]);
   assert.deepEqual(order.slice(-2), ["active", "hidden"]);
 });
@@ -76,7 +94,7 @@ test("meshAttention names what wants a look", () => {
     ],
     now,
   );
-  const uuids = (list: DeviceRead[]) => list.map((d) => d.uuid);
+  const uuids = (list: Array<DeviceRead>) => list.map((d) => d.uuid);
 
   // A silent gateway is down however long ago it went; a node only counts as news within the day.
   assert.deepEqual(uuids(attention.gatewaysDown), ["gateway-down"]);

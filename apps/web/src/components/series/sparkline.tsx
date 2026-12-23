@@ -1,5 +1,6 @@
-import { EChartsAreaChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-area-chart";
 import type { Point } from "@mtt/contracts";
+import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ReactElement } from "react";
 import { fillTimeGaps } from "@/components/series/fill-gaps";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -13,7 +14,7 @@ export function Sparkline({
   unit,
   className = "h-10 w-full",
 }: {
-  points: Point[];
+  points: Array<Point>;
   label: string;
   windowMs: number | null;
   /** Shown after each value in the tooltip. */
@@ -25,11 +26,22 @@ export function Sparkline({
     points.map((point) => ({ time: point.time, value: asNumber(point.value) })),
     windowMs,
   );
-  if (data.filter((row) => row.value !== null).length < 2) return null;
-  const config: ChartConfig = { value: { label, colors: { light: ["var(--oa-primary)"], dark: ["var(--oa-primary)"] } } };
+  if (data.filter((row) => row.value !== null).length < 2) {
+    return null;
+  }
+  const config: ChartConfig = {
+    value: { label, colors: { light: ["var(--oa-primary)"], dark: ["var(--oa-primary)"] } },
+  };
 
   return (
-    <EChartsAreaChart data={data} config={config} xDataKey="time" className={className} curveType="monotone" animation={false}>
+    <EChartsAreaChart
+      data={data}
+      config={config}
+      xDataKey="time"
+      className={className}
+      curveType="monotone"
+      animation={false}
+    >
       <EChartsAreaChart.Tooltip
         labelFormatter={(value) => formatWhen(value)}
         valueFormatter={(value) => `${formatValue(value)}${unit ? ` ${unit}` : ""}`}

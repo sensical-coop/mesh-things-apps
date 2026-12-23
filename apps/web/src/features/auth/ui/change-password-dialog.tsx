@@ -1,9 +1,10 @@
 import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
@@ -23,7 +24,9 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
 
   // Dismissing while a change is in flight would let its late response land on a later opening.
   function close() {
-    if (change.isPending) return;
+    if (change.isPending) {
+      return;
+    }
     setErrors({});
     change.reset();
     onClose();

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "vitest";
 import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
+import { test } from "vitest";
 
 const hill: Record<string, string> = { label: "Hill", status: "active", source: "default", devices: "true" };
 const get = (field: string) => hill[field];
@@ -8,7 +8,10 @@ const get = (field: string) => hill[field];
 test("a bare value or an unknown operator matches as is, and an empty scalar doesn't narrow", () => {
   assert.equal(matchesListQuery(get, "source=default"), true);
   assert.equal(matchesListQuery(get, "source=custom"), false);
-  assert.equal(matchesListQuery((field) => (field === "label" ? "nope:x" : undefined), "label=nope:x"), true);
+  assert.equal(
+    matchesListQuery((field) => (field === "label" ? "nope:x" : undefined), "label=nope:x"),
+    true,
+  );
   assert.equal(matchesListQuery(get, "label=contains:"), true);
   assert.equal(matchesListQuery(get, "label=empty:"), false);
 });
@@ -35,7 +38,7 @@ test("listQueryBoolean reduces a filter to the bare boolean the API takes", () =
 });
 
 test("matchesListQuery matches a multi-valued field as a set", () => {
-  const variants: Record<string, string[]> = { telemetry_variant: ["env", "air"] };
+  const variants: Record<string, Array<string>> = { telemetry_variant: ["env", "air"] };
   const getList = (field: string) => variants[field];
   assert.equal(matchesListQuery(getList, "telemetry_variant=has_any_of:air|power"), true);
   assert.equal(matchesListQuery(getList, "telemetry_variant=has_all_of:env|air"), true);
@@ -43,5 +46,8 @@ test("matchesListQuery matches a multi-valued field as a set", () => {
   assert.equal(matchesListQuery(getList, "telemetry_variant=has_none_of:env"), false);
   assert.equal(matchesListQuery(getList, "telemetry_variant=has_none_of:power"), true);
   assert.equal(matchesListQuery(getList, "telemetry_variant=empty:"), false);
-  assert.equal(matchesListQuery(() => [], "telemetry_variant=empty:"), true);
+  assert.equal(
+    matchesListQuery(() => [], "telemetry_variant=empty:"),
+    true,
+  );
 });

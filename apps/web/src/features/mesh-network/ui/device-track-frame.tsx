@@ -1,16 +1,17 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Map, MapControls, MapMarker, MapRoute, MarkerContent } from "@mtt/ui/components/ui/map";
+import { Map, MapControls, MapMarker, MapRoute, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useMemo } from "react";
+import { useMemo } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { PanelFrame } from "@/components/panel-frame";
 import { FitToPoints } from "@/components/map/map-fit";
-import { DeviceMapPin } from "@/features/device/ui/map-pin";
+import { PanelFrame } from "@/components/panel-frame";
 import { deviceTitle } from "@/features/device/model";
+import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { readingsRepository } from "@/features/readings/repository";
-import { positionTrack } from "../model";
 import { tokenColor } from "@/lib/token-color";
+import { positionTrack } from "../model";
 import { useStatsRange } from "./stats-range-bar";
 
 /** Where a device reported itself over the range, as a track ending at its latest position; nothing if it never did. */
@@ -25,9 +26,11 @@ export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactEleme
     const channel = (name: string) => series.find((s) => s.channel === `position.${name}`)?.points ?? [];
     return positionTrack(channel("latitude"), channel("longitude"));
   }, [positions.data]);
-  const last = track[track.length - 1];
+  const last = track.at(-1);
   // Most sensor nodes have no GPS: a frame that only says so is noise.
-  if (!last) return null;
+  if (!last) {
+    return null;
+  }
 
   return (
     <PanelFrame
@@ -42,11 +45,17 @@ export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactEleme
       flush
     >
       <div className="oa-arrive oa-squircle-inset relative h-80 overflow-hidden">
-        <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="h-full w-full">
+        <Map center={last} zoom={12} unsupported={<MapUnsupported />} className="size-full">
           <MapControls />
           <FitToPoints points={track.map(([lng, lat]) => ({ lng, lat }))} />
           {track.length > 1 ? (
-            <MapRoute id="track" coordinates={track} color={tokenColor("--oa-primary", "#ff495f")} width={3} interactive={false} />
+            <MapRoute
+              id="track"
+              coordinates={track}
+              color={tokenColor("--oa-primary", "#ff495f")}
+              width={3}
+              interactive={false}
+            />
           ) : null}
           <MapMarker longitude={last[0]} latitude={last[1]}>
             <MarkerContent>

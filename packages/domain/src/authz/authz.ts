@@ -8,13 +8,19 @@ export type Owned = { ownerId: string };
 
 /** Inverse of the HTTP flags: a superuser outranks staff, which outranks the operator flag. */
 export function roleFromFlags(flags: { isSuperuser: boolean; isStaff: boolean; role: "member" | "operator" }): Role {
-  if (flags.isSuperuser) return "superuser";
-  if (flags.isStaff) return "staff";
+  if (flags.isSuperuser) {
+    return "superuser";
+  }
+  if (flags.isStaff) {
+    return "staff";
+  }
   return flags.role === "operator" ? "operator" : "owner";
 }
 
 export function canWriteMesh(actor: Principal, mesh: Owned): boolean {
-  if (!actor.isActive) return false;
+  if (!actor.isActive) {
+    return false;
+  }
   return actor.role === "superuser" || mesh.ownerId === actor.id;
 }
 
@@ -23,7 +29,9 @@ export type Shareable = { ownerId: string | null; isPublic: boolean };
 
 /** Its owner; a blueprint whose owner was deleted is left to superusers. */
 export function canWriteBlueprint(actor: Principal, blueprint: Shareable): boolean {
-  if (!actor.isActive) return false;
+  if (!actor.isActive) {
+    return false;
+  }
   return actor.role === "superuser" || (blueprint.ownerId !== null && blueprint.ownerId === actor.id);
 }
 
@@ -38,7 +46,9 @@ export function canManageSources(actor: Principal): boolean {
 
 /** The archive itself: superusers, or the mesh's owner while an operator. */
 export function canReadArchive(actor: Principal, mesh: Owned): boolean {
-  if (!actor.isActive) return false;
+  if (!actor.isActive) {
+    return false;
+  }
   return actor.role === "superuser" || (actor.role === "operator" && mesh.ownerId === actor.id);
 }
 

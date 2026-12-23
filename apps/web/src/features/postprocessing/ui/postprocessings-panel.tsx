@@ -1,15 +1,16 @@
 import type { DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { PanelFrame } from "@/components/panel-frame";
+import { canAttachBlueprint } from "@mtt/domain/authz/authz";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiAddLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { useMe } from "@/features/auth/use-me";
-import { canAttachBlueprint } from "@mtt/domain/authz/authz";
 import { principalOf } from "@/features/auth/principal";
+import { useMe } from "@/features/auth/use-me";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { BackfillDialog } from "@/features/postprocessing/ui/backfill-dialog";
@@ -21,7 +22,7 @@ import { PostprocessingItem } from "@/features/postprocessing/ui/postprocessing-
 export type PostprocessingsPanelProps = {
   deviceUuid: string;
   meshOwnerId: string;
-  measurements: readonly DeviceMeasurement[];
+  measurements: ReadonlyArray<DeviceMeasurement>;
   canEdit: boolean;
 };
 
@@ -31,7 +32,12 @@ type Open =
   | null;
 
 /** The blueprints attached to a device. */
-export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, canEdit }: PostprocessingsPanelProps): ReactElement | null {
+export function PostprocessingsPanel({
+  deviceUuid,
+  meshOwnerId,
+  measurements,
+  canEdit,
+}: PostprocessingsPanelProps): ReactElement | null {
   const { formatMessage } = useIntl();
   const { me } = useMe();
   const attached = useQuery(postprocessingRepository.list(deviceUuid));
@@ -49,7 +55,9 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
   });
   const rows = attached.data ?? [];
   // A viewer of a public mesh sees what runs, but only an editor can add to an empty list.
-  if (!canEdit && attached.data && rows.length === 0) return null;
+  if (!canEdit && attached.data && rows.length === 0) {
+    return null;
+  }
 
   return (
     <>
@@ -57,11 +65,18 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
         title={formatMessage({ id: "feature.postprocessing.panel.title", defaultMessage: "Postprocessing" })}
         description={formatMessage({
           id: "feature.postprocessing.panel.description",
-          defaultMessage: "Blueprints that derive new channels from this device's readings. Raw readings remain unchanged.",
+          defaultMessage:
+            "Blueprints that derive new channels from this device's readings. Raw readings remain unchanged.",
         })}
         action={
           canEdit ? (
-            <Button type="button" size="xs" variant="secondary" leadingIcon={RiAddLine} onClick={() => setOpen({ kind: "attach" })}>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              leadingIcon={RiAddLine}
+              onClick={() => setOpen({ kind: "attach" })}
+            >
               {formatMessage({ id: "feature.postprocessing.panel.attach", defaultMessage: "Attach blueprint" })}
             </Button>
           ) : undefined
@@ -80,7 +95,8 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
           <StatusCopy>
             {formatMessage({
               id: "feature.postprocessing.panel.empty",
-              defaultMessage: "No blueprint attached. Attach a blueprint to derive channels such as a dew point or a calibrated concentration.",
+              defaultMessage:
+                "No blueprint attached. Attach a blueprint to derive channels such as a dew point or a calibrated concentration.",
             })}
           </StatusCopy>
         ) : null}
@@ -132,7 +148,12 @@ export function PostprocessingsPanel({ deviceUuid, meshOwnerId, measurements, ca
         />
       ) : null}
       {open?.kind === "backfill" ? (
-        <BackfillDialog deviceUuid={deviceUuid} postprocessing={open.postprocessing} canEdit={canEdit} onClose={() => setOpen(null)} />
+        <BackfillDialog
+          deviceUuid={deviceUuid}
+          postprocessing={open.postprocessing}
+          canEdit={canEdit}
+          onClose={() => setOpen(null)}
+        />
       ) : null}
       <DetachPostprocessingDialog
         deviceUuid={deviceUuid}

@@ -1,16 +1,12 @@
-import type {
-  DeviceMeasurement,
-  DeviceRead,
-  DeviceTelemetryVariant,
-  DevicesListParams,
-} from "@mtt/contracts";
+import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant, DevicesListParams } from "@mtt/contracts";
 import type { ErrorType } from "@mtt/contracts/runtime";
-import { type UseQueryResult, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
+import type { UseQueryResult } from "@tanstack/react-query";
 import { deviceRepository } from "./repository";
 
 export type DeviceQueryResult = UseQueryResult<DeviceRead, ErrorType<unknown>>;
-export type DeviceMeasurementsQueryResult = UseQueryResult<DeviceMeasurement[], ErrorType<unknown>>;
-export type DeviceTelemetryVariantsQueryResult = UseQueryResult<DeviceTelemetryVariant[], ErrorType<unknown>>;
+export type DeviceMeasurementsQueryResult = UseQueryResult<Array<DeviceMeasurement>, ErrorType<unknown>>;
+export type DeviceTelemetryVariantsQueryResult = UseQueryResult<Array<DeviceTelemetryVariant>, ErrorType<unknown>>;
 
 export function useDevicesQuery(params?: DevicesListParams) {
   return useQuery(deviceRepository.list(params));

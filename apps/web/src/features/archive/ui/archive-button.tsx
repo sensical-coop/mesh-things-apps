@@ -1,11 +1,12 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
 import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArchiveFill, RiArchiveLine } from "@remixicon/react";
-import { type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { deviceTitle } from "@/features/device/model";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
+import { deviceTitle } from "@/features/device/model";
 
 export type ArchiveButtonProps = {
   device: DeviceRead;
@@ -33,7 +34,7 @@ export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
         variant="secondary"
         iconOnly
         leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
-        className={cx(archived && "text-accent-500")}
+        className={cx(archived && "text-accent-600")}
         aria-label={label}
         title={label}
         onClick={() => setOpen(true)}

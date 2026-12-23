@@ -1,11 +1,12 @@
-import { EChartsAreaChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-area-chart";
-import { type ReactElement } from "react";
-import { useIntl } from "react-intl";
 import type { Point } from "@mtt/contracts";
-import { asNumber, timeSpanMs } from "@/lib/format";
-import { useFormatters } from "@/hooks/use-formatters";
-import { StatusCopy } from "@/components/status-copy";
+import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
 import { fillTimeGaps } from "@/components/series/fill-gaps";
+import { StatusCopy } from "@/components/status-copy";
+import { useFormatters } from "@/hooks/use-formatters";
+import { asNumber, timeSpanMs } from "@/lib/format";
 
 // A computed channel takes the purple of its "Computed" chip; the token follows the theme.
 const COMPUTED_COLOR = "var(--color-status-purple-text)";
@@ -32,7 +33,7 @@ export function SeriesPlot({
   partialLast = false,
   onZoom,
 }: {
-  points: Point[];
+  points: Array<Point>;
   seriesLabel: string;
   windowMs?: number | null;
   /** Shown after each value in the tooltip. */

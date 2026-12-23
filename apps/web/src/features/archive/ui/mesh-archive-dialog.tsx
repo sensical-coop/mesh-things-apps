@@ -1,15 +1,16 @@
 import type { Mesh } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { type MeshArchiveState, devicesToSwitch } from "@/features/archive/model";
+import { devicesToSwitch } from "@/features/archive/model";
+import type { MeshArchiveState } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshArchiveDialogProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
@@ -35,7 +36,9 @@ export function MeshArchiveDialog({ mesh, state, open, onClose }: MeshArchiveDia
       return results.filter((result) => result.status === "rejected").length;
     },
     onSuccess: (failed) => {
-      if (failed === 0) onClose();
+      if (failed === 0) {
+        onClose();
+      }
     },
   });
   const busy = apply.isPending || !devices.data;
@@ -63,12 +66,6 @@ export function MeshArchiveDialog({ mesh, state, open, onClose }: MeshArchiveDia
             id: "feature.archive.meshDialog.hint",
             defaultMessage:
               "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
-          })}
-        </p>
-        <p className="text-caption-1-regular text-text-tertiary">
-          {formatMessage({
-            id: "feature.archive.settingsDialog.terms",
-            defaultMessage: "Store only the devices you need, and only while you need them.",
           })}
         </p>
         {apply.data ? (

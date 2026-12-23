@@ -1,7 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArrowLeftLine, RiRefreshLine } from "@remixicon/react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router";
@@ -14,7 +14,7 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactElement 
   const { formatMessage } = useIntl();
   return (
     <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
-      <h1 className="text-title-2-medium tracking-tight text-text-primary">
+      <h1 className="text-title-2-medium text-text-primary">
         {formatMessage({ id: "routeError.title", defaultMessage: "This page couldn't be shown" })}
       </h1>
       <p className="max-w-prose text-body-regular text-text-secondary">

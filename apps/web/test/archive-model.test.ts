@@ -70,7 +70,10 @@ test("duckdbCommand fills in credentials, path-style and no TLS on a plain HTTP 
   assert.match(sql, /ENDPOINT 'localhost:9000'/);
   assert.match(sql, /URL_STYLE 'path'/);
   assert.match(sql, /USE_SSL false/);
-  assert.match(sql, /read_parquet\('s3:\/\/meshtastic-telemetry\/telemetry\/mesh_id=m1\/dt=\*\/hour=\*\/data\.parquet'/);
+  assert.match(
+    sql,
+    /read_parquet\('s3:\/\/meshtastic-telemetry\/telemetry\/mesh_id=m1\/dt=\*\/hour=\*\/data\.parquet'/,
+  );
 });
 
 test("duckdbCommand leaves the endpoint to DuckDB on AWS, and uses placeholders before credentials", () => {
@@ -104,7 +107,10 @@ test("groupByDay puts the newest day first and adds up each day", () => {
 test("duckdbExportCommand copies every hour into one local file", () => {
   const sql = duckdbExportCommand(credentials, credentials.prefix, "brook.parquet");
   assert.match(sql, /CREATE SECRET archive/);
-  assert.match(sql, /COPY \(SELECT \* FROM read_parquet\('s3:\/\/meshtastic-telemetry\/telemetry\/mesh_id=m1\/dt=\*\/hour=\*\/data\.parquet', hive_partitioning = true\) ORDER BY dt, hour\)/);
+  assert.match(
+    sql,
+    /COPY \(SELECT \* FROM read_parquet\('s3:\/\/meshtastic-telemetry\/telemetry\/mesh_id=m1\/dt=\*\/hour=\*\/data\.parquet', hive_partitioning = true\) ORDER BY dt, hour\)/,
+  );
   assert.match(sql, /TO 'brook\.parquet' \(FORMAT parquet\);/);
 });
 
@@ -117,7 +123,6 @@ test("awsCliCommand exports the session and copies the mesh's folder", () => {
   assert.match(awsCliCommand(credentials, credentials.prefix, "it's"), /'it'\\''s'/);
 });
 
-
 test("a mesh's title becomes a plain file name, with a fallback when nothing is left", () => {
   assert.equal(meshSlug("Barcelona Mesh!"), "barcelona-mesh");
   assert.equal(meshSlug("¡¡!!"), "mesh");
@@ -129,6 +134,12 @@ test("devicesToSwitch leaves out devices already there and those it can't change
     { id: "b", archive_enabled: false },
     { id: "c", archive_enabled: undefined },
   ];
-  assert.deepEqual(devicesToSwitch(devices, true).map((d) => d.id), ["b"]);
-  assert.deepEqual(devicesToSwitch(devices, false).map((d) => d.id), ["a"]);
+  assert.deepEqual(
+    devicesToSwitch(devices, true).map((d) => d.id),
+    ["b"],
+  );
+  assert.deepEqual(
+    devicesToSwitch(devices, false).map((d) => d.id),
+    ["a"],
+  );
 });

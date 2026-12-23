@@ -3,22 +3,24 @@
 #   docker build -f docker/Dockerfile --build-arg VITE_API_URL=http://localhost \
 #     -t mtt-web-local .
 #   docker run --rm -p 5174:80 mtt-web-local
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 ENV NODE_OPTIONS=--max-old-space-size=2048
-RUN corepack enable
+# Node 25 and later ship without corepack, so pnpm comes from npm, pinned to packageManager.
+RUN npm install -g pnpm@10.6.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 # `pnpm install` runs the root `prepare` script, which installs the git hooks and skips without git.
 COPY scripts ./scripts
 COPY apps/web ./apps/web
 COPY packages ./packages
-RUN corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile
+RUN pnpm install --frozen-lockfile
 ARG VITE_API_URL
 ENV VITE_API_URL=$VITE_API_URL
+ARG VITE_CSRF_COOKIE_NAME
+ENV VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME
 RUN pnpm --filter web build
 
-FROM node:22-alpine
+FROM node:26-alpine
 WORKDIR /app
 COPY --from=build /app/apps/web/.output ./.output
 ENV NODE_ENV=production

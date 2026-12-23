@@ -1,5 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { MapPopup } from "@mtt/ui/components/ui/map";
+import { MapPopup } from "@mtt/ui/vendor/mapcn/map";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -16,7 +16,7 @@ export function DeviceStackPopup({
 }: {
   lng: number;
   lat: number;
-  devices: DeviceRead[];
+  devices: Array<DeviceRead>;
   onClose: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();

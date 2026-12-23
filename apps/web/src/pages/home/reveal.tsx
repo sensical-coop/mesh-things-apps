@@ -1,5 +1,6 @@
 import { cx } from "@mtt/ui/utils";
-import { type ReactElement, type ReactNode, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export function LandingReveal({
   children,
@@ -14,10 +15,14 @@ export function LandingReveal({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) {
+      return;
+    }
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
+        if (!entry?.isIntersecting) {
+          return;
+        }
         el.setAttribute("data-inview", "");
         observer.disconnect();
       },
@@ -28,7 +33,7 @@ export function LandingReveal({
   }, []);
 
   return (
-    <div ref={ref} className={cx("oa-reveal", className)} style={{ transitionDelay: `${delayMs}ms` }}>
+    <div ref={ref} className={cx("oa-reveal delay-(--delay)", className)} style={{ "--delay": `${delayMs}ms` }}>
       {children}
     </div>
   );

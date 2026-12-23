@@ -1,5 +1,5 @@
 import { cx } from "@mtt/ui/utils";
-import { type ReactElement, type ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 /** A hand-written table inside a padded panel: its own white card, the table flush to its edges. */
 export function TableCard({ children, className }: { children: ReactNode; className?: string }): ReactElement {

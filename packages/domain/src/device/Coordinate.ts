@@ -5,10 +5,16 @@ export type CoordinateParse = { ok: true; value: number | null } | { ok: false }
 // separators never appear in a coordinate.
 export function parseCoordinate(raw: string, limit: 90 | 180): CoordinateParse {
   const text = raw.trim().replace(",", ".");
-  if (text === "") return { ok: true, value: null };
-  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(text)) return { ok: false };
+  if (text === "") {
+    return { ok: true, value: null };
+  }
+  if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(text)) {
+    return { ok: false };
+  }
   const value = Number(text);
-  if (!Number.isFinite(value) || Math.abs(value) > limit) return { ok: false };
+  if (!Number.isFinite(value) || Math.abs(value) > limit) {
+    return { ok: false };
+  }
   return { ok: true, value };
 }
 

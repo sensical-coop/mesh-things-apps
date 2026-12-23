@@ -1,8 +1,8 @@
 import type { Export, ExportRequest } from "@mtt/contracts";
 import { useMutation } from "@tanstack/react-query";
 import { useIntl } from "react-intl";
-import { readApiError } from "@/lib/api-errors";
 import { exportRepository } from "@/features/export/repository";
+import { readApiError } from "@/lib/api-errors";
 
 export type RequestExportState = {
   request: (meshId: string, body: ExportRequest) => void;
@@ -37,7 +37,10 @@ export function useRequestExport(): RequestExportState {
       error =
         Object.values(refusal.fields)[0] ??
         refusal.detail ??
-        formatMessage({ id: "feature.export.error.generic", defaultMessage: "The download couldn't be requested. Try again." });
+        formatMessage({
+          id: "feature.export.error.generic",
+          defaultMessage: "The download couldn't be requested. Try again.",
+        });
     }
   }
 

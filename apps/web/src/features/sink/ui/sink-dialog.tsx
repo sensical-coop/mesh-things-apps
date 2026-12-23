@@ -1,27 +1,29 @@
-import { SinkCreate, SinkWrite, type SinkCredentials, type SinkRead, type StreamsEnum } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Checkbox } from "@mtt/ui/components/ui/checkbox";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@mtt/ui/components/ui/field";
-import { Input } from "@mtt/ui/components/ui/input";
+import { SinkCreate, SinkWrite } from "@mtt/contracts";
+import type { SinkCredentials, SinkRead, StreamsEnum } from "@mtt/contracts";
+import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { meshTitle } from "@/features/mesh/model";
-import { useMeshesQuery } from "@/features/mesh/queries";
-import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
 import { canEditMesh } from "@/features/mesh/model";
+import { useMeshesQuery } from "@/features/mesh/queries";
 import { devicesByMesh, singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
+import { issueErrors, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type SinkDialogProps = {
   open: boolean;
@@ -40,12 +42,22 @@ const listClass =
 
 function toggled(set: ReadonlySet<string>, id: string, on: boolean): Set<string> {
   const next = new Set(set);
-  if (on) next.add(id);
-  else next.delete(id);
+  if (on) {
+    next.add(id);
+  } else {
+    next.delete(id);
+  }
   return next;
 }
 
-export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, onSaved }: SinkDialogProps): ReactElement {
+export function SinkDialog({
+  open,
+  sink,
+  termsAcceptance,
+  onClose,
+  onCreated,
+  onSaved,
+}: SinkDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();
   const editing = sink !== undefined;
@@ -59,10 +71,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
   // Only meshes the caller may edit can be attached; the API also wants them owned by an operator.
   const meshes = useMeshesQuery(undefined, open);
   const devices = useQuery({ ...deviceRepository.list(), enabled: open });
-  const eligibleMeshes = useMemo(
-    () => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)),
-    [meshes.data, me],
-  );
+  const eligibleMeshes = useMemo(() => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)), [meshes.data, me]);
   // One list: each mesh, then its devices. Ticking a mesh sends all of them, so they show as included.
   const groups = useMemo(() => devicesByMesh(eligibleMeshes, devices.data ?? []), [eligibleMeshes, devices.data]);
 
@@ -92,7 +101,8 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
       setFormError(
         formatMessage({
           id: "feature.sink.dialog.termsChanged",
-          defaultMessage: "The sink terms have changed. Close this dialog and accept the current terms to create the sink.",
+          defaultMessage:
+            "The sink terms have changed. Close this dialog and accept the current terms to create the sink.",
         }),
       );
     } else if (status === 502) {
@@ -114,7 +124,9 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
             ),
       );
     } else if (status === 403) {
-      setFormError(formatMessage({ id: "feature.sink.dialog.forbidden", defaultMessage: "Only operators can manage sinks." }));
+      setFormError(
+        formatMessage({ id: "feature.sink.dialog.forbidden", defaultMessage: "Only operators can manage sinks." }),
+      );
     } else if (status === 404) {
       setFormError(
         formatMessage({
@@ -128,7 +140,10 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
       setFormError(
         nonField ??
           detail ??
-          formatMessage({ id: "feature.sink.dialog.error", defaultMessage: "The sink was not saved. Check the fields and try again." }),
+          formatMessage({
+            id: "feature.sink.dialog.error",
+            defaultMessage: "The sink was not saved. Check the fields and try again.",
+          }),
       );
     }
   }
@@ -163,7 +178,10 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
     event.preventDefault();
     if (!editing && termsEnforced && !termsAcceptance) {
       setFormError(
-        formatMessage({ id: "feature.sink.dialog.termsRequired", defaultMessage: "Accept the sink terms before creating a sink." }),
+        formatMessage({
+          id: "feature.sink.dialog.termsRequired",
+          defaultMessage: "Accept the sink terms before creating a sink.",
+        }),
       );
       return;
     }
@@ -179,18 +197,28 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
     setFormError(null);
     if (editing) {
       const parsed = SinkWrite.safeParse(body);
-      const next = { ...(streamsError ? { streams: streamsError } : {}), ...(parsed.success ? {} : issueErrors(parsed.error.issues)) };
+      const next = {
+        ...(streamsError ? { streams: streamsError } : {}),
+        ...(parsed.success ? {} : issueErrors(parsed.error.issues)),
+      };
       setErrors(next);
-      if (parsed.success && Object.keys(next).length === 0) update.mutate({ sinkId: sink.id, data: parsed.data });
+      if (parsed.success && Object.keys(next).length === 0) {
+        update.mutate({ sinkId: sink.id, data: parsed.data });
+      }
       return;
     }
     const withTerms = termsAcceptance
       ? { ...body, terms_version: termsAcceptance.version, terms_locale: termsAcceptance.locale }
       : body;
     const parsed = SinkCreate.safeParse(withTerms);
-    const next = { ...(streamsError ? { streams: streamsError } : {}), ...(parsed.success ? {} : issueErrors(parsed.error.issues)) };
+    const next = {
+      ...(streamsError ? { streams: streamsError } : {}),
+      ...(parsed.success ? {} : issueErrors(parsed.error.issues)),
+    };
     setErrors(next);
-    if (parsed.success && Object.keys(next).length === 0) create.mutate({ data: parsed.data });
+    if (parsed.success && Object.keys(next).length === 0) {
+      create.mutate({ data: parsed.data });
+    }
   }
 
   return (
@@ -199,7 +227,10 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
       size="large"
       title={
         editing
-          ? formatMessage({ id: "feature.sink.dialog.editTitle", defaultMessage: "Edit {sink}" }, { sink: sinkTitle(sink) })
+          ? formatMessage(
+              { id: "feature.sink.dialog.editTitle", defaultMessage: "Edit {sink}" },
+              { sink: sinkTitle(sink) },
+            )
           : formatMessage({ id: "feature.sink.dialog.createTitle", defaultMessage: "Create sink" })
       }
       description={
@@ -210,8 +241,7 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
             })
           : formatMessage({
               id: "feature.sink.dialog.createDescription",
-              defaultMessage:
-                "Each sink has its own credentials.",
+              defaultMessage: "Each sink has its own credentials.",
             })
       }
       onClose={close}
@@ -258,12 +288,16 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
               <p className="text-caption-1-regular text-text-tertiary">
                 {formatMessage({
                   id: "feature.sink.dialog.sendFromHint",
-                  defaultMessage: "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
+                  defaultMessage:
+                    "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
                 })}
               </p>
               {meshes.isPending || devices.isPending ? null : groups.length === 0 ? (
                 <StatusCopy>
-                  {formatMessage({ id: "feature.sink.dialog.noMeshes", defaultMessage: "You have no meshes to attach yet." })}
+                  {formatMessage({
+                    id: "feature.sink.dialog.noMeshes",
+                    defaultMessage: "You have no meshes to attach yet.",
+                  })}
                 </StatusCopy>
               ) : (
                 <div className={listClass}>
@@ -280,7 +314,10 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
                           <FieldLabel htmlFor={`sink-mesh-${mesh.id}`} className="flex flex-col items-start gap-0.5">
                             <span className="text-body-medium text-text-primary">{meshTitle(mesh)}</span>
                             <span className="text-caption-1-regular text-text-tertiary">
-                              {formatMessage({ id: "feature.sink.dialog.wholeMesh", defaultMessage: "Whole mesh: all nodes, including new ones" })}
+                              {formatMessage({
+                                id: "feature.sink.dialog.wholeMesh",
+                                defaultMessage: "Whole mesh: all nodes, including new ones",
+                              })}
                             </span>
                           </FieldLabel>
                         </Field>
@@ -295,13 +332,21 @@ export function SinkDialog({ open, sink, termsAcceptance, onClose, onCreated, on
                                 id={`sink-device-${device.uuid}`}
                                 checked={whole || deviceIds.has(device.uuid)}
                                 disabled={whole}
-                                onCheckedChange={(checked) => setDeviceIds((current) => toggled(current, device.uuid, checked))}
+                                onCheckedChange={(checked) =>
+                                  setDeviceIds((current) => toggled(current, device.uuid, checked))
+                                }
                               />
-                              <FieldLabel htmlFor={`sink-device-${device.uuid}`} className="text-body-regular text-text-primary">
+                              <FieldLabel
+                                htmlFor={`sink-device-${device.uuid}`}
+                                className="text-body-regular text-text-primary"
+                              >
                                 {deviceTitle(device)}
                                 {whole ? (
                                   <span className="text-caption-1-regular text-text-tertiary">
-                                    {formatMessage({ id: "feature.sink.dialog.includedWithMesh", defaultMessage: "included with the mesh" })}
+                                    {formatMessage({
+                                      id: "feature.sink.dialog.includedWithMesh",
+                                      defaultMessage: "included with the mesh",
+                                    })}
                                   </span>
                                 ) : null}
                               </FieldLabel>

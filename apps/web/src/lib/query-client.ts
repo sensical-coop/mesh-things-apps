@@ -21,7 +21,9 @@ export function createQueryClient(): QueryClient {
     queryCache: new QueryCache({
       // A 401 is how a signed-out visitor's session check answers, not a failure.
       onError: (error, query) => {
-        if (readApiError(error).status === 401) return;
+        if (readApiError(error).status === 401) {
+          return;
+        }
         console.error(`Query failed: ${JSON.stringify(query.queryKey)}`, error);
       },
     }),

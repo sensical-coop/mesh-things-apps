@@ -3,7 +3,9 @@ import type { ReactNode } from "react";
 import { IntlProvider } from "react-intl";
 import { expect, test } from "vitest";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
-import { MESSAGES } from "@/lib/messages";
+import { loadMessages } from "@/lib/messages";
+
+const MESSAGES = { en: await loadMessages("en"), es: await loadMessages("es") };
 
 function nameIn(locale: "en" | "es") {
   const wrapper = ({ children }: { children: ReactNode }) => (

@@ -1,5 +1,5 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/components/ui/popover";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/vendor/shadcn/popover";
 import { RiKey2Line } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";

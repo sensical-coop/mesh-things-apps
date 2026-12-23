@@ -17,7 +17,7 @@ export function TrafficNodeLink({
     <Link
       to={routes.device}
       params={{ deviceUuid: node.device_uuid }}
-      className="rounded-full outline-hidden hover:text-accent-500 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+      className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     >
       {text}
     </Link>

@@ -9,8 +9,8 @@ import {
   RiNodeTree,
   RiRouterLine,
   RiUserStarLine,
-  type RemixiconComponentType,
 } from "@remixicon/react";
+import type { RemixiconComponentType } from "@remixicon/react";
 import { useIntl } from "react-intl";
 import { useMe } from "@/features/auth/use-me";
 import { useSuperuserCounts } from "@/features/operator-request/use-superuser-counts";
@@ -28,16 +28,16 @@ export type ConsoleNavItem = {
 export type ConsoleNavSection = {
   /** No label for the first section, as in a mail app's inbox. */
   label?: string;
-  items: ConsoleNavItem[];
+  items: Array<ConsoleNavItem>;
 };
 
 /** The console's pages, grouped as the rail shows them; what a role can't open is left out. */
-export function useConsoleNav(): ConsoleNavSection[] {
+export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
   const { isOperator, isSuperuser } = useMe();
   const { pendingRequests, overdueDeletions } = useSuperuserCounts();
 
-  const sections: ConsoleNavSection[] = [
+  const sections: Array<ConsoleNavSection> = [
     {
       items: [
         {
@@ -118,7 +118,10 @@ export function useConsoleNav(): ConsoleNavSection[] {
         },
         {
           to: routes.dataDeletions,
-          title: formatMessage({ id: "console.header.management.dataDeletions", defaultMessage: "Scheduled deletions" }),
+          title: formatMessage({
+            id: "console.header.management.dataDeletions",
+            defaultMessage: "Scheduled deletions",
+          }),
           icon: RiDeleteBin6Line,
           count: overdueDeletions,
           countLabel: formatMessage(

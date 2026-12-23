@@ -5,10 +5,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@mtt/ui/components/ui/select";
-import { type ReactElement } from "react";
+} from "@mtt/ui/vendor/shadcn/select";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { CHART_AGG_OPTIONS, availableResolutions, type ChartAgg } from "./chart-resolution";
+import { CHART_AGG_OPTIONS, availableResolutions } from "./chart-resolution";
+import type { ChartAgg } from "./chart-resolution";
 
 export function DeviceChartResolutionPicker({
   spanMs,

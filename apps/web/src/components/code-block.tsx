@@ -1,6 +1,7 @@
-import { Button } from "@mtt/ui/components/base/buttons/button";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
-import { type ReactElement, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
 export type CodeBlockProps = {
@@ -15,7 +16,9 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    if (!copied) return;
+    if (!copied) {
+      return;
+    }
     const timer = setTimeout(() => setCopied(false), 2000);
     return () => clearTimeout(timer);
   }, [copied]);
@@ -23,7 +26,9 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   return (
     <div className="oa-squircle-inset relative bg-background-secondary-default">
       <pre
-        className="overflow-x-auto p-4 pe-14 font-mono text-caption-1-regular leading-5 text-text-primary"
+        className="overflow-x-auto p-4 pe-14 font-mono text-code text-text-primary"
+        // A scrollable region: focusable so the keyboard can scroll it, a region so its label is announced.
+        role="region"
         aria-label={label}
         tabIndex={0}
       >
@@ -35,7 +40,7 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
         variant="secondary"
         iconOnly
         leadingIcon={copied ? RiCheckLine : RiFileCopyLine}
-        className="absolute end-3 top-3"
+        className="absolute inset-e-3 top-3"
         aria-label={
           copied
             ? formatMessage({ id: "common.codeBlock.copied", defaultMessage: "Copied" })

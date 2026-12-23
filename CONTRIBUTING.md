@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. Code structure and style follow [AGENTS.md](AGENTS.md) and the guides it links to in `docs/`.
+Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
 
 ## Contributor License Agreement
 
@@ -12,7 +12,7 @@ Each pull request has its own branch, created from `main` with `git switch -c` i
 
 ## Commits
 
-Write each commit message as one line in the imperative, saying what the change does, for example `Copy the contract from the API's snapshot instead of editing it`. Commits carry no `Co-Authored-By` trailers or links to tools that helped write them.
+Write each commit message as one line in the imperative, saying what the change does, for example `Copy the contract from the API's snapshot instead of editing it`. Commits carry no `Co-Authored-By` trailers or links to tools that helped write them; the `commit-msg` hook that `pnpm install` sets up rejects them.
 
 ## Before opening a pull request
 
@@ -26,7 +26,7 @@ pnpm test
 pnpm build
 ```
 
-The pre-commit hook is installed by `pnpm install`.
+The pre-commit and commit-msg hooks are installed by `pnpm install`. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `pnpm doctor` runs the same scan locally.
 
 ## API contract
 
@@ -85,15 +85,15 @@ The server builds its own images. Run the commands from the deploy comment in th
 
 The Caddyfile is mounted into the container, so a plain `up -d` does not pick up an edit to it. Recreating the container does.
 
-| Change | Rebuild |
-|---|---|
-| `apps/web` or `packages/contracts` | `web` |
-| `apps/docs` | `docs` |
-| `packages/ui` or `packages/tsconfig`, which both apps build from | `web` and `docs` |
-| `docker/Dockerfile` or `docker/Dockerfile.docs` | the image built from it |
-| The root workspace files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`) | `web` and `docs` |
-| `docker/Caddyfile` | nothing: `docker compose up -d --force-recreate caddy` |
-| `SITE_ADDRESS` in `.env` | nothing: `docker compose up -d caddy` |
+| Change                                                                                           | Rebuild                                                |
+| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| `apps/web` or `packages/contracts`                                                               | `web`                                                  |
+| `apps/docs`                                                                                      | `docs`                                                 |
+| `packages/ui`, `packages/features` or `packages/tsconfig`, which both apps build from            | `web` and `docs`                                       |
+| `docker/Dockerfile` or `docker/Dockerfile.docs`                                                  | the image built from it                                |
+| The root workspace files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`) | `web` and `docs`                                       |
+| `docker/Caddyfile`                                                                               | nothing: `docker compose up -d --force-recreate caddy` |
+| `SITE_ADDRESS` in `.env`                                                                         | nothing: `docker compose up -d caddy`                  |
 
 > **Note**
 > `VITE_API_URL` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.

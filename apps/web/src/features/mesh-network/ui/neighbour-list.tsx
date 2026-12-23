@@ -19,7 +19,7 @@ export function NeighbourList({
   nodeName,
   deviceUuid,
 }: {
-  neighbours: Neighbour[];
+  neighbours: Array<Neighbour>;
   selected: number | null;
   onSelect: (node: number) => void;
   nodeName: (node: number) => string;
@@ -30,7 +30,10 @@ export function NeighbourList({
   const { formatWhen, toRelative } = useFormatters();
   const sourceLabel: Record<RfLink["source"], string> = {
     traceroute: formatMessage({ id: "page.devices.detail.links.source.traceroute", defaultMessage: "Traceroute" }),
-    neighborinfo: formatMessage({ id: "page.devices.detail.links.source.neighborinfo", defaultMessage: "Neighbor report" }),
+    neighborinfo: formatMessage({
+      id: "page.devices.detail.links.source.neighborinfo",
+      defaultMessage: "Neighbor report",
+    }),
     direct: formatMessage({ id: "page.devices.detail.links.source.direct", defaultMessage: "Direct reception" }),
   };
   const hearsLabel = formatMessage({ id: "page.devices.detail.links.hears", defaultMessage: "Heard by this device" });
@@ -97,7 +100,11 @@ export function NeighbourList({
                     )}
               </span>
             ) : null}
-            <time dateTime={n.lastSeen} title={formatWhen(n.lastSeen)} className="w-24 shrink-0 text-end text-text-tertiary">
+            <time
+              dateTime={n.lastSeen}
+              title={formatWhen(n.lastSeen)}
+              className="w-24 shrink-0 text-end text-text-tertiary"
+            >
               {toRelative(n.lastSeen) ?? formatWhen(n.lastSeen)}
             </time>
           </span>

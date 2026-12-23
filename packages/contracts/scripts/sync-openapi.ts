@@ -16,7 +16,9 @@ async function main() {
   const ref = process.env.OPENAPI_REF || DEFAULT_REF;
   const url = `https://raw.githubusercontent.com/${REPO}/${ref}/${SNAPSHOT_PATH}`;
   const response = await fetch(url);
-  if (!response.ok) throw new Error(`${response.status} fetching ${url}`);
+  if (!response.ok) {
+    throw new Error(`${response.status} fetching ${url}`);
+  }
   const schema: unknown = await response.json();
   if (typeof schema !== "object" || schema === null || !("openapi" in schema) || !("paths" in schema)) {
     throw new Error(`${url} is not an OpenAPI document`);
@@ -25,7 +27,9 @@ async function main() {
   console.info(`Wrote ${OUTPUT} from ${REPO}@${ref}`);
 }
 
-main().catch((error: unknown) => {
+try {
+  await main();
+} catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
-});
+}

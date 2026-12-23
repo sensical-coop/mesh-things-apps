@@ -1,34 +1,36 @@
-import { createRootRoute, createRoute, createRouter, Outlet, redirect, type RouterHistory } from "@tanstack/react-router";
+import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
+import { createRootRoute, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import type { RouterHistory } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import type { ReactNode } from "react";
-import { landingHomePage } from "@/pages/home/route";
-import { authLoginPage } from "@/pages/login/route";
-import { authSignupPage } from "@/pages/signup/route";
-import { authForgotPasswordPage } from "@/pages/forgot-password/route";
-import { authResetPasswordPage } from "@/pages/reset-password/route";
-import { authVerifyPendingPage } from "@/pages/verify-pending/route";
-import { authVerifyEmailPage } from "@/pages/verify-email/route";
-import { legalTermsPage } from "@/pages/terms/route";
-import { legalDpaPage } from "@/pages/dpa/route";
-import { alarmListPage } from "@/pages/alarms/list/route";
-import { blueprintDetailPage } from "@/pages/blueprints/detail/route";
-import { blueprintListPage } from "@/pages/blueprints/list/route";
-import { deviceDetailPage } from "@/pages/devices/detail/route";
-import { deviceListPage } from "@/pages/devices/list/route";
-import { meshDetailPage } from "@/pages/meshes/detail/route";
-import { meshListPage } from "@/pages/meshes/list/route";
-import { profilePage } from "@/pages/profile/route";
-import { sourceListPage } from "@/pages/sources/list/route";
-import { sinkListPage } from "@/pages/sinks/list/route";
-import { archivePage } from "@/pages/archive/route";
-import { csvDownloadsPage } from "@/pages/csv-downloads/route";
-import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
-import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
-import { dataDeletionListPage } from "@/pages/data-deletions/list/route";
-import { routes } from "./router.ts";
-import { Shell } from "@/layout";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
+import { Shell } from "@/layout";
+import { alarmListPage } from "@/pages/alarms/list/route";
+import { archivePage } from "@/pages/archive/route";
+import { blueprintDetailPage } from "@/pages/blueprints/detail/route";
+import { blueprintListPage } from "@/pages/blueprints/list/route";
+import { csvDownloadsPage } from "@/pages/csv-downloads/route";
+import { dataDeletionListPage } from "@/pages/data-deletions/list/route";
+import { deviceDetailPage } from "@/pages/devices/detail/route";
+import { deviceListPage } from "@/pages/devices/list/route";
+import { legalDpaPage } from "@/pages/dpa/route";
+import { authForgotPasswordPage } from "@/pages/forgot-password/route";
+import { landingHomePage } from "@/pages/home/route";
+import { authLoginPage } from "@/pages/login/route";
+import { meshDetailPage } from "@/pages/meshes/detail/route";
+import { meshListPage } from "@/pages/meshes/list/route";
+import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
+import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
+import { profilePage } from "@/pages/profile/route";
+import { authResetPasswordPage } from "@/pages/reset-password/route";
+import { authSignupPage } from "@/pages/signup/route";
+import { sinkListPage } from "@/pages/sinks/list/route";
+import { sourceListPage } from "@/pages/sources/list/route";
+import { legalTermsPage } from "@/pages/terms/route";
+import { authVerifyEmailPage } from "@/pages/verify-email/route";
+import { authVerifyPendingPage } from "@/pages/verify-pending/route";
+import { routes } from "./router.ts";
 
 const rootRoute = createRootRoute({
   component: Outlet,
@@ -207,6 +209,11 @@ export function createAppRouter(history?: RouterHistory) {
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
+    // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
+    // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
+    defaultPreload: "intent",
+    // A page whose chunk is still downloading after `defaultPendingMs` (1 s) shows a spinner, not a blank outlet.
+    defaultPendingComponent: () => <Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />,
     // A page that throws while rendering (bad data from a node, say) fails on its
     // own, inside the Shell, instead of taking the whole console down.
     defaultErrorComponent: RouteError,

@@ -1,4 +1,5 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils";
 import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -7,12 +8,12 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
-import { cx } from "@mtt/ui/utils";
 import { parseWindowMs } from "@/lib/time";
 import { fillHops, fillSignalBuckets } from "../model";
-import { type HistogramColumn, HistogramPanel } from "./histogram-panel";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
 import { GatewaysFrame } from "./gateways-frame";
+import { HistogramPanel } from "./histogram-panel";
+import type { HistogramColumn } from "./histogram-panel";
 import { PacketTypesPanel } from "./packet-types-panel";
 import { StatsSection } from "./stats-section";
 import { TrafficTypesChart } from "./traffic-types-chart";
@@ -47,7 +48,7 @@ export function NetworkFigures({
     { start: formatWhen(stats.hourly_start) },
   );
 
-  const hopColumns: HistogramColumn[] = fillHops(stats.hops).map((row) => ({
+  const hopColumns: Array<HistogramColumn> = fillHops(stats.hops).map((row) => ({
     key: String(row.hops),
     tick: row.hops == null ? "?" : String(row.hops),
     label:
@@ -56,13 +57,20 @@ export function NetworkFigures({
         : row.hops === 0
           ? formatMessage({ id: "page.meshes.detail.network.hops.direct", defaultMessage: "Direct" })
           : formatMessage(
-              { id: "page.meshes.detail.network.hops.count", defaultMessage: "{count, plural, one {# hop} other {# hops}}" },
+              {
+                id: "page.meshes.detail.network.hops.count",
+                defaultMessage: "{count, plural, one {# hop} other {# hops}}",
+              },
               { count: row.hops },
             ),
     value: row.packets,
   }));
   // A bucket is its lower bound; the tick shows it, the label names the whole step.
-  const signalColumns = (buckets: MeshStatsResponse["signal"]["snr"], step: number, unit: string): HistogramColumn[] =>
+  const signalColumns = (
+    buckets: MeshStatsResponse["signal"]["snr"],
+    step: number,
+    unit: string,
+  ): Array<HistogramColumn> =>
     fillSignalBuckets(buckets, step).map((row) => ({
       key: String(row.bucket),
       tick: formatNumber(row.bucket),
@@ -174,7 +182,9 @@ export function NetworkFigures({
           }
         />
       </div>
-      <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}>
+      <StatsSection
+        title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}
+      >
         <TrafficTypesChart traffic={stats.traffic} windowMs={parseWindowMs(stats.window)} window={stats.window} />
         <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
           <PanelFrame
@@ -189,7 +199,10 @@ export function NetworkFigures({
           >
             <SeriesPlot
               points={stats.activity.nodes}
-              seriesLabel={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
+              seriesLabel={formatMessage({
+                id: "page.meshes.detail.network.activityChart",
+                defaultMessage: "Active nodes",
+              })}
               windowMs={parseWindowMs(stats.activity_window)}
             />
           </PanelFrame>
@@ -218,7 +231,10 @@ export function NetworkFigures({
         </div>
       </StatsSection>
       <StatsSection
-        title={formatMessage({ id: "page.meshes.detail.network.section.transmitters", defaultMessage: "Who transmits" })}
+        title={formatMessage({
+          id: "page.meshes.detail.network.section.transmitters",
+          defaultMessage: "Who transmits",
+        })}
         description={hourly}
       >
         <div className="grid gap-3 lg:grid-cols-2">

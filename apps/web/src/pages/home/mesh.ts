@@ -12,7 +12,7 @@ export type LandingHop = {
   to: string;
 };
 
-export const landingNodes: LandingNode[] = [
+export const landingNodes: Array<LandingNode> = [
   { id: "bcn", name: "Barcelona gateway", lng: 2.1734, lat: 41.3851, gateway: true },
   { id: "vlc", name: "Valencia node", lng: -0.3763, lat: 39.4699, gateway: false },
   { id: "mad", name: "Madrid gateway", lng: -3.7038, lat: 40.4168, gateway: true },
@@ -25,7 +25,7 @@ export const landingNodes: LandingNode[] = [
   { id: "pmn", name: "Palma node", lng: 2.6502, lat: 39.5696, gateway: false },
 ];
 
-export const landingGlobeNodes: LandingNode[] = [
+export const landingGlobeNodes: Array<LandingNode> = [
   ...landingNodes,
   { id: "lon", name: "London gateway", lng: -0.1276, lat: 51.5074, gateway: true },
   { id: "ber", name: "Berlin node", lng: 13.405, lat: 52.52, gateway: false },
@@ -52,7 +52,7 @@ export const landingGlobeNodes: LandingNode[] = [
   { id: "bue", name: "Buenos Aires node", lng: -58.3816, lat: -34.6037, gateway: false },
 ];
 
-export const landingHops: LandingHop[] = [
+export const landingHops: Array<LandingHop> = [
   { id: "bcn-vlc", from: "bcn", to: "vlc" },
   { id: "bcn-zar", from: "bcn", to: "zar" },
   { id: "bcn-pmn", from: "bcn", to: "pmn" },

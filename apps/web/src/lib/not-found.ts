@@ -11,7 +11,9 @@ function isUuid(value: string): boolean {
 
 /** A detail route's `beforeLoad`: a param that can't be an id never reaches the API. */
 export function requireUuid(value: string): void {
-  if (!isUuid(value)) throw notFound();
+  if (!isUuid(value)) {
+    throw notFound();
+  }
 }
 
 export function isNotFoundError(error: unknown): boolean {

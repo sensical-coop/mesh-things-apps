@@ -1,9 +1,9 @@
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import { parseAsString, useQueryState } from "nuqs";
-import { type ReactElement } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { LanguageSwitcher } from "@mtt/ui/components/language-switcher";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useVerifyEmailQuery } from "@/features/auth/queries";
@@ -17,13 +17,13 @@ export function VerifyEmailPage(): ReactElement {
   return (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">
       <ShaderBackdrop />
-      <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
         <LanguageSwitcher />
       </div>
       <div className="relative w-full max-w-md">
-        <Frame className="shadow-card w-full" spacing="lg">
+        <Frame className="w-full shadow-card" spacing="lg">
           <FramePanel className="flex flex-col gap-6">
-            <h1 className="text-title-2-medium tracking-tight text-text-primary">
+            <h1 className="text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.verifyEmail.title", defaultMessage: "Email verification" })}
             </h1>
             {!token || verify.isPending ? (
@@ -41,10 +41,7 @@ export function VerifyEmailPage(): ReactElement {
                     defaultMessage: "Your email address has been verified. You can now sign in.",
                   })}
                 </StatusCopy>
-                <Link
-                  to={routes.login}
-                  className="text-body-medium text-text-primary underline underline-offset-2"
-                >
+                <Link to={routes.login} className="text-body-medium text-text-primary underline underline-offset-2">
                   {formatMessage({ id: "page.verifyEmail.goToSignIn", defaultMessage: "Go to sign in" })}
                 </Link>
               </>

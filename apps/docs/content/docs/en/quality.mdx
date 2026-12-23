@@ -20,21 +20,25 @@ sequenceDiagram
 ```
 
 <Callout type="info" title="Stream detectors">
-`flat_value`, `range`, and `absence` evaluate readings as they arrive. They are available only on instances that provide stream processing. Completeness checks and blueprints run as scheduled jobs.
+  `flat_value` and `range` evaluate readings as they arrive, and `absence` is checked every minute. All three run on
+  every instance. Blueprints also run on readings as they arrive; completeness checks and blueprint backfills run as
+  scheduled jobs.
 </Callout>
 
-| Detector | Scope | Evaluation | Requirements |
-| --- | --- | --- | --- |
-| `flat_value` | Channel | Stream | A reading interval. The window covers approximately three hours of samples. |
-| `range` | Channel | Stream | `valid_min` and `valid_max` on the channel, set together. |
-| `absence` | Device | Stream | `absence_detection_enabled` and `publish_interval_seconds`. |
-| `completeness` | Channel | Scheduled | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long. |
+| Detector       | Scope   | Evaluation   | Requirements                                                                                    |
+| -------------- | ------- | ------------ | ----------------------------------------------------------------------------------------------- |
+| `flat_value`   | Channel | Stream       | A reading interval. The value must stay the same for 12 hours by default.                       |
+| `range`        | Channel | Stream       | `valid_min` and `valid_max` on the channel, set together.                                       |
+| `absence`      | Device  | Every minute | `absence_detection_enabled`, and `publish_interval_seconds` or else `reading_interval_seconds`. |
+| `completeness` | Channel | Scheduled    | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long.        |
 
 Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, and `source` (`stream` or `batch`).
 
 ## Email notifications
 
 The first alarm on a device sends an email to the mesh owner immediately. Later alarms on the same device, regardless of detector or channel, are held for `alarm_email_cooldown_seconds`. When that period ends, a single summary email lists the alarms held. A cooldown of 0 sends an email for every alarm.
+
+If an alarm email cannot be sent, for example while the mail provider is down, the alarm is held instead and reported in a summary once sending works again. The same happens when you have already received the hourly maximum of alarm emails: the alarms that follow arrive together in a summary once the hour ends.
 
 The owner can override the instance default from the profile page. Emails link back to the console. Owners also receive a daily reminder while alarms remain active.
 

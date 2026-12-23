@@ -1,4 +1,4 @@
-import { Frame, FramePanel } from "@mtt/ui/reui/frame";
+import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -8,10 +8,10 @@ import { routes } from "@/router";
 export function SuccessPanel(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <Frame className="shadow-card w-full" spacing="lg">
+    <Frame className="w-full shadow-card" spacing="lg">
       <FramePanel className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-2-medium tracking-tight text-text-primary">
+          <h1 className="text-title-2-medium text-text-primary">
             {formatMessage({ id: "page.resetPassword.success.title", defaultMessage: "Password updated" })}
           </h1>
           <StatusCopy>

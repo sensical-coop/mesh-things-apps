@@ -1,9 +1,10 @@
 import { DetectorEnum } from "@mtt/contracts";
 import { validRangeIsPair } from "@mtt/domain/measurement/detectors";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/components/ui/field";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type FormEvent, type ReactElement, useState } from "react";
+import { useState } from "react";
+import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
@@ -11,11 +12,11 @@ import { FormNumber } from "@/components/form/form-number";
 import { Modal } from "@/components/modal";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
-import { useDetectorName } from "@/hooks/use-detector-name";
 import { alarmRepository } from "@/features/alarm/repository";
 import { deviceRepository } from "@/features/device/repository";
+import { useDetectorName } from "@/hooks/use-detector-name";
+import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function AlarmDetectorsDialog({
   open,
@@ -47,11 +48,15 @@ export function AlarmDetectorsDialog({
 
   const loading = measurements.isPending || detectorsQuery.isPending || device.isPending;
   const effective = new Set(row?.effective_detectors ?? []);
-  const readingInterval = device.data?.reading_interval_seconds ?? variant?.telemetry_variant.default_reading_interval_seconds ?? null;
+  const readingInterval =
+    device.data?.reading_interval_seconds ?? variant?.telemetry_variant.default_reading_interval_seconds ?? null;
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!row) return;
+    // A double submit would send the same update twice.
+    if (!row || updateMeasurement.isPending) {
+      return;
+    }
     const form = new FormData(event.currentTarget);
     const enabledDetectors = measurementDetectors.flatMap((d) => {
       const name = DetectorEnum.safeParse(d.name);
@@ -83,10 +88,10 @@ export function AlarmDetectorsDialog({
         },
       });
       onClose();
-    } catch (failure) {
-      const { fields } = readApiError(failure);
+    } catch (error_) {
+      const { fields } = readApiError(error_);
       setFieldErrors(fields);
-      const extra = fields.enabled_detectors ?? formLevelMessage(failure);
+      const extra = fields.enabled_detectors ?? formLevelMessage(error_);
       setError(
         formatMessage({
           id: "feature.alarm.detectorsDialog.error",
@@ -109,7 +114,7 @@ export function AlarmDetectorsDialog({
         {formatMessage({
           id: "feature.alarm.detectorsDialog.independenceNote",
           defaultMessage:
-            "These run regardless of the device's own \"Enable absence detection\" setting, which only covers the device being silent.",
+            'These run regardless of the device\'s own "Enable absence detection" setting, which only covers the device being silent.',
         })}
       </p>
       {loading ? <SkeletonRows rows={3} /> : null}
@@ -122,7 +127,7 @@ export function AlarmDetectorsDialog({
         </StatusCopy>
       ) : null}
       {!loading && row ? (
-        <form key={row.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <form key={row.id} className="flex flex-col gap-5" onSubmit={(event) => void onSubmit(event)}>
           <FieldGroup>
             {measurementDetectors.map((detector) => {
               return (

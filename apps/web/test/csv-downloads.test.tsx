@@ -1,6 +1,6 @@
+import type { Export, ExportRequest } from "@mtt/contracts";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { Export, ExportRequest } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
@@ -16,14 +16,17 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers());
 
 /** The page's routes; returns the bodies POSTed to the mesh's exports. */
-function serve(exports: Export[] = [], post?: () => Response) {
-  const sent: ExportRequest[] = [];
+function serve(exports: Array<Export> = [], post?: () => Response) {
+  const sent: Array<ExportRequest> = [];
   serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () =>
-      HttpResponse.json([device(), device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 102, name: "Cellar sensor" })]),
+      HttpResponse.json([
+        device(),
+        device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 102, name: "Cellar sensor" }),
+      ]),
     ),
     http.get(`${API}/readings/exports`, () => HttpResponse.json(exports)),
     http.post(`${API}/readings/meshes/${MESH_ID}/exports`, async ({ request }) => {
@@ -109,7 +112,9 @@ test("tells the user a download is already being prepared when the API refuses w
 
   await userEvent.setup().click(await submit());
 
-  expect(await screen.findByText("You already have a download being prepared. Request this one once it's ready.")).toBeTruthy();
+  expect(
+    await screen.findByText("You already have a download being prepared. Request this one once it's ready."),
+  ).toBeTruthy();
 });
 
 test("shows a field error from the API", async () => {
@@ -141,7 +146,13 @@ test("says so when the user owns no mesh", async () => {
 test("a ready download links to its file; failed and expired ones show why and can be asked again", async () => {
   serve([
     exportRow({ id: "30000000-0000-4000-8000-000000000001" }),
-    exportRow({ id: "30000000-0000-4000-8000-000000000002", status: "failed", error: "Disk full", url: null, size: null }),
+    exportRow({
+      id: "30000000-0000-4000-8000-000000000002",
+      status: "failed",
+      error: "Disk full",
+      url: null,
+      size: null,
+    }),
     exportRow({ id: "30000000-0000-4000-8000-000000000003", status: "expired", url: null }),
   ]);
   renderApp("/console/csv-downloads");
@@ -190,7 +201,9 @@ test("while any download is being prepared, Prepare CSV is blocked and says why"
   renderApp("/console/csv-downloads");
 
   const prepare = (await submit()) as HTMLButtonElement;
-  expect(await screen.findByText("You already have a download being prepared. Request this one once it's ready.")).toBeTruthy();
+  expect(
+    await screen.findByText("You already have a download being prepared. Request this one once it's ready."),
+  ).toBeTruthy();
   expect(prepare.disabled).toBe(true);
   await userEvent.setup().click(prepare);
   expect(sent).toEqual([]);

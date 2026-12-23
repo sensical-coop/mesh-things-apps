@@ -1,9 +1,9 @@
 import type { DeviceRead, MeshNodeTraffic } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
 import { trafficNodeLabel } from "../model";
-import { ShareDonut } from "@/components/charts/share-donut";
 
 /** The nodes that sent the most packets, against every packet sent on the mesh. */
 export function BusiestNodesPanel({
@@ -11,7 +11,7 @@ export function BusiestNodesPanel({
   packets,
   byUuid,
 }: {
-  nodes: MeshNodeTraffic[];
+  nodes: Array<MeshNodeTraffic>;
   /** Every packet in the range, so the nodes outside the top add up to "other". */
   packets: number;
   byUuid: Map<string, DeviceRead>;
@@ -36,7 +36,10 @@ export function BusiestNodesPanel({
         />
       ) : (
         <p className="text-body-2-regular text-text-tertiary">
-          {formatMessage({ id: "page.meshes.detail.network.nodes.none", defaultMessage: "No node sent packets in this range." })}
+          {formatMessage({
+            id: "page.meshes.detail.network.nodes.none",
+            defaultMessage: "No node sent packets in this range.",
+          })}
         </p>
       )}
     </PanelFrame>

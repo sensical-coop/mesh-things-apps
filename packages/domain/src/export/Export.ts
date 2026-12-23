@@ -15,9 +15,15 @@ export function daysInRange(start: string, stop: string): number {
 
 /** What is wrong with a range before asking the API, or null. */
 export function rangeProblem(start: string, stop: string): RangeProblem | null {
-  if (!start || !stop) return RangeProblem.Missing;
-  if (stop < start) return RangeProblem.Reversed;
-  if (daysInRange(start, stop) > EXPORT_MAX_DAYS) return RangeProblem.TooLong;
+  if (!start || !stop) {
+    return RangeProblem.Missing;
+  }
+  if (stop < start) {
+    return RangeProblem.Reversed;
+  }
+  if (daysInRange(start, stop) > EXPORT_MAX_DAYS) {
+    return RangeProblem.TooLong;
+  }
   return null;
 }
 

@@ -1,25 +1,27 @@
 import type { Export } from "@mtt/contracts";
-import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/reui/frame";
-import { type ReactElement, useMemo, useRef, useState } from "react";
+import { daysInRange, isActive } from "@mtt/domain/export/Export";
+import { ExportFormat } from "@mtt/domain/export/status";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { useMemo, useRef, useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { pageHeadingClass } from "@/lib/page-heading";
 import { useMe } from "@/features/auth/use-me";
-import { useDevicesQuery } from "@/features/device/queries";
 import { deviceTitle } from "@/features/device/model";
+import { useDevicesQuery } from "@/features/device/queries";
 import { requestOf } from "@/features/export/model";
-import { lastDays, shiftDay, utcToday } from "@/lib/time";
-import { daysInRange, isActive } from "@mtt/domain/export/Export";
-import { ExportFormat } from "@mtt/domain/export/status";
 import { useExportsQuery } from "@/features/export/queries";
-import { useRequestExport } from "@/features/export/use-request-export";
-import { CsvRequestForm, type CsvRequestDraft } from "@/features/export/ui/csv-request-form";
+import { CsvRequestForm } from "@/features/export/ui/csv-request-form";
+import type { CsvRequestDraft } from "@/features/export/ui/csv-request-form";
 import { ExportHistoryHeading } from "@/features/export/ui/export-history-heading";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportsTable } from "@/features/export/ui/exports-table";
+import { useRequestExport } from "@/features/export/use-request-export";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
+import { pageHeadingClass } from "@/lib/page-heading";
+import { lastDays, shiftDay, utcToday } from "@/lib/time";
 
 /** The days just before a past download, of the same length, as a starting point for another interval. */
 function previousInterval(row: Export): CsvRequestDraft["range"] {
@@ -36,7 +38,10 @@ export function CsvDownloadsPage(): ReactElement {
   const devices = useDevicesQuery();
   const exports = useExportsQuery();
   const own = useMemo(() => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)), [meshes.data, me]);
-  const meshTitles = useMemo(() => new Map((meshes.data ?? []).map((mesh) => [mesh.id, meshTitle(mesh)])), [meshes.data]);
+  const meshTitles = useMemo(
+    () => new Map((meshes.data ?? []).map((mesh) => [mesh.id, meshTitle(mesh)])),
+    [meshes.data],
+  );
   const deviceTitles = useMemo(
     () => new Map((devices.data ?? []).map((device) => [`${device.mesh_id}:${device.node_id}`, deviceTitle(device)])),
     [devices.data],
@@ -52,7 +57,10 @@ export function CsvDownloadsPage(): ReactElement {
   function anotherInterval(row: Export) {
     requested.reset();
     requestedAgain.reset();
-    setDraft({ key: (draft?.key ?? 0) + 1, value: { meshId: row.mesh_id, nodeIds: row.node_ids ?? null, range: previousInterval(row) } });
+    setDraft({
+      key: (draft?.key ?? 0) + 1,
+      value: { meshId: row.mesh_id, nodeIds: row.node_ids ?? null, range: previousInterval(row) },
+    });
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     window.setTimeout(() => document.getElementById("csv-start")?.focus(), 300);
   }
@@ -71,7 +79,9 @@ export function CsvDownloadsPage(): ReactElement {
         <div ref={formRef} className="scroll-mt-20">
           <Frame className="shadow-card">
             <FrameHeader>
-              <FrameTitle>{formatMessage({ id: "page.csvDownloads.new.title", defaultMessage: "New download" })}</FrameTitle>
+              <FrameTitle>
+                {formatMessage({ id: "page.csvDownloads.new.title", defaultMessage: "New download" })}
+              </FrameTitle>
             </FrameHeader>
             <FramePanel className="flex flex-col gap-6">
               {meshes.isPending ? <SkeletonRows rows={3} /> : null}

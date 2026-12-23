@@ -1,6 +1,7 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/components/base/buttons/button";
-import { type ReactElement, useState } from "react";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { useState } from "react";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DeviceAlarmsRow } from "./device-alarms-row";
 
@@ -10,8 +11,8 @@ const PAGE_SIZE = 25;
 const AUTO_EXPAND_MAX = 5;
 
 export type MeshAlarmsListProps = {
-  devices: readonly DeviceRead[];
-  variants: readonly TelemetryVariantRead[];
+  devices: ReadonlyArray<DeviceRead>;
+  variants: ReadonlyArray<TelemetryVariantRead>;
 };
 
 /** One mesh's devices, collapsed unless the mesh is small. Key it by mesh so state resets on switching. */

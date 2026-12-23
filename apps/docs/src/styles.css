@@ -6,6 +6,7 @@
 @import "@fontsource/geist-mono/500.css";
 
 @source "../../../packages/ui/src";
+@source "../../../packages/features/src";
 
 @theme inline {
   --font-heading: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;

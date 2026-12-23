@@ -1,5 +1,5 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/components/ui/tooltip";
-import { type ReactElement } from "react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/tooltip";
+import type { ReactElement } from "react";
 import { DeviceDot } from "@/features/device/ui/device-dot";
 
 export type DeviceMapPinProps = {

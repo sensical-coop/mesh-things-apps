@@ -1,10 +1,10 @@
-import { Input } from "@mtt/ui/components/ui/input";
-import { type ReactElement } from "react";
+import { EXPORT_MAX_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
+import { RangeProblem } from "@mtt/domain/export/status";
+import { Input } from "@mtt/ui/vendor/shadcn/input";
+import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { utcToday } from "@/lib/time";
-import { EXPORT_MAX_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
-import { RangeProblem } from "@mtt/domain/export/status";
 
 export type ExportRange = { start: string; stop: string };
 
@@ -42,7 +42,10 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
   return (
     <div className="flex flex-col gap-1.5">
       <div className="grid gap-3 sm:grid-cols-2">
-        <FormField id={`${idPrefix}-start`} label={formatMessage({ id: "feature.export.range.start", defaultMessage: "First day" })}>
+        <FormField
+          id={`${idPrefix}-start`}
+          label={formatMessage({ id: "feature.export.range.start", defaultMessage: "First day" })}
+        >
           <Input
             id={`${idPrefix}-start`}
             type="date"
@@ -52,7 +55,10 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
             onChange={(event) => onChange({ ...value, start: event.target.value })}
           />
         </FormField>
-        <FormField id={`${idPrefix}-stop`} label={formatMessage({ id: "feature.export.range.stop", defaultMessage: "Last day" })}>
+        <FormField
+          id={`${idPrefix}-stop`}
+          label={formatMessage({ id: "feature.export.range.stop", defaultMessage: "Last day" })}
+        >
           <Input
             id={`${idPrefix}-stop`}
             type="date"

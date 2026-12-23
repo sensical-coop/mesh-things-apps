@@ -1,5 +1,4 @@
 import type { SinkCredentials, SinkRead, SourceRead } from "@mtt/contracts";
-
 import { OWNER_ID } from "./fixtures-data.ts";
 
 const STAMP = "2026-01-01T00:00:00Z";

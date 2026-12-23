@@ -16,21 +16,22 @@ flowchart TD
 ```
 
 <Callout type="warn" title="Un puente fallido no almacena nada">
-Si no es posible crear el puente, la API devuelve 502 y la fuente no se guarda. Al editar, una respuesta 502 indica que la fuente almacenada no ha cambiado.
+  Si no es posible crear el puente, la API devuelve 502 y la fuente no se guarda. Al editar, una respuesta 502 indica
+  que la fuente almacenada no ha cambiado.
 </Callout>
 
 Un miembro solicita el rol de operador desde la página de perfil. Véase [Cuentas](/accounts).
 
 ## Campos de registro
 
-| Campo | Regla |
-| --- | --- |
-| Etiqueta | Nombre opcional que se muestra en la lista |
-| Servidor | `host:port` |
-| Topic | El filtro de topic que se importa. Se rechazan `$share` y `$SYS`. |
-| TLS | Activado por defecto |
-| Usuario y contraseña | La contraseña es de solo escritura y nunca se devuelve. |
-| QoS | 0 o 1. El valor por defecto es 1. |
+| Campo                | Regla                                                             |
+| -------------------- | ----------------------------------------------------------------- |
+| Etiqueta             | Nombre opcional que se muestra en la lista                        |
+| Servidor             | `host:port`                                                       |
+| Topic                | El filtro de topic que se importa. Se rechazan `$share` y `$SYS`. |
+| TLS                  | Activado por defecto                                              |
+| Usuario y contraseña | La contraseña es de solo escritura y nunca se devuelve.           |
+| QoS                  | 0 o 1. El valor por defecto es 1.                                 |
 
 Al crear una fuente se aceptan las condiciones de fuente vigentes (`GET /sources/terms`) y se envía `terms_version`. El operador actúa como responsable del tratamiento del tráfico importado, y Sensical como encargado del tratamiento. La aceptación constituye un acuerdo con el operador, se registra con un hash del texto exacto y se solicita en cada creación, pero no al editar. En las instancias que no exigen la aceptación de condiciones, este paso se omite.
 

@@ -4,12 +4,7 @@
   "private": true,
   "type": "module",
   "imports": {
-    "#components/ui/*": "./src/components/ui/*.tsx",
-    "#components/reui/cascader/*": "./src/components/reui/cascader/*.tsx",
-    "#components/reui/filters/*": "./src/components/reui/filters/*.tsx",
-    "#components/reui/*": "./src/components/reui/*.tsx",
-    "#components/evilcharts/ui/*": "./src/components/evilcharts/ui/*.tsx",
-    "#components/evilcharts/charts/*": "./src/components/evilcharts/charts/*.tsx",
+    "#vendor/*": "./src/vendor/*.tsx",
     "#components/*": "./src/components/*.tsx",
     "#hooks/*": "./src/hooks/*.ts",
     "#lib/utils": "./src/utils.ts",
@@ -19,7 +14,6 @@
     "./utils": "./src/utils.ts",
     "./utils/*": "./src/utils/*.ts",
     "./lib/utils": "./src/utils.ts",
-    "./lib/*": "./src/lib/*.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./theme": "./src/theme.ts",
     "./oa/springs": "./src/oa/springs.ts",
@@ -27,15 +21,7 @@
     "./styles/globals.css": "./src/boardui/globals.css",
     "./theme.css": "./src/boardui/theme.css",
     "./typography.css": "./src/boardui/typography.css",
-    "./reui/*": "./src/components/reui/*.tsx",
-    "./components/base/buttons/button": "./src/components/base/buttons/button.tsx",
-    "./components/base/badges/chip": "./src/components/base/badges/chip.tsx",
-    "./components/ui/*": "./src/components/ui/*.tsx",
-    "./components/reui/cascader/*": "./src/components/reui/cascader/*.tsx",
-    "./components/reui/filters/*": "./src/components/reui/filters/*.tsx",
-    "./components/reui/*": "./src/components/reui/*.tsx",
-    "./components/evilcharts/ui/*": "./src/components/evilcharts/ui/*.tsx",
-    "./components/evilcharts/charts/*": "./src/components/evilcharts/charts/*.tsx",
+    "./vendor/*": "./src/vendor/*.tsx",
     "./components/*": "./src/components/*.tsx",
     "./*": "./src/*.tsx",
     "./maplibre.css": "./src/vendor/maplibre.css"
@@ -44,36 +30,32 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@base-ui/react": "^1.8.0",
+    "@base-ui/react": "^1.9.0",
     "@remixicon/react": "^4.9.0",
-    "@tailwindcss/postcss": "^4.3.3",
-    "@tanstack/react-table": "^9.2.4",
-    "@tanstack/react-virtual": "^3.14.13",
+    "@tanstack/react-table": "^9.3.1",
+    "@tanstack/react-virtual": "^3.14.31",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "cobe": "^0.6.5",
+    "cobe": "^2.0.1",
     "date-fns": "^4.4.0",
     "echarts": "^6.1.0",
-    "lucide-react": "^1.47.0",
-    "maplibre-gl": "^6",
-    "motion": "^13.4.0",
-    "nuqs": "^2.10.1",
-    "react-aria-components": "^1.21.1",
-    "react-day-picker": "^10.0.1",
-    "tailwind-merge": "^3.3.1",
-    "tailwindcss": "^4.1.13"
+    "lucide-react": "^1.85.0",
+    "maplibre-gl": "^6.20.0",
+    "motion": "^14.14.0",
+    "react-aria-components": "^1.22.1",
+    "react-day-picker": "^10.0.2",
+    "tailwind-merge": "^3.7.2",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/geojson": "^7946.0.16",
-    "@types/react": "^19.1.5",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.1.5",
-    "react-intl": "^12.1.1",
-    "typescript": "^5.8.3"
+    "typescript": "^6.0.3"
   },
   "peerDependencies": {
     "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "react-intl": "^12.1.1"
+    "react-dom": "^19.0.0"
   }
 }

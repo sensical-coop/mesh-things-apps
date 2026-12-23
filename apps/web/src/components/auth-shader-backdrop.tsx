@@ -1,4 +1,4 @@
-import * as React from "react";
+import { useEffect, useRef } from "react";
 
 /**
  * The dithered ribbon behind the sign-in card.
@@ -96,7 +96,9 @@ void main() {
 
 function compile(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type);
-  if (!shader) return null;
+  if (!shader) {
+    return null;
+  }
   gl.shaderSource(shader, source);
   gl.compileShader(shader);
   if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
@@ -129,27 +131,29 @@ function init(canvas: HTMLCanvasElement): (() => void) | null {
     antialias: false,
     premultipliedAlpha: true,
   });
-  if (!gl || gl.isContextLost()) return null;
+  if (!gl || gl.isContextLost()) {
+    return null;
+  }
 
   const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
   const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
   const program = gl.createProgram();
-  if (!(vertex && fragment && program)) return null;
+  if (!(vertex && fragment && program)) {
+    return null;
+  }
 
   gl.attachShader(program, vertex);
   gl.attachShader(program, fragment);
   gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    return null;
+  }
   gl.useProgram(program);
 
   // One full-screen triangle pair.
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-    gl.STATIC_DRAW
-  );
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
   const position = gl.getAttribLocation(program, "a_pos");
   gl.enableVertexAttribArray(position);
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
@@ -182,7 +186,9 @@ function init(canvas: HTMLCanvasElement): (() => void) | null {
   const resize = () => {
     const width = Math.floor(canvas.clientWidth * dpr);
     const height = Math.floor(canvas.clientHeight * dpr);
-    if (width <= 0 || height <= 0) return false;
+    if (width <= 0 || height <= 0) {
+      return false;
+    }
     // Only touch the backing store when it actually changed — assigning to
     // canvas.width reallocates and clears it.
     if (canvas.width !== width || canvas.height !== height) {
@@ -225,14 +231,15 @@ function init(canvas: HTMLCanvasElement): (() => void) | null {
     // The canvas can exist a frame or two before layout gives it a size.
     // Drawing then would divide by a zero resolution and paint nothing, so
     // skip until the box is real — the loop keeps asking.
-    if (lost || !resize()) return;
+    if (lost || !resize()) {
+      return;
+    }
     const elapsed = reduced.matches ? 0 : (performance.now() - startedAt) / 1000;
     gl.uniform1f(uTime, elapsed);
     gl.uniform3fv(uColor, accentColor());
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-
   };
   draw();
 
@@ -259,11 +266,13 @@ function init(canvas: HTMLCanvasElement): (() => void) | null {
 }
 
 export function ShaderBackdrop() {
-  const canvasRef = React.useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  React.useEffect(() => {
+  useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {
+      return;
+    }
 
     let disposed = false;
     let attempts = 0;
@@ -277,9 +286,13 @@ export function ShaderBackdrop() {
      * after paint, so everything below sees a real element.
      */
     const start = () => {
-      if (disposed) return;
+      if (disposed) {
+        return;
+      }
       teardown = init(canvas);
-      if (teardown) return;
+      if (teardown) {
+        return;
+      }
       // Context creation can be refused transiently (GPU process restarting,
       // tab still warming up). Retry for a second or so rather than leaving
       // the page permanently flat.
@@ -307,10 +320,6 @@ export function ShaderBackdrop() {
     // glued itself to the viewport and followed the reader down the page,
     // which read as a smudge behind the card the whole way. Anchored to the
     // page's first screenful, it scrolls away with the content instead.
-    <canvas
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-svh w-full"
-      ref={canvasRef}
-    />
+    <canvas aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-svh w-full" ref={canvasRef} />
   );
 }

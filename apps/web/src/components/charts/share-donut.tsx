@@ -1,4 +1,5 @@
-import { EChartsPieChart, type ChartConfig } from "@mtt/ui/components/evilcharts/charts/echarts-pie-chart";
+import { EChartsPieChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart";
+import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "./series-colors";
@@ -18,7 +19,7 @@ export function ShareDonut({
   label: string;
   /** What `total` counts, shown under it in the hole. */
   unit: string;
-  slices: ShareSlice[];
+  slices: Array<ShareSlice>;
   total: number;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
@@ -58,7 +59,11 @@ export function ShareDonut({
         <ol aria-label={label} className="flex w-full min-w-0 flex-col gap-2.5">
           {rows.map((row) => (
             <li key={row.key} className="flex items-center gap-3 text-body-2-regular">
-              <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: row.color }} aria-hidden />
+              <span
+                className="size-2.5 shrink-0 rounded-full bg-(--swatch)"
+                style={{ "--swatch": row.color }}
+                aria-hidden
+              />
               <span className="min-w-0 flex-1 truncate text-text-primary" title={row.name}>
                 {row.name}
               </span>

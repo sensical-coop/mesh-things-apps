@@ -1,4 +1,5 @@
-import { AlgorithmMode, algorithmNamed, type AlgorithmSpec } from "../algorithm/Algorithm.ts";
+import { AlgorithmMode, algorithmNamed } from "../algorithm/Algorithm.ts";
+import type { AlgorithmSpec } from "../algorithm/Algorithm.ts";
 import type { BlueprintInput, BlueprintStep } from "./Blueprint.ts";
 import { NAME_PATTERN, parseRef, STEP_PREFIX } from "./refs.ts";
 
@@ -19,16 +20,21 @@ export type VersionProblem =
   | { kind: "fieldTwice"; field: string };
 
 export function versionProblems(
-  inputs: readonly Pick<BlueprintInput, "slot">[],
-  steps: readonly BlueprintStep[],
-  catalog: readonly AlgorithmSpec[],
-): VersionProblem[] {
-  const found: VersionProblem[] = [];
-  if (!steps.length) found.push({ kind: "noSteps" });
+  inputs: ReadonlyArray<Pick<BlueprintInput, "slot">>,
+  steps: ReadonlyArray<BlueprintStep>,
+  catalog: ReadonlyArray<AlgorithmSpec>,
+): Array<VersionProblem> {
+  const found: Array<VersionProblem> = [];
+  if (!steps.length) {
+    found.push({ kind: "noSteps" });
+  }
   const slots = inputs.map((entry) => entry.slot);
   for (const [i, slot] of slots.entries()) {
-    if (!NAME_PATTERN.test(slot)) found.push({ kind: "slotName", slot });
-    else if (slots.indexOf(slot) !== i) found.push({ kind: "slotTwice", slot });
+    if (!NAME_PATTERN.test(slot)) {
+      found.push({ kind: "slotName", slot });
+    } else if (slots.indexOf(slot) !== i) {
+      found.push({ kind: "slotTwice", slot });
+    }
   }
   const keys = new Set<string>();
   const produced = new Set<string>();
@@ -36,18 +42,25 @@ export function versionProblems(
   const usedSlots = new Set<string>();
   for (const step of [...steps].sort((a, b) => a.order - b.order)) {
     const { key } = step;
-    if (!NAME_PATTERN.test(key)) found.push({ kind: "stepKey", key });
-    else if (keys.has(key)) found.push({ kind: "stepKeyTwice", key });
+    if (!NAME_PATTERN.test(key)) {
+      found.push({ kind: "stepKey", key });
+    } else if (keys.has(key)) {
+      found.push({ kind: "stepKeyTwice", key });
+    }
     keys.add(key);
     const spec = algorithmNamed(catalog, step.functionName);
-    if (!spec) found.push({ kind: "unknownAlgorithm", key, name: step.functionName });
-    else {
-      if (spec.mode !== AlgorithmMode.Pointwise) found.push({ kind: "notPointwise", key, name: spec.name });
+    if (!spec) {
+      found.push({ kind: "unknownAlgorithm", key, name: step.functionName });
+    } else {
+      if (spec.mode !== AlgorithmMode.Pointwise) {
+        found.push({ kind: "notPointwise", key, name: spec.name });
+      }
       for (const input of spec.inputs) {
         const ref = step.inputs[input] ?? "";
         const parsed = parseRef(ref);
-        if (parsed?.kind === "slot" && slots.includes(parsed.slot)) usedSlots.add(parsed.slot);
-        else if (!(ref.startsWith(STEP_PREFIX) && produced.has(ref.slice(STEP_PREFIX.length)))) {
+        if (parsed?.kind === "slot" && slots.includes(parsed.slot)) {
+          usedSlots.add(parsed.slot);
+        } else if (!(ref.startsWith(STEP_PREFIX) && produced.has(ref.slice(STEP_PREFIX.length)))) {
           found.push({ kind: "inputUnset", key, input });
         }
       }
@@ -58,17 +71,24 @@ export function versionProblems(
       }
     }
     const outputs = Object.entries(step.outputs);
-    if (!outputs.length) found.push({ kind: "noOutput", key });
+    if (!outputs.length) {
+      found.push({ kind: "noOutput", key });
+    }
     for (const [output, field] of outputs) {
-      if (!NAME_PATTERN.test(field)) found.push({ kind: "fieldName", key, field });
-      else if (fields.has(field)) found.push({ kind: "fieldTwice", field });
+      if (!NAME_PATTERN.test(field)) {
+        found.push({ kind: "fieldName", key, field });
+      } else if (fields.has(field)) {
+        found.push({ kind: "fieldTwice", field });
+      }
       fields.add(field);
       produced.add(`${key}.${output}`);
     }
   }
   // A slot that is misnamed already has its own problem.
   for (const slot of slots) {
-    if (NAME_PATTERN.test(slot) && !usedSlots.has(slot)) found.push({ kind: "slotUnused", slot });
+    if (NAME_PATTERN.test(slot) && !usedSlots.has(slot)) {
+      found.push({ kind: "slotUnused", slot });
+    }
   }
   return found;
 }

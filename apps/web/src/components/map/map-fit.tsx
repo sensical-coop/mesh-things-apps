@@ -1,8 +1,8 @@
-import { useMap } from "@mtt/ui/components/ui/map";
+import { useMap } from "@mtt/ui/vendor/mapcn/map";
 import { useEffect, useRef } from "react";
 
 export type FitToPointsProps = {
-  points: { lng: number; lat: number }[];
+  points: Array<{ lng: number; lat: number }>;
   /** Zoom used for a single point, and the cap when points sit close together. */
   maxZoom?: number;
   /** Pixels kept clear around the points, so overlays such as a legend don't cover them. */
@@ -16,7 +16,9 @@ export function FitToPoints({ points, maxZoom = 15, padding = 48 }: FitToPointsP
   const fitted = useRef(false);
   const key = points.map((p) => `${p.lng},${p.lat}`).join(";");
   useEffect(() => {
-    if (!map || points.length === 0) return;
+    if (!map || points.length === 0) {
+      return;
+    }
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const duration = fitted.current && !reduce ? 600 : 0;
     fitted.current = true;

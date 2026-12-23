@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { termsStanding } from "../../src/terms/Terms.ts";
 import { TermsStanding } from "../../src/terms/status.ts";
+import { termsStanding } from "../../src/terms/Terms.ts";
 
 const now = new Date("2026-09-26T00:00:00Z");
-const base = { acceptedVersion: "platform-2026-09", expiresAt: null, pausedAt: null, currentVersion: "platform-2026-09", now };
+const base = {
+  acceptedVersion: "platform-2026-09",
+  expiresAt: null,
+  pausedAt: null,
+  currentVersion: "platform-2026-09",
+  now,
+};
 
 describe("terms standing", () => {
   it("paused or past expiry is lapsed, whatever else", () => {

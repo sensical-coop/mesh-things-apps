@@ -1,18 +1,18 @@
-import {
-  Frame,
-  FrameDescription,
-  FrameHeader,
-  FramePanel,
-  FrameTitle,
-} from "@mtt/ui/reui/frame";
-import { type ReactElement } from "react";
+import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { richTextValues } from "./rich-text";
 import { LandingPacketFeed } from "./packet-feed";
 import { LandingReveal } from "./reveal";
+import { richTextValues } from "./rich-text";
 
 const channels = [
-  { id: "temperature", nameId: "page.home.steps.channels.temperature", nameDefault: "temperature", value: "30", fill: "40%" },
+  {
+    id: "temperature",
+    nameId: "page.home.steps.channels.temperature",
+    nameDefault: "temperature",
+    value: "30",
+    fill: "40%",
+  },
   { id: "humidity", nameId: "page.home.steps.channels.humidity", nameDefault: "humidity", value: "65", fill: "65%" },
   { id: "co2", nameId: "page.home.steps.channels.co2", nameDefault: "CO2", value: "450", fill: "10%" },
   { id: "battery", nameId: "page.home.steps.channels.battery", nameDefault: "battery", value: "30", fill: "30%" },
@@ -23,7 +23,7 @@ export function LandingSteps(): ReactElement {
   return (
     <section id="why" className="scroll-mt-24">
       <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-balance text-center text-title-1-medium tracking-tight text-text-primary sm:text-display-3-medium">
+        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
           <FormattedMessage
             id="page.home.steps.heading"
             defaultMessage="Get started in three steps. <secondary>Name your network, add your devices and visualize your data.</secondary>"
@@ -56,8 +56,7 @@ export function LandingSteps(): ReactElement {
                   })}
                 </p>
                 <p className="mt-2 text-text-primary">
-                  {formatMessage({ id: "page.home.steps.registerMesh.created",
-                    defaultMessage: "created west-med" })}
+                  {formatMessage({ id: "page.home.steps.registerMesh.created", defaultMessage: "created west-med" })}
                 </p>
                 <p className="mt-2">
                   {formatMessage({
@@ -92,7 +91,7 @@ export function LandingSteps(): ReactElement {
                   })}
                 </FrameDescription>
               </FrameHeader>
-              <FramePanel className="h-44 overflow-hidden p-0 [mask-image:linear-gradient(to_bottom,#000_72%,transparent)]">
+              <FramePanel className="h-44 overflow-hidden mask-b-from-72% p-0">
                 <LandingPacketFeed />
               </FramePanel>
             </Frame>
@@ -102,13 +101,15 @@ export function LandingSteps(): ReactElement {
               <FrameHeader>
                 <FrameTitle>
                   <span className="font-mono text-caption-1-medium text-text-tertiary">03</span>
-                  {formatMessage({ id: "page.home.steps.readBack.title", defaultMessage: "Access your data and act on it" })}
+                  {formatMessage({
+                    id: "page.home.steps.readBack.title",
+                    defaultMessage: "Access your data and act on it",
+                  })}
                 </FrameTitle>
                 <FrameDescription>
                   {formatMessage({
                     id: "page.home.steps.readBack.description",
-                    defaultMessage:
-                      "Access your data in real time, process it, and enable alarms if needed.",
+                    defaultMessage: "Access your data in real time, process it, and enable alarms if needed.",
                   })}
                 </FrameDescription>
               </FrameHeader>
@@ -119,9 +120,12 @@ export function LandingSteps(): ReactElement {
                       {formatMessage({ id: channel.nameId, defaultMessage: channel.nameDefault })}
                     </p>
                     <div className="h-1.5 min-w-0 flex-1 rounded-full bg-background-tertiary-default">
-                      <div className="h-full rounded-full bg-accent-500" style={{ width: channel.fill }} />
+                      <div
+                        className="h-full w-(--fill) rounded-full bg-accent-500"
+                        style={{ "--fill": channel.fill }}
+                      />
                     </div>
-                    <p className="w-8 shrink-0 text-right font-mono text-caption-1-regular tabular-nums text-text-tertiary">
+                    <p className="w-8 shrink-0 text-right font-mono text-caption-1-regular text-text-tertiary tabular-nums">
                       {channel.value}
                     </p>
                   </div>
