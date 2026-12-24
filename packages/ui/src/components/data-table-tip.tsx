@@ -25,6 +25,7 @@ function cellAt(event: PointerEvent): HTMLTableCellElement | undefined {
 export function DataTableTip({ tableRef }: { tableRef: RefObject<HTMLTableElement | null> }): ReactElement | null {
   const [tip, setTip] = useState<{ text: string; x: number; y: number } | null>(null);
 
+  // react-doctor-disable-next-line react-doctor/effect-needs-cleanup -- false positive: the cleanup clears the pending timer and frame.
   useEffect(() => {
     const table = tableRef.current;
     if (!table) {

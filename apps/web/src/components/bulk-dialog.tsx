@@ -51,7 +51,7 @@ export function BulkDialog<T>({
         }
         try {
           // oxlint-disable-next-line no-await-in-loop -- in turn, so a throttled API is hit once and not by all of them.
-          await send(item);
+          await send(item); // react-doctor-disable-line react-doctor/async-await-in-loop
         } catch (error) {
           const { status } = readApiError(error);
           throttled = status === 429;
@@ -99,6 +99,7 @@ export function BulkDialog<T>({
             </StatusCopy>
             <ul className="mt-2 flex list-disc flex-col gap-1 ps-4">
               {failures.slice(0, NAMED_FAILURES).map(({ item, reason }, index) => (
+                // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- plain text lines, two devices can share a name
                 <li key={index} className="wrap-anywhere">
                   {itemLabel(item)}
                   {reason ? `: ${reason}` : ""}
