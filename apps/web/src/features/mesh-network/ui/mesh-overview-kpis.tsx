@@ -5,6 +5,7 @@ import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { Sparkline } from "@/components/series/sparkline";
 import { isDeviceLive } from "@/features/device/model";
+import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
 import { newDevices, stackedTraffic } from "../model";
 import { useMeshStatsQuery } from "../queries";
@@ -21,6 +22,7 @@ export function MeshOverviewKpis({
   devices: Array<DeviceRead> | undefined;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const { formatRatio } = useFormatters();
   const stats = useMeshStatsQuery(meshId, "24h");
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const data = stats.data;
@@ -47,7 +49,7 @@ export function MeshOverviewKpis({
             ? formatMessage(
                 {
                   id: "page.meshes.detail.overview.activeHint",
-                  defaultMessage: "of {total} registered, {fresh, plural, =0 {none new} other {# new}}",
+                  defaultMessage: "of {total, number} registered, {fresh, plural, =0 {none new} other {# new}}",
                 },
                 { total: list.length, fresh: newDevices(list, parseWindowMs("24h")!, Date.parse(data.generated_at)) },
               )
@@ -75,10 +77,7 @@ export function MeshOverviewKpis({
                 {
                   decoded:
                     summary.packets > summary.rejected_packets
-                      ? formatNumber(summary.decoded_packets / (summary.packets - summary.rejected_packets), {
-                          style: "percent",
-                          maximumFractionDigits: 0,
-                        })
+                      ? formatRatio(summary.decoded_packets / (summary.packets - summary.rejected_packets))
                       : dash,
                 },
               )
@@ -149,7 +148,7 @@ export function MeshOverviewKpis({
             ? formatMessage(
                 {
                   id: "page.meshes.detail.overview.gatewaysLive",
-                  defaultMessage: "{live} of {total, plural, one {# gateway} other {# gateways}} live",
+                  defaultMessage: "{live, number} of {total, plural, one {# gateway} other {# gateways}} live",
                 },
                 { live: gateways.filter(isDeviceLive).length, total: gateways.length },
               )

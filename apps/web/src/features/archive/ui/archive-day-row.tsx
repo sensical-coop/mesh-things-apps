@@ -66,7 +66,7 @@ export function ArchiveDayRow({
             { count: day.hours.length },
           )}
         </td>
-        <td className={cn(cellClass, "text-text-secondary tabular-nums")}>{formatBytes(day.bytes, locale)}</td>
+        <td className={cn(cellClass, "text-end text-text-secondary tabular-nums")}>{formatBytes(day.bytes, locale)}</td>
         <td className={cn(cellClass, "text-text-secondary tabular-nums")}>{formatWhen(day.lastModified)}</td>
         <td className={cn(cellClass, "text-right")}>
           <Button

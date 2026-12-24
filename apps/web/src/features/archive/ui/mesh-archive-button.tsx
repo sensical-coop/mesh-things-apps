@@ -26,7 +26,7 @@ export function MeshArchiveButton({ mesh, state }: MeshArchiveButtonProps): Reac
     {
       id: "feature.archive.meshButton.label",
       defaultMessage:
-        "{devices,plural,one{S3 storage for {mesh}: {archived} of # device} other{S3 storage for {mesh}: {archived} of # devices}}",
+        "{devices,plural,one{S3 storage for {mesh}: {archived, number} of # device} other{S3 storage for {mesh}: {archived, number} of # devices}}",
     },
     { mesh: meshTitle(mesh), archived: state.archived, devices: state.devices },
   );

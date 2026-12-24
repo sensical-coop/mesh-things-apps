@@ -35,7 +35,8 @@ export type DataTableProps<T> = {
   getRowId?: (row: T) => string;
   previousPageLabel?: string;
   nextPageLabel?: string;
-  pageRangeOfLabel?: string;
+  /** The rows on screen out of all of them; `start` and `end` count from 1. */
+  pageRangeLabel?: (range: { start: number; end: number; total: number }) => string;
   paginationLabel?: string;
 };
 
@@ -110,7 +111,7 @@ export function DataTable<T>({
   getRowId,
   previousPageLabel = "Previous page",
   nextPageLabel = "Next page",
-  pageRangeOfLabel = "of",
+  pageRangeLabel = ({ start, end, total }) => `${start} – ${end} of ${total}`,
   paginationLabel = "Pagination",
 }: DataTableProps<T>): ReactElement {
   const [sorting, setSorting] = useState<Array<{ id: string; desc: boolean }>>([]);
@@ -237,7 +238,11 @@ export function DataTable<T>({
       {total > pageSize ? (
         <div className="flex h-12 min-w-0 shrink-0 items-center justify-end gap-3 border-t border-separator-border px-4">
           <p className="text-body-2-regular whitespace-nowrap text-text-secondary tabular-nums">
-            {pageIndex * pageSize + 1} – {Math.min((pageIndex + 1) * pageSize, total)} {pageRangeOfLabel} {total}
+            {pageRangeLabel({
+              start: pageIndex * pageSize + 1,
+              end: Math.min((pageIndex + 1) * pageSize, total),
+              total,
+            })}
           </p>
           <nav aria-label={paginationLabel} className="flex items-center gap-0.5">
             <Button

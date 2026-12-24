@@ -46,7 +46,7 @@ type SourceRow = SourceRead & { meshes: number };
 const col = legacyCreateColumnHelper<SourceRow>();
 
 export function SourcesPage(): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const { formatWhen } = useFormatters();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
@@ -152,8 +152,8 @@ export function SourcesPage(): ReactElement {
         : []),
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
-        meta: { icon: RiNodeTree },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
+        meta: { icon: RiNodeTree, align: "end" },
+        cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
       col.display({
         id: "actions",
@@ -195,7 +195,7 @@ export function SourcesPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, formatWhen, meId, currentTerms.data?.version, termsEnforced],
+    [formatMessage, formatNumber, formatWhen, meId, currentTerms.data?.version, termsEnforced],
   );
 
   return (

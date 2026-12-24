@@ -23,7 +23,7 @@ export function TrafficTypesChart({
   window: string;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatAxisTime, formatWhen } = useFormatters();
+  const { formatAxisTime, formatValue, formatWhen } = useFormatters();
   const portName = usePortName();
   const { series, rows } = useMemo(() => stackedTraffic(traffic, TOP_SERIES, windowMs), [traffic, windowMs]);
   const other = formatMessage({ id: "page.meshes.detail.network.trafficChart.other", defaultMessage: "other" });
@@ -65,7 +65,7 @@ export function TrafficTypesChart({
           <EChartsAreaChart.Grid />
           <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
           <EChartsAreaChart.YAxis />
-          <EChartsAreaChart.Tooltip labelFormatter={(value) => formatWhen(value)} />
+          <EChartsAreaChart.Tooltip labelFormatter={(value) => formatWhen(value)} valueFormatter={formatValue} />
           <EChartsAreaChart.Legend align="right" variant="horizontal-bar" />
           {series.map(({ key }) => (
             <EChartsAreaChart.Area key={key} dataKey={key} variant="solid" strokeVariant="solid" strokeWidth={1.5} />

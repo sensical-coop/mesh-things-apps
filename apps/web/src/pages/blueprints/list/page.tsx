@@ -28,7 +28,7 @@ import { routes } from "@/router";
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
 
 export function BlueprintsPage(): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const algorithmName = useAlgorithmName();
   const navigate = useNavigate();
   const { meId, ownerName } = useOwnerDirectory();
@@ -94,11 +94,11 @@ export function BlueprintsPage(): ReactElement {
       col.accessor((row) => row.latest_version.device_count, {
         id: "devices",
         header: formatMessage({ id: "page.blueprints.list.columns.devices", defaultMessage: "Devices on latest" }),
-        meta: { icon: RiRouterLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
+        meta: { icon: RiRouterLine, align: "end" },
+        cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
     ],
-    [algorithmName, formatMessage, meId, ownerName],
+    [algorithmName, formatMessage, formatNumber, meId, ownerName],
   );
 
   return (

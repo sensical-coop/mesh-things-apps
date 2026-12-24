@@ -57,7 +57,7 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
         {
           id: "feature.archive.meshDialog.description",
           defaultMessage:
-            "{devices,plural,one{{archived} of # device on this mesh are stored in S3. This changes every one of them at once.} other{{archived} of # devices on this mesh are stored in S3. This changes every one of them at once.}}",
+            "{devices,plural,one{{archived, number} of # device on this mesh are stored in S3. This changes every one of them at once.} other{{archived, number} of # devices on this mesh are stored in S3. This changes every one of them at once.}}",
         },
         { archived: state.archived, devices: state.devices },
       )}

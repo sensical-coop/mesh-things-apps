@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { useFormatters } from "@/hooks/use-formatters";
 import { tracerouteSummary } from "../model";
 
 const PANEL = "bg-background-secondary-default";
@@ -17,7 +18,8 @@ export function TracerouteKpis({
   traceroutes: Array<Traceroute> | undefined;
   nodeName: (node: number) => string;
 }): ReactElement {
-  const { formatMessage, formatNumber, formatList } = useIntl();
+  const { formatMessage, formatList } = useIntl();
+  const { formatRatio } = useFormatters();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const summary = useMemo(() => (traceroutes ? tracerouteSummary(traceroutes) : null), [traceroutes]);
   const [busiest, ...next] = summary?.relays ?? [];
@@ -31,7 +33,7 @@ export function TracerouteKpis({
           id: "page.meshes.detail.topology.kpi.answered",
           defaultMessage: "Traceroutes answered",
         })}
-        value={summary?.total ? formatNumber(summary.complete / summary.total, { style: "percent" }) : dash}
+        value={summary?.total ? formatRatio(summary.complete / summary.total) : dash}
         hint={
           summary?.total
             ? formatMessage(
