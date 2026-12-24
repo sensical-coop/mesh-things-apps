@@ -179,7 +179,7 @@ export function DeviceDetailPage(): ReactElement {
           }
         }}
       >
-        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-3 @lg/page:flex-row @lg/page:items-start @lg/page:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <Link
               to={routes.devices}
@@ -236,16 +236,16 @@ export function DeviceDetailPage(): ReactElement {
           </div>
         ) : null}
         <TabsList className="mt-6 p-1">
-          <TabsTrigger value="status" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="status" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.devices.detail.tabs.status", defaultMessage: "Status" })}
           </TabsTrigger>
-          <TabsTrigger value="dashboard" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="dashboard" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.devices.detail.tabs.dashboard", defaultMessage: "Dashboard" })}
           </TabsTrigger>
-          <TabsTrigger value="processing" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="processing" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
           </TabsTrigger>
-          <TabsTrigger value="network" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="network" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
           </TabsTrigger>
         </TabsList>

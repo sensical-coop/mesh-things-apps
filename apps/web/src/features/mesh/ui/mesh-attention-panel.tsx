@@ -131,7 +131,7 @@ export function MeshAttentionPanel({
         </StatusCopy>
       ) : null}
       {issues.length ? (
-        <ul className="oa-arrive flex flex-col gap-5 overflow-y-auto pe-1 lg:max-h-96">
+        <ul className="oa-arrive flex flex-col gap-5 overflow-y-auto pe-1 @4xl/page:max-h-96">
           {issues.map((issue) => (
             <li key={issue.key} className="flex gap-3">
               <span aria-hidden className={cx("mt-1.5 size-2 shrink-0 rounded-full", DOT[issue.tone])} />
@@ -144,7 +144,7 @@ export function MeshAttentionPanel({
                 {issue.named ? (
                   <ul className="flex flex-col gap-1 text-body-2-regular">
                     {issue.named.slice(0, SHOWN).map((device) => (
-                      <li key={device.uuid} className="flex min-w-0 items-baseline justify-between gap-3">
+                      <li key={device.uuid} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3">
                         <Link
                           to={routes.device}
                           params={{ deviceUuid: device.uuid }}

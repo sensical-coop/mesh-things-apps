@@ -133,9 +133,9 @@ export function DataTable<T>({
   const pageCount = Math.max(1, table.getPageCount());
 
   return (
-    <div className="oa-arrive flex min-h-0 flex-col">
+    <div className="oa-arrive @container/table flex min-h-0 flex-col">
       <div ref={scrollRef} className="overflow-x-auto mask-(--fade-mask)" style={{ "--fade-mask": fadeMask(edges) }}>
-        <table className="w-full min-w-xl caption-bottom text-start text-body-2-regular tabular-nums">
+        <table className="oa-cards w-full min-w-xl caption-bottom text-start text-body-2-regular tabular-nums">
           <thead>
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
@@ -210,9 +210,12 @@ export function DataTable<T>({
                     index % 2 === 1 ? "bg-background-row-alt" : "bg-background-primary-default",
                   )}
                 >
-                  {row.getVisibleCells().map((cell) => (
+                  {row.getVisibleCells().map((cell, column) => (
                     <td
                       key={cell.id}
+                      data-label={
+                        typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined
+                      }
                       className={cx(
                         "h-10 px-3.5 py-0 align-middle whitespace-nowrap first:ps-4 last:pe-4",
                         // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.

@@ -28,7 +28,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
         updatedAt={stats.data?.generated_at}
       />
       {stats.isPending ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
+        <div className="grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" aria-hidden>
           {[0, 1, 2, 3].map((slot) => (
             <div key={slot} className="oa-squircle-inset h-24 bg-background-secondary-default" />
           ))}

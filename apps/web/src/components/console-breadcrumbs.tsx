@@ -41,7 +41,7 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
       : [];
 
   return (
-    <header className="sticky top-0 z-sticky flex h-14 shrink-0 items-center gap-2 bg-background-full md:h-12 md:gap-3">
+    <header className="sticky top-0 z-sticky box-content flex h-14 shrink-0 items-center gap-2 bg-background-full pt-safe-top md:h-12 md:gap-3 md:pt-0">
       <button
         type="button"
         aria-label={formatMessage({ id: "console.nav.open", defaultMessage: "Open navigation" })}
@@ -66,7 +66,14 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
             return (
               <Fragment key={crumb.to}>
                 <BreadcrumbSeparator className="hidden text-text-tertiary md:inline-flex">/</BreadcrumbSeparator>
-                <BreadcrumbItem className={cx("min-w-0 shrink", !last && "hidden md:inline-flex")}>
+                {/* Section names are short, so only record names give way. */}
+                <BreadcrumbItem
+                  className={cx(
+                    "min-w-0",
+                    pages.some((page) => page.to === crumb.to) ? "shrink-0" : "shrink",
+                    !last && "hidden md:inline-flex",
+                  )}
+                >
                   {last ? (
                     <BreadcrumbPage className="min-w-0 truncate text-body-medium text-text-primary">
                       {crumb.label}

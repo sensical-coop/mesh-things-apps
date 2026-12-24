@@ -131,7 +131,7 @@ export function SinksPage(): ReactElement {
                 const row = info.row.original;
                 const standing = grantTermsStanding(row, currentTerms.data?.version);
                 return (
-                  <span className="flex items-center gap-2">
+                  <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
                     <span className="text-text-secondary">
                       {row.terms_expires_at
                         ? formatMessage(

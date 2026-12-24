@@ -95,7 +95,7 @@ export function NetworkFigures({
 
   return (
     <>
-      <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
+      <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
         <Kpi
           className={PANEL}
           icon={RiStackLine}
@@ -186,7 +186,7 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}
       >
         <TrafficTypesChart traffic={stats.traffic} windowMs={parseWindowMs(stats.window)} window={stats.window} />
-        <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
+        <div className={cx("grid gap-3", utilization && "@4xl/page:grid-cols-2")}>
           <PanelFrame
             title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
             description={formatMessage(
@@ -237,7 +237,7 @@ export function NetworkFigures({
         })}
         description={hourly}
       >
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-3 @4xl/page:grid-cols-2">
           <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
           <BusiestNodesPanel nodes={stats.nodes} packets={summary.packets} byUuid={byUuid} />
         </div>
@@ -246,7 +246,7 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
         description={hourly}
       >
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-3 @4xl/page:grid-cols-3">
           <HistogramPanel
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
             hint={formatMessage({

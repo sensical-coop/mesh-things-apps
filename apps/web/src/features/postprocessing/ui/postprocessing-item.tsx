@@ -156,7 +156,7 @@ export function PostprocessingItem({
           </DropdownMenu>
         </div>
       </div>
-      <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="grid items-start gap-3 @lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-caption-1-medium text-text-secondary">
             {formatMessage({ id: "feature.postprocessing.item.reads", defaultMessage: "Inputs" })}
@@ -180,7 +180,7 @@ export function PostprocessingItem({
             })}
           </ul>
         </div>
-        <RiArrowRightLine aria-hidden className="mt-7 hidden size-4 text-text-tertiary sm:block" />
+        <RiArrowRightLine aria-hidden className="mt-7 hidden size-4 text-text-tertiary @lg:block" />
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-caption-1-medium text-text-secondary">
             {formatMessage({ id: "feature.postprocessing.item.writes", defaultMessage: "Outputs" })}

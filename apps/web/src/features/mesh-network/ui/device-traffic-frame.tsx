@@ -79,8 +79,8 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     .filter(Boolean)
     .join(" ");
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
-      <PanelFrame className="lg:col-span-2" title={chartTitle} description={description}>
+    <div className="grid gap-3 @4xl/page:grid-cols-3">
+      <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
           <SeriesPlot
             points={data.points}

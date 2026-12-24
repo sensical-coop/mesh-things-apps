@@ -80,7 +80,7 @@ export function DeviceStatusTab({
   return (
     <>
       <DeviceStatusKpis device={device.data} quality={quality.data} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 @4xl/page:grid-cols-2">
         <Frame className="shadow-card">
           <FrameHeader>
             <FrameTitle className="flex items-center gap-2">
@@ -104,7 +104,7 @@ export function DeviceStatusTab({
           <FramePanel className="flex-1">
             {device.isPending ? <SkeletonRows rows={4} /> : null}
             {device.data ? (
-              <dl className="oa-arrive grid gap-3 sm:grid-cols-2">
+              <dl className="oa-arrive grid gap-3 @sm:grid-cols-2">
                 <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.nodeId", defaultMessage: "Node ID" })}
                   value={

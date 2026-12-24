@@ -47,7 +47,7 @@ export function AccountTermsPanel(): ReactElement | null {
         <FramePanel>
           <div className="flex flex-col gap-4">
             {accepted ? (
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid gap-3 @xl:grid-cols-3">
                 <DetailItem
                   label={formatMessage({ id: "feature.terms.account.document", defaultMessage: "Document" })}
                   value={formatMessage({

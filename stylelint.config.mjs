@@ -1,7 +1,15 @@
 /** @type {import('stylelint').Config} */
 export default {
   extends: ["stylelint-config-standard"],
-  ignoreFiles: ["**/node_modules/**", "**/.tmp/**", "**/.turbo/**", "**/dist/**", "**/.output/**"],
+  ignoreFiles: [
+    "**/node_modules/**",
+    "**/.tmp/**",
+    "**/.turbo/**",
+    "**/dist/**",
+    "**/.output/**",
+    // Copied whole from the responsive-strategy skill.
+    "packages/ui/src/vendor/responsive-strategy/**",
+  ],
   // A disable must name its rule, say why after `--`, and still be needed.
   reportNeedlessDisables: true,
   reportInvalidScopeDisables: true,

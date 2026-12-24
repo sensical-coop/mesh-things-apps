@@ -60,14 +60,27 @@ export function ArchiveDayRow({
             <span className="tabular-nums">{dayLabel}</span>
           </button>
         </td>
-        <td className={cn(cellClass, "text-text-secondary tabular-nums")}>
+        <td
+          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          data-label={formatMessage({ id: "feature.archive.files.columns.hours", defaultMessage: "Hours" })}
+        >
           {formatMessage(
             { id: "feature.archive.files.hourCount", defaultMessage: "{count, plural, one {# hour} other {# hours}}" },
             { count: day.hours.length },
           )}
         </td>
-        <td className={cn(cellClass, "text-text-secondary tabular-nums")}>{formatBytes(day.bytes, locale)}</td>
-        <td className={cn(cellClass, "text-text-secondary tabular-nums")}>{formatWhen(day.lastModified)}</td>
+        <td
+          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          data-label={formatMessage({ id: "feature.archive.files.columns.size", defaultMessage: "Size" })}
+        >
+          {formatBytes(day.bytes, locale)}
+        </td>
+        <td
+          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          data-label={formatMessage({ id: "feature.archive.files.columns.updated", defaultMessage: "Last written" })}
+        >
+          {formatWhen(day.lastModified)}
+        </td>
         <td className={cn(cellClass, "text-right")}>
           <Button
             type="button"

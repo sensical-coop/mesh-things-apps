@@ -33,7 +33,7 @@ export function Footer(): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <footer className="mt-auto flex flex-col gap-8 pb-footer sm:pb-footer-sm">
-      <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between sm:gap-16">
+      <div className="flex flex-col gap-8 @xl/page:flex-row @xl/page:items-start @xl/page:justify-between @xl/page:gap-16">
         <div className="flex max-w-sm flex-col gap-3">
           <a
             href={SITE}
@@ -85,7 +85,7 @@ export function Footer(): ReactElement {
           </FooterColumn>
         </div>
       </div>
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 @xl/page:flex-row @xl/page:items-center @xl/page:justify-between">
         <p className="text-caption-1-medium text-text-tertiary">© 2026 Sensical SCCL</p>
         <ul className="flex gap-2">
           {socials.map((social) => (

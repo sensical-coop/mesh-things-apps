@@ -17,7 +17,7 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
-          "fixed inset-y-0 inset-s-0 z-modal flex h-svh w-72 max-w-[85vw] flex-col p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] outline-hidden",
+          "rs-safe fixed inset-y-0 inset-s-0 z-modal flex h-svh w-72 max-w-[85vw] flex-col outline-hidden [--rs-pad:--spacing(3)]",
           "transition-transform duration-300 ease-morph data-ending-style:-translate-x-full data-starting-style:-translate-x-full motion-reduce:transition-none",
           className
         )}

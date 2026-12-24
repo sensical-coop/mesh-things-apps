@@ -83,7 +83,7 @@ export function NotificationsPanel(): ReactElement {
           <SkeletonRows />
         ) : (
           <form key={me.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
-            <div className="grid gap-x-8 gap-y-6 md:grid-cols-2">
+            <div className="grid gap-x-8 gap-y-6 @xl:grid-cols-2">
               <section className="flex flex-col gap-3">
                 <h3 className={sectionTitleClass}>
                   {formatMessage({ id: "page.profile.alarms.title", defaultMessage: "Data quality alarms" })}

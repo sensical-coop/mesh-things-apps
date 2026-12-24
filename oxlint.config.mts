@@ -311,10 +311,11 @@ export default defineConfig({
         ...presetOff,
         ...shadcnOff,
         ...a11yStrict,
-        // The house squircle classes (oa.css) that dialog and frame were restyled with; Tailwind does not register them.
+        // The house squircle classes (oa.css) that dialog and frame were restyled with, and responsive-strategy.css's
+        // safe-area padding; Tailwind does not register them.
         "better-tailwindcss/no-unknown-classes": [
           "error",
-          { entryPoint: "apps/web/src/styles.css", ignore: ["^oa-(squircle|squircle-inset)$"] },
+          { entryPoint: "apps/web/src/styles.css", ignore: ["^oa-(squircle|squircle-inset)$", "^rs-safe$"] },
         ],
       },
     },

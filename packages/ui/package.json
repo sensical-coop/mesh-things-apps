@@ -24,7 +24,8 @@
     "./vendor/*": "./src/vendor/*.tsx",
     "./components/*": "./src/components/*.tsx",
     "./*": "./src/*.tsx",
-    "./maplibre.css": "./src/vendor/maplibre.css"
+    "./maplibre.css": "./src/vendor/maplibre.css",
+    "./responsive-strategy": "./src/vendor/responsive-strategy/responsive-strategy.js"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

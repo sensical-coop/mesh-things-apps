@@ -98,7 +98,7 @@ export function ArchiveFilesFrame({
         {manifest ? (
           <>
             <div
-              className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              className="oa-arrive grid gap-3 @md:grid-cols-2 @min-[49rem]:grid-cols-4"
               role="group"
               aria-label={formatMessage({
                 id: "feature.archive.files.summaryLabel",
@@ -136,7 +136,7 @@ export function ArchiveFilesFrame({
             {days.length ? (
               <div className="flex flex-col gap-3">
                 <TableCard>
-                  <table className="w-full min-w-160 text-left text-body-2-regular tabular-nums">
+                  <table className="oa-cards w-full min-w-160 text-left text-body-2-regular tabular-nums">
                     <thead>
                       <tr>
                         <th className={headClass}>

@@ -31,7 +31,10 @@ export function Modal({
     >
       <DialogContent
         showCloseButton={false}
-        className={cx(size === "wide" && "max-w-2xl", size === "large" && "max-h-[90dvh] max-w-4xl")}
+        className={cx(
+          size === "wide" && "max-w-2xl",
+          size === "large" && "max-h-[calc(90dvh-var(--rs-kb,0px))] max-w-4xl",
+        )}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>

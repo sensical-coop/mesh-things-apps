@@ -28,10 +28,12 @@ export function MeshSourceLabel({ mesh, sources }: MeshSourceLabelProps): ReactE
   }
   const source = sources.find((candidate) => candidate.id === mesh.source_id);
   return (
-    <Chip variant="caption" color="purple" className="rounded-full">
-      {source
-        ? sourceTitle(source)
-        : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" })}
+    <Chip variant="caption" color="purple" className="max-w-full rounded-full">
+      <span className="truncate">
+        {source
+          ? sourceTitle(source)
+          : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" })}
+      </span>
     </Chip>
   );
 }
