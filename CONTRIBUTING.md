@@ -18,7 +18,7 @@ Write each commit message as one line in the imperative, saying what the change 
 
 ## Before opening a pull request
 
-The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later:
+The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later. If you get pnpm from Corepack, it must be Corepack 0.34.5 or later (`npm install -g corepack@latest`): older versions cannot start pnpm 12.
 
 ```sh
 pnpm install
