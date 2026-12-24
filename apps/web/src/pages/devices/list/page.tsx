@@ -3,7 +3,6 @@ import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { DataTable } from "@mtt/ui/components/data-table";
 import {
   RiBroadcastLine,
-  RiCheckboxCircleLine,
   RiCodeSSlashLine,
   RiCpuLine,
   RiNodeTree,
@@ -17,6 +16,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { RefreshedHint } from "@/components/refreshed-hint";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -24,7 +24,7 @@ import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceLastSeen, deviceTitle } from "@/features/device/model";
+import { deviceLastSeen, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
 import { useDevicesQuery } from "@/features/device/queries";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
@@ -167,16 +167,17 @@ export function DevicesPage(): ReactElement {
   const hasPostprocessing = listQueryBoolean(filters.queryString, "has_postprocessing");
   const devices = useDevicesQuery(
     hasPostprocessing === undefined ? undefined : { has_postprocessing: hasPostprocessing },
+    { refresh: true },
   );
   const rows = useMemo<Array<DeviceRow>>(() => {
     const meshNames = new Map((meshes.data ?? []).map((m) => [m.id, meshTitle(m)]));
     const meshOwners = new Map((meshes.data ?? []).map((m) => [m.id, m.owner_id]));
-    return (devices.data ?? []).map((device) => ({
+    return silentFirst(devices.data ?? [], devices.dataUpdatedAt).map((device) => ({
       ...device,
       meshLabel: meshNames.get(device.mesh_id) ?? device.mesh_id,
       ownerId: meshOwners.get(device.mesh_id) ?? "",
     }));
-  }, [devices.data, meshes.data]);
+  }, [devices.data, devices.dataUpdatedAt, meshes.data]);
   const shownRows = rows.filter((row) =>
     matchesListQuery((field) => {
       switch (field) {
@@ -208,13 +209,16 @@ export function DevicesPage(): ReactElement {
         header: formatMessage({ id: "page.devices.list.columns.device", defaultMessage: "Device" }),
         meta: { icon: RiRouterLine },
         cell: (info) => (
-          <Link
-            to={routes.device}
-            params={{ deviceUuid: info.row.original.uuid }}
-            className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
-            {info.getValue()}
-          </Link>
+          <span className="flex items-center gap-2">
+            <Link
+              to={routes.device}
+              params={{ deviceUuid: info.row.original.uuid }}
+              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            >
+              {info.getValue()}
+            </Link>
+            <DeviceAllowedBadge allowed={info.row.original.is_allowed} />
+          </span>
         ),
       }),
       col.accessor("meshLabel", {
@@ -227,12 +231,7 @@ export function DevicesPage(): ReactElement {
         meta: { icon: RiCpuLine },
         cell: (info) => <DeviceKindBadge isGateway={info.getValue()} />,
       }),
-      col.accessor("is_allowed", {
-        header: formatMessage({ id: "page.devices.list.columns.allowed", defaultMessage: "Allowed" }),
-        meta: { icon: RiCheckboxCircleLine },
-        cell: (info) => <DeviceAllowedBadge allowed={info.getValue()} />,
-      }),
-      col.display({
+      col.accessor((row) => Number(isDeviceLive(row)), {
         id: "radio",
         header: formatMessage({ id: "page.devices.list.columns.radio", defaultMessage: "Radio" }),
         meta: { icon: RiBroadcastLine },
@@ -326,15 +325,17 @@ export function DevicesPage(): ReactElement {
                 })
               : undefined
         }
+        action={<RefreshedHint at={devices.dataUpdatedAt} />}
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >
         {devices.isPending ? <SkeletonRows /> : null}
-        {devices.error ? null : devices.isPending ? null : (
+        {devices.isPending || (devices.error && !devices.data) ? null : (
           <DataTable
             {...tableLabels}
             data={shownRows}
             columns={columns}
             getRowId={(row) => row.uuid}
+            pageResetKey={filters.queryString}
             empty={
               filters.active
                 ? formatMessage({

@@ -33,6 +33,7 @@ import {
 import {
   DataZoomComponent,
   GridComponent,
+  MarkLineComponent,
   TooltipComponent,
   type DataZoomComponentOption,
   type GridComponentOption,
@@ -74,7 +75,7 @@ export type {
 // `DataZoomComponent` bundles both the slider (brush footer) and inside (wheel/drag)
 // zoom. The brush's frame/handles/labels are raw zrender elements, not the
 // graphic component — see syncBrushOverlay.
-echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent]);
+echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent]);
 
 type EChartsInstance = ReturnType<typeof echarts.init>;
 
@@ -241,6 +242,9 @@ export interface YAxisProps {
   label?: string; // axis title, rotated alongside the tick labels
   hideDots?: boolean; // hides the tick dots beside this axis's labels
   scale?: boolean; // fits the axis to the data instead of anchoring it at zero
+  min?: number; // where the axis starts, over what the data asks for
+  max?: number; // where it ends
+  referenceLines?: number[]; // dashed horizontal lines at these values, when the axis reaches them
 }
 
 /** Presence shows the y value axis. Renders nothing. */
@@ -305,6 +309,9 @@ type YAxisSlot = {
   label?: string;
   hideDots: boolean;
   scale: boolean;
+  min?: number;
+  max?: number;
+  referenceLines?: number[];
 };
 type TooltipSlot = {
   present: boolean;
@@ -409,6 +416,9 @@ function collectConfig(children: ReactNode): CollectedConfig {
         label: props.label,
         hideDots: props.hideDots ?? false,
         scale: props.scale ?? false,
+        min: props.min,
+        max: props.max,
+        referenceLines: props.referenceLines,
       };
     } else if (type === Grid) {
       showGrid = true;
@@ -861,7 +871,8 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
   const yAxis: YAxisOption = {
     type: "value",
     show: yAxisSlot.present || showGrid,
-    max: isExpanded ? 1 : undefined,
+    min: isExpanded ? undefined : yAxisSlot.min,
+    max: isExpanded ? 1 : yAxisSlot.max,
     // A hidden axis has no zero to read against, so a bare trend line (sparkline) fits its data too.
     scale: (yAxisSlot.scale || !(yAxisSlot.present || showGrid)) && !isExpanded,
     // Axis title — rendered rotated alongside the tick labels, same styling.
@@ -1821,6 +1832,31 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     const brush = showBrush ? buildBrushOption(ctx, brushBottom) : null;
 
     const series = [...buildAreaSeries(ctx), ...(brush?.miniSeries ?? [])];
+    // Reference lines hang from a series of their own with no data, so they join no tooltip, legend or range.
+    const { referenceLines } = yAxisSlot;
+    if (referenceLines?.length) {
+      const { foreground, mutedForeground } = ctx.resolved.tokens;
+      series.push({
+        id: "__reference",
+        type: "line",
+        data: [],
+        silent: true,
+        markLine: {
+          silent: true,
+          symbol: "none",
+          animation: false,
+          lineStyle: { color: mutedForeground, type: [8, 4], width: 1.5 },
+          label: {
+            position: "insideEndTop",
+            color: foreground,
+            fontSize: 10,
+            formatter: ({ value }) =>
+              yAxisSlot.tickFormatter ? yAxisSlot.tickFormatter(Number(value), 0) : String(value),
+          },
+          data: referenceLines.map((value) => ({ yAxis: value })),
+        },
+      });
+    }
     // buildAreaSeries has now filled revealSink with each area's full per-datum
     // points — hand them to the hover handler for slicing.
     if (enableHoverReveal) live.revealValues = revealSink;

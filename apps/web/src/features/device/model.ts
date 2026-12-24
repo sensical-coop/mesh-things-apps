@@ -66,11 +66,23 @@ export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovere
   return device.last_seen ?? device.discovered_at ?? null;
 }
 
+type Heard = Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">;
+
 /** Heard within its expected publish interval: the opposite of the Silent badge. */
-export function isDeviceLive(
-  device: Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">,
-): boolean {
-  return !isSilent(deviceLastSeen(device), device.publish_interval_seconds);
+export function isDeviceLive(device: Heard, now = Date.now()): boolean {
+  return !isSilent(deviceLastSeen(device), device.publish_interval_seconds, now);
+}
+
+/** The silent ones first, then the live; each from the most recently heard, so a fresh silence tops the list. */
+export function silentFirst<T extends Heard>(devices: Array<T>, now: number): Array<T> {
+  return devices
+    .map((device) => ({
+      device,
+      live: Number(isDeviceLive(device, now)),
+      heard: Date.parse(deviceLastSeen(device) ?? "") || 0,
+    }))
+    .sort((a, b) => a.live - b.live || b.heard - a.heard)
+    .map(({ device }) => device);
 }
 
 /**

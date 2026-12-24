@@ -1,4 +1,4 @@
-import type { DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
+import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -18,7 +18,7 @@ import { ChannelDetail } from "./channel-detail";
 import { chartRangeQuery } from "./chart-range";
 import { DeviceChartRangePicker } from "./chart-range-picker";
 import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
-import { moduleAnchorId } from "./device-detail";
+import { moduleAnchorId, readingStatus } from "./device-detail";
 import type { ChartChannelGroup, LatestKpiGroup, NamesByChannel } from "./device-detail";
 import { DeviceModuleStrip } from "./device-module-strip";
 import { useChartControls } from "./use-chart-controls";
@@ -28,11 +28,13 @@ export function DeviceDashboardTab({
   device,
   ready,
   latestPending,
+  readAt,
   latestGroups,
   chartChannels,
   chartChannelGroups,
   names,
   modules,
+  measurements,
   canEdit,
   canArchive,
 }: {
@@ -40,12 +42,16 @@ export function DeviceDashboardTab({
   device: DeviceRead | undefined;
   ready: boolean;
   latestPending: boolean;
+  /** When the latest readings arrived. */
+  readAt: number;
   latestGroups: Array<LatestKpiGroup>;
   chartChannels: Array<string>;
   chartChannelGroups: Array<ChartChannelGroup>;
   names: NamesByChannel;
   /** The device's telemetry variants: the Meshtastic Telemetry module metrics it has sent. */
   modules: Array<DeviceTelemetryVariant>;
+  /** The channels it has sent, with their valid ranges. */
+  measurements: Array<DeviceMeasurement>;
   canEdit: boolean;
   canArchive: boolean;
 }): ReactElement {
@@ -62,6 +68,12 @@ export function DeviceDashboardTab({
     ready,
   );
   const chartedChannels = new Set(chartChannels);
+  const limitsByChannel = new Map(
+    measurements.map((row) => [
+      row.measurement_type.channel,
+      { min: row.valid_min ?? null, max: row.valid_max ?? null },
+    ]),
+  );
   // The channel whose chart dialog is open.
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -103,69 +115,79 @@ export function DeviceDashboardTab({
           ))}
         </div>
       ) : null}
-      {sections.map((section) => (
-        <StatsSection
-          key={section.key}
-          id={moduleAnchorId(section.key)}
-          title={section.title}
-          description={
-            modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant.description ?? undefined
-          }
-        >
-          <div
-            className="oa-arrive grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"
-            role="group"
-            aria-label={section.title}
+      {sections.map((section) => {
+        const module = modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant;
+        // Blueprint outputs are read at no interval of their own, so none of them is late.
+        const interval = module
+          ? (device?.reading_interval_seconds ?? module.default_reading_interval_seconds)
+          : undefined;
+        return (
+          <StatsSection
+            key={section.key}
+            id={moduleAnchorId(section.key)}
+            title={section.title}
+            description={module?.description ?? undefined}
           >
-            {section.channels.map((channel) => {
-              const reading = section.readings.find((r) => r.channel === channel);
-              const type = names.get(channel);
-              const label = measurementName(channel, type?.display_name);
-              const unit = formatUnit(reading?.unit ?? type?.native_unit);
-              const card = {
-                label,
-                value: reading ? `${formatValue(reading.value)}${unit ? ` ${unit}` : ""}` : formatValue(null),
-                hint: reading ? formatWhen(reading.time) : undefined,
-                icon: kpiIconFor(`${reading?.field_name ?? channelShortName(channel)} ${channel}`),
-                computed: isDerivedMeasurement({ channel }),
-                action:
-                  canArchive && device ? (
-                    <ChannelActionsMenu device={device} channel={channel} label={label} />
-                  ) : canEdit ? (
-                    <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
-                  ) : undefined,
-              };
-              const charted = chartedChannels.has(channel);
-              return (
-                <div key={channel}>
-                  <ChannelCard
-                    {...card}
-                    points={seriesOf(channel).points}
-                    windowMs={windowMs}
-                    unit={unit}
-                    onExpand={charted ? () => setExpanded(channel) : undefined}
-                  />
-                  {expanded === channel && charted ? (
-                    <ChannelDetail
-                      deviceUuid={deviceUuid}
-                      channel={channel}
-                      payloadKind={type?.payload_kind}
-                      label={card.label}
-                      value={card.value}
-                      hint={card.hint}
+            <div
+              className="oa-arrive grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"
+              role="group"
+              aria-label={section.title}
+            >
+              {section.channels.map((channel) => {
+                const reading = section.readings.find((r) => r.channel === channel);
+                const type = names.get(channel);
+                const label = measurementName(channel, type?.display_name);
+                const unit = formatUnit(reading?.unit ?? type?.native_unit);
+                const limits = limitsByChannel.get(channel) ?? { min: null, max: null };
+                const card = {
+                  label,
+                  value: reading ? `${formatValue(reading.value)}${unit ? ` ${unit}` : ""}` : formatValue(null),
+                  hint: reading ? formatWhen(reading.time) : undefined,
+                  icon: kpiIconFor(`${reading?.field_name ?? channelShortName(channel)} ${channel}`),
+                  computed: isDerivedMeasurement({ channel }),
+                  action:
+                    canArchive && device ? (
+                      <ChannelActionsMenu device={device} channel={channel} label={label} />
+                    ) : canEdit ? (
+                      <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
+                    ) : undefined,
+                };
+                const charted = chartedChannels.has(channel);
+                return (
+                  <div key={channel}>
+                    <ChannelCard
+                      {...card}
+                      // Until the readings load, or when they don't, nothing is known to be wrong with them.
+                      status={readAt ? readingStatus(reading, limits, interval, readAt) : null}
+                      time={reading?.time}
+                      points={seriesOf(channel).points}
+                      windowMs={windowMs}
                       unit={unit}
-                      icon={card.icon}
-                      computed={card.computed}
-                      seed={{ range, resolution, agg }}
-                      onClose={() => setExpanded(null)}
+                      onExpand={charted ? () => setExpanded(channel) : undefined}
                     />
-                  ) : null}
-                </div>
-              );
-            })}
-          </div>
-        </StatsSection>
-      ))}
+                    {expanded === channel && charted ? (
+                      <ChannelDetail
+                        deviceUuid={deviceUuid}
+                        channel={channel}
+                        payloadKind={type?.payload_kind}
+                        label={card.label}
+                        value={card.value}
+                        hint={card.hint}
+                        unit={unit}
+                        limits={limits}
+                        icon={card.icon}
+                        computed={card.computed}
+                        seed={{ range, resolution, agg }}
+                        onClose={() => setExpanded(null)}
+                      />
+                    ) : null}
+                  </div>
+                );
+              })}
+            </div>
+          </StatsSection>
+        );
+      })}
       {!latestPending && !sections.length ? (
         <StatusCopy>
           {formatMessage({

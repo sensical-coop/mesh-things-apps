@@ -38,6 +38,11 @@ export type DataTableProps<T> = {
   /** The rows on screen out of all of them; `start` and `end` count from 1. */
   pageRangeLabel?: (range: { start: number; end: number; total: number }) => string;
   paginationLabel?: string;
+  /**
+   * For a table whose `data` refreshes itself: new data then keeps the reader's page, and only a change of this
+   * key (its filters) or of the sort goes back to the first. Without it any new data does.
+   */
+  pageResetKey?: string;
 };
 
 const PAGE_SIZE = 25;
@@ -113,24 +118,39 @@ export function DataTable<T>({
   nextPageLabel = "Next page",
   pageRangeLabel = ({ start, end, total }) => `${start} – ${end} of ${total}`,
   paginationLabel = "Pagination",
+  pageResetKey,
 }: DataTableProps<T>): ReactElement {
   const [sorting, setSorting] = useState<Array<{ id: string; desc: boolean }>>([]);
+  const [page, setPage] = useState({ index: 0, key: pageResetKey });
+  // Refreshed data can be shorter than the page it was left on.
+  const lastPage = Math.max(0, Math.ceil(data.length / PAGE_SIZE) - 1);
+  const pagination = {
+    pageIndex: page.key === pageResetKey ? Math.min(page.index, lastPage) : 0,
+    pageSize: PAGE_SIZE,
+  };
   const table = useLegacyTable({
     data: data as Array<never>,
     columns,
-    onSortingChange: setSorting,
+    onSortingChange: (updater) => {
+      setSorting(updater);
+      setPage({ index: 0, key: pageResetKey });
+    },
+    onPaginationChange: (updater) => {
+      const next = typeof updater === "function" ? updater(pagination) : updater;
+      setPage({ index: next.pageIndex, key: pageResetKey });
+    },
+    autoResetPageIndex: pageResetKey === undefined,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    state: { sorting },
-    initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
+    state: { sorting, pagination },
     getRowId,
   });
 
   const { ref: scrollRef, edges } = useClippedEdges();
   const rows = table.getRowModel().rows;
   const total = data.length;
-  const { pageIndex, pageSize } = table.getState().pagination;
+  const { pageIndex, pageSize } = pagination;
   const pageCount = Math.max(1, table.getPageCount());
 
   return (

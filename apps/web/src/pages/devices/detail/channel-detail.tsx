@@ -7,6 +7,8 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ComputedFlag } from "@/components/computed-flag";
 import { SeriesPlot } from "@/components/series/series-plot";
+import { limitsLabel } from "@/components/series/value-limits";
+import type { ValueLimits } from "@/components/series/value-limits";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
@@ -34,6 +36,7 @@ export function ChannelDetail({
   value,
   hint,
   unit,
+  limits,
   icon: Icon,
   computed,
   seed,
@@ -47,6 +50,8 @@ export function ChannelDetail({
   value: string;
   hint?: string;
   unit?: string | null;
+  /** The channel's valid range, drawn on the chart. */
+  limits: ValueLimits;
   icon: RemixiconComponentType;
   computed: boolean;
   seed: Pick<ChartControls, "range" | "resolution" | "agg">;
@@ -71,7 +76,8 @@ export function ChannelDetail({
     setResolution(zoomResolution(next.spanMs) ?? resolution);
   }
 
-  const withUnit = (n: number) => `${formatValue(n)}${unit ? ` ${unit}` : ""}`;
+  const withUnit = (n: number | string) => `${typeof n === "number" ? formatValue(n) : n}${unit ? ` ${unit}` : ""}`;
+  const validRange = limitsLabel(limits, formatValue);
   // Over the buckets on screen, named like the aggregates they mirror; shown only when there are values.
   const totals: Record<ChartAgg, number> = {
     min: Math.min(...values),
@@ -150,6 +156,14 @@ export function ChannelDetail({
                 <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
               </div>
             ))}
+            {validRange ? (
+              <div className="flex flex-col">
+                <dt className="text-caption-1-regular text-text-secondary">
+                  {formatMessage({ id: "page.devices.detail.variants.columns.range", defaultMessage: "Valid range" })}
+                </dt>
+                <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(validRange)}</dd>
+              </div>
+            ) : null}
           </dl>
         ) : null}
 
@@ -174,6 +188,7 @@ export function ChannelDetail({
             className="h-80 w-full"
             legend={false}
             fitY
+            limits={limits}
             onZoom={(from, to) => zoomTo(zoomInRange(new Date(from), new Date(to), locale))}
           />
         ) : (

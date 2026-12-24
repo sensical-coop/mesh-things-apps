@@ -44,7 +44,7 @@ test("each web route folder pairs route.ts with page.tsx", () => {
 });
 
 // Pages that predate this check. Remove a path once a test renders it; never add one.
-const untestedConsolePages = ["/console/devices", "/console/alarms", "/console/operator-requests/$requestId"];
+const untestedConsolePages = ["/console/alarms", "/console/operator-requests/$requestId"];
 
 test("every console page is rendered by a web test", () => {
   const paths = [

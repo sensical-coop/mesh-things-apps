@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { deviceLastSeen, devicePosition, deviceRoleLabel, deviceTitle } from "../src/features/device/model.ts";
+import {
+  deviceLastSeen,
+  devicePosition,
+  deviceRoleLabel,
+  deviceTitle,
+  silentFirst,
+} from "../src/features/device/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
 
 const device = deviceFixture({
@@ -43,4 +49,23 @@ test("devicePosition drops missing and out-of-range coordinates", () => {
   assert.equal(devicePosition({ latitude: 413_851_000, longitude: 21_734_000 }), null);
   assert.equal(devicePosition({ latitude: 41.38, longitude: 190 }), null);
   assert.equal(devicePosition({ latitude: Number.NaN, longitude: 2.17 }), null);
+});
+
+test("silentFirst puts the latest silence on top and the live devices last", () => {
+  const seen = (name: string, last_seen: string | null) => ({ ...device, name, last_seen, discovered_at: null });
+  const now = Date.parse("2026-01-02T12:00:00Z");
+  const sorted = silentFirst(
+    [
+      seen("live", "2026-01-02T11:55:00Z"),
+      seen("never", null),
+      seen("liveLatest", "2026-01-02T11:59:00Z"),
+      seen("longSilent", "2026-01-01T00:00:00Z"),
+      seen("justSilent", "2026-01-02T11:00:00Z"),
+    ],
+    now,
+  );
+  assert.deepEqual(
+    sorted.map((row) => row.name),
+    ["justSilent", "longSilent", "never", "liveLatest", "live"],
+  );
 });

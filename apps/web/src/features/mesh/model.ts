@@ -63,6 +63,14 @@ export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAtte
   };
 }
 
+/** Where a mesh goes on the console's home: 0 with a gateway down, 1 with another problem, 2 with none. */
+export function attentionRank({ gatewaysDown, wentQuiet, mismatched, offPreset }: MeshAttention): 0 | 1 | 2 {
+  if (gatewaysDown.length) {
+    return 0;
+  }
+  return wentQuiet.length || mismatched.length || offPreset.length ? 1 : 2;
+}
+
 /** How many devices report each value of `field`, and how many report one at all. */
 export function deviceShares(
   devices: Array<DeviceRead>,

@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
+import { DeviceStateMark } from "@/components/map/state-mark";
 
 /**
  * The strip over a map's top edge: the legend, and `controls` on its right or under it when both don't fit.
@@ -24,14 +25,11 @@ export function DeviceMapLegend({ controls }: { controls?: ReactNode }): ReactEl
         <span className="h-3 w-px bg-separator-border" aria-hidden />
         <ul className="flex items-center gap-3">
           <li className={item}>
-            <span className="relative flex size-2.5" aria-hidden>
-              <span className="absolute inset-0 animate-ping rounded-full bg-accent-500 opacity-60 motion-reduce:hidden" />
-              <span className="relative size-2.5 rounded-full bg-accent-500" />
-            </span>
+            <DeviceStateMark live className="size-2.5" />
             {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
           </li>
           <li className={item}>
-            <span className="size-2.5 rounded-full bg-foreground-icon-tertiary" aria-hidden />
+            <DeviceStateMark live={false} className="size-2.5" />
             {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
           </li>
         </ul>

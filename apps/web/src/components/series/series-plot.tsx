@@ -4,6 +4,8 @@ import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { fillTimeGaps } from "@/components/series/fill-gaps";
+import { axisReach } from "@/components/series/value-limits";
+import type { ValueLimits } from "@/components/series/value-limits";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { asNumber, timeSpanMs } from "@/lib/format";
@@ -31,6 +33,7 @@ export function SeriesPlot({
   legend = true,
   fitY = false,
   partialLast = false,
+  limits,
   onZoom,
 }: {
   points: Array<Point>;
@@ -46,6 +49,8 @@ export function SeriesPlot({
   fitY?: boolean;
   /** The last bucket is still filling: draw its segment dashed so a dip there doesn't read as a drop. */
   partialLast?: boolean;
+  /** The valid range: each end is a dashed line, once the axis reaches it. */
+  limits?: ValueLimits;
   /** A drag across the plot picks the times it spans. */
   onZoom?: (from: string, to: string) => void;
 }): ReactElement {
@@ -68,6 +73,12 @@ export function SeriesPlot({
       </StatusCopy>
     );
   }
+  const reach = limits
+    ? axisReach(
+        data.flatMap((row) => (row.value === null ? [] : [row.value])),
+        limits,
+      )
+    : {};
 
   return (
     <EChartsAreaChart
@@ -83,7 +94,12 @@ export function SeriesPlot({
     >
       <EChartsAreaChart.Grid />
       <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(data))} />
-      <EChartsAreaChart.YAxis scale={fitY} />
+      <EChartsAreaChart.YAxis
+        scale={fitY}
+        min={reach.min}
+        max={reach.max}
+        referenceLines={limits ? [limits.min, limits.max].filter((limit) => limit !== null) : undefined}
+      />
       <EChartsAreaChart.Tooltip
         labelFormatter={(value) => formatWhen(value)}
         valueFormatter={(value) => `${formatValue(value)}${unit ? ` ${unit}` : ""}`}

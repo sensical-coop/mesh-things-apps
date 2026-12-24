@@ -16,6 +16,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { limitsLabel } from "@/components/series/value-limits";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -99,18 +100,11 @@ export function TelemetryVariantFrame({
       header: formatMessage({ id: "page.devices.detail.variants.columns.range", defaultMessage: "Valid range" }),
       meta: { icon: RiInformationLine },
       cell: ({ row: { original } }) => {
-        const { valid_min: min, valid_max: max } = original;
-        if (min == null && max == null) {
-          return <span className="text-text-tertiary">{dash}</span>;
-        }
-        return (
-          <span className="text-text-secondary tabular-nums">
-            {min != null && max != null
-              ? `${formatNumber(min)} – ${formatNumber(max)}`
-              : min != null
-                ? `≥ ${formatNumber(min)}`
-                : `≤ ${formatNumber(max!)}`}
-          </span>
+        const range = limitsLabel({ min: original.valid_min ?? null, max: original.valid_max ?? null }, formatNumber);
+        return range ? (
+          <span className="text-text-secondary tabular-nums">{range}</span>
+        ) : (
+          <span className="text-text-tertiary">{dash}</span>
         );
       },
     }),
