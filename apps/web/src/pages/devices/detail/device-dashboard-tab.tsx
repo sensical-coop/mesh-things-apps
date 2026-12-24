@@ -1,9 +1,13 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { cx } from "@mtt/ui/utils/cx";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
+import { kpiPlateClass, kpiShellClass } from "@/components/kpi/kpi-shell";
+import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
+import { RelativeTime } from "@/components/relative-time";
 import { StatusCopy } from "@/components/status-copy";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
@@ -11,7 +15,6 @@ import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { channelShortName, isDerivedMeasurement } from "@/lib/measurement";
-import { parseWindowMs } from "@/lib/time";
 import { ChannelActionsMenu } from "./channel-actions-menu";
 import { ChannelCard } from "./channel-card";
 import { ChannelDetail } from "./channel-detail";
@@ -56,11 +59,10 @@ export function DeviceDashboardTab({
   canArchive: boolean;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatValue, formatWhen, toRelative } = useFormatters();
+  const { formatValue, formatWhen } = useFormatters();
   const measurementName = useMeasurementName();
   const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
-  const windowMs = parseWindowMs(resolution);
   const seriesOf = useReadingsSeriesQueries(
     deviceUuid,
     chartChannels.map((channel) => ({ channel, payloadKind: names.get(channel)?.payload_kind })),
@@ -73,6 +75,9 @@ export function DeviceDashboardTab({
       row.measurement_type.channel,
       { min: row.valid_min ?? null, max: row.valid_max ?? null },
     ]),
+  );
+  const lastSeenByChannel = new Map(
+    measurements.map((row) => [row.measurement_type.channel, row.last_seen ?? undefined]),
   );
   // The channel whose chart dialog is open.
   const [expanded, setExpanded] = useState<string | null>(null);
@@ -108,12 +113,11 @@ export function DeviceDashboardTab({
           />
         </div>
       </div>
-      {latestPending ? (
-        <div className="grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4" aria-hidden>
-          {["a", "b", "c", "d"].map((slot) => (
-            <div key={slot} className="oa-squircle-inset h-24 bg-background-secondary-default" />
-          ))}
-        </div>
+      {latestPending && !sections.length ? (
+        <KpiSkeleton
+          className="@md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"
+          tileClassName="min-h-44"
+        />
       ) : null}
       {sections.map((section) => {
         const module = modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant;
@@ -141,7 +145,11 @@ export function DeviceDashboardTab({
                 const limits = limitsByChannel.get(channel) ?? { min: null, max: null };
                 const card = {
                   label,
-                  value: reading ? `${formatValue(reading.value)}${unit ? ` ${unit}` : ""}` : formatValue(null),
+                  value: reading
+                    ? `${formatValue(reading.value)}${unit ? ` ${unit}` : ""}`
+                    : latestPending
+                      ? undefined
+                      : formatValue(null),
                   hint: reading ? formatWhen(reading.time) : undefined,
                   icon: kpiIconFor(`${reading?.field_name ?? channelShortName(channel)} ${channel}`),
                   computed: isDerivedMeasurement({ channel }),
@@ -153,6 +161,7 @@ export function DeviceDashboardTab({
                     ) : undefined,
                 };
                 const charted = chartedChannels.has(channel);
+                const series = seriesOf(channel);
                 // Until the readings load, or when they don't, nothing is known to be wrong with them.
                 const status = readAt ? readingStatus(reading, limits, interval, readAt) : null;
                 return (
@@ -160,15 +169,13 @@ export function DeviceDashboardTab({
                     <ChannelCard
                       {...card}
                       // How long ago; the detail has the exact time, and a stale card's status already says it.
-                      hint={
-                        reading && status !== "stale"
-                          ? (toRelative(reading.time) ?? formatWhen(reading.time))
-                          : undefined
-                      }
+                      hint={reading && status !== "stale" ? <RelativeTime iso={reading.time} /> : undefined}
                       status={status}
-                      time={reading?.time}
-                      points={seriesOf(channel).points}
-                      windowMs={windowMs}
+                      time={reading?.time ?? lastSeenByChannel.get(channel)}
+                      points={series.points}
+                      chartPending={series.isPending}
+                      rangeMs={range.spanMs}
+                      windowMs={series.windowMs}
                       unit={unit}
                       onExpand={charted ? () => setExpanded(channel) : undefined}
                     />
@@ -178,7 +185,7 @@ export function DeviceDashboardTab({
                         channel={channel}
                         payloadKind={type?.payload_kind}
                         label={card.label}
-                        value={card.value}
+                        value={card.value ?? formatValue(null)}
                         hint={card.hint}
                         unit={unit}
                         limits={limits}
@@ -196,12 +203,15 @@ export function DeviceDashboardTab({
         );
       })}
       {!latestPending && !sections.length ? (
-        <StatusCopy>
-          {formatMessage({
-            id: "page.devices.detail.dashboard.latest.none",
-            defaultMessage: "No readings found.",
-          })}
-        </StatusCopy>
+        // As tall as the row of cards that was loading, so what follows stays put.
+        <div className={cx(kpiShellClass, kpiPlateClass, "min-h-44 items-center justify-center")}>
+          <StatusCopy>
+            {formatMessage({
+              id: "page.devices.detail.dashboard.latest.none",
+              defaultMessage: "No readings found.",
+            })}
+          </StatusCopy>
+        </div>
       ) : null}
     </div>
   );

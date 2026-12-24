@@ -85,6 +85,9 @@ type LegendOverlayProps = {
   hoveredKey: string | null;
   isClickable: boolean;
   onToggle: (key: string) => void;
+  // Not upstream: with `onHide` each entry shows or hides its series, or with Alt leaves it alone on the chart.
+  hiddenKeys?: ReadonlySet<string>;
+  onHide?: (key: string, alone: boolean) => void;
   style: CSSProperties;
 };
 
@@ -97,6 +100,8 @@ export function LegendOverlay({
   hoveredKey,
   isClickable,
   onToggle,
+  hiddenKeys,
+  onHide,
   style,
 }: LegendOverlayProps) {
   const legendJustify =
@@ -119,6 +124,29 @@ export function LegendOverlay({
             {item?.label}
           </>
         );
+        if (onHide) {
+          const isHidden = hiddenKeys?.has(key) ?? false;
+          const isLast = !isHidden && hiddenKeys?.size === seriesKeys.length - 1;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={!isHidden}
+              aria-disabled={isLast || undefined}
+              className={`-my-1 flex cursor-pointer items-center gap-1.5 rounded-sm py-1 outline-hidden transition-opacity focus-visible:ring-2 focus-visible:ring-border-focus-ring aria-disabled:cursor-default ${
+                isHidden ? "opacity-50" : ""
+              }`}
+              onClick={(event) => onHide(key, event.altKey)}
+            >
+              {isHidden ? (
+                <div className="size-2 shrink-0 rounded-[2px] p-px" style={legendOutlineStyle(key, colorsCount)} />
+              ) : (
+                <LegendIndicator variant={variant} dataKey={key} colorsCount={colorsCount} />
+              )}
+              {item?.label}
+            </button>
+          );
+        }
         // No entrance here — the Recharts legend appears instantly, and a
         // fade-in reads as disconnected from the canvas draw-in.
         // A toggling legend is a button, so the keyboard can isolate a series too.

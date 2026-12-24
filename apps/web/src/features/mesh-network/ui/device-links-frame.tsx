@@ -7,7 +7,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
@@ -87,7 +87,7 @@ export function DeviceLinksFrame({
         ) : undefined
       }
     >
-      {links.isPending ? <SkeletonRows rows={3} /> : null}
+      {links.isPending ? <SkeletonBlock className="h-128" /> : null}
       {links.data?.length === 0 ? (
         <StatusCopy>
           {formatMessage({
@@ -101,7 +101,7 @@ export function DeviceLinksFrame({
           {mappable ? (
             <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" />
           ) : null}
-          <div className={cx("min-h-0 overflow-y-auto pe-1", mappable && "max-h-128")}>
+          <div className={cx("-mx-3.5 min-h-0 overflow-y-auto px-3.5", mappable && "max-h-128")}>
             <NeighbourList
               neighbours={neighbours}
               selected={selected}

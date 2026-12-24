@@ -3,24 +3,27 @@ import { RiAlarmWarningLine, RiCheckboxCircleLine, RiFocus3Line, RiStackLine, Ri
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { deviceLastSeen } from "@/features/device/model";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
-
-const PANEL = "bg-background-secondary-default";
+import { useRelative } from "@/hooks/use-relative";
 
 export type DeviceStatusKpisProps = {
   device: DeviceRead | undefined;
   quality: DeviceQualityResponse | undefined;
+  /** One of the two is still loading. */
+  pending: boolean;
 };
 
 /** Whether the device is healthy at a glance: when it was last heard, then its last 24 hours of quality and alarms. */
-export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): ReactElement {
+export function DeviceStatusKpis({ device, quality, pending }: DeviceStatusKpisProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const detectorName = useDetectorName();
-  const { formatLastSeen, formatRatio, formatWhen, toRelative } = useFormatters();
-  const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
+  const { formatRatio, formatWhen } = useFormatters();
+  const blank = pending ? undefined : formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const lastSeen = device ? deviceLastSeen(device) : null;
+  const heard = useRelative(lastSeen);
   const ratios = (quality?.channels ?? []).flatMap((channel) =>
     channel.completeness_ratio != null ? [channel.completeness_ratio] : [],
   );
@@ -30,17 +33,17 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
   return (
     <div className="oa-arrive grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3" role="group">
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiTimeLine}
         label={formatMessage({ id: "page.devices.detail.identity.lastSeen", defaultMessage: "Last seen" })}
-        value={device ? (lastSeen ? (toRelative(lastSeen) ?? formatWhen(lastSeen)) : formatLastSeen(null)) : dash}
+        value={device ? (heard ?? formatWhen(null)) : blank}
         hint={lastSeen ? formatWhen(lastSeen) : undefined}
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiCheckboxCircleLine}
         label={formatMessage({ id: "page.devices.detail.status.kpi.completeness", defaultMessage: "Completeness" })}
-        value={ratios.length ? formatRatio(ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length) : dash}
+        value={ratios.length ? formatRatio(ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length) : blank}
         hint={
           ratios.length
             ? formatMessage(
@@ -54,10 +57,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiStackLine}
         label={formatMessage({ id: "page.devices.detail.status.kpi.points", defaultMessage: "Points" })}
-        value={quality ? formatNumber(quality.points_ingested) : dash}
+        value={quality ? formatNumber(quality.points_ingested) : blank}
         hint={
           quality
             ? formatMessage({
@@ -68,10 +71,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiFocus3Line}
         label={formatMessage({ id: "page.devices.detail.status.kpi.inRange", defaultMessage: "In range" })}
-        value={quality?.range_ratio != null ? formatRatio(quality.range_ratio) : dash}
+        value={quality?.range_ratio != null ? formatRatio(quality.range_ratio) : blank}
         hint={
           !quality
             ? undefined
@@ -87,10 +90,10 @@ export function DeviceStatusKpis({ device, quality }: DeviceStatusKpisProps): Re
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiAlarmWarningLine}
         label={formatMessage({ id: "page.devices.detail.status.kpi.alarms", defaultMessage: "Alarms" })}
-        value={quality ? formatNumber(alarms) : dash}
+        value={quality ? formatNumber(alarms) : blank}
         hint={
           !quality
             ? undefined

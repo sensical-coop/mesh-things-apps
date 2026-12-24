@@ -26,7 +26,7 @@ import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessing-channel";
-import { PostprocessingStateChip } from "@/features/postprocessing/ui/postprocessing-state-chip";
+import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
 import { errorMessages } from "@/lib/api-errors";
 import { channelShortName } from "@/lib/measurement";
@@ -88,7 +88,7 @@ export function PostprocessingItem({
           <span className="text-caption-1-regular text-text-tertiary tabular-nums">
             v{postprocessing.blueprint_version}
           </span>
-          <PostprocessingStateChip postprocessing={postprocessing} />
+          <PostprocessingStateLabel postprocessing={postprocessing} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {canEdit ? (

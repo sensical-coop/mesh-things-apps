@@ -47,7 +47,8 @@ export type DataTableSelection<T> = {
 export type DataTableProps<T> = {
   /** Names the table in this browser's storage, where the widths the user sets are kept. */
   id: string;
-  data: Array<T>;
+  /** `undefined` while it loads: the header is there and bars stand in for the rows. */
+  data: Array<T> | undefined;
   columns: Array<DataTableColumn<T>>;
   empty?: ReactNode;
   getRowId?: (row: T) => string;
@@ -74,6 +75,11 @@ const PAGE_SIZE = 25;
 const FADE = "3rem";
 const NUDGE = 8;
 const SELECT_COLUMN = 44;
+const LOADING_ROWS = 6;
+/** Uneven, so the bars read as text. */
+const BAR_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-2/5", "w-3/5"];
+/** One array for good: TanStack resets the page whenever its data is a new one. */
+const NO_ROWS: Array<never> = [];
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 
@@ -174,7 +180,7 @@ function pageWindow(pageIndex: number, pageCount: number): Array<number | null> 
 
 export function DataTable<T>({
   id,
-  data,
+  data: loaded,
   columns,
   empty,
   getRowId,
@@ -190,6 +196,8 @@ export function DataTable<T>({
   sortedLabel = ({ column, direction }) => `${column}: ${direction}`,
   resizedLabel = ({ column, width }) => `${column}: ${width} px`,
 }: DataTableProps<T>): ReactElement {
+  const loading = loaded === undefined;
+  const data: Array<T> = loaded ?? NO_ROWS;
   const [sorting, setSorting] = useState<Array<{ id: string; desc: boolean }>>([]);
   const [page, setPage] = useState({ index: 0, key: pageResetKey });
   // Refreshed data can be shorter than the page it was left on.
@@ -237,7 +245,9 @@ export function DataTable<T>({
   const pinned = last && pins && !layout.cards && (layout.start || layout.end) ? last.getSize() : 0;
   const isPinned = (column: string) => pinned > 0 && column === lastColumn;
   // Cards have no room for either: they stay as they are without a selection.
-  const selectable = selection !== undefined && !layout.cards && data.some((row) => selection.canSelect(row));
+  // The column is there while loading, or it would push the others aside when the rows arrive.
+  const selectable =
+    selection !== undefined && !layout.cards && (loading || data.some((row) => selection.canSelect(row)));
   const selected = selectable
     ? table.getCoreRowModel().rows.filter((row) => rowSelection[row.id] && row.getCanSelect())
     : [];
@@ -272,7 +282,7 @@ export function DataTable<T>({
   const pageCount = Math.max(1, table.getPageCount());
 
   return (
-    <div className="oa-arrive @container/table flex min-h-0 flex-col">
+    <div className="@container/table flex min-h-0 flex-col">
       <span role="status" className="sr-only">
         {status}
       </span>
@@ -288,6 +298,7 @@ export function DataTable<T>({
           ref={tableRef}
           role={layout.cards ? undefined : "grid"}
           aria-multiselectable={selectable ? true : undefined}
+          aria-busy={loading}
           className="oa-cards w-full min-w-(--table-min) table-fixed caption-bottom text-start text-body-2-regular tabular-nums"
           style={{
             "--table-min": `${table.getTotalSize() + (selectable ? SELECT_COLUMN : 0)}px`,
@@ -312,6 +323,7 @@ export function DataTable<T>({
                   <th className={headClass}>
                     <Checkbox
                       aria-label={selectAllLabel}
+                      disabled={loading}
                       checked={table.getIsAllPageRowsSelected()}
                       indeterminate={table.getIsSomePageRowsSelected()}
                       onCheckedChange={(checked) => table.toggleAllPageRowsSelected(checked)}
@@ -365,6 +377,8 @@ export function DataTable<T>({
                             aria-hidden
                             className={cx(
                               "size-3.5 shrink-0 transition duration-200 ease-out motion-reduce:transition-none",
+                              // Before an end-aligned label, so the label ends where the figures under it do.
+                              meta?.align === "end" && "order-first",
                               !sorted &&
                                 "opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 pointer-coarse:opacity-50",
                               sorted === "desc" && "rotate-180",
@@ -388,8 +402,32 @@ export function DataTable<T>({
               </tr>
             ))}
           </thead>
-          <tbody>
-            {rows.length ? (
+          {/* A new key, so the rows fade in where the bars were. */}
+          <tbody key={loading ? "loading" : "rows"} className={loading ? undefined : "oa-arrive"}>
+            {loading ? (
+              Array.from({ length: LOADING_ROWS }, (_, row) => (
+                <tr key={row} className={row % 2 === 1 ? "bg-background-row-alt" : "bg-background-primary-default"}>
+                  {selectable ? <td className="h-(--table-row)" /> : null}
+                  {leafColumns.map((column, index) => (
+                    <td
+                      key={column.id}
+                      data-label={typeof column.columnDef.header === "string" ? column.columnDef.header : undefined}
+                      className="h-(--table-row) px-3.5 py-(--table-cell-y) align-middle first:ps-4 last:pe-4"
+                    >
+                      <span
+                        aria-hidden
+                        className={cx(
+                          "oa-skeleton-bar block h-3 max-w-40",
+                          BAR_WIDTHS[(row * 2 + index) % BAR_WIDTHS.length],
+                          // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
+                          (column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "ms-auto",
+                        )}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : rows.length ? (
               rows.map((row, index) => (
                 <tr
                   key={row.id}

@@ -5,6 +5,7 @@ import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/
 import { useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { SkeletonFields } from "@/components/skeleton-fields";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
@@ -85,7 +86,7 @@ export function CsvDownloadsPage(): ReactElement {
               </FrameTitle>
             </FrameHeader>
             <FramePanel className="flex flex-col gap-6">
-              {meshes.isPending ? <SkeletonRows rows={3} /> : null}
+              {meshes.isPending ? <SkeletonFields /> : null}
               {meshes.isError ? (
                 <StatusCopy>
                   {formatMessage({

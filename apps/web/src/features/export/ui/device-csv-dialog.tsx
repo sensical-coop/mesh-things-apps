@@ -16,7 +16,7 @@ import { exportRepository } from "@/features/export/repository";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
 import type { ExportRange } from "@/features/export/ui/export-range-fields";
-import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
+import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -111,10 +111,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
             <h3 className="text-caption-1-medium text-text-secondary">
               {formatMessage({ id: "feature.export.device.latest", defaultMessage: "Latest download of this device" })}
             </h3>
-            <div className="oa-squircle-inset flex flex-col gap-3 bg-background-secondary-default p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="oa-squircle-inset flex flex-col gap-3 bg-background-secondary-default px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <ExportStatusChip status={latest.status} />
+                  <ExportStatusLabel status={latest.status} />
                   <span className="text-body-regular text-text-primary tabular-nums">
                     {formatDays(latest.start, latest.stop, locale)}
                   </span>

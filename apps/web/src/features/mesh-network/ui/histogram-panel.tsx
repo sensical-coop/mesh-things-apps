@@ -42,7 +42,7 @@ export function HistogramPanel({
             <li key={column.key}>{`${column.label}: ${formatNumber(column.value)}`}</li>
           ))}
         </ol>
-        <EChartsBarChart data={columns} config={config} xDataKey="label" className="size-full">
+        <EChartsBarChart data={columns} config={config} xDataKey="label" label={title} className="size-full">
           <EChartsBarChart.XAxis
             dataKey="label"
             tickFormatter={(_, index) => (index % tickEvery === 0 ? (columns[index]?.tick ?? "") : "")}

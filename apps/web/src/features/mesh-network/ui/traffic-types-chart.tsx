@@ -34,9 +34,14 @@ export function TrafficTypesChart({
     }),
   );
 
+  const title = formatMessage({
+    id: "page.meshes.detail.network.trafficChart",
+    defaultMessage: "Receptions over time",
+  });
+
   return (
     <PanelFrame
-      title={formatMessage({ id: "page.meshes.detail.network.trafficChart", defaultMessage: "Receptions over time" })}
+      title={title}
       description={formatMessage(
         {
           id: "page.meshes.detail.network.trafficChart.hint",
@@ -57,16 +62,18 @@ export function TrafficTypesChart({
           data={rows}
           config={config}
           xDataKey="time"
+          label={title}
           stackType="stacked"
           className="h-64 w-full"
           curveType="monotone"
           animation={false}
+          timeAxis
         >
           <EChartsAreaChart.Grid />
           <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
           <EChartsAreaChart.YAxis />
           <EChartsAreaChart.Tooltip labelFormatter={(value) => formatWhen(value)} valueFormatter={formatValue} />
-          <EChartsAreaChart.Legend align="right" variant="horizontal-bar" />
+          <EChartsAreaChart.Legend align="right" variant="horizontal-bar" hideable />
           {series.map(({ key }) => (
             <EChartsAreaChart.Area key={key} dataKey={key} variant="solid" strokeVariant="solid" strokeWidth={1.5} />
           ))}

@@ -15,7 +15,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { StatusCopy } from "@/components/status-copy";
 import { TableCard } from "@/components/table-card";
 import { groupByDay, summarizeArchive } from "@/features/archive/model";
@@ -86,7 +86,7 @@ export function ArchiveFilesFrame({
         </div>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-6">
-        {pending ? <SkeletonRows rows={4} /> : null}
+        {pending ? <KpiSkeleton className="@md:grid-cols-2 @min-[49rem]:grid-cols-4" tileClassName="px-4" /> : null}
         {failed ? (
           <StatusCopy>
             {formatMessage({

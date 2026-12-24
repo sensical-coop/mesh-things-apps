@@ -13,7 +13,7 @@ export function DocumentationHeader() {
   return (
     <header
       id="nd-subnav"
-      className="sticky top-0 z-sticky flex h-14 items-center gap-2 bg-background-secondary-default px-3 [grid-area:header] md:hidden"
+      className="sticky top-0 z-sticky flex h-14 items-center gap-2 bg-background-secondary-default ps-6 pe-3 [grid-area:header] md:hidden"
     >
       <slots.navTitle className="me-auto inline-flex items-center gap-2" />
       <DocumentationActions />

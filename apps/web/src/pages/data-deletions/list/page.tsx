@@ -16,12 +16,11 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { SegmentedFilter } from "@/components/segmented-filter";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
 import type { DataDeletionStatusFilter } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { DataDeletionStatusChip } from "@/features/data-deletion/ui/data-deletion-status-chip";
+import { DataDeletionStatusLabel } from "@/features/data-deletion/ui/data-deletion-status-label";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
@@ -165,7 +164,7 @@ export function DataDeletionsPage(): ReactElement {
           const row = info.row.original;
           return (
             <span className="flex flex-col items-start gap-1 @max-xl/table:items-end">
-              <DataDeletionStatusChip status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
+              <DataDeletionStatusLabel status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
               {row.completed_at ? (
                 <span className="truncate text-caption-1-regular text-text-tertiary">
                   {formatWhen(row.completed_at)}
@@ -215,8 +214,7 @@ export function DataDeletionsPage(): ReactElement {
           value={status}
           onChange={setStatus}
         />
-        {deletions.isPending ? <SkeletonRows /> : null}
-        {deletions.error || deletions.isPending ? null : (
+        {deletions.error ? null : (
           <DataTable
             id="data-deletions"
             {...tableLabels}

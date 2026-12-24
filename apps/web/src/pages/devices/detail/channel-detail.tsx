@@ -1,20 +1,20 @@
 import { useLocale } from "@mtt/features/locale/use-locale";
+import { RollingNumber } from "@mtt/ui/components/rolling-number";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
 import { RiArrowGoBackLine, RiZoomOutLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ComputedFlag } from "@/components/computed-flag";
+import { ComputedLabel } from "@/components/computed-label";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { limitsLabel } from "@/components/series/value-limits";
 import type { ValueLimits } from "@/components/series/value-limits";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { asNumber } from "@/lib/format";
-import { parseWindowMs } from "@/lib/time";
 import { chartRangeQuery, zoomInRange, zoomOutRange } from "./chart-range";
 import type { DeviceChartRange } from "./chart-range";
 import { DeviceChartRangePicker } from "./chart-range-picker";
@@ -98,17 +98,17 @@ export function ChannelDetail({
         closeLabel={formatMessage({ id: "page.devices.detail.dashboard.collapse", defaultMessage: "Close chart" })}
         className="max-h-[90dvh] max-w-[min(96vw,72rem)] overflow-y-auto"
       >
-        <div className="flex flex-wrap items-start justify-between gap-3 pe-10">
-          <DialogHeader className="min-w-0">
+        <div className="flex flex-wrap items-start justify-between gap-3 sm:pe-10">
+          <DialogHeader className="min-w-0 max-sm:pe-10">
             <div className="flex min-w-0 items-center gap-2">
               <Icon className="size-5 shrink-0 text-foreground-icon-tertiary" aria-hidden />
               <DialogTitle className="min-w-0 truncate">{label}</DialogTitle>
-              {computed ? <ComputedFlag /> : null}
+              {computed ? <ComputedLabel /> : null}
             </div>
             <DialogDescription className="tabular-nums">{hint ? `${value} · ${hint}` : value}</DialogDescription>
           </DialogHeader>
 
-          <div className="flex flex-wrap items-center justify-end gap-2">
+          <div className="-my-0.5 flex flex-wrap items-center gap-2 sm:justify-end">
             {range !== seed.range ? (
               <Button
                 type="button"
@@ -147,13 +147,18 @@ export function ChannelDetail({
         </div>
 
         {values.length ? (
-          <dl className="flex flex-wrap gap-x-8 gap-y-2">
+          <dl
+            className="flex flex-wrap gap-x-8 gap-y-2 transition-opacity aria-busy:opacity-60"
+            aria-busy={series.isStale}
+          >
             {CHART_AGG_OPTIONS.map((option) => (
               <div key={option.value} className="flex flex-col">
                 <dt className="text-caption-1-regular text-text-secondary">
                   {formatMessage({ id: option.messageId, defaultMessage: option.label })}
                 </dt>
-                <dd className="text-body-medium text-text-primary tabular-nums">{withUnit(totals[option.value])}</dd>
+                <dd className="text-body-medium text-text-primary tabular-nums">
+                  <RollingNumber text={withUnit(totals[option.value])} />
+                </dd>
               </div>
             ))}
             {validRange ? (
@@ -168,9 +173,7 @@ export function ChannelDetail({
         ) : null}
 
         {series.isPending ? (
-          <div className="h-80" aria-hidden>
-            <SkeletonRows rows={8} />
-          </div>
+          <SkeletonBlock className="h-80" />
         ) : series.error ? (
           <StatusCopy>
             {formatMessage({
@@ -179,18 +182,20 @@ export function ChannelDetail({
             })}
           </StatusCopy>
         ) : points.length ? (
-          <SeriesPlot
-            points={points}
-            seriesLabel={label}
-            windowMs={parseWindowMs(resolution)}
-            unit={unit}
-            computed={computed}
-            className="h-80 w-full"
-            legend={false}
-            fitY
-            limits={limits}
-            onZoom={(from, to) => zoomTo(zoomInRange(new Date(from), new Date(to), locale))}
-          />
+          <div className="transition-opacity aria-busy:opacity-60" aria-busy={series.isStale}>
+            <SeriesPlot
+              points={points}
+              seriesLabel={label}
+              windowMs={series.windowMs}
+              unit={unit}
+              computed={computed}
+              className="h-80 w-full"
+              legend={false}
+              fitY
+              limits={limits}
+              onZoom={(from, to) => zoomTo(zoomInRange(new Date(from), new Date(to), locale))}
+            />
+          </div>
         ) : (
           <StatusCopy>
             {formatMessage({

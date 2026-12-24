@@ -1,5 +1,4 @@
 import type { Mesh, SourceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { sourceTitle } from "@/features/source/model";
@@ -28,12 +27,10 @@ export function MeshSourceLabel({ mesh, sources }: MeshSourceLabelProps): ReactE
   }
   const source = sources.find((candidate) => candidate.id === mesh.source_id);
   return (
-    <Chip variant="caption" color="purple" className="max-w-full rounded-full">
-      <span className="truncate">
-        {source
-          ? sourceTitle(source)
-          : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" })}
-      </span>
-    </Chip>
+    <span className="text-text-secondary">
+      {source
+        ? sourceTitle(source)
+        : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" })}
+    </span>
   );
 }

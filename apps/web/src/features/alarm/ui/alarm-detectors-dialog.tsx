@@ -10,7 +10,7 @@ import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { Modal } from "@/components/modal";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { alarmRepository } from "@/features/alarm/repository";
 import { deviceRepository } from "@/features/device/repository";
@@ -119,7 +119,7 @@ export function AlarmDetectorsDialog({
             'These run regardless of the device\'s own "Enable absence detection" setting, which only covers the device being silent.',
         })}
       </p>
-      {loading ? <SkeletonRows rows={3} /> : null}
+      {loading ? <SkeletonFields /> : null}
       {!loading && !row ? (
         <StatusCopy>
           {formatMessage({

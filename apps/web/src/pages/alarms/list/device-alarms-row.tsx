@@ -13,7 +13,7 @@ import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { DeviceAbsenceToggle } from "@/features/alarm/ui/device-absence-toggle";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
-import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { routes } from "@/router";
 
@@ -56,7 +56,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
             )}
             <span className="min-w-0 wrap-break-word">{deviceTitle(device)}</span>
           </button>
-          <DeviceKindBadge isGateway={device.is_gateway} />
+          <DeviceKindLabel isGateway={device.is_gateway} />
         </div>
         <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
           <DeviceAbsenceToggle device={device} />
@@ -119,7 +119,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                   <tbody>
                     {group.channels.map((channel) => (
                       <tr key={channel.key} className="text-text-primary hover:bg-background-primary-hover">
-                        <td className="h-8 w-72 px-3.5 py-0 align-middle wrap-break-word">{channel.label}</td>
+                        <td className="h-8 w-72 py-0 ps-4 pe-3.5 align-middle wrap-break-word">{channel.label}</td>
                         <td
                           className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary"
                           data-label={formatMessage({
@@ -131,7 +131,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                             ? channel.detectors.map(detectorName).join(", ")
                             : formatMessage({ id: "page.alarms.list.none", defaultMessage: "None" })}
                         </td>
-                        <td className="h-8 px-3.5 py-0 text-right align-middle whitespace-nowrap">
+                        <td className="h-8 py-0 ps-3.5 pe-4 text-right align-middle whitespace-nowrap">
                           <AlarmBellButton deviceUuid={device.uuid} channel={channel.channel} label={channel.label} />
                         </td>
                       </tr>

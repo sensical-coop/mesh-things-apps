@@ -2,6 +2,7 @@ import type { DeviceRead } from "@mtt/contracts";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { StatusCopy } from "@/components/status-copy";
 import { parseWindowMs } from "@/lib/time";
 import { newDevices } from "../model";
@@ -27,13 +28,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
         })}
         updatedAt={stats.data?.generated_at}
       />
-      {stats.isPending ? (
-        <div className="grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" aria-hidden>
-          {[0, 1, 2, 3].map((slot) => (
-            <div key={slot} className="oa-squircle-inset h-24 bg-background-secondary-default" />
-          ))}
-        </div>
-      ) : null}
+      {stats.isPending ? <KpiSkeleton className="@md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" /> : null}
       {stats.error ? (
         <StatusCopy>
           {formatMessage({
@@ -43,12 +38,17 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
         </StatusCopy>
       ) : null}
       {stats.data ? (
-        <NetworkFigures
-          stats={stats.data}
-          byUuid={byUuid}
-          newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
-          formatNumber={formatNumber}
-        />
+        <div
+          className="flex flex-col gap-8 transition-opacity aria-busy:opacity-60"
+          aria-busy={stats.isPlaceholderData}
+        >
+          <NetworkFigures
+            stats={stats.data}
+            byUuid={byUuid}
+            newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
+            formatNumber={formatNumber}
+          />
+        </div>
       ) : null}
     </div>
   );

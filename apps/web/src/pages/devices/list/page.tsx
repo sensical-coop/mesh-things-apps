@@ -19,18 +19,17 @@ import { ListFrame } from "@/components/list-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceLastSeen, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
 import { useDevicesQuery } from "@/features/device/queries";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
-import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
+import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
@@ -218,7 +217,7 @@ export function DevicesPage(): ReactElement {
             >
               {info.getValue()}
             </Link>
-            <DeviceAllowedBadge allowed={info.row.original.is_allowed} />
+            <DeviceAllowedLabel allowed={info.row.original.is_allowed} />
           </span>
         ),
       }),
@@ -230,14 +229,14 @@ export function DevicesPage(): ReactElement {
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.devices.list.columns.role", defaultMessage: "Role" }),
         meta: { icon: RiCpuLine },
-        cell: (info) => <DeviceKindBadge isGateway={info.getValue()} />,
+        cell: (info) => <DeviceKindLabel isGateway={info.getValue()} />,
       }),
       col.accessor((row) => Number(isDeviceLive(row)), {
         id: "radio",
         header: formatMessage({ id: "page.devices.list.columns.radio", defaultMessage: "Radio" }),
         size: 120,
         meta: { icon: RiBroadcastLine },
-        cell: (info) => <DeviceSilentBadge device={info.row.original} />,
+        cell: (info) => <DeviceSilentLabel device={info.row.original} />,
       }),
       col.accessor("firmware_version", {
         header: formatMessage({ id: "page.devices.list.columns.firmware", defaultMessage: "Firmware" }),
@@ -306,24 +305,21 @@ export function DevicesPage(): ReactElement {
       <ListFrame
         title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
         description={
-          devices.isPending
-            ? formatMessage({ id: "page.devices.list.inventory.loading", defaultMessage: "Loading devices." })
-            : devices.error
-              ? formatMessage({
-                  id: "page.devices.list.inventory.error",
-                  defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
-                })
-              : undefined
+          devices.error
+            ? formatMessage({
+                id: "page.devices.list.inventory.error",
+                defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
+              })
+            : undefined
         }
         action={<RefreshedHint at={devices.dataUpdatedAt} />}
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >
-        {devices.isPending ? <SkeletonRows /> : null}
-        {devices.isPending || (devices.error && !devices.data) ? null : (
+        {devices.error && !devices.data ? null : (
           <DataTable
             id="devices"
             {...tableLabels}
-            data={shownRows}
+            data={devices.data && shownRows}
             columns={columns}
             getRowId={(row) => row.uuid}
             pageResetKey={filters.queryString}

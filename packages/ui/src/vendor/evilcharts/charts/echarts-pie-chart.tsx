@@ -84,6 +84,7 @@ const REVEAL_DURATION = 1000; // intro draw-in length, in milliseconds (ECharts'
 // NOTE: the intro is ECharts' RAW default pie entrance (`animationType: "expansion"`
 // — sectors sweep out from the start angle). We only gate whether it plays; we do
 // not customize its easing, matching the area chart's "raw default" policy.
+const UPDATE_DURATION = 480; // Not upstream: sectors turn from their current angles to new data
 const LOADING_ANIMATION_DURATION = 2000; // shimmer loop, in milliseconds
 const LOADING_SECTORS = 5; // skeleton sector count — Recharts twin uses 5 equal sectors
 
@@ -1066,13 +1067,14 @@ export function EChartsPieChart<TData extends Record<string, unknown>>({
     // them here, right before the push, rather than round-tripping through state.
     live.resolved = resolveColors(container, config, sectorKeys);
 
-    const push = (withEntrance: boolean) => {
+    const push = (withEntrance: boolean, moves = withEntrance) => {
       const option = buildOption();
       const merged = chartOptions ? { ...option, ...chartOptions } : option;
       Object.assign(merged, {
-        animation: withEntrance,
+        animation: moves,
         animationDuration: REVEAL_DURATION,
-        animationDurationUpdate: 0,
+        animationDurationUpdate: UPDATE_DURATION,
+        animationEasingUpdate: "cubicInOut",
       });
       // chartOptions is an untyped escape hatch — the spread erases the option's
       // shape, so re-assert it. The only cast in the file.
@@ -1080,15 +1082,14 @@ export function EChartsPieChart<TData extends Record<string, unknown>>({
     };
 
     // Intro reveal — ECharts' native pie expansion, enabled only for the first
-    // real render. Every later push (selection, theme) applies instantly, since
-    // notMerge would otherwise replay the entrance on each. A loading cycle
-    // re-arms it: the Recharts twin remounts its sectors after loading and
-    // replays the intro, so data → loading → data draws in again here too.
+    // real render. A loading cycle re-arms it: the Recharts twin remounts its
+    // sectors after loading and replays the intro, so data → loading → data draws
+    // in again here too. Not upstream: later data turns the sectors into place.
     if (isLoading) live.hasRevealed = false;
     const shouldReveal = !live.hasRevealed && !isLoading;
     if (shouldReveal) live.hasRevealed = true;
     const revealEnabled = animation && shouldReveal && !shouldReduceMotion;
-    push(revealEnabled);
+    push(revealEnabled, revealEnabled || (!shouldReveal && !isLoading && !shouldReduceMotion));
 
     // Theme flips re-enter here without touching React: re-read the tokens (the
     // .dark class changed) and push an update-style option.

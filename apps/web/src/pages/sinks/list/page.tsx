@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
@@ -28,13 +27,13 @@ import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
 import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-credentials-dialog";
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
-import { SinkStatusChip } from "@/features/sink/ui/sink-status-chip";
+import { SinkStatusLabel } from "@/features/sink/ui/sink-status-label";
 import { grantTermsStanding } from "@/features/terms/model";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useSinkTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
-import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
+import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { readApiError } from "@/lib/api-errors";
@@ -127,7 +126,7 @@ export function SinksPage(): ReactElement {
         id: "status",
         header: formatMessage({ id: "page.sinks.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
-        cell: (info) => <SinkStatusChip sink={info.row.original} />,
+        cell: (info) => <SinkStatusLabel sink={info.row.original} />,
       }),
       ...(termsEnforced
         ? [
@@ -149,7 +148,7 @@ export function SinksPage(): ReactElement {
                           )
                         : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
                     </span>
-                    <TermsStandingChip standing={standing} />
+                    <TermsStandingLabel standing={standing} />
                     {/* Only the operator who created a sink accepts its terms. */}
                     {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSinkToRenew(row)}>
@@ -242,8 +241,7 @@ export function SinksPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sinks.isPending ? <SkeletonRows /> : null}
-        {sinks.error || sinks.isPending ? null : (
+        {sinks.error ? null : (
           <DataTable
             id="sinks"
             {...tableLabels}

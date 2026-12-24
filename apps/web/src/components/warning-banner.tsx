@@ -13,10 +13,11 @@ export function WarningBanner({ title, children, action }: WarningBannerProps): 
   return (
     <div
       role="status"
-      className="oa-squircle mb-6 flex flex-wrap items-start justify-between gap-3 border border-warning-border bg-warning-background px-4 py-3"
+      className="oa-squircle mb-6 flex flex-wrap items-start justify-between gap-3 border border-warning-border bg-warning-background px-5 py-3"
     >
-      <div className="flex min-w-0 flex-1 gap-3">
-        <RiErrorWarningLine className="mt-0.5 size-5 shrink-0 text-status-yellow-text" aria-hidden />
+      {/* Under 240 px of text the action goes below instead of squeezing it. */}
+      <div className="flex min-w-0 flex-1 basis-60 gap-3">
+        <RiErrorWarningLine className="size-5 shrink-0 text-status-yellow-text" aria-hidden />
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-body-medium text-status-yellow-text">{title}</p>
           <div className="text-body-regular text-text-primary">{children}</div>

@@ -57,9 +57,8 @@ export function SeriesPlot({
   const { formatMessage } = useIntl();
   const { formatAxisTime, formatValue, formatWhen } = useFormatters();
   // Keep null-valued buckets (missing data within the aggregation window) instead
-  // of dropping them, and reinsert buckets the API omitted entirely: the chart's
-  // x-axis spaces points by array index, so either one collapses real time gaps
-  // down to zero width.
+  // of dropping them, and reinsert buckets the API omitted entirely: a missing
+  // one is a gap in the line, not a straight stroke across it.
   const raw = points.map((p) => ({ time: p.time, value: asNumber(p.value) }));
   const data = fillTimeGaps(raw, windowMs ?? null);
   const numericCount = data.reduce((n, row) => n + (row.value === null ? 0 : 1), 0);
@@ -85,9 +84,11 @@ export function SeriesPlot({
       data={data}
       config={seriesConfig(seriesLabel, computed)}
       xDataKey="time"
+      label={seriesLabel}
       className={className}
       curveType="monotone"
       animation={false}
+      timeAxis
       onRangeSelect={
         onZoom ? ({ startIndex, endIndex }) => onZoom(data[startIndex]!.time, data[endIndex]!.time) : undefined
       }

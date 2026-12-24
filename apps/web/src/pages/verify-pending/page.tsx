@@ -17,9 +17,6 @@ export function VerifyPendingPage(): ReactElement {
   const me = useMeQuery();
   const logout = useLogout();
 
-  if (me.isPending) {
-    return <div className="min-h-svh bg-background-full" />;
-  }
   if (me.error) {
     return <Navigate to={routes.signup} />;
   }
@@ -31,37 +28,40 @@ export function VerifyPendingPage(): ReactElement {
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">
       <ShaderBackdrop />
       <AuthHeader />
-      <div className="relative w-full max-w-md">
-        <Frame className="w-full shadow-card" spacing="lg">
-          <FramePanel className="flex flex-col gap-6">
-            <div className="flex flex-col gap-2">
-              <h1 className="text-title-2-medium text-text-primary">
-                {formatMessage({ id: "page.verifyPending.title", defaultMessage: "Check your email" })}
-              </h1>
-              <StatusCopy>
-                <FormattedMessage
-                  id="page.verifyPending.body"
-                  defaultMessage="We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account."
-                  values={{
-                    strong: (chunks: ReactNode) => <strong>{chunks}</strong>,
-                    email: me.data.email,
-                  }}
-                />
-              </StatusCopy>
-            </div>
-            <ResendVerificationButton sentAt={me.data.email_verification_sent_at} />
-            <Button
-              type="button"
-              size="small"
-              variant="secondary"
-              disabled={logout.isPending}
-              onClick={() => logout.mutate()}
-            >
-              {formatMessage({ id: "page.verifyPending.signOut", defaultMessage: "Not you? Sign out" })}
-            </Button>
-          </FramePanel>
-        </Frame>
-      </div>
+      {/* The card waits for the session: most visitors without one are sent to sign up. */}
+      {me.data ? (
+        <div className="relative w-full max-w-md">
+          <Frame className="w-full shadow-card" spacing="lg">
+            <FramePanel className="flex flex-col gap-6">
+              <div className="flex flex-col gap-2">
+                <h1 className="text-title-2-medium text-text-primary">
+                  {formatMessage({ id: "page.verifyPending.title", defaultMessage: "Check your email" })}
+                </h1>
+                <StatusCopy>
+                  <FormattedMessage
+                    id="page.verifyPending.body"
+                    defaultMessage="We sent a confirmation link to <strong>{email}</strong>. Click it to activate your account."
+                    values={{
+                      strong: (chunks: ReactNode) => <strong>{chunks}</strong>,
+                      email: me.data.email,
+                    }}
+                  />
+                </StatusCopy>
+              </div>
+              <ResendVerificationButton sentAt={me.data.email_verification_sent_at} />
+              <Button
+                type="button"
+                size="small"
+                variant="secondary"
+                disabled={logout.isPending}
+                onClick={() => logout.mutate()}
+              >
+                {formatMessage({ id: "page.verifyPending.signOut", defaultMessage: "Not you? Sign out" })}
+              </Button>
+            </FramePanel>
+          </Frame>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -1,21 +1,20 @@
 import type { Mesh } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-export type MeshAccessBadgeProps = {
+export type MeshAccessLabelProps = {
   mesh: Pick<Mesh, "is_public">;
 };
 
 /** "Public" for an open mesh; nothing for a private one. */
-export function MeshAccessBadge({ mesh }: MeshAccessBadgeProps): ReactElement | null {
+export function MeshAccessLabel({ mesh }: MeshAccessLabelProps): ReactElement | null {
   const { formatMessage } = useIntl();
   if (!mesh.is_public) {
     return null;
   }
   return (
-    <Chip variant="caption" color="blue" className="rounded-full">
+    <span className="shrink-0 text-text-secondary">
       {formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" })}
-    </Chip>
+    </span>
   );
 }

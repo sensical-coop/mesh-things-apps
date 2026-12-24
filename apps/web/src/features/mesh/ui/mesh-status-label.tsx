@@ -1,15 +1,15 @@
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 import type { MeshStatus } from "@/features/mesh/model";
 import { useFormatters } from "@/hooks/use-formatters";
 
-export type MeshStatusChipProps = {
+export type MeshStatusLabelProps = {
   status: MeshStatus;
 };
 
-/** Lime when it's storing data, yellow when something needs doing soon, rose when it has stopped. */
-export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
+/** No dot when it's storing data, a warning when something needs doing soon, an error when it has stopped. */
+export function MeshStatusLabel({ status }: MeshStatusLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   if (status.kind === "hidden") {
@@ -17,7 +17,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
   }
   const shown = {
     active: {
-      color: "lime",
+      tone: undefined,
       label: formatMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }),
       title: formatMessage({
         id: "feature.mesh.status.activeTitle",
@@ -25,7 +25,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     renewSoon: {
-      color: "yellow",
+      tone: "warning",
       label: formatMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
       title:
         status.kind === "renewSoon"
@@ -39,7 +39,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
           : "",
     },
     termsChanged: {
-      color: "yellow",
+      tone: "warning",
       label: formatMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
       title: formatMessage({
         id: "feature.mesh.status.termsChangedTitle",
@@ -47,7 +47,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     termsNotAccepted: {
-      color: "neutral",
+      tone: undefined,
       label: formatMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
       title: formatMessage({
         id: "feature.mesh.status.termsNotAcceptedTitle",
@@ -55,7 +55,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     scheduledForDeletion: {
-      color: "rose",
+      tone: "error",
       label: formatMessage({
         id: "feature.mesh.status.scheduledForDeletion",
         defaultMessage: "Scheduled for deletion",
@@ -67,7 +67,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     sourcePaused: {
-      color: "rose",
+      tone: "error",
       label: formatMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
       title: formatMessage({
         id: "feature.mesh.status.sourcePausedTitle",
@@ -75,7 +75,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     sourceDisconnected: {
-      color: "yellow",
+      tone: "warning",
       label: formatMessage({ id: "feature.mesh.status.sourceDisconnected", defaultMessage: "Source disconnected" }),
       title: formatMessage({
         id: "feature.mesh.status.sourceDisconnectedTitle",
@@ -83,7 +83,7 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
     sourceUnknown: {
-      color: "neutral",
+      tone: undefined,
       label: formatMessage({ id: "feature.mesh.status.sourceUnknown", defaultMessage: "Source status unknown" }),
       title: formatMessage({
         id: "feature.mesh.status.sourceUnknownTitle",
@@ -91,10 +91,10 @@ export function MeshStatusChip({ status }: MeshStatusChipProps): ReactElement {
       }),
     },
   } as const;
-  const { color, label, title } = shown[status.kind];
+  const { tone, label, title } = shown[status.kind];
   return (
-    <Chip variant="caption" color={color} className="rounded-full whitespace-nowrap" title={title}>
+    <StateLabel tone={tone} title={title}>
       {label}
-    </Chip>
+    </StateLabel>
   );
 }

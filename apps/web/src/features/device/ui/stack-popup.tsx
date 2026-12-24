@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { deviceTitle } from "@/features/device/model";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { routes } from "@/router";
 
 /** Devices that share one position on a map, which no zoom can pull apart, listed with a link to each. */
@@ -41,7 +41,7 @@ export function DeviceStackPopup({
                 className="flex items-center justify-between gap-3 rounded-md px-1 py-1.5 hover:bg-background-secondary-default"
               >
                 <span className="min-w-0 truncate text-body-medium text-text-primary">{deviceTitle(device)}</span>
-                <DeviceSilentBadge device={device} />
+                <DeviceSilentLabel device={device} />
               </Link>
             </li>
           ))}

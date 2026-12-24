@@ -265,8 +265,8 @@
 }
 
 /*
- * A table whose frame has less room than its columns need reads as a list of cards. The first cell
- * titles the card, the rest read "label … value", and a cell without `data-label` (the actions) sits
+ * A table whose frame has less room than its columns need reads as a list of records, on the frame's
+ * own text line and a hairline apart. The first cell titles the record, the rest read "label … value", and a cell without `data-label` (the actions) sits
  * beside the title. The wrapper is the `table` container. Sortable headers stay as a strip above.
  */
 @container table (width < 36rem) {
@@ -314,17 +314,18 @@
   .oa-cards tbody {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-    padding: 8px;
   }
 
   .oa-cards tbody tr {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     column-gap: 12px;
-    border: 1px solid var(--color-separator-border);
-    border-radius: 12px;
-    padding: 8px 14px;
+    border-top: 0;
+    padding: 8px 16px;
+  }
+
+  .oa-cards tbody tr + tr:not(:has(> td[colspan])) {
+    border-top: 1px solid var(--color-separator-border);
   }
 
   .oa-cards td {
@@ -405,6 +406,7 @@
   filter: blur(0);
 }
 
+/* Loading bars, all in step. They wait 150 ms, so a quick answer shows none. */
 .oa-skeleton-bar {
   border-radius: 4px;
   background-image: linear-gradient(
@@ -414,11 +416,9 @@
     color-mix(in oklch, var(--ink) 15%, transparent) 100%
   );
   background-size: 200% 100%;
-  animation: oa-skeleton 2s linear infinite;
-}
-
-.oa-skeleton-bar:nth-child(even) {
-  animation-delay: -1s;
+  animation:
+    oa-skeleton 2s linear infinite,
+    oa-dialog-fade-in 0.2s ease-out 0.15s backwards;
 }
 
 @keyframes oa-dialog-in {

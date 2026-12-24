@@ -4,6 +4,7 @@ import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixico
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { StatusCopy } from "@/components/status-copy";
@@ -20,7 +21,6 @@ import { TrafficTypesChart } from "./traffic-types-chart";
 
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 // Panels float on the white console card, like the KPIs above them.
-const PANEL = "bg-background-secondary-default";
 // The API's signal bucket sizes (`SIGNAL_STEPS` in the backend's mesh_stats).
 const SNR_STEP = 2.5;
 const RSSI_STEP = 10;
@@ -97,7 +97,7 @@ export function NetworkFigures({
     <>
       <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiStackLine}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.packets", defaultMessage: "Packets" })}
           value={formatNumber(summary.packets)}
@@ -116,7 +116,7 @@ export function NetworkFigures({
           )}
         />
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiBroadcastLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.perPacket",
@@ -133,7 +133,7 @@ export function NetworkFigures({
           })}
         />
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiNodeTree}
           label={formatMessage({ id: "page.meshes.detail.network.kpi.activeNodes", defaultMessage: "Active nodes" })}
           value={formatNumber(summary.active_nodes)}
@@ -159,7 +159,7 @@ export function NetworkFigures({
             .join(" · ")}
         />
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiPulseLine}
           label={formatMessage({
             id: "page.meshes.detail.network.kpi.utilization",

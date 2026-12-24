@@ -2,7 +2,6 @@ import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt
 import { formatUnit } from "@mtt/domain/measurement/unit";
 import { isSilent } from "@mtt/domain/shared/silence";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import {
   RiAlarmWarningLine,
   RiDatabase2Line,
@@ -16,7 +15,9 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { RelativeTime } from "@/components/relative-time";
 import { limitsLabel } from "@/components/series/value-limits";
+import { StateLabel } from "@/components/state-label";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -46,7 +47,7 @@ export function TelemetryVariantFrame({
 }: TelemetryVariantFrameProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const tableLabels = useDataTableLabels();
-  const { formatLastSeen, formatWhen, toRelative, formatSecondsAsHms } = useFormatters();
+  const { formatSecondsAsHms, formatWhen } = useFormatters();
   const { variant, rows } = group;
   const tv = variant?.telemetry_variant;
   const silenceInterval = device?.reading_interval_seconds ?? tv?.default_reading_interval_seconds;
@@ -117,15 +118,15 @@ export function TelemetryVariantFrame({
       cell: (info) => {
         const seen = info.getValue();
         if (!seen) {
-          return <span className="text-text-secondary">{formatLastSeen(null)}</span>;
+          return <span className="text-text-secondary">{formatWhen(null)}</span>;
         }
         return (
-          <span className="flex items-center gap-2 text-text-secondary" title={formatWhen(seen)}>
-            {toRelative(seen) ?? formatWhen(seen)}
+          <span className="flex items-center gap-2 text-text-secondary">
+            <RelativeTime iso={seen} />
             {isSilent(seen, silenceInterval) ? (
-              <Chip variant="caption" color="rose" className="shrink-0 rounded-full">
+              <StateLabel tone="error">
                 {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
-              </Chip>
+              </StateLabel>
             ) : null}
           </span>
         );

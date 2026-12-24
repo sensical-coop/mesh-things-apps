@@ -12,10 +12,24 @@ import { DeviceStatePin } from "@/components/map/state-pin";
 import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { DeviceStackPopup } from "@/features/device/ui/stack-popup";
 import { useFormatters } from "@/hooks/use-formatters";
+import { useRelative } from "@/hooks/use-relative";
 import { tokenColor } from "@/lib/token-color";
 
 export type FleetPoint = { device: DeviceRead; lng: number; lat: number };
 type FleetProps = { uuid: string };
+
+function FleetPin({ device }: { device: DeviceRead }): ReactElement {
+  const { formatWhen } = useFormatters();
+  const heard = useRelative(deviceLastSeen(device)) ?? formatWhen(null);
+  return (
+    <DeviceStatePin
+      label={`${deviceTitle(device)} · ${heard}`}
+      deviceUuid={device.uuid}
+      gateway={device.is_gateway}
+      live={isDeviceLive(device)}
+    />
+  );
+}
 
 /**
  * Every positioned device of a mesh. Nearby nodes merge into counted bubbles on the canvas, so
@@ -32,13 +46,8 @@ export function FleetMap({
   controls?: ReactNode;
   className?: string;
 }): ReactElement {
-  const { formatLastSeen, toRelative } = useFormatters();
   const [loose, setLoose] = useState<ReadonlySet<string>>(new Set());
   const [stack, setStack] = useState<{ lng: number; lat: number; uuids: Array<string> } | null>(null);
-  const heard = (device: DeviceRead) => {
-    const seen = deviceLastSeen(device);
-    return seen ? (toRelative(seen) ?? formatLastSeen(seen)) : formatLastSeen(null);
-  };
 
   // MapLibre paints concrete colours, not CSS variables.
   const clusterColor = useMemo(() => tokenColor("--color-neutral-500", "#737373"), []);
@@ -88,12 +97,7 @@ export function FleetMap({
           .map(({ device, lng, lat }) => (
             <MapMarker key={device.uuid} longitude={lng} latitude={lat}>
               <MarkerContent>
-                <DeviceStatePin
-                  label={`${deviceTitle(device)} · ${heard(device)}`}
-                  deviceUuid={device.uuid}
-                  gateway={device.is_gateway}
-                  live={isDeviceLive(device)}
-                />
+                <FleetPin device={device} />
               </MarkerContent>
             </MapMarker>
           ))}

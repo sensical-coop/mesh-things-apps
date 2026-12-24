@@ -10,14 +10,14 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { MapUnsupported } from "@/components/map-unsupported";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import type { LngLat } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { DeviceDot } from "@/features/device/ui/device-dot";
 import { FollowPoint } from "@/features/device/ui/follow-point";
-import { DeviceLocationSourceBadge } from "@/features/device/ui/location-source-badge";
+import { DeviceLocationSourceLabel } from "@/features/device/ui/location-source-label";
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { PickOnClick } from "@/features/device/ui/pick-on-click";
 import { formLevelMessage } from "@/lib/api-errors";
@@ -78,7 +78,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
           "Click the map or drag the pin. Once saved, the position is set manually and the node's reported position is ignored.",
       })
     : null;
-  const badge = device && saved ? <DeviceLocationSourceBadge overridden={device.location_overridden} /> : null;
+  const badge = device && saved ? <DeviceLocationSourceLabel overridden={device.location_overridden} /> : null;
 
   return (
     <Frame className="shadow-card">
@@ -119,11 +119,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
         ) : null}
       </FrameHeader>
       <FramePanel className="flex min-h-80 flex-1 flex-col gap-4">
-        {pending ? (
-          <div className="min-h-80 flex-1">
-            <SkeletonRows rows={6} />
-          </div>
-        ) : null}
+        {pending ? <SkeletonBlock className="min-h-80 flex-1" /> : null}
         {saved || editing ? (
           <div className="oa-arrive oa-squircle-inset min-h-80 flex-1 overflow-hidden">
             <Map

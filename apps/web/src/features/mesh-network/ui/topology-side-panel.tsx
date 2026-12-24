@@ -35,7 +35,7 @@ export function TopologySidePanel({
         ))}
       </TabsList>
       {TOPOLOGY_PANELS.map((panel) => (
-        <TabsContent key={panel} value={panel} className="min-h-0 flex-1 overflow-y-auto pe-1">
+        <TabsContent key={panel} value={panel} className="-mx-3.5 min-h-0 flex-1 overflow-y-auto px-3.5">
           {panels[panel].content}
         </TabsContent>
       ))}

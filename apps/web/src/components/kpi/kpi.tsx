@@ -1,13 +1,16 @@
+import { RollingNumber } from "@mtt/ui/components/rolling-number";
 import { cx } from "@mtt/ui/utils/cx";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { kpiIconFor } from "@/components/kpi/kpi-icon";
 import { kpiShellClass } from "@/components/kpi/kpi-shell";
+import { SkeletonText } from "@/components/skeleton-text";
 
 export type KpiProps = {
   label: string;
-  value: string;
-  hint?: string;
+  /** `undefined` while it loads. */
+  value: string | undefined;
+  hint?: ReactNode;
   className?: string;
   icon?: RemixiconComponentType;
   action?: ReactNode;
@@ -40,9 +43,15 @@ export function Kpi({
         </div>
         {action}
       </div>
-      <p className="min-w-0 text-title-2-medium wrap-break-word text-text-primary tabular-nums">{value}</p>
+      <p className="min-w-0 text-title-2-medium wrap-break-word text-text-primary tabular-nums">
+        {value === undefined ? <SkeletonText className="w-1/3" /> : <RollingNumber text={value} />}
+      </p>
       {status}
-      {hint ? <p className="text-caption-1-regular text-pretty text-text-tertiary">{hint}</p> : null}
+      {hint || value === undefined ? (
+        <p className="text-caption-1-regular text-pretty text-text-tertiary">
+          {hint ?? <SkeletonText className="w-2/3" />}
+        </p>
+      ) : null}
       {chart}
     </div>
   );

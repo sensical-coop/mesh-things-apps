@@ -10,7 +10,7 @@ export function DeviceMapLegend({ controls }: { controls?: ReactNode }): ReactEl
   const { formatMessage } = useIntl();
   const item = "flex items-center gap-1.5 text-caption-1-medium text-text-primary";
   return (
-    <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-wrap items-start justify-between gap-2">
+    <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-wrap items-start justify-between gap-2">
       <div className="oa-squircle flex flex-wrap items-center gap-x-3 gap-y-1 bg-background-primary-default/90 px-3 py-1.5 shadow-card backdrop-blur-sm">
         <ul className="flex items-center gap-3">
           <li className={item}>

@@ -10,7 +10,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { PanelFrame } from "@/components/panel-frame";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { tokenColor } from "@/lib/token-color";
@@ -214,9 +214,9 @@ export function TopologySection({
   const hidden = pairs.length - drawn;
 
   return (
-    <>
-      <TopologyKpis pairs={links.data ? pairs : undefined} area={area} nodeName={nodeName} />
-      <TracerouteKpis traceroutes={traceroutes.data} nodeName={nodeName} />
+    <div className="flex flex-col gap-6 transition-opacity aria-busy:opacity-60" aria-busy={links.isPlaceholderData}>
+      <TopologyKpis pairs={links.data ? pairs : undefined} pending={links.isPending} area={area} nodeName={nodeName} />
+      <TracerouteKpis traceroutes={traceroutes.data} pending={traceroutes.isPending} nodeName={nodeName} />
       <PanelFrame
         title={linksTitle}
         description={
@@ -256,7 +256,7 @@ export function TopologySection({
         }
       >
         {links.isPending ? (
-          <SkeletonRows rows={3} />
+          <SkeletonBlock className="h-152" />
         ) : (
           <div className="flex flex-col gap-2">
             <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1fr)_22rem]">
@@ -279,6 +279,6 @@ export function TopologySection({
         )}
       </PanelFrame>
       {links.isPending ? null : <LongestLinksFrame pairs={pairs} nodeName={nodeName} />}
-    </>
+    </div>
   );
 }

@@ -43,7 +43,7 @@ export function ConsoleProfileMenu({ onNavigate }: { onNavigate?: () => void }):
       >
         <Avatar className="size-8">
           <AvatarFallback className="bg-background-tertiary-default text-caption-1-medium text-text-primary">
-            {initials(name)}
+            {me ? initials(name) : null}
           </AvatarFallback>
         </Avatar>
         <SidebarLabel>

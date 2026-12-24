@@ -8,6 +8,7 @@
 @import "@fontsource-variable/figtree";
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
+@import "./page-transitions.css";
 
 @source "../../../packages/ui/src";
 @source "../../../packages/features/src";
@@ -112,6 +113,10 @@
 
   .maplibregl-popup-tip {
     @apply hidden;
+  }
+
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl {
+    @apply me-4 mb-4;
   }
 
   .maplibregl-ctrl-attrib {

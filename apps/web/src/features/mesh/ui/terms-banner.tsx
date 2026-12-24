@@ -57,7 +57,7 @@ export function TermsBanner(): ReactElement | null {
   return (
     <div
       role="alert"
-      className="oa-squircle mb-6 flex flex-wrap items-center justify-between gap-3 bg-background-secondary-default px-4 py-3 shadow-card"
+      className="oa-squircle mb-6 flex flex-wrap items-center justify-between gap-3 bg-background-secondary-default px-5 py-3 shadow-card"
     >
       <p className="text-body-regular text-text-primary">{shown.message}</p>
       <RouterButtonLink to={shown.href} size="small">

@@ -272,3 +272,20 @@ test("nobody sees checkboxes when no row can be selected", () => {
   render(selectable([{ id: "row 2" }]));
   expect(screen.queryByRole("checkbox")).toBeNull();
 });
+
+test("while its rows load the header is there, and nothing says the table is empty", () => {
+  const loading = (data?: Array<Row>) => (
+    <DataTable id="test" data={data} columns={columns} getRowId={(row) => row.id} empty="No rows yet." />
+  );
+  const { rerender } = render(loading());
+  expect(screen.getByRole("columnheader", { name: "Name" })).toBeTruthy();
+  expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("true");
+  expect(screen.queryByText("No rows yet.")).toBeNull();
+
+  rerender(loading(rows(1)));
+  expect(screen.getByRole("grid").getAttribute("aria-busy")).toBe("false");
+  expect(names()).toEqual(["row 1"]);
+
+  rerender(loading([]));
+  expect(screen.getByText("No rows yet.")).toBeTruthy();
+});

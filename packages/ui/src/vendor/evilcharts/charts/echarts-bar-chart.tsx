@@ -52,6 +52,8 @@ import {
   type ReactNode,
 } from "react";
 import { LegendOverlay, type LegendVariant } from "@mtt/ui/vendor/evilcharts/ui/echarts-legend";
+import { axisLabels, fadeNewLabels, fadeOldLabels } from "@mtt/ui/vendor/evilcharts/ui/echarts-axis-labels";
+import { useKeyboardReadout } from "@mtt/ui/vendor/evilcharts/ui/echarts-readout";
 import type { ComposeOption, ImagePatternObject } from "echarts/core";
 import { BarChart, type BarSeriesOption } from "echarts/charts";
 import { sampleGradient } from "@mtt/ui/vendor/evilcharts/ui/echarts-dot";
@@ -99,8 +101,10 @@ type YAxisOption = ArrayItem<NonNullable<EChartsOption["yAxis"]>>;
 const DEFAULT_BAR_RADIUS = 2;
 const STROKE_WIDTH = 1; // buffer-bar outline width
 const LOADING_ANIMATION_DURATION = 2000; // shimmer loop, in milliseconds
-const BAR_GROW_DURATION = 500; // per-bar grow-in length, in milliseconds
-const BAR_STAGGER = 50; // delay between consecutive bars in the reveal, in milliseconds
+const BAR_GROW_DURATION = 560; // per-bar grow-in length, in milliseconds
+const BAR_STAGGER = 24; // delay between consecutive bars in the reveal, in milliseconds
+const BAR_STAGGER_MAX = 240; // Not upstream: the whole wave's delay, so many bars don't take seconds
+const BAR_UPDATE_DURATION = 480; // Not upstream: bars move from their current height to new data
 const LOADING_DEFAULT_BARS = 12;
 // `revealEndsAt` marks when the intro grow-in finishes. The stripped-cap post-layout
 // correction (a notMerge repush) waits for it so it never lands mid-entrance and
@@ -200,6 +204,8 @@ export interface EChartsBarChartProps<TData extends Record<string, unknown>> {
   config: ChartConfig; // series colors + labels
   renderer?: EChartsRenderer; // rendering engine — defaults to canvas
   xDataKey?: keyof TData & string; // category key — falls back to the axis dataKey / first free column
+  // Not upstream: names the plot for assistive technology and makes it a tab stop whose arrow keys walk its bars.
+  label?: string;
   className?: string; // extra classes for the chart container
   stackType?: StackType; // how multiple bars combine
   layout?: BarLayout; // orientation of the bars
@@ -752,7 +758,7 @@ function barStaggerDelay(type: BarAnimationType, index: number, count: number): 
     default: // left-to-right
       step = index;
   }
-  return step * BAR_STAGGER;
+  return Math.min(step * BAR_STAGGER, BAR_STAGGER_MAX);
 }
 
 // The brush overlay primitives (BrushRange, BrushGeometry, BrushOverlayElements,
@@ -1282,7 +1288,11 @@ function buildBarSeries(ctx: OptionBuildContext): BarSeriesOption[] {
       id: key,
       name: typeof config[key]?.label === "string" ? config[key]?.label : key,
       type: "bar",
-      data: dataPoints,
+      // Not upstream: an id per category, so a bar keeps its own when the set of categories changes.
+      data: dataPoints.map((point, i) => ({
+        ...(typeof point === "object" && point !== null ? point : { value: point as number }),
+        id: ctx.categories[i],
+      })),
       stack: isStacked ? "total" : undefined,
       barGap,
       barCategoryGap,
@@ -1323,9 +1333,8 @@ function buildBarSeries(ctx: OptionBuildContext): BarSeriesOption[] {
         bar.enableHoverHighlight && !hasSelection
           ? { itemStyle: { opacity: HOVER_BLUR } }
           : undefined,
-      // The grow-in envelope. Only takes effect on the reveal push (top-level
-      // `animation: true`); every later push sends `animation: false`, so the
-      // per-datum stagger is dormant then.
+      // The grow-in envelope, for bars that enter; ones already drawn move with
+      // the top-level animationDurationUpdate, unstaggered.
       animationDuration: BAR_GROW_DURATION,
       animationEasing: "cubicOut",
       animationDelay: (idx: number) => barStaggerDelay(barAnim, idx, data.length),
@@ -1379,6 +1388,8 @@ type LiveState = {
   resolved: ResolvedColors | null; // colors read off the live DOM — feeds builds and rAF loops
   hasRevealed: boolean; // the intro grow-in already played on this chart instance
   revealEndsAt: number; // performance.now() the entrance settles — gates the stripped-cap correction
+  movesUntil: number; // Not upstream: performance.now() the bars reach new data — a resize carries them on
+  labelsBefore: ReturnType<typeof axisLabels>; // Not upstream: the axis labels that move started from
   valuePxPerUnit: number | null; // measured value-axis pixels-per-unit — sizes the stripped cap
   barWidthPx: number | null; // measured bar width — sizes the blocks variant's squares
   // Openness per bar index for the expandable variant, plus which one the pointer
@@ -1436,6 +1447,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
   renderer = DEFAULT_ECHARTS_RENDERER,
   xDataKey,
   className,
+  label,
   stackType = "default",
   layout = "vertical",
   barRadius = DEFAULT_BAR_RADIUS,
@@ -1466,6 +1478,8 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
     resolved: null,
     hasRevealed: false,
     revealEndsAt: 0,
+    movesUntil: 0,
+    labelsBefore: new Map(),
     valuePxPerUnit: null,
     barWidthPx: null,
     expand: { key: null, hovered: null, progress: new Map<number, number>() },
@@ -1744,6 +1758,14 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
       if (mount.clientWidth === chart.getWidth() && mount.clientHeight === chart.getHeight()) {
         return;
       }
+      // Not upstream: a chart as tall as its rows resizes on the very change it is animating, so the bars go on to
+      // their resized places. shortcut: size-baked fills (stripped, blocks) keep the old size until the next push.
+      const remaining = live.movesUntil - performance.now();
+      if (remaining > 0) {
+        chart.resize({ animation: { duration: remaining, easing: "cubicOut" } });
+        fadeNewLabels(chart, live.labelsBefore);
+        return;
+      }
       chart.resize();
       live.repush();
     });
@@ -1904,7 +1926,7 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
     // them here, right before the push, rather than round-tripping through state.
     live.resolved = resolveColors(container, config, seriesKeys);
 
-    const push = (withEntrance: boolean) => {
+    const push = (withEntrance: boolean, moves = withEntrance) => {
       // Refresh the value-axis pixel scale before building, so stripped caps get the
       // right per-bar fraction on this same push (after a resize the coordinate
       // system is already updated here). Null before the very first push, and stale
@@ -1917,15 +1939,17 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
         const option = buildOption();
         const merged = chartOptions ? { ...option, ...chartOptions } : option;
         Object.assign(merged, {
-          animation: withEntrance,
+          animation: moves,
           animationDuration: BAR_GROW_DURATION,
-          animationDurationUpdate: 0,
+          animationDurationUpdate: BAR_UPDATE_DURATION,
+          animationEasingUpdate: "cubicInOut",
         });
         // chartOptions is an untyped escape hatch — the spread erases the option's
         // shape, so re-assert it. The only cast in the file.
         chart.setOption(merged as EChartsOption, { notMerge: true });
       };
 
+      const labelsBefore = axisLabels(chart);
       apply();
 
       // Some things can only be sized once a coordinate system has been laid out, so
@@ -1954,8 +1978,15 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
       if (needsRebuild) apply();
       // Mark when the entrance settles, so the stripped-cap correction holds off
       // until the grow finishes (0 = nothing animating, correct immediately).
-      const maxStagger = data.length > 1 ? (data.length - 1) * BAR_STAGGER : 0;
+      const maxStagger = Math.min(Math.max(data.length - 1, 0) * BAR_STAGGER, BAR_STAGGER_MAX);
       live.revealEndsAt = withEntrance ? performance.now() + BAR_GROW_DURATION + maxStagger : 0;
+      const carriesOn = moves && !withEntrance;
+      live.movesUntil = carriesOn ? performance.now() + BAR_UPDATE_DURATION : 0;
+      if (carriesOn) {
+        live.labelsBefore = labelsBefore;
+        fadeOldLabels(chart, labelsBefore);
+        fadeNewLabels(chart, labelsBefore);
+      }
       // Overlays live outside the option — reposition them after every push.
       syncBrushOverlayNow();
     };
@@ -2041,16 +2072,15 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
 
     // Intro grow-in — ECharts' native bar entrance (bars rise from the baseline),
     // staggered per-datum by animationType, enabled only for the first real
-    // render: every later push (selection, theme, zoom) applies instantly, since
-    // notMerge would otherwise replay the entrance on each. A loading cycle
-    // re-arms it: the Recharts twin remounts its <Bar>s while loading and replays
-    // the intro, so data → loading → data grows in again here too.
+    // render. A loading cycle re-arms it: the Recharts twin remounts its <Bar>s
+    // while loading and replays the intro, so data → loading → data grows in again
+    // here too. Not upstream: later data moves the bars from their current height.
     if (isLoading) live.hasRevealed = false;
     const shouldReveal = !live.hasRevealed && !isLoading;
     if (shouldReveal) live.hasRevealed = true;
     const revealEnabled =
       animation && shouldReveal && effectiveAnimation !== "none" && !shouldReduceMotion;
-    push(revealEnabled);
+    push(revealEnabled, revealEnabled || (!shouldReveal && !isLoading && !shouldReduceMotion));
 
     // Theme flips and resizes re-enter here without touching React: re-read the
     // tokens (the .dark class changed, or textures need renderer-sized rebakes)
@@ -2160,6 +2190,24 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
         : { top: "50%", transform: "translateY(-50%)" }),
   };
 
+  const readout = useKeyboardReadout({
+    chartRef: echartsRef,
+    label: isLoading ? undefined : label,
+    count: data.length,
+    along: isHorizontal ? "y" : "x",
+    valueAt: (index) => index,
+    textAt: (index) => {
+      const row = data[index]!;
+      const values = seriesKeys
+        .filter((key) => typeof row[key] === "number")
+        .map((key) => {
+          const name = config[key]?.label;
+          return `${typeof name === "string" ? name : key} ${(row[key] as number).toLocaleString()}`;
+        });
+      return [String(row[categoryKey]), ...values].join(", ");
+    },
+  });
+
   return (
     <div
       ref={containerRef}
@@ -2169,7 +2217,11 @@ export function EChartsBarChart<TData extends Record<string, unknown>>({
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <div className="relative min-h-0 w-full flex-1">
-        <div ref={mountRef} className="size-full min-h-0" />
+        <div
+          ref={mountRef}
+          {...readout}
+          className="size-full min-h-0 rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        />
       </div>
 
       {legendSlot.present && !isLoading && (

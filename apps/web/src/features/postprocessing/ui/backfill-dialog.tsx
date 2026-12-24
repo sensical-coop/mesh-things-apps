@@ -1,6 +1,5 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
 import { BackfillStatus } from "@mtt/domain/postprocessing/status";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
@@ -11,6 +10,7 @@ import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { StateLabel } from "@/components/state-label";
 import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -23,13 +23,6 @@ export type BackfillDialogProps = {
   canEdit: boolean;
   onClose: () => void;
 };
-
-const STATUS_COLOR = {
-  [BackfillStatus.Pending]: "neutral",
-  [BackfillStatus.Running]: "blue",
-  [BackfillStatus.Done]: "lime",
-  [BackfillStatus.Failed]: "rose",
-} as const;
 
 /** Recompute stored history: a new postprocessing or a corrected calibration only affects live readings. */
 export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }: BackfillDialogProps): ReactElement {
@@ -152,9 +145,9 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
               {backfills.data.map((row) => (
                 <li key={row.id} className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-2 text-body-regular text-text-primary">
-                    <Chip variant="caption" color={STATUS_COLOR[row.status]} className="rounded-full">
+                    <StateLabel tone={row.status === BackfillStatus.Failed ? "error" : undefined}>
                       {statusLabel[row.status]}
-                    </Chip>
+                    </StateLabel>
                     <span className="min-w-0 wrap-break-word">
                       {formatWhen(row.start)} → {row.stop ? formatWhen(row.stop) : "—"}
                     </span>

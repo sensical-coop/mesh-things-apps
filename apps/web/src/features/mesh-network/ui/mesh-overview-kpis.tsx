@@ -3,14 +3,15 @@ import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixico
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
+import { SkeletonBlock } from "@/components/skeleton-block";
 import { isDeviceLive } from "@/features/device/model";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
 import { newDevices, stackedTraffic } from "../model";
 import { useMeshStatsQuery } from "../queries";
 
-const PANEL = "bg-background-secondary-default";
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
 /** How the mesh did over the last day: who spoke, how much, how busy the channel was and how well gateways cover it. */
@@ -25,6 +26,8 @@ export function MeshOverviewKpis({
   const { formatRatio } = useFormatters();
   const stats = useMeshStatsQuery(meshId, "24h");
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
+  const blank = stats.isPending ? undefined : dash;
+  const noChart = stats.isPending ? <SkeletonBlock className="h-10" /> : null;
   const data = stats.data;
   const summary = data?.summary;
   const list = devices ?? [];
@@ -40,10 +43,10 @@ export function MeshOverviewKpis({
   return (
     <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiNodeTree}
         label={formatMessage({ id: "page.meshes.detail.network.kpi.activeNodes", defaultMessage: "Active nodes" })}
-        value={summary ? formatNumber(summary.active_nodes) : dash}
+        value={summary ? formatNumber(summary.active_nodes) : blank}
         hint={
           devices && data
             ? formatMessage(
@@ -62,14 +65,16 @@ export function MeshOverviewKpis({
               label={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
               windowMs={parseWindowMs(data.activity_window)}
             />
-          ) : null
+          ) : (
+            noChart
+          )
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiStackLine}
         label={formatMessage({ id: "page.meshes.detail.network.kpi.packets", defaultMessage: "Packets" })}
-        value={summary ? formatNumber(summary.packets) : dash}
+        value={summary ? formatNumber(summary.packets) : blank}
         hint={
           summary
             ? formatMessage(
@@ -94,17 +99,19 @@ export function MeshOverviewKpis({
               label={receptionsLabel}
               windowMs={parseWindowMs(data.window)}
             />
-          ) : null
+          ) : (
+            noChart
+          )
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiPulseLine}
         label={formatMessage({
           id: "page.meshes.detail.network.kpi.utilization",
           defaultMessage: "Channel utilization",
         })}
-        value={summary ? percent(summary.channel_utilization_mean) : dash}
+        value={summary ? percent(summary.channel_utilization_mean) : blank}
         hint={
           summary
             ? summary.channel_utilization_peak == null
@@ -128,11 +135,13 @@ export function MeshOverviewKpis({
               })}
               windowMs={parseWindowMs(data.window)}
             />
-          ) : null
+          ) : (
+            noChart
+          )
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiBroadcastLine}
         label={formatMessage({
           id: "page.meshes.detail.network.kpi.perPacket",
@@ -140,7 +149,7 @@ export function MeshOverviewKpis({
         })}
         value={
           summary?.receptions_per_packet == null
-            ? dash
+            ? blank
             : formatNumber(summary.receptions_per_packet, { maximumFractionDigits: 2 })
         }
         hint={

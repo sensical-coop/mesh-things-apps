@@ -12,6 +12,7 @@ import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
@@ -21,7 +22,6 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { deviceNeighbours, expectedPerHour, LINK_WINDOWS, nodeHex, snrGrade } from "../model";
 import { useStatsRange } from "./stats-range-bar";
 
-const PANEL = "bg-background-secondary-default";
 const HOUR_MS = 3_600_000;
 
 /** A device's range on the radio at a glance: what it sent, how many gateways hear it, its best and furthest link. */
@@ -42,6 +42,8 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
     return known ? deviceTitle(known) : nodeHex(node);
   };
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
+  const noTraffic = traffic.isPending ? undefined : dash;
+  const noLinks = links.isPending ? undefined : dash;
   const sent = traffic.data?.packets ? traffic.data : null;
   // Hourly stats start at a whole hour, so the figures span from there, not from exactly `range` ago.
   const hours = sent ? Math.max(1, (Date.now() - Date.parse(sent.hourly_start)) / HOUR_MS) : 1;
@@ -85,10 +87,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
   return (
     <div className="oa-arrive grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3" role="group">
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiStackLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.packets", defaultMessage: "Packets sent" })}
-        value={traffic.data ? formatNumber(traffic.data.packets) : dash}
+        value={traffic.data ? formatNumber(traffic.data.packets) : noTraffic}
         hint={
           sent
             ? formatMessage(
@@ -99,13 +101,13 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiBroadcastLine}
         label={formatMessage({
           id: "page.devices.detail.network.kpi.redundancy",
           defaultMessage: "Gateways per packet",
         })}
-        value={sent ? `${formatNumber(sent.receptions / sent.packets, { maximumFractionDigits: 1 })}×` : dash}
+        value={sent ? `${formatNumber(sent.receptions / sent.packets, { maximumFractionDigits: 1 })}×` : noTraffic}
         hint={
           sent
             ? formatMessage(
@@ -120,7 +122,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       />
       {delivered != null && owed ? (
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiCheckDoubleLine}
           label={formatMessage({
             id: "page.devices.detail.network.kpi.delivery",
@@ -137,14 +139,14 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
         />
       ) : null}
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiShareLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.neighbours", defaultMessage: "Neighbours" })}
-        value={links.data ? formatNumber(neighbours.length) : dash}
+        value={links.data ? formatNumber(neighbours.length) : noLinks}
         hint={reach.length ? reach.join(" · ") : undefined}
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiSignalTowerLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.best", defaultMessage: "Best link" })}
         value={
@@ -153,7 +155,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
                 { id: "page.devices.detail.links.snrValue", defaultMessage: "{snr} dB" },
                 { snr: formatNumber(bestSnr, { maximumFractionDigits: 1 }) },
               )
-            : dash
+            : noLinks
         }
         hint={
           strongest && bestSnr != null
@@ -169,7 +171,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       />
       {furthest ? (
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiRulerLine}
           label={formatMessage({
             id: "page.devices.detail.network.kpi.furthest",

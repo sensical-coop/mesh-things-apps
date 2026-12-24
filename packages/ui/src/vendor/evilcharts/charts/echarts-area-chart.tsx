@@ -54,6 +54,17 @@ import {
 } from "react";
 import { dotItemStyle, dotStyle, sampleGradient, type DotVariant } from "@mtt/ui/vendor/evilcharts/ui/echarts-dot";
 import { LegendOverlay, type LegendVariant } from "@mtt/ui/vendor/evilcharts/ui/echarts-legend";
+import { useKeyboardReadout } from "@mtt/ui/vendor/evilcharts/ui/echarts-readout";
+import { restingTicks } from "@mtt/ui/vendor/evilcharts/ui/echarts-axis-labels";
+import {
+  nearestIndex,
+  sameData,
+  travelDuration,
+  viewAt,
+  type Tick,
+  type TimeMotion,
+  type TimeView,
+} from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
 import type { ComposeOption, ImagePatternObject } from "echarts/core";
 import { LineChart, type LineSeriesOption } from "echarts/charts";
 import { motion, useReducedMotion } from "motion/react";
@@ -170,6 +181,11 @@ export interface EChartsAreaChartProps<TData extends Record<string, unknown>> {
   config: ChartConfig; // series colors + labels
   renderer?: EChartsRenderer; // rendering engine — defaults to canvas
   xDataKey?: keyof TData & string; // x category key — falls back to the <XAxis> dataKey / first free column
+  // Not upstream: `xDataKey` holds ISO times, drawn to scale, and a change of data moves from what is on screen
+  // instead of redrawing. Not for use with <Brush>, hover highlight, hover reveal or clickable areas, which read x as an index.
+  timeAxis?: boolean;
+  // Not upstream: names the plot for assistive technology and makes it a tab stop whose arrow keys walk its points.
+  label?: string;
   className?: string; // extra classes for the chart container
   curveType?: CurveType; // default curve interpolation each <Area> inherits
   stackType?: StackType; // how multiple areas combine
@@ -270,6 +286,7 @@ export interface LegendProps {
   align?: "left" | "center" | "right"; // horizontal placement
   verticalAlign?: "top" | "middle" | "bottom"; // vertical placement
   isClickable?: boolean; // lets each entry toggle selection of its series
+  hideable?: boolean; // Not upstream: lets each entry hide its series, for stacks whose rest should close up
 }
 
 /** Presence enables the HTML legend overlay. Renders nothing. */
@@ -328,6 +345,7 @@ type LegendSlot = {
   align: "left" | "center" | "right";
   verticalAlign: "top" | "middle" | "bottom";
   isClickable: boolean;
+  hideable: boolean;
 };
 type BrushSlot = {
   present: boolean; // a <Brush> child was passed — replaces the old showBrush prop
@@ -366,6 +384,7 @@ function collectConfig(children: ReactNode): CollectedConfig {
     align: "right",
     verticalAlign: "top",
     isClickable: false,
+    hideable: false,
   };
   let brush: BrushSlot = { present: false };
 
@@ -441,6 +460,7 @@ function collectConfig(children: ReactNode): CollectedConfig {
         align: props.align ?? "right",
         verticalAlign: props.verticalAlign ?? "top",
         isClickable: props.isClickable ?? false,
+        hideable: props.hideable ?? false,
       };
     } else if (type === Brush) {
       const props = child.props as BrushProps;
@@ -792,12 +812,15 @@ type OptionBuildContext = {
   categories: string[];
   brushRange: BrushRange; // zoom window carried through rebuilds
   getHoveredKey: () => string | null; // read per tooltip render — hover never repushes the option
+  times: number[] | null; // Not upstream: the instant of each row on a time axis (null = categories)
+  view: TimeView | null; // Not upstream: the frame being drawn while the data moves (null = at rest)
+  shown: Record<string, number>; // Not upstream: how much of each series shows, 0 hidden to 1
 };
 
 // Grid insets plus the footer band reserved for the brush. ECharts 6 contains
 // axis labels automatically (the legacy `containLabel` flag now only triggers a
 // deprecation warning).
-function buildChartLayout({ legendSlot, xAxisSlot, showBrush, brushHeight }: OptionBuildContext): {
+function buildChartLayout({ legendSlot, xAxisSlot, showBrush, brushHeight, view, rendererSize }: OptionBuildContext): {
   grid: GridComponentOption;
   brushBottom: number;
 } {
@@ -807,6 +830,17 @@ function buildChartLayout({ legendSlot, xAxisSlot, showBrush, brushHeight }: Opt
   // Recharts twin leaves between them and the brush. An x-axis TITLE renders
   // below the labels (nameGap), so it needs its own band above the brush frame.
   const brushGap = showBrush ? brushHeight + 30 + (xAxisSlot.label ? 22 : 0) : 0;
+  const brushBottom = legendBottom ? 34 : 6;
+
+  // Not upstream: mid-move the plot is pinned to the frame's, so labels that come and go do not push it around.
+  if (view) {
+    const [left, top, right, bottom] = view.plot;
+    const { width, height } = rendererSize;
+    return {
+      grid: { left, top, right: width - right, bottom: height - bottom, outerBoundsMode: "none" },
+      brushBottom,
+    };
+  }
 
   return {
     grid: {
@@ -815,9 +849,12 @@ function buildChartLayout({ legendSlot, xAxisSlot, showBrush, brushHeight }: Opt
       top: legendTop ? 42 : 16,
       bottom: 8 + brushGap + (legendBottom ? 34 : 0),
     },
-    brushBottom: legendBottom ? 34 : 6,
+    brushBottom,
   };
 }
+
+// Not upstream: room beside the plot a time label may use: the y labels' on the left, the grid's own on the right.
+const TIME_LABEL_GUTTER = { left: 24, right: 8 };
 
 function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YAxisOption } {
   const { xAxisSlot, yAxisSlot, showGrid, isLoading, isExpanded, categories, loadingData } = ctx;
@@ -909,7 +946,61 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     },
   };
 
-  return { xAxis, yAxis };
+  // Not upstream: the instants of the rows, to scale. Mid-move both scales are pinned to the frame's, and so are the
+  // ticks, each as visible as the frame says.
+  const { times, view, rendererSize } = ctx;
+  if (!times?.length || isLoading) return { xAxis, yAxis };
+  const timeAxis = { ...xAxis, type: "time", data: undefined, boundaryGap: undefined };
+  if (view) {
+    const pinned = (axis: XAxisOption | YAxisOption, [min, max]: [number, number], ticks: Tick[]) => {
+      const byValue = new Map(ticks.map((tick) => [Math.min(Math.max(tick.value, min), max), tick]));
+      const customValues = [...byValue.keys()];
+      return {
+        ...axis,
+        min,
+        max,
+        // The gridlines follow the tick marks' values, and take a list of colors in the same order.
+        axisTick: { ...axis.axisTick, customValues },
+        axisLabel: {
+          ...axis.axisLabel,
+          customValues,
+          hideOverlap: false,
+          formatter: (value: number) => byValue.get(value)?.text ?? "",
+          color: (value: number | string) => withAlpha(axisLabelColor, byValue.get(Number(value))?.opacity ?? 0),
+        },
+        splitLine: {
+          ...axis.splitLine,
+          lineStyle: {
+            ...axis.splitLine?.lineStyle,
+            color: [...byValue.values()].map(({ opacity }) => withAlpha(splitLineColor, opacity)),
+          },
+        },
+      };
+    };
+    return {
+      xAxis: pinned(timeAxis as XAxisOption, view.x, view.xTicks) as XAxisOption,
+      yAxis: pinned(yAxis, view.y, view.yTicks) as YAxisOption,
+    };
+  }
+  const [start, end] = [times[0]!, times.at(-1)!];
+  // A time tick can fall anywhere, and a label past the edge would shrink the plot, so one without room for its half
+  // (about 2.5px a character) is left out.
+  const formatTick = (value: number, index: number) => {
+    const text = xTickFormatter!(new Date(value).toISOString(), index);
+    const pixels = rendererSize.width / (end - start);
+    const room = Math.min((value - start) * pixels + TIME_LABEL_GUTTER.left, (end - value) * pixels + TIME_LABEL_GUTTER.right);
+    return room < text.length * 2.5 ? "" : text;
+  };
+  return {
+    xAxis: {
+      ...timeAxis,
+      min: start,
+      max: end,
+      splitNumber: Math.max(2, Math.round(rendererSize.width / 140)),
+      axisLabel: { ...xAxis.axisLabel, hideOverlap: true, formatter: xTickFormatter ? formatTick : undefined },
+    } as XAxisOption,
+    yAxis,
+  };
 }
 
 // Tooltip HTML builder, closed over the build context. `getHoveredKey` is read
@@ -925,7 +1016,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
     const first = rows[0] as { axisValue?: string | number; name?: string };
     // Label shows the RAW axis value — matches ChartTooltipContent (no tick formatter).
     const axisValue = first.axisValue ?? first.name ?? "";
-    const rawLabel = String(axisValue);
+    const rawLabel = ctx.times ? new Date(Number(axisValue)).toISOString() : String(axisValue);
     const label = tooltipSlot.labelFormatter ? tooltipSlot.labelFormatter(rawLabel) : rawLabel;
 
     // Dedupe by effective key: a buffer area contributes both its solid part
@@ -935,11 +1026,13 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
     const seen = new Set<string>();
     const body = rows
       .map((param) => {
-        const p = param as {
+        const given = param as {
           seriesId?: string;
           seriesName?: string;
-          value?: number | string | null;
+          value?: number | string | null | [number, number | null];
         };
+        // On a time axis a datum is a [time, value] pair.
+        const p = { ...given, value: Array.isArray(given.value) ? given.value[1] : given.value };
         const rawId = String(p.seriesId ?? "");
         // Map the dashed buffer overlay back onto its series; drop every other
         // internal series (mini chart, loading skeleton, hover-reveal base).
@@ -948,7 +1041,7 @@ function createTooltipFormatter(ctx: OptionBuildContext) {
           : rawId.startsWith("__")
             ? ""
             : (p.seriesId ?? p.seriesName ?? "");
-        if (!key) return "";
+        if (!key || ctx.shown[key] === 0) return "";
         // A null value means this series does not reach the hovered x (a buffer
         // area's solid part stops before the last point, a revealed series stops
         // at the cursor) — skip it, letting another row for the key stand in.
@@ -1153,7 +1246,9 @@ function buildAreaSeries(ctx: OptionBuildContext): LineSeriesOption[] {
     const paint = seriesPaint(slots);
     const isSelected = selectedDataKey === key;
     const showUnselected = hasSelection && !isSelected;
-    const opacity = getOpacity(selectedDataKey, key);
+    const shown = ctx.shown[key] ?? 1;
+    const dim = getOpacity(selectedDataKey, key);
+    const opacity = { fill: dim.fill * shown, stroke: dim.stroke * shown, dot: dim.dot * shown };
     const curve = curveConfig(area.curveType ?? curveType);
 
     const values = data.map((row, i) => {
@@ -1278,7 +1373,7 @@ function buildAreaSeries(ctx: OptionBuildContext): LineSeriesOption[] {
       // (`true` covers both; the deprecated `triggerLineEvent` did the same.)
       triggerEvent: area.isClickable,
       showSymbol: restingVisible,
-      symbol: "circle",
+      symbol: shown === 0 ? "none" : "circle",
       symbolSize: restingVisible ? restingDot.size : activeDot.size,
       z,
       lineStyle: {
@@ -1436,6 +1531,18 @@ function buildAreaSeries(ctx: OptionBuildContext): LineSeriesOption[] {
   });
 }
 
+// Not upstream: places each datum at its instant, as a time axis reads them.
+function pairWithTimes(series: LineSeriesOption[], times: number[]): LineSeriesOption[] {
+  return series.map((entry) => ({
+    ...entry,
+    data: (entry.data as (number | null | { value: number })[]).map((point, i) =>
+      typeof point === "object" && point !== null
+        ? { ...point, value: [times[i]!, point.value] }
+        : ([times[i]!, point] as [number, number]),
+    ),
+  }));
+}
+
 // Copy a value list with everything AFTER `idx` nulled — the hover-reveal cut:
 // the colored real series keeps its data up to the cursor and drops the rest, so
 // (with connectNulls false) its line and fill stop dead at the pointer.
@@ -1528,6 +1635,9 @@ type LiveState = {
   loadingRows: number[] | null; // skeleton data, lazily rolled and re-rolled per shimmer sweep
   categories: string[]; // x labels of the last build, for the brush label pills
   dataLength: number; // row count, for the datazoom index math
+  times: number[]; // Not upstream: the instant of each row at rest; empty without a time axis
+  motion: TimeMotion | null; // Not upstream: the move between the last two sets of data
+  motionFrame: number; // Not upstream: its pending animation frame
   plottedTops: Record<string, number[]>; // per-series plotted line value per index, for pointer hit-testing
   seriesKeyByIndex: (string | undefined)[]; // built series order → key, so a polygon click's seriesIndex recovers its key past interleaved buffer/reveal/mini series
   companionIdsByKey: Map<string, string[]>; // per-key silent companion series ids (buffer tail, reveal base) — highlighted/downplayed with their parent
@@ -1587,6 +1697,8 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
   loadingPoints = LOADING_DEFAULT_POINTS,
   chartOptions,
   onRangeSelect,
+  timeAxis = false,
+  label,
   children,
 }: EChartsAreaChartProps<TData>) {
   const rawId = useId();
@@ -1608,6 +1720,9 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     revealEndsAt: 0,
     loadingRows: null,
     categories: [],
+    times: [],
+    motion: null,
+    motionFrame: 0,
     dataLength: 0,
     plottedTops: {},
     seriesKeyByIndex: [],
@@ -1697,6 +1812,34 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     [areas],
   );
 
+  // Not upstream: series hidden from the legend, by name because a key can stand for another series in the next range.
+  // They go down to zero, so the rest of the stack closes over them and the scale fits what is left.
+  const [hiddenNames, setHiddenNames] = useState<string[]>([]);
+  const nameOf = (key: string) => {
+    const name = config[key]?.label;
+    return typeof name === "string" ? name : key;
+  };
+  const hiddenKeys = useMemo(() => {
+    const hidden = seriesKeys.filter((key) => hiddenNames.includes(nameOf(key)));
+    return new Set(hidden.length < seriesKeys.length ? hidden : []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [config, seriesKeys, hiddenNames]);
+  const drawnData = useMemo((): Record<string, unknown>[] => {
+    if (!hiddenKeys.size) return data;
+    const zeros = Object.fromEntries([...hiddenKeys].map((key) => [key, 0]));
+    return data.map((row) => ({ ...row, ...zeros }));
+  }, [data, hiddenKeys]);
+  const shown = useMemo(
+    () => Object.fromEntries(seriesKeys.map((key) => [key, hiddenKeys.has(key) ? 0 : 1])),
+    [seriesKeys, hiddenKeys],
+  );
+  const toggleHidden = (key: string, alone: boolean) => {
+    const name = nameOf(key);
+    if (alone) setHiddenNames(seriesKeys.map(nameOf).filter((other) => other !== name));
+    else if (hiddenKeys.has(key)) setHiddenNames(hiddenNames.filter((other) => other !== name));
+    else if (hiddenKeys.size < seriesKeys.length - 1) setHiddenNames([...hiddenNames, name]);
+  };
+
   // Refresh the handlers' snapshot of the latest callbacks/flags every render.
   live.handlers = {
     onBrushChange: brushSlot.onChange,
@@ -1776,19 +1919,22 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
   // ── Option builder ─────────────────────────────────────────────────────────
   // Thin orchestrator over the pure builders above: snapshot the imperative
   // surface (refs, renderer size) into an OptionBuildContext, then assemble.
-  const buildOption = useCallback((): EChartsOption => {
+  // Not upstream: `view` draws one frame of a move instead of the data at rest.
+  const buildOption = useCallback((view: TimeView | null = null): EChartsOption => {
     const resolved = live.resolved;
     if (!resolved) return {};
 
     const categories = data.map((row) => String(row[xCategoryKey]));
     live.categories = categories;
+    const times = timeAxis && !isLoading ? categories.map((category) => Date.parse(category)) : null;
+    if (!view) live.times = times ?? [];
 
     // buildAreaSeries fills this with each area's full per-datum points (with the
     // multi-color dot itemStyle) so the reveal hover handler slices real data.
     const revealSink: Record<string, unknown[]> = {};
 
     const ctx: OptionBuildContext = {
-      data,
+      data: view?.rows ?? drawnData,
       config,
       areas,
       seriesKeys,
@@ -1818,6 +1964,9 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       brushRange: live.brushRange,
       getHoveredKey: () => live.hoveredKey,
       revealSink,
+      times: view?.times ?? times,
+      view,
+      shown: view?.shown ?? shown,
     };
 
     live.plottedTops = computePlottedTops(ctx);
@@ -1831,7 +1980,11 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
 
     const brush = showBrush ? buildBrushOption(ctx, brushBottom) : null;
 
-    const series = [...buildAreaSeries(ctx), ...(brush?.miniSeries ?? [])];
+    const areaSeries = buildAreaSeries(ctx);
+    const series = [
+      ...(ctx.times ? pairWithTimes(areaSeries, ctx.times) : areaSeries),
+      ...(brush?.miniSeries ?? []),
+    ];
     // Reference lines hang from a series of their own with no data, so they join no tooltip, legend or range.
     const { referenceLines } = yAxisSlot;
     if (referenceLines?.length) {
@@ -1894,6 +2047,8 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
   }, [
     live,
     data,
+    drawnData,
+    shown,
     config,
     areas,
     seriesKeys,
@@ -1910,6 +2065,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     legendSlot,
     isLoading,
     loadingData,
+    timeAxis,
     showBrush,
     brushHeight,
     enableHoverHighlight,
@@ -2181,8 +2337,11 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     zr.add(selectRect);
     // @ts-expect-error getModel is private in the ECharts typings but public at runtime.
     const plotRect = () => chart.getModel().getComponent("grid", 0)?.coordinateSystem?.getRect();
-    const toIndex = (x: number, y: number) =>
-      Math.max(0, Math.min(live.dataLength - 1, Math.round(chart.convertFromPixel({ gridIndex: 0 }, [x, y])[0] ?? 0)));
+    const toIndex = (x: number, y: number) => {
+      const at = chart.convertFromPixel({ gridIndex: 0 }, [x, y])[0] ?? 0;
+      const index = live.times.length ? nearestIndex(live.times, at) : Math.round(at);
+      return Math.max(0, Math.min(live.dataLength - 1, index));
+    };
     const onSelectDown = (event: { offsetX?: number; offsetY?: number }) => {
       const x = event.offsetX ?? -1;
       const y = event.offsetY ?? -1;
@@ -2236,6 +2395,8 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       zr.off("globalout", onSelectCancel);
       resizeObserver.disconnect();
       themeObserver.disconnect();
+      cancelAnimationFrame(live.motionFrame);
+      live.motion = null;
       chart.dispose();
       echartsRef.current = null;
       // The overlay elements died with the zrender instance.
@@ -2271,6 +2432,50 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       chart.setOption(merged as EChartsOption, { notMerge: true });
       // Overlays live outside the option — reposition them after every push.
       syncBrushOverlayNow();
+      moveInTime();
+    };
+
+    // Not upstream: draws the data just pushed on its way from what was on screen. A re-render or a resize with
+    // the same data carries on where the move was, and new data mid-move starts from the frame it interrupts.
+    const moveInTime = () => {
+      cancelAnimationFrame(live.motionFrame);
+      const { times, motion: last } = live;
+      if (!times.length) {
+        live.motion = null;
+        return;
+      }
+      const now = performance.now();
+      // @ts-expect-error getModel is private in the ECharts typings but public at runtime.
+      const { x, y, width, height } = chart.getModel().getComponent("grid", 0).coordinateSystem.getRect();
+      const to: TimeView = {
+        rows: drawnData,
+        times,
+        x: [times[0]!, times.at(-1)!],
+        // @ts-expect-error getModel is private in the ECharts typings but public at runtime.
+        y: chart.getModel().getComponent("yAxis", 0).axis.scale.getExtent(),
+        xTicks: restingTicks(chart, "xAxis"),
+        yTicks: restingTicks(chart, "yAxis"),
+        plot: [x, y, x + width, y + height],
+        shown,
+      };
+      if (!last || shouldReduceMotion) live.motion = { from: to, to, startedAt: now, duration: 0 };
+      else if (sameData(last.to, to, seriesKeys)) live.motion = { ...last, to };
+      else {
+        live.motion = {
+          from: viewAt(last, now, seriesKeys),
+          to,
+          startedAt: now,
+          duration: travelDuration(chart.getHeight()),
+        };
+      }
+      const move = live.motion;
+      const draw = () => {
+        const { grid, xAxis, yAxis, series } = buildOption(viewAt(move, performance.now(), seriesKeys));
+        chart.setOption({ grid, xAxis, yAxis, series }, { silent: true });
+        live.motionFrame = requestAnimationFrame(() => (isMoving() ? draw() : push(false)));
+      };
+      const isMoving = () => performance.now() < move.startedAt + move.duration;
+      if (isMoving()) draw();
     };
 
     // Intro reveal — ECharts' native progressive draw, enabled only for the first
@@ -2418,6 +2623,25 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
         : { top: "50%", transform: "translateY(-50%)" }),
   };
 
+  const readout = useKeyboardReadout({
+    chartRef: echartsRef,
+    label: isLoading ? undefined : label,
+    count: data.length,
+    along: "x",
+    valueAt: (index) => live.times[index] ?? index,
+    textAt: (index) => {
+      const row = data[index]!;
+      const at = String(row[xCategoryKey]);
+      const values = seriesKeys
+        .filter((key) => !hiddenKeys.has(key) && typeof row[key] === "number")
+        .map((key) => {
+          const value = row[key] as number;
+          return `${nameOf(key)} ${tooltipSlot.valueFormatter?.(value) ?? value.toLocaleString()}`;
+        });
+      return [tooltipSlot.labelFormatter?.(at) ?? at, ...values].join(", ");
+    },
+  });
+
   return (
     <div
       ref={containerRef}
@@ -2427,7 +2651,11 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       <style dangerouslySetInnerHTML={{ __html: css }} />
 
       <div className="relative min-h-0 w-full flex-1">
-        <div ref={mountRef} className="size-full min-h-0" />
+        <div
+          ref={mountRef}
+          {...readout}
+          className="size-full min-h-0 rounded-sm outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        />
       </div>
 
       {legendSlot.present && !isLoading && (
@@ -2441,6 +2669,8 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
           hoveredKey={hoveredDataKey}
           isClickable={legendSlot.isClickable}
           onToggle={toggleSelection}
+          hiddenKeys={hiddenKeys}
+          onHide={legendSlot.hideable ? toggleHidden : undefined}
           style={legendStyle}
         />
       )}

@@ -73,7 +73,7 @@ function DialogContent({
                   iconOnly
                   leadingIcon={RiCloseLine}
                   aria-label={closeLabel}
-                  className="absolute top-3 right-3 rounded-full"
+                  className="absolute top-4 right-3 rounded-full"
                 />
               }
             />

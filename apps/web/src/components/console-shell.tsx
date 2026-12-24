@@ -7,6 +7,8 @@ import { useIntl } from "react-intl";
 import { ConsoleBreadcrumbs } from "@/components/console-breadcrumbs";
 import { ConsoleSidebar } from "@/components/console-sidebar";
 import { RouteError } from "@/components/route-error";
+import { SkeletonBlock } from "@/components/skeleton-block";
+import { SkeletonText } from "@/components/skeleton-text";
 import { useMeQuery } from "@/features/auth/queries";
 import { isOwnerSession } from "@/features/auth/session";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
@@ -24,9 +26,6 @@ export function ConsoleShell(): ReactElement {
   const [navOpen, setNavOpen] = useState(false);
   const [record, setRecord] = useState<BreadcrumbRecord>();
 
-  if (me.isPending) {
-    return <div className="min-h-svh bg-background-full" />;
-  }
   if (me.error) {
     // Only a refused session signs the visitor out; a 429, a 5xx or the network going away does not.
     const status = readApiError(me.error).status;
@@ -39,7 +38,8 @@ export function ConsoleShell(): ReactElement {
       </main>
     );
   }
-  if (!isOwnerSession(me)) {
+  // Until the session is known the console shows its frame and none of its pages.
+  if (!me.isPending && !isOwnerSession(me)) {
     return <Navigate to={routes.verifyPending} />;
   }
 
@@ -67,20 +67,37 @@ export function ConsoleShell(): ReactElement {
         </SheetContent>
       </Sheet>
       {/* The card scrolls on md+; one column sets the width of breadcrumb, page and footer alike. */}
-      <div
-        id="console-scroll"
-        className="flex min-w-0 flex-1 flex-col bg-background-full [--page-gutter:--spacing(4)] md:my-2 md:ms-1 md:me-2 md:overflow-y-auto md:rounded-xl md:border md:border-separator-border md:[--page-gutter:--spacing(6)]"
-      >
-        {/* `page` container: the rail takes 64 or 256 px, so pages lay out by this column's width, not the window's. */}
-        <div className="@container/page mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
-          <ConsoleBreadcrumbs record={record} onOpenNav={() => setNavOpen(true)} />
-          <main id="main-content" tabIndex={-1} className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24">
-            <BreadcrumbLabelContext value={setRecord}>
-              <TermsBanner />
-              <Outlet />
-            </BreadcrumbLabelContext>
-          </main>
-          <Footer />
+      <div className="flex min-w-0 flex-1 flex-col bg-background-full md:my-2 md:ms-1 md:me-2 md:overflow-hidden md:rounded-xl md:border md:border-separator-border">
+        <div
+          id="console-scroll"
+          data-page
+          className="flex min-h-0 min-w-0 flex-1 flex-col [--page-gutter:--spacing(4)] md:overflow-y-auto md:[--page-gutter:--spacing(6)]"
+        >
+          {/* `page` container: the rail takes 64 or 256 px, so pages lay out by this column's width, not the window's. */}
+          <div className="@container/page mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
+            <ConsoleBreadcrumbs record={record} pending={me.isPending} onOpenNav={() => setNavOpen(true)} />
+            <main
+              id="main-content"
+              tabIndex={-1}
+              aria-busy={me.isPending}
+              className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24"
+            >
+              {me.isPending ? (
+                <div className="flex flex-col gap-6" aria-hidden>
+                  <div className="text-title-2-semibold">
+                    <SkeletonText className="w-48" />
+                  </div>
+                  <SkeletonBlock className="h-96" />
+                </div>
+              ) : (
+                <BreadcrumbLabelContext value={setRecord}>
+                  <TermsBanner />
+                  <Outlet />
+                </BreadcrumbLabelContext>
+              )}
+            </main>
+            {me.isPending ? null : <Footer />}
+          </div>
         </div>
       </div>
     </div>

@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
 import { Shell } from "@/layout";
+import { focusPage, markNavigation, pageTransition } from "@/lib/page-transition";
 import { pageWidth } from "@/lib/site";
 import { alarmListPage } from "@/pages/alarms/list/route";
 import { archivePage } from "@/pages/archive/route";
@@ -210,11 +211,14 @@ const routeTree = rootRoute.addChildren([
 
 /** The app's router; tests pass a memory history. */
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+  const appRouter = createRouter({
     routeTree,
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
+    // Back returns to where a list was left.
+    scrollRestoration: true,
+    defaultViewTransition: pageTransition,
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
     // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
     defaultPreload: "intent",
@@ -227,6 +231,9 @@ export function createAppRouter(history?: RouterHistory) {
       return <NuqsAdapter>{children}</NuqsAdapter>;
     },
   });
+  appRouter.subscribe("onBeforeNavigate", markNavigation);
+  appRouter.subscribe("onRendered", focusPage);
+  return appRouter;
 }
 
 export const router = createAppRouter();

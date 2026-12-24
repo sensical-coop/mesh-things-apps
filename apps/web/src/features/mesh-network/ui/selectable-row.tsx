@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 
 /**
  * A list row that toggles what the links map highlights; cyan while selected, like the route it draws.
+ * Its text keeps the line of what surrounds the list; the row bleeds 14 px past it, so a scrolling parent leaves that room.
  * `action` sits beside the row, outside its button, e.g. a link to the node's own page.
  */
 export function SelectableRow({
@@ -17,7 +18,7 @@ export function SelectableRow({
   children: ReactNode;
 }): ReactElement {
   return (
-    <li className="flex items-center gap-1">
+    <li className={cx("-ms-3.5 flex items-center gap-1", action === undefined && "-me-3")}>
       <button
         type="button"
         aria-pressed={active}

@@ -1,21 +1,20 @@
 import type { DeviceQualityResponse } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DetailItem } from "@/components/detail-item";
-import { Flag } from "@/components/flag";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { StateLabel } from "@/components/state-label";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
@@ -80,7 +79,7 @@ export function DeviceStatusTab({
   return (
     <>
       <StatsSection title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}>
-        <DeviceStatusKpis device={device.data} quality={quality.data} />
+        <DeviceStatusKpis device={device.data} quality={quality.data} pending={device.isPending || quality.isPending} />
       </StatsSection>
       <ListFrame
         heading="h2"
@@ -90,11 +89,6 @@ export function DeviceStatusTab({
           defaultMessage: "Last 24 hours",
         })}
       >
-        {quality.isPending ? (
-          <div className="p-4">
-            <SkeletonRows rows={3} />
-          </div>
-        ) : null}
         {quality.error ? (
           <div className="p-4">
             <StatusCopy>
@@ -105,10 +99,10 @@ export function DeviceStatusTab({
             </StatusCopy>
           </div>
         ) : null}
-        {quality.data ? (
+        {quality.data || quality.isPending ? (
           <DataTable
             id="device-quality"
-            data={quality.data.channels}
+            data={quality.data?.channels}
             columns={qualityColumns}
             getRowId={(row) => row.channel}
             {...tableLabels}
@@ -124,19 +118,14 @@ export function DeviceStatusTab({
           <FrameHeader>
             <FrameTitle className="flex items-center gap-2">
               {formatMessage({ id: "page.devices.detail.identity.title", defaultMessage: "Identity" })}
-              {device.data ? <DeviceAllowedBadge allowed={device.data.is_allowed} /> : null}
+              {device.data ? <DeviceAllowedLabel allowed={device.data.is_allowed} /> : null}
             </FrameTitle>
-            {device.isPending || device.error ? (
+            {device.error ? (
               <FrameDescription>
-                {device.isPending
-                  ? formatMessage({
-                      id: "page.devices.detail.identity.loading",
-                      defaultMessage: "Loading this registration.",
-                    })
-                  : formatMessage({
-                      id: "page.devices.detail.identity.error",
-                      defaultMessage: "This device is not in the inventory.",
-                    })}
+                {formatMessage({
+                  id: "page.devices.detail.identity.error",
+                  defaultMessage: "This device is not in the inventory.",
+                })}
               </FrameDescription>
             ) : null}
           </FrameHeader>
@@ -201,19 +190,15 @@ export function DeviceStatusTab({
                             })
                       }
                     >
-                      <Flag
-                        on={!device.data.protocol_mismatch}
-                        yes={formatMessage(
+                      <StateLabel tone={device.data.protocol_mismatch ? "error" : undefined}>
+                        {formatMessage(
                           { id: "page.devices.detail.identity.protocolValue", defaultMessage: "Meshtastic {version}" },
                           { version: device.data.protocol },
                         )}
-                        no={formatMessage(
-                          { id: "page.devices.detail.identity.protocolValue", defaultMessage: "Meshtastic {version}" },
-                          { version: device.data.protocol },
-                        )}
-                        onColor="lime"
-                        offColor="rose"
-                      />
+                        {device.data.protocol_mismatch
+                          ? ` · ${formatMessage({ id: "feature.device.protocolBadge.mismatch", defaultMessage: "Protocol mismatch" })}`
+                          : null}
+                      </StateLabel>
                     </HintTooltip>
                   }
                 />
@@ -231,9 +216,7 @@ export function DeviceStatusTab({
                             : undefined
                         }
                       >
-                        <Chip variant="subtle" color="neutral" className="font-mono">
-                          {device.data.firmware_version}
-                        </Chip>
+                        <span className="font-mono">{device.data.firmware_version}</span>
                       </HintTooltip>
                     ) : (
                       <HintTooltip

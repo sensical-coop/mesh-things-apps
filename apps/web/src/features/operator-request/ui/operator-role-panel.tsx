@@ -16,7 +16,7 @@ import { authRepository } from "@/features/auth/repository";
 import { useMe } from "@/features/auth/use-me";
 import { canRequestOperator } from "@/features/operator-request/model";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
-import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
+import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -122,7 +122,7 @@ export function OperatorRolePanel(): ReactElement | null {
                     { id: "feature.operatorRequest.panel.lastRequest", defaultMessage: "Your request from {when}" },
                     { when: formatWhen(request.created_at) },
                   )}
-                  <OperatorRequestStatusChip status={request.status} />
+                  <OperatorRequestStatusLabel status={request.status} />
                 </p>
                 {request.status === OperatorRequestStatus.Pending ? (
                   <StatusCopy>

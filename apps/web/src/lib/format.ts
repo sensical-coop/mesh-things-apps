@@ -43,42 +43,35 @@ export function formatWhen(iso: string | null, locale?: string, labels: FormatLa
   return toZoned(iso)?.toLocaleString(locale, whenOpts) ?? iso;
 }
 
-const relativeUnits = ["year", "month", "week", "day", "hour", "minute", "second"] as const;
+/** {@link formatWhen} with its zone (`Dec 24, 2026, 3:30 PM GMT+1`): readings are local, export days are UTC. */
+export function formatWhenZoned(iso: string, locale?: string): string {
+  const opts: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  };
+  return toZoned(iso)?.toLocaleString(locale, opts) ?? iso;
+}
 
-/** Temporal has no toRelative; Instant.until + RelativeTimeFormat is the MDN path. */
+const relativeUnits = ["year", "month", "day", "hour", "minute"] as const;
+
+/** Hours and minutes within a day, calendar days past it: 35 hours ago can be "2 days ago". Under a minute, "now". */
 export function toRelative(iso: string, locale?: string): string | null {
   const zoned = toZoned(iso);
   if (!zoned) {
     return null;
   }
-  const now = Temporal.Now.zonedDateTimeISO(zoned.timeZoneId);
-  const duration = zoned.until(now, { largestUnit: "year", smallestUnit: "second" });
+  const now = Temporal.Instant.fromEpochMilliseconds(Date.now()).toZonedDateTimeISO(zoned.timeZoneId);
+  const clock = zoned.until(now, { largestUnit: "hour", smallestUnit: "minute" });
+  const calendar = zoned.toPlainDate().until(now.toPlainDate(), { largestUnit: "year" });
+  // The day the clocks go back has 25 hours: 24 of them can pass within one date.
+  const elapsed = Math.abs(clock.hours) < 24 || calendar.blank ? clock : calendar;
   const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
-  const parts = {
-    year: duration.years,
-    month: duration.months,
-    week: duration.weeks,
-    day: duration.days,
-    hour: duration.hours,
-    minute: duration.minutes,
-    second: duration.seconds,
-  };
-  for (const unit of relativeUnits) {
-    const n = parts[unit];
-    if (n !== 0) {
-      return rtf.format(-n, unit);
-    }
-  }
-  return rtf.format(0, "second");
-}
-
-export function formatLastSeen(iso: string | null, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
-  if (!iso) {
-    return labels.neverSeen;
-  }
-  const abs = formatWhen(iso, locale, labels);
-  const rel = toRelative(iso, locale);
-  return rel ? `${abs} (${rel})` : abs;
+  const unit = relativeUnits.find((candidate) => elapsed[`${candidate}s`] !== 0);
+  return unit ? rtf.format(-elapsed[`${unit}s`], unit) : rtf.format(0, "second");
 }
 
 /** An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it. */

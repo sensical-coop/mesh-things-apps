@@ -1,0 +1,139 @@
+/*
+ * Page and tab changes in the console, after the page-transitions skill. `lib/page-transition.ts` names each
+ * change; one it doesn't name, or a browser without transition types, just changes the page.
+ * Everything but the page stays live: its old picture is dropped and nothing animates.
+ */
+:root {
+  --page-shift: 0px;
+  --page-side: 1;
+  --page-time: 150ms;
+  --page-leave: 150ms;
+  --page-wait: 0ms;
+}
+
+/* With reduced motion every change is the crossfade above. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:active-view-transition-type(forward, back) {
+    --page-shift: 40px;
+    --page-time: 280ms;
+    --page-leave: 98ms;
+    --page-wait: 98ms;
+  }
+
+  :root:active-view-transition-type(tab) {
+    --page-shift: 24px;
+    --page-time: 240ms;
+    --page-leave: 84ms;
+    --page-wait: 84ms;
+  }
+
+  :root:active-view-transition-type(back) {
+    --page-side: -1;
+  }
+}
+
+:root:active-view-transition-type(page, tab) [data-page-header] {
+  view-transition-name: page-header;
+}
+
+:root:active-view-transition-type(tab) [data-page-tab] {
+  view-transition-name: page;
+}
+
+/* The panel a tab leaves stays mounted for a frame, above the new one. */
+[data-page-tab][data-ending-style] {
+  display: none;
+}
+
+::view-transition {
+  background: var(--color-background-full);
+}
+
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation: none;
+}
+
+::view-transition-old(*) {
+  display: none;
+}
+
+::view-transition-image-pair(page) {
+  overflow: clip;
+}
+
+/* A tab's 24px shift fits in the page's gutter; only its height needs cutting at the card. */
+:root:active-view-transition-type(tab)::view-transition-image-pair(page) {
+  overflow: visible clip;
+  max-height: var(--page-tab-height);
+}
+
+::view-transition-old(page) {
+  display: block;
+  animation:
+    page-fade-out var(--page-leave) cubic-bezier(0.4, 0, 1, 1) both,
+    page-leave var(--page-time) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+::view-transition-new(page) {
+  animation:
+    page-fade-in calc(var(--page-time) - var(--page-wait)) cubic-bezier(0, 0, 0.2, 1) var(--page-wait) both,
+    page-enter var(--page-time) cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+/* On md+ the card scrolls, so it is the page. */
+@media (width >= 48rem) {
+  :root:active-view-transition-type(page) [data-page] {
+    view-transition-name: page;
+  }
+
+  :root:active-view-transition-type(page)::view-transition-image-pair(page) {
+    border-radius: calc(var(--radius-xl) - 1px);
+  }
+}
+
+/* Below it the window scrolls: the root's picture is what was on screen, wherever each page was scrolled to. */
+@media (width < 48rem) {
+  :root:active-view-transition-type(page)::view-transition-old(root) {
+    display: block;
+    animation:
+      page-fade-out var(--page-leave) cubic-bezier(0.4, 0, 1, 1) both,
+      page-leave var(--page-time) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  :root:active-view-transition-type(page)::view-transition-new(root) {
+    animation:
+      page-fade-in calc(var(--page-time) - var(--page-wait)) cubic-bezier(0, 0, 0.2, 1) var(--page-wait) both,
+      page-enter var(--page-time) cubic-bezier(0.2, 0, 0, 1) both;
+  }
+}
+
+/* Focused by the router, never by hand. */
+h1[tabindex="-1"] {
+  outline: none;
+}
+
+@keyframes page-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes page-leave {
+  to {
+    translate: calc(var(--page-shift) * var(--page-side) * -1);
+  }
+}
+
+@keyframes page-enter {
+  from {
+    translate: calc(var(--page-shift) * var(--page-side));
+  }
+}

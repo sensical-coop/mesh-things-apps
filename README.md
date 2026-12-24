@@ -68,8 +68,8 @@ pnpm dev:remote
 ```
 
 Runs web and docs in Vite mode `remote`, so each app also reads its `.env.remote`.
-`apps/web/.env.remote` points the web app at the deployed API (`API_PROXY_TARGET`) through a
-`/remote-api` proxy on the dev server: the deployed API neither allows `localhost` in CORS
+`apps/web/.env.remote` points the web app at the staging API (`API_PROXY_TARGET`) through a
+`/remote-api` proxy on the dev server: the staging API neither allows `localhost` in CORS
 nor sends its cookies to it. Personal overrides go in `.env.remote.local` (gitignored).
 
 ### Running via Docker locally
@@ -103,7 +103,7 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 | Command                  | What it does                                                                           |
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | `pnpm dev`               | Web app and docs site                                                                  |
-| `pnpm dev:remote`        | Same, against the deployed API (see [Remote API](#remote-api))                         |
+| `pnpm dev:remote`        | Same, against the staging API (see [Remote API](#remote-api))                          |
 | `pnpm build`             | Build every app and package                                                            |
 | `pnpm typecheck`         | Type-check the workspace                                                               |
 | `pnpm lint`              | Stylelint, oxfmt check, oxlint and dead code (Knip)                                    |

@@ -19,7 +19,7 @@ export type ArchiveDayRowProps = {
   exporting: boolean;
 };
 
-const cellClass = "h-10 px-3.5 py-0 align-middle";
+const cellClass = "h-10 px-3.5 py-0 align-middle first:ps-4 last:pe-4";
 
 /** One UTC day of files, exportable as one zip; expanded, one link per stored hour. */
 export function ArchiveDayRow({
@@ -100,7 +100,7 @@ export function ArchiveDayRow({
       </tr>
       {expanded ? (
         <tr id={hoursId}>
-          <td colSpan={5} className="px-3.5 pb-3">
+          <td colSpan={5} className="px-4 pb-3">
             <ul className="oa-arrive flex flex-wrap gap-1.5" aria-label={dayLabel}>
               {day.hours.map((hour) => (
                 <li key={hour.hour}>

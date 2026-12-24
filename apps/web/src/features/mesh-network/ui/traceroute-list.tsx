@@ -2,7 +2,7 @@ import type { Traceroute } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils/cx";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
+import { RelativeTime } from "@/components/relative-time";
 import { snrGrade, weakestHop } from "../model";
 import { RouteStrip } from "./route-strip";
 import { SelectableRow } from "./selectable-row";
@@ -24,7 +24,6 @@ export function TracerouteList({
   snr: (value: number) => string;
 }): ReactElement {
   const { formatMessage, formatNumber, formatList } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {traceroutes.map((t) => {
@@ -81,13 +80,7 @@ export function TracerouteList({
               <span className="min-w-0 truncate text-body-2-medium text-text-primary">
                 {nodeName(t.origin)} → {nodeName(t.target)}
               </span>
-              <time
-                dateTime={t.heard_at}
-                title={formatWhen(t.heard_at)}
-                className="shrink-0 text-caption-1-regular text-text-tertiary tabular-nums"
-              >
-                {toRelative(t.heard_at) ?? formatWhen(t.heard_at)}
-              </time>
+              <RelativeTime iso={t.heard_at} className="shrink-0 text-caption-1-regular text-text-tertiary" />
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <RouteStrip

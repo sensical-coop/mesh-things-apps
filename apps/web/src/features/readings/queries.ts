@@ -3,11 +3,14 @@ import type {
   Point,
   ReadingsDevicesQualityRetrieveParams,
   ReadingsDevicesRetrieveParams,
+  ReadingsResponse,
 } from "@mtt/contracts";
 import type { ErrorType } from "@mtt/contracts/runtime";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { useState } from "react";
 import { REFRESH_MS } from "@/lib/refresh";
+import { parseWindowMs } from "@/lib/time";
 import { readingsRepository } from "./repository";
 
 export type ReadingsQualityQueryResult = UseQueryResult<DeviceQualityResponse, ErrorType<unknown>>;
@@ -27,7 +30,15 @@ export function useReadingsQualityQuery(deviceUuid: string, params?: ReadingsDev
 /** A charted channel and, when the catalog knows it, the payload kind it belongs to. */
 export type SeriesChannel = { channel: string; payloadKind?: string };
 
-export type ChannelSeries = { points: Array<Point> | undefined; isPending: boolean; error: ErrorType<unknown> | null };
+export type ChannelSeries = {
+  points: Array<Point> | undefined;
+  /** The bucket of `points`, which is not yet the one asked for while they are stale. */
+  windowMs: number | null;
+  isPending: boolean;
+  /** The points are the previous range's, kept on screen while the new one loads. */
+  isStale: boolean;
+  error: ErrorType<unknown> | null;
+};
 
 const scopeKey = ({ channel, payloadKind }: SeriesChannel) =>
   payloadKind ? `kind:${payloadKind}` : `channel:${channel}`;
@@ -53,12 +64,26 @@ export function useReadingsSeriesQueries(
       enabled,
     })),
   });
+  // useQueries starts an observer per key, so its placeholderData never sees the previous range's data.
+  const [held, setHeld] = useState(new Map<string, { data: ReadingsResponse; window: string | undefined }>());
+  const heldKey = (key: string) => `${deviceUuid}/${key}`;
+  const loaded = keys.flatMap((key, i) => {
+    const data = results[i]?.data;
+    return data ? [[heldKey(key), { data, window: params.window }] as const] : [];
+  });
+  if (loaded.some(([key, { data }]) => held.get(key)?.data !== data)) {
+    setHeld(new Map([...held, ...loaded]));
+  }
   return (channel) => {
     const charted = channels.find((c) => c.channel === channel);
-    const result = charted ? results[keys.indexOf(scopeKey(charted))] : undefined;
+    const key = charted ? scopeKey(charted) : "";
+    const result = charted ? results[keys.indexOf(key)] : undefined;
+    const stale = result?.isPending ? held.get(heldKey(key)) : undefined;
     return {
-      points: result?.data?.series.find((s) => s.channel === channel)?.points,
-      isPending: result?.isPending ?? false,
+      points: (result?.data ?? stale?.data)?.series.find((s) => s.channel === channel)?.points,
+      windowMs: parseWindowMs((stale ? stale.window : params.window) ?? ""),
+      isPending: Boolean(result?.isPending) && !stale,
+      isStale: Boolean(stale),
       error: result?.error ?? null,
     };
   };

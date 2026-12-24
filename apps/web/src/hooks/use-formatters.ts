@@ -1,20 +1,10 @@
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { useIntl } from "react-intl";
-import {
-  formatAxisTime,
-  formatLastSeen,
-  formatRatio,
-  formatSecondsAsHms,
-  formatValue,
-  formatWhen,
-  toRelative,
-} from "@/lib/format";
+import { formatAxisTime, formatRatio, formatSecondsAsHms, formatValue, formatWhen } from "@/lib/format";
 import type { FormatLabels } from "@/lib/format";
 
 export type Formatters = {
   formatWhen: (iso: string | null) => string;
-  toRelative: (iso: string) => string | null;
-  formatLastSeen: (iso: string | null) => string;
   formatAxisTime: (iso: string, spanMs: number) => string;
   formatValue: (value: unknown) => string;
   formatRatio: (value: number | null | undefined) => string;
@@ -37,8 +27,6 @@ export function useFormatters(): Formatters {
 
   return {
     formatWhen: (iso) => formatWhen(iso, locale, labels),
-    toRelative: (iso) => toRelative(iso, locale),
-    formatLastSeen: (iso) => formatLastSeen(iso, locale, labels),
     formatAxisTime: (iso, spanMs) => formatAxisTime(iso, spanMs, locale),
     formatValue: (value) => formatValue(value, locale, labels),
     formatRatio: (value) => formatRatio(value, locale, labels),

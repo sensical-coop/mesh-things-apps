@@ -4,7 +4,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonFields } from "@/components/skeleton-fields";
 import { useMeQuery } from "@/features/auth/queries";
 import { ApiKeyPanel } from "@/features/auth/ui/api-key-panel";
 import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog";
@@ -37,7 +37,7 @@ export function ProfilePage(): ReactElement {
           </FrameHeader>
           <FramePanel>
             {me.isPending ? (
-              <SkeletonRows />
+              <SkeletonFields fields={2} />
             ) : (
               <ProfileForm key={me.data?.id} me={me.data} onChangePassword={() => setPasswordOpen(true)} />
             )}

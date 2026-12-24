@@ -1,4 +1,3 @@
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
@@ -14,7 +13,6 @@ const privacy = [
     labelDefault: "Raspberry Pi",
     valueId: "page.home.proof.privacy.page.value",
     valueDefault: "Lite version",
-    color: "lime",
   },
   {
     id: "console",
@@ -22,7 +20,6 @@ const privacy = [
     labelDefault: "Cloud solutions",
     valueId: "page.home.proof.privacy.console.value",
     valueDefault: "All features enabled",
-    color: "cyan",
   },
   {
     id: "radio",
@@ -30,7 +27,6 @@ const privacy = [
     labelDefault: "Radio",
     valueId: "page.home.proof.privacy.radio.value",
     valueDefault: "Meshtastic compatible",
-    color: "soft",
   },
   {
     id: "packets",
@@ -38,7 +34,6 @@ const privacy = [
     labelDefault: "Packets",
     valueId: "page.home.proof.privacy.packets.value",
     valueDefault: "Telemetry packets of all types",
-    color: "soft",
   },
 ] as const;
 
@@ -117,9 +112,9 @@ export function LandingProof({ className }: { className?: string }): ReactElemen
                         <span className="text-body-medium text-text-primary">
                           {formatMessage({ id: row.labelId, defaultMessage: row.labelDefault })}
                         </span>
-                        <Chip variant="caption" color={row.color} className="rounded-full">
+                        <span className="shrink-0 text-body-regular text-text-secondary">
                           {formatMessage({ id: row.valueId, defaultMessage: row.valueDefault })}
-                        </Chip>
+                        </span>
                       </li>
                     ))}
                   </ul>

@@ -1,39 +1,35 @@
 import { TermsStanding } from "@mtt/domain/terms/status";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
-export type TermsStandingChipProps = {
+export type TermsStandingLabelProps = {
   standing: TermsStanding;
 };
 
 /** Nothing when the terms are in order; otherwise why they need accepting again. */
-export function TermsStandingChip({ standing }: TermsStandingChipProps): ReactElement | null {
+export function TermsStandingLabel({ standing }: TermsStandingLabelProps): ReactElement | null {
   const { formatMessage } = useIntl();
   if (standing === TermsStanding.Ok) {
     return null;
   }
   const shown = {
     expiring: {
-      color: "yellow",
+      tone: "warning",
       label: formatMessage({ id: "feature.terms.standing.expiring", defaultMessage: "Renew soon" }),
     },
     outdated: {
-      color: "yellow",
+      tone: "warning",
       label: formatMessage({ id: "feature.terms.standing.outdated", defaultMessage: "Terms changed" }),
     },
     none: {
-      color: "neutral",
+      tone: undefined,
       label: formatMessage({ id: "feature.terms.standing.none", defaultMessage: "Not accepted" }),
     },
     lapsed: {
-      color: "rose",
+      tone: "error",
       label: formatMessage({ id: "feature.terms.standing.lapsed", defaultMessage: "Lapsed" }),
     },
   } as const;
-  return (
-    <Chip variant="caption" color={shown[standing].color} className="rounded-full">
-      {shown[standing].label}
-    </Chip>
-  );
+  return <StateLabel tone={shown[standing].tone}>{shown[standing].label}</StateLabel>;
 }

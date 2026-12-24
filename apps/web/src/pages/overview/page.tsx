@@ -6,6 +6,7 @@ import { PanelFrame } from "@/components/panel-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { isDeviceLive } from "@/features/device/model";
@@ -13,7 +14,7 @@ import { attentionRank, meshAttention, meshTitle } from "@/features/mesh/model";
 import { useFleetsQueries, useMeshesQuery } from "@/features/mesh/queries";
 import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
 import type { DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
 /** The console's home: each of the caller's own meshes with what is wrong on it, the worst first. */
@@ -68,7 +69,9 @@ export function OverviewPage(): ReactElement {
         </div>
         {/* The oldest of them: the page is only as fresh as that. */}
         {!pending && loaded.length ? (
-          <RefreshedHint at={Math.min(...loaded.map((fleet) => fleet.dataUpdatedAt))} />
+          <div className={pageActionClass}>
+            <RefreshedHint at={Math.min(...loaded.map((fleet) => fleet.dataUpdatedAt))} />
+          </div>
         ) : null}
       </div>
       {meshes.error && !meshes.data ? (
@@ -79,7 +82,13 @@ export function OverviewPage(): ReactElement {
           })}
         </StatusCopy>
       ) : pending ? (
-        <SkeletonRows />
+        <div className={cx("grid items-start gap-6", own.length !== 1 && "@4xl/page:grid-cols-2")} aria-hidden>
+          {Array.from({ length: own.length || 2 }, (_, i) => (
+            <PanelFrame key={i} title={<SkeletonText className="w-32" />}>
+              <SkeletonRows />
+            </PanelFrame>
+          ))}
+        </div>
       ) : own.length ? (
         <div className={cx("grid items-start gap-6", own.length > 1 && "@4xl/page:grid-cols-2")}>
           {fleets.map(({ mesh, devices, dataUpdatedAt }) => {

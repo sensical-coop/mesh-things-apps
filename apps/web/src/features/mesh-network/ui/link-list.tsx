@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
+import { RelativeTime } from "@/components/relative-time";
 import { snrStrength } from "../model";
 import type { LinkPair } from "../model";
 import { SelectableRow } from "./selectable-row";
@@ -20,7 +20,6 @@ export function LinkList({
   snr: (value: number) => string;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {pairs.map((pair) => (
@@ -52,9 +51,7 @@ export function LinkList({
               )}
             </span>
             <span aria-hidden>·</span>
-            <time dateTime={pair.lastSeen} title={formatWhen(pair.lastSeen)} className="truncate">
-              {toRelative(pair.lastSeen) ?? formatWhen(pair.lastSeen)}
-            </time>
+            <RelativeTime iso={pair.lastSeen} className="truncate" />
           </span>
         </SelectableRow>
       ))}

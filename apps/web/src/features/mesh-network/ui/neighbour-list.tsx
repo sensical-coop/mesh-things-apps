@@ -2,8 +2,8 @@ import type { RfLink } from "@mtt/contracts";
 import { RiArrowDownLine, RiArrowRightUpLine, RiArrowUpLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { RelativeTime } from "@/components/relative-time";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router/router";
 import type { Neighbour } from "../model";
 import { SelectableRow } from "./selectable-row";
@@ -27,7 +27,6 @@ export function NeighbourList({
   deviceUuid: (node: number) => string | undefined;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
   const sourceLabel: Record<RfLink["source"], string> = {
     traceroute: formatMessage({ id: "page.devices.detail.links.source.traceroute", defaultMessage: "Traceroute" }),
     neighborinfo: formatMessage({
@@ -78,13 +77,7 @@ export function NeighbourList({
         >
           <span className="flex items-baseline justify-between gap-3">
             <span className="min-w-0 truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
-            <time
-              dateTime={n.lastSeen}
-              title={formatWhen(n.lastSeen)}
-              className="shrink-0 text-caption-1-regular text-text-tertiary"
-            >
-              {toRelative(n.lastSeen) ?? formatWhen(n.lastSeen)}
-            </time>
+            <RelativeTime iso={n.lastSeen} className="shrink-0 text-caption-1-regular text-text-tertiary" />
           </span>
           <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption-1-regular text-text-secondary tabular-nums">
             {showHears ? (

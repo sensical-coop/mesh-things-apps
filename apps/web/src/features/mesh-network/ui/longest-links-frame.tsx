@@ -52,7 +52,14 @@ export function LongestLinksFrame({
               <li key={row.key}>{`${row.label}: ${formatNumber(row.km)} km`}</li>
             ))}
           </ol>
-          <EChartsBarChart data={rows} config={config} xDataKey="label" layout="horizontal" className="size-full">
+          <EChartsBarChart
+            data={rows}
+            config={config}
+            xDataKey="label"
+            label={title}
+            layout="horizontal"
+            className="size-full"
+          >
             <EChartsBarChart.YAxis
               dataKey="label"
               tickFormatter={(value) => (value.length > MAX_LABEL ? `${value.slice(0, MAX_LABEL - 1)}…` : value)}

@@ -16,10 +16,9 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
-import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
+import { BlueprintAccessLabel } from "@/features/blueprint/ui/blueprint-access-label";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -55,7 +54,7 @@ export function BlueprintsPage(): ReactElement {
       col.accessor("is_public", {
         header: formatMessage({ id: "page.blueprints.list.columns.access", defaultMessage: "Access" }),
         meta: { icon: RiLock2Line },
-        cell: (info) => <BlueprintAccessChip blueprint={info.row.original} />,
+        cell: (info) => <BlueprintAccessLabel blueprint={info.row.original} />,
       }),
       col.accessor(
         ({ owner_id: ownerId }) => {
@@ -126,8 +125,7 @@ export function BlueprintsPage(): ReactElement {
           </Button>
         }
       >
-        {blueprints.isPending ? <SkeletonRows /> : null}
-        {blueprints.error || blueprints.isPending ? null : (
+        {blueprints.error ? null : (
           <DataTable
             id="blueprints"
             {...tableLabels}

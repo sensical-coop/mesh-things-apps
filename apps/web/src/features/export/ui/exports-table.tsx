@@ -18,7 +18,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { TableCard } from "@/components/table-card";
 import { progressOf } from "@/features/export/model";
-import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
+import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formatBytes, formatDays } from "@/lib/format";
 
@@ -36,7 +36,7 @@ export type ExportsTableProps = {
 
 const headClass =
   "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
-const cellClass = "px-3.5 py-2.5 align-middle";
+const cellClass = "px-3.5 py-2.5 align-middle first:ps-4 last:pe-4";
 
 /** Downloads, newest first: what each holds, how it's going, and what can be done with it. */
 export function ExportsTable({
@@ -133,7 +133,7 @@ export function ExportsTable({
               </td>
               <td className={cellClass} data-label={columns.status}>
                 <div className="flex min-w-36 flex-col items-start gap-1">
-                  <ExportStatusChip status={row.status} />
+                  <ExportStatusLabel status={row.status} />
                   {row.status === ExportStatus.Running ? (
                     <div
                       className="h-1 w-full overflow-hidden rounded-full bg-background-tertiary-default"

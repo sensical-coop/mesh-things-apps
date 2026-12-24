@@ -1,4 +1,3 @@
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
@@ -13,7 +12,6 @@ const gateways = [
     nameDefault: "Barcelona gateway",
     stateId: "page.home.features.gateways.allowed",
     stateDefault: "Allowed",
-    color: "lime",
   },
   {
     id: "madrid",
@@ -21,7 +19,6 @@ const gateways = [
     nameDefault: "Madrid gateway",
     stateId: "page.home.features.gateways.allowed",
     stateDefault: "Allowed",
-    color: "lime",
   },
   {
     id: "valencia",
@@ -29,7 +26,6 @@ const gateways = [
     nameDefault: "Valencia node",
     stateId: "page.home.features.gateways.node",
     stateDefault: "Node",
-    color: "soft",
   },
   {
     id: "fieldKit",
@@ -37,7 +33,6 @@ const gateways = [
     nameDefault: "Field kit",
     stateId: "page.home.features.gateways.blocked",
     stateDefault: "Blocked",
-    color: "rose",
   },
 ] as const;
 
@@ -96,9 +91,9 @@ export function LandingFeatures(): ReactElement {
                       <span className="min-w-0 truncate text-body-medium text-text-primary">
                         {formatMessage({ id: row.nameId, defaultMessage: row.nameDefault })}
                       </span>
-                      <Chip variant="caption" color={row.color} className="rounded-full">
+                      <span className="shrink-0 text-body-regular text-text-secondary">
                         {formatMessage({ id: row.stateId, defaultMessage: row.stateDefault })}
-                      </Chip>
+                      </span>
                     </li>
                   ))}
                 </ul>

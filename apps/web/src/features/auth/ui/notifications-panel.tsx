@@ -9,7 +9,7 @@ import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { SaveButton } from "@/components/form/save-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { useMe } from "@/features/auth/use-me";
@@ -80,7 +80,7 @@ export function NotificationsPanel(): ReactElement {
       </FrameHeader>
       <FramePanel>
         {!me ? (
-          <SkeletonRows />
+          <SkeletonFields fields={2} />
         ) : (
           <form key={me.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
             <div className="grid gap-x-8 gap-y-6 @xl:grid-cols-2">

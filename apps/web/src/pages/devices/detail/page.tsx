@@ -1,24 +1,23 @@
 import type { MeasurementTypeRead } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
-import { buttonStyles } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
-import { RiArrowLeftLine } from "@remixicon/react";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { SettingsButton } from "@/components/settings-button";
+import { SkeletonText } from "@/components/skeleton-text";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
-import { DeviceRoleBadge } from "@/features/device/ui/role-badge";
+import { DeviceRoleLabel } from "@/features/device/ui/role-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { DeviceLinksFrame } from "@/features/mesh-network/ui/device-links-frame";
 import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpis";
@@ -32,6 +31,7 @@ import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuer
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { isNotFoundError } from "@/lib/not-found";
+import { changeTab } from "@/lib/page-transition";
 import { href, routes } from "@/router";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { COMPUTED_GROUP } from "./device-detail";
@@ -50,12 +50,22 @@ export function DeviceDetailPage(): ReactElement {
     throw notFound();
   }
   const mesh = useMeshQuery(device.data?.mesh_id);
+  const title = device.data
+    ? deviceTitle(device.data)
+    : device.isPending
+      ? undefined
+      : formatMessage({ id: "page.devices.detail.fallbackTitle", defaultMessage: "Device" });
+  const meshName = mesh.data
+    ? meshTitle(mesh.data)
+    : mesh.isPending
+      ? undefined
+      : formatMessage({ id: "page.meshes.detail.fallbackTitle", defaultMessage: "Mesh" });
   useBreadcrumbLabel(
-    device.data ? deviceTitle(device.data) : undefined,
+    title,
     device.data
       ? [
           { to: routes.meshes, label: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }) },
-          { to: href(routes.mesh, { meshId: device.data.mesh_id }), label: mesh.data ? meshTitle(mesh.data) : "…" },
+          { to: href(routes.mesh, { meshId: device.data.mesh_id }), label: meshName },
           { to: routes.devices, label: formatMessage({ id: "console.footer.devices", defaultMessage: "Devices" }) },
         ]
       : undefined,
@@ -175,50 +185,37 @@ export function DeviceDetailPage(): ReactElement {
         className="flex flex-col gap-0"
         value={tab}
         onValueChange={(value) => {
-          if ((DEVICE_TABS as ReadonlyArray<string>).includes(value as string)) {
-            void setTab(value as (typeof DEVICE_TABS)[number]);
+          const next = DEVICE_TABS.find((name) => name === value);
+          if (next) {
+            changeTab(DEVICE_TABS, tab, next, () => void setTab(next));
           }
         }}
       >
-        <div className="flex min-w-0 flex-col gap-3 @lg/page:flex-row @lg/page:items-start @lg/page:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            {/* From `md` up the breadcrumb bar has this link. */}
-            <Link
-              to={routes.devices}
-              aria-label={formatMessage({ id: "page.devices.detail.back", defaultMessage: "Back to devices" })}
-              className={cx(
-                buttonStyles.base,
-                buttonStyles.size.small,
-                buttonStyles.variant.ghost,
-                buttonStyles.iconOnlySize.small,
-                "shrink-0 rounded-full md:hidden",
-              )}
-            >
-              <RiArrowLeftLine className={buttonStyles.icon.small} aria-hidden />
-            </Link>
-            <div className="flex min-w-0 flex-col gap-1">
-              <div className="flex flex-wrap items-center gap-x-2 text-caption-1-regular text-text-secondary">
-                {mesh.data ? (
-                  <Link to={routes.mesh} params={{ meshId: mesh.data.id }} className="hover:text-text-primary">
-                    {meshTitle(mesh.data)}
-                  </Link>
-                ) : null}
-                <RefreshedHint at={latest.dataUpdatedAt} />
-              </div>
-              <div className="flex min-w-0 flex-wrap items-center gap-2">
-                <h1 className="min-w-0 text-title-2-semibold text-balance wrap-break-word text-text-primary">
-                  {device.data
-                    ? deviceTitle(device.data)
-                    : formatMessage({ id: "page.devices.detail.fallbackTitle", defaultMessage: "Device" })}
-                </h1>
-                {device.data ? <DeviceRoleBadge device={device.data} /> : null}
-                {device.data ? <DeviceSilentBadge device={device.data} /> : null}
-                {device.data ? <DeviceProtocolBadge device={device.data} /> : null}
-              </div>
+        <div className="flex min-w-0 flex-col gap-3 @lg/page:flex-row @lg/page:items-end @lg/page:justify-between">
+          <div className="flex min-w-0 flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-x-2 text-caption-1-regular text-text-secondary">
+              {mesh.data ? (
+                <Link to={routes.mesh} params={{ meshId: mesh.data.id }} className="hover:text-text-primary">
+                  {meshTitle(mesh.data)}
+                </Link>
+              ) : mesh.isPending && !device.error ? (
+                <span>
+                  <SkeletonText className="w-32" />
+                </span>
+              ) : null}
+              {device.data ? <DeviceRoleLabel device={device.data} /> : null}
+              <RefreshedHint at={latest.dataUpdatedAt} />
+            </div>
+            <div className="flex min-w-0 flex-wrap items-center gap-2">
+              <h1 className="min-w-0 text-title-2-semibold text-balance wrap-break-word text-text-primary">
+                {title ?? <SkeletonText className="w-48" />}
+              </h1>
+              {device.data ? <DeviceSilentLabel device={device.data} /> : null}
+              {device.data ? <DeviceProtocolBadge device={device.data} /> : null}
             </div>
           </div>
           {device.data && canEdit ? (
-            <div className="flex shrink-0 flex-wrap gap-2">
+            <div className="flex shrink-0 flex-wrap gap-2 @lg/page:-my-1.25">
               <DeviceCsvButton device={device.data} />
               <SettingsButton
                 size="small"
@@ -239,17 +236,17 @@ export function DeviceDetailPage(): ReactElement {
           </div>
         ) : null}
         <TabsList className="mt-6 p-1">
-          <TabsTrigger value="overview" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
+          <TabsTrigger value="overview" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" })}
           </TabsTrigger>
-          <TabsTrigger value="processing" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
+          <TabsTrigger value="processing" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
           </TabsTrigger>
-          <TabsTrigger value="network" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
+          <TabsTrigger value="network" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="overview" className="mt-6 flex flex-col gap-6">
+        <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-6">
           <DeviceDashboardTab
             deviceUuid={deviceUuid}
             device={device.data}
@@ -267,7 +264,7 @@ export function DeviceDetailPage(): ReactElement {
           />
           <DeviceStatusTab device={device} quality={quality} names={names} canEdit={canEdit} />
         </TabsContent>
-        <TabsContent value="processing" className="mt-6 flex flex-col gap-6">
+        <TabsContent data-page-tab value="processing" className="mt-6 flex flex-col gap-6">
           <DeviceProcessingTab
             device={device}
             variants={variants}
@@ -278,7 +275,7 @@ export function DeviceDetailPage(): ReactElement {
             latest={latest.data?.readings ?? []}
           />
         </TabsContent>
-        <TabsContent value="network" className="mt-6 flex flex-col gap-6">
+        <TabsContent data-page-tab value="network" className="mt-6 flex flex-col gap-6">
           {device.data ? (
             <>
               <StatsRangeBar
@@ -296,6 +293,8 @@ export function DeviceDetailPage(): ReactElement {
               <DeviceTrafficFrame device={device.data} />
               <DeviceTrackFrame device={device.data} />
             </>
+          ) : device.isPending ? (
+            <KpiSkeleton className="@md/page:grid-cols-2 @3xl/page:grid-cols-4" />
           ) : null}
         </TabsContent>
       </Tabs>

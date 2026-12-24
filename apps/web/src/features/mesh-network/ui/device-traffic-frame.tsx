@@ -9,6 +9,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { usePortName } from "@/features/mesh-network/use-port-name";
 import { readingsRepository } from "@/features/readings/repository";
+import { keepWhileLoading } from "@/lib/keep-while-loading";
 import { parseWindowMs } from "@/lib/time";
 import { useStatsRange } from "./stats-range-bar";
 
@@ -17,7 +18,8 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
   const { formatMessage } = useIntl();
   const portName = usePortName();
   const [range] = useStatsRange();
-  const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range }));
+  const query = readingsRepository.deviceTraffic(device.uuid, { range });
+  const traffic = useQuery({ ...query, placeholderData: keepWhileLoading(query.queryKey) });
   const data = traffic.data;
 
   if (!data || data.packets === 0) {
@@ -79,7 +81,10 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     .filter(Boolean)
     .join(" ");
   return (
-    <div className="grid gap-3 @4xl/page:grid-cols-3">
+    <div
+      className="grid gap-3 transition-opacity aria-busy:opacity-60 @4xl/page:grid-cols-3"
+      aria-busy={traffic.isPlaceholderData}
+    >
       <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
           <SeriesPlot

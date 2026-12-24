@@ -1,4 +1,5 @@
 import type { Point } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils";
 import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ReactElement } from "react";
@@ -12,7 +13,7 @@ export function Sparkline({
   label,
   windowMs,
   unit,
-  className = "h-10 w-full",
+  className = "h-10",
 }: {
   points: Array<Point>;
   label: string;
@@ -38,9 +39,11 @@ export function Sparkline({
       data={data}
       config={config}
       xDataKey="time"
-      className={className}
+      // The plot keeps 8 px on each side for its dots; the line itself starts and ends with the KPI's text.
+      className={cx("-mx-2 w-[calc(100%+1rem)]", className)}
       curveType="monotone"
       animation={false}
+      timeAxis
     >
       <EChartsAreaChart.Tooltip
         labelFormatter={(value) => formatWhen(value)}

@@ -10,12 +10,11 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { SegmentedFilter } from "@/components/segmented-filter";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
-import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
+import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router";
@@ -85,7 +84,7 @@ export function OperatorRequestsPage(): ReactElement {
       col.accessor("status", {
         header: formatMessage({ id: "page.operatorRequests.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiCheckboxCircleLine },
-        cell: (info) => <OperatorRequestStatusChip status={info.getValue()} />,
+        cell: (info) => <OperatorRequestStatusLabel status={info.getValue()} />,
       }),
       col.display({
         id: "actions",
@@ -145,8 +144,7 @@ export function OperatorRequestsPage(): ReactElement {
           value={status}
           onChange={setStatus}
         />
-        {requests.isPending ? <SkeletonRows /> : null}
-        {requests.error || requests.isPending ? null : (
+        {requests.error ? null : (
           <DataTable
             id="operator-requests"
             {...tableLabels}

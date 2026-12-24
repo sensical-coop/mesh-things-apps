@@ -1,15 +1,13 @@
 import type { Export } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
-export type ExportStatusChipProps = {
+export type ExportStatusLabelProps = {
   status: Export["status"];
 };
 
-const COLOR = { queued: "neutral", running: "blue", ready: "lime", failed: "rose", expired: "soft" } as const;
-
-export function ExportStatusChip({ status }: ExportStatusChipProps): ReactElement {
+export function ExportStatusLabel({ status }: ExportStatusLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const label = {
     queued: formatMessage({ id: "feature.export.status.queued", defaultMessage: "Queued" }),
@@ -18,9 +16,5 @@ export function ExportStatusChip({ status }: ExportStatusChipProps): ReactElemen
     failed: formatMessage({ id: "feature.export.status.failed", defaultMessage: "Failed" }),
     expired: formatMessage({ id: "feature.export.status.expired", defaultMessage: "Expired" }),
   }[status];
-  return (
-    <Chip variant="caption" color={COLOR[status]} className="rounded-full">
-      {label}
-    </Chip>
-  );
+  return <StateLabel tone={status === "failed" ? "error" : undefined}>{label}</StateLabel>;
 }

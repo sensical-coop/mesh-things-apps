@@ -4,10 +4,12 @@ import { RiErrorWarningLine, RiWifiOffLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { ComputedFlag } from "@/components/computed-flag";
+import { ComputedLabel } from "@/components/computed-label";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
-import { useFormatters } from "@/hooks/use-formatters";
+import { SkeletonBlock } from "@/components/skeleton-block";
+import { useClock, useRelative } from "@/hooks/use-relative";
 import type { ReadingStatus } from "./device-detail";
 
 /**
@@ -24,21 +26,27 @@ export function ChannelCard({
   computed,
   action,
   points,
+  chartPending,
+  rangeMs,
   windowMs,
   unit,
   onExpand,
 }: {
   label: string;
-  value: string;
-  hint?: string;
+  /** `undefined` while it loads. */
+  value: string | undefined;
+  hint?: ReactNode;
   /** What is wrong with the value, if anything. */
   status: ReadingStatus | null;
-  /** When the value was read. */
+  /** When the channel was last heard. */
   time?: string;
   icon: RemixiconComponentType;
   computed: boolean;
   action?: ReactNode;
   points?: Array<Point>;
+  chartPending: boolean;
+  /** How far back the trend goes. */
+  rangeMs: number;
   windowMs: number | null;
   /** Shown after each value in the sparkline's tooltip. */
   unit?: string | null;
@@ -46,13 +54,16 @@ export function ChannelCard({
   onExpand?: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
+  const when = useRelative(time ?? null);
+  // A channel last heard before the range has no trend to wait for.
+  const inRange = useClock(() => Boolean(time) && Date.now() - Date.parse(time ?? "") < rangeMs);
   const StatusIcon = status === "outOfRange" ? RiErrorWarningLine : RiWifiOffLine;
   const kpi = (
     <Kpi
       // The card is clicked through the button under it, so only the action takes the pointer.
       className={cx(
-        "h-full bg-background-secondary-default",
+        "h-full",
+        kpiPlateClass,
         onExpand && "pointer-events-none transition-colors group-hover:bg-background-secondary-hover",
       )}
       icon={icon}
@@ -71,20 +82,22 @@ export function ChannelCard({
             <StatusIcon aria-hidden className="size-3.5 shrink-0" />
             {status === "outOfRange"
               ? formatMessage({ id: "page.devices.detail.reading.outOfRange", defaultMessage: "Out of range" })
-              : status === "stale" && time
+              : status === "stale" && when
                 ? formatMessage(
                     { id: "page.devices.detail.reading.stale", defaultMessage: "Last reading {when}" },
-                    { when: toRelative(time) ?? formatWhen(time) },
+                    { when },
                   )
                 : formatMessage({ id: "page.devices.detail.reading.none", defaultMessage: "No recent data" })}
           </p>
         ) : undefined
       }
-      badge={computed ? <ComputedFlag /> : undefined}
+      badge={computed ? <ComputedLabel /> : undefined}
       action={action ? <span className="pointer-events-auto relative z-10">{action}</span> : undefined}
       chart={
         points ? (
-          <Sparkline points={points} label={label} windowMs={windowMs} unit={unit} className="h-16 w-full" />
+          <Sparkline points={points} label={label} windowMs={windowMs} unit={unit} className="h-16" />
+        ) : chartPending && inRange ? (
+          <SkeletonBlock className="h-16" />
         ) : undefined
       }
     />

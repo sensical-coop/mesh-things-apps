@@ -149,7 +149,7 @@ export function MeshAttentionPanel({
         </StatusCopy>
       ) : null}
       {issues.length ? (
-        <ul className="oa-arrive flex flex-col gap-5 overflow-y-auto pe-1 @4xl/page:max-h-96">
+        <ul className="oa-arrive flex flex-col gap-5 overflow-y-auto @4xl/page:max-h-96">
           {issues.map((issue) => (
             <li key={issue.key} className="flex gap-3">
               <span aria-hidden className={cx("mt-1.5 size-2 shrink-0 rounded-full", DOT[issue.tone])} />

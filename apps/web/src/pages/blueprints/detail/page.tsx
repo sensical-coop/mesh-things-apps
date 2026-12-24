@@ -1,17 +1,18 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
+import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { canEditBlueprint } from "@/features/blueprint/model";
 import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
-import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
+import { BlueprintAccessLabel } from "@/features/blueprint/ui/blueprint-access-label";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { DeleteBlueprintDialog } from "@/features/blueprint/ui/delete-blueprint-dialog";
@@ -19,7 +20,7 @@ import { VersionSummary } from "@/features/blueprint/ui/version-summary";
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
 /** One blueprint and its versions, newest first. Versions are immutable: changing steps adds one. */
@@ -30,7 +31,12 @@ export function BlueprintPage(): ReactElement {
   const { blueprintId } = useParams({ from: routes.blueprint });
   const { me, meId, ownerName } = useOwnerDirectory();
   const blueprint = useBlueprintQuery(blueprintId);
-  useBreadcrumbLabel(blueprint.data?.name);
+  const title =
+    blueprint.data?.name ??
+    (blueprint.isPending
+      ? undefined
+      : formatMessage({ id: "page.blueprint.fallbackTitle", defaultMessage: "Blueprint" }));
+  useBreadcrumbLabel(title);
   if (isNotFoundError(blueprint.error)) {
     throw notFound();
   }
@@ -45,22 +51,14 @@ export function BlueprintPage(): ReactElement {
   return (
     <>
       <div className={pageHeadingClass}>
-        <div className="flex min-w-0 flex-col gap-1">
-          {/* From `md` up the breadcrumb bar has this link. */}
-          <p className="text-caption-1-regular text-text-secondary md:hidden">
-            <Link to={routes.blueprints} className="hover:text-text-primary">
-              {formatMessage({ id: "page.blueprint.breadcrumb", defaultMessage: "Blueprints" })}
-            </Link>
-          </p>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
-              {row?.name ?? formatMessage({ id: "page.blueprint.fallbackTitle", defaultMessage: "Blueprint" })}
-            </h1>
-            {row ? <BlueprintAccessChip blueprint={row} /> : null}
-          </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
+            {title ?? <SkeletonText className="w-48" />}
+          </h1>
+          {row ? <BlueprintAccessLabel blueprint={row} /> : null}
         </div>
         {row && editable ? (
-          <div className="flex flex-wrap gap-2">
+          <div className={pageActionClass}>
             <Button type="button" size="small" onClick={() => setAddingVersion(true)}>
               {formatMessage({ id: "page.blueprint.newVersion", defaultMessage: "New version" })}
             </Button>
@@ -84,6 +82,11 @@ export function BlueprintPage(): ReactElement {
             defaultMessage: "This blueprint doesn't exist, or it isn't yours and isn't public.",
           })}
         </StatusCopy>
+      ) : null}
+      {blueprint.isPending ? (
+        <p className="mb-6 max-w-prose text-body-regular">
+          <SkeletonText className="w-2/3" />
+        </p>
       ) : null}
       {row ? (
         <p className="mb-6 max-w-prose text-body-regular text-text-secondary">

@@ -1,3 +1,4 @@
+import { RollingNumber } from "@mtt/ui/components/rolling-number";
 import { EChartsPieChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart";
 import type { ReactElement } from "react";
@@ -54,7 +55,9 @@ export function ShareDonut({
             <EChartsPieChart.Pie innerRadius="68%" outerRadius="96%" paddingAngle={2} cornerRadius={4} />
           </EChartsPieChart>
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-title-3-medium text-text-primary tabular-nums">{formatNumber(total)}</span>
+            <span className="text-title-3-medium text-text-primary tabular-nums">
+              <RollingNumber text={formatNumber(total)} />
+            </span>
             <span className="text-caption-1-regular text-text-tertiary">{unit}</span>
           </div>
         </div>
@@ -69,9 +72,11 @@ export function ShareDonut({
               <span className="min-w-0 flex-1 truncate text-text-primary" title={row.name}>
                 {row.name}
               </span>
-              <span className="text-text-tertiary tabular-nums">{formatNumber(row.value)}</span>
+              <span className="text-text-tertiary tabular-nums">
+                <RollingNumber text={formatNumber(row.value)} />
+              </span>
               <span className="w-10 text-right text-body-2-medium text-text-primary tabular-nums">
-                {formatRatio(total ? row.value / total : 0)}
+                <RollingNumber text={formatRatio(total ? row.value / total : 0)} />
               </span>
             </li>
           ))}

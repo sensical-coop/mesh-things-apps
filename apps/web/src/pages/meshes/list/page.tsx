@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canUseArchive, meshArchiveState } from "@/features/archive/model";
 import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
@@ -30,10 +29,10 @@ import { CreateMeshDialog } from "@/features/mesh/ui/create-mesh-dialog";
 import type { CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { MeshAccessBadge } from "@/features/mesh/ui/mesh-access-badge";
+import { MeshAccessLabel } from "@/features/mesh/ui/mesh-access-label";
 import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
-import { MeshStatusChip } from "@/features/mesh/ui/mesh-status-chip";
+import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
@@ -271,7 +270,7 @@ export function MeshesPage(): ReactElement {
             >
               {info.getValue()}
             </Link>
-            <MeshAccessBadge mesh={info.row.original} />
+            <MeshAccessLabel mesh={info.row.original} />
           </span>
         ),
       }),
@@ -308,8 +307,9 @@ export function MeshesPage(): ReactElement {
         id: "status",
         // Ranked most urgent first, so the first click lists what needs attention on top.
         header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
+        size: 220,
         meta: { icon: RiPulseLine },
-        cell: (info) => <MeshStatusChip status={statusOf(info.row.original)} />,
+        cell: (info) => <MeshStatusLabel status={statusOf(info.row.original)} />,
       }),
       col.accessor("device_count", {
         id: "devices",
@@ -379,17 +379,12 @@ export function MeshesPage(): ReactElement {
       <ListFrame
         title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
         description={
-          meshes.isPending
+          meshes.error
             ? formatMessage({
-                id: "page.meshes.list.panel.loading",
-                defaultMessage: "Loading meshes.",
+                id: "page.meshes.list.panel.error",
+                defaultMessage: "Meshes didn't load. Check your connection or try again.",
               })
-            : meshes.error
-              ? formatMessage({
-                  id: "page.meshes.list.panel.error",
-                  defaultMessage: "Meshes didn't load. Check your connection or try again.",
-                })
-              : undefined
+            : undefined
         }
         action={
           <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
@@ -398,12 +393,11 @@ export function MeshesPage(): ReactElement {
         }
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >
-        {meshes.isPending ? <SkeletonRows /> : null}
-        {meshes.error ? null : meshes.isPending ? null : (
+        {meshes.error ? null : (
           <DataTable
             id="meshes"
             {...tableLabels}
-            data={shownRows}
+            data={meshes.data && shownRows}
             columns={columns}
             getRowId={(row) => row.id}
             empty={

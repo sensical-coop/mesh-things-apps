@@ -1,15 +1,14 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { deviceRoleLabel } from "../model";
 import type { DeviceRoleLabels } from "../model";
 
-export type DeviceRoleBadgeProps = {
+export type DeviceRoleLabelProps = {
   device: Pick<DeviceRead, "role" | "is_gateway">;
 };
 
-export function DeviceRoleBadge({ device }: DeviceRoleBadgeProps): ReactElement {
+export function DeviceRoleLabel({ device }: DeviceRoleLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const labels: DeviceRoleLabels = {
     client: formatMessage({ id: "feature.device.role.client", defaultMessage: "Client" }),
@@ -27,10 +26,5 @@ export function DeviceRoleBadge({ device }: DeviceRoleBadgeProps): ReactElement 
     gateway: formatMessage({ id: "feature.device.role.gateway", defaultMessage: "Gateway" }),
     node: formatMessage({ id: "feature.device.role.node", defaultMessage: "Node" }),
   };
-  // Neutral: colour on a device says how it is doing, not what it is.
-  return (
-    <Chip variant="caption" color="neutral" className="rounded-full">
-      {deviceRoleLabel(device, labels)}
-    </Chip>
-  );
+  return <span>{deviceRoleLabel(device, labels)}</span>;
 }

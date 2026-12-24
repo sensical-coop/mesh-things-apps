@@ -9,7 +9,7 @@ import {
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
+import { useRelative } from "@/hooks/use-relative";
 import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
 
@@ -21,8 +21,7 @@ export function useStatsRange() {
 /** A tab's one-line scope, with when its figures were computed and the range picker on its right. */
 export function StatsRangeBar({ description, updatedAt }: { description: string; updatedAt?: string }): ReactElement {
   const { formatMessage } = useIntl();
-  const { toRelative } = useFormatters();
-  const updated = updatedAt ? toRelative(updatedAt) : null;
+  const updated = useRelative(updatedAt ?? null);
   const [range, setRange] = useStatsRange();
   const labels: Record<MeshStatsRange, string> = {
     "1h": formatMessage({ id: "page.meshes.detail.network.range.1h", defaultMessage: "Last hour" }),

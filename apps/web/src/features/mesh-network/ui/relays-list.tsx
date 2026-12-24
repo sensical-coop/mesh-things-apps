@@ -41,13 +41,11 @@ export function RelaysList({
       nodeName(node)
     );
   };
-  const candidatePill = (node: number, confirmed: boolean) => {
+  const candidateName = (node: number, confirmed: boolean) => {
     const device = byNode.get(node);
-    const pill = cx(
-      "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption-1-medium",
-      confirmed
-        ? "bg-background-secondary-default text-text-primary ring-1 ring-accent-500"
-        : "bg-background-primary-default text-text-secondary ring-1 ring-separator-border",
+    const style = cx(
+      "inline-flex items-center gap-1",
+      confirmed ? "text-caption-1-medium text-text-primary" : "text-caption-1-regular text-text-secondary",
     );
     const body = (
       <>
@@ -61,12 +59,12 @@ export function RelaysList({
         to={routes.device}
         params={{ deviceUuid: device.uuid }}
         title={confirmed ? heardDirectly : undefined}
-        className={cx(pill, "hover:text-accent-600")}
+        className={cx(style, "hover:text-accent-600")}
       >
         {body}
       </Link>
     ) : (
-      <span key={node} className={pill}>
+      <span key={node} className={style}>
         {body}
       </span>
     );
@@ -86,10 +84,10 @@ export function RelaysList({
             const candidates = relay.candidates.map((c) => c.node_id);
             const confirmed = confirmedRelays(candidates, relay.gateway_id, links);
             return (
-              <li key={`${relay.gateway_id}-${relay.relay}`} className="flex flex-col gap-1.5 rounded-lg px-3 py-2.5">
+              <li key={`${relay.gateway_id}-${relay.relay}`} className="flex flex-col gap-1.5 py-2.5">
                 <div className="flex items-center justify-between gap-3">
                   <span className="flex min-w-0 items-center gap-2">
-                    <span className="shrink-0 rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-caption-1-medium text-text-secondary">
+                    <span className="shrink-0 font-mono text-caption-1-medium text-text-secondary">
                       ··{relay.relay.toString(16).padStart(2, "0")}
                     </span>
                     <span className="shrink-0 text-text-tertiary" aria-hidden>
@@ -116,14 +114,14 @@ export function RelaysList({
                   />
                 </span>
                 {candidates.length ? (
-                  <span className="flex flex-wrap items-center gap-1.5">
+                  <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="text-caption-1-regular text-text-tertiary">
                       {formatMessage({
                         id: "page.meshes.detail.network.relays.candidates",
                         defaultMessage: "Could be",
                       })}
                     </span>
-                    {candidates.map((node) => candidatePill(node, confirmed.has(node)))}
+                    {candidates.map((node) => candidateName(node, confirmed.has(node)))}
                   </span>
                 ) : (
                   <span className="text-caption-1-regular text-text-tertiary">

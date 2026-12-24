@@ -8,7 +8,7 @@ import { DetailItem } from "@/components/detail-item";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
-import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
+import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 
 /** Profile: the account terms accepted at signup. Mesh and source terms live on each mesh and source. */
@@ -41,7 +41,7 @@ export function AccountTermsPanel(): ReactElement | null {
         <FrameHeader>
           <FrameTitle className="flex items-center gap-2">
             {formatMessage({ id: "feature.terms.panel.title", defaultMessage: "Terms" })}
-            <TermsStandingChip standing={standing} />
+            <TermsStandingLabel standing={standing} />
           </FrameTitle>
         </FrameHeader>
         <FramePanel>

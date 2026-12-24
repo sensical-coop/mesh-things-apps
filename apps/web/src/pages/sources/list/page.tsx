@@ -19,7 +19,6 @@ import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
-import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -28,13 +27,13 @@ import { useSourcesQuery } from "@/features/source/queries";
 import { BulkRestartDialog } from "@/features/source/ui/bulk-restart-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
-import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
+import { SourceStatusLabel } from "@/features/source/ui/source-status-label";
 import { grantTermsStanding } from "@/features/terms/model";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useSourceTermsQuery } from "@/features/terms/queries";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
-import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
+import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { DeleteSourceDialog } from "./delete-source-dialog";
@@ -112,7 +111,7 @@ export function SourcesPage(): ReactElement {
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
-        cell: (info) => <SourceStatusChip status={info.getValue()} />,
+        cell: (info) => <SourceStatusLabel status={info.getValue()} />,
       }),
       ...(termsEnforced
         ? [
@@ -134,7 +133,7 @@ export function SourcesPage(): ReactElement {
                           )
                         : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
                     </span>
-                    <TermsStandingChip standing={standing} />
+                    <TermsStandingLabel standing={standing} />
                     {/* Only the operator who created a source accepts its terms. */}
                     {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
@@ -242,12 +241,11 @@ export function SourcesPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sources.isPending ? <SkeletonRows /> : null}
-        {sources.error || sources.isPending ? null : (
+        {sources.error ? null : (
           <DataTable
             id="sources"
             {...tableLabels}
-            data={rows}
+            data={sources.data && rows}
             columns={columns}
             getRowId={(row) => row.id}
             selection={{

@@ -1,10 +1,9 @@
 import type { DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { isSilent } from "@mtt/domain/shared/silence";
-import { cx } from "@mtt/ui/utils/cx";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Flag } from "@/components/flag";
 import { RelativeTime } from "@/components/relative-time";
+import { StateLabel } from "@/components/state-label";
 import { COMPUTED_GROUP, moduleAnchorId } from "./device-detail";
 
 export type DeviceModuleStripProps = {
@@ -47,10 +46,7 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
                     .getElementById(moduleAnchorId(section.key))
                     ?.scrollIntoView({ behavior: "smooth", block: "start" })
                 }
-                className={cx(
-                  "inline-flex h-full items-center gap-2 rounded-full border border-separator-border py-1 ps-3 text-body-2-medium text-text-primary transition-colors hover:bg-background-secondary-default",
-                  last?.last_seen ? "pe-1.5" : "pe-3",
-                )}
+                className="inline-flex h-full items-center gap-2 rounded-full border border-separator-border px-3 py-1 text-body-2-medium text-text-primary transition-colors hover:bg-background-secondary-default"
               >
                 {section.title}
                 {/* Computed outputs carry no last_seen: no stamp, no live/silent claim. */}
@@ -59,18 +55,18 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
                     <span className="text-caption-1-regular text-text-secondary">
                       <RelativeTime iso={last.last_seen} />
                     </span>
-                    <Flag
-                      on={
-                        !isSilent(
-                          last.last_seen,
-                          device?.reading_interval_seconds ?? last.telemetry_variant.default_reading_interval_seconds,
-                        )
-                      }
-                      yes={formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
-                      no={formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
-                      onColor="lime"
-                      offColor="rose"
-                    />
+                    {isSilent(
+                      last.last_seen,
+                      device?.reading_interval_seconds ?? last.telemetry_variant.default_reading_interval_seconds,
+                    ) ? (
+                      <StateLabel tone="error">
+                        {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
+                      </StateLabel>
+                    ) : (
+                      <StateLabel>
+                        {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
+                      </StateLabel>
+                    )}
                   </>
                 ) : null}
               </button>

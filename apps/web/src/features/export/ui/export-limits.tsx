@@ -28,7 +28,7 @@ export function ExportLimits(): ReactElement {
   ];
   return (
     <section
-      className="oa-squircle-inset flex gap-3 bg-background-secondary-default p-4"
+      className="oa-squircle-inset flex gap-3 bg-background-secondary-default px-5 py-4"
       aria-label={formatMessage({ id: "feature.export.limits.title", defaultMessage: "Download limits" })}
     >
       <ul className="flex min-w-0 flex-col gap-1 text-caption-1-regular text-text-secondary">

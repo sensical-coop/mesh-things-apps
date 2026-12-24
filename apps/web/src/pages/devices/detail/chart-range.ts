@@ -70,22 +70,21 @@ export function windowForSpanMs(spanMs: number): string {
 }
 
 export function formatCustomRangeLabel(start: Date, end: Date, locale?: string): string {
-  const sameDay = start.toDateString() === end.toDateString();
-  const sameYear = start.getFullYear() === end.getFullYear();
-  const startFmt = new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    year: sameYear ? undefined : "numeric",
-  });
-  const endFmt = new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  if (sameDay) {
-    return endFmt.format(start);
-  }
-  return `${startFmt.format(start)} – ${endFmt.format(end)}`;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).formatRange(start, end);
+}
+
+/** Calendar days from first to last, both included. */
+export function countDays(first: Date, last: Date): number {
+  const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86_400_000;
+  return day(last) - day(first) + 1;
+}
+
+/** The zone the picked days are counted in, with its offset on that day: `GMT+1 · Madrid`. */
+export function localZoneLabel(at: Date, locale?: string): string {
+  const format = new Intl.DateTimeFormat(locale, { timeZoneName: "shortOffset" });
+  const offset = format.formatToParts(at).find((part) => part.type === "timeZoneName")?.value ?? "";
+  const [, ...place] = format.resolvedOptions().timeZone.split("/");
+  return place.length ? `${offset} · ${place.at(-1)!.replaceAll("_", " ")}` : offset;
 }
 
 function customRangeFromDates(from: Date, to: Date, locale?: string): DeviceChartRange {
