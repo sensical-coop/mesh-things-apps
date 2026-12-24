@@ -1,5 +1,4 @@
 import { parseAsString, useQueryState } from "nuqs";
-import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -12,7 +11,6 @@ import { ArchiveFilesFrame } from "@/features/archive/ui/archive-files-frame";
 import { ArchiveMeshSummary } from "@/features/archive/ui/archive-mesh-summary";
 import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
 import { useMe } from "@/features/auth/use-me";
-import { useDevicesQuery } from "@/features/device/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { meshTitle } from "@/features/mesh/model";
@@ -26,30 +24,16 @@ export function ArchivePage(): ReactElement {
   const { me, meId } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
   const meshes = useMeshesQuery();
-  const devices = useDevicesQuery();
 
   // An operator's own meshes; a superuser's too, plus every mesh that already archives something.
-  const archivedByMesh = useMemo(() => {
-    const counts = new Map<string, { devices: number; archived: number }>();
-    for (const device of devices.data ?? []) {
-      const row = counts.get(device.mesh_id) ?? { devices: 0, archived: 0 };
-      row.devices += 1;
-      if (device.archive_enabled) {
-        row.archived += 1;
-      }
-      counts.set(device.mesh_id, row);
-    }
-    return counts;
-  }, [devices.data]);
   const archivable = (meshes.data ?? []).filter(
-    (mesh) =>
-      canUseArchive(me, mesh.owner_id) && (mesh.owner_id === meId || (archivedByMesh.get(mesh.id)?.archived ?? 0) > 0),
+    (mesh) => canUseArchive(me, mesh.owner_id) && (mesh.owner_id === meId || (mesh.archived_device_count ?? 0) > 0),
   );
 
   // The one asked for, else the first that archives something, else the first.
   const current =
     archivable.find((mesh) => mesh.id === selected) ??
-    archivable.find((mesh) => (archivedByMesh.get(mesh.id)?.archived ?? 0) > 0) ??
+    archivable.find((mesh) => (mesh.archived_device_count ?? 0) > 0) ??
     archivable[0];
   // Only the chosen mesh's file list: one request, however many meshes there are.
   const currentManifest = useArchiveManifestQuery(current?.id);
@@ -73,7 +57,7 @@ export function ArchivePage(): ReactElement {
         </div>
       </div>
       <div className="flex flex-col gap-6">
-        {meshes.error || devices.error ? (
+        {meshes.error ? (
           <StatusCopy>
             {formatMessage({
               id: "page.archive.error",
@@ -91,8 +75,8 @@ export function ArchivePage(): ReactElement {
           </StatusCopy>
         ) : (
           <>
-            {meshes.isPending || devices.isPending ? <SkeletonRows rows={2} /> : null}
-            {meshes.isSuccess && devices.isSuccess && !current ? (
+            {meshes.isPending ? <SkeletonRows rows={2} /> : null}
+            {meshes.isSuccess && !current ? (
               <StatusCopy>
                 {formatMessage({
                   id: "page.archive.noMeshes",
@@ -117,8 +101,8 @@ export function ArchivePage(): ReactElement {
                         onChange={(meshId) => void setSelected(meshId)}
                       />
                       <ArchiveMeshSummary
-                        devices={archivedByMesh.get(current.id)?.devices ?? 0}
-                        archived={archivedByMesh.get(current.id)?.archived ?? 0}
+                        devices={current.device_count}
+                        archived={current.archived_device_count ?? 0}
                       />
                     </div>
                   }

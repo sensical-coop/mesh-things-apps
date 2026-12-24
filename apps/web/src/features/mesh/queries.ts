@@ -1,4 +1,4 @@
-import type { MeshesListParams } from "@mtt/contracts";
+import type { DeviceRead, MeshesListParams } from "@mtt/contracts";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { deviceListRefreshMs } from "@/lib/refresh";
 import { meshRepository } from "./repository";
@@ -32,4 +32,10 @@ export function useFleetsQueries(meshIds: Array<string>) {
         deviceListRefreshMs(query.state.data?.length ?? 0),
     })),
   });
+}
+
+/** The devices of several meshes, as far as they have loaded. One request per mesh. */
+export function useDevicesOfMeshes(meshIds: ReadonlyArray<string>): Array<DeviceRead> {
+  const results = useQueries({ queries: meshIds.map((meshId) => meshRepository.devices(meshId)) });
+  return results.flatMap((result) => result.data ?? []);
 }

@@ -4,6 +4,7 @@ import { isSilent } from "@mtt/domain/shared/silence";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
+import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import {
   RiAddLine,
@@ -16,7 +17,7 @@ import {
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
@@ -42,8 +43,6 @@ import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
-import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
-import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
 import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
@@ -71,6 +70,14 @@ import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter
 import { isNotFoundError } from "@/lib/not-found";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
+
+// Their charts and graph load when the tab is opened, not with the page.
+const MeshTrafficTab = lazy(() =>
+  import("@/features/mesh-network/ui/traffic-tab").then(({ MeshTrafficTab }) => ({ default: MeshTrafficTab })),
+);
+const MeshTopologyTab = lazy(() =>
+  import("@/features/mesh-network/ui/topology-tab").then(({ MeshTopologyTab }) => ({ default: MeshTopologyTab })),
+);
 
 const col = legacyCreateColumnHelper<DeviceRead>();
 
@@ -616,10 +623,14 @@ export function MeshDetailPage(): ReactElement {
           </ListFrame>
         </TabsContent>
         <TabsContent value="traffic" className="mt-6">
-          <MeshTrafficTab meshId={meshId} devices={devices.data ?? []} />
+          <Suspense fallback={<Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />}>
+            <MeshTrafficTab meshId={meshId} devices={devices.data ?? []} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="topology" className="mt-6">
-          <MeshTopologyTab meshId={meshId} devices={devices.data ?? []} />
+          <Suspense fallback={<Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />}>
+            <MeshTopologyTab meshId={meshId} devices={devices.data ?? []} />
+          </Suspense>
         </TabsContent>
       </Tabs>
       {mesh.data && canEdit ? (

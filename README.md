@@ -6,7 +6,7 @@
 [![PR checks](https://img.shields.io/github/actions/workflow/status/sensical-coop/mesh-things-apps/pr-checks.yml?label=checks&logo=github)](https://github.com/sensical-coop/mesh-things-apps/actions/workflows/pr-checks.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-10.6.1-F69220?logo=pnpm&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-12.30.1-F69220?logo=pnpm&logoColor=white)
 
 </div>
 
@@ -68,7 +68,7 @@ pnpm dev:remote
 ```
 
 Runs web and docs in Vite mode `remote`, so each app also reads its `.env.remote`.
-`apps/web/.env.remote` points the web app at https://api.sensical.es through a
+`apps/web/.env.remote` points the web app at the deployed API (`API_PROXY_TARGET`) through a
 `/remote-api` proxy on the dev server: the deployed API neither allows `localhost` in CORS
 nor sends its cookies to it. Personal overrides go in `.env.remote.local` (gitignored).
 
