@@ -3,7 +3,7 @@ name: React Doctor
 on:
   # Reports only the issues a pull request introduces against its merge base, and fails on new errors.
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   # Records the score on main; never fails over existing issues.
   push:
     branches: [main]

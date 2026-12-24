@@ -26,5 +26,7 @@ COPY --from=build /app/apps/web/.output ./.output
 ENV NODE_ENV=production
 ENV PORT=80
 ENV HOST=0.0.0.0
+# Unprivileged; Docker lets any user bind low ports inside a container.
+USER node
 EXPOSE 80
 CMD ["node", ".output/server/index.mjs"]

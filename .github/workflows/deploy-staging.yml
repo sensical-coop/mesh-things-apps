@@ -1,0 +1,85 @@
+name: Deploy staging
+
+# Every merge into develop builds the web image, scans it, publishes it to GHCR and deploys
+# it to staging. The docs app is still deployed by hand.
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/sensical-coop/mesh-things-apps-web
+  TRIVY_VERSION: 0.77.0
+  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+
+jobs:
+  web:
+    name: Web to staging
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_CSRF_COOKIE_NAME: ${{ vars.VITE_CSRF_COOKIE_NAME }}
+        run: |
+          docker build -f docker/Dockerfile \
+            --build-arg "VITE_API_URL=$VITE_API_URL" \
+            --build-arg "VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Install Trivy
+        run: |
+          curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+          tar -xzf trivy.tgz trivy
+          sudo install trivy /usr/local/bin/trivy
+
+      - name: Scan the image
+        # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.
+        run: trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "$IMAGE:$GITHUB_SHA"
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          # A manual run from another branch publishes its commit, but never as develop.
+          if [ "$GITHUB_REF" = refs/heads/develop ]; then
+            docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:develop"
+            docker push "$IMAGE:develop"
+          fi
+          docker logout ghcr.io
+
+      - name: Deploy
+        # The key can only run the deploy script on the server, which takes the commit to deploy,
+        # checks the site answers, and goes back to the previous image if it does not.
+        env:
+          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.STAGING_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.STAGING_HOST }}
+          DEPLOY_USER: ${{ secrets.STAGING_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/staging
+          chmod 600 ~/.ssh/staging
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/staging -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "$GITHUB_SHA"
