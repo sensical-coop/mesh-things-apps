@@ -20,7 +20,7 @@ import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
 import { dialogActionsClass } from "@/lib/dialog-actions";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDays } from "@/lib/format";
 import { lastDays } from "@/lib/time";
 import { routes } from "@/router";
 
@@ -116,7 +116,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                 <div className="flex flex-wrap items-center gap-2">
                   <ExportStatusChip status={latest.status} />
                   <span className="text-body-regular text-text-primary tabular-nums">
-                    {latest.start === latest.stop ? latest.start : `${latest.start} → ${latest.stop}`}
+                    {formatDays(latest.start, latest.stop, locale)}
                   </span>
                 </div>
                 <p className="text-caption-1-regular text-text-secondary">
@@ -125,7 +125,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                         {
                           id: "feature.export.device.progress",
                           defaultMessage:
-                            "{done} of {total} days prepared. You can close this; we'll email you when it's ready.",
+                            "{done} of {total, plural, one {# day} other {# days}} prepared. You can close this; we'll email you when it's ready.",
                         },
                         { done: latest.days_done, total: latest.days_total },
                       )

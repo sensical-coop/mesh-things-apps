@@ -29,7 +29,13 @@ export function GatewaysTable({
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const figure = (value: number | null, digits = 0) => (
     <span className="text-text-secondary tabular-nums">
-      {value == null ? dash : formatNumber(value, { maximumFractionDigits: digits })}
+      {value == null
+        ? dash
+        : formatNumber(value, {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+            signDisplay: "negative",
+          })}
     </span>
   );
   const columns = [
@@ -52,7 +58,11 @@ export function GatewaysTable({
       meta: { icon: RiPercentLine, align: "end" },
       cell: (info) => (
         <span className="text-text-secondary tabular-nums">
-          {formatNumber(info.getValue(), { style: "percent", maximumFractionDigits: 1 })}
+          {formatNumber(info.getValue(), {
+            style: "percent",
+            minimumFractionDigits: 1,
+            maximumFractionDigits: 1,
+          })}
         </span>
       ),
     }),

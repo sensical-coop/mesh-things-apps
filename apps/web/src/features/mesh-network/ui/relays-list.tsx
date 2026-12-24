@@ -20,7 +20,7 @@ export function RelaysList({
   nodeName: (node: number) => string;
   byNode: Map<number, DeviceRead>;
 }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const title = formatMessage({
     id: "page.meshes.detail.network.relays.title",
     defaultMessage: "Relays into gateways",
@@ -101,8 +101,11 @@ export function RelaysList({
                   </span>
                   <span className="shrink-0 text-caption-1-regular text-text-secondary tabular-nums">
                     {formatMessage(
-                      { id: "page.meshes.detail.network.relays.count", defaultMessage: "{count} receptions" },
-                      { count: formatNumber(relay.receptions) },
+                      {
+                        id: "page.meshes.detail.network.relays.count",
+                        defaultMessage: "{count, plural, one {# reception} other {# receptions}}",
+                      },
+                      { count: relay.receptions },
                     )}
                   </span>
                 </div>

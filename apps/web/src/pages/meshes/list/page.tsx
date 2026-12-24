@@ -50,7 +50,7 @@ import { routes } from "@/router";
 const col = legacyCreateColumnHelper<Mesh>();
 
 export function MeshesPage(): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const tableLabels = useDataTableLabels();
@@ -301,8 +301,8 @@ export function MeshesPage(): ReactElement {
       col.accessor("device_count", {
         id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
-        meta: { icon: RiRouterLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
+        meta: { icon: RiRouterLine, align: "end" },
+        cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
       ...(showOwner
         ? [
@@ -367,7 +367,7 @@ export function MeshesPage(): ReactElement {
         },
       }),
     ],
-    [formatMessage, me, meId, ownerName, showOwner, showSource, sourceRows, statusOf],
+    [formatMessage, formatNumber, me, meId, ownerName, showOwner, showSource, sourceRows, statusOf],
   );
 
   return (

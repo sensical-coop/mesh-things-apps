@@ -43,7 +43,7 @@ export function TelemetryVariantFrame({
   canArchive,
   onViewChart,
 }: TelemetryVariantFrameProps): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const tableLabels = useDataTableLabels();
   const { formatLastSeen, formatWhen, toRelative, formatSecondsAsHms } = useFormatters();
   const { variant, rows } = group;
@@ -105,7 +105,11 @@ export function TelemetryVariantFrame({
         }
         return (
           <span className="text-text-secondary tabular-nums">
-            {min != null && max != null ? `${min} – ${max}` : min != null ? `≥ ${min}` : `≤ ${max}`}
+            {min != null && max != null
+              ? `${formatNumber(min)} – ${formatNumber(max)}`
+              : min != null
+                ? `≥ ${formatNumber(min)}`
+                : `≤ ${formatNumber(max!)}`}
           </span>
         );
       },

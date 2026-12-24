@@ -36,7 +36,7 @@ export function MeshComposition({ devices }: { devices: Array<DeviceRead> }): Re
             description={formatMessage(
               {
                 id: "page.meshes.detail.composition.reported",
-                defaultMessage: "Reported by {count} of {total, plural, one {# device} other {# devices}}.",
+                defaultMessage: "Reported by {count, number} of {total, plural, one {# device} other {# devices}}.",
               },
               { count: total, total: devices.length },
             )}

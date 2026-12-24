@@ -70,7 +70,7 @@ export function ArchiveDayRow({
           )}
         </td>
         <td
-          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          className={cn(cellClass, "text-end text-text-secondary tabular-nums")}
           data-label={formatMessage({ id: "feature.archive.files.columns.size", defaultMessage: "Size" })}
         >
           {formatBytes(day.bytes, locale)}

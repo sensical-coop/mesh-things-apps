@@ -43,7 +43,7 @@ import { readApiError } from "@/lib/api-errors";
 const col = legacyCreateColumnHelper<SinkRead>();
 
 export function SinksPage(): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const { formatWhen } = useFormatters();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
@@ -112,8 +112,15 @@ export function SinksPage(): ReactElement {
       }),
       col.accessor("connections", {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
-        meta: { icon: RiUserLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue() ?? "—"}</span>,
+        meta: { icon: RiUserLine, align: "end" },
+        cell: (info) => {
+          const consumers = info.getValue();
+          return (
+            <span className="text-text-secondary tabular-nums">
+              {consumers == null ? "—" : formatNumber(consumers)}
+            </span>
+          );
+        },
       }),
       col.accessor("paused_at", {
         id: "status",
@@ -190,7 +197,7 @@ export function SinksPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, formatWhen, meId, currentTerms.data?.version, termsEnforced, streamLabel],
+    [formatMessage, formatNumber, formatWhen, meId, currentTerms.data?.version, termsEnforced, streamLabel],
   );
 
   return (

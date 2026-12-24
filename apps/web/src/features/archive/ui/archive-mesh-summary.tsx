@@ -12,7 +12,10 @@ export function ArchiveMeshSummary({ devices, archived }: ArchiveMeshSummaryProp
   return (
     <p className="text-body-regular text-text-secondary tabular-nums">
       {formatMessage(
-        { id: "feature.archive.summary.devices", defaultMessage: "{archived} of {devices} devices in S3" },
+        {
+          id: "feature.archive.summary.devices",
+          defaultMessage: "{archived, number} of {devices, number} devices in S3",
+        },
         { archived, devices },
       )}
     </p>

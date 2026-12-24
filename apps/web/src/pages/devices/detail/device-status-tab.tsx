@@ -7,7 +7,6 @@ import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remix
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import type { IntlShape } from "react-intl";
 import { DetailItem } from "@/components/detail-item";
 import { Flag } from "@/components/flag";
 import { HintTooltip } from "@/components/hint-tooltip";
@@ -48,6 +47,7 @@ export function DeviceStatusTab({
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const observed = device.data?.protocol_mismatch ? device.data.observed_protocol : null;
   const coordinate = (value: number) => formatNumber(value, { maximumFractionDigits: 5 });
+  const samples = (value: number | null) => (value == null ? dash : formatNumber(value));
   const qualityColumns = [
     col.accessor((row) => measurementName(row.channel, names.get(row.channel)?.display_name), {
       id: "channel",
@@ -65,16 +65,14 @@ export function DeviceStatusTab({
       meta: { icon: RiPulseLine, align: "end" },
       cell: (info) => (
         <span className="text-text-secondary tabular-nums">
-          {info.row.original.observed ?? dash} / {info.row.original.expected ?? dash}
+          {samples(info.row.original.observed)} / {samples(info.row.original.expected)}
         </span>
       ),
     }),
     col.accessor("largest_gap_seconds", {
       header: formatMessage({ id: "page.devices.detail.quality.columns.largestGap", defaultMessage: "Largest gap" }),
       meta: { icon: RiTimeLine, align: "end" },
-      cell: (info) => (
-        <span className="text-text-secondary tabular-nums">{formatGapShort(info.getValue(), formatMessage)}</span>
-      ),
+      cell: (info) => <span className="text-text-secondary tabular-nums">{formatSecondsAsHms(info.getValue())}</span>,
     }),
   ];
   return (
@@ -336,21 +334,5 @@ export function DeviceStatusTab({
         ) : null}
       </ListFrame>
     </>
-  );
-}
-
-function formatGapShort(seconds: number | null, formatMessage: IntlShape["formatMessage"]): string {
-  if (seconds == null || !Number.isFinite(seconds)) {
-    return formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  }
-  if (seconds < 60) {
-    return formatMessage(
-      { id: "page.devices.detail.quality.gapSeconds", defaultMessage: "{count}s" },
-      { count: Math.round(seconds) },
-    );
-  }
-  return formatMessage(
-    { id: "page.devices.detail.quality.gapMinutes", defaultMessage: "{count} min" },
-    { count: Math.round(seconds / 60) },
   );
 }

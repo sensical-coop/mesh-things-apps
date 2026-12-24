@@ -37,7 +37,7 @@ export function NetworkFigures({
   formatNumber: ReturnType<typeof useIntl>["formatNumber"];
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatWhen } = useFormatters();
+  const { formatRatio, formatWhen } = useFormatters();
   const { summary } = stats;
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const percent = (value: number | null | undefined) =>
@@ -104,16 +104,13 @@ export function NetworkFigures({
           hint={formatMessage(
             {
               id: "page.meshes.detail.network.kpi.receptionsDecoded",
-              defaultMessage: "{count} receptions, {decoded} decoded",
+              defaultMessage: "{count, plural, one {# reception} other {# receptions}}, {decoded} decoded",
             },
             {
-              count: formatNumber(summary.receptions),
+              count: summary.receptions,
               decoded:
                 summary.packets > summary.rejected_packets
-                  ? formatNumber(summary.decoded_packets / (summary.packets - summary.rejected_packets), {
-                      style: "percent",
-                      maximumFractionDigits: 0,
-                    })
+                  ? formatRatio(summary.decoded_packets / (summary.packets - summary.rejected_packets))
                   : dash,
             },
           )}
@@ -152,9 +149,9 @@ export function NetworkFigures({
               ? formatMessage(
                   {
                     id: "page.meshes.detail.network.kpi.rejectedHint",
-                    defaultMessage: "{count} packets from rejected nodes",
+                    defaultMessage: "{count, plural, one {# packet} other {# packets}} from rejected nodes",
                   },
-                  { count: formatNumber(summary.rejected_packets) },
+                  { count: summary.rejected_packets },
                 )
               : null,
           ]

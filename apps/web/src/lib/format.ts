@@ -120,6 +120,7 @@ export function asNumber(value: unknown): number | null {
   return null;
 }
 
+/** A 0–1 ratio as a whole percent. Never claims 100% or 0% for a ratio that only rounds to it. */
 export function formatRatio(
   value: number | null | undefined,
   locale?: string,
@@ -128,7 +129,10 @@ export function formatRatio(
   if (value == null || !Number.isFinite(value)) {
     return labels.emDash;
   }
-  return value.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+  const tiny = value > 0 && value < 0.005;
+  const shown = tiny ? 0.01 : value < 1 ? Math.min(value, 0.99) : value;
+  const text = shown.toLocaleString(locale, { style: "percent", maximumFractionDigits: 0 });
+  return tiny ? `<${text}` : text;
 }
 
 /** Seconds as hours, minutes, seconds. Empty or invalid → em dash. */
@@ -162,15 +166,27 @@ export function humanize(name: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
+/** UTC days (`YYYY-MM-DD`) from first to last, writing once what both share: `Jun 1 – 10, 2026`. */
+export function formatDays(start: string, stop: string, locale?: string): string {
+  const format = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" });
+  return format.formatRange(new Date(start), new Date(stop));
+}
 
+const BYTE_UNITS = ["byte", "kilobyte", "megabyte", "gigabyte", "terabyte"] as const;
+
+/** A size in base 1000, as operating systems show files, with at most three significant digits. */
 export function formatBytes(bytes: number, locale?: string): string {
   let value = bytes;
   let unit = 0;
-  while (value >= 1024 && unit < BYTE_UNITS.length - 1) {
-    value /= 1024;
+  // 999.5 already rounds to 1,000, which belongs to the next unit.
+  while (value >= 999.5 && unit < BYTE_UNITS.length - 1) {
+    value /= 1000;
     unit += 1;
   }
-  const digits = unit === 0 || value >= 10 ? 0 : 1;
-  return `${value.toLocaleString(locale, { maximumFractionDigits: digits })} ${BYTE_UNITS[unit]}`;
+  return value.toLocaleString(locale, {
+    style: "unit",
+    unit: BYTE_UNITS[unit],
+    unitDisplay: unit === 0 ? "long" : "short",
+    maximumFractionDigits: unit === 0 || value >= 99.95 ? 0 : 1,
+  });
 }

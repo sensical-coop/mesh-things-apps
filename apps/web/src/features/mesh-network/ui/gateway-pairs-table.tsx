@@ -5,6 +5,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useFormatters } from "@/hooks/use-formatters";
 import { trafficNodeLabel } from "../model";
 import { TrafficNodeLink } from "./traffic-node-link";
 
@@ -22,6 +23,7 @@ export function GatewayPairsTable({
   byUuid: Map<string, DeviceRead>;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const { formatRatio } = useFormatters();
   const tableLabels = useDataTableLabels();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const shareOf = (row: MeshGatewayPair, gateway: number) => {
@@ -29,13 +31,17 @@ export function GatewayPairsTable({
     return total ? row.common_packets / total : null;
   };
   const percent = (value: number | null) => (
-    <span className="text-text-secondary tabular-nums">
-      {value == null ? dash : formatNumber(value, { style: "percent", maximumFractionDigits: 0 })}
-    </span>
+    <span className="text-text-secondary tabular-nums">{formatRatio(value)}</span>
   );
   const signed = (value: number | null, digits: number) => (
     <span className="text-text-secondary tabular-nums">
-      {value == null ? dash : formatNumber(value, { maximumFractionDigits: digits, signDisplay: "always" })}
+      {value == null
+        ? dash
+        : formatNumber(value, {
+            minimumFractionDigits: digits,
+            maximumFractionDigits: digits,
+            signDisplay: "exceptZero",
+          })}
     </span>
   );
   const columns = [

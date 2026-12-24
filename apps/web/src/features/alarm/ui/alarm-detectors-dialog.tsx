@@ -15,6 +15,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { alarmRepository } from "@/features/alarm/repository";
 import { deviceRepository } from "@/features/device/repository";
 import { useDetectorName } from "@/hooks/use-detector-name";
+import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -33,6 +34,7 @@ export function AlarmDetectorsDialog({
 }): ReactElement {
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
+  const { formatSecondsAsHms } = useFormatters();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
@@ -179,9 +181,9 @@ export function AlarmDetectorsDialog({
                         ? formatMessage(
                             {
                               id: "feature.alarm.detectorsDialog.readingIntervalHint",
-                              defaultMessage: "Uses this device's reading interval: {seconds}s.",
+                              defaultMessage: "Uses this device's reading interval: {interval}.",
                             },
-                            { seconds: readingInterval },
+                            { interval: formatSecondsAsHms(readingInterval) },
                           )
                         : formatMessage({
                             id: "feature.alarm.detectorsDialog.noReadingInterval",

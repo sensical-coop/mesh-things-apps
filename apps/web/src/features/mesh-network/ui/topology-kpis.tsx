@@ -34,7 +34,7 @@ export function TopologyKpis({
         hint={
           pairs?.length
             ? formatMessage(
-                { id: "page.meshes.detail.topology.kpi.linksHint", defaultMessage: "between {nodes} nodes" },
+                { id: "page.meshes.detail.topology.kpi.linksHint", defaultMessage: "between {nodes, number} nodes" },
                 { nodes: new Set(pairs.flatMap((pair) => [pair.a, pair.b])).size },
               )
             : undefined

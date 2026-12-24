@@ -17,6 +17,7 @@ import { useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { meshRepository } from "@/features/mesh/repository";
 import { readingsRepository } from "@/features/readings/repository";
+import { useFormatters } from "@/hooks/use-formatters";
 import { deviceNeighbours, expectedPerHour, LINK_WINDOWS, nodeHex, snrGrade } from "../model";
 import { useStatsRange } from "./stats-range-bar";
 
@@ -26,6 +27,7 @@ const HOUR_MS = 3_600_000;
 /** A device's range on the radio at a glance: what it sent, how many gateways hear it, its best and furthest link. */
 export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const { formatRatio } = useFormatters();
   const [range] = useStatsRange();
   // Same queries as the frames below, so React Query serves them once.
   const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range }));
@@ -124,7 +126,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
             id: "page.devices.detail.network.kpi.delivery",
             defaultMessage: "Telemetry delivered",
           })}
-          value={formatNumber(Math.min(1, delivered / owed), { style: "percent" })}
+          value={formatRatio(Math.min(1, delivered / owed))}
           hint={formatMessage(
             { id: "page.devices.detail.network.kpi.deliveryHint", defaultMessage: "{got} of {owed} expected per hour" },
             {
