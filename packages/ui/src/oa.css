@@ -117,6 +117,7 @@
   --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
   --color-status-accent-text: var(--oa-primary-text);
+  --color-status-rose-text: var(--color-rose-400);
   --color-chart-1: var(--oa-primary);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 12%, transparent);

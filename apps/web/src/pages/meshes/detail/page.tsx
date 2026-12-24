@@ -25,12 +25,22 @@ import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatusCopy } from "@/components/status-copy";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
+import {
+  byRadioState,
+  deviceLastSeen,
+  devicePosition,
+  deviceTitle,
+  isDeviceLive,
+  RADIO_FILTERS,
+  silentFirst,
+} from "@/features/device/model";
+import type { RadioFilter } from "@/features/device/model";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
+import { DeviceRadioFilter } from "@/features/device/ui/radio-filter";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
@@ -80,8 +90,6 @@ type DeviceRow = DeviceRead & { live: boolean };
 const col = legacyCreateColumnHelper<DeviceRow>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
-const MAP_RADIO = ["all", "live", "silent"] as const;
-type MapRadio = (typeof MAP_RADIO)[number];
 
 export function MeshDetailPage(): ReactElement {
   const { formatMessage, formatDate } = useIntl();
@@ -135,9 +143,9 @@ export function MeshDetailPage(): ReactElement {
       }),
     [devices.data],
   );
-  const [mapRadio, setMapRadio] = useState<MapRadio>("live");
+  const [mapRadio, setMapRadio] = useState<RadioFilter>("live");
   const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device, now)), [plotted, now]);
-  const mapCounts: Record<MapRadio, number> = {
+  const mapCounts: Record<RadioFilter, number> = {
     all: plotted.length,
     live: live.length,
     silent: plotted.length - live.length,
@@ -153,7 +161,7 @@ export function MeshDetailPage(): ReactElement {
           : plotted.filter(({ device }) => !isDeviceLive(device, now)),
     [shownRadio, plotted, live, now],
   );
-  const mapRadioLabels: Record<MapRadio, string> = {
+  const mapRadioLabels: Record<RadioFilter, string> = {
     all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
     live: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }),
     silent: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
@@ -162,8 +170,8 @@ export function MeshDetailPage(): ReactElement {
     <Tabs
       value={shownRadio}
       onValueChange={(value) => {
-        if ((MAP_RADIO as ReadonlyArray<string>).includes(value as string)) {
-          setMapRadio(value as MapRadio);
+        if ((RADIO_FILTERS as ReadonlyArray<string>).includes(value as string)) {
+          setMapRadio(value as RadioFilter);
         }
       }}
     >
@@ -171,7 +179,7 @@ export function MeshDetailPage(): ReactElement {
         className="p-1 shadow-card"
         aria-label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
       >
-        {MAP_RADIO.map((value) => (
+        {RADIO_FILTERS.map((value) => (
           <TabsTrigger key={value} value={value} disabled={!mapCounts[value]} className="gap-1.5 px-3 py-1">
             {mapRadioLabels[value]}
             <span className="text-text-tertiary tabular-nums">{mapCounts[value]}</span>
@@ -226,19 +234,6 @@ export function MeshDetailPage(): ReactElement {
         ],
       },
       {
-        key: "radio",
-        urlKey: "radio",
-        label: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
-        type: "select",
-        options: [
-          { value: "live", label: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }) },
-          {
-            value: "silent",
-            label: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
-          },
-        ],
-      },
-      {
         key: "protocol_mismatch",
         urlKey: "protocol_mismatch",
         label: formatMessage({ id: "page.meshes.detail.devices.filters.protocol", defaultMessage: "Protocol" }),
@@ -276,27 +271,30 @@ export function MeshDetailPage(): ReactElement {
     () => silentFirst(devices.data ?? [], now).map((device) => ({ ...device, live: isDeviceLive(device, now) })),
     [devices.data, now],
   );
-  const shownDevices = ranked.filter((device) =>
-    matchesListQuery((field) => {
-      switch (field) {
-        case "label":
-          return deviceTitle(device);
-        case "is_gateway":
-          return String(device.is_gateway);
-        case "is_allowed":
-          return String(device.is_allowed);
-        case "radio":
-          return device.live ? "live" : "silent";
-        case "protocol_mismatch":
-          return String(device.protocol_mismatch);
-        case "telemetry_variant":
-          return device.telemetry_variant_ids;
-        default:
-          return undefined;
-      }
-    }, filters.queryString),
+  const [radio, setRadio] = useQueryState("radio", parseAsStringLiteral(RADIO_FILTERS).withDefault("all"));
+  const byRadio = byRadioState(
+    ranked.filter((device) =>
+      matchesListQuery((field) => {
+        switch (field) {
+          case "label":
+            return deviceTitle(device);
+          case "is_gateway":
+            return String(device.is_gateway);
+          case "is_allowed":
+            return String(device.is_allowed);
+          case "protocol_mismatch":
+            return String(device.protocol_mismatch);
+          case "telemetry_variant":
+            return device.telemetry_variant_ids;
+          default:
+            return undefined;
+        }
+      }, filters.queryString),
+    ),
   );
-  const showInTable = (filter: DeviceFilter) => {
+  const shownDevices = byRadio[radio];
+  const showInTable = ({ radio: state = "all", ...filter }: DeviceFilter) => {
+    void setRadio(state);
     filters.onChange(
       createFilterQuery(
         Object.entries(filter).map(([key, value]) =>
@@ -377,6 +375,7 @@ export function MeshDetailPage(): ReactElement {
               {title ?? <SkeletonText className="w-48" />}
             </h1>
             {meshState && meshState.kind !== "hidden" ? <MeshStatusLabel status={meshState} /> : null}
+            {mesh.data ? <MeshAccessLabel mesh={mesh.data} /> : null}
           </div>
           {mesh.isPending ? (
             <p className="text-caption-1-regular">
@@ -385,7 +384,6 @@ export function MeshDetailPage(): ReactElement {
           ) : null}
           {mesh.data ? (
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-caption-1-regular text-text-secondary">
-              <MeshAccessLabel mesh={mesh.data} />
               <MeshProtocolLabel mesh={mesh.data} />
               {/* Only a bridged mesh says so; the default broker is the norm. */}
               {mesh.data.source_id ? (
@@ -564,13 +562,26 @@ export function MeshDetailPage(): ReactElement {
             title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}
             toolbar={
               devices.isPending || devices.data?.length ? (
-                <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
+                <>
+                  <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
+                  <DeviceRadioFilter
+                    counts={
+                      devices.data && {
+                        all: byRadio.all.length,
+                        live: byRadio.live.length,
+                        silent: byRadio.silent.length,
+                      }
+                    }
+                    value={radio}
+                    onChange={(next) => void setRadio(next)}
+                  />
+                </>
               ) : undefined
             }
             description={
               devices.isPending ? (
                 <SkeletonText className="w-56" />
-              ) : devices.data?.length && filters.active ? (
+              ) : devices.data?.length && (filters.active || radio !== "all") ? (
                 formatMessage(
                   {
                     id: "page.meshes.detail.devices.filteredCount",
@@ -608,7 +619,7 @@ export function MeshDetailPage(): ReactElement {
                 data={devices.data && shownDevices}
                 columns={columns}
                 getRowId={(row) => row.uuid}
-                pageResetKey={filters.queryString}
+                pageResetKey={`${radio}?${filters.queryString}`}
                 selection={bulkAllow.selection}
                 {...tableLabels}
                 empty={formatMessage({

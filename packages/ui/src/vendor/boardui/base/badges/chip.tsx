@@ -15,7 +15,7 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *
  * Status pairs are semantic so the same component follows both Figma modes:
  *   lime    light 200/800 · dark 950 @ 60% / 500
- *   rose    light 200/800 · dark 950 @ 60% / 500
+ *   rose    light 200/800 · dark 950 @ 60% / 400 (oa.css: 500 is under 4.5:1 there)
  *   yellow  light 200/800 · dark 950 @ 60% / 500
  *   accent  OA coral tint + deep coral text (oa.css; mesh nodes)
  *   orange  light 200/800 · dark 950 @ 60% / 400 (manually set device location)
@@ -23,7 +23,7 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *   blue    light 200/800 · dark 950 @ 60% / 300 (same dark status recipe;
  *           first needed by the medical template's "In treatment" status)
  *   purple  light 100/600 · dark 900/300 (AI profile delta chips)
- *   neutral bg color/neutral/200 text color/neutral/500
+ *   neutral bg background/tertiary/default text text/primary @ 80% (text/secondary is under 4.5:1 there)
  *   gray    bg color/neutral/100 text color/neutral/800
  *   soft    bg background/secondary/default text text/secondary
  */
@@ -53,7 +53,7 @@ const styles = sortCx({
     cyan: "bg-status-cyan-background text-status-cyan-text",
     blue: "bg-status-blue-background text-status-blue-text",
     purple: "bg-status-purple-background text-status-purple-text",
-    neutral: "bg-background-tertiary-default text-text-secondary",
+    neutral: "bg-background-tertiary-default text-text-primary/80",
     gray: "bg-background-secondary-default text-text-primary",
     soft: "bg-background-secondary-default text-text-secondary",
   },

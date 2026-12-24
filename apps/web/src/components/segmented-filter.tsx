@@ -12,7 +12,7 @@ export type SegmentedFilterProps<T extends string> = {
   onChange: (value: T) => void;
 };
 
-/** A list's one-of-a-few filter, above its table. */
+/** A list's one-of-a-few filter, at the end of its toolbar. What it filters by is not offered in `SmartFilterToolbar`. */
 export function SegmentedFilter<T extends string>({
   label,
   options,
@@ -23,7 +23,7 @@ export function SegmentedFilter<T extends string>({
 }: SegmentedFilterProps<T>): ReactElement {
   return (
     <Tabs
-      className="p-4"
+      className="ms-auto"
       value={value}
       onValueChange={(next) => {
         const option = options.find((candidate) => candidate === next);

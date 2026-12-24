@@ -1,6 +1,7 @@
 import type { Mesh } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
 export type MeshAccessLabelProps = {
   mesh: Pick<Mesh, "is_public">;
@@ -12,9 +13,5 @@ export function MeshAccessLabel({ mesh }: MeshAccessLabelProps): ReactElement | 
   if (!mesh.is_public) {
     return null;
   }
-  return (
-    <span className="shrink-0 text-text-secondary">
-      {formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" })}
-    </span>
-  );
+  return <StateLabel>{formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" })}</StateLabel>;
 }

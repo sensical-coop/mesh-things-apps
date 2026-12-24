@@ -9,14 +9,20 @@ import { RelativeTime } from "@/components/relative-time";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceLastSeen, deviceTitle } from "@/features/device/model";
+import type { RadioFilter } from "@/features/device/model";
 import { routes } from "@/router";
 import { meshAttention } from "../model";
 
 const SHOWN = 3;
 const DOT = { critical: "bg-status-rose-text", warning: "bg-status-orange-text", info: "bg-status-blue-text" };
 
-/** A table filter by URL key, e.g. `{ is_gateway: "true", radio: "silent" }`. */
-export type DeviceFilter = Record<string, string>;
+/** A table filter by URL key, and the radio state beside it, e.g. `{ is_gateway: "true", radio: "silent" }`. */
+export type DeviceFilter = {
+  is_gateway?: string;
+  is_allowed?: string;
+  protocol_mismatch?: string;
+  radio?: RadioFilter;
+};
 
 type Issue = {
   key: string;

@@ -11,21 +11,28 @@ export type DeviceHeardLabelProps = {
   live: boolean;
 };
 
-/** The same state with how long ago the device was heard: "Silent · 3 hours ago". */
+/** The same state with how long ago the device was heard, beside it. */
 export function DeviceHeardLabel({ device, live }: DeviceHeardLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const heard = deviceLastSeen(device);
+  const tone = live ? undefined : "error";
+  if (heard === null) {
+    return (
+      <StateLabel tone={tone}>
+        <RelativeTime iso={null} />
+      </StateLabel>
+    );
+  }
   return (
-    <StateLabel tone={live ? undefined : "error"}>
-      {heard === null ? null : (
-        <>
-          {live
-            ? formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })
-            : formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
-          {" · "}
-        </>
-      )}
-      <RelativeTime iso={heard} />
-    </StateLabel>
+    <span className="inline-flex max-w-full min-w-0 items-center gap-2 text-text-secondary">
+      <StateLabel tone={tone}>
+        {live
+          ? formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })
+          : formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
+      </StateLabel>
+      <span className="min-w-0 truncate">
+        <RelativeTime iso={heard} />
+      </span>
+    </span>
   );
 }

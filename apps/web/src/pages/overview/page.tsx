@@ -42,9 +42,9 @@ const linkClass =
 
 /** The devices an issue is about, as the mesh page's table filters them by URL key. */
 const DEVICE_FILTERS: Partial<Record<HomeIssueKind, Record<string, string>>> = {
-  noneLive: { radio: "is:silent" },
-  gatewaysDown: { is_gateway: "is:true", radio: "is:silent" },
-  wentQuiet: { is_gateway: "is:false", radio: "is:silent" },
+  noneLive: { radio: "silent" },
+  gatewaysDown: { is_gateway: "is:true", radio: "silent" },
+  wentQuiet: { is_gateway: "is:false", radio: "silent" },
   mismatched: { protocol_mismatch: "is:true" },
   blocked: { is_allowed: "is:false" },
 };

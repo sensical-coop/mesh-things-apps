@@ -346,6 +346,14 @@ test("Show in table narrows the devices to the gateways that are down", async ()
   serveDetail(own, [
     device({ mesh_id: own.id, name: "Roof sensor", last_seen: new Date().toISOString() }),
     device({
+      uuid: "20000000-0000-4000-8000-000000000003",
+      node_id: 103,
+      mesh_id: own.id,
+      name: "Barn gateway",
+      is_gateway: true,
+      last_seen: new Date().toISOString(),
+    }),
+    device({
       uuid: "20000000-0000-4000-8000-000000000002",
       node_id: 102,
       mesh_id: own.id,
@@ -354,7 +362,7 @@ test("Show in table narrows the devices to the gateways that are down", async ()
       last_seen: "2026-01-01T00:00:00Z",
     }),
   ]);
-  renderApp(`/console/meshes/${own.id}`);
+  const { router } = renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
   await screen.findByRole("heading", { name: "Gateways down" });
@@ -365,5 +373,13 @@ test("Show in table narrows the devices to the gateways that are down", async ()
 
   // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
+  await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
+  await waitFor(() => expect(router.state.location.search).toEqual({ is_gateway: "is:true", radio: "silent" }));
+
+  // The radio state is the tab beside the filters, whose counts follow them once the debounce passes.
+  expect(screen.getByRole("tab", { name: /Silent ?1/ }).getAttribute("aria-selected")).toBe("true");
+  await user.click(await screen.findByRole("tab", { name: /All ?2/ }));
+  expect(await within(table).findByText("Barn gateway")).toBeTruthy();
+  expect(within(table).queryByText("Roof sensor")).toBeNull();
 });

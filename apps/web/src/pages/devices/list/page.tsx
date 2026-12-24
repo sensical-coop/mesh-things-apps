@@ -11,17 +11,24 @@ import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { SegmentedFilter } from "@/components/segmented-filter";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceLastSeen, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
+import {
+  byRadioState,
+  deviceLastSeen,
+  deviceTitle,
+  isDeviceLive,
+  RADIO_FILTERS,
+  silentFirst,
+} from "@/features/device/model";
 import { useDevicesQuery } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
+import { DeviceRadioFilter } from "@/features/device/ui/radio-filter";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
@@ -35,9 +42,6 @@ import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter
 import { routes } from "@/router";
 
 type DeviceRow = DeviceRead & { meshLabel: string; ownerId: string; live: boolean };
-
-const RADIO = ["all", "live", "silent"] as const;
-type Radio = (typeof RADIO)[number];
 
 const col = legacyCreateColumnHelper<DeviceRow>();
 
@@ -174,7 +178,7 @@ export function DevicesPage(): ReactElement {
       live: isDeviceLive(device, devices.dataUpdatedAt),
     }));
   }, [devices.data, devices.dataUpdatedAt, meshes.data]);
-  const [radio, setRadio] = useQueryState("radio", parseAsStringLiteral(RADIO).withDefault("all"));
+  const [radio, setRadio] = useQueryState("radio", parseAsStringLiteral(RADIO_FILTERS).withDefault("all"));
   const matching = rows.filter((row) =>
     matchesListQuery((field) => {
       switch (field) {
@@ -197,11 +201,7 @@ export function DevicesPage(): ReactElement {
     }, filters.queryString),
   );
   // Counted over the other filters, so each number is what choosing it would show.
-  const byRadio: Record<Radio, Array<DeviceRow>> = {
-    all: matching,
-    live: matching.filter((row) => row.live),
-    silent: matching.filter((row) => !row.live),
-  };
+  const byRadio = byRadioState(matching);
   // Devices on public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.ownerId !== meId);
 
@@ -295,26 +295,23 @@ export function DevicesPage(): ReactElement {
       <ListFrame
         title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
         action={<RefreshedHint at={devices.dataUpdatedAt} />}
-        toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
+        toolbar={
+          <>
+            <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
+            <DeviceRadioFilter
+              counts={
+                devices.data && {
+                  all: byRadio.all.length,
+                  live: byRadio.live.length,
+                  silent: byRadio.silent.length,
+                }
+              }
+              value={radio}
+              onChange={(next) => void setRadio(next)}
+            />
+          </>
+        }
       >
-        <SegmentedFilter
-          label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
-          options={RADIO}
-          optionLabels={{
-            all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
-            live: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }),
-            silent: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
-          }}
-          counts={
-            devices.data && {
-              all: byRadio.all.length,
-              live: byRadio.live.length,
-              silent: byRadio.silent.length,
-            }
-          }
-          value={radio}
-          onChange={(next) => void setRadio(next)}
-        />
         <LoadError query={devices} className="px-5 py-4">
           {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
         </LoadError>

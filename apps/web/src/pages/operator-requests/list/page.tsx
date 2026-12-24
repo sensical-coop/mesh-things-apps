@@ -130,14 +130,16 @@ export function OperatorRequestsPage(): ReactElement {
           id: "page.operatorRequests.panel.description",
           defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
         })}
+        toolbar={
+          <SegmentedFilter
+            label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
+            options={OPERATOR_REQUEST_STATUSES}
+            optionLabels={statusLabels}
+            value={status}
+            onChange={setStatus}
+          />
+        }
       >
-        <SegmentedFilter
-          label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
-          options={OPERATOR_REQUEST_STATUSES}
-          optionLabels={statusLabels}
-          value={status}
-          onChange={setStatus}
-        />
         <LoadError query={requests} className="px-5 py-4">
           {formatMessage({ id: "page.operatorRequests.panel.error", defaultMessage: "Requests didn't load." })}
         </LoadError>
