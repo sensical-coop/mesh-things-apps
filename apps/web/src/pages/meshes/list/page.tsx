@@ -2,13 +2,16 @@ import type { Mesh } from "@mtt/contracts";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
+  RiDeleteBinLine,
   RiHashtag,
   RiLoginBoxLine,
   RiNodeTree,
   RiPulseLine,
   RiRouterLine,
+  RiSettings3Line,
   RiUserLine,
 } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
@@ -16,12 +19,14 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { SettingsButton } from "@/components/settings-button";
+import { LoadError } from "@/components/load-error";
+import { RowMenu } from "@/components/row-menu";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canUseArchive, meshArchiveState } from "@/features/archive/model";
-import { MeshArchiveButton } from "@/features/archive/ui/mesh-archive-button";
+import type { MeshArchiveState } from "@/features/archive/model";
+import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
+import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -78,6 +83,7 @@ export function MeshesPage(): ReactElement {
   const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<Mesh | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<Mesh | null>(null);
+  const [meshToArchive, setMeshToArchive] = useState<{ mesh: Mesh; state: MeshArchiveState } | null>(null);
   const rows = useMemo(() => meshes.data ?? [], [meshes.data]);
   // Public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== meId);
@@ -266,7 +272,7 @@ export function MeshesPage(): ReactElement {
             <Link
               to={routes.mesh}
               params={{ meshId: info.row.original.id }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -344,29 +350,38 @@ export function MeshesPage(): ReactElement {
             {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
-        size: 150,
+        size: 80,
         meta: { align: "end", pinned: true },
         enableSorting: false,
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
           // Only where the API sent the archive count, which it does for the owner and superusers.
           const archive = canUseArchive(me, row.original.owner_id) ? meshArchiveState(row.original) : null;
+          const archivable = archive !== null && archive.devices > 0;
+          if (!canEdit && !archivable) {
+            return null;
+          }
           return (
-            <div className="flex justify-end gap-2 whitespace-nowrap">
+            <RowMenu name={meshTitle(row.original)}>
               {canEdit ? (
-                <SettingsButton
-                  label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
-                  onClick={() => setMeshToEdit(row.original)}
+                <DropdownMenuItem onClick={() => setMeshToEdit(row.original)}>
+                  <RiSettings3Line aria-hidden />
+                  {formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
+                </DropdownMenuItem>
+              ) : null}
+              {archivable ? (
+                <ArchiveMenuItem
+                  state={archive}
+                  onClick={() => setMeshToArchive({ mesh: row.original, state: archive })}
                 />
               ) : null}
-              {archive && archive.devices > 0 ? <MeshArchiveButton mesh={row.original} state={archive} /> : null}
               {canEdit ? (
-                <DeleteButton
-                  label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-                  onClick={() => setMeshToDelete(row.original)}
-                />
+                <DropdownMenuItem variant="destructive" onClick={() => setMeshToDelete(row.original)}>
+                  <RiDeleteBinLine aria-hidden />
+                  {formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                </DropdownMenuItem>
               ) : null}
-            </div>
+            </RowMenu>
           );
         },
       }),
@@ -378,14 +393,6 @@ export function MeshesPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
-        description={
-          meshes.error
-            ? formatMessage({
-                id: "page.meshes.list.panel.error",
-                defaultMessage: "Meshes didn't load. Check your connection or try again.",
-              })
-            : undefined
-        }
         action={
           <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
             {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
@@ -393,7 +400,10 @@ export function MeshesPage(): ReactElement {
         }
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >
-        {meshes.error ? null : (
+        <LoadError query={meshes} className="px-5 py-4">
+          {formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
+        </LoadError>
+        {meshes.error && !meshes.data ? null : (
           <DataTable
             id="meshes"
             {...tableLabels}
@@ -440,6 +450,7 @@ export function MeshesPage(): ReactElement {
       {meshToEdit ? (
         <EditMeshDialog key={meshToEdit.id} mesh={meshToEdit} open onClose={() => setMeshToEdit(null)} />
       ) : null}
+      {meshToArchive ? <MeshArchiveDialog {...meshToArchive} open onClose={() => setMeshToArchive(null)} /> : null}
       <DeleteMeshDialog key={meshToDelete?.id ?? "none"} mesh={meshToDelete} onClose={() => setMeshToDelete(null)} />
     </>
   );

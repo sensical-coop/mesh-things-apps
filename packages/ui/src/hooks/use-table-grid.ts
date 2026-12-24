@@ -172,6 +172,8 @@ export function useTableGrid(
         const move = moves[key];
         if (move) {
           event.preventDefault();
+          // React listens at the root: a menu button in the cell would open on the same arrow.
+          event.stopPropagation();
           focusCell(table, ...move);
         }
       },

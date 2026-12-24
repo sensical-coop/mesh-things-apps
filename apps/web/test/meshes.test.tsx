@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { device, mesh as meshFixture, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const ME = ownerProfile();
@@ -163,7 +163,7 @@ test("a member edits their own mesh: the PSK is sent only when typed", async () 
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Edit mesh" }));
+  await chooseRowAction(user, "Edit mesh");
   const dialog = await screen.findByRole("dialog");
   const label = within(dialog).getByLabelText("Label");
   await user.clear(label);
@@ -183,8 +183,7 @@ test("someone else's public mesh is listed with no edit or delete", async () => 
   expect((await screen.findAllByText("Shared")).length).toBeGreaterThan(0);
   expect(await screen.findByText("Ada")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Shared" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Edit mesh" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Delete mesh" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Actions for Shared" })).toBeNull();
 });
 
 test("a superuser can edit a mesh owned by someone else", async () => {
@@ -192,8 +191,9 @@ test("a superuser can edit a mesh owned by someone else", async () => {
   renderApp("/console/meshes");
 
   expect((await screen.findAllByText("Theirs")).length).toBeGreaterThan(0);
-  expect(await screen.findByRole("button", { name: "Edit mesh" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Delete mesh" })).toBeTruthy();
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Actions for Theirs" }));
+  expect(await screen.findByRole("menuitem", { name: "Edit mesh" })).toBeTruthy();
+  expect(screen.getByRole("menuitem", { name: "Delete mesh" })).toBeTruthy();
 });
 
 test("an operator stores every device of a mesh from the list, which never loads every device", async () => {
@@ -219,7 +219,7 @@ test("an operator stores every device of a mesh from the list, which never loads
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+  await chooseRowAction(user, /^S3 storage/);
   await user.click(await screen.findByRole("button", { name: "Store all 2 devices" }));
 
   await expect.poll(() => saved).toEqual([["20000000-0000-4000-8000-000000000002", { archive_enabled: true }]]);
@@ -239,7 +239,7 @@ test("the mesh storage dialog counts from the loaded devices when the list's cou
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+  await chooseRowAction(user, /^S3 storage/);
 
   expect(await screen.findByRole("button", { name: "Store all 2 devices" })).toBeTruthy();
   await expect.poll(() => screen.queryByRole("button", { name: "Stop storing all" })).toBeNull();
@@ -258,7 +258,7 @@ test("the mesh storage dialog says when the devices fail to load, and loads them
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 0 of 1 device" }));
+  await chooseRowAction(user, /^S3 storage/);
   expect(await screen.findByText("Couldn't load the mesh's devices.")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled).toBe(true);
 

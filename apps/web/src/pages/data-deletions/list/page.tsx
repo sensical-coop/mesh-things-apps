@@ -15,6 +15,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
@@ -88,7 +89,7 @@ export function DataDeletionsPage(): ReactElement {
               <Link
                 to={routes.mesh}
                 params={{ meshId: mesh.id }}
-                className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                className="rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
               >
                 {info.getValue()}
               </Link>
@@ -194,18 +195,11 @@ export function DataDeletionsPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
-        description={
-          deletions.error
-            ? formatMessage({
-                id: "page.dataDeletions.panel.error",
-                defaultMessage: "Deletions didn't load. Check your connection to the API and try again.",
-              })
-            : formatMessage({
-                id: "page.dataDeletions.panel.description",
-                defaultMessage:
-                  "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
-              })
-        }
+        description={formatMessage({
+          id: "page.dataDeletions.panel.description",
+          defaultMessage:
+            "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
+        })}
       >
         <SegmentedFilter
           label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
@@ -214,7 +208,10 @@ export function DataDeletionsPage(): ReactElement {
           value={status}
           onChange={setStatus}
         />
-        {deletions.error ? null : (
+        <LoadError query={deletions} className="px-5 py-4">
+          {formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+        </LoadError>
+        {deletions.error && !deletions.data ? null : (
           <DataTable
             id="data-deletions"
             {...tableLabels}

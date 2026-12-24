@@ -34,21 +34,15 @@ type Issue = {
 /** What on the fleet is wrong, worst first, each with what it costs and where to see it. */
 export function MeshAttentionPanel({
   title,
-  action,
   devices,
   now,
   onShow,
-  brief,
 }: {
   title: ReactNode;
-  /** On the right of the title. */
-  action?: ReactNode;
   devices: Array<DeviceRead> | undefined;
   /** When `devices` arrived: a mesh that sends nothing new still goes silent as this moves on. */
   now: number;
   onShow: (filter: DeviceFilter) => void;
-  /** Leaves out what each issue means, where several meshes would repeat it. */
-  brief?: boolean;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const attention = useMemo(() => (devices ? meshAttention(devices, now) : null), [devices, now]);
@@ -125,7 +119,7 @@ export function MeshAttentionPanel({
   const showButton = (filter: DeviceFilter) => (
     <button
       type="button"
-      className="self-start rounded-full py-1 text-caption-1-medium text-accent-600 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+      className="self-start rounded-full py-1 text-caption-1-medium text-text-primary underline underline-offset-2 outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       onClick={() => onShow(filter)}
     >
       {formatMessage({ id: "page.meshes.detail.attention.show", defaultMessage: "Show in table" })}
@@ -133,7 +127,7 @@ export function MeshAttentionPanel({
   );
 
   return (
-    <PanelFrame title={title} action={action}>
+    <PanelFrame title={title}>
       {!attention ? <SkeletonRows rows={3} /> : null}
       {attention && !issues.length ? (
         <StatusCopy>
@@ -158,7 +152,7 @@ export function MeshAttentionPanel({
                   <h3 className="text-body-medium text-text-primary">{issue.title}</h3>
                   <span className="text-body-2-medium text-text-primary tabular-nums">{issue.count}</span>
                 </div>
-                {brief ? null : <p className="text-caption-1-regular text-pretty text-text-tertiary">{issue.hint}</p>}
+                <p className="text-caption-1-regular text-pretty text-text-tertiary">{issue.hint}</p>
                 {issue.named ? (
                   <ul className="flex flex-col gap-1 text-body-2-regular">
                     {issue.named.slice(0, SHOWN).map((device) => (
@@ -166,7 +160,7 @@ export function MeshAttentionPanel({
                         <Link
                           to={routes.device}
                           params={{ deviceUuid: device.uuid }}
-                          className="truncate rounded-full text-text-secondary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                          className="truncate rounded-full text-text-secondary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                         >
                           {deviceTitle(device)}
                         </Link>

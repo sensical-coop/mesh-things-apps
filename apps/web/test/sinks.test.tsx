@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { device, mesh, serveShell, STRANGER_ID } from "./fixtures-data.ts";
 import { sink, sinkCredentials } from "./fixtures-sources.ts";
 import { ownerProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const MINE = mesh({ id: "20000000-0000-4000-8000-000000000001", label: "Rooftop" });
@@ -218,7 +218,7 @@ test("editing opens the meshes of the saved devices and drops the ones their who
   );
   renderApp("/console/sinks");
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Edit sink" }));
+  await chooseRowAction(user, "Edit sink");
   const dialog = await screen.findByRole("dialog");
 
   const roof = await within(dialog).findByRole("checkbox", { name: "Roof node" });
@@ -274,7 +274,7 @@ test("a sink that still sends meshes cannot be deleted, only edited", async () =
   renderApp("/console/sinks");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Delete sink" }));
+  await chooseRowAction(user, "Delete sink");
   const dialog = await screen.findByRole("dialog");
 
   expect(within(dialog).getByText(/still sends meshes or devices/)).toBeTruthy();
@@ -296,7 +296,7 @@ test("deletes a sink with nothing attached and refreshes the list", async () => 
   renderApp("/console/sinks");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Delete sink" }));
+  await chooseRowAction(user, "Delete sink");
   const dialog = await screen.findByRole("dialog");
   await user.click(within(dialog).getByRole("button", { name: "Delete sink" }));
 
@@ -311,7 +311,7 @@ test("a sink attached since the list loaded is refused with a 409 and explained"
   renderApp("/console/sinks");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Delete sink" }));
+  await chooseRowAction(user, "Delete sink");
   const dialog = await screen.findByRole("dialog");
   await user.click(within(dialog).getByRole("button", { name: "Delete sink" }));
 

@@ -368,7 +368,8 @@
     text-align: start;
   }
 
-  .oa-cards td:empty {
+  .oa-cards td:empty,
+  .oa-cards :is(th, td)[data-card="off"] {
     display: none;
   }
 

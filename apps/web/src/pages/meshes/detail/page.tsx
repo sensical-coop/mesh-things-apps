@@ -1,18 +1,10 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { isSilent } from "@mtt/domain/shared/silence";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
-import {
-  RiAddLine,
-  RiBroadcastLine,
-  RiCodeSSlashLine,
-  RiRouterLine,
-  RiTimeLine,
-  RiUserStarLine,
-} from "@remixicon/react";
+import { RiAddLine, RiCodeSSlashLine, RiRouterLine, RiTimeLine, RiUserStarLine } from "@remixicon/react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -23,24 +15,24 @@ import { DeleteButton } from "@/components/delete-button";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { ListFrame } from "@/components/list-frame";
+import { LoadError } from "@/components/load-error";
 import { PanelFrame } from "@/components/panel-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatusCopy } from "@/components/status-copy";
 import { canArchiveDevice } from "@/features/archive/model";
-import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
+import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
+import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
@@ -83,7 +75,9 @@ const MeshTopologyTab = lazy(() =>
   import("@/features/mesh-network/ui/topology-tab").then(({ MeshTopologyTab }) => ({ default: MeshTopologyTab })),
 );
 
-const col = legacyCreateColumnHelper<DeviceRead>();
+type DeviceRow = DeviceRead & { live: boolean };
+
+const col = legacyCreateColumnHelper<DeviceRow>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
 const MAP_RADIO = ["all", "live", "silent"] as const;
@@ -278,7 +272,10 @@ export function MeshDetailPage(): ReactElement {
     [variantOptions, formatMessage],
   );
   const filters = useSmartFilters({ specs });
-  const ranked = useMemo(() => silentFirst(devices.data ?? [], now), [devices.data, now]);
+  const ranked = useMemo<Array<DeviceRow>>(
+    () => silentFirst(devices.data ?? [], now).map((device) => ({ ...device, live: isDeviceLive(device, now) })),
+    [devices.data, now],
+  );
   const shownDevices = ranked.filter((device) =>
     matchesListQuery((field) => {
       switch (field) {
@@ -289,7 +286,7 @@ export function MeshDetailPage(): ReactElement {
         case "is_allowed":
           return String(device.is_allowed);
         case "radio":
-          return isSilent(deviceLastSeen(device), device.publish_interval_seconds) ? "silent" : "live";
+          return device.live ? "live" : "silent";
         case "protocol_mismatch":
           return String(device.protocol_mismatch);
         case "telemetry_variant":
@@ -322,7 +319,7 @@ export function MeshDetailPage(): ReactElement {
             <Link
               to={routes.device}
               params={{ deviceUuid: info.row.original.uuid }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -332,32 +329,21 @@ export function MeshDetailPage(): ReactElement {
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.role", defaultMessage: "Role" }),
-        meta: { icon: RiUserStarLine },
+        meta: { icon: RiUserStarLine, card: false },
         cell: (info) => <DeviceKindLabel isGateway={info.getValue()} />,
-      }),
-      col.accessor((row) => Number(isDeviceLive(row)), {
-        id: "radio",
-        header: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
-        size: 120,
-        meta: { icon: RiBroadcastLine },
-        cell: (info) => <DeviceSilentLabel device={info.row.original} />,
       }),
       col.accessor("firmware_version", {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.firmware", defaultMessage: "Firmware" }),
         size: 130,
-        meta: { icon: RiCodeSSlashLine },
+        meta: { icon: RiCodeSSlashLine, card: false },
         cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
       }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.lastSeen", defaultMessage: "Last seen" }),
-        size: 170,
+        size: 220,
         meta: { icon: RiTimeLine },
-        cell: (info) => (
-          <span className="text-text-secondary">
-            <RelativeTime iso={info.getValue()} />
-          </span>
-        ),
+        cell: (info) => <DeviceHeardLabel device={info.row.original} live={info.row.original.live} />,
       }),
       col.display({
         id: "actions",
@@ -367,18 +353,15 @@ export function MeshDetailPage(): ReactElement {
             {formatMessage({ id: "page.meshes.detail.devices.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
-        size: 110,
+        size: 80,
         meta: { align: "end", pinned: true },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            {canEdit ? (
-              <SettingsButton
-                label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
-                onClick={() => setSettingsDevice(row.original)}
-              />
-            ) : null}
-            {canArchiveDevice(row.original, me, mesh.data?.owner_id) ? <ArchiveButton device={row.original} /> : null}
-          </div>
+          <DeviceRowActions
+            device={row.original}
+            canEdit={canEdit}
+            canArchive={canArchiveDevice(row.original, me, mesh.data?.owner_id)}
+            onSettings={() => setSettingsDevice(row.original)}
+          />
         ),
       }),
     ],
@@ -608,14 +591,17 @@ export function MeshDetailPage(): ReactElement {
                     nodes: devices.data.filter((d) => !d.is_gateway).length,
                   },
                 )
-              ) : (
+              ) : devices.data ? (
                 formatMessage({
                   id: "page.meshes.detail.devices.none",
                   defaultMessage: "No devices registered on this mesh.",
                 })
-              )
+              ) : undefined
             }
           >
+            <LoadError query={devices} className="px-5 py-4">
+              {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+            </LoadError>
             {devices.isPending || devices.data?.length ? (
               <DataTable
                 id="mesh-devices"

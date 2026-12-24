@@ -1,35 +1,28 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { DataTable } from "@mtt/ui/components/data-table";
-import {
-  RiBroadcastLine,
-  RiCodeSSlashLine,
-  RiCpuLine,
-  RiNodeTree,
-  RiRouterLine,
-  RiTimeLine,
-  RiUserLine,
-} from "@remixicon/react";
+import { RiCodeSSlashLine, RiCpuLine, RiNodeTree, RiRouterLine, RiTimeLine, RiUserLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { RelativeTime } from "@/components/relative-time";
-import { SettingsButton } from "@/components/settings-button";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canArchiveDevice } from "@/features/archive/model";
-import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceLastSeen, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
 import { useDevicesQuery } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
+import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
+import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
@@ -41,7 +34,10 @@ import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels"
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { routes } from "@/router";
 
-type DeviceRow = DeviceRead & { meshLabel: string; ownerId: string };
+type DeviceRow = DeviceRead & { meshLabel: string; ownerId: string; live: boolean };
+
+const RADIO = ["all", "live", "silent"] as const;
+type Radio = (typeof RADIO)[number];
 
 const col = legacyCreateColumnHelper<DeviceRow>();
 
@@ -175,9 +171,11 @@ export function DevicesPage(): ReactElement {
       ...device,
       meshLabel: meshNames.get(device.mesh_id) ?? device.mesh_id,
       ownerId: meshOwners.get(device.mesh_id) ?? "",
+      live: isDeviceLive(device, devices.dataUpdatedAt),
     }));
   }, [devices.data, devices.dataUpdatedAt, meshes.data]);
-  const shownRows = rows.filter((row) =>
+  const [radio, setRadio] = useQueryState("radio", parseAsStringLiteral(RADIO).withDefault("all"));
+  const matching = rows.filter((row) =>
     matchesListQuery((field) => {
       switch (field) {
         case "label":
@@ -198,6 +196,12 @@ export function DevicesPage(): ReactElement {
       }
     }, filters.queryString),
   );
+  // Counted over the other filters, so each number is what choosing it would show.
+  const byRadio: Record<Radio, Array<DeviceRow>> = {
+    all: matching,
+    live: matching.filter((row) => row.live),
+    silent: matching.filter((row) => !row.live),
+  };
   // Devices on public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.ownerId !== meId);
 
@@ -213,7 +217,7 @@ export function DevicesPage(): ReactElement {
             <Link
               to={routes.device}
               params={{ deviceUuid: info.row.original.uuid }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -228,20 +232,13 @@ export function DevicesPage(): ReactElement {
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.devices.list.columns.role", defaultMessage: "Role" }),
-        meta: { icon: RiCpuLine },
+        meta: { icon: RiCpuLine, card: false },
         cell: (info) => <DeviceKindLabel isGateway={info.getValue()} />,
-      }),
-      col.accessor((row) => Number(isDeviceLive(row)), {
-        id: "radio",
-        header: formatMessage({ id: "page.devices.list.columns.radio", defaultMessage: "Radio" }),
-        size: 120,
-        meta: { icon: RiBroadcastLine },
-        cell: (info) => <DeviceSilentLabel device={info.row.original} />,
       }),
       col.accessor("firmware_version", {
         header: formatMessage({ id: "page.devices.list.columns.firmware", defaultMessage: "Firmware" }),
         size: 130,
-        meta: { icon: RiCodeSSlashLine },
+        meta: { icon: RiCodeSSlashLine, card: false },
         cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
       }),
       ...(showOwner
@@ -257,7 +254,7 @@ export function DevicesPage(): ReactElement {
               {
                 id: "owner",
                 header: formatMessage({ id: "page.devices.list.columns.owner", defaultMessage: "Owner" }),
-                meta: { icon: RiUserLine },
+                meta: { icon: RiUserLine, card: false },
                 cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
               },
             ),
@@ -266,18 +263,14 @@ export function DevicesPage(): ReactElement {
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.devices.list.columns.lastSeen", defaultMessage: "Last seen" }),
-        size: 170,
+        size: 220,
         meta: { icon: RiTimeLine },
-        cell: (info) => (
-          <span className="text-text-secondary">
-            <RelativeTime iso={info.getValue()} />
-          </span>
-        ),
+        cell: (info) => <DeviceHeardLabel device={info.row.original} live={info.row.original.live} />,
       }),
       col.display({
         id: "open",
         enableSorting: false,
-        size: 110,
+        size: 80,
         meta: { align: "end", pinned: true },
         header: () => (
           <span className="sr-only">
@@ -285,15 +278,12 @@ export function DevicesPage(): ReactElement {
           </span>
         ),
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2 whitespace-nowrap">
-            {canEditMesh({ owner_id: row.original.ownerId }, me) ? (
-              <SettingsButton
-                label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
-                onClick={() => setSettingsDevice(row.original)}
-              />
-            ) : null}
-            {canArchiveDevice(row.original, me, row.original.ownerId) ? <ArchiveButton device={row.original} /> : null}
-          </div>
+          <DeviceRowActions
+            device={row.original}
+            canEdit={canEditMesh({ owner_id: row.original.ownerId }, me)}
+            canArchive={canArchiveDevice(row.original, me, row.original.ownerId)}
+            onSettings={() => setSettingsDevice(row.original)}
+          />
         ),
       }),
     ],
@@ -304,28 +294,41 @@ export function DevicesPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
-        description={
-          devices.error
-            ? formatMessage({
-                id: "page.devices.list.inventory.error",
-                defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
-              })
-            : undefined
-        }
         action={<RefreshedHint at={devices.dataUpdatedAt} />}
         toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
       >
+        <SegmentedFilter
+          label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
+          options={RADIO}
+          optionLabels={{
+            all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
+            live: formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" }),
+            silent: formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" }),
+          }}
+          counts={
+            devices.data && {
+              all: byRadio.all.length,
+              live: byRadio.live.length,
+              silent: byRadio.silent.length,
+            }
+          }
+          value={radio}
+          onChange={(next) => void setRadio(next)}
+        />
+        <LoadError query={devices} className="px-5 py-4">
+          {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+        </LoadError>
         {devices.error && !devices.data ? null : (
           <DataTable
             id="devices"
             {...tableLabels}
-            data={devices.data && shownRows}
+            data={devices.data && byRadio[radio]}
             columns={columns}
             getRowId={(row) => row.uuid}
-            pageResetKey={filters.queryString}
+            pageResetKey={`${radio}?${filters.queryString}`}
             selection={bulkAllow.selection}
             empty={
-              filters.active
+              filters.active || radio !== "all"
                 ? formatMessage({
                     id: "page.devices.list.empty.filtered",
                     defaultMessage: "No devices match these filters.",

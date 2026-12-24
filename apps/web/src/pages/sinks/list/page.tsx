@@ -2,23 +2,26 @@ import type { SinkCredentials, SinkRead } from "@mtt/contracts";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
   RiBroadcastLine,
+  RiDeleteBinLine,
   RiFileTextLine,
   RiKey2Line,
   RiNodeTree,
   RiPulseLine,
   RiServerLine,
+  RiSettings3Line,
   RiUserLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { SettingsButton } from "@/components/settings-button";
+import { LoadError } from "@/components/load-error";
+import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
@@ -169,28 +172,23 @@ export function SinksPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        size: 150,
+        size: 80,
         meta: { align: "end", pinned: true },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            <SettingsButton
-              label={formatMessage({ id: "page.sinks.list.edit", defaultMessage: "Edit sink" })}
-              onClick={() => setSinkToEdit(row.original)}
-            />
-            <Button
-              type="button"
-              size="xs"
-              variant="secondary"
-              iconOnly
-              leadingIcon={RiKey2Line}
-              aria-label={formatMessage({ id: "page.sinks.list.rotate", defaultMessage: "Issue a new password" })}
-              onClick={() => setSinkToRotate(row.original)}
-            />
-            <DeleteButton
-              label={formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
-              onClick={() => setSinkToDelete(row.original)}
-            />
-          </div>
+          <RowMenu name={sinkTitle(row.original)}>
+            <DropdownMenuItem onClick={() => setSinkToEdit(row.original)}>
+              <RiSettings3Line aria-hidden />
+              {formatMessage({ id: "page.sinks.list.edit", defaultMessage: "Edit sink" })}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSinkToRotate(row.original)}>
+              <RiKey2Line aria-hidden />
+              {formatMessage({ id: "page.sinks.list.rotate", defaultMessage: "Issue a new password" })}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={() => setSinkToDelete(row.original)}>
+              <RiDeleteBinLine aria-hidden />
+              {formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
+            </DropdownMenuItem>
+          </RowMenu>
         ),
       }),
     ],
@@ -208,15 +206,10 @@ export function SinksPage(): ReactElement {
                 defaultMessage:
                   "This instance doesn't offer sinks. It has no broker for third parties to subscribe to.",
               })
-            : sinks.error
-              ? formatMessage({
-                  id: "page.sinks.list.panel.error",
-                  defaultMessage: "Sinks didn't load. Check your connection to the API and try again.",
-                })
-              : formatMessage({
-                  id: "page.sinks.list.panel.description",
-                  defaultMessage: "Each sink has its own credentials and topics.",
-                })
+            : formatMessage({
+                id: "page.sinks.list.panel.description",
+                defaultMessage: "Each sink has its own credentials and topics.",
+              })
         }
         action={
           unavailable ? undefined : (
@@ -241,7 +234,12 @@ export function SinksPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sinks.error ? null : (
+        {unavailable ? null : (
+          <LoadError query={sinks} className="px-5 py-4">
+            {formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })}
+          </LoadError>
+        )}
+        {sinks.error && !sinks.data ? null : (
           <DataTable
             id="sinks"
             {...tableLabels}

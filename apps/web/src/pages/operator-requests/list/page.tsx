@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
@@ -57,7 +58,7 @@ export function OperatorRequestsPage(): ReactElement {
             <Link
               to={routes.operatorRequest}
               params={{ requestId: info.row.original.id }}
-              className="oa-row-link truncate rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link truncate rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -125,17 +126,10 @@ export function OperatorRequestsPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.operatorRequests.title", defaultMessage: "Operator requests" })}
-        description={
-          requests.error
-            ? formatMessage({
-                id: "page.operatorRequests.panel.error",
-                defaultMessage: "Requests didn't load. Check your connection and try again.",
-              })
-            : formatMessage({
-                id: "page.operatorRequests.panel.description",
-                defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
-              })
-        }
+        description={formatMessage({
+          id: "page.operatorRequests.panel.description",
+          defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
+        })}
       >
         <SegmentedFilter
           label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
@@ -144,7 +138,10 @@ export function OperatorRequestsPage(): ReactElement {
           value={status}
           onChange={setStatus}
         />
-        {requests.error ? null : (
+        <LoadError query={requests} className="px-5 py-4">
+          {formatMessage({ id: "page.operatorRequests.panel.error", defaultMessage: "Requests didn't load." })}
+        </LoadError>
+        {requests.error && !requests.data ? null : (
           <DataTable
             id="operator-requests"
             {...tableLabels}

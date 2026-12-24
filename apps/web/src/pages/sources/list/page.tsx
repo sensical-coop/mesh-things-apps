@@ -2,8 +2,10 @@ import type { SourceRead } from "@mtt/contracts";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
+  RiDeleteBinLine,
   RiFileTextLine,
   RiHashtag,
   RiLinkM,
@@ -11,14 +13,15 @@ import {
   RiPulseLine,
   RiRestartLine,
   RiServerLine,
+  RiSettings3Line,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { SettingsButton } from "@/components/settings-button";
+import { LoadError } from "@/components/load-error";
+import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -160,31 +163,26 @@ export function SourcesPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        size: 150,
+        size: 80,
         meta: { align: "end", pinned: true },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            <SettingsButton
-              label={formatMessage({ id: "page.sources.list.edit", defaultMessage: "Edit source" })}
-              onClick={() => setSourceToEdit(row.original)}
-            />
+          <RowMenu name={sourceTitle(row.original)}>
+            <DropdownMenuItem onClick={() => setSourceToEdit(row.original)}>
+              <RiSettings3Line aria-hidden />
+              {formatMessage({ id: "page.sources.list.edit", defaultMessage: "Edit source" })}
+            </DropdownMenuItem>
             {/* A paused source has no bridge to restart; renewing its terms starts it. */}
             {row.original.paused_at ? null : (
-              <Button
-                type="button"
-                size="xs"
-                variant="secondary"
-                iconOnly
-                leadingIcon={RiRestartLine}
-                aria-label={formatMessage({ id: "page.sources.list.restart", defaultMessage: "Restart source" })}
-                onClick={() => setSourceToRestart(row.original)}
-              />
+              <DropdownMenuItem onClick={() => setSourceToRestart(row.original)}>
+                <RiRestartLine aria-hidden />
+                {formatMessage({ id: "page.sources.list.restart", defaultMessage: "Restart source" })}
+              </DropdownMenuItem>
             )}
-            <DeleteButton
-              label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
-              onClick={() => setSourceToDelete(row.original)}
-            />
-          </div>
+            <DropdownMenuItem variant="destructive" onClick={() => setSourceToDelete(row.original)}>
+              <RiDeleteBinLine aria-hidden />
+              {formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
+            </DropdownMenuItem>
+          </RowMenu>
         ),
       }),
     ],
@@ -195,14 +193,6 @@ export function SourcesPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
-        description={
-          sources.error
-            ? formatMessage({
-                id: "page.sources.list.panel.error",
-                defaultMessage: "Sources didn't load. Check your connection to the API and try again.",
-              })
-            : undefined
-        }
         action={
           <Button
             type="button"
@@ -241,7 +231,10 @@ export function SourcesPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sources.error ? null : (
+        <LoadError query={sources} className="px-5 py-4">
+          {formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
+        </LoadError>
+        {sources.error && !sources.data ? null : (
           <DataTable
             id="sources"
             {...tableLabels}

@@ -1,16 +1,12 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@mtt/ui/vendor/shadcn/dropdown-menu";
-import { RiArchiveLine, RiBellLine, RiMoreLine } from "@remixicon/react";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
+import { RiBellLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { RowMenu } from "@/components/row-menu";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
+import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 
 export type ChannelActionsMenuProps = {
@@ -28,40 +24,16 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
   const [dialog, setDialog] = useState<"alarms" | "archive" | null>(null);
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          render={
-            <Button
-              type="button"
-              size="xs"
-              variant="secondary"
-              iconOnly
-              leadingIcon={RiMoreLine}
-              aria-label={formatMessage(
-                { id: "feature.device.channelActions.label", defaultMessage: "Settings for {label}" },
-                { label },
-              )}
-            />
-          }
+      <RowMenu name={label}>
+        <DropdownMenuItem onClick={() => setDialog("alarms")}>
+          <RiBellLine aria-hidden />
+          {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
+        </DropdownMenuItem>
+        <ArchiveMenuItem
+          state={{ devices: 1, archived: device.archive_enabled ? 1 : 0 }}
+          onClick={() => setDialog("archive")}
         />
-        <DropdownMenuContent align="end" className="w-auto min-w-44">
-          <DropdownMenuItem onClick={() => setDialog("alarms")}>
-            <RiBellLine aria-hidden />
-            {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setDialog("archive")}>
-            <RiArchiveLine aria-hidden />
-            <span className="flex-1">
-              {formatMessage({ id: "feature.device.channelActions.archive", defaultMessage: "S3 storage" })}
-            </span>
-            {device.archive_enabled ? (
-              <span className="text-caption-1-regular text-accent-600">
-                {formatMessage({ id: "feature.device.channelActions.archiveOn", defaultMessage: "On" })}
-              </span>
-            ) : null}
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+      </RowMenu>
       {dialog === "alarms" ? (
         <AlarmDetectorsDialog
           open

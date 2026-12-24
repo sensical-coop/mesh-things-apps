@@ -37,7 +37,7 @@ export function SinkMeshDevices({
     <>
       <button
         type="button"
-        className="ms-7 inline-flex items-center gap-1 self-start rounded-full text-caption-1-medium text-text-secondary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        className="ms-7 inline-flex items-center gap-1 self-start rounded-full text-caption-1-medium text-text-secondary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         aria-expanded={expanded}
         aria-controls={expanded ? listId : undefined}
         aria-label={formatMessage(

@@ -3,6 +3,7 @@ import { parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { LoadError } from "@/components/load-error";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -114,15 +115,10 @@ export function AlarmsPage(): ReactElement {
       >
         <div className="flex flex-col gap-6">
           {meshesLoading ? <SkeletonRows rows={3} /> : null}
-          {meshes.isError ? (
-            <StatusCopy>
-              {formatMessage({
-                id: "page.alarms.list.meshesError",
-                defaultMessage: "Meshes didn't load. Check your connection to the API and try again.",
-              })}
-            </StatusCopy>
-          ) : null}
-          {!meshesLoading && meshes.isSuccess && !current ? (
+          <LoadError query={meshes}>
+            {formatMessage({ id: "page.alarms.list.meshesError", defaultMessage: "Meshes didn't load." })}
+          </LoadError>
+          {!meshesLoading && meshes.data && !current ? (
             <StatusCopy>
               {formatMessage({
                 id: "page.alarms.list.noMeshes",
@@ -141,15 +137,10 @@ export function AlarmsPage(): ReactElement {
                 <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
               </div>
               {devices.isPending ? <SkeletonRows rows={3} /> : null}
-              {devices.isError ? (
-                <StatusCopy>
-                  {formatMessage({
-                    id: "page.alarms.list.devicesError",
-                    defaultMessage: "Devices didn't load. Check your connection to the API and try again.",
-                  })}
-                </StatusCopy>
-              ) : null}
-              {devices.isSuccess && !shownDevices.length ? (
+              <LoadError query={devices}>
+                {formatMessage({ id: "page.alarms.list.devicesError", defaultMessage: "Devices didn't load." })}
+              </LoadError>
+              {devices.data && !shownDevices.length ? (
                 <StatusCopy>
                   {filters.active
                     ? formatMessage({
@@ -162,7 +153,7 @@ export function AlarmsPage(): ReactElement {
                       })}
                 </StatusCopy>
               ) : null}
-              {devices.isSuccess && shownDevices.length ? (
+              {devices.data && shownDevices.length ? (
                 <MeshAlarmsList
                   key={`${current.id}?${filters.queryString}`}
                   devices={shownDevices}
