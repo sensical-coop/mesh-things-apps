@@ -1,5 +1,5 @@
-import type { MeshesListParams } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
+import type { DeviceRead, MeshesListParams } from "@mtt/contracts";
+import { useQueries, useQuery } from "@tanstack/react-query";
 import { meshRepository } from "./repository";
 
 // Stands in for a mesh id that isn't known yet; the query stays disabled until it is.
@@ -15,4 +15,10 @@ export function useMeshQuery(meshId: string | undefined) {
 
 export function useMeshDevicesQuery(meshId: string | undefined) {
   return useQuery({ ...meshRepository.devices(meshId ?? NIL_MESH), enabled: Boolean(meshId) });
+}
+
+/** The devices of several meshes, as far as they have loaded. One request per mesh. */
+export function useDevicesOfMeshes(meshIds: ReadonlyArray<string>): Array<DeviceRead> {
+  const results = useQueries({ queries: meshIds.map((meshId) => meshRepository.devices(meshId)) });
+  return results.flatMap((result) => result.data ?? []);
 }

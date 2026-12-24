@@ -103,8 +103,8 @@ const link = (from_node: number, to_node: number, overrides: Record<string, unkn
   ({
     from_node,
     to_node,
-    from_device_uuid: null,
-    to_device_uuid: null,
+    from_device: null,
+    to_device: null,
     source: "traceroute",
     samples: 1,
     snr_mean: 2,

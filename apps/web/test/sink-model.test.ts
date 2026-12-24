@@ -1,12 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import {
-  consumerCommand,
-  devicesByMesh,
-  singleDeviceIds,
-  sinkStreamsError,
-  sinkTitle,
-} from "../src/features/sink/model.ts";
+import { consumerCommand, singleDeviceIds, sinkStreamsError, sinkTitle } from "../src/features/sink/model.ts";
 
 test("sinkTitle falls back to the start of the id", () => {
   assert.equal(sinkTitle({ id: "30303030-3030-4303-8303-303030303030", label: "Partner" }), "Partner");
@@ -17,26 +11,6 @@ test("sinkTitle falls back to the start of the id", () => {
 test("sinkStreamsError asks for at least one stream", () => {
   assert.equal(sinkStreamsError([]), "Choose at least one stream.");
   assert.equal(sinkStreamsError(["decoded"]), undefined);
-});
-
-test("devicesByMesh groups devices under their mesh, meshes in order", () => {
-  const groups = devicesByMesh(
-    [{ id: "m2" }, { id: "m1" }, { id: "m3" }],
-    [
-      { uuid: "a", mesh_id: "m1" },
-      { uuid: "b", mesh_id: "m2" },
-      { uuid: "c", mesh_id: "m1" },
-      { uuid: "x", mesh_id: "other" },
-    ],
-  );
-  assert.deepEqual(
-    groups.map((group) => [group.mesh.id, group.devices.map((device) => device.uuid)]),
-    [
-      ["m2", ["b"]],
-      ["m1", ["a", "c"]],
-      ["m3", []],
-    ],
-  );
 });
 
 test("singleDeviceIds drops devices whose whole mesh is sent, keeps unknown ones", () => {

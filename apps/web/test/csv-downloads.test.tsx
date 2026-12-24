@@ -21,7 +21,6 @@ function serve(exports: Array<Export> = [], post?: () => Response) {
   serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () =>
       HttpResponse.json([
         device(),
@@ -180,6 +179,13 @@ test("requesting an expired download again repeats its range and devices", async
   await userEvent.setup().click(await screen.findByRole("button", { name: "Request again" }));
 
   await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-06-01", stop: "2026-06-03", node_ids: [102] }]);
+});
+
+test("a download of chosen devices names them, and a node no longer on the mesh keeps its number", async () => {
+  serve([exportRow({ node_ids: [102, 999] })]);
+  renderApp("/console/csv-downloads");
+
+  expect(await screen.findByText("Cellar sensor, Node 999")).toBeTruthy();
 });
 
 test("while one download is being prepared, requesting another again is blocked", async () => {
