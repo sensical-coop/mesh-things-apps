@@ -1,11 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { meshRepository } from "@/features/mesh/repository";
 import { readingsRepository } from "@/features/readings/repository";
+import { REFRESH_MS } from "@/lib/refresh";
 import type { MeshStatsRange } from "./model";
 import { LINK_WINDOWS } from "./model";
-
-/** How often the network figures refresh while a tab is open. */
-const REFRESH_MS = 60_000;
 
 /** One query for the Traffic tab, the Topology tab and the overview KPIs, so they share cached figures. */
 export function useMeshStatsQuery(meshId: string, range: MeshStatsRange) {

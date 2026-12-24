@@ -27,8 +27,9 @@ export function DeviceRoleBadge({ device }: DeviceRoleBadgeProps): ReactElement 
     gateway: formatMessage({ id: "feature.device.role.gateway", defaultMessage: "Gateway" }),
     node: formatMessage({ id: "feature.device.role.node", defaultMessage: "Node" }),
   };
+  // Neutral: colour on a device says how it is doing, not what it is.
   return (
-    <Chip variant="caption" color={device.is_gateway ? "cyan" : "accent"} className="rounded-full">
+    <Chip variant="caption" color="neutral" className="rounded-full">
       {deviceRoleLabel(device, labels)}
     </Chip>
   );

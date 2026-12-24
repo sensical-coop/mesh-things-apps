@@ -1,11 +1,14 @@
 import type { Point } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils/cx";
+import { RiErrorWarningLine, RiWifiOffLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { ComputedFlag } from "@/components/computed-flag";
 import { Kpi } from "@/components/kpi/kpi";
 import { Sparkline } from "@/components/series/sparkline";
+import { useFormatters } from "@/hooks/use-formatters";
+import type { ReadingStatus } from "./device-detail";
 
 /**
  * One channel of the dashboard: its latest value and, when it has a chart, the trend over the dashboard's
@@ -15,6 +18,8 @@ export function ChannelCard({
   label,
   value,
   hint,
+  status,
+  time,
   icon,
   computed,
   action,
@@ -26,6 +31,10 @@ export function ChannelCard({
   label: string;
   value: string;
   hint?: string;
+  /** What is wrong with the value, if anything. */
+  status: ReadingStatus | null;
+  /** When the value was read. */
+  time?: string;
   icon: RemixiconComponentType;
   computed: boolean;
   action?: ReactNode;
@@ -37,6 +46,8 @@ export function ChannelCard({
   onExpand?: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
+  const { formatWhen, toRelative } = useFormatters();
+  const StatusIcon = status === "outOfRange" ? RiErrorWarningLine : RiWifiOffLine;
   const kpi = (
     <Kpi
       // The card is clicked through the button under it, so only the action takes the pointer.
@@ -48,6 +59,27 @@ export function ChannelCard({
       label={label}
       value={value}
       hint={hint}
+      status={
+        status ? (
+          <p
+            className={cx(
+              "flex items-start gap-1.5 text-caption-1-medium text-pretty",
+              // A channel silent for weeks is more likely gone than failing.
+              status === "none" ? "text-text-secondary" : "text-status-rose-text",
+            )}
+          >
+            <StatusIcon aria-hidden className="size-3.5 shrink-0" />
+            {status === "outOfRange"
+              ? formatMessage({ id: "page.devices.detail.reading.outOfRange", defaultMessage: "Out of range" })
+              : status === "stale" && time
+                ? formatMessage(
+                    { id: "page.devices.detail.reading.stale", defaultMessage: "Last reading {when}" },
+                    { when: toRelative(time) ?? formatWhen(time) },
+                  )
+                : formatMessage({ id: "page.devices.detail.reading.none", defaultMessage: "No recent data" })}
+          </p>
+        ) : undefined
+      }
       badge={computed ? <ComputedFlag /> : undefined}
       action={action ? <span className="pointer-events-auto relative z-10">{action}</span> : undefined}
       chart={

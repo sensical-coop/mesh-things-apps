@@ -4,11 +4,11 @@ import { isSilent } from "@mtt/domain/shared/silence";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
+import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import {
   RiAddLine,
   RiBroadcastLine,
-  RiCheckboxCircleLine,
   RiCodeSSlashLine,
   RiDeleteBinLine,
   RiRouterLine,
@@ -18,12 +18,13 @@ import {
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { ListFrame } from "@/components/list-frame";
 import { PanelFrame } from "@/components/panel-frame";
+import { RefreshedHint } from "@/components/refreshed-hint";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -32,7 +33,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { canArchiveDevice } from "@/features/archive/model";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive } from "@/features/device/model";
+import { deviceLastSeen, devicePosition, deviceTitle, isDeviceLive, silentFirst } from "@/features/device/model";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
@@ -42,8 +43,6 @@ import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
-import { MeshTopologyTab } from "@/features/mesh-network/ui/topology-tab";
-import { MeshTrafficTab } from "@/features/mesh-network/ui/traffic-tab";
 import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
@@ -73,6 +72,14 @@ import { isNotFoundError } from "@/lib/not-found";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
+// Their charts and graph load when the tab is opened, not with the page.
+const MeshTrafficTab = lazy(() =>
+  import("@/features/mesh-network/ui/traffic-tab").then(({ MeshTrafficTab }) => ({ default: MeshTrafficTab })),
+);
+const MeshTopologyTab = lazy(() =>
+  import("@/features/mesh-network/ui/topology-tab").then(({ MeshTopologyTab }) => ({ default: MeshTopologyTab })),
+);
+
 const col = legacyCreateColumnHelper<DeviceRead>();
 
 const MESH_TABS = ["overview", "traffic", "topology"] as const;
@@ -91,7 +98,9 @@ export function MeshDetailPage(): ReactElement {
   if (isNotFoundError(mesh.error)) {
     throw notFound();
   }
-  const devices = useMeshDevicesQuery(meshId);
+  const devices = useMeshDevicesQuery(meshId, { refresh: true });
+  // Silence is judged when a list arrives, even one with nothing new in it: that is how a dead mesh looks.
+  const now = devices.dataUpdatedAt;
   const { me, isOperator, ownerName } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
   const [open, setOpen] = useState(false);
@@ -125,7 +134,7 @@ export function MeshDetailPage(): ReactElement {
     [devices.data],
   );
   const [mapRadio, setMapRadio] = useState<MapRadio>("live");
-  const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device)), [plotted]);
+  const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device, now)), [plotted, now]);
   const mapCounts: Record<MapRadio, number> = {
     all: plotted.length,
     live: live.length,
@@ -139,8 +148,8 @@ export function MeshDetailPage(): ReactElement {
         ? plotted
         : shownRadio === "live"
           ? live
-          : plotted.filter(({ device }) => !isDeviceLive(device)),
-    [shownRadio, plotted, live],
+          : plotted.filter(({ device }) => !isDeviceLive(device, now)),
+    [shownRadio, plotted, live, now],
   );
   const mapRadioLabels: Record<MapRadio, string> = {
     all: formatMessage({ id: "page.meshes.detail.fleet.all", defaultMessage: "All" }),
@@ -261,7 +270,8 @@ export function MeshDetailPage(): ReactElement {
     [variantOptions, formatMessage],
   );
   const filters = useSmartFilters({ specs });
-  const shownDevices = (devices.data ?? []).filter((device) =>
+  const ranked = useMemo(() => silentFirst(devices.data ?? [], now), [devices.data, now]);
+  const shownDevices = ranked.filter((device) =>
     matchesListQuery((field) => {
       switch (field) {
         case "label":
@@ -299,13 +309,16 @@ export function MeshDetailPage(): ReactElement {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.device", defaultMessage: "Device" }),
         meta: { icon: RiRouterLine },
         cell: (info) => (
-          <Link
-            to={routes.device}
-            params={{ deviceUuid: info.row.original.uuid }}
-            className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
-            {info.getValue()}
-          </Link>
+          <span className="flex items-center gap-2">
+            <Link
+              to={routes.device}
+              params={{ deviceUuid: info.row.original.uuid }}
+              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            >
+              {info.getValue()}
+            </Link>
+            <DeviceAllowedBadge allowed={info.row.original.is_allowed} />
+          </span>
         ),
       }),
       col.accessor("is_gateway", {
@@ -313,12 +326,7 @@ export function MeshDetailPage(): ReactElement {
         meta: { icon: RiUserStarLine },
         cell: (info) => <DeviceKindBadge isGateway={info.getValue()} />,
       }),
-      col.accessor("is_allowed", {
-        header: formatMessage({ id: "page.meshes.detail.devices.columns.allowed", defaultMessage: "Allowed" }),
-        meta: { icon: RiCheckboxCircleLine },
-        cell: (info) => <DeviceAllowedBadge allowed={info.getValue()} />,
-      }),
-      col.display({
+      col.accessor((row) => Number(isDeviceLive(row)), {
         id: "radio",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" }),
         meta: { icon: RiBroadcastLine },
@@ -420,6 +428,7 @@ export function MeshDetailPage(): ReactElement {
                   )}
                 </span>
               ) : null}
+              <RefreshedHint at={devices.dataUpdatedAt} />
             </p>
           ) : null}
         </div>
@@ -494,12 +503,17 @@ export function MeshDetailPage(): ReactElement {
               })}
             </StatusCopy>
           ) : null}
-          <StatsSection
-            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
-          >
-            <MeshOverviewKpis meshId={meshId} devices={devices.data} />
-          </StatsSection>
           <div className="grid gap-3 @4xl/page:grid-cols-3">
+            <MeshAttentionPanel
+              title={
+                <h2>
+                  {formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}
+                </h2>
+              }
+              devices={devices.data}
+              now={now}
+              onShow={showInTable}
+            />
             <PanelFrame
               title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
               action={
@@ -528,8 +542,12 @@ export function MeshDetailPage(): ReactElement {
                 )
               )}
             </PanelFrame>
-            <MeshAttentionPanel devices={devices.data} onShow={showInTable} />
           </div>
+          <StatsSection
+            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
+          >
+            <MeshOverviewKpis meshId={meshId} devices={devices.data} />
+          </StatsSection>
           {devices.data?.length ? (
             <StatsSection
               title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
@@ -589,6 +607,7 @@ export function MeshDetailPage(): ReactElement {
                 data={shownDevices}
                 columns={columns}
                 getRowId={(row) => row.uuid}
+                pageResetKey={filters.queryString}
                 {...tableLabels}
                 empty={formatMessage({
                   id: "page.meshes.detail.devices.noMatch",
@@ -614,10 +633,14 @@ export function MeshDetailPage(): ReactElement {
           </ListFrame>
         </TabsContent>
         <TabsContent value="traffic" className="mt-6">
-          <MeshTrafficTab meshId={meshId} devices={devices.data ?? []} />
+          <Suspense fallback={<Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />}>
+            <MeshTrafficTab meshId={meshId} devices={devices.data ?? []} />
+          </Suspense>
         </TabsContent>
         <TabsContent value="topology" className="mt-6">
-          <MeshTopologyTab meshId={meshId} devices={devices.data ?? []} />
+          <Suspense fallback={<Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />}>
+            <MeshTopologyTab meshId={meshId} devices={devices.data ?? []} />
+          </Suspense>
         </TabsContent>
       </Tabs>
       {mesh.data && canEdit ? (

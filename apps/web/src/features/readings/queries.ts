@@ -7,6 +7,7 @@ import type {
 import type { ErrorType } from "@mtt/contracts/runtime";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
+import { REFRESH_MS } from "@/lib/refresh";
 import { readingsRepository } from "./repository";
 
 export type ReadingsQualityQueryResult = UseQueryResult<DeviceQualityResponse, ErrorType<unknown>>;
@@ -16,7 +17,7 @@ export function useReadingsCatalogQuery() {
 }
 
 export function useLatestReadingsQuery(deviceUuid: string) {
-  return useQuery(readingsRepository.latest(deviceUuid));
+  return useQuery({ ...readingsRepository.latest(deviceUuid), refetchInterval: REFRESH_MS });
 }
 
 export function useReadingsQualityQuery(deviceUuid: string, params?: ReadingsDevicesQualityRetrieveParams) {

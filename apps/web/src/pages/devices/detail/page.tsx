@@ -8,6 +8,7 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { RefreshedHint } from "@/components/refreshed-hint";
 import { SettingsButton } from "@/components/settings-button";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
@@ -38,12 +39,12 @@ import type { ChartChannelGroup, LatestKpiGroup } from "./device-detail";
 import { DeviceProcessingTab } from "./device-processing-tab";
 import { DeviceStatusTab } from "./device-status-tab";
 
-const DEVICE_TABS = ["status", "dashboard", "processing", "network"] as const;
+const DEVICE_TABS = ["overview", "processing", "network"] as const;
 
 export function DeviceDetailPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { deviceUuid } = useParams({ from: routes.device });
-  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("status"));
+  const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(DEVICE_TABS).withDefault("overview"));
   const device = useDeviceQuery(deviceUuid);
   if (isNotFoundError(device.error)) {
     throw notFound();
@@ -195,13 +196,14 @@ export function DeviceDetailPage(): ReactElement {
               <RiArrowLeftLine className={buttonStyles.icon.small} aria-hidden />
             </Link>
             <div className="flex min-w-0 flex-col gap-1">
-              {mesh.data ? (
-                <p className="text-caption-1-regular text-text-secondary">
+              <div className="flex flex-wrap items-center gap-x-2 text-caption-1-regular text-text-secondary">
+                {mesh.data ? (
                   <Link to={routes.mesh} params={{ meshId: mesh.data.id }} className="hover:text-text-primary">
                     {meshTitle(mesh.data)}
                   </Link>
-                </p>
-              ) : null}
+                ) : null}
+                <RefreshedHint at={latest.dataUpdatedAt} />
+              </div>
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <h1 className="min-w-0 text-title-2-semibold text-balance wrap-break-word text-text-primary">
                   {device.data
@@ -236,11 +238,8 @@ export function DeviceDetailPage(): ReactElement {
           </div>
         ) : null}
         <TabsList className="mt-6 p-1">
-          <TabsTrigger value="status" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
-            {formatMessage({ id: "page.devices.detail.tabs.status", defaultMessage: "Status" })}
-          </TabsTrigger>
-          <TabsTrigger value="dashboard" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
-            {formatMessage({ id: "page.devices.detail.tabs.dashboard", defaultMessage: "Dashboard" })}
+          <TabsTrigger value="overview" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
+            {formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" })}
           </TabsTrigger>
           <TabsTrigger value="processing" className="px-2.5 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
@@ -249,23 +248,23 @@ export function DeviceDetailPage(): ReactElement {
             {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
           </TabsTrigger>
         </TabsList>
-        <TabsContent value="status" keepMounted className="mt-6 flex flex-col gap-6">
-          <DeviceStatusTab device={device} quality={quality} names={names} canEdit={canEdit} />
-        </TabsContent>
-        <TabsContent value="dashboard" className="mt-6 flex flex-col gap-6">
+        <TabsContent value="overview" className="mt-6 flex flex-col gap-6">
           <DeviceDashboardTab
             deviceUuid={deviceUuid}
             device={device.data}
             ready={Boolean(device.data)}
             latestPending={latest.isPending}
+            readAt={latest.dataUpdatedAt}
             latestGroups={latestGroups}
             chartChannels={chartChannels}
             chartChannelGroups={chartChannelGroups}
             names={names}
             modules={variants.data ?? []}
+            measurements={seen.data ?? []}
             canEdit={canEdit}
             canArchive={canArchive}
           />
+          <DeviceStatusTab device={device} quality={quality} names={names} canEdit={canEdit} />
         </TabsContent>
         <TabsContent value="processing" className="mt-6 flex flex-col gap-6">
           <DeviceProcessingTab

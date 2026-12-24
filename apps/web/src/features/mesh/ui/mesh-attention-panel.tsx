@@ -34,15 +34,23 @@ type Issue = {
 
 /** What on the fleet is wrong, worst first, each with what it costs and where to see it. */
 export function MeshAttentionPanel({
+  title,
+  action,
   devices,
+  now,
   onShow,
 }: {
+  title: ReactNode;
+  /** On the right of the title. */
+  action?: ReactNode;
   devices: Array<DeviceRead> | undefined;
+  /** When `devices` arrived: a mesh that sends nothing new still goes silent as this moves on. */
+  now: number;
   onShow: (filter: DeviceFilter) => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatLastSeen } = useFormatters();
-  const attention = useMemo(() => (devices ? meshAttention(devices, Date.now()) : null), [devices]);
+  const attention = useMemo(() => (devices ? meshAttention(devices, now) : null), [devices, now]);
   const heard = (device: DeviceRead) => formatLastSeen(deviceLastSeen(device));
   const listed: Array<Issue> = attention
     ? [
@@ -120,14 +128,19 @@ export function MeshAttentionPanel({
   );
 
   return (
-    <PanelFrame title={formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}>
+    <PanelFrame title={title} action={action}>
       {!attention ? <SkeletonRows rows={3} /> : null}
       {attention && !issues.length ? (
         <StatusCopy>
-          {formatMessage({
-            id: "page.meshes.detail.attention.none",
-            defaultMessage: "Every gateway is on air and no node went quiet today.",
-          })}
+          {devices?.length
+            ? formatMessage({
+                id: "page.meshes.detail.attention.none",
+                defaultMessage: "Every gateway is on air and no node went quiet today.",
+              })
+            : formatMessage({
+                id: "page.meshes.detail.devices.none",
+                defaultMessage: "No devices registered on this mesh.",
+              })}
         </StatusCopy>
       ) : null}
       {issues.length ? (

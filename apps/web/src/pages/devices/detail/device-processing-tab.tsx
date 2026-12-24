@@ -115,6 +115,7 @@ export function DeviceProcessingTab({
           }
           hint={chartedReading ? formatWhen(chartedReading.time) : undefined}
           unit={chartedUnit}
+          limits={{ min: charted.valid_min ?? null, max: charted.valid_max ?? null }}
           icon={kpiIconFor(
             `${chartedReading?.field_name ?? channelShortName(charted.measurement_type.channel)} ${charted.measurement_type.channel}`,
           )}

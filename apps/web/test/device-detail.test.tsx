@@ -10,7 +10,7 @@ import type {
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, test, vi } from "vitest";
+import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { MESH_ID, device as deviceFixture, mesh } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
@@ -168,6 +168,12 @@ const OTHERS_MESH: Mesh = {
   source_id: undefined,
 };
 
+/** The device's own state chip, beside its name; the telemetry modules under it carry one each. */
+async function headerState(state: "Live" | "Silent") {
+  const heading = await screen.findByRole("heading", { level: 1, name: "Rooftop" });
+  return within(heading.parentElement!).getByText(state);
+}
+
 async function openSettings() {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("button", { name: "Edit settings" }));
@@ -191,8 +197,7 @@ test("a device heard within five publish intervals shows Live", async () => {
   serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText("Live")).toBeTruthy();
-  expect(screen.queryByText("Silent")).toBeNull();
+  expect(await headerState("Live")).toBeTruthy();
 });
 
 test("a device not heard for more than five publish intervals shows Silent", async () => {
@@ -200,19 +205,19 @@ test("a device not heard for more than five publish intervals shows Silent", asy
   serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText("Silent")).toBeTruthy();
+  expect(await headerState("Silent")).toBeTruthy();
 });
 
 test("a device never heard from is Silent, and one discovered recently counts from its discovery", async () => {
   at("2026-06-01T12:10:00Z");
   serve(device({ last_seen: null, discovered_at: null }));
   const { unmount } = renderApp(`/console/devices/${DEVICE_ID}`);
-  expect(await screen.findByText("Silent")).toBeTruthy();
+  expect(await headerState("Silent")).toBeTruthy();
   unmount();
 
   serve(device({ last_seen: null, discovered_at: "2026-06-01T12:05:00Z" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
-  expect(await screen.findByText("Live")).toBeTruthy();
+  expect(await headerState("Live")).toBeTruthy();
 });
 
 test("a device on a newer firmware than any supported one warns that readings may be lost", async () => {
@@ -243,7 +248,7 @@ test("a matching protocol shows no notice", async () => {
   serve(device());
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  await screen.findByText("Live");
+  await headerState("Live");
   expect(screen.queryByText("Protocol mismatch")).toBeNull();
 });
 
@@ -440,7 +445,6 @@ test("the dashboard has a chip per section, computed outputs included, each live
     ),
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
-  await userEvent.setup().click(await screen.findByRole("tab", { name: "Dashboard" }));
 
   const strip = await screen.findByRole("navigation", { name: "Detected modules" });
   expect(within(strip).getByRole("button", { name: /Environment Metrics.*Live/ })).toBeTruthy();
@@ -492,7 +496,6 @@ test("a dashboard card opens its chart in a dialog, with the min, max and mean o
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("tab", { name: "Dashboard" }));
   await user.click(await screen.findByRole("button", { name: "Open the Temperature chart" }));
 
   const dialog = await screen.findByRole("dialog", { name: "Temperature" });
@@ -540,7 +543,6 @@ test("the dashboard reads a family's charts in one request, and the chart dialog
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("tab", { name: "Dashboard" }));
   await screen.findByRole("button", { name: "Open the Relative humidity chart" });
   await waitFor(() => expect(asked).toContain("payload_kind=environment"));
   expect(asked).toEqual(["payload_kind=environment"]);
@@ -618,9 +620,11 @@ test("the Network tab follows its range picker and leaves out what the device ne
     }),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () => HttpResponse.json([device(), GATEWAY])),
   );
-  renderApp(`/console/devices/${DEVICE_ID}`);
+  // nuqs adds the range to the params it reads off window.location, which the tests' memory history leaves empty.
+  window.history.replaceState(null, "", "?tab=network");
+  onTestFinished(() => window.history.replaceState(null, "", "/"));
+  renderApp(`/console/devices/${DEVICE_ID}?tab=network`);
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("tab", { name: "Network" }));
   await user.click(await screen.findByRole("combobox", { name: "Range" }));
   await user.click(await screen.findByRole("option", { name: "Last 7 days" }));
 
@@ -670,4 +674,47 @@ test("the status KPIs average channel completeness and total the alarms of the l
   expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
   expect(screen.getByText("4")).toBeTruthy();
+});
+
+test("a card says its reading is out of the valid range, and the chart dialog says what that range is", async () => {
+  at("2026-06-01T12:10:00Z");
+  serve(device());
+  server.use(
+    http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([{ ...MEASUREMENT, valid_max: 20 }])),
+    http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () =>
+      HttpResponse.json({
+        ...LATEST,
+        readings: [
+          {
+            payload_kind: "environment",
+            field_name: "temperature",
+            channel: "environment.temperature",
+            value: 22,
+            time: "2026-06-01T12:09:00Z",
+            unit: "°C",
+            quantity_kind: null,
+            vocabulary_uri: null,
+            origin: "measured",
+          },
+        ],
+      }),
+    ),
+    http.get(`${API}/readings/devices/${DEVICE_ID}`, () =>
+      HttpResponse.json({
+        ...TRACK,
+        payload_kind: "environment",
+        series: [{ channel: "environment.temperature", points: [{ time: "2026-06-01T12:00:00Z", value: 18 }] }],
+      }),
+    ),
+  );
+  // An address from before the Status and Dashboard tabs became one.
+  renderApp(`/console/devices/${DEVICE_ID}?tab=dashboard`);
+
+  expect(await screen.findByText("Out of range")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Quality" })).toBeTruthy();
+  await userEvent
+    .setup({ advanceTimers: vi.advanceTimersByTime })
+    .click(screen.getByRole("button", { name: "Open the Temperature chart" }));
+  const dialog = await screen.findByRole("dialog", { name: "Temperature" });
+  expect(await within(dialog).findByText("≤ 20 °C")).toBeTruthy();
 });

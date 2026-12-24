@@ -13,7 +13,7 @@ import { Fragment } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import type { BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
-import { useConsoleNav } from "@/hooks/use-console-nav";
+import { isOnPage, useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
 
 export type ConsoleBreadcrumbsProps = {
@@ -31,7 +31,7 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
     ...useConsoleNav().flatMap((section) => section.items),
     { to: routes.profile, title: formatMessage({ id: "console.header.profile", defaultMessage: "Profile" }) },
   ];
-  const section = pages.find((page) => pathname === page.to || pathname.startsWith(`${page.to}/`));
+  const section = pages.find((page) => isOnPage(page.to, pathname));
   const own = record?.path === pathname ? record : undefined;
   const current = { to: pathname, label: own?.label ?? "…" };
   const crumbs = own?.trail
@@ -54,7 +54,8 @@ export function ConsoleBreadcrumbs({ record, onOpenNav }: ConsoleBreadcrumbsProp
         <BreadcrumbList className="flex-nowrap gap-1.5 overflow-hidden md:gap-2">
           <BreadcrumbItem className="hidden shrink-0 md:inline-flex">
             <Link
-              to={routes.meshes}
+              to={routes.console}
+              activeOptions={{ exact: true }}
               aria-label="Mesh Things"
               className="-ms-0.5 flex items-center rounded-md px-0.5 py-1 outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >

@@ -17,6 +17,7 @@ import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
 import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -28,7 +29,7 @@ type QualityChannel = DeviceQualityResponse["channels"][number];
 
 const col = legacyCreateColumnHelper<QualityChannel>();
 
-/** Who the device is and where, then how complete each of its channels was over the last 24 hours. */
+/** How the device did over the last 24 hours, channel by channel, then who it is and where. */
 export function DeviceStatusTab({
   device,
   quality,
@@ -77,7 +78,45 @@ export function DeviceStatusTab({
   ];
   return (
     <>
-      <DeviceStatusKpis device={device.data} quality={quality.data} />
+      <StatsSection title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}>
+        <DeviceStatusKpis device={device.data} quality={quality.data} />
+      </StatsSection>
+      <ListFrame
+        heading="h2"
+        title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
+        description={formatMessage({
+          id: "page.devices.detail.quality.descriptionByChannel",
+          defaultMessage: "Last 24 hours",
+        })}
+      >
+        {quality.isPending ? (
+          <div className="p-4">
+            <SkeletonRows rows={3} />
+          </div>
+        ) : null}
+        {quality.error ? (
+          <div className="p-4">
+            <StatusCopy>
+              {formatMessage({
+                id: "page.devices.detail.quality.error",
+                defaultMessage: "Quality didn't load. Try again shortly.",
+              })}
+            </StatusCopy>
+          </div>
+        ) : null}
+        {quality.data ? (
+          <DataTable
+            data={quality.data.channels}
+            columns={qualityColumns}
+            getRowId={(row) => row.channel}
+            {...tableLabels}
+            empty={formatMessage({
+              id: "page.devices.detail.quality.noChannels",
+              defaultMessage: "No quality channels yet.",
+            })}
+          />
+        ) : null}
+      </ListFrame>
       <div className="grid gap-6 @4xl/page:grid-cols-2">
         <Frame className="shadow-card">
           <FrameHeader>
@@ -297,42 +336,6 @@ export function DeviceStatusTab({
         </Frame>
         <DeviceLocationFrame device={device.data} pending={device.isPending} canEdit={canEdit} />
       </div>
-      <ListFrame
-        heading="h2"
-        title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
-        description={formatMessage({
-          id: "page.devices.detail.quality.descriptionByChannel",
-          defaultMessage: "Last 24 hours",
-        })}
-      >
-        {quality.isPending ? (
-          <div className="p-4">
-            <SkeletonRows rows={3} />
-          </div>
-        ) : null}
-        {quality.error ? (
-          <div className="p-4">
-            <StatusCopy>
-              {formatMessage({
-                id: "page.devices.detail.quality.error",
-                defaultMessage: "Quality didn't load. Try again shortly.",
-              })}
-            </StatusCopy>
-          </div>
-        ) : null}
-        {quality.data ? (
-          <DataTable
-            data={quality.data.channels}
-            columns={qualityColumns}
-            getRowId={(row) => row.channel}
-            {...tableLabels}
-            empty={formatMessage({
-              id: "page.devices.detail.quality.noChannels",
-              defaultMessage: "No quality channels yet.",
-            })}
-          />
-        ) : null}
-      </ListFrame>
     </>
   );
 }

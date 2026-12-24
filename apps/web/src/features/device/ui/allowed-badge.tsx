@@ -1,20 +1,20 @@
+import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Flag } from "@/components/flag";
 
 export type DeviceAllowedBadgeProps = {
   allowed: boolean;
 };
 
-export function DeviceAllowedBadge({ allowed }: DeviceAllowedBadgeProps): ReactElement {
+/** "Blocked" on a device whose packets are dropped. Allowed is the norm, so it isn't said. */
+export function DeviceAllowedBadge({ allowed }: DeviceAllowedBadgeProps): ReactElement | null {
   const { formatMessage } = useIntl();
+  if (allowed) {
+    return null;
+  }
   return (
-    <Flag
-      on={allowed}
-      yes={formatMessage({ id: "feature.device.allowedBadge.yes", defaultMessage: "Allowed" })}
-      no={formatMessage({ id: "feature.device.allowedBadge.no", defaultMessage: "Blocked" })}
-      onColor="lime"
-      offColor="rose"
-    />
+    <Chip variant="caption" color="rose" className="shrink-0 rounded-full">
+      {formatMessage({ id: "feature.device.allowedBadge.no", defaultMessage: "Blocked" })}
+    </Chip>
   );
 }

@@ -1,5 +1,5 @@
 import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import type { ReactNode } from "react";
@@ -22,6 +22,7 @@ import { meshDetailPage } from "@/pages/meshes/detail/route";
 import { meshListPage } from "@/pages/meshes/list/route";
 import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
 import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
+import { overviewPage } from "@/pages/overview/route";
 import { profilePage } from "@/pages/profile/route";
 import { authResetPasswordPage } from "@/pages/reset-password/route";
 import { authSignupPage } from "@/pages/signup/route";
@@ -91,10 +92,7 @@ const consoleRoute = createRoute({
 
 const consoleIndexRoute = createRoute({
   getParentRoute: () => consoleRoute,
-  path: routes.consoleChild.index,
-  beforeLoad: () => {
-    throw redirect({ to: routes.meshes });
-  },
+  ...overviewPage,
 });
 
 const meshesRoute = createRoute({

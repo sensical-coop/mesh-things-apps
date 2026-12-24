@@ -3,7 +3,9 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { NavCount } from "@/components/nav-count";
 import { SidebarLabel } from "@/components/sidebar-label";
+import { isOnPage } from "@/hooks/use-console-nav";
 import type { ConsoleNavSection } from "@/hooks/use-console-nav";
+import { routes } from "@/router";
 
 export type ConsoleNavProps = {
   sections: Array<ConsoleNavSection>;
@@ -31,12 +33,14 @@ export function ConsoleNav({ sections, collapsed, onNavigate }: ConsoleNavProps)
           ) : null}
           {section.label && collapsed ? <hr className="my-1.5 w-6 border-separator-border" /> : null}
           {section.items.map((item) => {
-            const active = pathname === item.to || pathname.startsWith(`${item.to}/`);
+            const active = isOnPage(item.to, pathname);
             const Icon = item.icon;
             return (
               <Link
                 key={item.to}
                 to={item.to}
+                // The router marks a link current on any page under it, and every page is under the home.
+                activeOptions={{ exact: item.to === routes.console }}
                 aria-current={active ? "page" : undefined}
                 title={collapsed ? item.title : undefined}
                 onClick={onNavigate}

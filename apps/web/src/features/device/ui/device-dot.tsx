@@ -8,11 +8,10 @@ export type DeviceDotProps = {
   className?: string;
 };
 
-// Same hues as DeviceKindBadge in the light theme: the cyan chip background for
-// a gateway, the full coral accent for a node (its chip tint is too pale on a
-// basemap). Gateway cyan is fixed, not the status token: in dark mode that
-// token turns near-black and the dot vanishes on dark tiles. The plate keeps
-// translucent fills opaque; the outline lifts pale ones off tiles.
+// Cyan for a gateway, the coral accent for a node: on a map of one device, or the landing globe,
+// where the hue has no live or silent to say. The cyan is fixed, not the status token: in dark mode
+// that token turns near-black and the dot vanishes on dark tiles. The plate keeps translucent fills
+// opaque; the outline lifts pale ones off tiles.
 export function DeviceDot({ isGateway, size = "sm", pulse = false, className }: DeviceDotProps): ReactElement {
   // oxlint-disable-next-line shadcn/no-raw-colors -- the fixed gateway cyan described above.
   const fill = isGateway ? "bg-cyan-200" : "bg-accent-500";

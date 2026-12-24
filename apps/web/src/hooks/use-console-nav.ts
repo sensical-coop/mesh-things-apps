@@ -4,6 +4,7 @@ import {
   RiDeleteBin6Line,
   RiDownload2Line,
   RiFlowChart,
+  RiHome5Line,
   RiLoginBoxLine,
   RiLogoutBoxRLine,
   RiNodeTree,
@@ -31,6 +32,11 @@ export type ConsoleNavSection = {
   items: Array<ConsoleNavItem>;
 };
 
+/** Whether `pathname` is a nav page or a record under it. Every page is under the home, so that one only matches itself. */
+export function isOnPage(to: string, pathname: string): boolean {
+  return pathname === to || (to !== routes.console && pathname.startsWith(`${to}/`));
+}
+
 /** The console's pages, grouped as the rail shows them; what a role can't open is left out. */
 export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
@@ -40,6 +46,11 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
   const sections: Array<ConsoleNavSection> = [
     {
       items: [
+        {
+          to: routes.console,
+          title: formatMessage({ id: "console.nav.home", defaultMessage: "Home" }),
+          icon: RiHome5Line,
+        },
         {
           to: routes.meshes,
           title: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }),
