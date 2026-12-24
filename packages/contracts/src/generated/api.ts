@@ -203,9 +203,10 @@ export const algorithmsList = async ( options?: Parameters<typeof apiFetch>[1]):
 
 
 export const getAlgorithmsListQueryKey = () => {
-    return [
+    const queryKey = [
     `/algorithms`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof algorithmsList>>, ErrorType<unknown>>;
     }
 
 
@@ -224,7 +225,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof algorithmsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof algorithmsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> }
 }
 
 export type AlgorithmsListQueryResult = NonNullable<Awaited<ReturnType<typeof algorithmsList>>>
@@ -246,7 +247,7 @@ export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsLi
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> }
 /**
  * List the functions available to postprocessing steps.
  *
@@ -262,7 +263,7 @@ export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsLi
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> }
 /**
  * List the functions available to postprocessing steps.
  *
@@ -272,7 +273,7 @@ export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsLi
 export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof algorithmsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> }
 /**
  * List the functions available to postprocessing steps.
  *
@@ -282,11 +283,11 @@ export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsLi
 export function useAlgorithmsList<TData = Awaited<ReturnType<typeof algorithmsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof algorithmsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> } {
 
   const queryOptions = getAlgorithmsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof algorithmsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -341,9 +342,10 @@ export const dataDeletionsList = async (params?: DataDeletionsListParams, option
 
 
 export const getDataDeletionsListQueryKey = (params?: DataDeletionsListParams,) => {
-    return [
+    const queryKey = [
     `/data-deletions`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof dataDeletionsList>>, ErrorType<unknown>>;
     }
 
 
@@ -362,7 +364,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof dataDeletionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof dataDeletionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> }
 }
 
 export type DataDeletionsListQueryResult = NonNullable<Awaited<ReturnType<typeof dataDeletionsList>>>
@@ -390,7 +392,7 @@ export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDelet
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> }
 /**
  * List scheduled deletions of stored readings, newest first. Superusers only.
  *
@@ -412,7 +414,7 @@ export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDelet
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> }
 /**
  * List scheduled deletions of stored readings, newest first. Superusers only.
  *
@@ -428,7 +430,7 @@ export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDelet
 export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDeletionsList>>, TError = ErrorType<unknown>>(
  params?: DataDeletionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataDeletionsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> }
 /**
  * List scheduled deletions of stored readings, newest first. Superusers only.
  *
@@ -444,11 +446,11 @@ export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDelet
 export function useDataDeletionsList<TData = Awaited<ReturnType<typeof dataDeletionsList>>, TError = ErrorType<unknown>>(
  params?: DataDeletionsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof dataDeletionsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> } {
 
   const queryOptions = getDataDeletionsListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof dataDeletionsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -493,9 +495,10 @@ export const detectorsList = async ( options?: Parameters<typeof apiFetch>[1]): 
 
 
 export const getDetectorsListQueryKey = () => {
-    return [
+    const queryKey = [
     `/detectors`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof detectorsList>>, ErrorType<unknown>>;
     }
 
 
@@ -514,7 +517,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof detectorsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof detectorsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> }
 }
 
 export type DetectorsListQueryResult = NonNullable<Awaited<ReturnType<typeof detectorsList>>>
@@ -539,7 +542,7 @@ export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> }
 /**
  * List the alarm detectors and what each one needs to trigger.
  *
@@ -558,7 +561,7 @@ export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> }
 /**
  * List the alarm detectors and what each one needs to trigger.
  *
@@ -571,7 +574,7 @@ export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList
 export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> }
 /**
  * List the alarm detectors and what each one needs to trigger.
  *
@@ -584,11 +587,11 @@ export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList
 export function useDetectorsList<TData = Awaited<ReturnType<typeof detectorsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof detectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> } {
 
   const queryOptions = getDetectorsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof detectorsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -648,9 +651,10 @@ export const devicesList = async (params?: DevicesListParams, options?: Paramete
 
 
 export const getDevicesListQueryKey = (params?: DevicesListParams,) => {
-    return [
+    const queryKey = [
     `/devices`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesList>>, ErrorType<unknown>>;
     }
 
 
@@ -669,7 +673,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> }
 }
 
 export type DevicesListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesList>>>
@@ -702,7 +706,7 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> }
 /**
  * List the devices the caller may read, or every device for a superuser.
  *
@@ -729,7 +733,7 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> }
 /**
  * List the devices the caller may read, or every device for a superuser.
  *
@@ -750,7 +754,7 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params?: DevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> }
 /**
  * List the devices the caller may read, or every device for a superuser.
  *
@@ -771,11 +775,11 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params?: DevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> } {
 
   const queryOptions = getDevicesListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -899,9 +903,10 @@ export const devicesRetrieve = async (deviceUuid: string, options?: Parameters<t
 
 
 export const getDevicesRetrieveQueryKey = (deviceUuid: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -920,7 +925,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> }
 }
 
 export type DevicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof devicesRetrieve>>>
@@ -941,7 +946,7 @@ export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> }
 /**
  * Return one registered device.
  *
@@ -956,7 +961,7 @@ export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> }
 /**
  * Return one registered device.
  *
@@ -965,7 +970,7 @@ export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetr
 export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> }
 /**
  * Return one registered device.
  *
@@ -974,11 +979,11 @@ export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetr
 export function useDevicesRetrieve<TData = Awaited<ReturnType<typeof devicesRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> } {
 
   const queryOptions = getDevicesRetrieveQueryOptions(deviceUuid,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1205,9 +1210,10 @@ export const devicesMeasurementsList = async (deviceUuid: string, options?: Para
 
 
 export const getDevicesMeasurementsListQueryKey = (deviceUuid: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/measurements`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, ErrorType<unknown>>;
     }
 
 
@@ -1226,7 +1232,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> }
 }
 
 export type DevicesMeasurementsListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesMeasurementsList>>>
@@ -1249,7 +1255,7 @@ export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof dev
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> }
 /**
  * List the measurement channels this device produces, measured and computed alike.
  *
@@ -1266,7 +1272,7 @@ export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof dev
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> }
 /**
  * List the measurement channels this device produces, measured and computed alike.
  *
@@ -1277,7 +1283,7 @@ export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof dev
 export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof devicesMeasurementsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> }
 /**
  * List the measurement channels this device produces, measured and computed alike.
  *
@@ -1288,11 +1294,11 @@ export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof dev
 export function useDevicesMeasurementsList<TData = Awaited<ReturnType<typeof devicesMeasurementsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> } {
 
   const queryOptions = getDevicesMeasurementsListQueryOptions(deviceUuid,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1334,9 +1340,10 @@ export const devicesMeasurementsRetrieve = async (deviceUuid: string,
 
 export const getDevicesMeasurementsRetrieveQueryKey = (deviceUuid: string,
     measurementId: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/measurements/${measurementId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -1356,7 +1363,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && measurementId !== null && measurementId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && measurementId !== null && measurementId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> }
 }
 
 export type DevicesMeasurementsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>>
@@ -1374,7 +1381,7 @@ export function useDevicesMeasurementsRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> }
 /** Return one of this device's measurement channels. */
 export function useDevicesMeasurementsRetrieve<TData = Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
@@ -1386,23 +1393,23 @@ export function useDevicesMeasurementsRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> }
 /** Return one of this device's measurement channels. */
 export function useDevicesMeasurementsRetrieve<TData = Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     measurementId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> }
 /** Return one of this device's measurement channels. */
 export function useDevicesMeasurementsRetrieve<TData = Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     measurementId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> } {
 
   const queryOptions = getDevicesMeasurementsRetrieveQueryOptions(deviceUuid,measurementId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesMeasurementsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1546,9 +1553,10 @@ export const devicesPostprocessingsList = async (deviceUuid: string, options?: P
 
 
 export const getDevicesPostprocessingsListQueryKey = (deviceUuid: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/postprocessings`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, ErrorType<unknown>>;
     }
 
 
@@ -1567,7 +1575,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> }
 }
 
 export type DevicesPostprocessingsListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesPostprocessingsList>>>
@@ -1589,7 +1597,7 @@ export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> }
 /**
  * List the blueprints attached to a device, with their wiring, outputs and state.
  *
@@ -1605,7 +1613,7 @@ export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> }
 /**
  * List the blueprints attached to a device, with their wiring, outputs and state.
  *
@@ -1615,7 +1623,7 @@ export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof 
 export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> }
 /**
  * List the blueprints attached to a device, with their wiring, outputs and state.
  *
@@ -1625,11 +1633,11 @@ export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof 
 export function useDevicesPostprocessingsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> } {
 
   const queryOptions = getDevicesPostprocessingsListQueryOptions(deviceUuid,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1783,9 +1791,10 @@ export const devicesPostprocessingsRetrieve = async (deviceUuid: string,
 
 export const getDevicesPostprocessingsRetrieveQueryKey = (deviceUuid: string,
     postprocessingId: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/postprocessings/${postprocessingId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -1805,7 +1814,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> }
 }
 
 export type DevicesPostprocessingsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>>
@@ -1823,7 +1832,7 @@ export function useDevicesPostprocessingsRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> }
 /** Return one blueprint attachment on a device. */
 export function useDevicesPostprocessingsRetrieve<TData = Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
@@ -1835,23 +1844,23 @@ export function useDevicesPostprocessingsRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> }
 /** Return one blueprint attachment on a device. */
 export function useDevicesPostprocessingsRetrieve<TData = Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> }
 /** Return one blueprint attachment on a device. */
 export function useDevicesPostprocessingsRetrieve<TData = Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> } {
 
   const queryOptions = getDevicesPostprocessingsRetrieveQueryOptions(deviceUuid,postprocessingId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2085,9 +2094,10 @@ export const devicesPostprocessingsBackfillsList = async (deviceUuid: string,
 
 export const getDevicesPostprocessingsBackfillsListQueryKey = (deviceUuid: string,
     postprocessingId: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/postprocessings/${postprocessingId}/backfills`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, ErrorType<unknown>>;
     }
 
 
@@ -2107,7 +2117,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> }
 }
 
 export type DevicesPostprocessingsBackfillsListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>>
@@ -2125,7 +2135,7 @@ export function useDevicesPostprocessingsBackfillsList<TData = Awaited<ReturnTyp
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> }
 /** List the backfills requested for a postprocessing and how they went, oldest first. */
 export function useDevicesPostprocessingsBackfillsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
@@ -2137,23 +2147,23 @@ export function useDevicesPostprocessingsBackfillsList<TData = Awaited<ReturnTyp
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> }
 /** List the backfills requested for a postprocessing and how they went, oldest first. */
 export function useDevicesPostprocessingsBackfillsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> }
 /** List the backfills requested for a postprocessing and how they went, oldest first. */
 export function useDevicesPostprocessingsBackfillsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> } {
 
   const queryOptions = getDevicesPostprocessingsBackfillsListQueryOptions(deviceUuid,postprocessingId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsBackfillsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2301,9 +2311,10 @@ export const devicesPostprocessingsCalibrationsList = async (deviceUuid: string,
 
 export const getDevicesPostprocessingsCalibrationsListQueryKey = (deviceUuid: string,
     postprocessingId: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/postprocessings/${postprocessingId}/calibrations`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, ErrorType<unknown>>;
     }
 
 
@@ -2323,7 +2334,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined && postprocessingId !== null && postprocessingId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> }
 }
 
 export type DevicesPostprocessingsCalibrationsListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>>
@@ -2341,7 +2352,7 @@ export function useDevicesPostprocessingsCalibrationsList<TData = Awaited<Return
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> }
 /** List the calibration history of a postprocessing, per step and oldest first. */
 export function useDevicesPostprocessingsCalibrationsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
@@ -2353,23 +2364,23 @@ export function useDevicesPostprocessingsCalibrationsList<TData = Awaited<Return
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> }
 /** List the calibration history of a postprocessing, per step and oldest first. */
 export function useDevicesPostprocessingsCalibrationsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> }
 /** List the calibration history of a postprocessing, per step and oldest first. */
 export function useDevicesPostprocessingsCalibrationsList<TData = Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     postprocessingId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> } {
 
   const queryOptions = getDevicesPostprocessingsCalibrationsListQueryOptions(deviceUuid,postprocessingId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesPostprocessingsCalibrationsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2594,9 +2605,10 @@ export const devicesTelemetryVariantsList = async (deviceUuid: string, options?:
 
 
 export const getDevicesTelemetryVariantsListQueryKey = (deviceUuid: string,) => {
-    return [
+    const queryKey = [
     `/devices/${deviceUuid}/telemetry-variants`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, ErrorType<unknown>>;
     }
 
 
@@ -2615,7 +2627,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> }
 }
 
 export type DevicesTelemetryVariantsListQueryResult = NonNullable<Awaited<ReturnType<typeof devicesTelemetryVariantsList>>>
@@ -2636,7 +2648,7 @@ export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeo
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> }
 /**
  * List the telemetry types this device has been seen reporting.
  *
@@ -2651,7 +2663,7 @@ export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeo
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> }
 /**
  * List the telemetry types this device has been seen reporting.
  *
@@ -2660,7 +2672,7 @@ export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeo
 export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> }
 /**
  * List the telemetry types this device has been seen reporting.
  *
@@ -2669,11 +2681,11 @@ export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeo
 export function useDevicesTelemetryVariantsList<TData = Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError = ErrorType<unknown>>(
  deviceUuid: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> } {
 
   const queryOptions = getDevicesTelemetryVariantsListQueryOptions(deviceUuid,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof devicesTelemetryVariantsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2711,9 +2723,10 @@ export const healthRetrieve = async ( options?: Parameters<typeof apiFetch>[1]):
 
 
 export const getHealthRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/health`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof healthRetrieve>>, ErrorType<void>>;
     }
 
 
@@ -2732,7 +2745,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof healthRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> }
 }
 
 export type HealthRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof healthRetrieve>>>
@@ -2749,7 +2762,7 @@ export function useHealthRetrieve<TData = Awaited<ReturnType<typeof healthRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> }
 /** Report whether the service and its database are reachable. */
 export function useHealthRetrieve<TData = Awaited<ReturnType<typeof healthRetrieve>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthRetrieve>>, TError, TData>> & Pick<
@@ -2760,21 +2773,21 @@ export function useHealthRetrieve<TData = Awaited<ReturnType<typeof healthRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> }
 /** Report whether the service and its database are reachable. */
 export function useHealthRetrieve<TData = Awaited<ReturnType<typeof healthRetrieve>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> }
 /** Report whether the service and its database are reachable. */
 export function useHealthRetrieve<TData = Awaited<ReturnType<typeof healthRetrieve>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof healthRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> } {
 
   const queryOptions = getHealthRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof healthRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2831,9 +2844,10 @@ export const measurementsList = async (params?: MeasurementsListParams, options?
 
 
 export const getMeasurementsListQueryKey = (params?: MeasurementsListParams,) => {
-    return [
+    const queryKey = [
     `/measurements`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof measurementsList>>, ErrorType<unknown>>;
     }
 
 
@@ -2852,7 +2866,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof measurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof measurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> }
 }
 
 export type MeasurementsListQueryResult = NonNullable<Awaited<ReturnType<typeof measurementsList>>>
@@ -2882,7 +2896,7 @@ export function useMeasurementsList<TData = Awaited<ReturnType<typeof measuremen
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> }
 /**
  * List the shared catalog of measurement types and their units.
  *
@@ -2906,7 +2920,7 @@ export function useMeasurementsList<TData = Awaited<ReturnType<typeof measuremen
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> }
 /**
  * List the shared catalog of measurement types and their units.
  *
@@ -2924,7 +2938,7 @@ export function useMeasurementsList<TData = Awaited<ReturnType<typeof measuremen
 export function useMeasurementsList<TData = Awaited<ReturnType<typeof measurementsList>>, TError = ErrorType<unknown>>(
  params?: MeasurementsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof measurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> }
 /**
  * List the shared catalog of measurement types and their units.
  *
@@ -2942,11 +2956,11 @@ export function useMeasurementsList<TData = Awaited<ReturnType<typeof measuremen
 export function useMeasurementsList<TData = Awaited<ReturnType<typeof measurementsList>>, TError = ErrorType<unknown>>(
  params?: MeasurementsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof measurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> } {
 
   const queryOptions = getMeasurementsListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3058,9 +3072,10 @@ export const measurementsRetrieve = async (measurementId: string, options?: Para
 
 
 export const getMeasurementsRetrieveQueryKey = (measurementId: string,) => {
-    return [
+    const queryKey = [
     `/measurements/${measurementId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -3079,7 +3094,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: measurementId !== null && measurementId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof measurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: measurementId !== null && measurementId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof measurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> }
 }
 
 export type MeasurementsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof measurementsRetrieve>>>
@@ -3096,7 +3111,7 @@ export function useMeasurementsRetrieve<TData = Awaited<ReturnType<typeof measur
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> }
 /** Return one measurement type. */
 export function useMeasurementsRetrieve<TData = Awaited<ReturnType<typeof measurementsRetrieve>>, TError = ErrorType<unknown>>(
  measurementId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof measurementsRetrieve>>, TError, TData>> & Pick<
@@ -3107,21 +3122,21 @@ export function useMeasurementsRetrieve<TData = Awaited<ReturnType<typeof measur
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> }
 /** Return one measurement type. */
 export function useMeasurementsRetrieve<TData = Awaited<ReturnType<typeof measurementsRetrieve>>, TError = ErrorType<unknown>>(
  measurementId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof measurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> }
 /** Return one measurement type. */
 export function useMeasurementsRetrieve<TData = Awaited<ReturnType<typeof measurementsRetrieve>>, TError = ErrorType<unknown>>(
  measurementId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof measurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> } {
 
   const queryOptions = getMeasurementsRetrieveQueryOptions(measurementId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof measurementsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3323,9 +3338,10 @@ export const meshesList = async (params?: MeshesListParams, options?: Parameters
 
 
 export const getMeshesListQueryKey = (params?: MeshesListParams,) => {
-    return [
+    const queryKey = [
     `/meshes`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesList>>, ErrorType<unknown>>;
     }
 
 
@@ -3344,7 +3360,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> }
 }
 
 export type MeshesListQueryResult = NonNullable<Awaited<ReturnType<typeof meshesList>>>
@@ -3373,7 +3389,7 @@ export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> }
 /**
  * List the meshes the caller may read, or every mesh for a superuser.
  *
@@ -3396,7 +3412,7 @@ export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> }
 /**
  * List the meshes the caller may read, or every mesh for a superuser.
  *
@@ -3413,7 +3429,7 @@ export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TE
 export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TError = ErrorType<unknown>>(
  params?: MeshesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> }
 /**
  * List the meshes the caller may read, or every mesh for a superuser.
  *
@@ -3430,11 +3446,11 @@ export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TE
 export function useMeshesList<TData = Awaited<ReturnType<typeof meshesList>>, TError = ErrorType<unknown>>(
  params?: MeshesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> } {
 
   const queryOptions = getMeshesListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3594,9 +3610,10 @@ export const meshesRetrieve = async (meshId: string, options?: Parameters<typeof
 
 
 export const getMeshesRetrieveQueryKey = (meshId: string,) => {
-    return [
+    const queryKey = [
     `/meshes/${meshId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -3615,7 +3632,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> }
 }
 
 export type MeshesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof meshesRetrieve>>>
@@ -3638,7 +3655,7 @@ export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> }
 /**
  * Return one mesh.
  *
@@ -3655,7 +3672,7 @@ export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> }
 /**
  * Return one mesh.
  *
@@ -3666,7 +3683,7 @@ export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrie
 export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrieve>>, TError = ErrorType<unknown>>(
  meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> }
 /**
  * Return one mesh.
  *
@@ -3677,11 +3694,11 @@ export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrie
 export function useMeshesRetrieve<TData = Awaited<ReturnType<typeof meshesRetrieve>>, TError = ErrorType<unknown>>(
  meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> } {
 
   const queryOptions = getMeshesRetrieveQueryOptions(meshId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3954,9 +3971,10 @@ export const meshesDevicesList = async (meshId: string,
 
 export const getMeshesDevicesListQueryKey = (meshId: string,
     params?: MeshesDevicesListParams,) => {
-    return [
+    const queryKey = [
     `/meshes/${meshId}/devices`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesDevicesList>>, ErrorType<unknown>>;
     }
 
 
@@ -3976,7 +3994,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesDevicesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesDevicesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> }
 }
 
 export type MeshesDevicesListQueryResult = NonNullable<Awaited<ReturnType<typeof meshesDevicesList>>>
@@ -4004,7 +4022,7 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> }
 /**
  * List every device registered on this mesh, gateways and nodes alike.
  *
@@ -4026,7 +4044,7 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> }
 /**
  * List every device registered on this mesh, gateways and nodes alike.
  *
@@ -4042,7 +4060,7 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
  meshId: string,
     params?: MeshesDevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDevicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> }
 /**
  * List every device registered on this mesh, gateways and nodes alike.
  *
@@ -4058,11 +4076,11 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
  meshId: string,
     params?: MeshesDevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDevicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> } {
 
   const queryOptions = getMeshesDevicesListQueryOptions(meshId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDevicesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4125,9 +4143,10 @@ export const meshesLinksList = async (meshId: string,
 
 export const getMeshesLinksListQueryKey = (meshId: string,
     params?: MeshesLinksListParams,) => {
-    return [
+    const queryKey = [
     `/meshes/${meshId}/links`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesLinksList>>, ErrorType<unknown>>;
     }
 
 
@@ -4147,7 +4166,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesLinksList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesLinksList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> }
 }
 
 export type MeshesLinksListQueryResult = NonNullable<Awaited<ReturnType<typeof meshesLinksList>>>
@@ -4181,7 +4200,7 @@ export function useMeshesLinksList<TData = Awaited<ReturnType<typeof meshesLinks
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> }
 /**
  * List the radio links heard on this mesh, longest first.
  *
@@ -4209,7 +4228,7 @@ export function useMeshesLinksList<TData = Awaited<ReturnType<typeof meshesLinks
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> }
 /**
  * List the radio links heard on this mesh, longest first.
  *
@@ -4231,7 +4250,7 @@ export function useMeshesLinksList<TData = Awaited<ReturnType<typeof meshesLinks
  meshId: string,
     params?: MeshesLinksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesLinksList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> }
 /**
  * List the radio links heard on this mesh, longest first.
  *
@@ -4253,11 +4272,11 @@ export function useMeshesLinksList<TData = Awaited<ReturnType<typeof meshesLinks
  meshId: string,
     params?: MeshesLinksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesLinksList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> } {
 
   const queryOptions = getMeshesLinksListQueryOptions(meshId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesLinksList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4420,9 +4439,10 @@ export const meshesTraceroutesList = async (meshId: string,
 
 export const getMeshesTraceroutesListQueryKey = (meshId: string,
     params?: MeshesTraceroutesListParams,) => {
-    return [
+    const queryKey = [
     `/meshes/${meshId}/traceroutes`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, ErrorType<unknown>>;
     }
 
 
@@ -4442,7 +4462,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesTraceroutesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesTraceroutesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> }
 }
 
 export type MeshesTraceroutesListQueryResult = NonNullable<Awaited<ReturnType<typeof meshesTraceroutesList>>>
@@ -4476,7 +4496,7 @@ export function useMeshesTraceroutesList<TData = Awaited<ReturnType<typeof meshe
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> }
 /**
  * List the traceroutes heard on this mesh, newest first.
  *
@@ -4504,7 +4524,7 @@ export function useMeshesTraceroutesList<TData = Awaited<ReturnType<typeof meshe
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> }
 /**
  * List the traceroutes heard on this mesh, newest first.
  *
@@ -4526,7 +4546,7 @@ export function useMeshesTraceroutesList<TData = Awaited<ReturnType<typeof meshe
  meshId: string,
     params?: MeshesTraceroutesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesTraceroutesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> }
 /**
  * List the traceroutes heard on this mesh, newest first.
  *
@@ -4548,11 +4568,11 @@ export function useMeshesTraceroutesList<TData = Awaited<ReturnType<typeof meshe
  meshId: string,
     params?: MeshesTraceroutesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesTraceroutesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> } {
 
   const queryOptions = getMeshesTraceroutesListQueryOptions(meshId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTraceroutesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4607,9 +4627,10 @@ export const meshesTermsRetrieve = async (params?: MeshesTermsRetrieveParams, op
 
 
 export const getMeshesTermsRetrieveQueryKey = (params?: MeshesTermsRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/meshes/terms`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -4628,7 +4649,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> }
 }
 
 export type MeshesTermsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof meshesTermsRetrieve>>>
@@ -4656,7 +4677,7 @@ export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesT
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> }
 /**
  * Return the terms an owner accepts to create a mesh on the default broker.
  *
@@ -4678,7 +4699,7 @@ export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesT
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> }
 /**
  * Return the terms an owner accepts to create a mesh on the default broker.
  *
@@ -4694,7 +4715,7 @@ export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesT
 export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: MeshesTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> }
 /**
  * Return the terms an owner accepts to create a mesh on the default broker.
  *
@@ -4710,11 +4731,11 @@ export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesT
 export function useMeshesTermsRetrieve<TData = Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: MeshesTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> } {
 
   const queryOptions = getMeshesTermsRetrieveQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesTermsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4753,9 +4774,10 @@ export const metricsRetrieve = async ( options?: Parameters<typeof apiFetch>[1])
 
 
 export const getMetricsRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/metrics`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof metricsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -4774,7 +4796,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof metricsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof metricsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> }
 }
 
 export type MetricsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof metricsRetrieve>>>
@@ -4791,7 +4813,7 @@ export function useMetricsRetrieve<TData = Awaited<ReturnType<typeof metricsRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> }
 /** Return totals for registered owners, meshes, devices and active gateways. */
 export function useMetricsRetrieve<TData = Awaited<ReturnType<typeof metricsRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof metricsRetrieve>>, TError, TData>> & Pick<
@@ -4802,21 +4824,21 @@ export function useMetricsRetrieve<TData = Awaited<ReturnType<typeof metricsRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> }
 /** Return totals for registered owners, meshes, devices and active gateways. */
 export function useMetricsRetrieve<TData = Awaited<ReturnType<typeof metricsRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof metricsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> }
 /** Return totals for registered owners, meshes, devices and active gateways. */
 export function useMetricsRetrieve<TData = Awaited<ReturnType<typeof metricsRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof metricsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> } {
 
   const queryOptions = getMetricsRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof metricsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4865,9 +4887,10 @@ export const operatorRequestsList = async (params?: OperatorRequestsListParams, 
 
 
 export const getOperatorRequestsListQueryKey = (params?: OperatorRequestsListParams,) => {
-    return [
+    const queryKey = [
     `/operator-requests`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof operatorRequestsList>>, ErrorType<unknown>>;
     }
 
 
@@ -4886,7 +4909,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> }
 }
 
 export type OperatorRequestsListQueryResult = NonNullable<Awaited<ReturnType<typeof operatorRequestsList>>>
@@ -4908,7 +4931,7 @@ export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operat
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> }
 /**
  * List operator requests, newest first. Superusers only.
  *
@@ -4924,7 +4947,7 @@ export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operat
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> }
 /**
  * List operator requests, newest first. Superusers only.
  *
@@ -4934,7 +4957,7 @@ export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operat
 export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operatorRequestsList>>, TError = ErrorType<unknown>>(
  params?: OperatorRequestsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> }
 /**
  * List operator requests, newest first. Superusers only.
  *
@@ -4944,11 +4967,11 @@ export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operat
 export function useOperatorRequestsList<TData = Awaited<ReturnType<typeof operatorRequestsList>>, TError = ErrorType<unknown>>(
  params?: OperatorRequestsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> } {
 
   const queryOptions = getOperatorRequestsListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -4987,9 +5010,10 @@ export const operatorRequestsRetrieve = async (requestId: string, options?: Para
 
 
 export const getOperatorRequestsRetrieveQueryKey = (requestId: string,) => {
-    return [
+    const queryKey = [
     `/operator-requests/${requestId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -5008,7 +5032,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: requestId !== null && requestId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: requestId !== null && requestId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> }
 }
 
 export type OperatorRequestsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof operatorRequestsRetrieve>>>
@@ -5025,7 +5049,7 @@ export function useOperatorRequestsRetrieve<TData = Awaited<ReturnType<typeof op
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> }
 /** Return one operator request. Superusers only. */
 export function useOperatorRequestsRetrieve<TData = Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError = ErrorType<unknown>>(
  requestId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError, TData>> & Pick<
@@ -5036,21 +5060,21 @@ export function useOperatorRequestsRetrieve<TData = Awaited<ReturnType<typeof op
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> }
 /** Return one operator request. Superusers only. */
 export function useOperatorRequestsRetrieve<TData = Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError = ErrorType<unknown>>(
  requestId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> }
 /** Return one operator request. Superusers only. */
 export function useOperatorRequestsRetrieve<TData = Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError = ErrorType<unknown>>(
  requestId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> } {
 
   const queryOptions = getOperatorRequestsRetrieveQueryOptions(requestId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof operatorRequestsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -5184,9 +5208,10 @@ export const ownersList = async ( options?: Parameters<typeof apiFetch>[1]): Pro
 
 
 export const getOwnersListQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersList>>, ErrorType<unknown>>;
     }
 
 
@@ -5205,7 +5230,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> }
 }
 
 export type OwnersListQueryResult = NonNullable<Awaited<ReturnType<typeof ownersList>>>
@@ -5229,7 +5254,7 @@ export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> }
 /**
  * List registered owners.
  *
@@ -5247,7 +5272,7 @@ export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> }
 /**
  * List registered owners.
  *
@@ -5259,7 +5284,7 @@ export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TE
 export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> }
 /**
  * List registered owners.
  *
@@ -5271,11 +5296,11 @@ export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TE
 export function useOwnersList<TData = Awaited<ReturnType<typeof ownersList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> } {
 
   const queryOptions = getOwnersListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -5424,9 +5449,10 @@ export const ownersRetrieve = async (ownerId: string, options?: Parameters<typeo
 
 
 export const getOwnersRetrieveQueryKey = (ownerId: string,) => {
-    return [
+    const queryKey = [
     `/owners/${ownerId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -5445,7 +5471,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: ownerId !== null && ownerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: ownerId !== null && ownerId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> }
 }
 
 export type OwnersRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersRetrieve>>>
@@ -5467,7 +5493,7 @@ export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> }
 /**
  * Return one owner.
  *
@@ -5483,7 +5509,7 @@ export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrie
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> }
 /**
  * Return one owner.
  *
@@ -5493,7 +5519,7 @@ export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrie
 export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrieve>>, TError = ErrorType<unknown>>(
  ownerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> }
 /**
  * Return one owner.
  *
@@ -5503,11 +5529,11 @@ export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrie
 export function useOwnersRetrieve<TData = Awaited<ReturnType<typeof ownersRetrieve>>, TError = ErrorType<unknown>>(
  ownerId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> } {
 
   const queryOptions = getOwnersRetrieveQueryOptions(ownerId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -5720,9 +5746,10 @@ export const ownersCsrfCookieRetrieve = async ( options?: Parameters<typeof apiF
 
 
 export const getOwnersCsrfCookieRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners/csrf-cookie`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -5741,7 +5768,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> }
 }
 
 export type OwnersCsrfCookieRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>>
@@ -5758,7 +5785,7 @@ export function useOwnersCsrfCookieRetrieve<TData = Awaited<ReturnType<typeof ow
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> }
 /** Set the CSRF cookie a browser client needs before logging in. */
 export function useOwnersCsrfCookieRetrieve<TData = Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError, TData>> & Pick<
@@ -5769,21 +5796,21 @@ export function useOwnersCsrfCookieRetrieve<TData = Awaited<ReturnType<typeof ow
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> }
 /** Set the CSRF cookie a browser client needs before logging in. */
 export function useOwnersCsrfCookieRetrieve<TData = Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> }
 /** Set the CSRF cookie a browser client needs before logging in. */
 export function useOwnersCsrfCookieRetrieve<TData = Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> } {
 
   const queryOptions = getOwnersCsrfCookieRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersCsrfCookieRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -5980,9 +6007,10 @@ export const ownersMeRetrieve = async ( options?: Parameters<typeof apiFetch>[1]
 
 
 export const getOwnersMeRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners/me`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -6001,7 +6029,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> }
 }
 
 export type OwnersMeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersMeRetrieve>>>
@@ -6018,7 +6046,7 @@ export function useOwnersMeRetrieve<TData = Awaited<ReturnType<typeof ownersMeRe
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> }
 /** Return the authenticated owner's own record. */
 export function useOwnersMeRetrieve<TData = Awaited<ReturnType<typeof ownersMeRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeRetrieve>>, TError, TData>> & Pick<
@@ -6029,21 +6057,21 @@ export function useOwnersMeRetrieve<TData = Awaited<ReturnType<typeof ownersMeRe
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> }
 /** Return the authenticated owner's own record. */
 export function useOwnersMeRetrieve<TData = Awaited<ReturnType<typeof ownersMeRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> }
 /** Return the authenticated owner's own record. */
 export function useOwnersMeRetrieve<TData = Awaited<ReturnType<typeof ownersMeRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> } {
 
   const queryOptions = getOwnersMeRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -6364,9 +6392,10 @@ export const ownersMeDevicesRetrieve = async ( options?: Parameters<typeof apiFe
 
 
 export const getOwnersMeDevicesRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners/me/devices`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -6385,7 +6414,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
 }
 
 export type OwnersMeDevicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>>
@@ -6402,7 +6431,7 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
 /** List the devices the authenticated owner may access. */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
@@ -6413,21 +6442,21 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
 /** List the devices the authenticated owner may access. */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
 /** List the devices the authenticated owner may access. */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> } {
 
   const queryOptions = getOwnersMeDevicesRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -6471,9 +6500,10 @@ export const ownersMeGatewayBrokerRetrieve = async ( options?: Parameters<typeof
 
 
 export const getOwnersMeGatewayBrokerRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners/me/gateway-broker`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, ErrorType<void>>;
     }
 
 
@@ -6492,7 +6522,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> }
 }
 
 export type OwnersMeGatewayBrokerRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>>
@@ -6516,7 +6546,7 @@ export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> }
 /**
  * Return the MQTT broker and login a gateway uses to send its mesh's traffic here.
  *
@@ -6534,7 +6564,7 @@ export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> }
 /**
  * Return the MQTT broker and login a gateway uses to send its mesh's traffic here.
  *
@@ -6546,7 +6576,7 @@ export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<type
 export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> }
 /**
  * Return the MQTT broker and login a gateway uses to send its mesh's traffic here.
  *
@@ -6558,11 +6588,11 @@ export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<type
 export function useOwnersMeGatewayBrokerRetrieve<TData = Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError = ErrorType<void>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> } {
 
   const queryOptions = getOwnersMeGatewayBrokerRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeGatewayBrokerRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -6601,9 +6631,10 @@ export const ownersMeOperatorRequestRetrieve = async ( options?: Parameters<type
 
 
 export const getOwnersMeOperatorRequestRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/owners/me/operator-request`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -6622,7 +6653,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> }
 }
 
 export type OwnersMeOperatorRequestRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>>
@@ -6639,7 +6670,7 @@ export function useOwnersMeOperatorRequestRetrieve<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> }
 /** Return the caller's most recent operator request and its status. */
 export function useOwnersMeOperatorRequestRetrieve<TData = Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError, TData>> & Pick<
@@ -6650,21 +6681,21 @@ export function useOwnersMeOperatorRequestRetrieve<TData = Awaited<ReturnType<ty
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> }
 /** Return the caller's most recent operator request and its status. */
 export function useOwnersMeOperatorRequestRetrieve<TData = Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> }
 /** Return the caller's most recent operator request and its status. */
 export function useOwnersMeOperatorRequestRetrieve<TData = Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> } {
 
   const queryOptions = getOwnersMeOperatorRequestRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeOperatorRequestRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -7224,9 +7255,10 @@ export const ownersVerifyEmailRetrieve = async (params: OwnersVerifyEmailRetriev
 
 
 export const getOwnersVerifyEmailRetrieveQueryKey = (params?: OwnersVerifyEmailRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/owners/verify-email`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -7245,7 +7277,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> }
 }
 
 export type OwnersVerifyEmailRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>>
@@ -7262,7 +7294,7 @@ export function useOwnersVerifyEmailRetrieve<TData = Awaited<ReturnType<typeof o
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> }
 /** Confirm an owner's email address using the token from the verification link. */
 export function useOwnersVerifyEmailRetrieve<TData = Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError = ErrorType<unknown>>(
  params: OwnersVerifyEmailRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError, TData>> & Pick<
@@ -7273,21 +7305,21 @@ export function useOwnersVerifyEmailRetrieve<TData = Awaited<ReturnType<typeof o
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> }
 /** Confirm an owner's email address using the token from the verification link. */
 export function useOwnersVerifyEmailRetrieve<TData = Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError = ErrorType<unknown>>(
  params: OwnersVerifyEmailRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> }
 /** Confirm an owner's email address using the token from the verification link. */
 export function useOwnersVerifyEmailRetrieve<TData = Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError = ErrorType<unknown>>(
  params: OwnersVerifyEmailRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> } {
 
   const queryOptions = getOwnersVerifyEmailRetrieveQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersVerifyEmailRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -7336,9 +7368,10 @@ export const postprocessingBackfillsList = async (params?: PostprocessingBackfil
 
 
 export const getPostprocessingBackfillsListQueryKey = (params?: PostprocessingBackfillsListParams,) => {
-    return [
+    const queryKey = [
     `/postprocessing-backfills`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, ErrorType<unknown>>;
     }
 
 
@@ -7357,7 +7390,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> }
 }
 
 export type PostprocessingBackfillsListQueryResult = NonNullable<Awaited<ReturnType<typeof postprocessingBackfillsList>>>
@@ -7379,7 +7412,7 @@ export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> }
 /**
  * List backfills across every device, oldest first. Superusers only.
  *
@@ -7395,7 +7428,7 @@ export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> }
 /**
  * List backfills across every device, oldest first. Superusers only.
  *
@@ -7405,7 +7438,7 @@ export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof
 export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError = ErrorType<unknown>>(
  params?: PostprocessingBackfillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> }
 /**
  * List backfills across every device, oldest first. Superusers only.
  *
@@ -7415,11 +7448,11 @@ export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof
 export function usePostprocessingBackfillsList<TData = Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError = ErrorType<unknown>>(
  params?: PostprocessingBackfillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> } {
 
   const queryOptions = getPostprocessingBackfillsListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBackfillsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -7637,9 +7670,10 @@ export const postprocessingBlueprintsList = async (params?: PostprocessingBluepr
 
 
 export const getPostprocessingBlueprintsListQueryKey = (params?: PostprocessingBlueprintsListParams,) => {
-    return [
+    const queryKey = [
     `/postprocessing-blueprints`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, ErrorType<unknown>>;
     }
 
 
@@ -7658,7 +7692,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> }
 }
 
 export type PostprocessingBlueprintsListQueryResult = NonNullable<Awaited<ReturnType<typeof postprocessingBlueprintsList>>>
@@ -7682,7 +7716,7 @@ export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeo
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> }
 /**
  * List the postprocessing blueprints the caller may use: their own and public ones.
  *
@@ -7700,7 +7734,7 @@ export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeo
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> }
 /**
  * List the postprocessing blueprints the caller may use: their own and public ones.
  *
@@ -7712,7 +7746,7 @@ export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeo
 export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError = ErrorType<unknown>>(
  params?: PostprocessingBlueprintsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> }
 /**
  * List the postprocessing blueprints the caller may use: their own and public ones.
  *
@@ -7724,11 +7758,11 @@ export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeo
 export function usePostprocessingBlueprintsList<TData = Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError = ErrorType<unknown>>(
  params?: PostprocessingBlueprintsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> } {
 
   const queryOptions = getPostprocessingBlueprintsListQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -7870,9 +7904,10 @@ export const postprocessingBlueprintsRetrieve = async (blueprintId: string, opti
 
 
 export const getPostprocessingBlueprintsRetrieveQueryKey = (blueprintId: string,) => {
-    return [
+    const queryKey = [
     `/postprocessing-blueprints/${blueprintId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -7891,7 +7926,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> }
 }
 
 export type PostprocessingBlueprintsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>>
@@ -7908,7 +7943,7 @@ export function usePostprocessingBlueprintsRetrieve<TData = Awaited<ReturnType<t
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> }
 /** Return one postprocessing blueprint and its latest version. */
 export function usePostprocessingBlueprintsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError, TData>> & Pick<
@@ -7919,21 +7954,21 @@ export function usePostprocessingBlueprintsRetrieve<TData = Awaited<ReturnType<t
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> }
 /** Return one postprocessing blueprint and its latest version. */
 export function usePostprocessingBlueprintsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> }
 /** Return one postprocessing blueprint and its latest version. */
 export function usePostprocessingBlueprintsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> } {
 
   const queryOptions = getPostprocessingBlueprintsRetrieveQueryOptions(blueprintId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8132,9 +8167,10 @@ export const postprocessingBlueprintsVersionsList = async (blueprintId: string, 
 
 
 export const getPostprocessingBlueprintsVersionsListQueryKey = (blueprintId: string,) => {
-    return [
+    const queryKey = [
     `/postprocessing-blueprints/${blueprintId}/versions`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, ErrorType<unknown>>;
     }
 
 
@@ -8153,7 +8189,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> }
 }
 
 export type PostprocessingBlueprintsVersionsListQueryResult = NonNullable<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>>
@@ -8170,7 +8206,7 @@ export function usePostprocessingBlueprintsVersionsList<TData = Awaited<ReturnTy
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> }
 /** List every version of a blueprint, oldest first. */
 export function usePostprocessingBlueprintsVersionsList<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError, TData>> & Pick<
@@ -8181,21 +8217,21 @@ export function usePostprocessingBlueprintsVersionsList<TData = Awaited<ReturnTy
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> }
 /** List every version of a blueprint, oldest first. */
 export function usePostprocessingBlueprintsVersionsList<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> }
 /** List every version of a blueprint, oldest first. */
 export function usePostprocessingBlueprintsVersionsList<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError = ErrorType<unknown>>(
  blueprintId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> } {
 
   const queryOptions = getPostprocessingBlueprintsVersionsListQueryOptions(blueprintId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8333,9 +8369,10 @@ export const postprocessingBlueprintsVersionsRetrieve = async (blueprintId: stri
 
 export const getPostprocessingBlueprintsVersionsRetrieveQueryKey = (blueprintId: string,
     number: number,) => {
-    return [
+    const queryKey = [
     `/postprocessing-blueprints/${blueprintId}/versions/${number}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -8355,7 +8392,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined && number !== null && number !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: blueprintId !== null && blueprintId !== undefined && number !== null && number !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> }
 }
 
 export type PostprocessingBlueprintsVersionsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>>
@@ -8373,7 +8410,7 @@ export function usePostprocessingBlueprintsVersionsRetrieve<TData = Awaited<Retu
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> }
 /** Return one version of a blueprint and its steps. */
 export function usePostprocessingBlueprintsVersionsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string,
@@ -8385,23 +8422,23 @@ export function usePostprocessingBlueprintsVersionsRetrieve<TData = Awaited<Retu
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> }
 /** Return one version of a blueprint and its steps. */
 export function usePostprocessingBlueprintsVersionsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string,
     number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> }
 /** Return one version of a blueprint and its steps. */
 export function usePostprocessingBlueprintsVersionsRetrieve<TData = Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError = ErrorType<unknown>>(
  blueprintId: string,
     number: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> } {
 
   const queryOptions = getPostprocessingBlueprintsVersionsRetrieveQueryOptions(blueprintId,number,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof postprocessingBlueprintsVersionsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8445,9 +8482,10 @@ export const protocolsList = async ( options?: Parameters<typeof apiFetch>[1]): 
 
 
 export const getProtocolsListQueryKey = () => {
-    return [
+    const queryKey = [
     `/protocols`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof protocolsList>>, ErrorType<unknown>>;
     }
 
 
@@ -8466,7 +8504,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof protocolsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof protocolsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> }
 }
 
 export type ProtocolsListQueryResult = NonNullable<Awaited<ReturnType<typeof protocolsList>>>
@@ -8490,7 +8528,7 @@ export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> }
 /**
  * Return the Meshtastic protocol versions a mesh can be declared on, oldest first.
  *
@@ -8508,7 +8546,7 @@ export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> }
 /**
  * Return the Meshtastic protocol versions a mesh can be declared on, oldest first.
  *
@@ -8520,7 +8558,7 @@ export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList
 export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof protocolsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> }
 /**
  * Return the Meshtastic protocol versions a mesh can be declared on, oldest first.
  *
@@ -8532,11 +8570,11 @@ export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList
 export function useProtocolsList<TData = Awaited<ReturnType<typeof protocolsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof protocolsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> } {
 
   const queryOptions = getProtocolsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof protocolsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8594,9 +8632,10 @@ export const readingsArchiveMeshesRetrieve = async (meshId: string,
 
 export const getReadingsArchiveMeshesRetrieveQueryKey = (meshId: string,
     params?: ReadingsArchiveMeshesRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/archive/meshes/${meshId}`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -8616,7 +8655,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> }
 }
 
 export type ReadingsArchiveMeshesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>>
@@ -8645,7 +8684,7 @@ export function useReadingsArchiveMeshesRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> }
 /**
  * List the hourly Parquet files archived for a mesh, oldest first.
  *
@@ -8668,7 +8707,7 @@ export function useReadingsArchiveMeshesRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> }
 /**
  * List the hourly Parquet files archived for a mesh, oldest first.
  *
@@ -8685,7 +8724,7 @@ export function useReadingsArchiveMeshesRetrieve<TData = Awaited<ReturnType<type
  meshId: string,
     params?: ReadingsArchiveMeshesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> }
 /**
  * List the hourly Parquet files archived for a mesh, oldest first.
  *
@@ -8702,11 +8741,11 @@ export function useReadingsArchiveMeshesRetrieve<TData = Awaited<ReturnType<type
  meshId: string,
     params?: ReadingsArchiveMeshesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> } {
 
   const queryOptions = getReadingsArchiveMeshesRetrieveQueryOptions(meshId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8842,9 +8881,10 @@ export const readingsArchiveMeshesPartitionsRetrieve = async (meshId: string,
 export const getReadingsArchiveMeshesPartitionsRetrieveQueryKey = (meshId: string,
     day: string,
     hour: number,) => {
-    return [
+    const queryKey = [
     `/readings/archive/meshes/${meshId}/partitions/${day}/${hour}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, ErrorType<void>>;
     }
 
 
@@ -8865,7 +8905,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && day !== null && day !== undefined && hour !== null && hour !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && day !== null && day !== undefined && hour !== null && hour !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> }
 }
 
 export type ReadingsArchiveMeshesPartitionsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>>
@@ -8891,7 +8931,7 @@ export function useReadingsArchiveMeshesPartitionsRetrieve<TData = Awaited<Retur
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> }
 /**
  * Download one hour of a mesh's archive as a Parquet file.
  *
@@ -8911,7 +8951,7 @@ export function useReadingsArchiveMeshesPartitionsRetrieve<TData = Awaited<Retur
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> }
 /**
  * Download one hour of a mesh's archive as a Parquet file.
  *
@@ -8925,7 +8965,7 @@ export function useReadingsArchiveMeshesPartitionsRetrieve<TData = Awaited<Retur
     day: string,
     hour: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> }
 /**
  * Download one hour of a mesh's archive as a Parquet file.
  *
@@ -8939,11 +8979,11 @@ export function useReadingsArchiveMeshesPartitionsRetrieve<TData = Awaited<Retur
     day: string,
     hour: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> } {
 
   const queryOptions = getReadingsArchiveMeshesPartitionsRetrieveQueryOptions(meshId,day,hour,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsArchiveMeshesPartitionsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -8998,9 +9038,10 @@ export const readingsDevicesRetrieve = async (deviceUuid: string,
 
 export const getReadingsDevicesRetrieveQueryKey = (deviceUuid: string,
     params?: ReadingsDevicesRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/devices/${deviceUuid}`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -9020,7 +9061,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> }
 }
 
 export type ReadingsDevicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsDevicesRetrieve>>>
@@ -9046,7 +9087,7 @@ export function useReadingsDevicesRetrieve<TData = Awaited<ReturnType<typeof rea
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> }
 /**
  * Readings over a time range, addressed by the device's registration ID.
  *
@@ -9066,7 +9107,7 @@ export function useReadingsDevicesRetrieve<TData = Awaited<ReturnType<typeof rea
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> }
 /**
  * Readings over a time range, addressed by the device's registration ID.
  *
@@ -9080,7 +9121,7 @@ export function useReadingsDevicesRetrieve<TData = Awaited<ReturnType<typeof rea
  deviceUuid: string,
     params?: ReadingsDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> }
 /**
  * Readings over a time range, addressed by the device's registration ID.
  *
@@ -9094,11 +9135,11 @@ export function useReadingsDevicesRetrieve<TData = Awaited<ReturnType<typeof rea
  deviceUuid: string,
     params?: ReadingsDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> } {
 
   const queryOptions = getReadingsDevicesRetrieveQueryOptions(deviceUuid,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9150,9 +9191,10 @@ export const readingsDevicesLatestRetrieve = async (deviceUuid: string,
 
 export const getReadingsDevicesLatestRetrieveQueryKey = (deviceUuid: string,
     params?: ReadingsDevicesLatestRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/devices/${deviceUuid}/latest`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -9172,7 +9214,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> }
 }
 
 export type ReadingsDevicesLatestRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>>
@@ -9195,7 +9237,7 @@ export function useReadingsDevicesLatestRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> }
 /**
  * Most recent readings, addressed by the device's registration ID.
  *
@@ -9212,7 +9254,7 @@ export function useReadingsDevicesLatestRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> }
 /**
  * Most recent readings, addressed by the device's registration ID.
  *
@@ -9223,7 +9265,7 @@ export function useReadingsDevicesLatestRetrieve<TData = Awaited<ReturnType<type
  deviceUuid: string,
     params?: ReadingsDevicesLatestRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> }
 /**
  * Most recent readings, addressed by the device's registration ID.
  *
@@ -9234,11 +9276,11 @@ export function useReadingsDevicesLatestRetrieve<TData = Awaited<ReturnType<type
  deviceUuid: string,
     params?: ReadingsDevicesLatestRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> } {
 
   const queryOptions = getReadingsDevicesLatestRetrieveQueryOptions(deviceUuid,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesLatestRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9287,9 +9329,10 @@ export const readingsDevicesQualityRetrieve = async (deviceUuid: string,
 
 export const getReadingsDevicesQualityRetrieveQueryKey = (deviceUuid: string,
     params?: ReadingsDevicesQualityRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/devices/${deviceUuid}/quality`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -9309,7 +9352,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> }
 }
 
 export type ReadingsDevicesQualityRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>>
@@ -9327,7 +9370,7 @@ export function useReadingsDevicesQualityRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> }
 /** Data-quality figures for a device, addressed by its registration ID. */
 export function useReadingsDevicesQualityRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
@@ -9339,23 +9382,23 @@ export function useReadingsDevicesQualityRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> }
 /** Data-quality figures for a device, addressed by its registration ID. */
 export function useReadingsDevicesQualityRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     params?: ReadingsDevicesQualityRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> }
 /** Data-quality figures for a device, addressed by its registration ID. */
 export function useReadingsDevicesQualityRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError = ErrorType<unknown>>(
  deviceUuid: string,
     params?: ReadingsDevicesQualityRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> } {
 
   const queryOptions = getReadingsDevicesQualityRetrieveQueryOptions(deviceUuid,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesQualityRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9424,9 +9467,10 @@ export const readingsDevicesTrafficRetrieve = async (deviceUuid: string,
 
 export const getReadingsDevicesTrafficRetrieveQueryKey = (deviceUuid: string,
     params?: ReadingsDevicesTrafficRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/devices/${deviceUuid}/traffic`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -9446,7 +9490,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> }
 }
 
 export type ReadingsDevicesTrafficRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>>
@@ -9486,7 +9530,7 @@ export function useReadingsDevicesTrafficRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -9520,7 +9564,7 @@ export function useReadingsDevicesTrafficRetrieve<TData = Awaited<ReturnType<typ
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -9548,7 +9592,7 @@ export function useReadingsDevicesTrafficRetrieve<TData = Awaited<ReturnType<typ
  deviceUuid: string,
     params?: ReadingsDevicesTrafficRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -9576,11 +9620,11 @@ export function useReadingsDevicesTrafficRetrieve<TData = Awaited<ReturnType<typ
  deviceUuid: string,
     params?: ReadingsDevicesTrafficRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> } {
 
   const queryOptions = getReadingsDevicesTrafficRetrieveQueryOptions(deviceUuid,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesTrafficRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9623,9 +9667,10 @@ export const readingsExportsList = async ( options?: Parameters<typeof apiFetch>
 
 
 export const getReadingsExportsListQueryKey = () => {
-    return [
+    const queryKey = [
     `/readings/exports`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsExportsList>>, ErrorType<unknown>>;
     }
 
 
@@ -9644,7 +9689,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsExportsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsExportsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> }
 }
 
 export type ReadingsExportsListQueryResult = NonNullable<Awaited<ReturnType<typeof readingsExportsList>>>
@@ -9667,7 +9712,7 @@ export function useReadingsExportsList<TData = Awaited<ReturnType<typeof reading
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> }
 /**
  * List the caller's exports of every mesh from the last 30 days, newest first.
  *
@@ -9684,7 +9729,7 @@ export function useReadingsExportsList<TData = Awaited<ReturnType<typeof reading
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> }
 /**
  * List the caller's exports of every mesh from the last 30 days, newest first.
  *
@@ -9695,7 +9740,7 @@ export function useReadingsExportsList<TData = Awaited<ReturnType<typeof reading
 export function useReadingsExportsList<TData = Awaited<ReturnType<typeof readingsExportsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsExportsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> }
 /**
  * List the caller's exports of every mesh from the last 30 days, newest first.
  *
@@ -9706,11 +9751,11 @@ export function useReadingsExportsList<TData = Awaited<ReturnType<typeof reading
 export function useReadingsExportsList<TData = Awaited<ReturnType<typeof readingsExportsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsExportsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> } {
 
   const queryOptions = getReadingsExportsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9752,9 +9797,10 @@ export const readingsMeshesExportsList = async (meshId: string, options?: Parame
 
 
 export const getReadingsMeshesExportsListQueryKey = (meshId: string,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/exports`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, ErrorType<unknown>>;
     }
 
 
@@ -9773,7 +9819,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> }
 }
 
 export type ReadingsMeshesExportsListQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesExportsList>>>
@@ -9795,7 +9841,7 @@ export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof r
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> }
 /**
  * List the caller's exports of a mesh from the last 30 days, newest first.
  *
@@ -9811,7 +9857,7 @@ export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof r
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> }
 /**
  * List the caller's exports of a mesh from the last 30 days, newest first.
  *
@@ -9821,7 +9867,7 @@ export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof r
 export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError = ErrorType<unknown>>(
  meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> }
 /**
  * List the caller's exports of a mesh from the last 30 days, newest first.
  *
@@ -9831,11 +9877,11 @@ export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof r
 export function useReadingsMeshesExportsList<TData = Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError = ErrorType<unknown>>(
  meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> } {
 
   const queryOptions = getReadingsMeshesExportsListQueryOptions(meshId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -9986,9 +10032,10 @@ export const readingsMeshesExportsRetrieve = async (meshId: string,
 
 export const getReadingsMeshesExportsRetrieveQueryKey = (meshId: string,
     exportId: string,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/exports/${exportId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -10008,7 +10055,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && exportId !== null && exportId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && exportId !== null && exportId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesExportsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>>
@@ -10031,7 +10078,7 @@ export function useReadingsMeshesExportsRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> }
 /**
  * Return one of the caller's exports: its status, progress in days and, once ready, a download link.
  *
@@ -10048,7 +10095,7 @@ export function useReadingsMeshesExportsRetrieve<TData = Awaited<ReturnType<type
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> }
 /**
  * Return one of the caller's exports: its status, progress in days and, once ready, a download link.
  *
@@ -10059,7 +10106,7 @@ export function useReadingsMeshesExportsRetrieve<TData = Awaited<ReturnType<type
  meshId: string,
     exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> }
 /**
  * Return one of the caller's exports: its status, progress in days and, once ready, a download link.
  *
@@ -10070,11 +10117,11 @@ export function useReadingsMeshesExportsRetrieve<TData = Awaited<ReturnType<type
  meshId: string,
     exportId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesExportsRetrieveQueryOptions(meshId,exportId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesExportsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -10147,9 +10194,10 @@ export const readingsMeshesNodesRetrieve = async (meshId: string,
 export const getReadingsMeshesNodesRetrieveQueryKey = (meshId: string,
     nodeId: number,
     params?: ReadingsMeshesNodesRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/nodes/${nodeId}`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -10170,7 +10218,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesNodesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>>
@@ -10212,7 +10260,7 @@ export function useReadingsMeshesNodesRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> }
 /**
  * Return a device's readings for one measurement over a time range.
  *
@@ -10248,7 +10296,7 @@ export function useReadingsMeshesNodesRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> }
 /**
  * Return a device's readings for one measurement over a time range.
  *
@@ -10278,7 +10326,7 @@ export function useReadingsMeshesNodesRetrieve<TData = Awaited<ReturnType<typeof
     nodeId: number,
     params?: ReadingsMeshesNodesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> }
 /**
  * Return a device's readings for one measurement over a time range.
  *
@@ -10308,11 +10356,11 @@ export function useReadingsMeshesNodesRetrieve<TData = Awaited<ReturnType<typeof
     nodeId: number,
     params?: ReadingsMeshesNodesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesNodesRetrieveQueryOptions(meshId,nodeId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -10374,9 +10422,10 @@ export const readingsMeshesNodesLatestRetrieve = async (meshId: string,
 export const getReadingsMeshesNodesLatestRetrieveQueryKey = (meshId: string,
     nodeId: number,
     params?: ReadingsMeshesNodesLatestRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/nodes/${nodeId}/latest`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -10397,7 +10446,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesNodesLatestRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>>
@@ -10428,7 +10477,7 @@ export function useReadingsMeshesNodesLatestRetrieve<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> }
 /**
  * Return a device's most recent readings.
  *
@@ -10453,7 +10502,7 @@ export function useReadingsMeshesNodesLatestRetrieve<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> }
 /**
  * Return a device's most recent readings.
  *
@@ -10472,7 +10521,7 @@ export function useReadingsMeshesNodesLatestRetrieve<TData = Awaited<ReturnType<
     nodeId: number,
     params?: ReadingsMeshesNodesLatestRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> }
 /**
  * Return a device's most recent readings.
  *
@@ -10491,11 +10540,11 @@ export function useReadingsMeshesNodesLatestRetrieve<TData = Awaited<ReturnType<
     nodeId: number,
     params?: ReadingsMeshesNodesLatestRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesNodesLatestRetrieveQueryOptions(meshId,nodeId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesLatestRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -10563,9 +10612,10 @@ export const readingsMeshesNodesQualityRetrieve = async (meshId: string,
 export const getReadingsMeshesNodesQualityRetrieveQueryKey = (meshId: string,
     nodeId: number,
     params?: ReadingsMeshesNodesQualityRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/nodes/${nodeId}/quality`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -10586,7 +10636,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesNodesQualityRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>>
@@ -10623,7 +10673,7 @@ export function useReadingsMeshesNodesQualityRetrieve<TData = Awaited<ReturnType
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> }
 /**
  * Return data-quality figures for a device over a time range.
  *
@@ -10654,7 +10704,7 @@ export function useReadingsMeshesNodesQualityRetrieve<TData = Awaited<ReturnType
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> }
 /**
  * Return data-quality figures for a device over a time range.
  *
@@ -10679,7 +10729,7 @@ export function useReadingsMeshesNodesQualityRetrieve<TData = Awaited<ReturnType
     nodeId: number,
     params?: ReadingsMeshesNodesQualityRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> }
 /**
  * Return data-quality figures for a device over a time range.
  *
@@ -10704,11 +10754,11 @@ export function useReadingsMeshesNodesQualityRetrieve<TData = Awaited<ReturnType
     nodeId: number,
     params?: ReadingsMeshesNodesQualityRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesNodesQualityRetrieveQueryOptions(meshId,nodeId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesQualityRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -10780,9 +10830,10 @@ export const readingsMeshesNodesTrafficRetrieve = async (meshId: string,
 export const getReadingsMeshesNodesTrafficRetrieveQueryKey = (meshId: string,
     nodeId: number,
     params?: ReadingsMeshesNodesTrafficRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/nodes/${nodeId}/traffic`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -10803,7 +10854,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined && nodeId !== null && nodeId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesNodesTrafficRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>>
@@ -10844,7 +10895,7 @@ export function useReadingsMeshesNodesTrafficRetrieve<TData = Awaited<ReturnType
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -10879,7 +10930,7 @@ export function useReadingsMeshesNodesTrafficRetrieve<TData = Awaited<ReturnType
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -10908,7 +10959,7 @@ export function useReadingsMeshesNodesTrafficRetrieve<TData = Awaited<ReturnType
     nodeId: number,
     params?: ReadingsMeshesNodesTrafficRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> }
 /**
  * Return how much a node transmitted over a fixed range, and of which kinds of packet.
  *
@@ -10937,11 +10988,11 @@ export function useReadingsMeshesNodesTrafficRetrieve<TData = Awaited<ReturnType
     nodeId: number,
     params?: ReadingsMeshesNodesTrafficRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesNodesTrafficRetrieveQueryOptions(meshId,nodeId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesNodesTrafficRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -11015,9 +11066,10 @@ export const readingsMeshesStatsRetrieve = async (meshId: string,
 
 export const getReadingsMeshesStatsRetrieveQueryKey = (meshId: string,
     params?: ReadingsMeshesStatsRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/readings/meshes/${meshId}/stats`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -11037,7 +11089,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> }
 }
 
 export type ReadingsMeshesStatsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>>
@@ -11082,7 +11134,7 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> }
 /**
  * Return traffic and congestion figures for a mesh over a fixed range.
  *
@@ -11121,7 +11173,7 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> }
 /**
  * Return traffic and congestion figures for a mesh over a fixed range.
  *
@@ -11154,7 +11206,7 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
  meshId: string,
     params?: ReadingsMeshesStatsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> }
 /**
  * Return traffic and congestion figures for a mesh over a fixed range.
  *
@@ -11187,11 +11239,11 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
  meshId: string,
     params?: ReadingsMeshesStatsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> } {
 
   const queryOptions = getReadingsMeshesStatsRetrieveQueryOptions(meshId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -11233,9 +11285,10 @@ export const sinksList = async ( options?: Parameters<typeof apiFetch>[1]): Prom
 
 
 export const getSinksListQueryKey = () => {
-    return [
+    const queryKey = [
     `/sinks`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sinksList>>, ErrorType<unknown>>;
     }
 
 
@@ -11254,7 +11307,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> }
 }
 
 export type SinksListQueryResult = NonNullable<Awaited<ReturnType<typeof sinksList>>>
@@ -11276,7 +11329,7 @@ export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> }
 /**
  * List the sinks the caller created, or every sink for a superuser. Operators only.
  *
@@ -11292,7 +11345,7 @@ export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TErr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> }
 /**
  * List the sinks the caller created, or every sink for a superuser. Operators only.
  *
@@ -11302,7 +11355,7 @@ export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TErr
 export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> }
 /**
  * List the sinks the caller created, or every sink for a superuser. Operators only.
  *
@@ -11312,11 +11365,11 @@ export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TErr
 export function useSinksList<TData = Awaited<ReturnType<typeof sinksList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> } {
 
   const queryOptions = getSinksListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -11479,9 +11532,10 @@ export const sinksRetrieve = async (sinkId: string, options?: Parameters<typeof 
 
 
 export const getSinksRetrieveQueryKey = (sinkId: string,) => {
-    return [
+    const queryKey = [
     `/sinks/${sinkId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sinksRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -11500,7 +11554,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: sinkId !== null && sinkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: sinkId !== null && sinkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> }
 }
 
 export type SinksRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof sinksRetrieve>>>
@@ -11522,7 +11576,7 @@ export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> }
 /**
  * Return one sink and how many consumers are connected to it. Operators only.
  *
@@ -11538,7 +11592,7 @@ export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> }
 /**
  * Return one sink and how many consumers are connected to it. Operators only.
  *
@@ -11548,7 +11602,7 @@ export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve
 export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve>>, TError = ErrorType<unknown>>(
  sinkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> }
 /**
  * Return one sink and how many consumers are connected to it. Operators only.
  *
@@ -11558,11 +11612,11 @@ export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve
 export function useSinksRetrieve<TData = Awaited<ReturnType<typeof sinksRetrieve>>, TError = ErrorType<unknown>>(
  sinkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> } {
 
   const queryOptions = getSinksRetrieveQueryOptions(sinkId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -11957,9 +12011,10 @@ export const sinksTermsRetrieve = async (params?: SinksTermsRetrieveParams, opti
 
 
 export const getSinksTermsRetrieveQueryKey = (params?: SinksTermsRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/sinks/terms`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -11978,7 +12033,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> }
 }
 
 export type SinksTermsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof sinksTermsRetrieve>>>
@@ -12005,7 +12060,7 @@ export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTer
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to create a sink. Operators only.
  *
@@ -12026,7 +12081,7 @@ export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTer
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to create a sink. Operators only.
  *
@@ -12041,7 +12096,7 @@ export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTer
 export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: SinksTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to create a sink. Operators only.
  *
@@ -12056,11 +12111,11 @@ export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTer
 export function useSinksTermsRetrieve<TData = Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: SinksTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> } {
 
   const queryOptions = getSinksTermsRetrieveQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sinksTermsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -12102,9 +12157,10 @@ export const sourcesList = async ( options?: Parameters<typeof apiFetch>[1]): Pr
 
 
 export const getSourcesListQueryKey = () => {
-    return [
+    const queryKey = [
     `/sources`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sourcesList>>, ErrorType<unknown>>;
     }
 
 
@@ -12123,7 +12179,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> }
 }
 
 export type SourcesListQueryResult = NonNullable<Awaited<ReturnType<typeof sourcesList>>>
@@ -12145,7 +12201,7 @@ export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> }
 /**
  * List the sources the caller created, or every source for a superuser. Operators only.
  *
@@ -12161,7 +12217,7 @@ export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, 
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> }
 /**
  * List the sources the caller created, or every source for a superuser. Operators only.
  *
@@ -12171,7 +12227,7 @@ export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, 
 export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> }
 /**
  * List the sources the caller created, or every source for a superuser. Operators only.
  *
@@ -12181,11 +12237,11 @@ export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, 
 export function useSourcesList<TData = Awaited<ReturnType<typeof sourcesList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> } {
 
   const queryOptions = getSourcesListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -12343,9 +12399,10 @@ export const sourcesRetrieve = async (sourceId: string, options?: Parameters<typ
 
 
 export const getSourcesRetrieveQueryKey = (sourceId: string,) => {
-    return [
+    const queryKey = [
     `/sources/${sourceId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -12364,7 +12421,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: sourceId !== null && sourceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: sourceId !== null && sourceId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> }
 }
 
 export type SourcesRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof sourcesRetrieve>>>
@@ -12387,7 +12444,7 @@ export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> }
 /**
  * Return one source and the live status of its bridge. Operators only.
  *
@@ -12404,7 +12461,7 @@ export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetr
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> }
 /**
  * Return one source and the live status of its bridge. Operators only.
  *
@@ -12415,7 +12472,7 @@ export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetr
 export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetrieve>>, TError = ErrorType<unknown>>(
  sourceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> }
 /**
  * Return one source and the live status of its bridge. Operators only.
  *
@@ -12426,11 +12483,11 @@ export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetr
 export function useSourcesRetrieve<TData = Awaited<ReturnType<typeof sourcesRetrieve>>, TError = ErrorType<unknown>>(
  sourceId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> } {
 
   const queryOptions = getSourcesRetrieveQueryOptions(sourceId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -12832,9 +12889,10 @@ export const sourcesTermsRetrieve = async (params?: SourcesTermsRetrieveParams, 
 
 
 export const getSourcesTermsRetrieveQueryKey = (params?: SourcesTermsRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/sources/terms`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -12853,7 +12911,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> }
 }
 
 export type SourcesTermsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof sourcesTermsRetrieve>>>
@@ -12881,7 +12939,7 @@ export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof source
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to add a source. Operators only.
  *
@@ -12903,7 +12961,7 @@ export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof source
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to add a source. Operators only.
  *
@@ -12919,7 +12977,7 @@ export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof source
 export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: SourcesTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> }
 /**
  * Return the terms an operator must accept to add a source. Operators only.
  *
@@ -12935,11 +12993,11 @@ export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof source
 export function useSourcesTermsRetrieve<TData = Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError = ErrorType<unknown>>(
  params?: SourcesTermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> } {
 
   const queryOptions = getSourcesTermsRetrieveQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof sourcesTermsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -12985,9 +13043,10 @@ export const statusEmailRetrieve = async ( options?: Parameters<typeof apiFetch>
 
 
 export const getStatusEmailRetrieveQueryKey = () => {
-    return [
+    const queryKey = [
     `/status/email`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -13006,7 +13065,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof statusEmailRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof statusEmailRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> }
 }
 
 export type StatusEmailRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof statusEmailRetrieve>>>
@@ -13032,7 +13091,7 @@ export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> }
 /**
  * Report whether the instance's emails are being accepted by its mail server. Superusers only.
  *
@@ -13052,7 +13111,7 @@ export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusE
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> }
 /**
  * Report whether the instance's emails are being accepted by its mail server. Superusers only.
  *
@@ -13066,7 +13125,7 @@ export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusE
 export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusEmailRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof statusEmailRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> }
 /**
  * Report whether the instance's emails are being accepted by its mail server. Superusers only.
  *
@@ -13080,11 +13139,11 @@ export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusE
 export function useStatusEmailRetrieve<TData = Awaited<ReturnType<typeof statusEmailRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof statusEmailRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> } {
 
   const queryOptions = getStatusEmailRetrieveQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof statusEmailRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -13126,9 +13185,10 @@ export const telemetryVariantsList = async ( options?: Parameters<typeof apiFetc
 
 
 export const getTelemetryVariantsListQueryKey = () => {
-    return [
+    const queryKey = [
     `/telemetry-variants`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, ErrorType<unknown>>;
     }
 
 
@@ -13147,7 +13207,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> }
 }
 
 export type TelemetryVariantsListQueryResult = NonNullable<Awaited<ReturnType<typeof telemetryVariantsList>>>
@@ -13169,7 +13229,7 @@ export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telem
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> }
 /**
  * List the known telemetry variants, such as device or environment metrics.
  *
@@ -13185,7 +13245,7 @@ export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telem
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> }
 /**
  * List the known telemetry variants, such as device or environment metrics.
  *
@@ -13195,7 +13255,7 @@ export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telem
 export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telemetryVariantsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> }
 /**
  * List the known telemetry variants, such as device or environment metrics.
  *
@@ -13205,11 +13265,11 @@ export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telem
 export function useTelemetryVariantsList<TData = Awaited<ReturnType<typeof telemetryVariantsList>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> } {
 
   const queryOptions = getTelemetryVariantsListQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -13248,9 +13308,10 @@ export const telemetryVariantsRetrieve = async (telemetryVariantId: string, opti
 
 
 export const getTelemetryVariantsRetrieveQueryKey = (telemetryVariantId: string,) => {
-    return [
+    const queryKey = [
     `/telemetry-variants/${telemetryVariantId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -13269,7 +13330,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> }
 }
 
 export type TelemetryVariantsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>>
@@ -13286,7 +13347,7 @@ export function useTelemetryVariantsRetrieve<TData = Awaited<ReturnType<typeof t
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> }
 /** Return one telemetry variant. */
 export function useTelemetryVariantsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError, TData>> & Pick<
@@ -13297,21 +13358,21 @@ export function useTelemetryVariantsRetrieve<TData = Awaited<ReturnType<typeof t
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> }
 /** Return one telemetry variant. */
 export function useTelemetryVariantsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> }
 /** Return one telemetry variant. */
 export function useTelemetryVariantsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> } {
 
   const queryOptions = getTelemetryVariantsRetrieveQueryOptions(telemetryVariantId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -13504,9 +13565,10 @@ export const telemetryVariantsMeasurementsList = async (telemetryVariantId: stri
 
 
 export const getTelemetryVariantsMeasurementsListQueryKey = (telemetryVariantId: string,) => {
-    return [
+    const queryKey = [
     `/telemetry-variants/${telemetryVariantId}/measurements`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, ErrorType<unknown>>;
     }
 
 
@@ -13525,7 +13587,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> }
 }
 
 export type TelemetryVariantsMeasurementsListQueryResult = NonNullable<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>>
@@ -13542,7 +13604,7 @@ export function useTelemetryVariantsMeasurementsList<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> }
 /** List the measurement types reported under this telemetry variant. */
 export function useTelemetryVariantsMeasurementsList<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError, TData>> & Pick<
@@ -13553,21 +13615,21 @@ export function useTelemetryVariantsMeasurementsList<TData = Awaited<ReturnType<
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> }
 /** List the measurement types reported under this telemetry variant. */
 export function useTelemetryVariantsMeasurementsList<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> }
 /** List the measurement types reported under this telemetry variant. */
 export function useTelemetryVariantsMeasurementsList<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> } {
 
   const queryOptions = getTelemetryVariantsMeasurementsListQueryOptions(telemetryVariantId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsList>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -13609,9 +13671,10 @@ export const telemetryVariantsMeasurementsRetrieve = async (telemetryVariantId: 
 
 export const getTelemetryVariantsMeasurementsRetrieveQueryKey = (telemetryVariantId: string,
     linkId: string,) => {
-    return [
+    const queryKey = [
     `/telemetry-variants/${telemetryVariantId}/measurements/${linkId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -13631,7 +13694,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined && linkId !== null && linkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: telemetryVariantId !== null && telemetryVariantId !== undefined && linkId !== null && linkId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> }
 }
 
 export type TelemetryVariantsMeasurementsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>>
@@ -13649,7 +13712,7 @@ export function useTelemetryVariantsMeasurementsRetrieve<TData = Awaited<ReturnT
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> }
 /** Return one measurement channel. */
 export function useTelemetryVariantsMeasurementsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string,
@@ -13661,23 +13724,23 @@ export function useTelemetryVariantsMeasurementsRetrieve<TData = Awaited<ReturnT
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> }
 /** Return one measurement channel. */
 export function useTelemetryVariantsMeasurementsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string,
     linkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> }
 /** Return one measurement channel. */
 export function useTelemetryVariantsMeasurementsRetrieve<TData = Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError = ErrorType<unknown>>(
  telemetryVariantId: string,
     linkId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> } {
 
   const queryOptions = getTelemetryVariantsMeasurementsRetrieveQueryOptions(telemetryVariantId,linkId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof telemetryVariantsMeasurementsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -13809,9 +13872,10 @@ export const termsRetrieve = async (params?: TermsRetrieveParams, options?: Para
 
 
 export const getTermsRetrieveQueryKey = (params?: TermsRetrieveParams,) => {
-    return [
+    const queryKey = [
     `/terms`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof termsRetrieve>>, ErrorType<unknown>>;
     }
 
 
@@ -13830,7 +13894,7 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof termsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof termsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> }
 }
 
 export type TermsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof termsRetrieve>>>
@@ -13859,7 +13923,7 @@ export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> }
 /**
  * Return the account terms, which signing up accepts.
  *
@@ -13882,7 +13946,7 @@ export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve
         > , 'initialData'
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> }
 /**
  * Return the account terms, which signing up accepts.
  *
@@ -13899,7 +13963,7 @@ export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve
 export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve>>, TError = ErrorType<unknown>>(
  params?: TermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof termsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> }
 /**
  * Return the account terms, which signing up accepts.
  *
@@ -13916,11 +13980,11 @@ export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve
 export function useTermsRetrieve<TData = Awaited<ReturnType<typeof termsRetrieve>>, TError = ErrorType<unknown>>(
  params?: TermsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof termsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> } {
 
   const queryOptions = getTermsRetrieveQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof termsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
