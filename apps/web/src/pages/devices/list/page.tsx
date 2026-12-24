@@ -279,7 +279,7 @@ export function DevicesPage(): ReactElement {
         id: "open",
         enableSorting: false,
         size: 110,
-        meta: { align: "end" },
+        meta: { align: "end", pinned: true },
         header: () => (
           <span className="sr-only">
             {formatMessage({ id: "page.devices.list.columns.actions", defaultMessage: "Actions" })}

@@ -360,7 +360,7 @@ export function MeshDetailPage(): ReactElement {
           </span>
         ),
         size: 110,
-        meta: { align: "end" },
+        meta: { align: "end", pinned: true },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             {canEdit ? (

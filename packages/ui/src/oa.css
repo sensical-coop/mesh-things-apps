@@ -237,6 +237,11 @@
   scroll-margin-block: 64px 80px;
 }
 
+/* Nor stop under the pinned column. */
+.oa-cards :is(th, td):not(:last-child) {
+  scroll-margin-inline-end: var(--table-pinned);
+}
+
 .oa-cards :is(th, td):focus-visible,
 .oa-cards th:has(> button:focus-visible) {
   outline: 2px solid var(--color-border-focus-ring);

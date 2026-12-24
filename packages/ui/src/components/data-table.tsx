@@ -23,10 +23,14 @@ import { flushSync } from "react-dom";
 // oxlint-disable-next-line typescript/no-explicit-any, no-unused-vars
 export type DataTableColumn<T> = any;
 
-/** What a column declares in `meta`: the header icon, and `end` for figures and row actions. */
+/**
+ * What a column declares in `meta`: the header icon, `end` for figures and row actions, and `pinned` for a last
+ * column (the row actions) that stays in view while the others scroll under it.
+ */
 export type DataTableColumnMeta = {
   icon?: RemixiconComponentType;
   align?: "end";
+  pinned?: boolean;
 };
 
 export type SortDirection = "asc" | "desc" | "none";
@@ -141,13 +145,15 @@ function useTableLayout() {
   return { ref, layout };
 }
 
-/** Fades the clipped sides, so a table wider than its panel reads as scrollable. */
-function fadeMask({ start, end }: { start: boolean; end: boolean }): string | undefined {
+/** Fades the clipped sides, so a table wider than its panel reads as scrollable. A pinned column stays solid. */
+function fadeMask({ start, end }: { start: boolean; end: boolean }, pinned: number): string | undefined {
   if (!start && !end) {
     return undefined;
   }
   return `linear-gradient(to right, ${start ? `transparent, black ${FADE}` : "black"}, ${
-    end ? `black calc(100% - ${FADE}), transparent` : "black"
+    end
+      ? `black calc(100% - ${pinned}px - ${FADE}), transparent calc(100% - ${pinned}px), black calc(100% - ${pinned}px)`
+      : "black"
   })`;
 }
 
@@ -223,7 +229,13 @@ export function DataTable<T>({
   const { ref: scrollRef, layout } = useTableLayout();
   const tableRef = useRef<HTMLTableElement>(null);
   const leafColumns = table.getVisibleLeafColumns();
-  const lastColumn = leafColumns.at(-1)?.id;
+  const last = leafColumns.at(-1);
+  const lastColumn = last?.id;
+  // Its width while pinned, which is its declared one: a table that scrolls has no slack to give it.
+  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
+  const pins = (last?.columnDef.meta as DataTableColumnMeta | undefined)?.pinned === true;
+  const pinned = last && pins && !layout.cards && (layout.start || layout.end) ? last.getSize() : 0;
+  const isPinned = (column: string) => pinned > 0 && column === lastColumn;
   // Cards have no room for either: they stay as they are without a selection.
   const selectable = selection !== undefined && !layout.cards && data.some((row) => selection.canSelect(row));
   const selected = selectable
@@ -267,13 +279,20 @@ export function DataTable<T>({
       <span role="status" className="sr-only">
         {barShown ? selectedLabel(selected.length) : ""}
       </span>
-      <div ref={scrollRef} className="overflow-x-auto mask-(--fade-mask)" style={{ "--fade-mask": fadeMask(layout) }}>
+      <div
+        ref={scrollRef}
+        className="overflow-x-auto mask-(--fade-mask)"
+        style={{ "--fade-mask": fadeMask(layout, pinned) }}
+      >
         <table
           ref={tableRef}
           role={layout.cards ? undefined : "grid"}
           aria-multiselectable={selectable ? true : undefined}
           className="oa-cards w-full min-w-(--table-min) table-fixed caption-bottom text-start text-body-2-regular tabular-nums"
-          style={{ "--table-min": `${table.getTotalSize() + (selectable ? SELECT_COLUMN : 0)}px` }}
+          style={{
+            "--table-min": `${table.getTotalSize() + (selectable ? SELECT_COLUMN : 0)}px`,
+            "--table-pinned": `${pinned}px`,
+          }}
         >
           <colgroup>
             {selectable ? <col className="w-(--col)" style={{ "--col": `${SELECT_COLUMN}px` }} /> : null}
@@ -329,7 +348,7 @@ export function DataTable<T>({
                   return (
                     <th
                       key={header.id}
-                      className={cx(headClass, "relative")}
+                      className={cx(headClass, isPinned(column.id) ? "sticky inset-e-0 z-10" : "relative")}
                       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
                     >
                       {canSort ? (
@@ -409,6 +428,7 @@ export function DataTable<T>({
                         "h-(--table-row) overflow-x-clip px-3.5 py-(--table-cell-y) align-middle text-ellipsis whitespace-nowrap first:ps-4 last:pe-4",
                         // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
                         (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "text-end",
+                        isPinned(cell.column.id) && "sticky inset-e-0 z-2 bg-inherit",
                       )}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}

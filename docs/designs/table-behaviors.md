@@ -36,7 +36,7 @@ Terms used below:
 
 ## Non-Goals
 
-- Sticky header and pinned columns. The table's wrapper scrolls horizontally while the page scrolls vertically, so a header cannot stick without a new scroll model.
+- Sticky header. The table's wrapper scrolls horizontally while the page scrolls vertically, so a header cannot stick without a new scroll model.
 - Virtualization, inline cell editing, expandable rows, column reordering or hiding, multi-column sort.
 - Bulk delete, and archive from the selection bar. Deletions cannot be undone. The mesh-wide archive switch (`mesh-archive-dialog.tsx`) stays as it is.
 - Copying a cell with a shortcut, and fitting a column to its content.
@@ -208,6 +208,7 @@ It applies to every `DataTable`. Selection is the only aspect that differs betwe
 | Rows              | All loaded, over a thousand on a public mesh; 25 rendered per page |
 | Row height        | 32, 40 or 48 px, more when the content needs it                    |
 | Scroll            | Page vertically, wrapper horizontally with an edge fade            |
+| Row actions       | `meta.pinned`: the last column stays in view while the rest scroll |
 | Sorting           | Ascending, descending, original; blanks last                       |
 | Widths            | Declared; the last column takes the slack                          |
 | Resizing          | 64 to 640 px; pointer, double click, Shift+arrows                  |

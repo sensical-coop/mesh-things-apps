@@ -345,7 +345,7 @@ export function MeshesPage(): ReactElement {
           </span>
         ),
         size: 150,
-        meta: { align: "end" },
+        meta: { align: "end", pinned: true },
         enableSorting: false,
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);

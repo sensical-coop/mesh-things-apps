@@ -96,7 +96,7 @@ export function OperatorRequestsPage(): ReactElement {
         ),
         enableSorting: false,
         size: 190,
-        meta: { align: "end" },
+        meta: { align: "end", pinned: true },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
             <div className="flex justify-end gap-2">

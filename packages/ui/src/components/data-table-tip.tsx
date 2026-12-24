@@ -15,10 +15,12 @@ function cutText(cell: Element): string {
 /** The cell under the pointer. A row's stretched link covers its other cells, so the target can't tell. */
 function cellAt(event: PointerEvent): HTMLTableCellElement | undefined {
   const row = (event.target as Element).closest("tr");
-  return [...(row?.cells ?? [])].find((cell) => {
+  const under = [...(row?.cells ?? [])].filter((cell) => {
     const { left, right } = cell.getBoundingClientRect();
     return event.clientX >= left && event.clientX < right;
   });
+  // The last one: the pinned column covers those scrolled under it.
+  return under.at(-1);
 }
 
 /** Shows a truncated cell's whole text on hover and on focus. Screen readers get it from the cell itself. */

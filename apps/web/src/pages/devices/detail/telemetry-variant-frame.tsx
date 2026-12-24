@@ -169,7 +169,7 @@ export function TelemetryVariantFrame({
             id: "archive",
             header: formatMessage({ id: "page.devices.detail.variants.columns.archive", defaultMessage: "S3 storage" }),
             size: 170,
-            meta: { icon: RiDatabase2Line, align: "end" },
+            meta: { icon: RiDatabase2Line, align: "end", pinned: true },
             cell: () => <ArchiveButton device={device} />,
           }),
         ]
