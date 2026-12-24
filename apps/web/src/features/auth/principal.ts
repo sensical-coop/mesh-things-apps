@@ -1,8 +1,8 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { canManageSources, roleFromFlags } from "@mtt/domain/authz/authz";
 import type { Principal } from "@mtt/domain/authz/authz";
 
-type Caller = Pick<OwnerProfile, "id" | "role" | "is_superuser" | "is_staff" | "is_active">;
+type Caller = Pick<OwnerRead, "id" | "role" | "is_superuser" | "is_staff" | "is_active">;
 
 /** The caller as the domain's permission rules see it. */
 export function principalOf(me: Caller): Principal {

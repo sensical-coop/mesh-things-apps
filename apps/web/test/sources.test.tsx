@@ -1,4 +1,4 @@
-import type { OwnerProfile, SourceRead } from "@mtt/contracts";
+import type { OwnerRead, SourceRead } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -10,7 +10,7 @@ import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
-function console_(owner: OwnerProfile, sources: Array<SourceRead>, meshes = [mesh()]) {
+function console_(owner: OwnerRead, sources: Array<SourceRead>, meshes = [mesh()]) {
   const state = { sources, sourceListings: 0 };
   server.use(
     // A self-hosted instance (no terms), so "Add source" opens the form straight away.

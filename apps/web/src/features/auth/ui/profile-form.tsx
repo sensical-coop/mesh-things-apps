@@ -1,5 +1,5 @@
 import { OwnerUpdate } from "@mtt/contracts";
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
@@ -18,7 +18,7 @@ export function ProfileForm({
   me,
   onChangePassword,
 }: {
-  me: OwnerProfile | undefined;
+  me: OwnerRead | undefined;
   onChangePassword: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();

@@ -1,4 +1,4 @@
-import type { ArchiveManifest, Export, ExportRequest, OwnerProfile } from "@mtt/contracts";
+import type { ArchiveManifest, Export, ExportRequest, OwnerRead } from "@mtt/contracts";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -22,7 +22,7 @@ const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 
 /** The archive page's routes for `me`; returns the bodies POSTed to the mesh's exports. */
 function serve(
-  me: OwnerProfile,
+  me: OwnerRead,
   opts: { archived?: Array<string>; exports?: Array<Export>; manifestStatus?: number } = {},
 ) {
   const sent: Array<ExportRequest> = [];

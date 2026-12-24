@@ -1,4 +1,4 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -15,9 +15,9 @@ async function signIn(email: string, password: string) {
 }
 
 /** The API's login: answers `owner` and, from then on, the session is theirs. */
-function acceptLogin(owner: OwnerProfile) {
+function acceptLogin(owner: OwnerRead) {
   const sent: Array<unknown> = [];
-  let session: OwnerProfile | null = null;
+  let session: OwnerRead | null = null;
   server.use(
     http.post(`${API}/owners/login`, async ({ request }) => {
       sent.push(await request.json());

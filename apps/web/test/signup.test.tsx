@@ -1,4 +1,4 @@
-import type { OwnerProfile, OwnerWithApiKey, Terms } from "@mtt/contracts";
+import type { OwnerRead, OwnerWithApiKey, Terms } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -23,7 +23,7 @@ const PASSWORD = "correct-horse-battery";
 /** The API with account terms on; `POST /owners` is answered by `onSignup`. */
 function mockApi(onSignup: (body: unknown) => Response | Promise<Response>) {
   const sent: Array<unknown> = [];
-  let session: OwnerProfile | null = null;
+  let session: OwnerRead | null = null;
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json(TERMS)),
     http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
@@ -35,7 +35,7 @@ function mockApi(onSignup: (body: unknown) => Response | Promise<Response>) {
   );
   return {
     sent,
-    startSession: (owner: OwnerProfile) => {
+    startSession: (owner: OwnerRead) => {
       session = owner;
     },
   };

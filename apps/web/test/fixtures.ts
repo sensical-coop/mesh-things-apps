@@ -1,8 +1,8 @@
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { OWNER_ID } from "./fixtures-data.ts";
 
-/** A verified member with no devices, as `GET /owners/me` sends it. */
-export function ownerProfile(overrides: Partial<OwnerProfile> = {}): OwnerProfile {
+/** A verified member, as `GET /owners/me` sends it. */
+export function ownerProfile(overrides: Partial<OwnerRead> = {}): OwnerRead {
   return {
     id: OWNER_ID,
     name: "Olu",
@@ -20,7 +20,6 @@ export function ownerProfile(overrides: Partial<OwnerProfile> = {}): OwnerProfil
     source_rate_alerts_enabled: true,
     terms_accepted_version: null,
     terms_accepted_at: null,
-    devices: [],
     ...overrides,
   };
 }

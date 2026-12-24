@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh, OwnerProfile, OwnerPublic, Protocol } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead, OwnerPublic, Protocol } from "@mtt/contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -32,7 +32,7 @@ const PROTOCOLS: Array<Protocol> = [
 ];
 
 /** The routes the meshes page calls; `/terms` answers 404, like a self-hosted instance with no terms. */
-function serve(me: OwnerProfile, meshes: Array<Mesh>) {
+function serve(me: OwnerRead, meshes: Array<Mesh>) {
   serveShell(meshes);
   server.use(
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
@@ -42,7 +42,6 @@ function serve(me: OwnerProfile, meshes: Array<Mesh>) {
         [ME, OTHER].map(({ id, name }): OwnerPublic => ({ id, name, created_at: "2026-01-01T00:00:00Z" })),
       ),
     ),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
     http.get(`${API}/protocols`, () => HttpResponse.json(PROTOCOLS)),
     // The shell of a superuser also asks what awaits their decision.
     http.get(`${API}/sources`, () => HttpResponse.json([])),
@@ -195,6 +194,81 @@ test("a superuser can edit a mesh owned by someone else", async () => {
   expect((await screen.findAllByText("Theirs")).length).toBeGreaterThan(0);
   expect(await screen.findByRole("button", { name: "Edit mesh" })).toBeTruthy();
   expect(screen.getByRole("button", { name: "Delete mesh" })).toBeTruthy();
+});
+
+test("an operator stores every device of a mesh from the list, which never loads every device", async () => {
+  const everyDevice: Array<string> = [];
+  const saved: Array<unknown> = [];
+  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 2, archived_device_count: 1 })]);
+  server.use(
+    http.get(`${API}/devices`, ({ request }) => {
+      everyDevice.push(request.url);
+      return HttpResponse.json([]);
+    }),
+    http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
+      HttpResponse.json([
+        device({ archive_enabled: true }),
+        device({ uuid: "20000000-0000-4000-8000-000000000002", archive_enabled: false }),
+      ]),
+    ),
+    http.put(`${API}/devices/:uuid`, async ({ params, request }) => {
+      saved.push([params.uuid, await request.json()]);
+      return HttpResponse.json(device());
+    }),
+  );
+  renderApp("/console/meshes");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+  await user.click(await screen.findByRole("button", { name: "Store all 2 devices" }));
+
+  await expect.poll(() => saved).toEqual([["20000000-0000-4000-8000-000000000002", { archive_enabled: true }]]);
+  expect(everyDevice).toEqual([]);
+});
+
+test("the mesh storage dialog counts from the loaded devices when the list's counts are stale", async () => {
+  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 2, archived_device_count: 1 })]);
+  server.use(
+    http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
+      HttpResponse.json([
+        device({ archive_enabled: false }),
+        device({ uuid: "20000000-0000-4000-8000-000000000002", archive_enabled: false }),
+      ]),
+    ),
+  );
+  renderApp("/console/meshes");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+
+  expect(await screen.findByRole("button", { name: "Store all 2 devices" })).toBeTruthy();
+  await expect.poll(() => screen.queryByRole("button", { name: "Stop storing all" })).toBeNull();
+});
+
+test("the mesh storage dialog says when the devices fail to load, and loads them again on retry", async () => {
+  let failing = true;
+  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 1, archived_device_count: 0 })]);
+  server.use(
+    http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
+      failing
+        ? HttpResponse.json({ detail: "Unavailable" }, { status: 503 })
+        : HttpResponse.json([device({ archive_enabled: false })]),
+    ),
+  );
+  renderApp("/console/meshes");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 0 of 1 device" }));
+  expect(await screen.findByText("Couldn't load the mesh's devices.")).toBeTruthy();
+  expect(screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled).toBe(true);
+
+  failing = false;
+  await user.click(screen.getByRole("button", { name: "Try again" }));
+
+  await expect.poll(() => screen.queryByText("Couldn't load the mesh's devices.")).toBeNull();
+  await expect
+    .poll(() => screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled)
+    .toBe(false);
 });
 
 /** The routes the mesh page's overview calls, with a quiet day of traffic. */

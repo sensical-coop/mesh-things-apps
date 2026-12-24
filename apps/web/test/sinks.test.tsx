@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh, OwnerProfile, SinkRead } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead, SinkRead } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -33,7 +33,7 @@ const SECOND_NODE = device({
 });
 
 function console_(
-  owner: OwnerProfile,
+  owner: OwnerRead,
   sinks: Array<SinkRead>,
   {
     meshes = [MINE, THEIRS, SECOND],

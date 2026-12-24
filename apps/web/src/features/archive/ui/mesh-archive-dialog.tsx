@@ -1,33 +1,40 @@
-import type { DeviceRead, Mesh } from "@mtt/contracts";
+import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiRefreshLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { devicesToSwitch, meshArchiveState } from "@/features/archive/model";
+import { devicesArchiveState, devicesToSwitch } from "@/features/archive/model";
+import type { MeshArchiveState } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
 import { meshTitle } from "@/features/mesh/model";
+import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshArchiveDialogProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
-  devices: ReadonlyArray<DeviceRead>;
+  state: MeshArchiveState;
   open: boolean;
   onClose: () => void;
 };
 
 /**
  * Switches S3 storage on or off for every device of a mesh at once. The API has no
- * mesh-wide setting, so it saves each device that has to change.
+ * mesh-wide setting, so it loads the mesh's devices and saves each one that has to change.
  */
-export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveDialogProps): ReactElement {
+export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: MeshArchiveDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const state = meshArchiveState(devices);
+  const devices = useMeshDevicesQuery(mesh.id);
+  // The list's counts stand in until the devices load, which are what the actions switch.
+  const state = devices.data ? devicesArchiveState(devices.data) : listState;
   const apply = useMutation({
     mutationFn: async (enabled: boolean) => {
       const results = await Promise.allSettled(
-        devicesToSwitch(devices, enabled).map((device) => archiveRepository.setDeviceArchive(device.uuid, enabled)),
+        devicesToSwitch(devices.data ?? [], enabled).map((device) =>
+          archiveRepository.setDeviceArchive(device.uuid, enabled),
+        ),
       );
       return results.filter((result) => result.status === "rejected").length;
     },
@@ -37,6 +44,7 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
       }
     },
   });
+  const busy = apply.isPending || !devices.data;
 
   return (
     <Modal
@@ -63,6 +71,25 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
               "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
           })}
         </p>
+        {devices.isError && !devices.data ? (
+          <div className="flex flex-wrap items-center gap-3">
+            <p className="text-body-regular text-text-error-primary" role="alert">
+              {formatMessage({
+                id: "feature.archive.meshDialog.devicesFailed",
+                defaultMessage: "Couldn't load the mesh's devices.",
+              })}
+            </p>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              leadingIcon={RiRefreshLine}
+              onClick={() => void devices.refetch()}
+            >
+              {formatMessage({ id: "feature.archive.meshDialog.retry", defaultMessage: "Try again" })}
+            </Button>
+          </div>
+        ) : null}
         {apply.data ? (
           <StatusCopy>
             {formatMessage(
@@ -84,14 +111,14 @@ export function MeshArchiveDialog({ mesh, devices, open, onClose }: MeshArchiveD
               type="button"
               variant={state.archived < state.devices ? "secondary" : "primary"}
               size="small"
-              disabled={apply.isPending}
+              disabled={busy}
               onClick={() => apply.mutate(false)}
             >
               {formatMessage({ id: "feature.archive.meshDialog.disable", defaultMessage: "Stop storing all" })}
             </Button>
           ) : null}
           {state.archived < state.devices ? (
-            <Button type="button" size="small" disabled={apply.isPending} onClick={() => apply.mutate(true)}>
+            <Button type="button" size="small" disabled={busy} onClick={() => apply.mutate(true)}>
               {formatMessage(
                 {
                   id: "feature.archive.meshDialog.enable",

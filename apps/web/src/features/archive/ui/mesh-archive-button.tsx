@@ -1,28 +1,26 @@
-import type { DeviceRead, Mesh } from "@mtt/contracts";
+import type { Mesh } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArchiveFill, RiArchiveLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { meshArchiveState } from "@/features/archive/model";
+import type { MeshArchiveState } from "@/features/archive/model";
 import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
 import { meshTitle } from "@/features/mesh/model";
 
 export type MeshArchiveButtonProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
-  /** The mesh's devices; only those whose setting the API sent are switched. */
-  devices: ReadonlyArray<DeviceRead>;
+  state: MeshArchiveState;
 };
 
 /**
  * Opens the confirmation to store every device of a mesh, or none. Filled while all are
  * stored, outlined in the accent while only some are.
  */
-export function MeshArchiveButton({ mesh, devices }: MeshArchiveButtonProps): ReactElement {
+export function MeshArchiveButton({ mesh, state }: MeshArchiveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
-  const state = meshArchiveState(devices);
   const all = state.devices > 0 && state.archived === state.devices;
   const label = formatMessage(
     {
@@ -45,7 +43,7 @@ export function MeshArchiveButton({ mesh, devices }: MeshArchiveButtonProps): Re
         title={label}
         onClick={() => setOpen(true)}
       />
-      {open ? <MeshArchiveDialog mesh={mesh} devices={devices} open onClose={() => setOpen(false)} /> : null}
+      {open ? <MeshArchiveDialog mesh={mesh} state={state} open onClose={() => setOpen(false)} /> : null}
     </>
   );
 }
