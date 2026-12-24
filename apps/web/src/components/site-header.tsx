@@ -25,7 +25,10 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
   }, []);
 
   return (
-    <header data-scrolled={scrolled} className="group sticky top-0 z-sticky h-16 w-full px-4 sm:h-20 sm:px-6">
+    <header
+      data-scrolled={scrolled}
+      className="sticky top-0 z-sticky h-14 w-full border-b border-transparent px-4 data-[scrolled=true]:border-border-button-default data-[scrolled=true]:bg-background-full sm:h-16 sm:px-6"
+    >
       <div className="relative mx-auto flex h-14 w-full max-w-full items-center justify-between px-0 sm:h-16 sm:max-w-4xl sm:px-4">
         <div className="relative z-10 flex items-center gap-7">
           <Link

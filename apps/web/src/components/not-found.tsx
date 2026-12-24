@@ -4,17 +4,26 @@ import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router";
 
-export type NotFoundKind = "page" | "mesh" | "device" | "blueprint" | "operatorRequest";
+export type NotFoundKind = "site" | "page" | "mesh" | "device" | "blueprint" | "operatorRequest";
 
 export type NotFoundProps = {
   /** What was missing: picks the copy and where the way back leads. */
   kind?: NotFoundKind;
 };
 
-/** The console's 404: an unknown path, a malformed id, or an id the API doesn't know. */
+/** The 404: an unknown path, a malformed id, or an id the API doesn't know. */
 export function NotFound({ kind = "page" }: NotFoundProps): ReactElement {
   const { formatMessage } = useIntl();
   const copy = {
+    site: {
+      title: formatMessage({ id: "notFound.page.title", defaultMessage: "Page not found" }),
+      description: formatMessage({
+        id: "notFound.site.description",
+        defaultMessage: "Check the link, or start from the home page.",
+      }),
+      back: formatMessage({ id: "notFound.site.back", defaultMessage: "Back to the home page" }),
+      to: routes.home,
+    },
     page: {
       title: formatMessage({ id: "notFound.page.title", defaultMessage: "Page not found" }),
       description: formatMessage({

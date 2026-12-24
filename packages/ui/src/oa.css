@@ -220,10 +220,26 @@
   }
 }
 
+/* A row's own link stretches over the whole row; its other controls and its tooltips stay above it. */
+.oa-cards tbody tr {
+  position: relative;
+}
+
+.oa-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.oa-cards tbody :is(a, button, [title]):not(.oa-row-link) {
+  position: relative;
+  z-index: 1;
+}
+
 /*
  * A table whose frame has less room than its columns need reads as a list of cards. The first cell
- * titles the card, the rest read "label … value", and a cell without `data-label` (the actions) is
- * the card's last row. The wrapper is the `table` container. Sortable headers stay as a strip above.
+ * titles the card, the rest read "label … value", and a cell without `data-label` (the actions) sits
+ * beside the title. The wrapper is the `table` container. Sortable headers stay as a strip above.
  */
 @container table (width < 36rem) {
   .oa-cards {
@@ -265,7 +281,9 @@
   }
 
   .oa-cards tbody tr {
-    display: block;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
     border: 1px solid var(--color-separator-border);
     border-radius: 12px;
     padding: 8px 14px;
@@ -285,6 +303,11 @@
     overflow-wrap: anywhere;
     text-align: end;
     white-space: normal;
+  }
+
+  .oa-cards td:not(:first-child),
+  .oa-cards td:only-child {
+    grid-column: 1 / -1;
   }
 
   /* A long chip truncates instead of pushing its label out of the card. */
@@ -307,6 +330,10 @@
 
   .oa-cards td:empty {
     display: none;
+  }
+
+  .oa-cards td:last-child:not([data-label], [colspan], :first-child) {
+    grid-area: 1 / 2;
   }
 
   /* An empty state or an expanded row, not a record. */

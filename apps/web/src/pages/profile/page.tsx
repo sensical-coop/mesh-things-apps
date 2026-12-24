@@ -30,7 +30,7 @@ export function ProfilePage(): ReactElement {
           {formatMessage({ id: "page.profile.title", defaultMessage: "Profile" })}
         </h1>
       </div>
-      <div className="flex flex-col gap-6">
+      <div className="flex max-w-3xl flex-col gap-6">
         <Frame className="shadow-card">
           <FrameHeader>
             <FrameTitle>{formatMessage({ id: "page.profile.panel.title", defaultMessage: "Account" })}</FrameTitle>

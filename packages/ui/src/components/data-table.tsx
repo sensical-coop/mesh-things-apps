@@ -238,7 +238,7 @@ export function DataTable<T>({
                         typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined
                       }
                       className={cx(
-                        "h-10 px-3.5 py-0 align-middle whitespace-nowrap first:ps-4 last:pe-4",
+                        "h-10 px-3.5 py-1 align-middle whitespace-nowrap first:ps-4 last:pe-4",
                         // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
                         (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "text-end",
                       )}

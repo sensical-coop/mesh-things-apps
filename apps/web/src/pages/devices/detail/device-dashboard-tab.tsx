@@ -56,7 +56,7 @@ export function DeviceDashboardTab({
   canArchive: boolean;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatValue, formatWhen } = useFormatters();
+  const { formatValue, formatWhen, toRelative } = useFormatters();
   const measurementName = useMeasurementName();
   const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
@@ -153,12 +153,19 @@ export function DeviceDashboardTab({
                     ) : undefined,
                 };
                 const charted = chartedChannels.has(channel);
+                // Until the readings load, or when they don't, nothing is known to be wrong with them.
+                const status = readAt ? readingStatus(reading, limits, interval, readAt) : null;
                 return (
                   <div key={channel}>
                     <ChannelCard
                       {...card}
-                      // Until the readings load, or when they don't, nothing is known to be wrong with them.
-                      status={readAt ? readingStatus(reading, limits, interval, readAt) : null}
+                      // How long ago; the detail has the exact time, and a stale card's status already says it.
+                      hint={
+                        reading && status !== "stale"
+                          ? (toRelative(reading.time) ?? formatWhen(reading.time))
+                          : undefined
+                      }
+                      status={status}
                       time={reading?.time}
                       points={seriesOf(channel).points}
                       windowMs={windowMs}

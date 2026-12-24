@@ -35,7 +35,8 @@ export function OperatorRequestPage(): ReactElement {
     <>
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-caption-1-regular text-text-secondary">
+          {/* From `md` up the breadcrumb bar has this link. */}
+          <p className="text-caption-1-regular text-text-secondary md:hidden">
             <Link to={routes.operatorRequests} className="hover:text-text-primary">
               {formatMessage({ id: "page.operatorRequest.breadcrumb", defaultMessage: "Operator requests" })}
             </Link>

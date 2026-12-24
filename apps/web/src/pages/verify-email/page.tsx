@@ -1,9 +1,9 @@
-import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { Link } from "@tanstack/react-router";
 import { parseAsString, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { AuthHeader } from "@/components/auth-header";
 import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 import { StatusCopy } from "@/components/status-copy";
 import { useVerifyEmailQuery } from "@/features/auth/queries";
@@ -17,16 +17,14 @@ export function VerifyEmailPage(): ReactElement {
   return (
     <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">
       <ShaderBackdrop />
-      <div className="absolute top-4 right-4 sm:top-6 sm:right-6">
-        <LanguageSwitcher />
-      </div>
+      <AuthHeader />
       <div className="relative w-full max-w-md">
         <Frame className="w-full shadow-card" spacing="lg">
           <FramePanel className="flex flex-col gap-6">
             <h1 className="text-title-2-medium text-text-primary">
               {formatMessage({ id: "page.verifyEmail.title", defaultMessage: "Email verification" })}
             </h1>
-            {!token || verify.isPending ? (
+            {token && verify.isPending ? (
               <StatusCopy>
                 {formatMessage({
                   id: "page.verifyEmail.confirming",

@@ -95,7 +95,7 @@ test("decided requests offer no approve or reject", async () => {
   renderApp("/console/operator-requests");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "All" }));
+  await user.click(await screen.findByRole("tab", { name: "All" }));
 
   const approvedRow = (await screen.findByText("Bo")).closest("tr") as HTMLElement;
   expect(within(approvedRow).queryByRole("button")).toBeNull();
@@ -107,7 +107,7 @@ test("the status filter asks the API for that status", async () => {
   const { asked } = serveAdmin([operatorRequest({ status: "rejected", owner_name: "Cy" })]);
   renderApp("/console/operator-requests");
 
-  await userEvent.setup().click(await screen.findByRole("button", { name: "Rejected" }));
+  await userEvent.setup().click(await screen.findByRole("tab", { name: "Rejected" }));
 
   expect(await screen.findByText("Cy")).toBeTruthy();
   expect(asked).toContain("rejected");

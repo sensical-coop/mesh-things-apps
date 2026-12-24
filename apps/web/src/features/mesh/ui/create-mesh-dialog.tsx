@@ -171,7 +171,7 @@ export function CreateMeshDialog({
               })}
               onCheckedChange={setDiscover}
             />
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
+            <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "page.meshes.list.createDialog.discoverGatewaysHint",
                 defaultMessage: "Gateways already discovered are not removed if you turn this off.",

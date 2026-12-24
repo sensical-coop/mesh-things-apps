@@ -4,7 +4,6 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
-  RiDeleteBinLine,
   RiHashtag,
   RiLoginBoxLine,
   RiNodeTree,
@@ -17,8 +16,8 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -267,7 +266,7 @@ export function MeshesPage(): ReactElement {
             <Link
               to={routes.mesh}
               params={{ meshId: info.row.original.id }}
-              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -338,9 +337,6 @@ export function MeshesPage(): ReactElement {
           const archive = canUseArchive(me, row.original.owner_id) ? meshArchiveState(row.original) : null;
           return (
             <div className="flex justify-end gap-2 whitespace-nowrap">
-              <RouterButtonLink to={routes.mesh} params={{ meshId: row.original.id }} size="xs" variant="secondary">
-                {formatMessage({ id: "page.meshes.list.open", defaultMessage: "Open" })}
-              </RouterButtonLink>
               {canEdit ? (
                 <SettingsButton
                   label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
@@ -349,16 +345,8 @@ export function MeshesPage(): ReactElement {
               ) : null}
               {archive && archive.devices > 0 ? <MeshArchiveButton mesh={row.original} state={archive} /> : null}
               {canEdit ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="danger"
-                  iconOnly
-                  leadingIcon={RiDeleteBinLine}
-                  aria-label={formatMessage({
-                    id: "page.meshes.list.delete",
-                    defaultMessage: "Delete mesh",
-                  })}
+                <DeleteButton
+                  label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
                   onClick={() => setMeshToDelete(row.original)}
                 />
               ) : null}

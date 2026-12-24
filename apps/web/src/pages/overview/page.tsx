@@ -128,6 +128,7 @@ export function OverviewPage(): ReactElement {
                 devices={devices}
                 now={dataUpdatedAt}
                 onShow={(filter) => void showInTable(mesh.id, filter)}
+                brief
               />
             );
           })}

@@ -45,7 +45,7 @@ export function BlueprintsPage(): ReactElement {
           <Link
             to={routes.blueprint}
             params={{ blueprintId: info.row.original.id }}
-            className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             {info.getValue()}
           </Link>

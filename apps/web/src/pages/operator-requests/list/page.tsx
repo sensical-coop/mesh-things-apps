@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
@@ -56,7 +57,7 @@ export function OperatorRequestsPage(): ReactElement {
             <Link
               to={routes.operatorRequest}
               params={{ requestId: info.row.original.id }}
-              className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -68,7 +69,11 @@ export function OperatorRequestsPage(): ReactElement {
         header: formatMessage({ id: "page.operatorRequests.columns.reason", defaultMessage: "Reason" }),
         meta: { icon: RiInformationLine },
         enableSorting: false,
-        cell: (info) => <span className="line-clamp-2 max-w-md text-text-secondary">{info.getValue()}</span>,
+        cell: (info) => (
+          <span className="line-clamp-2 max-w-md whitespace-normal text-text-secondary @max-xl/table:text-start">
+            {info.getValue()}
+          </span>
+        ),
       }),
       col.accessor("created_at", {
         header: formatMessage({ id: "page.operatorRequests.columns.requested", defaultMessage: "Requested" }),
@@ -130,24 +135,13 @@ export function OperatorRequestsPage(): ReactElement {
               })
         }
       >
-        <div
-          className="flex flex-wrap gap-2 p-4"
-          role="group"
-          aria-label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
-        >
-          {OPERATOR_REQUEST_STATUSES.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={status === value ? "primary" : "secondary"}
-              aria-pressed={status === value}
-              onClick={() => setStatus(value)}
-            >
-              {statusLabels[value]}
-            </Button>
-          ))}
-        </div>
+        <SegmentedFilter
+          label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
+          options={OPERATOR_REQUEST_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
         {requests.isPending ? <SkeletonRows /> : null}
         {requests.error || requests.isPending ? null : (
           <DataTable

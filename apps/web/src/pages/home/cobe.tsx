@@ -37,11 +37,10 @@ export function LandingCobe(): ReactElement {
   }, [dark]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[42%] bottom-0 overflow-hidden" aria-hidden>
-      <div className="absolute bottom-0 left-1/2 aspect-square w-[min(120vw,52rem)] origin-bottom -translate-x-1/2 translate-y-[28%]">
+    <div className="pointer-events-none relative min-h-64 flex-1 overflow-hidden" aria-hidden>
+      <div className="absolute top-0 left-1/2 aspect-square w-[min(120vw,52rem)] -translate-x-1/2 -translate-y-10">
         <Globe className="relative inset-auto size-full max-w-none" config={config} />
       </div>
-      <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-background-full to-transparent" />
     </div>
   );
 }

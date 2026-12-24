@@ -29,7 +29,7 @@ export function MeshAlarmsList({ devices, variants }: MeshAlarmsListProps): Reac
   }
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col divide-y divide-separator-border">
       {shown.map((device) => (
         <DeviceAlarmsRow
           key={device.uuid}
@@ -40,7 +40,7 @@ export function MeshAlarmsList({ devices, variants }: MeshAlarmsListProps): Reac
         />
       ))}
       {remaining > 0 ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 text-caption-1-regular text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-caption-1-regular text-text-secondary">
           <span>
             {formatMessage(
               { id: "page.alarms.list.shownOf", defaultMessage: "{shown, number} of {total, number} devices" },

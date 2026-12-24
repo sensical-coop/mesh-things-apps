@@ -39,7 +39,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
   const channelsId = `alarm-channels-${device.uuid}`;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <button
@@ -58,11 +58,11 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
           </button>
           <DeviceKindBadge isGateway={device.is_gateway} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto">
+          <DeviceAbsenceToggle device={device} />
           <RouterButtonLink to={routes.device} params={{ deviceUuid: device.uuid }} size="xs" variant="secondary">
             {formatMessage({ id: "page.alarms.list.open", defaultMessage: "Open" })}
           </RouterButtonLink>
-          <DeviceAbsenceToggle device={device} />
         </div>
       </div>
       {expanded ? (

@@ -74,7 +74,7 @@ export function ForgotPasswordForm(): ReactElement {
           <p className="text-body-regular text-text-secondary">
             {formatMessage({
               id: "page.forgotPassword.form.subtitle",
-              defaultMessage: "Enter your email and we'll send you a reset link if it exists.",
+              defaultMessage: "Enter your email. If it has an account, we'll send you a link to reset the password.",
             })}
           </p>
         </div>

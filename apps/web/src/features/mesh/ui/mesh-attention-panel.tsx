@@ -1,15 +1,14 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
+import { RelativeTime } from "@/components/relative-time";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceLastSeen, deviceTitle } from "@/features/device/model";
-import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router";
 import { meshAttention } from "../model";
 
@@ -39,6 +38,7 @@ export function MeshAttentionPanel({
   devices,
   now,
   onShow,
+  brief,
 }: {
   title: ReactNode;
   /** On the right of the title. */
@@ -47,11 +47,12 @@ export function MeshAttentionPanel({
   /** When `devices` arrived: a mesh that sends nothing new still goes silent as this moves on. */
   now: number;
   onShow: (filter: DeviceFilter) => void;
+  /** Leaves out what each issue means, where several meshes would repeat it. */
+  brief?: boolean;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatLastSeen } = useFormatters();
   const attention = useMemo(() => (devices ? meshAttention(devices, now) : null), [devices, now]);
-  const heard = (device: DeviceRead) => formatLastSeen(deviceLastSeen(device));
+  const heard = (device: DeviceRead) => <RelativeTime iso={deviceLastSeen(device)} />;
   const listed: Array<Issue> = attention
     ? [
         {
@@ -122,9 +123,13 @@ export function MeshAttentionPanel({
     : [];
   const issues = listed.filter((issue) => issue.count > 0);
   const showButton = (filter: DeviceFilter) => (
-    <Button type="button" size="small" variant="secondary" className="self-start" onClick={() => onShow(filter)}>
+    <button
+      type="button"
+      className="self-start rounded-full py-1 text-caption-1-medium text-accent-600 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+      onClick={() => onShow(filter)}
+    >
       {formatMessage({ id: "page.meshes.detail.attention.show", defaultMessage: "Show in table" })}
-    </Button>
+    </button>
   );
 
   return (
@@ -153,7 +158,7 @@ export function MeshAttentionPanel({
                   <h3 className="text-body-medium text-text-primary">{issue.title}</h3>
                   <span className="text-body-2-medium text-text-primary tabular-nums">{issue.count}</span>
                 </div>
-                <p className="text-caption-1-regular text-pretty text-text-tertiary">{issue.hint}</p>
+                {brief ? null : <p className="text-caption-1-regular text-pretty text-text-tertiary">{issue.hint}</p>}
                 {issue.named ? (
                   <ul className="flex flex-col gap-1 text-body-2-regular">
                     {issue.named.slice(0, SHOWN).map((device) => (

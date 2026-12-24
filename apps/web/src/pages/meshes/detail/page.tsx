@@ -9,7 +9,6 @@ import {
   RiAddLine,
   RiBroadcastLine,
   RiCodeSSlashLine,
-  RiDeleteBinLine,
   RiRouterLine,
   RiTimeLine,
   RiUserStarLine,
@@ -20,11 +19,12 @@ import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { ListFrame } from "@/components/list-frame";
 import { PanelFrame } from "@/components/panel-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { RouterButtonLink } from "@/components/router-button-link";
+import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -64,7 +64,6 @@ import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
@@ -81,7 +80,6 @@ type MapRadio = (typeof MAP_RADIO)[number];
 
 export function MeshDetailPage(): ReactElement {
   const { formatMessage, formatDate } = useIntl();
-  const { formatLastSeen } = useFormatters();
   const navigate = useNavigate();
   const { meshId } = useParams({ from: routes.mesh });
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(MESH_TABS).withDefault("overview"));
@@ -159,7 +157,7 @@ export function MeshDetailPage(): ReactElement {
       }}
     >
       <TabsList
-        className="bg-background-tertiary-default p-1 shadow-card"
+        className="p-1 shadow-card"
         aria-label={formatMessage({ id: "page.meshes.detail.devices.columns.radio", defaultMessage: "Radio" })}
       >
         {MAP_RADIO.map((value) => (
@@ -306,7 +304,7 @@ export function MeshDetailPage(): ReactElement {
             <Link
               to={routes.device}
               params={{ deviceUuid: info.row.original.uuid }}
-              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -334,7 +332,11 @@ export function MeshDetailPage(): ReactElement {
         id: "last_seen",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.lastSeen", defaultMessage: "Last seen" }),
         meta: { icon: RiTimeLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{formatLastSeen(info.getValue())}</span>,
+        cell: (info) => (
+          <span className="text-text-secondary">
+            <RelativeTime iso={info.getValue()} />
+          </span>
+        ),
       }),
       col.display({
         id: "actions",
@@ -347,14 +349,6 @@ export function MeshDetailPage(): ReactElement {
         meta: { align: "end" },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
-            <RouterButtonLink
-              to={routes.device}
-              params={{ deviceUuid: row.original.uuid }}
-              size="xs"
-              variant="secondary"
-            >
-              {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
-            </RouterButtonLink>
             {canEdit ? (
               <SettingsButton
                 label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
@@ -366,14 +360,15 @@ export function MeshDetailPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, formatLastSeen, canEdit, me, mesh.data?.owner_id],
+    [formatMessage, canEdit, me, mesh.data?.owner_id],
   );
 
   return (
     <>
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-caption-1-regular text-text-secondary">
+          {/* From `md` up the breadcrumb bar has this link. */}
+          <p className="text-caption-1-regular text-text-secondary md:hidden">
             <Link to={routes.meshes} className="hover:text-text-primary">
               {formatMessage({ id: "page.meshes.detail.breadcrumb", defaultMessage: "Meshes" })}
             </Link>
@@ -438,14 +433,9 @@ export function MeshDetailPage(): ReactElement {
                   label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
                   onClick={() => setEditOpen(true)}
                 />
-                <Button
-                  type="button"
+                <DeleteButton
                   size="small"
-                  variant="danger"
-                  iconOnly
-                  leadingIcon={RiDeleteBinLine}
-                  aria-label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-                  title={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                  label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
                   onClick={() => setDeleteOpen(true)}
                 />
               </>

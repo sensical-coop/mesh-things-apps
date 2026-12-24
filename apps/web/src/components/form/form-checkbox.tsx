@@ -36,7 +36,7 @@ export function FormCheckbox({
   return (
     <div className="flex flex-col gap-1">
       {field}
-      <p className="pl-7 text-caption-1-regular text-text-tertiary">{hint}</p>
+      <p className="ps-6 text-caption-1-regular text-text-tertiary">{hint}</p>
     </div>
   );
 }

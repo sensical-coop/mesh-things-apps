@@ -1,7 +1,6 @@
 import type { DataDeletion } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiCalendarLine,
   RiCheckboxCircleLine,
@@ -16,6 +15,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
@@ -129,7 +129,7 @@ export function DataDeletionsPage(): ReactElement {
         ),
       }),
       col.accessor("delete_after", {
-        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deleted from" }),
+        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deletion date" }),
         meta: { icon: RiCalendarLine },
         cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
@@ -153,7 +153,7 @@ export function DataDeletionsPage(): ReactElement {
         cell: (info) => {
           const row = info.row.original;
           return (
-            <span className="flex flex-col items-start gap-1">
+            <span className="flex flex-col items-start gap-1 @max-xl/table:items-end">
               <DataDeletionStatusChip status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
               {row.completed_at ? (
                 <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>
@@ -195,24 +195,13 @@ export function DataDeletionsPage(): ReactElement {
               })
         }
       >
-        <div
-          className="flex flex-wrap gap-2 p-4"
-          role="group"
-          aria-label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
-        >
-          {DATA_DELETION_STATUSES.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={status === value ? "primary" : "secondary"}
-              aria-pressed={status === value}
-              onClick={() => setStatus(value)}
-            >
-              {statusLabels[value]}
-            </Button>
-          ))}
-        </div>
+        <SegmentedFilter
+          label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
+          options={DATA_DELETION_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
         {deletions.isPending ? <SkeletonRows /> : null}
         {deletions.error || deletions.isPending ? null : (
           <DataTable

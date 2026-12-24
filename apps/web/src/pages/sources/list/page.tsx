@@ -4,21 +4,19 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
-  RiDeleteBinLine,
   RiFileTextLine,
   RiHashtag,
   RiLinkM,
-  RiLock2Line,
   RiNodeTree,
   RiPulseLine,
   RiRestartLine,
   RiServerLine,
-  RiStackLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -38,7 +36,6 @@ import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
 import { DeleteSourceDialog } from "./delete-source-dialog";
 
 type SourceRow = SourceRead & { meshes: number };
@@ -46,8 +43,7 @@ type SourceRow = SourceRead & { meshes: number };
 const col = legacyCreateColumnHelper<SourceRow>();
 
 export function SourcesPage(): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen } = useFormatters();
+  const { formatDate, formatMessage, formatNumber } = useIntl();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
@@ -88,30 +84,22 @@ export function SourcesPage(): ReactElement {
       col.accessor("server", {
         header: formatMessage({ id: "page.sources.list.columns.server", defaultMessage: "Server" }),
         meta: { icon: RiServerLine },
-        cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
+        cell: (info) => (
+          <span className="flex items-center gap-2 font-mono text-text-secondary">
+            {info.getValue()}
+            {/* TLS is the norm, so only a source without it says so. */}
+            {info.row.original.ssl === false ? (
+              <span className="font-sans text-caption-1-medium text-status-orange-text">
+                {formatMessage({ id: "page.sources.list.noTls", defaultMessage: "No TLS" })}
+              </span>
+            ) : null}
+          </span>
+        ),
       }),
       col.accessor("topic", {
         header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
         meta: { icon: RiHashtag },
         cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
-      }),
-      col.accessor((row) => row.ssl ?? true, {
-        id: "ssl",
-        header: formatMessage({ id: "page.sources.list.columns.ssl", defaultMessage: "TLS" }),
-        meta: { icon: RiLock2Line },
-        cell: (info) => (
-          <span className="text-text-secondary">
-            {info.getValue()
-              ? formatMessage({ id: "page.sources.list.ssl.on", defaultMessage: "On" })
-              : formatMessage({ id: "page.sources.list.ssl.off", defaultMessage: "Off" })}
-          </span>
-        ),
-      }),
-      col.accessor((row) => row.qos ?? 1, {
-        id: "qos",
-        header: formatMessage({ id: "page.sources.list.columns.qos", defaultMessage: "QoS" }),
-        meta: { icon: RiStackLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
@@ -133,7 +121,7 @@ export function SourcesPage(): ReactElement {
                       {row.terms_expires_at
                         ? formatMessage(
                             { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatWhen(row.terms_expires_at) },
+                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
                           )
                         : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
                     </span>
@@ -182,20 +170,15 @@ export function SourcesPage(): ReactElement {
                 onClick={() => setSourceToRestart(row.original)}
               />
             )}
-            <Button
-              type="button"
-              size="xs"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
+            <DeleteButton
+              label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
               onClick={() => setSourceToDelete(row.original)}
             />
           </div>
         ),
       }),
     ],
-    [formatMessage, formatNumber, formatWhen, meId, currentTerms.data?.version, termsEnforced],
+    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced],
   );
 
   return (
