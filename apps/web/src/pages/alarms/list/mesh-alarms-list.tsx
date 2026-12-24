@@ -43,7 +43,7 @@ export function MeshAlarmsList({ devices, variants }: MeshAlarmsListProps): Reac
         <div className="flex flex-wrap items-center justify-between gap-2 text-caption-1-regular text-text-secondary">
           <span>
             {formatMessage(
-              { id: "page.alarms.list.shownOf", defaultMessage: "{shown} of {total} devices" },
+              { id: "page.alarms.list.shownOf", defaultMessage: "{shown, number} of {total, number} devices" },
               { shown: shown.length, total: devices.length },
             )}
           </span>

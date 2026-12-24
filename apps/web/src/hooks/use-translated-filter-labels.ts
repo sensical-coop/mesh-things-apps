@@ -115,13 +115,13 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
               { label, cleared },
             ),
       itemCount: (count: number) =>
-        formatMessage({ id: "common.filters.itemCount", defaultMessage: "{count} items" }, { count }),
+        formatMessage({ id: "common.filters.itemCount", defaultMessage: "{count, number} items" }, { count }),
       fieldsLabel: formatMessage({ id: "common.filters.fieldsLabel", defaultMessage: "Attributes" }),
       resultsAnnouncement: (count: number) =>
         count === 1
           ? formatMessage({ id: "common.filters.resultsAnnouncement.one", defaultMessage: "1 result" })
           : formatMessage(
-              { id: "common.filters.resultsAnnouncement.other", defaultMessage: "{count} results" },
+              { id: "common.filters.resultsAnnouncement.other", defaultMessage: "{count, number} results" },
               { count },
             ),
       actionsLabel: formatMessage({ id: "common.filters.actionsLabel", defaultMessage: "Actions" }),

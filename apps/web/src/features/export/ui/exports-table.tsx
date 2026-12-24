@@ -20,7 +20,7 @@ import { TableCard } from "@/components/table-card";
 import { progressOf } from "@/features/export/model";
 import { ExportStatusChip } from "@/features/export/ui/export-status-chip";
 import { useFormatters } from "@/hooks/use-formatters";
-import { formatBytes } from "@/lib/format";
+import { formatBytes, formatDays } from "@/lib/format";
 
 export type ExportsTableProps = {
   rows: ReadonlyArray<Export>;
@@ -59,10 +59,6 @@ export function ExportsTable({
     return row.node_ids.map((node) => deviceTitles?.get(`${row.mesh_id}:${node}`) ?? `Node ${node}`).join(", ");
   }
 
-  function daysLabel(row: Export): string {
-    return row.start === row.stop ? row.start : `${row.start} → ${row.stop}`;
-  }
-
   return (
     <TableCard>
       <table className="w-full min-w-176 text-left text-body-2-regular tabular-nums">
@@ -94,7 +90,7 @@ export function ExportsTable({
                 {formatMessage({ id: "feature.export.table.status", defaultMessage: "Status" })}
               </span>
             </th>
-            <th className={headClass}>
+            <th className={cn(headClass, "text-end")}>
               <span className="inline-flex items-center gap-1.5">
                 <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
                 {formatMessage({ id: "feature.export.table.size", defaultMessage: "Size" })}
@@ -120,7 +116,9 @@ export function ExportsTable({
               <td className={cn(cellClass, "max-w-[16rem] truncate")} title={devicesLabel(row)}>
                 {devicesLabel(row)}
               </td>
-              <td className={cn(cellClass, "whitespace-nowrap tabular-nums")}>{daysLabel(row)}</td>
+              <td className={cn(cellClass, "whitespace-nowrap tabular-nums")}>
+                {formatDays(row.start, row.stop, locale)}
+              </td>
               <td className={cellClass}>
                 <div className="flex min-w-36 flex-col items-start gap-1">
                   <ExportStatusChip status={row.status} />
@@ -132,7 +130,10 @@ export function ExportsTable({
                       aria-valuemax={row.days_total}
                       aria-valuenow={row.days_done}
                       aria-label={formatMessage(
-                        { id: "feature.export.table.progress", defaultMessage: "{done} of {total} days" },
+                        {
+                          id: "feature.export.table.progress",
+                          defaultMessage: "{done} of {total, plural, one {# day} other {# days}}",
+                        },
                         { done: row.days_done, total: row.days_total },
                       )}
                     >
@@ -147,7 +148,7 @@ export function ExportsTable({
                   ) : null}
                 </div>
               </td>
-              <td className={cn(cellClass, "text-text-secondary tabular-nums")}>
+              <td className={cn(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}>
                 {row.size != null ? formatBytes(row.size, locale) : dash}
               </td>
               <td className={cn(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}>

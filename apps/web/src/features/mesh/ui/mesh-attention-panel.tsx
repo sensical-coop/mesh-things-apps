@@ -158,7 +158,7 @@ export function MeshAttentionPanel({
                     {issue.count > SHOWN && !issue.filter ? (
                       <li className="text-text-tertiary">
                         {formatMessage(
-                          { id: "page.meshes.detail.attention.more", defaultMessage: "and {count} more" },
+                          { id: "page.meshes.detail.attention.more", defaultMessage: "and {count, number} more" },
                           { count: issue.count - SHOWN },
                         )}
                       </li>

@@ -26,7 +26,7 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
         ? formatMessage(
             {
               id: "feature.export.range.tooLong",
-              defaultMessage: "{count} days selected. A download covers at most {max} days.",
+              defaultMessage: "{count, number} days selected. A download covers at most {max} days.",
             },
             { count: daysInRange(value.start, value.stop), max: EXPORT_MAX_DAYS },
           )

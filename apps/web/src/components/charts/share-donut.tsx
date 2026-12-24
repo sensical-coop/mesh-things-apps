@@ -2,6 +2,7 @@ import { EChartsPieChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-ch
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { useFormatters } from "@/hooks/use-formatters";
 import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "./series-colors";
 
 export type ShareSlice = { name: string; value: number };
@@ -23,6 +24,7 @@ export function ShareDonut({
   total: number;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const { formatRatio } = useFormatters();
   const top = [...slices].sort((a, b) => b.value - a.value).slice(0, TOP_SERIES);
   const rest = total - top.reduce((sum, slice) => sum + slice.value, 0);
   const rows = [
@@ -69,7 +71,7 @@ export function ShareDonut({
               </span>
               <span className="text-text-tertiary tabular-nums">{formatNumber(row.value)}</span>
               <span className="w-10 text-right text-body-2-medium text-text-primary tabular-nums">
-                {formatNumber(total ? row.value / total : 0, { style: "percent", maximumFractionDigits: 0 })}
+                {formatRatio(total ? row.value / total : 0)}
               </span>
             </li>
           ))}

@@ -151,7 +151,7 @@ export function ArchiveFilesFrame({
                             {formatMessage({ id: "feature.archive.files.columns.hours", defaultMessage: "Hours" })}
                           </span>
                         </th>
-                        <th className={headClass}>
+                        <th className={cn(headClass, "text-end")}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({ id: "feature.archive.files.columns.size", defaultMessage: "Size" })}
@@ -208,7 +208,7 @@ export function ArchiveFilesFrame({
                           { count: DAYS_SHOWN },
                         )
                       : formatMessage(
-                          { id: "feature.archive.files.showAll", defaultMessage: "Show all {count} days" },
+                          { id: "feature.archive.files.showAll", defaultMessage: "Show all {count, number} days" },
                           { count: days.length },
                         )}
                   </Button>
