@@ -16,6 +16,7 @@
     "./lib/utils": "./src/utils.ts",
     "./hooks/*": "./src/hooks/*.ts",
     "./theme": "./src/theme.ts",
+    "./density": "./src/density.ts",
     "./oa/springs": "./src/oa/springs.ts",
     "./boardui.css": "./src/boardui/globals.css",
     "./styles/globals.css": "./src/boardui/globals.css",

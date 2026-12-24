@@ -5,7 +5,6 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
   RiBroadcastLine,
-  RiDeleteBinLine,
   RiFileTextLine,
   RiKey2Line,
   RiNodeTree,
@@ -17,6 +16,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -37,14 +37,12 @@ import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
 import { readApiError } from "@/lib/api-errors";
 
 const col = legacyCreateColumnHelper<SinkRead>();
 
 export function SinksPage(): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen } = useFormatters();
+  const { formatDate, formatMessage, formatNumber } = useIntl();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
@@ -79,12 +77,14 @@ export function SinksPage(): ReactElement {
       col.accessor((row) => sinkTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sinks.list.columns.sink", defaultMessage: "Sink" }),
+        size: 200,
         meta: { icon: RiServerLine },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor((row) => row.streams.map((stream) => streamLabel[stream]).join(", "), {
         id: "streams",
         header: formatMessage({ id: "page.sinks.list.columns.streams", defaultMessage: "Sends" }),
+        size: 200,
         meta: { icon: RiBroadcastLine },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
@@ -112,6 +112,7 @@ export function SinksPage(): ReactElement {
       }),
       col.accessor("connections", {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
+        size: 160,
         meta: { icon: RiUserLine, align: "end" },
         cell: (info) => {
           const consumers = info.getValue();
@@ -122,7 +123,7 @@ export function SinksPage(): ReactElement {
           );
         },
       }),
-      col.accessor("paused_at", {
+      col.accessor((row) => Number(Boolean(row.paused_at)), {
         id: "status",
         header: formatMessage({ id: "page.sinks.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
@@ -133,6 +134,7 @@ export function SinksPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
+              size: 280,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
@@ -143,7 +145,7 @@ export function SinksPage(): ReactElement {
                       {row.terms_expires_at
                         ? formatMessage(
                             { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatWhen(row.terms_expires_at) },
+                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
                           )
                         : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
                     </span>
@@ -168,7 +170,8 @@ export function SinksPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        meta: { align: "end" },
+        size: 150,
+        meta: { align: "end", pinned: true },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             <SettingsButton
@@ -184,20 +187,15 @@ export function SinksPage(): ReactElement {
               aria-label={formatMessage({ id: "page.sinks.list.rotate", defaultMessage: "Issue a new password" })}
               onClick={() => setSinkToRotate(row.original)}
             />
-            <Button
-              type="button"
-              size="xs"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
+            <DeleteButton
+              label={formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
               onClick={() => setSinkToDelete(row.original)}
             />
           </div>
         ),
       }),
     ],
-    [formatMessage, formatNumber, formatWhen, meId, currentTerms.data?.version, termsEnforced, streamLabel],
+    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced, streamLabel],
   );
 
   return (
@@ -247,6 +245,7 @@ export function SinksPage(): ReactElement {
         {sinks.isPending ? <SkeletonRows /> : null}
         {sinks.error || sinks.isPending ? null : (
           <DataTable
+            id="sinks"
             {...tableLabels}
             data={sinks.data}
             columns={columns}

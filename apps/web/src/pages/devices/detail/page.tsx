@@ -182,6 +182,7 @@ export function DeviceDetailPage(): ReactElement {
       >
         <div className="flex min-w-0 flex-col gap-3 @lg/page:flex-row @lg/page:items-start @lg/page:justify-between">
           <div className="flex min-w-0 items-center gap-4">
+            {/* From `md` up the breadcrumb bar has this link. */}
             <Link
               to={routes.devices}
               aria-label={formatMessage({ id: "page.devices.detail.back", defaultMessage: "Back to devices" })}
@@ -190,7 +191,7 @@ export function DeviceDetailPage(): ReactElement {
                 buttonStyles.size.small,
                 buttonStyles.variant.ghost,
                 buttonStyles.iconOnlySize.small,
-                "shrink-0 rounded-full",
+                "shrink-0 rounded-full md:hidden",
               )}
             >
               <RiArrowLeftLine className={buttonStyles.icon.small} aria-hidden />

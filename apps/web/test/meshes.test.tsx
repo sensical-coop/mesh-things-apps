@@ -182,7 +182,7 @@ test("someone else's public mesh is listed with no edit or delete", async () => 
 
   expect((await screen.findAllByText("Shared")).length).toBeGreaterThan(0);
   expect(await screen.findByText("Ada")).toBeTruthy();
-  expect(screen.getByRole("link", { name: "Open" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Shared" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit mesh" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Delete mesh" })).toBeNull();
 });
@@ -358,7 +358,7 @@ test("Show in table narrows the devices to the gateways that are down", async ()
   const user = userEvent.setup();
 
   await screen.findByRole("heading", { name: "Gateways down" });
-  const table = screen.getByRole("table");
+  const table = screen.getByRole("grid");
   expect(within(table).getByText("Roof sensor")).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: "Show in table" }));

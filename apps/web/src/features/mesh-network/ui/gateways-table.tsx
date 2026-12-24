@@ -42,6 +42,7 @@ export function GatewaysTable({
     col.accessor((row) => trafficNodeLabel(row, byUuid), {
       id: "gateway",
       header: formatMessage({ id: "page.meshes.detail.network.gateways.columns.gateway", defaultMessage: "Gateway" }),
+      size: 180,
       meta: { icon: RiRouterLine },
       cell: (info) => <TrafficNodeLink node={info.row.original} byUuid={byUuid} />,
     }),
@@ -85,6 +86,7 @@ export function GatewaysTable({
 
   return (
     <DataTable
+      id="gateways"
       data={gateways}
       columns={columns}
       getRowId={(row) => String(row.node_id)}

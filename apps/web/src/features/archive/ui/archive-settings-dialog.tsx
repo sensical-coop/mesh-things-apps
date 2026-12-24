@@ -76,7 +76,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
             })}
             defaultChecked={device.archive_enabled === true}
           />
-          <p className="pl-7 text-caption-1-regular text-text-secondary">
+          <p className="ps-6 text-caption-1-regular text-text-secondary">
             {formatMessage({
               id: "feature.archive.settingsDialog.enableHint",
               defaultMessage:
@@ -84,7 +84,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
             })}
           </p>
           {device.archive_enabled && device.archive_enabled_at ? (
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
+            <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {device.archive_enabled_by
                 ? formatMessage(
                     {

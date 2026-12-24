@@ -6,7 +6,7 @@ import { useIntl } from "react-intl";
 export function DiscoveryOperatorWarning(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <p role="alert" className="flex items-start gap-1.5 pl-7 text-caption-1-regular text-status-yellow-text">
+    <p role="alert" className="flex items-start gap-1.5 ps-6 text-caption-1-regular text-status-yellow-text">
       <RiErrorWarningLine className="mt-0.5 size-3.5 shrink-0" aria-hidden />
       {formatMessage({
         id: "feature.mesh.discoveryOperatorWarning",

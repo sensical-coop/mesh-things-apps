@@ -56,7 +56,7 @@ export function SinkMeshDevices({
         )}
       </button>
       {expanded ? (
-        <div id={listId} className="flex flex-col gap-2 ps-7">
+        <div id={listId} className="flex flex-col gap-2 ps-6">
           {devices.isPending ? <SkeletonRows rows={2} /> : null}
           {devices.isError ? (
             <p className="text-caption-1-regular text-text-tertiary">

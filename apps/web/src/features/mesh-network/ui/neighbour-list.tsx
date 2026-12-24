@@ -9,7 +9,7 @@ import type { Neighbour } from "../model";
 import { SelectableRow } from "./selectable-row";
 
 /**
- * A device's neighbours, one line each with the SNR each way; picking one draws the link on the map.
+ * A device's neighbours: name and age, then the SNR each way under them; picking one draws the link on the map.
  * A column no neighbour fills (a client that hears nobody, links all from direct receptions) is left out.
  */
 export function NeighbourList({
@@ -65,7 +65,7 @@ export function NeighbourList({
                 params={{ deviceUuid: deviceUuid(n.node)! }}
                 search={{ tab: "network" }}
                 size="xs"
-                variant="ghost"
+                variant="secondary"
                 iconOnly
                 leadingIcon={RiArrowRightUpLine}
                 aria-label={formatMessage(
@@ -76,22 +76,31 @@ export function NeighbourList({
             ) : null
           }
         >
-          <span className="flex items-center gap-3 text-caption-1-regular text-text-secondary tabular-nums">
-            <span className="min-w-0 flex-1 truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
+          <span className="flex items-baseline justify-between gap-3">
+            <span className="min-w-0 truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
+            <time
+              dateTime={n.lastSeen}
+              title={formatWhen(n.lastSeen)}
+              className="shrink-0 text-caption-1-regular text-text-tertiary"
+            >
+              {toRelative(n.lastSeen) ?? formatWhen(n.lastSeen)}
+            </time>
+          </span>
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption-1-regular text-text-secondary tabular-nums">
             {showHears ? (
-              <span className="flex w-16 shrink-0 items-center justify-end gap-0.5" title={hearsLabel}>
+              <span className="flex w-16 shrink-0 items-center gap-0.5" title={hearsLabel}>
                 <RiArrowDownLine className="size-3.5 text-foreground-icon-tertiary" aria-label={hearsLabel} />
                 {snr(n.hears)}
               </span>
             ) : null}
             {showHeardBy ? (
-              <span className="flex w-16 shrink-0 items-center justify-end gap-0.5" title={heardByLabel}>
+              <span className="flex w-16 shrink-0 items-center gap-0.5" title={heardByLabel}>
                 <RiArrowUpLine className="size-3.5 text-foreground-icon-tertiary" aria-label={heardByLabel} />
                 {snr(n.heardBy)}
               </span>
             ) : null}
             {showDistance ? (
-              <span className="w-14 shrink-0 text-end">
+              <span className="w-14 shrink-0">
                 {n.distanceKm == null
                   ? dash
                   : formatMessage(
@@ -100,19 +109,10 @@ export function NeighbourList({
                     )}
               </span>
             ) : null}
-            <time
-              dateTime={n.lastSeen}
-              title={formatWhen(n.lastSeen)}
-              className="w-24 shrink-0 text-end text-text-tertiary"
-            >
-              {toRelative(n.lastSeen) ?? formatWhen(n.lastSeen)}
-            </time>
+            {showSources ? (
+              <span className="text-text-tertiary">{n.sources.map((source) => sourceLabel[source]).join(" · ")}</span>
+            ) : null}
           </span>
-          {showSources ? (
-            <span className="truncate text-caption-1-regular text-text-tertiary">
-              {n.sources.map((source) => sourceLabel[source]).join(" · ")}
-            </span>
-          ) : null}
         </SelectableRow>
       ))}
     </ul>

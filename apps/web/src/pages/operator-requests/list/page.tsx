@@ -9,6 +9,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
@@ -50,25 +51,31 @@ export function OperatorRequestsPage(): ReactElement {
     () => [
       col.accessor("owner_name", {
         header: formatMessage({ id: "page.operatorRequests.columns.requester", defaultMessage: "Requester" }),
+        size: 180,
         meta: { icon: RiUserLine },
         cell: (info) => (
           <span className="flex flex-col">
             <Link
               to={routes.operatorRequest}
               params={{ requestId: info.row.original.id }}
-              className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link truncate rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
-            <span className="text-caption-1-regular text-text-tertiary">{info.row.original.owner_email}</span>
+            <span className="truncate text-caption-1-regular text-text-tertiary">{info.row.original.owner_email}</span>
           </span>
         ),
       }),
       col.accessor("reason", {
         header: formatMessage({ id: "page.operatorRequests.columns.reason", defaultMessage: "Reason" }),
+        size: 280,
         meta: { icon: RiInformationLine },
         enableSorting: false,
-        cell: (info) => <span className="line-clamp-2 max-w-md text-text-secondary">{info.getValue()}</span>,
+        cell: (info) => (
+          <span className="line-clamp-2 max-w-md whitespace-normal text-text-secondary @max-xl/table:text-start">
+            {info.getValue()}
+          </span>
+        ),
       }),
       col.accessor("created_at", {
         header: formatMessage({ id: "page.operatorRequests.columns.requested", defaultMessage: "Requested" }),
@@ -88,7 +95,8 @@ export function OperatorRequestsPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        meta: { align: "end" },
+        size: 190,
+        meta: { align: "end", pinned: true },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
             <div className="flex justify-end gap-2">
@@ -130,27 +138,17 @@ export function OperatorRequestsPage(): ReactElement {
               })
         }
       >
-        <div
-          className="flex flex-wrap gap-2 p-4"
-          role="group"
-          aria-label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
-        >
-          {OPERATOR_REQUEST_STATUSES.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={status === value ? "primary" : "secondary"}
-              aria-pressed={status === value}
-              onClick={() => setStatus(value)}
-            >
-              {statusLabels[value]}
-            </Button>
-          ))}
-        </div>
+        <SegmentedFilter
+          label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
+          options={OPERATOR_REQUEST_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
         {requests.isPending ? <SkeletonRows /> : null}
         {requests.error || requests.isPending ? null : (
           <DataTable
+            id="operator-requests"
             {...tableLabels}
             data={requests.data}
             columns={columns}

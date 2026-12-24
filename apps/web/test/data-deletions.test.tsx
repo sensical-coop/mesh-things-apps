@@ -78,7 +78,7 @@ test("a deletion that is done is never overdue, however old its date", async () 
   serve([deletion({ status: "done", delete_after: "2026-01-01T00:00:00Z", completed_at: "2026-01-02T00:00:00Z" })]);
   renderApp("/console/data-deletions");
 
-  await userEvent.setup().click(await screen.findByRole("button", { name: "Deleted" }));
+  await userEvent.setup().click(await screen.findByRole("tab", { name: "Deleted" }));
 
   const row = (await screen.findByText("Garden")).closest("tr") as HTMLElement;
   expect(within(row).getByText("Deleted")).toBeTruthy();
@@ -101,7 +101,7 @@ test("the status filter asks the API for that status, and says so when nothing m
   renderApp("/console/data-deletions");
   expect(await screen.findByText("Nothing scheduled.")).toBeTruthy();
 
-  await userEvent.setup().click(screen.getByRole("button", { name: "Cancelled" }));
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Cancelled" }));
 
   expect(await screen.findByText("No deletions here.")).toBeTruthy();
   expect(asked).toContain("cancelled");

@@ -17,7 +17,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { RouterButtonLink } from "@/components/router-button-link";
+import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -31,11 +31,11 @@ import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
 import { DeviceKindBadge } from "@/features/device/ui/kind-badge";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { DeviceSilentBadge } from "@/features/device/ui/silent-badge";
+import { useBulkAllow } from "@/features/device/use-bulk-allow";
 import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
@@ -48,7 +48,6 @@ const col = legacyCreateColumnHelper<DeviceRow>();
 
 export function DevicesPage(): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatLastSeen, formatWhen, toRelative } = useFormatters();
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const tableLabels = useDataTableLabels();
@@ -60,6 +59,7 @@ export function DevicesPage(): ReactElement {
     [meshes.data],
   );
   const variantOptions = useTelemetryVariantOptions();
+  const bulkAllow = useBulkAllow<DeviceRow>((row) => canEditMesh({ owner_id: row.ownerId }, me));
   const specs = useMemo<Array<FilterSpec>>(
     () => [
       {
@@ -207,13 +207,14 @@ export function DevicesPage(): ReactElement {
       col.accessor((row) => deviceTitle(row), {
         id: "device",
         header: formatMessage({ id: "page.devices.list.columns.device", defaultMessage: "Device" }),
+        size: 240,
         meta: { icon: RiRouterLine },
         cell: (info) => (
           <span className="flex items-center gap-2">
             <Link
               to={routes.device}
               params={{ deviceUuid: info.row.original.uuid }}
-              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -234,54 +235,51 @@ export function DevicesPage(): ReactElement {
       col.accessor((row) => Number(isDeviceLive(row)), {
         id: "radio",
         header: formatMessage({ id: "page.devices.list.columns.radio", defaultMessage: "Radio" }),
+        size: 120,
         meta: { icon: RiBroadcastLine },
         cell: (info) => <DeviceSilentBadge device={info.row.original} />,
       }),
       col.accessor("firmware_version", {
         header: formatMessage({ id: "page.devices.list.columns.firmware", defaultMessage: "Firmware" }),
+        size: 130,
         meta: { icon: RiCodeSSlashLine },
         cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
       }),
       ...(showOwner
         ? [
-            col.accessor("ownerId", {
-              id: "owner",
-              header: formatMessage({ id: "page.devices.list.columns.owner", defaultMessage: "Owner" }),
-              meta: { icon: RiUserLine },
-              cell: (info) => (
-                <span className="text-text-secondary">
-                  {info.getValue() === meId
-                    ? formatMessage(
-                        { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
-                        { name: ownerName(info.getValue()) },
-                      )
-                    : ownerName(info.getValue())}
-                </span>
-              ),
-            }),
+            col.accessor(
+              (row) =>
+                row.ownerId === meId
+                  ? formatMessage(
+                      { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
+                      { name: ownerName(row.ownerId) },
+                    )
+                  : ownerName(row.ownerId),
+              {
+                id: "owner",
+                header: formatMessage({ id: "page.devices.list.columns.owner", defaultMessage: "Owner" }),
+                meta: { icon: RiUserLine },
+                cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+              },
+            ),
           ]
         : []),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.devices.list.columns.lastSeen", defaultMessage: "Last seen" }),
+        size: 170,
         meta: { icon: RiTimeLine },
-        // Relative only, to keep the row narrow; the exact time is in the tooltip.
-        cell: (info) => {
-          const seen = info.getValue();
-          return (
-            <span
-              className="whitespace-nowrap text-text-secondary tabular-nums"
-              title={seen ? formatWhen(seen) : undefined}
-            >
-              {seen ? (toRelative(seen) ?? formatWhen(seen)) : formatLastSeen(null)}
-            </span>
-          );
-        },
+        cell: (info) => (
+          <span className="text-text-secondary">
+            <RelativeTime iso={info.getValue()} />
+          </span>
+        ),
       }),
       col.display({
         id: "open",
         enableSorting: false,
-        meta: { align: "end" },
+        size: 110,
+        meta: { align: "end", pinned: true },
         header: () => (
           <span className="sr-only">
             {formatMessage({ id: "page.devices.list.columns.actions", defaultMessage: "Actions" })}
@@ -289,14 +287,6 @@ export function DevicesPage(): ReactElement {
         ),
         cell: ({ row }) => (
           <div className="flex justify-end gap-2 whitespace-nowrap">
-            <RouterButtonLink
-              to={routes.device}
-              params={{ deviceUuid: row.original.uuid }}
-              size="xs"
-              variant="secondary"
-            >
-              {formatMessage({ id: "page.devices.list.open", defaultMessage: "Open" })}
-            </RouterButtonLink>
             {canEditMesh({ owner_id: row.original.ownerId }, me) ? (
               <SettingsButton
                 label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
@@ -308,7 +298,7 @@ export function DevicesPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, formatLastSeen, formatWhen, toRelative, me, meId, ownerName, showOwner],
+    [formatMessage, me, meId, ownerName, showOwner],
   );
 
   return (
@@ -331,11 +321,13 @@ export function DevicesPage(): ReactElement {
         {devices.isPending ? <SkeletonRows /> : null}
         {devices.isPending || (devices.error && !devices.data) ? null : (
           <DataTable
+            id="devices"
             {...tableLabels}
             data={shownRows}
             columns={columns}
             getRowId={(row) => row.uuid}
             pageResetKey={filters.queryString}
+            selection={bulkAllow.selection}
             empty={
               filters.active
                 ? formatMessage({
@@ -350,6 +342,7 @@ export function DevicesPage(): ReactElement {
           />
         )}
       </ListFrame>
+      {bulkAllow.dialog}
       {settingsDevice ? (
         <DeviceSettingsDialog device={settingsDevice} open onClose={() => setSettingsDevice(null)} />
       ) : null}

@@ -1,10 +1,10 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import { RiDeleteBinLine } from "@remixicon/react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -46,7 +46,8 @@ export function BlueprintPage(): ReactElement {
     <>
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-caption-1-regular text-text-secondary">
+          {/* From `md` up the breadcrumb bar has this link. */}
+          <p className="text-caption-1-regular text-text-secondary md:hidden">
             <Link to={routes.blueprints} className="hover:text-text-primary">
               {formatMessage({ id: "page.blueprint.breadcrumb", defaultMessage: "Blueprints" })}
             </Link>
@@ -68,14 +69,9 @@ export function BlueprintPage(): ReactElement {
               label={formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
               onClick={() => setEditing(true)}
             />
-            <Button
-              type="button"
+            <DeleteButton
               size="small"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
-              title={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
+              label={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
               onClick={() => setDeleting(true)}
             />
           </div>

@@ -4,7 +4,6 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
-  RiDeleteBinLine,
   RiHashtag,
   RiLoginBoxLine,
   RiNodeTree,
@@ -17,8 +16,8 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -261,13 +260,14 @@ export function MeshesPage(): ReactElement {
       col.accessor((row) => meshTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.meshes.list.columns.mesh", defaultMessage: "Mesh" }),
+        size: 240,
         meta: { icon: RiNodeTree },
         cell: (info) => (
           <span className="flex items-center gap-2">
             <Link
               to={routes.mesh}
               params={{ meshId: info.row.original.id }}
-              className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -282,18 +282,31 @@ export function MeshesPage(): ReactElement {
       }),
       ...(showSource
         ? [
-            col.accessor((row) => row.source_id ?? "", {
-              id: "source",
-              header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
-              meta: { icon: RiLoginBoxLine },
-              cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
-            }),
+            col.accessor(
+              (row) => {
+                if (row.source_id === undefined) {
+                  return "";
+                }
+                if (row.source_id === null) {
+                  return formatMessage({ id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" });
+                }
+                const source = sourceRows.find((candidate) => candidate.id === row.source_id);
+                return source
+                  ? sourceTitle(source)
+                  : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" });
+              },
+              {
+                id: "source",
+                header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
+                meta: { icon: RiLoginBoxLine },
+                cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
+              },
+            ),
           ]
         : []),
       col.accessor((row) => MESH_STATUS_RANK[statusOf(row).kind], {
         id: "status",
         // Ranked most urgent first, so the first click lists what needs attention on top.
-        sortDescFirst: false,
         header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
         cell: (info) => <MeshStatusChip status={statusOf(info.row.original)} />,
@@ -301,26 +314,27 @@ export function MeshesPage(): ReactElement {
       col.accessor("device_count", {
         id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
+        size: 140,
         meta: { icon: RiRouterLine, align: "end" },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
       ...(showOwner
         ? [
-            col.accessor("owner_id", {
-              id: "owner",
-              header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
-              meta: { icon: RiUserLine },
-              cell: (info) => (
-                <span className="text-text-secondary">
-                  {info.getValue() === meId
-                    ? formatMessage(
-                        { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
-                        { name: ownerName(info.getValue()) },
-                      )
-                    : ownerName(info.getValue())}
-                </span>
-              ),
-            }),
+            col.accessor(
+              (row) =>
+                row.owner_id === meId
+                  ? formatMessage(
+                      { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
+                      { name: ownerName(row.owner_id) },
+                    )
+                  : ownerName(row.owner_id),
+              {
+                id: "owner",
+                header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
+                meta: { icon: RiUserLine },
+                cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+              },
+            ),
           ]
         : []),
       col.display({
@@ -330,7 +344,8 @@ export function MeshesPage(): ReactElement {
             {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
-        meta: { align: "end" },
+        size: 150,
+        meta: { align: "end", pinned: true },
         enableSorting: false,
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
@@ -338,9 +353,6 @@ export function MeshesPage(): ReactElement {
           const archive = canUseArchive(me, row.original.owner_id) ? meshArchiveState(row.original) : null;
           return (
             <div className="flex justify-end gap-2 whitespace-nowrap">
-              <RouterButtonLink to={routes.mesh} params={{ meshId: row.original.id }} size="xs" variant="secondary">
-                {formatMessage({ id: "page.meshes.list.open", defaultMessage: "Open" })}
-              </RouterButtonLink>
               {canEdit ? (
                 <SettingsButton
                   label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
@@ -349,16 +361,8 @@ export function MeshesPage(): ReactElement {
               ) : null}
               {archive && archive.devices > 0 ? <MeshArchiveButton mesh={row.original} state={archive} /> : null}
               {canEdit ? (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="danger"
-                  iconOnly
-                  leadingIcon={RiDeleteBinLine}
-                  aria-label={formatMessage({
-                    id: "page.meshes.list.delete",
-                    defaultMessage: "Delete mesh",
-                  })}
+                <DeleteButton
+                  label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
                   onClick={() => setMeshToDelete(row.original)}
                 />
               ) : null}
@@ -397,6 +401,7 @@ export function MeshesPage(): ReactElement {
         {meshes.isPending ? <SkeletonRows /> : null}
         {meshes.error ? null : meshes.isPending ? null : (
           <DataTable
+            id="meshes"
             {...tableLabels}
             data={shownRows}
             columns={columns}

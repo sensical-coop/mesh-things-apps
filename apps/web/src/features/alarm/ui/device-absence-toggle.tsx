@@ -1,6 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiNotificationLine, RiNotificationOffLine } from "@remixicon/react";
+import { Switch } from "@mtt/ui/vendor/shadcn/switch";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -18,25 +17,16 @@ export function DeviceAbsenceToggle({ device }: DeviceAbsenceToggleProps): React
   const { formatMessage } = useIntl();
   const update = useMutation(deviceRepository.update());
 
-  function onClick() {
-    update.mutate({
-      deviceUuid: device.uuid,
-      data: { absence_detection_enabled: !device.absence_detection_enabled },
-    });
-  }
-
   return (
-    <Button
-      type="button"
-      size="xs"
-      variant="secondary"
-      leadingIcon={device.absence_detection_enabled ? RiNotificationLine : RiNotificationOffLine}
-      disabled={update.isPending}
-      onClick={onClick}
-    >
-      {device.absence_detection_enabled
-        ? formatMessage({ id: "page.alarms.list.alarmsEnabled", defaultMessage: "Absence detection on" })
-        : formatMessage({ id: "page.alarms.list.alarmsDisabled", defaultMessage: "Absence detection off" })}
-    </Button>
+    <label className="flex h-8 cursor-pointer items-center gap-2 text-body-2-regular text-text-secondary">
+      {formatMessage({ id: "page.alarms.list.absence", defaultMessage: "Absence detection" })}
+      <Switch
+        checked={device.absence_detection_enabled}
+        disabled={update.isPending}
+        onCheckedChange={(enabled) =>
+          update.mutate({ deviceUuid: device.uuid, data: { absence_detection_enabled: enabled } })
+        }
+      />
+    </label>
   );
 }

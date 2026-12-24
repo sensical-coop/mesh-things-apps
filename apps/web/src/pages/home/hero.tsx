@@ -10,8 +10,8 @@ import { richTextValues } from "./rich-text";
 export function LandingHero(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section className="relative -mt-16 min-h-dvh overflow-hidden sm:-mt-20">
-      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-44">
+    <section className="relative -mt-14 flex min-h-dvh flex-col overflow-hidden sm:-mt-16">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-40">
         <LandingReveal delayMs={80}>
           <h1 className="text-display-3-medium text-balance text-text-primary sm:text-display-2-medium">
             <FormattedMessage

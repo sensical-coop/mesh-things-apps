@@ -233,13 +233,13 @@ export function EditMeshDialog({
               label={formatMessage({ id: "feature.mesh.editDialog.public", defaultMessage: "Make this mesh public" })}
               defaultChecked={mesh.is_public ?? false}
             />
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
+            <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
                 defaultMessage: "Public meshes have public devices and readings.",
               })}
             </p>
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
+            <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.mesh.editDialog.publicNote",
                 defaultMessage: "The PSK stays private, and only the owner can change the mesh.",
@@ -257,7 +257,7 @@ export function EditMeshDialog({
               defaultChecked={mesh.discover_gateways ?? false}
               onCheckedChange={setDiscover}
             />
-            <p className="pl-7 text-caption-1-regular text-text-tertiary">
+            <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.mesh.editDialog.discoverGatewaysHint",
                 defaultMessage: "Gateways already discovered are not removed if you turn this off.",

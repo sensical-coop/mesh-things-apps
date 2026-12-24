@@ -1,3 +1,4 @@
+import { initDensity } from "@mtt/ui/density";
 import { viewport } from "@mtt/ui/responsive-strategy";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
@@ -13,6 +14,7 @@ if (!root) {
 
 // iOS never shrinks dvh for the keyboard; this reports its height as `--rs-kb`, which dialogs sit above.
 viewport();
+initDensity();
 
 createRoot(root).render(
   <StrictMode>

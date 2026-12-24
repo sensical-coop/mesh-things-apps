@@ -4,7 +4,7 @@ import { cx } from "@mtt/ui/utils/cx";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Flag } from "@/components/flag";
-import { useFormatters } from "@/hooks/use-formatters";
+import { RelativeTime } from "@/components/relative-time";
 import { COMPUTED_GROUP, moduleAnchorId } from "./device-detail";
 
 export type DeviceModuleStripProps = {
@@ -20,7 +20,6 @@ export type DeviceModuleStripProps = {
  */
 export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStripProps): ReactElement | null {
   const { formatMessage } = useIntl();
-  const { formatWhen } = useFormatters();
   if (!sections.length) {
     return null;
   }
@@ -57,7 +56,9 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
                 {/* Computed outputs carry no last_seen: no stamp, no live/silent claim. */}
                 {last?.last_seen ? (
                   <>
-                    <span className="text-caption-1-regular text-text-secondary">{formatWhen(last.last_seen)}</span>
+                    <span className="text-caption-1-regular text-text-secondary">
+                      <RelativeTime iso={last.last_seen} />
+                    </span>
                     <Flag
                       on={
                         !isSilent(

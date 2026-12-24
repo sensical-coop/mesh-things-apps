@@ -1,3 +1,4 @@
+import { cx } from "@mtt/ui/utils";
 import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
 import { createRootRoute, createRoute, createRouter, Outlet } from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
@@ -6,6 +7,7 @@ import type { ReactNode } from "react";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
 import { Shell } from "@/layout";
+import { pageWidth } from "@/lib/site";
 import { alarmListPage } from "@/pages/alarms/list/route";
 import { archivePage } from "@/pages/archive/route";
 import { blueprintDetailPage } from "@/pages/blueprints/detail/route";
@@ -35,6 +37,12 @@ import { routes } from "./router.ts";
 
 const rootRoute = createRootRoute({
   component: Outlet,
+  // An unknown path outside the console, whose own 404 sits inside its shell.
+  notFoundComponent: () => (
+    <main className={cx(pageWidth, "py-24")}>
+      <NotFound kind="site" />
+    </main>
+  ),
 });
 
 const landingRoute = createRoute({

@@ -1,7 +1,6 @@
 import type { DataDeletion } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiCalendarLine,
   RiCheckboxCircleLine,
@@ -16,6 +15,7 @@ import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
@@ -72,39 +72,49 @@ export function DataDeletionsPage(): ReactElement {
 
   const columns = useMemo(
     () => [
-      col.accessor("mesh_id", {
-        header: formatMessage({ id: "page.dataDeletions.columns.mesh", defaultMessage: "Mesh" }),
-        meta: { icon: RiNodeTree },
-        cell: (info) => {
-          const mesh = meshById.get(info.getValue());
-          return mesh ? (
-            <Link
-              to={routes.mesh}
-              params={{ meshId: mesh.id }}
-              className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {meshTitle(mesh)}
-            </Link>
-          ) : (
-            <span className="flex flex-col">
-              <span className="text-text-secondary">
-                {formatMessage({ id: "page.dataDeletions.deletedMesh", defaultMessage: "Deleted mesh" })}
-              </span>
-              <span className="font-mono text-caption-1-regular text-text-tertiary">{info.getValue().slice(0, 8)}</span>
-            </span>
-          );
+      col.accessor(
+        (row) => {
+          const mesh = meshById.get(row.mesh_id);
+          return mesh ? meshTitle(mesh) : "";
         },
-      }),
+        {
+          id: "mesh_id",
+          header: formatMessage({ id: "page.dataDeletions.columns.mesh", defaultMessage: "Mesh" }),
+          size: 180,
+          meta: { icon: RiNodeTree },
+          cell: (info) => {
+            const { mesh_id: meshId } = info.row.original;
+            const mesh = meshById.get(meshId);
+            return mesh ? (
+              <Link
+                to={routes.mesh}
+                params={{ meshId: mesh.id }}
+                className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                {info.getValue()}
+              </Link>
+            ) : (
+              <span className="flex flex-col">
+                <span className="text-text-secondary">
+                  {formatMessage({ id: "page.dataDeletions.deletedMesh", defaultMessage: "Deleted mesh" })}
+                </span>
+                <span className="font-mono text-caption-1-regular text-text-tertiary">{meshId.slice(0, 8)}</span>
+              </span>
+            );
+          },
+        },
+      ),
       col.accessor("reason", {
         header: formatMessage({ id: "page.dataDeletions.columns.reason", defaultMessage: "Why" }),
+        size: 180,
         meta: { icon: RiInformationLine },
         cell: (info) => {
           const source = info.row.original.source_id ? sourceById.get(info.row.original.source_id) : undefined;
           return (
             <span className="flex flex-col">
-              <span className="text-text-primary">{reasonLabels[info.getValue()]}</span>
+              <span className="truncate text-text-primary">{reasonLabels[info.getValue()]}</span>
               {info.row.original.source_id ? (
-                <span className="text-caption-1-regular text-text-tertiary">
+                <span className="truncate text-caption-1-regular text-text-tertiary">
                   {source
                     ? sourceTitle(source)
                     : formatMessage({ id: "page.dataDeletions.deletedSource", defaultMessage: "Deleted source" })}
@@ -120,7 +130,7 @@ export function DataDeletionsPage(): ReactElement {
         cell: (info) => (
           <span className="flex flex-col">
             <span className="text-text-secondary">{formatWhen(info.getValue())}</span>
-            <span className="text-caption-1-regular text-text-tertiary">
+            <span className="truncate text-caption-1-regular text-text-tertiary">
               {info.row.original.requested_by_id
                 ? ownerName(info.row.original.requested_by_id)
                 : formatMessage({ id: "page.dataDeletions.bySystem", defaultMessage: "Automatic" })}
@@ -129,7 +139,8 @@ export function DataDeletionsPage(): ReactElement {
         ),
       }),
       col.accessor("delete_after", {
-        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deleted from" }),
+        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deletion date" }),
+        size: 180,
         meta: { icon: RiCalendarLine },
         cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
@@ -153,13 +164,15 @@ export function DataDeletionsPage(): ReactElement {
         cell: (info) => {
           const row = info.row.original;
           return (
-            <span className="flex flex-col items-start gap-1">
+            <span className="flex flex-col items-start gap-1 @max-xl/table:items-end">
               <DataDeletionStatusChip status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
               {row.completed_at ? (
-                <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>
+                <span className="truncate text-caption-1-regular text-text-tertiary">
+                  {formatWhen(row.completed_at)}
+                </span>
               ) : null}
               {row.attempts > 0 && row.status === DataDeletionStatus.Pending ? (
-                <span className="max-w-xs text-caption-1-regular text-text-tertiary">
+                <span className="max-w-full truncate text-caption-1-regular text-text-tertiary">
                   {formatMessage(
                     {
                       id: "page.dataDeletions.attempts",
@@ -195,27 +208,17 @@ export function DataDeletionsPage(): ReactElement {
               })
         }
       >
-        <div
-          className="flex flex-wrap gap-2 p-4"
-          role="group"
-          aria-label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
-        >
-          {DATA_DELETION_STATUSES.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={status === value ? "primary" : "secondary"}
-              aria-pressed={status === value}
-              onClick={() => setStatus(value)}
-            >
-              {statusLabels[value]}
-            </Button>
-          ))}
-        </div>
+        <SegmentedFilter
+          label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
+          options={DATA_DELETION_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
         {deletions.isPending ? <SkeletonRows /> : null}
         {deletions.error || deletions.isPending ? null : (
           <DataTable
+            id="data-deletions"
             {...tableLabels}
             data={deletions.data}
             columns={columns}

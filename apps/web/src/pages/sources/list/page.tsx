@@ -4,21 +4,19 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
-  RiDeleteBinLine,
   RiFileTextLine,
   RiHashtag,
   RiLinkM,
-  RiLock2Line,
   RiNodeTree,
   RiPulseLine,
   RiRestartLine,
   RiServerLine,
-  RiStackLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -27,6 +25,7 @@ import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
+import { BulkRestartDialog } from "@/features/source/ui/bulk-restart-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
@@ -38,7 +37,6 @@ import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { useFormatters } from "@/hooks/use-formatters";
 import { DeleteSourceDialog } from "./delete-source-dialog";
 
 type SourceRow = SourceRead & { meshes: number };
@@ -46,8 +44,7 @@ type SourceRow = SourceRead & { meshes: number };
 const col = legacyCreateColumnHelper<SourceRow>();
 
 export function SourcesPage(): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen } = useFormatters();
+  const { formatDate, formatMessage, formatNumber } = useIntl();
   const { meId } = useMe();
   // A self-hosted instance asks for no terms: no terms step, column or renewals.
   const enforced = useTermsEnforced();
@@ -66,6 +63,10 @@ export function SourcesPage(): ReactElement {
   const [sourceToEdit, setSourceToEdit] = useState<SourceRow | null>(null);
   const [sourceToDelete, setSourceToDelete] = useState<SourceRow | null>(null);
   const [sourceToRestart, setSourceToRestart] = useState<SourceRow | null>(null);
+  const [bulkRestart, setBulkRestart] = useState<{
+    sources: Array<SourceRow>;
+    setSelected: (ids: Array<string>) => void;
+  } | null>(null);
 
   const rows = useMemo<Array<SourceRow>>(() => {
     const counts = new Map<string, number>();
@@ -82,36 +83,31 @@ export function SourcesPage(): ReactElement {
       col.accessor((row) => sourceTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sources.list.columns.source", defaultMessage: "Source" }),
+        size: 200,
         meta: { icon: RiLinkM },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor("server", {
         header: formatMessage({ id: "page.sources.list.columns.server", defaultMessage: "Server" }),
+        size: 220,
         meta: { icon: RiServerLine },
-        cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
-      }),
-      col.accessor("topic", {
-        header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
-        meta: { icon: RiHashtag },
-        cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
-      }),
-      col.accessor((row) => row.ssl ?? true, {
-        id: "ssl",
-        header: formatMessage({ id: "page.sources.list.columns.ssl", defaultMessage: "TLS" }),
-        meta: { icon: RiLock2Line },
         cell: (info) => (
-          <span className="text-text-secondary">
-            {info.getValue()
-              ? formatMessage({ id: "page.sources.list.ssl.on", defaultMessage: "On" })
-              : formatMessage({ id: "page.sources.list.ssl.off", defaultMessage: "Off" })}
+          <span className="flex items-center gap-2 font-mono text-text-secondary">
+            <span className="truncate">{info.getValue()}</span>
+            {/* TLS is the norm, so only a source without it says so. */}
+            {info.row.original.ssl === false ? (
+              <span className="font-sans text-caption-1-medium text-status-orange-text">
+                {formatMessage({ id: "page.sources.list.noTls", defaultMessage: "No TLS" })}
+              </span>
+            ) : null}
           </span>
         ),
       }),
-      col.accessor((row) => row.qos ?? 1, {
-        id: "qos",
-        header: formatMessage({ id: "page.sources.list.columns.qos", defaultMessage: "QoS" }),
-        meta: { icon: RiStackLine },
-        cell: (info) => <span className="text-text-secondary tabular-nums">{info.getValue()}</span>,
+      col.accessor("topic", {
+        header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
+        size: 220,
+        meta: { icon: RiHashtag },
+        cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
@@ -123,6 +119,7 @@ export function SourcesPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
+              size: 280,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
@@ -133,7 +130,7 @@ export function SourcesPage(): ReactElement {
                       {row.terms_expires_at
                         ? formatMessage(
                             { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatWhen(row.terms_expires_at) },
+                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
                           )
                         : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
                     </span>
@@ -152,6 +149,7 @@ export function SourcesPage(): ReactElement {
         : []),
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
+        size: 120,
         meta: { icon: RiNodeTree, align: "end" },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
@@ -163,7 +161,8 @@ export function SourcesPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        meta: { align: "end" },
+        size: 150,
+        meta: { align: "end", pinned: true },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
             <SettingsButton
@@ -182,20 +181,15 @@ export function SourcesPage(): ReactElement {
                 onClick={() => setSourceToRestart(row.original)}
               />
             )}
-            <Button
-              type="button"
-              size="xs"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
+            <DeleteButton
+              label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
               onClick={() => setSourceToDelete(row.original)}
             />
           </div>
         ),
       }),
     ],
-    [formatMessage, formatNumber, formatWhen, meId, currentTerms.data?.version, termsEnforced],
+    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced],
   );
 
   return (
@@ -251,10 +245,31 @@ export function SourcesPage(): ReactElement {
         {sources.isPending ? <SkeletonRows /> : null}
         {sources.error || sources.isPending ? null : (
           <DataTable
+            id="sources"
             {...tableLabels}
             data={rows}
             columns={columns}
             getRowId={(row) => row.id}
+            selection={{
+              // A paused source has no bridge to restart.
+              canSelect: (row) => !row.paused_at,
+              rowLabel: (row) =>
+                formatMessage(
+                  { id: "common.dataTable.selectRow", defaultMessage: "Select {name}" },
+                  { name: sourceTitle(row) },
+                ),
+              actions: (selected, setSelected) => (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="secondary"
+                  leadingIcon={RiRestartLine}
+                  onClick={() => setBulkRestart({ sources: selected, setSelected })}
+                >
+                  {formatMessage({ id: "feature.source.bulkRestart.confirm", defaultMessage: "Restart" })}
+                </Button>
+              ),
+            }}
             empty={formatMessage({
               id: "page.sources.list.empty",
               defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
@@ -300,6 +315,13 @@ export function SourcesPage(): ReactElement {
         onClose={() => setSourceToRestart(null)}
         onRestarted={(source) => setSaved({ source, action: "restarted" })}
       />
+      {bulkRestart ? (
+        <BulkRestartDialog
+          sources={bulkRestart.sources}
+          onFinished={(failed) => bulkRestart.setSelected(failed.map((source) => source.id))}
+          onClose={() => setBulkRestart(null)}
+        />
+      ) : null}
       <DeleteSourceDialog
         key={sourceToDelete?.id ?? "none"}
         source={sourceToDelete}

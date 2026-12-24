@@ -140,9 +140,9 @@ export function AlarmDetectorsDialog({
                     label={detectorName(detector.name)}
                     defaultChecked={effective.has(detector.name)}
                   />
-                  <p className="pl-7 text-caption-1-regular text-text-secondary">{detector.description}</p>
+                  <p className="ps-6 text-caption-1-regular text-text-secondary">{detector.description}</p>
                   {detector.name === "range" ? (
-                    <div className="ml-7 flex flex-wrap items-end gap-3">
+                    <div className="ms-6 flex flex-wrap items-end gap-3">
                       <FormField
                         id="detector-valid-min"
                         label={formatMessage({
@@ -176,7 +176,7 @@ export function AlarmDetectorsDialog({
                     </div>
                   ) : null}
                   {detector.name === "completeness" ? (
-                    <p className="pl-7 text-caption-1-regular text-text-tertiary">
+                    <p className="ps-6 text-caption-1-regular text-text-tertiary">
                       {readingInterval != null
                         ? formatMessage(
                             {

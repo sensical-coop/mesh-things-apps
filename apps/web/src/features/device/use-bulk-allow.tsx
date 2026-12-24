@@ -1,0 +1,67 @@
+import type { DeviceRead } from "@mtt/contracts";
+import type { DataTableSelection } from "@mtt/ui/components/data-table";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { RiForbidLine, RiShieldCheckLine } from "@remixicon/react";
+import { useState } from "react";
+import type { ReactElement } from "react";
+import { useIntl } from "react-intl";
+import { deviceTitle } from "@/features/device/model";
+import { BulkAllowDialog } from "@/features/device/ui/bulk-allow-dialog";
+
+type Run = { allow: boolean; devices: Array<DeviceRead>; setSelected: (ids: Array<string>) => void };
+
+/** Allowing and blocking several devices of a table: its `selection`, and the dialog to render beside it. */
+export function useBulkAllow<T extends DeviceRead>(
+  canSelect: (device: T) => boolean,
+): { selection: DataTableSelection<T>; dialog: ReactElement | null } {
+  const { formatMessage } = useIntl();
+  const [run, setRun] = useState<Run | null>(null);
+
+  return {
+    selection: {
+      canSelect,
+      rowLabel: (device) =>
+        formatMessage(
+          { id: "common.dataTable.selectRow", defaultMessage: "Select {name}" },
+          { name: deviceTitle(device) },
+        ),
+      actions: (devices, setSelected) => {
+        const blocked = devices.filter((device) => !device.is_allowed);
+        const allowed = devices.filter((device) => device.is_allowed);
+        return (
+          <>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              leadingIcon={RiShieldCheckLine}
+              disabled={blocked.length === 0}
+              onClick={() => setRun({ allow: true, devices: blocked, setSelected })}
+            >
+              {formatMessage({ id: "feature.device.bulkAllow.allow", defaultMessage: "Allow" })}
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              variant="secondary"
+              leadingIcon={RiForbidLine}
+              disabled={allowed.length === 0}
+              onClick={() => setRun({ allow: false, devices: allowed, setSelected })}
+            >
+              {formatMessage({ id: "feature.device.bulkAllow.block", defaultMessage: "Block" })}
+            </Button>
+          </>
+        );
+      },
+    },
+    // Not among the bar's buttons: a refresh that empties the bar would unmount it halfway.
+    dialog: run ? (
+      <BulkAllowDialog
+        allow={run.allow}
+        devices={run.devices}
+        onFinished={(failed) => run.setSelected(failed.map((device) => device.uuid))}
+        onClose={() => setRun(null)}
+      />
+    ) : null,
+  };
+}

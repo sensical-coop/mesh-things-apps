@@ -40,12 +40,13 @@ export function BlueprintsPage(): ReactElement {
     () => [
       col.accessor("name", {
         header: formatMessage({ id: "page.blueprints.list.columns.name", defaultMessage: "Blueprint" }),
+        size: 220,
         meta: { icon: RiFileList3Line },
         cell: (info) => (
           <Link
             to={routes.blueprint}
             params={{ blueprintId: info.row.original.id }}
-            className="rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             {info.getValue()}
           </Link>
@@ -56,25 +57,26 @@ export function BlueprintsPage(): ReactElement {
         meta: { icon: RiLock2Line },
         cell: (info) => <BlueprintAccessChip blueprint={info.row.original} />,
       }),
-      col.accessor("owner_id", {
-        header: formatMessage({ id: "page.blueprints.list.columns.owner", defaultMessage: "Owner" }),
-        meta: { icon: RiUserLine },
-        cell: (info) => {
-          const ownerId = info.getValue();
-          return (
-            <span className="text-text-secondary">
-              {ownerId === null
-                ? formatMessage({ id: "page.blueprints.list.ownerGone", defaultMessage: "Deleted account" })
-                : ownerId === meId
-                  ? formatMessage({ id: "page.blueprints.list.ownerYou", defaultMessage: "You" })
-                  : ownerName(ownerId)}
-            </span>
-          );
+      col.accessor(
+        ({ owner_id: ownerId }) => {
+          if (ownerId === null) {
+            return formatMessage({ id: "page.blueprints.list.ownerGone", defaultMessage: "Deleted account" });
+          }
+          return ownerId === meId
+            ? formatMessage({ id: "page.blueprints.list.ownerYou", defaultMessage: "You" })
+            : ownerName(ownerId);
         },
-      }),
+        {
+          id: "owner",
+          header: formatMessage({ id: "page.blueprints.list.columns.owner", defaultMessage: "Owner" }),
+          meta: { icon: RiUserLine },
+          cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+        },
+      ),
       col.accessor((row) => row.latest_version.number, {
         id: "version",
         header: formatMessage({ id: "page.blueprints.list.columns.version", defaultMessage: "Latest version" }),
+        size: 160,
         meta: { icon: RiHashtag },
         cell: (info) => <span className="text-text-secondary tabular-nums">v{info.getValue()}</span>,
       }),
@@ -87,6 +89,7 @@ export function BlueprintsPage(): ReactElement {
         {
           id: "steps",
           header: formatMessage({ id: "page.blueprints.list.columns.steps", defaultMessage: "Steps" }),
+          size: 260,
           meta: { icon: RiFlowChart },
           cell: (info) => <span className="text-caption-1-regular text-text-secondary">{info.getValue()}</span>,
         },
@@ -94,6 +97,7 @@ export function BlueprintsPage(): ReactElement {
       col.accessor((row) => row.latest_version.device_count, {
         id: "devices",
         header: formatMessage({ id: "page.blueprints.list.columns.devices", defaultMessage: "Devices on latest" }),
+        size: 210,
         meta: { icon: RiRouterLine, align: "end" },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
@@ -125,6 +129,7 @@ export function BlueprintsPage(): ReactElement {
         {blueprints.isPending ? <SkeletonRows /> : null}
         {blueprints.error || blueprints.isPending ? null : (
           <DataTable
+            id="blueprints"
             {...tableLabels}
             data={blueprints.data}
             columns={columns}
