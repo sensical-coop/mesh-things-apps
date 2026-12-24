@@ -260,13 +260,14 @@ export function MeshesPage(): ReactElement {
       col.accessor((row) => meshTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.meshes.list.columns.mesh", defaultMessage: "Mesh" }),
+        size: 240,
         meta: { icon: RiNodeTree },
         cell: (info) => (
           <span className="flex items-center gap-2">
             <Link
               to={routes.mesh}
               params={{ meshId: info.row.original.id }}
-              className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
@@ -281,18 +282,31 @@ export function MeshesPage(): ReactElement {
       }),
       ...(showSource
         ? [
-            col.accessor((row) => row.source_id ?? "", {
-              id: "source",
-              header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
-              meta: { icon: RiLoginBoxLine },
-              cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
-            }),
+            col.accessor(
+              (row) => {
+                if (row.source_id === undefined) {
+                  return "";
+                }
+                if (row.source_id === null) {
+                  return formatMessage({ id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" });
+                }
+                const source = sourceRows.find((candidate) => candidate.id === row.source_id);
+                return source
+                  ? sourceTitle(source)
+                  : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" });
+              },
+              {
+                id: "source",
+                header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
+                meta: { icon: RiLoginBoxLine },
+                cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
+              },
+            ),
           ]
         : []),
       col.accessor((row) => MESH_STATUS_RANK[statusOf(row).kind], {
         id: "status",
         // Ranked most urgent first, so the first click lists what needs attention on top.
-        sortDescFirst: false,
         header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
         cell: (info) => <MeshStatusChip status={statusOf(info.row.original)} />,
@@ -300,26 +314,27 @@ export function MeshesPage(): ReactElement {
       col.accessor("device_count", {
         id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
+        size: 140,
         meta: { icon: RiRouterLine, align: "end" },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
       ...(showOwner
         ? [
-            col.accessor("owner_id", {
-              id: "owner",
-              header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
-              meta: { icon: RiUserLine },
-              cell: (info) => (
-                <span className="text-text-secondary">
-                  {info.getValue() === meId
-                    ? formatMessage(
-                        { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
-                        { name: ownerName(info.getValue()) },
-                      )
-                    : ownerName(info.getValue())}
-                </span>
-              ),
-            }),
+            col.accessor(
+              (row) =>
+                row.owner_id === meId
+                  ? formatMessage(
+                      { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
+                      { name: ownerName(row.owner_id) },
+                    )
+                  : ownerName(row.owner_id),
+              {
+                id: "owner",
+                header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
+                meta: { icon: RiUserLine },
+                cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+              },
+            ),
           ]
         : []),
       col.display({
@@ -329,6 +344,7 @@ export function MeshesPage(): ReactElement {
             {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
           </span>
         ),
+        size: 150,
         meta: { align: "end" },
         enableSorting: false,
         cell: ({ row }) => {
@@ -385,6 +401,7 @@ export function MeshesPage(): ReactElement {
         {meshes.isPending ? <SkeletonRows /> : null}
         {meshes.error ? null : meshes.isPending ? null : (
           <DataTable
+            id="meshes"
             {...tableLabels}
             data={shownRows}
             columns={columns}

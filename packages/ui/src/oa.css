@@ -6,6 +6,8 @@
 :root {
   --ink: #1b1c1f;
   --oa-stage: #f6f6f6;
+  --table-row: 40px;
+  --table-cell-y: 4px;
 
   /*
    * sensical.es CTAs: rgb(255, 73, 95), the brand coral: logo, charts, focus ring, dots and tints (3:1 is
@@ -220,6 +222,27 @@
   }
 }
 
+/* Table rows, for every table at once: the density control sets the attribute. */
+:root[data-density="compact"] {
+  --table-row: 32px;
+  --table-cell-y: 0px;
+}
+
+:root[data-density="comfortable"] {
+  --table-row: 48px;
+}
+
+/* The keyboard moves by cell. The margins clear the sticky breadcrumbs and the bulk bar. */
+.oa-cards :is(th, td) {
+  scroll-margin-block: 64px 80px;
+}
+
+.oa-cards :is(th, td):focus-visible,
+.oa-cards th:has(> button:focus-visible) {
+  outline: 2px solid var(--color-border-focus-ring);
+  outline-offset: -2px;
+}
+
 /* A row's own link stretches over the whole row; its other controls and its tooltips stay above it. */
 .oa-cards tbody tr {
   position: relative;
@@ -231,7 +254,7 @@
   content: "";
 }
 
-.oa-cards tbody :is(a, button, [title]):not(.oa-row-link) {
+.oa-cards tbody :is(a, button, [title], [role="checkbox"]):not(.oa-row-link) {
   position: relative;
   z-index: 1;
 }
@@ -245,6 +268,16 @@
   .oa-cards {
     display: block;
     min-width: 0;
+  }
+
+  /* Declared widths and truncation are for columns. */
+  .oa-cards colgroup {
+    display: none;
+  }
+
+  .oa-cards td .truncate {
+    overflow: visible;
+    white-space: normal;
   }
 
   .oa-cards thead {
@@ -264,7 +297,7 @@
   }
 
   /* Not a sort button: only screen readers need it. */
-  .oa-cards th:not([tabindex]) {
+  .oa-cards th:not(:has(button)) {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -300,6 +333,7 @@
     height: auto;
     min-height: 32px;
     padding: 4px 0;
+    overflow: visible;
     overflow-wrap: anywhere;
     text-align: end;
     white-space: normal;

@@ -87,13 +87,15 @@ export function TelemetryVariantFrame({
     col.accessor((row) => row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel), {
       id: "measurement",
       header: formatMessage({ id: "page.devices.detail.variants.columns.measurement", defaultMessage: "Measurement" }),
+      size: 200,
       meta: { icon: RiText },
     }),
-    col.accessor((row) => formatUnit(row.measurement_type.native_unit) || dash, {
+    col.accessor((row) => formatUnit(row.measurement_type.native_unit), {
       id: "unit",
       header: formatMessage({ id: "page.devices.detail.variants.columns.unit", defaultMessage: "Unit" }),
+      size: 120,
       meta: { icon: RiPriceTag3Line },
-      cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+      cell: (info) => <span className="text-text-secondary">{info.getValue() || dash}</span>,
     }),
     col.display({
       id: "range",
@@ -110,6 +112,7 @@ export function TelemetryVariantFrame({
     }),
     col.accessor("last_seen", {
       header: formatMessage({ id: "page.devices.detail.variants.columns.lastSeen", defaultMessage: "Last seen" }),
+      size: 170,
       meta: { icon: RiTimeLine },
       cell: (info) => {
         const seen = info.getValue();
@@ -131,6 +134,7 @@ export function TelemetryVariantFrame({
     col.display({
       id: "chart",
       header: formatMessage({ id: "page.devices.detail.variants.columns.chart", defaultMessage: "Chart" }),
+      size: 170,
       meta: { icon: RiPulseLine },
       cell: ({ row: { original } }) => (
         <button
@@ -147,6 +151,7 @@ export function TelemetryVariantFrame({
           col.display({
             id: "alarms",
             header: formatMessage({ id: "page.devices.detail.variants.columns.alarms", defaultMessage: "Alarms" }),
+            size: 120,
             meta: { icon: RiAlarmWarningLine, align: "end" },
             cell: ({ row: { original } }) => (
               <AlarmBellButton
@@ -163,6 +168,7 @@ export function TelemetryVariantFrame({
           col.display({
             id: "archive",
             header: formatMessage({ id: "page.devices.detail.variants.columns.archive", defaultMessage: "S3 storage" }),
+            size: 170,
             meta: { icon: RiDatabase2Line, align: "end" },
             cell: () => <ArchiveButton device={device} />,
           }),
@@ -180,7 +186,7 @@ export function TelemetryVariantFrame({
       }
       description={meta()}
     >
-      <DataTable data={rows} columns={columns} getRowId={(row) => row.id} {...tableLabels} />
+      <DataTable id="telemetry-variants" data={rows} columns={columns} getRowId={(row) => row.id} {...tableLabels} />
     </ListFrame>
   );
 }

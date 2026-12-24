@@ -51,22 +51,24 @@ export function OperatorRequestsPage(): ReactElement {
     () => [
       col.accessor("owner_name", {
         header: formatMessage({ id: "page.operatorRequests.columns.requester", defaultMessage: "Requester" }),
+        size: 180,
         meta: { icon: RiUserLine },
         cell: (info) => (
           <span className="flex flex-col">
             <Link
               to={routes.operatorRequest}
               params={{ requestId: info.row.original.id }}
-              className="oa-row-link rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              className="oa-row-link truncate rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               {info.getValue()}
             </Link>
-            <span className="text-caption-1-regular text-text-tertiary">{info.row.original.owner_email}</span>
+            <span className="truncate text-caption-1-regular text-text-tertiary">{info.row.original.owner_email}</span>
           </span>
         ),
       }),
       col.accessor("reason", {
         header: formatMessage({ id: "page.operatorRequests.columns.reason", defaultMessage: "Reason" }),
+        size: 280,
         meta: { icon: RiInformationLine },
         enableSorting: false,
         cell: (info) => (
@@ -93,6 +95,7 @@ export function OperatorRequestsPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
+        size: 190,
         meta: { align: "end" },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
@@ -145,6 +148,7 @@ export function OperatorRequestsPage(): ReactElement {
         {requests.isPending ? <SkeletonRows /> : null}
         {requests.error || requests.isPending ? null : (
           <DataTable
+            id="operator-requests"
             {...tableLabels}
             data={requests.data}
             columns={columns}

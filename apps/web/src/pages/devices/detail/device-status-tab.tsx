@@ -53,6 +53,7 @@ export function DeviceStatusTab({
     col.accessor((row) => measurementName(row.channel, names.get(row.channel)?.display_name), {
       id: "channel",
       header: formatMessage({ id: "page.devices.detail.quality.columns.channel", defaultMessage: "Channel" }),
+      size: 200,
       meta: { icon: RiHashtag },
     }),
     col.accessor("completeness_ratio", {
@@ -106,6 +107,7 @@ export function DeviceStatusTab({
         ) : null}
         {quality.data ? (
           <DataTable
+            id="device-quality"
             data={quality.data.channels}
             columns={qualityColumns}
             getRowId={(row) => row.channel}

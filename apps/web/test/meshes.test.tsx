@@ -358,7 +358,7 @@ test("Show in table narrows the devices to the gateways that are down", async ()
   const user = userEvent.setup();
 
   await screen.findByRole("heading", { name: "Gateways down" });
-  const table = screen.getByRole("table");
+  const table = screen.getByRole("grid");
   expect(within(table).getByText("Roof sensor")).toBeTruthy();
 
   await user.click(screen.getByRole("button", { name: "Show in table" }));

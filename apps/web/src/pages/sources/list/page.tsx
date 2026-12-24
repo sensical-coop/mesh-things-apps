@@ -25,6 +25,7 @@ import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
+import { BulkRestartDialog } from "@/features/source/ui/bulk-restart-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { SourceStatusChip } from "@/features/source/ui/source-status-chip";
@@ -62,6 +63,10 @@ export function SourcesPage(): ReactElement {
   const [sourceToEdit, setSourceToEdit] = useState<SourceRow | null>(null);
   const [sourceToDelete, setSourceToDelete] = useState<SourceRow | null>(null);
   const [sourceToRestart, setSourceToRestart] = useState<SourceRow | null>(null);
+  const [bulkRestart, setBulkRestart] = useState<{
+    sources: Array<SourceRow>;
+    setSelected: (ids: Array<string>) => void;
+  } | null>(null);
 
   const rows = useMemo<Array<SourceRow>>(() => {
     const counts = new Map<string, number>();
@@ -78,15 +83,17 @@ export function SourcesPage(): ReactElement {
       col.accessor((row) => sourceTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sources.list.columns.source", defaultMessage: "Source" }),
+        size: 200,
         meta: { icon: RiLinkM },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor("server", {
         header: formatMessage({ id: "page.sources.list.columns.server", defaultMessage: "Server" }),
+        size: 220,
         meta: { icon: RiServerLine },
         cell: (info) => (
           <span className="flex items-center gap-2 font-mono text-text-secondary">
-            {info.getValue()}
+            <span className="truncate">{info.getValue()}</span>
             {/* TLS is the norm, so only a source without it says so. */}
             {info.row.original.ssl === false ? (
               <span className="font-sans text-caption-1-medium text-status-orange-text">
@@ -98,6 +105,7 @@ export function SourcesPage(): ReactElement {
       }),
       col.accessor("topic", {
         header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
+        size: 220,
         meta: { icon: RiHashtag },
         cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
@@ -111,6 +119,7 @@ export function SourcesPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
+              size: 280,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
@@ -140,6 +149,7 @@ export function SourcesPage(): ReactElement {
         : []),
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
+        size: 120,
         meta: { icon: RiNodeTree, align: "end" },
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
@@ -151,6 +161,7 @@ export function SourcesPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
+        size: 150,
         meta: { align: "end" },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
@@ -234,10 +245,31 @@ export function SourcesPage(): ReactElement {
         {sources.isPending ? <SkeletonRows /> : null}
         {sources.error || sources.isPending ? null : (
           <DataTable
+            id="sources"
             {...tableLabels}
             data={rows}
             columns={columns}
             getRowId={(row) => row.id}
+            selection={{
+              // A paused source has no bridge to restart.
+              canSelect: (row) => !row.paused_at,
+              rowLabel: (row) =>
+                formatMessage(
+                  { id: "common.dataTable.selectRow", defaultMessage: "Select {name}" },
+                  { name: sourceTitle(row) },
+                ),
+              actions: (selected, setSelected) => (
+                <Button
+                  type="button"
+                  size="xs"
+                  variant="secondary"
+                  leadingIcon={RiRestartLine}
+                  onClick={() => setBulkRestart({ sources: selected, setSelected })}
+                >
+                  {formatMessage({ id: "feature.source.bulkRestart.confirm", defaultMessage: "Restart" })}
+                </Button>
+              ),
+            }}
             empty={formatMessage({
               id: "page.sources.list.empty",
               defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
@@ -283,6 +315,13 @@ export function SourcesPage(): ReactElement {
         onClose={() => setSourceToRestart(null)}
         onRestarted={(source) => setSaved({ source, action: "restarted" })}
       />
+      {bulkRestart ? (
+        <BulkRestartDialog
+          sources={bulkRestart.sources}
+          onFinished={(failed) => bulkRestart.setSelected(failed.map((source) => source.id))}
+          onClose={() => setBulkRestart(null)}
+        />
+      ) : null}
       <DeleteSourceDialog
         key={sourceToDelete?.id ?? "none"}
         source={sourceToDelete}

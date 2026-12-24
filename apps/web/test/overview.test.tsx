@@ -111,7 +111,7 @@ test("Show in table opens the mesh with its devices filtered", async () => {
     .click(await screen.findByRole("button", { name: "Show in table" }));
 
   await waitFor(() => expect(router.state.location.pathname).toBe(`/console/meshes/${MESH_ID}`));
-  const table = await screen.findByRole("table");
+  const table = await screen.findByRole("grid");
   expect(await within(table).findByText("Hill gateway")).toBeTruthy();
   await waitFor(() => expect(within(table).queryByText("Node 1")).toBeNull());
 });

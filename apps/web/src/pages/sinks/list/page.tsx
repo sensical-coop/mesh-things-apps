@@ -77,12 +77,14 @@ export function SinksPage(): ReactElement {
       col.accessor((row) => sinkTitle(row), {
         id: "label",
         header: formatMessage({ id: "page.sinks.list.columns.sink", defaultMessage: "Sink" }),
+        size: 200,
         meta: { icon: RiServerLine },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
       col.accessor((row) => row.streams.map((stream) => streamLabel[stream]).join(", "), {
         id: "streams",
         header: formatMessage({ id: "page.sinks.list.columns.streams", defaultMessage: "Sends" }),
+        size: 200,
         meta: { icon: RiBroadcastLine },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
@@ -110,6 +112,7 @@ export function SinksPage(): ReactElement {
       }),
       col.accessor("connections", {
         header: formatMessage({ id: "page.sinks.list.columns.consumers", defaultMessage: "Consumers" }),
+        size: 160,
         meta: { icon: RiUserLine, align: "end" },
         cell: (info) => {
           const consumers = info.getValue();
@@ -120,7 +123,7 @@ export function SinksPage(): ReactElement {
           );
         },
       }),
-      col.accessor("paused_at", {
+      col.accessor((row) => Number(Boolean(row.paused_at)), {
         id: "status",
         header: formatMessage({ id: "page.sinks.list.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiPulseLine },
@@ -131,6 +134,7 @@ export function SinksPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
+              size: 280,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
                 const row = info.row.original;
@@ -166,6 +170,7 @@ export function SinksPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
+        size: 150,
         meta: { align: "end" },
         cell: ({ row }) => (
           <div className="flex justify-end gap-2">
@@ -240,6 +245,7 @@ export function SinksPage(): ReactElement {
         {sinks.isPending ? <SkeletonRows /> : null}
         {sinks.error || sinks.isPending ? null : (
           <DataTable
+            id="sinks"
             {...tableLabels}
             data={sinks.data}
             columns={columns}

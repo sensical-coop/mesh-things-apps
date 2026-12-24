@@ -48,6 +48,7 @@ export function GatewayPairsTable({
     col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_a, device_uuid: row.device_uuid_a }, byUuid), {
       id: "gateway_a",
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.a", defaultMessage: "Gateway A" }),
+      size: 180,
       meta: { icon: RiRouterLine },
       cell: ({ row }) => (
         <TrafficNodeLink
@@ -59,6 +60,7 @@ export function GatewayPairsTable({
     col.accessor((row) => trafficNodeLabel({ node_id: row.gateway_b, device_uuid: row.device_uuid_b }, byUuid), {
       id: "gateway_b",
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.b", defaultMessage: "Gateway B" }),
+      size: 180,
       meta: { icon: RiRouterLine },
       cell: ({ row }) => (
         <TrafficNodeLink
@@ -69,6 +71,7 @@ export function GatewayPairsTable({
     }),
     col.accessor("common_packets", {
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.common", defaultMessage: "Both heard" }),
+      size: 170,
       meta: { icon: RiStackLine, align: "end" },
       cell: (info) => <span className="tabular-nums">{formatNumber(info.getValue())}</span>,
     }),
@@ -86,6 +89,7 @@ export function GatewayPairsTable({
     }),
     col.accessor("snr_diff_mean", {
       header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.snr", defaultMessage: "SNR A − B (dB)" }),
+      size: 170,
       meta: { icon: RiSignalTowerLine, align: "end" },
       cell: (info) => signed(info.getValue(), 1),
     }),
@@ -94,6 +98,7 @@ export function GatewayPairsTable({
         id: "page.meshes.detail.network.overlap.columns.rssi",
         defaultMessage: "RSSI A − B (dBm)",
       }),
+      size: 170,
       meta: { icon: RiSignalTowerLine, align: "end" },
       cell: (info) => signed(info.getValue(), 0),
     }),
@@ -101,6 +106,7 @@ export function GatewayPairsTable({
 
   return (
     <DataTable
+      id="gateway-pairs"
       data={pairs}
       columns={columns}
       getRowId={(row) => `${row.gateway_a}-${row.gateway_b}`}
