@@ -32,7 +32,7 @@ flowchart TD
 | `neighborinfo` | Un informe de vecinos                       |
 | `direct`       | Un paquete recibido directamente del emisor |
 
-Cada enlace indica el número de muestras, el SNR medio (`snr_mean`), el último SNR y los instantes de la primera y la última observación. `from_device` y `to_device` identifican el dispositivo registrado en cada extremo, con su `uuid`, `name`, `label`, `short_name` y su posición, de modo que un cliente puede nombrar y situar un enlace sin cargar los dispositivos de la malla. Cada uno es nulo cuando el nodo no está registrado en la malla, o es un registro rechazado y no eres el propietario de la malla. `distance_km` es la distancia entre los dos extremos cuando ambos tienen posición. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
+Cada enlace indica el número de muestras, el SNR medio (`snr_mean`), el último SNR y los instantes de la primera y la última observación. `from_device` y `to_device` identifican el dispositivo registrado en cada extremo, con su `uuid`, `name`, `label`, `short_name` y su posición, de modo que un cliente puede nombrar y situar un enlace sin cargar los dispositivos de la malla. Cada uno es nulo cuando el nodo no está registrado en la malla, o es un registro rechazado y no eres el propietario de la malla ni un superusuario. `distance_km` es la distancia entre los dos extremos cuando ambos tienen posición. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
 
 ## Traceroutes
 
