@@ -427,6 +427,23 @@ test("a range without its detector can still be saved as it is, or taken back to
   expect(sent[0]).toEqual({ enabled_detectors: ["completeness"], valid_min: -10, valid_max: 45 });
 });
 
+test("a failed save after turning range alarms on returns to the form with Range ticked", async () => {
+  serve(device());
+  server.use(
+    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
+      HttpResponse.json({ detail: "Try later." }, { status: 503 }),
+    ),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const { user, dialog } = await saveRangeWithoutDetector();
+
+  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
+
+  expect(await within(dialog).findByText(/The alarm settings were not saved/)).toBeTruthy();
+  expect(within(dialog).getByRole("checkbox", { name: "Range" }).getAttribute("aria-checked")).toBe("true");
+  expect((within(dialog).getByLabelText("Min") as HTMLInputElement).value).toBe("-10");
+});
+
 test("a DRF 400 on saving alarms is shown in the dialog", async () => {
   serve(device());
   server.use(

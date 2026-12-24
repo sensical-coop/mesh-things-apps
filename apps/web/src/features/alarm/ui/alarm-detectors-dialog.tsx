@@ -45,6 +45,8 @@ export function AlarmDetectorsDialog({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   // Bounds without the range detector are kept but never alarm, so that save is confirmed first.
   const [rangeOff, setRangeOff] = useState<MeasurementAlarms | null>(null);
+  // What a failed save sent, so the form comes back with it, a Range turned on from the confirmation included.
+  const [unsaved, setUnsaved] = useState<MeasurementAlarms | null>(null);
 
   const updateMeasurement = useMutation(deviceRepository.measurementUpdate());
 
@@ -101,6 +103,7 @@ export function AlarmDetectorsDialog({
       await updateMeasurement.mutateAsync({ deviceUuid, measurementId: row.id, data });
       onClose();
     } catch (error_) {
+      setUnsaved(data);
       const { fields } = readApiError(error_);
       setFieldErrors(fields);
       const extra = fields.enabled_detectors ?? formLevelMessage(error_);
@@ -150,7 +153,7 @@ export function AlarmDetectorsDialog({
               { min: rangeOff.valid_min, max: rangeOff.valid_max, range: detectorName("range") },
             )}
           </StatusCopy>
-          <div className={dialogActionsClass}>
+          <div className="flex flex-col-reverse gap-2 [&_button]:w-full">
             <Button type="button" variant="secondary" size="small" onClick={() => setRangeOff(null)}>
               {formatMessage({ id: "feature.alarm.detectorsDialog.rangeOffBack", defaultMessage: "Back" })}
             </Button>
@@ -183,7 +186,7 @@ export function AlarmDetectorsDialog({
       {!loading && row ? (
         // Hidden rather than unmounted while confirming, so Back keeps what was typed.
         <form
-          key={row.id}
+          key={`${row.id}:${JSON.stringify(unsaved)}`}
           hidden={rangeOff !== null}
           className={rangeOff ? "hidden" : "flex flex-col gap-5"}
           onSubmit={(event) => void onSubmit(event)}
@@ -196,7 +199,11 @@ export function AlarmDetectorsDialog({
                     id={`detector-${detector.name}`}
                     name={`detector-${detector.name}`}
                     label={detectorName(detector.name)}
-                    defaultChecked={effective.has(detector.name)}
+                    defaultChecked={
+                      unsaved
+                        ? unsaved.enabled_detectors.some((d) => d === detector.name)
+                        : effective.has(detector.name)
+                    }
                   />
                   <p className="ps-6 text-caption-1-regular text-text-secondary">{detector.description}</p>
                   {detector.name === "range" ? (
@@ -213,7 +220,7 @@ export function AlarmDetectorsDialog({
                           id="detector-valid-min"
                           name="valid_min"
                           step="any"
-                          defaultValue={row.valid_min ?? undefined}
+                          defaultValue={(unsaved ? unsaved.valid_min : row.valid_min) ?? undefined}
                         />
                       </FormField>
                       <FormField
@@ -228,7 +235,7 @@ export function AlarmDetectorsDialog({
                           id="detector-valid-max"
                           name="valid_max"
                           step="any"
-                          defaultValue={row.valid_max ?? undefined}
+                          defaultValue={(unsaved ? unsaved.valid_max : row.valid_max) ?? undefined}
                         />
                       </FormField>
                     </div>
