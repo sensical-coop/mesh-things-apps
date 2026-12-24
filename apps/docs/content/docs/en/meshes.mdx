@@ -36,7 +36,7 @@ The console lists the owner's meshes at `/console/meshes`. The detail page of a 
 
 ## Traffic origin
 
-`source` is null when packets arrive on the instance's own broker. An operator can assign the mesh to one of their [sources](/sources) instead. Removing a mesh from a source, or deleting the mesh, schedules the deletion of its stored readings after a grace period.
+`source` is null when packets arrive on the instance's own broker. An operator can assign the mesh to one of their [sources](/sources) instead. Removing a mesh from a source, or deleting the mesh, schedules the deletion of its stored readings, alarms and traffic statistics after a grace period.
 
 On the default broker, the mesh terms apply, and the owner acts as data controller for that traffic. On a source, the source terms apply and the mesh form does not request acceptance again. When the terms expire:
 
@@ -58,6 +58,10 @@ A device registered in this way has `discovered_at` set, and it can be rejected 
 The mesh page shows the version next to the mesh name. It tells you when the version is deprecated or past its sunset, and when some devices on the mesh send packets or run firmware that its version decodes differently. Those devices have `protocol_mismatch` set, and some of their readings are lost or misread until you update their firmware or change the mesh's protocol. A device on another version is not flagged when all of its readings decode the same way. A version past its sunset can no longer be chosen, but a mesh already on it keeps decoding.
 
 Changing the protocol applies to packets received afterwards. Readings already stored stay as they are.
+
+## Device counts
+
+Every mesh returned by the API includes `device_count`, the devices registered on it, so a client does not have to load the device list to count them. Rejected registrations count only for the mesh's owner and superusers. The owner and superusers also get `archived_device_count`, the devices with archiving enabled.
 
 ## Public meshes
 
