@@ -40,8 +40,9 @@ function console_(
     devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE],
   }: { meshes?: Array<Mesh>; devices?: Array<DeviceRead> } = {},
 ) {
-  const state = { sinks, sinkListings: 0 };
-  serveShell(meshes);
+  const state = { sinks, sinkListings: 0, devicesLoadedFor: [] as Array<string> };
+  const devicesOf = (meshId: unknown) => devices.filter((row) => row.mesh_id === meshId);
+  serveShell(meshes.map((row) => ({ ...row, device_count: devicesOf(row.id).length })));
   server.use(
     // A self-hosted instance (no terms), so "Create sink" opens the form straight away.
     http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
@@ -50,7 +51,13 @@ function console_(
       state.sinkListings += 1;
       return HttpResponse.json(state.sinks);
     }),
-    http.get(`${API}/devices`, () => HttpResponse.json(devices)),
+    http.get(`${API}/meshes/:meshId/devices`, ({ params }) => {
+      state.devicesLoadedFor.push(String(params.meshId));
+      return HttpResponse.json(devicesOf(params.meshId));
+    }),
+    http.get(`${API}/devices/:uuid`, ({ params }) =>
+      HttpResponse.json(devices.find((row) => row.uuid === params.uuid)),
+    ),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
     http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
@@ -101,15 +108,29 @@ test("an instance without a broker says so and offers no way to create sinks", a
   expect(screen.queryByRole("button", { name: "Create sink" })).toBeNull();
 });
 
-test("an operator is only offered the meshes they can edit", async () => {
-  console_(operator(), []);
+test("an operator is only offered the meshes they can edit, and a mesh's devices load once it is opened", async () => {
+  const state = console_(operator(), []);
   renderApp("/console/sinks");
-  const { dialog } = await openCreateDialog();
+  const { user, dialog } = await openCreateDialog();
+  expect(state.devicesLoadedFor).toEqual([]);
+
+  await user.click(within(dialog).getByRole("button", { name: "2 devices in Rooftop" }));
 
   expect(within(dialog).getByText("Garden")).toBeTruthy();
-  expect(within(dialog).getByText("Roof node")).toBeTruthy();
+  expect(await within(dialog).findByText("Roof node")).toBeTruthy();
+  expect(state.devicesLoadedFor).toEqual([MINE.id]);
   expect(within(dialog).queryByText("Neighbour")).toBeNull();
   expect(within(dialog).queryByText("Their node")).toBeNull();
+});
+
+test("a mesh counted as empty can still be opened, to see its devices as they are now", async () => {
+  console_(operator(), [], { devices: [] });
+  renderApp("/console/sinks");
+  const { user, dialog } = await openCreateDialog();
+
+  await user.click(within(dialog).getByRole("button", { name: "0 devices in Rooftop" }));
+
+  expect(await within(dialog).findByText("No devices yet")).toBeTruthy();
 });
 
 test("a superuser is offered every mesh", async () => {
@@ -152,7 +173,8 @@ test("sends the streams in canonical order and a ticked mesh without its own dev
   await user.click(within(dialog).getByRole("checkbox", { name: /^Alarms/ }));
   await user.click(within(dialog).getByRole("checkbox", { name: /^Derived readings/ }));
   await user.click(within(dialog).getByRole("checkbox", { name: /Rooftop/ }));
-  await user.click(within(dialog).getByRole("checkbox", { name: /Garden node/ }));
+  await user.click(within(dialog).getByRole("button", { name: "1 device in Garden" }));
+  await user.click(await within(dialog).findByRole("checkbox", { name: /Garden node/ }));
   await user.click(create(dialog));
 
   await expect.poll(() => sent.length).toBe(1);
@@ -182,6 +204,32 @@ test("a blank label is sent as null", async () => {
 
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0]?.label).toBeNull();
+});
+
+test("editing opens the meshes of the saved devices and drops the ones their whole mesh now covers", async () => {
+  const saved = sink({ device_ids: [MINE_NODE.uuid, SECOND_NODE.uuid] });
+  console_(operator(), [saved]);
+  const sent: Array<Record<string, unknown>> = [];
+  server.use(
+    http.put(`${API}/sinks/${saved.id}`, async ({ request }) => {
+      sent.push((await request.json()) as Record<string, unknown>);
+      return HttpResponse.json(saved);
+    }),
+  );
+  renderApp("/console/sinks");
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Edit sink" }));
+  const dialog = await screen.findByRole("dialog");
+
+  const roof = await within(dialog).findByRole("checkbox", { name: "Roof node" });
+  expect(roof.getAttribute("aria-checked")).toBe("true");
+  // Collapsed again, the pick still counts.
+  await user.click(within(dialog).getByRole("button", { name: "1 device in Garden" }));
+  await user.click(within(dialog).getByRole("checkbox", { name: /Rooftop/ }));
+  await user.click(within(dialog).getByRole("button", { name: "Save sink" }));
+
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toMatchObject({ mesh_ids: [MINE.id], device_ids: [SECOND_NODE.uuid] });
 });
 
 test("shows the new credentials once, closes the form and refreshes the list", async () => {

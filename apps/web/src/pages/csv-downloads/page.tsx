@@ -9,7 +9,6 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
-import { useDevicesQuery } from "@/features/device/queries";
 import { requestOf } from "@/features/export/model";
 import { useExportsQuery } from "@/features/export/queries";
 import { CsvRequestForm } from "@/features/export/ui/csv-request-form";
@@ -19,7 +18,7 @@ import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportsTable } from "@/features/export/ui/exports-table";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
-import { useMeshesQuery } from "@/features/mesh/queries";
+import { useDevicesOfMeshes, useMeshesQuery } from "@/features/mesh/queries";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { lastDays, shiftDay, utcToday } from "@/lib/time";
 
@@ -35,18 +34,20 @@ export function CsvDownloadsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();
   const meshes = useMeshesQuery();
-  const devices = useDevicesQuery();
   const exports = useExportsQuery();
   const own = useMemo(() => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)), [meshes.data, me]);
   const meshTitles = useMemo(
     () => new Map((meshes.data ?? []).map((mesh) => [mesh.id, meshTitle(mesh)])),
     [meshes.data],
   );
-  const deviceTitles = useMemo(
-    () => new Map((devices.data ?? []).map((device) => [`${device.mesh_id}:${device.node_id}`, deviceTitle(device)])),
-    [devices.data],
-  );
   const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Csv);
+  // Only downloads of chosen devices name them, so only their meshes' devices are loaded.
+  const namedMeshIds = new Set(
+    rows.filter((row) => row.node_ids && meshTitles.has(row.mesh_id)).map((row) => row.mesh_id),
+  );
+  const deviceTitles = new Map(
+    useDevicesOfMeshes([...namedMeshIds]).map((device) => [`${device.mesh_id}:${device.node_id}`, deviceTitle(device)]),
+  );
   const requested = useRequestExport();
   const requestedAgain = useRequestExport();
   const formRef = useRef<HTMLDivElement>(null);

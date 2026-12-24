@@ -10,14 +10,6 @@ export function sinkStreamsError(streams: ReadonlyArray<string>): string | undef
   return streamsError(streams) ? "Choose at least one stream." : undefined;
 }
 
-/** Each mesh with its devices, in the meshes' order; devices keep the order they came in. */
-export function devicesByMesh<M extends { id: string }, D extends { mesh_id: string }>(
-  meshes: ReadonlyArray<M>,
-  devices: ReadonlyArray<D>,
-): Array<{ mesh: M; devices: Array<D> }> {
-  return meshes.map((mesh) => ({ mesh, devices: devices.filter((device) => device.mesh_id === mesh.id) }));
-}
-
 /**
  * The single devices to send: a device whose whole mesh is ticked goes with the mesh and
  * needs no link of its own. Picks stay in the form, so unticking the mesh brings them back.
