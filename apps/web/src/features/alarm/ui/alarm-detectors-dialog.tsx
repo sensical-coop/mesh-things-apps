@@ -19,6 +19,12 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
+type MeasurementAlarms = {
+  enabled_detectors: Array<DetectorEnum>;
+  valid_min: number | null;
+  valid_max: number | null;
+};
+
 export function AlarmDetectorsDialog({
   open,
   onClose,
@@ -37,6 +43,8 @@ export function AlarmDetectorsDialog({
   const { formatSecondsAsHms } = useFormatters();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  // Bounds without the range detector are kept but never alarm, so that save is confirmed first.
+  const [rangeOff, setRangeOff] = useState<MeasurementAlarms | null>(null);
 
   const updateMeasurement = useMutation(deviceRepository.measurementUpdate());
 
@@ -55,10 +63,6 @@ export function AlarmDetectorsDialog({
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // A double submit would send the same update twice.
-    if (!row || updateMeasurement.isPending) {
-      return;
-    }
     const form = new FormData(event.currentTarget);
     const enabledDetectors = measurementDetectors.flatMap((d) => {
       const name = DetectorEnum.safeParse(d.name);
@@ -79,16 +83,22 @@ export function AlarmDetectorsDialog({
     }
     setError(null);
     setFieldErrors({});
+    const data = { enabled_detectors: enabledDetectors, valid_min: validMin, valid_max: validMax };
+    if (validMin !== null && !enabledDetectors.includes("range")) {
+      setRangeOff(data);
+      return;
+    }
+    await save(data);
+  }
+
+  async function save(data: MeasurementAlarms) {
+    // A double submit would send the same update twice.
+    if (!row || updateMeasurement.isPending) {
+      return;
+    }
+    setRangeOff(null);
     try {
-      await updateMeasurement.mutateAsync({
-        deviceUuid,
-        measurementId: row.id,
-        data: {
-          enabled_detectors: enabledDetectors,
-          valid_min: validMin,
-          valid_max: validMax,
-        },
-      });
+      await updateMeasurement.mutateAsync({ deviceUuid, measurementId: row.id, data });
       onClose();
     } catch (error_) {
       const { fields } = readApiError(error_);
@@ -128,8 +138,56 @@ export function AlarmDetectorsDialog({
           })}
         </StatusCopy>
       ) : null}
+      {!loading && row && rangeOff ? (
+        <div className="flex flex-col gap-5">
+          <StatusCopy>
+            {formatMessage(
+              {
+                id: "feature.alarm.detectorsDialog.rangeOffConfirm",
+                defaultMessage:
+                  "The range {min} to {max} is set, but the {range} detector is not ticked, so readings outside it will not raise an alarm.",
+              },
+              { min: rangeOff.valid_min, max: rangeOff.valid_max, range: detectorName("range") },
+            )}
+          </StatusCopy>
+          <div className={dialogActionsClass}>
+            <Button type="button" variant="secondary" size="small" onClick={() => setRangeOff(null)}>
+              {formatMessage({ id: "feature.alarm.detectorsDialog.rangeOffBack", defaultMessage: "Back" })}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="small"
+              disabled={updateMeasurement.isPending}
+              onClick={() => void save(rangeOff)}
+            >
+              {formatMessage({
+                id: "feature.alarm.detectorsDialog.rangeOffSave",
+                defaultMessage: "Save without range alarms",
+              })}
+            </Button>
+            <Button
+              type="button"
+              size="small"
+              disabled={updateMeasurement.isPending}
+              onClick={() => void save({ ...rangeOff, enabled_detectors: [...rangeOff.enabled_detectors, "range"] })}
+            >
+              {formatMessage({
+                id: "feature.alarm.detectorsDialog.rangeOffEnable",
+                defaultMessage: "Turn on range alarms and save",
+              })}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {!loading && row ? (
-        <form key={row.id} className="flex flex-col gap-5" onSubmit={(event) => void onSubmit(event)}>
+        // Hidden rather than unmounted while confirming, so Back keeps what was typed.
+        <form
+          key={row.id}
+          hidden={rangeOff !== null}
+          className={rangeOff ? "hidden" : "flex flex-col gap-5"}
+          onSubmit={(event) => void onSubmit(event)}
+        >
           <FieldGroup>
             {measurementDetectors.map((detector) => {
               return (

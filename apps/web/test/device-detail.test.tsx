@@ -390,6 +390,43 @@ test("an alarm range with both limits is sent with the chosen detectors", async 
   expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45.5 });
 });
 
+async function saveRangeWithoutDetector() {
+  const { user, dialog } = await openAlarms();
+  await user.type(within(dialog).getByLabelText("Min"), "-10");
+  await user.type(within(dialog).getByLabelText("Max"), "45");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
+  await within(dialog).findByText(/readings outside it will not raise an alarm/);
+  return { user, dialog };
+}
+
+test("a range without its detector asks first, and can turn the detector on", async () => {
+  serve(device());
+  const sent = captureMeasurementUpdates();
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const { user, dialog } = await saveRangeWithoutDetector();
+
+  expect(sent).toEqual([]);
+  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
+
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45 });
+});
+
+test("a range without its detector can still be saved as it is, or taken back to the form", async () => {
+  serve(device());
+  const sent = captureMeasurementUpdates();
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const { user, dialog } = await saveRangeWithoutDetector();
+
+  await user.click(within(dialog).getByRole("button", { name: "Back" }));
+  expect(within(dialog).getByLabelText("Min")).toBeTruthy();
+  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
+  await user.click(await within(dialog).findByRole("button", { name: "Save without range alarms" }));
+
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toEqual({ enabled_detectors: ["completeness"], valid_min: -10, valid_max: 45 });
+});
+
 test("a DRF 400 on saving alarms is shown in the dialog", async () => {
   serve(device());
   server.use(
@@ -400,6 +437,7 @@ test("a DRF 400 on saving alarms is shown in the dialog", async () => {
   renderApp(`/console/devices/${DEVICE_ID}`);
   const { user, dialog } = await openAlarms();
 
+  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
   await user.type(within(dialog).getByLabelText("Min"), "50");
   await user.type(within(dialog).getByLabelText("Max"), "10");
   await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));

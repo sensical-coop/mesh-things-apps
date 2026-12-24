@@ -60,7 +60,7 @@ Cada canal admite los siguientes ajustes:
 
 - `enabled_detectors = null` hereda el valor por defecto del catálogo.
 - `enabled_detectors = []` desactiva los detectores del canal.
-- `valid_min` y `valid_max` se establecen conjuntamente para el detector de rango. Si ambos están vacíos, el rango no se comprueba.
+- `valid_min` y `valid_max` se establecen conjuntamente para el detector de rango. Si ambos están vacíos, el rango no se comprueba. Un rango solo genera alarmas mientras `range` está entre los detectores activados, por lo que la consola pregunta antes de guardar un rango con ese detector desactivado.
 
 La detección de ausencia no se configura por canal. Se activa con `absence_detection_enabled` en el dispositivo. Véase [Calidad y alarmas](/quality).
 
