@@ -24,7 +24,8 @@ jobs:
 
       - &corepack
         name: Enable corepack
-        run: corepack enable
+        # Older versions cannot start pnpm 12.
+        run: npm install -g corepack@0.34.5 && corepack enable
 
       - &setup-node
         name: Setup Node
