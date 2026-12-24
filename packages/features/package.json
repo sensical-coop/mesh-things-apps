@@ -16,7 +16,7 @@
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
-    "@types/react": "^19.1.5",
+    "@types/react": "^19.3.4",
     "react-intl": "^12.1.1",
     "typescript": "^7.1.2"
   },
