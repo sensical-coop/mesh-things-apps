@@ -3,7 +3,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
+import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, exportRow, mesh, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -26,20 +26,17 @@ function serve(
   opts: { archived?: Array<string>; exports?: Array<Export>; manifestStatus?: number } = {},
 ) {
   const sent: Array<ExportRequest> = [];
-  serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
+  const archived = (id: string) => ({ device_count: 3, archived_device_count: opts.archived?.includes(id) ? 2 : 0 });
+  serveShell([
+    mesh(archived(MESH_ID)),
+    mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID, ...archived(OTHER_MESH_ID) }),
+  ]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
     // The superuser's header counts what waits on them.
     http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
     http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/devices`, () =>
-      HttpResponse.json(
-        (opts.archived ?? []).map((meshId, i) =>
-          device({ uuid: `20000000-0000-4000-8000-00000000010${i}`, mesh_id: meshId, archive_enabled: true }),
-        ),
-      ),
-    ),
     http.get(`${API}/readings/archive/meshes/:meshId`, ({ params }) =>
       opts.manifestStatus
         ? HttpResponse.json({ detail: "Not found." }, { status: opts.manifestStatus })

@@ -1,11 +1,11 @@
 import { SinkCreate, SinkWrite } from "@mtt/contracts";
-import type { SinkCredentials, SinkRead, StreamsEnum } from "@mtt/contracts";
+import type { DeviceRead, SinkCredentials, SinkRead, StreamsEnum } from "@mtt/contracts";
 import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
 import { Field, FieldError, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -13,13 +13,13 @@ import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
-import { deviceTitle } from "@/features/device/model";
-import { deviceRepository } from "@/features/device/repository";
+import { useDeviceMeshes } from "@/features/device/queries";
 import { meshTitle } from "@/features/mesh/model";
 import { canEditMesh } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
-import { devicesByMesh, singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
+import { singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
+import { SinkMeshDevices } from "@/features/sink/ui/sink-mesh-devices";
 import type { TermsAcceptance } from "@/features/terms/model";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { issueErrors, readApiError } from "@/lib/api-errors";
@@ -64,16 +64,32 @@ export function SinkDialog({
   const termsEnforced = useTermsEnforced() !== false;
   const [streams, setStreams] = useState<ReadonlySet<string>>(() => new Set(sink?.streams ?? ["decoded"]));
   const [meshIds, setMeshIds] = useState<ReadonlySet<string>>(() => new Set(sink?.mesh_ids ?? []));
-  const [deviceIds, setDeviceIds] = useState<ReadonlySet<string>>(() => new Set(sink?.device_ids ?? []));
+  // Each single device picked, with its mesh; a saved pick has none until it loads.
+  const [devicePicks, setDevicePicks] = useState<ReadonlyMap<string, string | undefined>>(
+    () => new Map(sink?.device_ids.map((id) => [id, undefined])),
+  );
+  const [expandedMeshes, setExpandedMeshes] = useState<ReadonlyMap<string, boolean>>(() => new Map());
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
 
   // Only meshes the caller may edit can be attached; the API also wants them owned by an operator.
   const meshes = useMeshesQuery(undefined, open);
-  const devices = useQuery({ ...deviceRepository.list(), enabled: open });
   const eligibleMeshes = useMemo(() => (meshes.data ?? []).filter((mesh) => canEditMesh(mesh, me)), [meshes.data, me]);
-  // One list: each mesh, then its devices. Ticking a mesh sends all of them, so they show as included.
-  const groups = useMemo(() => devicesByMesh(eligibleMeshes, devices.data ?? []), [eligibleMeshes, devices.data]);
+  // The API names a sink's devices without their mesh. Those meshes start open, so the picks show.
+  const savedDeviceMeshes = useDeviceMeshes(sink?.device_ids ?? [], open);
+  const savedMeshIds = new Set(savedDeviceMeshes.values());
+
+  function pickDevice(device: DeviceRead, checked: boolean) {
+    setDevicePicks((current) => {
+      const next = new Map(current);
+      if (checked) {
+        next.set(device.uuid, device.mesh_id);
+      } else {
+        next.delete(device.uuid);
+      }
+      return next;
+    });
+  }
 
   const streamCopy: Record<StreamsEnum, { label: string; hint?: string }> = {
     decoded: {
@@ -191,7 +207,11 @@ export function SinkDialog({
       label: label === "" ? null : label,
       streams: chosenStreams,
       mesh_ids: [...meshIds],
-      device_ids: singleDeviceIds(deviceIds, meshIds, (id) => devices.data?.find((row) => row.uuid === id)?.mesh_id),
+      device_ids: singleDeviceIds(
+        devicePicks.keys(),
+        meshIds,
+        (id) => devicePicks.get(id) ?? savedDeviceMeshes.get(id),
+      ),
     };
     const streamsError = sinkStreamsError(chosenStreams);
     setFormError(null);
@@ -292,7 +312,7 @@ export function SinkDialog({
                     "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
                 })}
               </p>
-              {meshes.isPending || devices.isPending ? null : groups.length === 0 ? (
+              {meshes.isPending ? null : eligibleMeshes.length === 0 ? (
                 <StatusCopy>
                   {formatMessage({
                     id: "feature.sink.dialog.noMeshes",
@@ -301,7 +321,7 @@ export function SinkDialog({
                 </StatusCopy>
               ) : (
                 <div className={listClass}>
-                  {groups.map(({ mesh, devices: meshDevices }) => {
+                  {eligibleMeshes.map((mesh) => {
                     const whole = meshIds.has(mesh.id);
                     return (
                       <div key={mesh.id} className="flex flex-col gap-2 py-3">
@@ -321,38 +341,16 @@ export function SinkDialog({
                             </span>
                           </FieldLabel>
                         </Field>
-                        {meshDevices.length === 0 ? (
-                          <p className="ps-7 text-caption-1-regular text-text-tertiary">
-                            {formatMessage({ id: "feature.sink.dialog.noDevices", defaultMessage: "No devices yet" })}
-                          </p>
-                        ) : (
-                          meshDevices.map((device) => (
-                            <Field key={device.uuid} orientation="horizontal" className="ps-7">
-                              <Checkbox
-                                id={`sink-device-${device.uuid}`}
-                                checked={whole || deviceIds.has(device.uuid)}
-                                disabled={whole}
-                                onCheckedChange={(checked) =>
-                                  setDeviceIds((current) => toggled(current, device.uuid, checked))
-                                }
-                              />
-                              <FieldLabel
-                                htmlFor={`sink-device-${device.uuid}`}
-                                className="text-body-regular text-text-primary"
-                              >
-                                {deviceTitle(device)}
-                                {whole ? (
-                                  <span className="text-caption-1-regular text-text-tertiary">
-                                    {formatMessage({
-                                      id: "feature.sink.dialog.includedWithMesh",
-                                      defaultMessage: "included with the mesh",
-                                    })}
-                                  </span>
-                                ) : null}
-                              </FieldLabel>
-                            </Field>
-                          ))
-                        )}
+                        <SinkMeshDevices
+                          mesh={mesh}
+                          whole={whole}
+                          picked={devicePicks}
+                          expanded={expandedMeshes.get(mesh.id) ?? savedMeshIds.has(mesh.id)}
+                          onExpandedChange={(expanded) =>
+                            setExpandedMeshes((current) => new Map(current).set(mesh.id, expanded))
+                          }
+                          onPick={pickDevice}
+                        />
                       </div>
                     );
                   })}
