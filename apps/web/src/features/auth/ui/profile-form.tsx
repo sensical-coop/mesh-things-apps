@@ -48,7 +48,7 @@ export function ProfileForm({
 
   return (
     <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-      <FieldGroup className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+      <FieldGroup className="grid gap-x-8 gap-y-5 @xl:grid-cols-2">
         <FormField
           id="profile-name"
           label={formatMessage({ id: "page.profile.name", defaultMessage: "Name" })}

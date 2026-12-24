@@ -2,6 +2,9 @@
 @import "./typography.css";
 @import "../oa.css";
 
+/* In `base`, so its element rules and classes lose to every utility. */
+@import "../vendor/responsive-strategy/responsive-strategy.css" layer(base);
+
 @theme {
   --font-inter: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-mono-source: "Geist Mono", ui-monospace, monospace;
@@ -46,14 +49,14 @@ pre {
   font-family: var(--font-mono);
 }
 
-/* 16px on small screens stops iOS from zooming a focused field. From 40rem the field inherits. */
+/* 16px stops iOS from zooming a focused field, tablets included. With a mouse, from 40rem, the field inherits. */
 input,
 select,
 textarea {
   font-size: 16px;
 }
 
-@media (width >= 40rem) {
+@media (width >= 40rem) and (pointer: fine) {
   input,
   select,
   textarea {

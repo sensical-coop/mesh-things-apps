@@ -83,9 +83,9 @@ export function DeviceDashboardTab({
 
   return (
     <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
         <DeviceModuleStrip sections={sections} modules={modules} device={device} />
-        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:ms-auto">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 @2xl/page:ms-auto">
           <DeviceChartRangePicker value={range} onChange={setRange} />
           <DeviceChartResolutionPicker
             spanMs={range.spanMs}
@@ -97,7 +97,7 @@ export function DeviceDashboardTab({
         </div>
       </div>
       {latestPending ? (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-hidden>
+        <div className="grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4" aria-hidden>
           {["a", "b", "c", "d"].map((slot) => (
             <div key={slot} className="oa-squircle-inset h-24 bg-background-secondary-default" />
           ))}
@@ -113,7 +113,7 @@ export function DeviceDashboardTab({
           }
         >
           <div
-            className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+            className="oa-arrive grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"
             role="group"
             aria-label={section.title}
           >

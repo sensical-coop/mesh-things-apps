@@ -38,7 +38,7 @@ export function MeshOverviewKpis({
   });
 
   return (
-    <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
+    <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
       <Kpi
         className={PANEL}
         icon={RiNodeTree}

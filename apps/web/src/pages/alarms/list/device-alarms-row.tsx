@@ -58,7 +58,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
           </button>
           <DeviceKindBadge isGateway={device.is_gateway} />
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <RouterButtonLink to={routes.device} params={{ deviceUuid: device.uuid }} size="xs" variant="secondary">
             {formatMessage({ id: "page.alarms.list.open", defaultMessage: "Open" })}
           </RouterButtonLink>
@@ -90,7 +90,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                 {group.title ?? formatMessage({ id: "page.alarms.list.otherVariant", defaultMessage: "Other" })}
               </h4>
               <TableCard className="oa-arrive">
-                <table className="w-full min-w-lg table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
+                <table className="oa-cards w-full min-w-lg table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
                       <th className={cx(headClass, "w-72 wrap-break-word")}>
@@ -120,7 +120,13 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                     {group.channels.map((channel) => (
                       <tr key={channel.key} className="text-text-primary hover:bg-background-primary-hover">
                         <td className="h-8 w-72 px-3.5 py-0 align-middle wrap-break-word">{channel.label}</td>
-                        <td className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary">
+                        <td
+                          className="h-8 px-3.5 py-0 align-middle whitespace-nowrap text-text-secondary"
+                          data-label={formatMessage({
+                            id: "page.alarms.list.columns.detectors",
+                            defaultMessage: "Active detectors",
+                          })}
+                        >
                           {channel.detectors.length
                             ? channel.detectors.map(detectorName).join(", ")
                             : formatMessage({ id: "page.alarms.list.none", defaultMessage: "None" })}

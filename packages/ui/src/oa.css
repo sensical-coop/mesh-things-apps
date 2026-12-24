@@ -220,6 +220,102 @@
   }
 }
 
+/*
+ * A table whose frame has less room than its columns need reads as a list of cards. The first cell
+ * titles the card, the rest read "label … value", and a cell without `data-label` (the actions) is
+ * the card's last row. The wrapper is the `table` container. Sortable headers stay as a strip above.
+ */
+@container table (width < 36rem) {
+  .oa-cards {
+    display: block;
+    min-width: 0;
+  }
+
+  .oa-cards thead {
+    display: block;
+  }
+
+  .oa-cards thead tr {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .oa-cards th {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* Not a sort button: only screen readers need it. */
+  .oa-cards th:not([tabindex]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .oa-cards tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .oa-cards tbody tr {
+    display: block;
+    border: 1px solid var(--color-separator-border);
+    border-radius: 12px;
+    padding: 8px 14px;
+  }
+
+  .oa-cards td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px 12px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    min-height: 32px;
+    padding: 4px 0;
+    overflow-wrap: anywhere;
+    text-align: end;
+    white-space: normal;
+  }
+
+  /* A long chip truncates instead of pushing its label out of the card. */
+  .oa-cards td > * {
+    min-width: 0;
+  }
+
+  .oa-cards td[data-label]:not(:first-child)::before {
+    flex: none;
+    margin-inline-end: auto;
+    color: var(--color-text-secondary);
+    content: attr(data-label);
+  }
+
+  .oa-cards td:first-child {
+    justify-content: flex-start;
+    font-weight: 500;
+    text-align: start;
+  }
+
+  .oa-cards td:empty {
+    display: none;
+  }
+
+  /* An empty state or an expanded row, not a record. */
+  .oa-cards td[colspan] {
+    justify-content: center;
+    font-weight: 400;
+  }
+}
+
 @keyframes oa-skeleton {
   to {
     background-position: -200% 0;

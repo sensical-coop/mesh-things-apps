@@ -47,7 +47,7 @@ export function ConsoleShell(): ReactElement {
   return (
     <div
       data-console-shell
-      className="flex min-h-svh min-w-0 bg-background-full md:h-svh md:overflow-hidden md:bg-rail"
+      className="flex min-h-svh min-w-0 bg-background-full md:h-svh md:overflow-hidden md:bg-rail md:pt-safe-top md:pb-safe-bottom"
     >
       <a
         href="#main-content"
@@ -71,7 +71,8 @@ export function ConsoleShell(): ReactElement {
         id="console-scroll"
         className="flex min-w-0 flex-1 flex-col bg-background-full [--page-gutter:--spacing(4)] md:my-2 md:ms-1 md:me-2 md:overflow-y-auto md:rounded-xl md:border md:border-separator-border md:[--page-gutter:--spacing(6)]"
       >
-        <div className="mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
+        {/* `page` container: the rail takes 64 or 256 px, so pages lay out by this column's width, not the window's. */}
+        <div className="@container/page mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">
           <ConsoleBreadcrumbs record={record} onOpenNav={() => setNavOpen(true)} />
           <main id="main-content" tabIndex={-1} className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24">
             <BreadcrumbLabelContext value={setRecord}>

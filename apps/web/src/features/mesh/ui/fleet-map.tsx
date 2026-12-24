@@ -70,8 +70,7 @@ export function FleetMap({
 
   return (
     <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", className)}>
-      <DeviceMapLegend />
-      {controls ? <div className="absolute top-3 right-3 z-10">{controls}</div> : null}
+      <DeviceMapLegend controls={controls} />
       <Map center={[points[0]!.lng, points[0]!.lat]} zoom={12} unsupported={<MapUnsupported />} className="size-full">
         <MapControls showCompass />
         <FitToPoints points={points} padding={72} />

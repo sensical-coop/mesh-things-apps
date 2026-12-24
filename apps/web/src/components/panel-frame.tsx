@@ -27,11 +27,11 @@ export function PanelFrame({
     <Frame id={id} className={cx("min-w-0 shadow-card", className)}>
       <FrameHeader>
         {/* Title and action share one centre line; a description runs under the title. */}
-        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+        <div className="grid gap-x-3 gap-y-1 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
           <FrameTitle>{title}</FrameTitle>
-          {description ? <FrameDescription className="sm:col-start-1">{description}</FrameDescription> : null}
+          {description ? <FrameDescription className="@sm:col-start-1">{description}</FrameDescription> : null}
           {action ? (
-            <div className="mt-2 flex shrink-0 flex-wrap gap-2 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">
+            <div className="mt-2 flex shrink-0 flex-wrap gap-2 @sm:col-start-2 @sm:row-start-1 @sm:mt-0 @sm:justify-end">
               {action}
             </div>
           ) : null}

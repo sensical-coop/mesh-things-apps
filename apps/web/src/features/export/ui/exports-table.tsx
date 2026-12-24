@@ -59,9 +59,17 @@ export function ExportsTable({
     return row.node_ids.map((node) => deviceTitles?.get(`${row.mesh_id}:${node}`) ?? `Node ${node}`).join(", ");
   }
 
+  const columns = {
+    devices: formatMessage({ id: "feature.export.table.devices", defaultMessage: "Devices" }),
+    days: formatMessage({ id: "feature.export.table.days", defaultMessage: "Days (UTC)" }),
+    status: formatMessage({ id: "feature.export.table.status", defaultMessage: "Status" }),
+    size: formatMessage({ id: "feature.export.table.size", defaultMessage: "Size" }),
+    available: formatMessage({ id: "feature.export.table.available", defaultMessage: "Available until" }),
+  };
+
   return (
     <TableCard>
-      <table className="w-full min-w-176 text-left text-body-2-regular tabular-nums">
+      <table className="oa-cards w-full min-w-176 text-left text-body-2-regular tabular-nums">
         <thead>
           <tr>
             {meshTitles ? (
@@ -75,31 +83,31 @@ export function ExportsTable({
             <th className={headClass}>
               <span className="inline-flex items-center gap-1.5">
                 <RiRouterLine aria-hidden className="size-3.5 shrink-0" />
-                {formatMessage({ id: "feature.export.table.devices", defaultMessage: "Devices" })}
+                {columns.devices}
               </span>
             </th>
             <th className={headClass}>
               <span className="inline-flex items-center gap-1.5">
                 <RiCalendarLine aria-hidden className="size-3.5 shrink-0" />
-                {formatMessage({ id: "feature.export.table.days", defaultMessage: "Days (UTC)" })}
+                {columns.days}
               </span>
             </th>
             <th className={headClass}>
               <span className="inline-flex items-center gap-1.5">
                 <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
-                {formatMessage({ id: "feature.export.table.status", defaultMessage: "Status" })}
+                {columns.status}
               </span>
             </th>
             <th className={cn(headClass, "text-end")}>
               <span className="inline-flex items-center gap-1.5">
                 <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
-                {formatMessage({ id: "feature.export.table.size", defaultMessage: "Size" })}
+                {columns.size}
               </span>
             </th>
             <th className={headClass}>
               <span className="inline-flex items-center gap-1.5">
                 <RiTimeLine aria-hidden className="size-3.5 shrink-0" />
-                {formatMessage({ id: "feature.export.table.available", defaultMessage: "Available until" })}
+                {columns.available}
               </span>
             </th>
             <th className={cn(headClass, "text-end")}>
@@ -113,13 +121,17 @@ export function ExportsTable({
           {rows.map((row) => (
             <tr key={row.id} className="border-t border-separator-border text-text-primary">
               {meshTitles ? <td className={cellClass}>{meshTitles.get(row.mesh_id) ?? dash}</td> : null}
-              <td className={cn(cellClass, "max-w-[16rem] truncate")} title={devicesLabel(row)}>
+              <td
+                className={cn(cellClass, "max-w-[16rem] truncate")}
+                title={devicesLabel(row)}
+                data-label={columns.devices}
+              >
                 {devicesLabel(row)}
               </td>
-              <td className={cn(cellClass, "whitespace-nowrap tabular-nums")}>
+              <td className={cn(cellClass, "whitespace-nowrap tabular-nums")} data-label={columns.days}>
                 {formatDays(row.start, row.stop, locale)}
               </td>
-              <td className={cellClass}>
+              <td className={cellClass} data-label={columns.status}>
                 <div className="flex min-w-36 flex-col items-start gap-1">
                   <ExportStatusChip status={row.status} />
                   {row.status === ExportStatus.Running ? (
@@ -148,10 +160,16 @@ export function ExportsTable({
                   ) : null}
                 </div>
               </td>
-              <td className={cn(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}>
+              <td
+                className={cn(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}
+                data-label={columns.size}
+              >
                 {row.size != null ? formatBytes(row.size, locale) : dash}
               </td>
-              <td className={cn(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}>
+              <td
+                className={cn(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}
+                data-label={columns.available}
+              >
                 {row.status === ExportStatus.Ready ? formatWhen(row.expires_at) : dash}
               </td>
               <td className={cn(cellClass, "text-right")}>
@@ -166,6 +184,7 @@ export function ExportsTable({
                       type="button"
                       size="xs"
                       variant="secondary"
+                      className="shrink-0"
                       leadingIcon={RiRefreshLine}
                       disabled={requesting || anyActive}
                       title={

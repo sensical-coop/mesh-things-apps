@@ -259,7 +259,7 @@ export function TopologySection({
           <SkeletonRows rows={3} />
         ) : (
           <div className="flex flex-col gap-2">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+            <div className="grid grid-cols-1 gap-4 @3xl:grid-cols-[minmax(0,1fr)_22rem]">
               {linksView("h-[38rem]")}
               {sidePanel(false)}
             </div>

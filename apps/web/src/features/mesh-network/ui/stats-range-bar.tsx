@@ -31,7 +31,7 @@ export function StatsRangeBar({ description, updatedAt }: { description: string;
     "30d": formatMessage({ id: "page.meshes.detail.network.range.30d", defaultMessage: "Last 30 days" }),
   };
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
       <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
       <div className="flex shrink-0 items-center gap-3">
         {updated ? (

@@ -128,7 +128,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         </FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
           <Select
             items={QUERY_MODES.map((value) => ({ value, label: modes[value].label }))}
             value={mode}
@@ -187,7 +187,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}
         {credentials ? (
-          <dl className="oa-arrive grid gap-3 sm:grid-cols-2">
+          <dl className="oa-arrive grid gap-3 @lg:grid-cols-2">
             {rows.map(([label, value]) => (
               <div key={label} className="flex min-w-0 flex-col gap-1">
                 <dt className="text-caption-1-medium text-text-secondary">{label}</dt>

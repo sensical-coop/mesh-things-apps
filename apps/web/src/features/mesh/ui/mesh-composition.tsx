@@ -26,7 +26,7 @@ export function MeshComposition({ devices }: { devices: Array<DeviceRead> }): Re
   ] as const;
 
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
+    <div className="grid gap-3 @4xl/page:grid-cols-3">
       {panels.map(({ field, title }) => {
         const { slices, total } = deviceShares(devices, field);
         return (

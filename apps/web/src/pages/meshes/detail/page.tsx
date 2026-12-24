@@ -424,7 +424,7 @@ export function MeshDetailPage(): ReactElement {
           ) : null}
         </div>
         {canEdit || mesh.data?.psk_b64 ? (
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 flex-wrap items-center gap-2">
             {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
             {canEdit ? (
               <>
@@ -499,7 +499,7 @@ export function MeshDetailPage(): ReactElement {
           >
             <MeshOverviewKpis meshId={meshId} devices={devices.data} />
           </StatsSection>
-          <div className="grid gap-3 lg:grid-cols-3">
+          <div className="grid gap-3 @4xl/page:grid-cols-3">
             <PanelFrame
               title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
               action={
@@ -511,7 +511,7 @@ export function MeshDetailPage(): ReactElement {
                   </FullScreenDialog>
                 ) : undefined
               }
-              className="lg:col-span-2"
+              className="@4xl/page:col-span-2"
               flush={plotted.length > 0}
             >
               {plotted.length ? (

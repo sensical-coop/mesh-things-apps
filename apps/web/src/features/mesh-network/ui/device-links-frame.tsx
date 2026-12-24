@@ -97,7 +97,7 @@ export function DeviceLinksFrame({
         </StatusCopy>
       ) : null}
       {neighbours.length ? (
-        <div className={cx("grid grid-cols-1 gap-4", mappable && "lg:grid-cols-[minmax(0,1fr)_24rem]")}>
+        <div className={cx("grid grid-cols-1 gap-4", mappable && "@3xl:grid-cols-[minmax(0,1fr)_24rem]")}>
           {mappable ? (
             <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" />
           ) : null}

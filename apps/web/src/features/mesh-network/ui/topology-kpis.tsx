@@ -25,7 +25,7 @@ export function TopologyKpis({
   );
 
   return (
-    <div className="oa-arrive grid gap-3 sm:grid-cols-3" role="group">
+    <div className="oa-arrive grid gap-3 @2xl/page:grid-cols-3" role="group">
       <Kpi
         className={PANEL}
         icon={RiShareLine}

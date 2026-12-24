@@ -6,6 +6,8 @@
   "ignoreIssues": {
     "apps/web/package.json": ["subpaths"],
     "packages/ui/package.json": ["subpaths"],
+    // Copied whole from the responsive-strategy skill; the apps call part of it.
+    "packages/ui/src/vendor/responsive-strategy/responsive-strategy.js": ["exports"],
   },
   "workspaces": {
     ".": {

@@ -109,6 +109,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
             size="xs"
             variant="secondary"
             leadingIcon={RiMapPinLine}
+            className="shrink-0"
             onClick={() => setEditing(true)}
           >
             {saved

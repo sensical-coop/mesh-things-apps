@@ -50,11 +50,12 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay />
-      <div className="pointer-events-none fixed inset-0 z-modal flex items-end justify-center p-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(1rem,env(safe-area-inset-bottom))] sm:items-center">
+      {/* --rs-kb: the on-screen keyboard's height on iOS, which dvh and `bottom: 0` ignore. */}
+      <div className="rs-safe pointer-events-none fixed inset-x-0 top-0 bottom-(--rs-kb,0px) z-modal flex items-end justify-center [--rs-pad:--spacing(4)] sm:items-center">
         <DialogPrimitive.Popup
           data-slot="dialog-content"
           className={cn(
-            "oa-squircle pointer-events-auto relative grid max-h-[min(92dvh,54rem)] w-full max-w-md gap-4 overflow-y-auto border border-separator-border bg-background-primary-default p-5 text-text-primary shadow-dropdown outline-hidden",
+            "oa-squircle pointer-events-auto relative grid max-h-[min(92dvh-var(--rs-kb,0px),54rem)] w-full max-w-md grid-cols-1 gap-4 overflow-y-auto border border-separator-border bg-background-primary-default p-5 text-text-primary shadow-dropdown outline-hidden",
             "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
             "data-closed:animate-[oa-dialog-out_0.28s_cubic-bezier(0.32,0.72,0.4,1)_both] data-open:animate-[oa-dialog-in_0.42s_cubic-bezier(0.22,1.15,0.32,1)_both]",
             className
