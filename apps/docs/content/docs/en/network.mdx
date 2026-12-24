@@ -32,7 +32,7 @@ flowchart TD
 | `neighborinfo` | A neighbour report                         |
 | `direct`       | A packet received directly from the sender |
 
-Each link gives the number of samples, the mean SNR (`snr_mean`), the latest SNR, and the first and last observation times. `from_device` and `to_device` name the registered device at each end, with its `uuid`, `name`, `label`, `short_name` and position, so a client can label and place a link without loading the mesh's devices. Each is null when the node is not registered on the mesh, or is a rejected registration and you are not the mesh's owner. `distance_km` is the distance between the two ends when both have a position. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
+Each link gives the number of samples, the mean SNR (`snr_mean`), the latest SNR, and the first and last observation times. `from_device` and `to_device` name the registered device at each end, with its `uuid`, `name`, `label`, `short_name` and position, so a client can label and place a link without loading the mesh's devices. Each is null when the node is not registered on the mesh, or is a rejected registration and you are neither the mesh's owner nor a superuser. `distance_km` is the distance between the two ends when both have a position. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
 
 ## Traceroutes
 
