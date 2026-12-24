@@ -19,9 +19,9 @@
     "@remixicon/react": "^4.9.0",
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-start": "^1.170.1",
-    "fumadocs-core": "^16.19.8",
-    "fumadocs-mdx": "^15.6.4",
-    "fumadocs-ui": "npm:@fumadocs/base-ui@^16.17.3",
+    "fumadocs-core": "^16.20.6",
+    "fumadocs-mdx": "^16.1.6",
+    "fumadocs-ui": "npm:@fumadocs/base-ui@^16.20.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-intl": "^12.2.2"

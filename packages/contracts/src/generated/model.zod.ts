@@ -327,7 +327,7 @@ export const MeasurementTypeRead = zod.object({
   "display_name": zod.string().nullable(),
   "description": zod.string().nullable(),
   "native_unit": zod.string().nullable(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null)]),zod.null()]),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null),zod.null()]),
   "vocabulary_uri": zod.url().nullable(),
   "created_at": zod.iso.datetime({"offset":true}),
   "updated_at": zod.iso.datetime({"offset":true})
@@ -348,7 +348,7 @@ export const DeviceMeasurement = zod.object({
   "display_name": zod.string().nullable(),
   "description": zod.string().nullable(),
   "native_unit": zod.string().nullable(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null)]),zod.null()]),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null),zod.null()]),
   "vocabulary_uri": zod.url().nullable(),
   "created_at": zod.iso.datetime({"offset":true}),
   "updated_at": zod.iso.datetime({"offset":true})
@@ -468,7 +468,7 @@ export const DeviceRead = zod.object({
   "last_seen": zod.iso.datetime({"offset":true}).nullable(),
   "discovered_at": zod.iso.datetime({"offset":true}).nullable(),
   "protocol": zod.string().describe('Meshtastic protocol version the device\'s packets are decoded with: its mesh\'s.'),
-  "observed_protocol": zod.union([zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null)]),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
+  "observed_protocol": zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
   "observed_protocol_at": zod.iso.datetime({"offset":true}).nullable().describe('When the evidence for observed_protocol last arrived.'),
   "firmware_version": zod.string().nullable().describe('Firmware version from the device\'s last map report. Only a device with its own MQTT uplink sends one, and only with map reporting enabled.'),
   "firmware_protocol": zod.string().nullable().describe('Protocol version the reported firmware speaks, `unsupported` when it is newer than every supported version, or null while the device has sent no map report.'),
@@ -675,7 +675,7 @@ export const MeasurementTypeCreate = zod.object({
   "display_name": zod.string().max(measurementTypeCreateDisplayNameMax).nullish(),
   "description": zod.string().nullish(),
   "native_unit": zod.string().max(measurementTypeCreateNativeUnitMax).nullish(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null)]),zod.null()]).optional(),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null),zod.null()]).optional(),
   "vocabulary_uri": zod.url().max(measurementTypeCreateVocabularyUriMax).nullish()
 }).describe('POST /measurements - superuser-only')
 
@@ -693,7 +693,7 @@ export const MeasurementTypeUpdate = zod.object({
   "display_name": zod.string().max(measurementTypeUpdateDisplayNameMax).nullish(),
   "description": zod.string().nullish(),
   "native_unit": zod.string().max(measurementTypeUpdateNativeUnitMax).nullish(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null)]),zod.null()]).optional(),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null),zod.null()]).optional(),
   "vocabulary_uri": zod.url().max(measurementTypeUpdateVocabularyUriMax).nullish()
 }).describe('PUT /measurements/{id} - payload_kind/field_name are immutable')
 
@@ -1228,7 +1228,7 @@ export const OwnerDevices = zod.object({
   "last_seen": zod.iso.datetime({"offset":true}).nullable(),
   "discovered_at": zod.iso.datetime({"offset":true}).nullable(),
   "protocol": zod.string().describe('Meshtastic protocol version the device\'s packets are decoded with: its mesh\'s.'),
-  "observed_protocol": zod.union([zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null)]),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
+  "observed_protocol": zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
   "observed_protocol_at": zod.iso.datetime({"offset":true}).nullable().describe('When the evidence for observed_protocol last arrived.'),
   "firmware_version": zod.string().nullable().describe('Firmware version from the device\'s last map report. Only a device with its own MQTT uplink sends one, and only with map reporting enabled.'),
   "firmware_protocol": zod.string().nullable().describe('Protocol version the reported firmware speaks, `unsupported` when it is newer than every supported version, or null while the device has sent no map report.'),
@@ -1761,7 +1761,7 @@ export const TelemetryVariantMeasurementRead = zod.object({
   "display_name": zod.string().nullable(),
   "description": zod.string().nullable(),
   "native_unit": zod.string().nullable(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null)]),zod.null()]),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null),zod.null()]),
   "vocabulary_uri": zod.url().nullable(),
   "created_at": zod.iso.datetime({"offset":true}),
   "updated_at": zod.iso.datetime({"offset":true})
@@ -2129,7 +2129,7 @@ export const MeasurementsCreateBody = zod.object({
   "display_name": zod.string().max(measurementsCreateBodyDisplayNameMax).nullish(),
   "description": zod.string().nullish(),
   "native_unit": zod.string().max(measurementsCreateBodyNativeUnitMax).nullish(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null)]),zod.null()]).optional(),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null),zod.null()]).optional(),
   "vocabulary_uri": zod.url().max(measurementsCreateBodyVocabularyUriMax).nullish()
 }).describe('POST /measurements - superuser-only')
 
@@ -2147,7 +2147,7 @@ export const MeasurementsUpdateBody = zod.object({
   "display_name": zod.string().max(measurementsUpdateBodyDisplayNameMax).nullish(),
   "description": zod.string().nullish(),
   "native_unit": zod.string().max(measurementsUpdateBodyNativeUnitMax).nullish(),
-  "quantity_kind": zod.union([zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null)]),zod.null()]).optional(),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.enum(['']),zod.literal(null),zod.null()]).optional(),
   "vocabulary_uri": zod.url().max(measurementsUpdateBodyVocabularyUriMax).nullish()
 }).describe('PUT /measurements/{id} - payload_kind/field_name are immutable')
 
