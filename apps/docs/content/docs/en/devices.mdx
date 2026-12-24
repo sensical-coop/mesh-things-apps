@@ -59,7 +59,7 @@ Each channel supports the following settings:
 
 - `enabled_detectors = null` inherits the catalogue default.
 - `enabled_detectors = []` disables detectors on the channel.
-- `valid_min` and `valid_max` are set together for the range detector. When both are empty, the range is not checked.
+- `valid_min` and `valid_max` are set together for the range detector. When both are empty, the range is not checked. A range only raises alarms while `range` is among the enabled detectors, so the console asks before saving a range with that detector off.
 
 Absence detection is not configured per channel. It is enabled with `absence_detection_enabled` on the device. See [Quality and alarms](/quality).
 
