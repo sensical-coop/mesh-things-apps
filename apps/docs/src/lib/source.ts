@@ -2,7 +2,8 @@ import { defineI18n } from "fumadocs-core/i18n";
 import { loader } from "fumadocs-core/source";
 import { defineDocs } from "fumadocs-mdx/macro";
 
-const docs = defineDocs({ dir: "content/docs" });
+// Pages load up front: the page route and the search index read their content synchronously.
+const docs = defineDocs({ dir: "content/docs", docs: { async: false } });
 
 const docsI18n = defineI18n({
   languages: ["en", "es"],
