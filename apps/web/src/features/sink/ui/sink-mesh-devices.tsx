@@ -33,14 +33,6 @@ export function SinkMeshDevices({
   const listId = `sink-mesh-devices-${mesh.id}`;
   const Arrow = expanded ? RiArrowDownSLine : RiArrowRightSLine;
 
-  if (mesh.device_count === 0) {
-    return (
-      <p className="ps-7 text-caption-1-regular text-text-tertiary">
-        {formatMessage({ id: "feature.sink.dialog.noDevices", defaultMessage: "No devices yet" })}
-      </p>
-    );
-  }
-
   return (
     <>
       <button
@@ -72,6 +64,11 @@ export function SinkMeshDevices({
                 id: "feature.sink.dialog.devicesError",
                 defaultMessage: "Devices didn't load. Collapse and expand the mesh to try again.",
               })}
+            </p>
+          ) : null}
+          {devices.data?.length === 0 ? (
+            <p className="text-caption-1-regular text-text-tertiary">
+              {formatMessage({ id: "feature.sink.dialog.noDevices", defaultMessage: "No devices yet" })}
             </p>
           ) : null}
           {devices.data?.map((device) => (

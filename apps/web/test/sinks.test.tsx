@@ -123,6 +123,16 @@ test("an operator is only offered the meshes they can edit, and a mesh's devices
   expect(within(dialog).queryByText("Their node")).toBeNull();
 });
 
+test("a mesh counted as empty can still be opened, to see its devices as they are now", async () => {
+  console_(operator(), [], { devices: [] });
+  renderApp("/console/sinks");
+  const { user, dialog } = await openCreateDialog();
+
+  await user.click(within(dialog).getByRole("button", { name: "0 devices in Rooftop" }));
+
+  expect(await within(dialog).findByText("No devices yet")).toBeTruthy();
+});
+
 test("a superuser is offered every mesh", async () => {
   console_(ownerProfile({ is_superuser: true }), []);
   renderApp("/console/sinks");
