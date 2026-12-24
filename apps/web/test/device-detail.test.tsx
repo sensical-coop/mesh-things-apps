@@ -118,6 +118,7 @@ const TRAFFIC = {
   hourly_start: STAMP,
   packets: 0,
   receptions: 0,
+  gateways: [],
   ports: [],
   points: [],
 };
@@ -564,6 +565,15 @@ test("View chart on the Processing tab opens the chart dialog there, without lea
   expect(screen.getByRole("tab", { name: "Processing", selected: true, hidden: true })).toBeTruthy();
 });
 
+const linkEnd = (uuid: string, name: string) => ({
+  uuid,
+  name,
+  label: null,
+  short_name: null,
+  latitude: null,
+  longitude: null,
+});
+
 test("the Network tab follows its range picker and leaves out what the device never reported", async () => {
   const GATEWAY = device({
     uuid: "20000000-0000-4000-8000-000000000002",
@@ -583,8 +593,8 @@ test("the Network tab follows its range picker and leaves out what the device ne
         packets: 10,
         receptions: 15,
         ports: [
-          { portnum: 67, name: "TELEMETRY_APP", packets: 8 },
-          { portnum: 4, name: "NODEINFO_APP", packets: 2 },
+          { portnum: 67, name: "TELEMETRY_APP", packets: 8, points: [] },
+          { portnum: 4, name: "NODEINFO_APP", packets: 2, points: [] },
         ],
       });
     }),
@@ -594,8 +604,8 @@ test("the Network tab follows its range picker and leaves out what the device ne
         {
           from_node: 123_456,
           to_node: 999,
-          from_device_uuid: DEVICE_ID,
-          to_device_uuid: GATEWAY.uuid,
+          from_device: linkEnd(DEVICE_ID, "Rooftop"),
+          to_device: linkEnd(GATEWAY.uuid, "Roof gateway"),
           source: "direct",
           samples: 10,
           snr_mean: 6.4,
