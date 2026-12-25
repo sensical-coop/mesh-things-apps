@@ -40,12 +40,14 @@ const TONES = ["error", "warning", undefined] as const;
 const linkClass =
   "oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring";
 
-/** The devices an issue is about, as the mesh page's table filters them by URL key. */
+/** The devices an issue is about, as the mesh page's Devices tab filters them by URL key. */
 function deviceFilter(kind: HomeIssueKind): Record<string, string> {
   if (kind === "noneLive") {
-    return { radio: "silent" };
+    return { tab: "devices", radio: "silent" };
   }
-  return (MESH_PROBLEMS as ReadonlyArray<string>).includes(kind) ? { problem: `has_any_of:${kind}` } : {};
+  return (MESH_PROBLEMS as ReadonlyArray<string>).includes(kind)
+    ? { tab: "devices", problem: `has_any_of:${kind}` }
+    : {};
 }
 
 /** Where the issue is dealt with. */

@@ -16,7 +16,7 @@ import {
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { lazy, Suspense, useCallback, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
@@ -73,6 +73,7 @@ import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
 import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
 import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
+import { MeshDeviceKpis } from "@/features/mesh/ui/mesh-device-kpis";
 import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
 import { MeshProtocolLabel } from "@/features/mesh/ui/mesh-protocol-label";
 import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
@@ -106,7 +107,7 @@ type DeviceRow = DeviceRead & { live: boolean };
 
 const col = legacyCreateColumnHelper<DeviceRow>();
 
-const MESH_TABS = ["overview", "traffic", "topology"] as const;
+const MESH_TABS = ["overview", "devices", "traffic", "topology"] as const;
 
 export function MeshDetailPage(): ReactElement {
   const { formatMessage, formatDate } = useIntl();
@@ -310,6 +311,8 @@ export function MeshDetailPage(): ReactElement {
   );
   const shownDevices = byRadio[radio];
   const { onChange: setFilters } = filters;
+  // The table mounts with its tab, so it is focused once that has opened.
+  const focusDevices = useRef(false);
   const showInTable = useCallback(
     (problem: MeshProblem) => {
       void setRadio("all");
@@ -318,20 +321,37 @@ export function MeshDetailPage(): ReactElement {
           createFilterRule({ id: "url-problem", path: ["problem"], operator: "has_any_of", value: [problem] }),
         ]),
       );
-      const table = document.getElementById("mesh-devices");
-      if (table) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        table.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-        // A keyboard goes on from the list it asked for.
-        table.tabIndex = -1;
-        table.focus({ preventScroll: true });
-      }
+      focusDevices.current = true;
+      changeTab(MESH_TABS, tab, "devices", () => void setTab("devices"));
     },
-    [setFilters, setRadio],
+    [setFilters, setRadio, setTab, tab],
   );
+  useEffect(() => {
+    const table = focusDevices.current ? document.getElementById("mesh-devices") : null;
+    focusDevices.current = false;
+    if (table) {
+      table.scrollIntoView({ block: "start" });
+      // A keyboard goes on from the list it asked for.
+      table.tabIndex = -1;
+      table.focus({ preventScroll: true });
+    }
+  }, [tab]);
 
-  /** Loading or some: a list that failed says so in the devices table, and an empty one there too. */
+  /** Loading or some. */
   const hasDevices = devices.isPending || !!devices.data?.length;
+  const noDevices = (
+    <StatusCopy>
+      {canEdit
+        ? formatMessage({
+            id: "page.meshes.detail.devices.registerHint",
+            defaultMessage: "Register a node or gateway to start decoding traffic.",
+          })
+        : formatMessage({
+            id: "page.meshes.detail.devices.empty",
+            defaultMessage: "No devices on this mesh yet.",
+          })}
+    </StatusCopy>
+  );
 
   // Allowed is the norm, so the column is there only when a device is blocked.
   const showAccess = ranked.some((row) => !row.is_allowed);
@@ -530,13 +550,16 @@ export function MeshDetailPage(): ReactElement {
         }}
       >
         <TabsList className="p-1">
-          <TabsTrigger value="overview" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="overview" className="px-2 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" })}
           </TabsTrigger>
-          <TabsTrigger value="traffic" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="devices" className="px-2 py-1.5 text-body-medium @md/page:px-4">
+            {formatMessage({ id: "page.meshes.detail.tabs.devices", defaultMessage: "Devices" })}
+          </TabsTrigger>
+          <TabsTrigger value="traffic" className="px-2 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
           </TabsTrigger>
-          <TabsTrigger value="topology" className="px-4 py-1.5 text-body-medium">
+          <TabsTrigger value="topology" className="px-2 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
           </TabsTrigger>
         </TabsList>
@@ -549,6 +572,10 @@ export function MeshDetailPage(): ReactElement {
               })}
             </StatusCopy>
           ) : null}
+          <LoadError query={devices}>
+            {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+          </LoadError>
+          {devices.data?.length === 0 ? noDevices : null}
           {hasDevices ? <MeshAttentionPanel attention={attention} onShow={showInTable} /> : null}
           <StatsSection
             title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
@@ -585,6 +612,20 @@ export function MeshDetailPage(): ReactElement {
               )}
             </PanelFrame>
           ) : null}
+          {hasDevices ? (
+            <StatsSection
+              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
+              description={formatMessage({
+                id: "page.meshes.detail.composition.description",
+                defaultMessage: "As each device last reported it.",
+              })}
+            >
+              <MeshComposition devices={devices.data} />
+            </StatsSection>
+          ) : null}
+        </TabsContent>
+        <TabsContent data-page-tab value="devices" className="mt-6 flex flex-col gap-8">
+          {hasDevices ? <MeshDeviceKpis devices={devices.data} attention={attention} now={now} /> : null}
           <ListFrame
             id="mesh-devices"
             heading="h2"
@@ -657,33 +698,8 @@ export function MeshDetailPage(): ReactElement {
                 })}
               />
             ) : null}
-            {devices.data && devices.data.length === 0 ? (
-              <div className="p-4">
-                <StatusCopy>
-                  {canEdit
-                    ? formatMessage({
-                        id: "page.meshes.detail.devices.registerHint",
-                        defaultMessage: "Register a node or gateway to start decoding traffic.",
-                      })
-                    : formatMessage({
-                        id: "page.meshes.detail.devices.empty",
-                        defaultMessage: "No devices on this mesh yet.",
-                      })}
-                </StatusCopy>
-              </div>
-            ) : null}
+            {devices.data && devices.data.length === 0 ? <div className="p-4">{noDevices}</div> : null}
           </ListFrame>
-          {hasDevices ? (
-            <StatsSection
-              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
-              description={formatMessage({
-                id: "page.meshes.detail.composition.description",
-                defaultMessage: "As each device last reported it.",
-              })}
-            >
-              <MeshComposition devices={devices.data} />
-            </StatsSection>
-          ) : null}
         </TabsContent>
         <TabsContent data-page-tab value="traffic" className="mt-6">
           <Suspense
