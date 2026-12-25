@@ -21,7 +21,7 @@
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/node": "^22.15.21",
-    "orval": "8.54.0",
+    "orval": "8.55.0",
     "typescript": "^7.1.2"
   },
   "peerDependencies": {
