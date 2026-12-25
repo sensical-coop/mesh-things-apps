@@ -69,6 +69,21 @@ test("lists the owner's meshes, showing the label over the channel ID", async ()
   expect(screen.getByText("LongFast")).toBeTruthy();
 });
 
+test("each mesh says Public or Private in the Access column", async () => {
+  serve(ME, [
+    mesh({ label: "Garden", is_public: true }),
+    mesh({ id: "10000000-0000-4000-8000-000000000002", label: "Harbour" }),
+  ]);
+  renderApp("/console/meshes");
+
+  await screen.findByText("Garden");
+  const column = screen.getAllByRole("columnheader").findIndex((header) => header.textContent === "Access");
+  const access = (label: string) =>
+    within(screen.getByText(label).closest("tr") as HTMLElement).getAllByRole("cell")[column]?.textContent;
+  expect(access("Garden")).toBe("Public");
+  expect(access("Harbour")).toBe("Private");
+});
+
 test("creating a mesh sends the typed fields and opens the new mesh", async () => {
   serve(ME, []);
   const sent: Array<unknown> = [];

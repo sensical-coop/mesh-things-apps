@@ -1,7 +1,16 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { listQueryBoolean, matchesListQuery } from "@mtt/contracts/list-filter";
 import { DataTable } from "@mtt/ui/components/data-table";
-import { RiCodeSSlashLine, RiCpuLine, RiNodeTree, RiRouterLine, RiTimeLine, RiUserLine } from "@remixicon/react";
+import {
+  RiCodeSSlashLine,
+  RiCpuLine,
+  RiLock2Line,
+  RiNodeTree,
+  RiPulseLine,
+  RiRouterLine,
+  RiTimeLine,
+  RiUserLine,
+} from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -11,6 +20,7 @@ import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
+import { RelativeTime } from "@/components/relative-time";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
@@ -26,8 +36,8 @@ import { useDevicesQuery } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
-import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceRadioFilter } from "@/features/device/ui/radio-filter";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
 import { useBulkAllow } from "@/features/device/use-bulk-allow";
@@ -205,24 +215,23 @@ export function DevicesPage(): ReactElement {
   // Devices on public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.ownerId !== meId);
 
+  // Allowed is the norm, so the column is there only when a device is blocked.
+  const showAccess = rows.some((row) => !row.is_allowed);
   const columns = useMemo(
     () => [
       col.accessor((row) => deviceTitle(row), {
         id: "device",
         header: formatMessage({ id: "page.devices.list.columns.device", defaultMessage: "Device" }),
-        size: 240,
+        size: 220,
         meta: { icon: RiRouterLine },
         cell: (info) => (
-          <span className="flex items-center gap-2">
-            <Link
-              to={routes.device}
-              params={{ deviceUuid: info.row.original.uuid }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {info.getValue()}
-            </Link>
-            <DeviceAllowedLabel allowed={info.row.original.is_allowed} />
-          </span>
+          <Link
+            to={routes.device}
+            params={{ deviceUuid: info.row.original.uuid }}
+            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            {info.getValue()}
+          </Link>
         ),
       }),
       col.accessor("meshLabel", {
@@ -232,6 +241,7 @@ export function DevicesPage(): ReactElement {
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.devices.list.columns.role", defaultMessage: "Role" }),
+        size: 130,
         meta: { icon: RiCpuLine, card: false },
         cell: (info) => <DeviceKindLabel isGateway={info.getValue()} />,
       }),
@@ -260,13 +270,40 @@ export function DevicesPage(): ReactElement {
             ),
           ]
         : []),
+      col.accessor("live", {
+        header: formatMessage({ id: "page.devices.list.columns.status", defaultMessage: "Status" }),
+        size: 120,
+        meta: { icon: RiPulseLine },
+        cell: (info) => <LiveLabel live={info.getValue()} />,
+      }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.devices.list.columns.lastSeen", defaultMessage: "Last seen" }),
-        size: 220,
+        size: 150,
         meta: { icon: RiTimeLine },
-        cell: (info) => <DeviceHeardLabel device={info.row.original} live={info.row.original.live} />,
+        cell: (info) => (
+          <span className="text-text-secondary">
+            <RelativeTime iso={info.getValue()} />
+          </span>
+        ),
       }),
+      ...(showAccess
+        ? [
+            col.accessor("is_allowed", {
+              header: formatMessage({ id: "page.devices.list.columns.access", defaultMessage: "Access" }),
+              size: 130,
+              meta: { icon: RiLock2Line },
+              cell: (info) =>
+                info.getValue() ? (
+                  <span className="text-text-secondary">
+                    {formatMessage({ id: "page.devices.list.filters.allowedTrue", defaultMessage: "Allowed" })}
+                  </span>
+                ) : (
+                  <DeviceAllowedLabel allowed={false} />
+                ),
+            }),
+          ]
+        : []),
       col.display({
         id: "open",
         enableSorting: false,
@@ -287,7 +324,7 @@ export function DevicesPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, me, meId, ownerName, showOwner],
+    [formatMessage, me, meId, ownerName, showAccess, showOwner],
   );
 
   return (

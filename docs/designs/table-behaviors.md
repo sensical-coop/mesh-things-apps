@@ -118,27 +118,27 @@ Status and reason columns that show a translated label keep sorting by the API v
 ### Column widths
 
 - `table-layout: fixed` and one `<col>` per column, from TanStack's `getSize()` (its default is 150 px). The last column's `<col>` has no width, which makes it the slack column. The table's minimum width is the sum of all sizes, so the wrapper scrolls when they do not fit.
-- Body cells clip. A plain-text cell shows an ellipsis. In the name cells that pair a link with a badge, the link truncates (the `truncate` class, which the tooltip also looks for) and the badge keeps its size.
+- Body cells clip. A plain-text cell shows an ellipsis. A cell holds one fact: a state, an access mark or a second date has its own column, not a place beside the name. A column most rows would leave empty (blocked devices, no TLS, renewals, failures) shows only when some row fills it.
 - In the card layout the table is not a table box, so `<col>` has no effect; `oa.css` hides the colgroup there and removes the minimum width and the clipping. A column with `meta.card: false` is left out of the cards.
 - Sizes that differ from the default (px):
 
-| Table (`id`)         | Sizes                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `devices`            | device 240, firmware_version 130, last_seen 220, open 80                                |
-| `mesh-devices`       | device 240, firmware_version 130, last_seen 220, actions 80                             |
-| `mesh-problems`      | problem 230, devices 340, meaning 340                                                   |
-| `meshes`             | label 240, devices 140, open 80                                                         |
-| `sources`            | label 200, server 220, topic 220, terms 280, meshes 120, actions 80                     |
-| `sinks`              | label 200, streams 200, connections 160, terms 280, actions 80                          |
-| `home-issues`        | problem 230, where 220, devices 260                                                     |
-| `home-meshes`        | mesh 230, live 160                                                                      |
-| `blueprints`         | name 220, version 160, steps 260, devices 210                                           |
-| `data-deletions`     | mesh_id 180, reason 180, delete_after 180                                               |
-| `operator-requests`  | owner_name 180, reason 280, actions 190                                                 |
-| `telemetry-variants` | measurement 200, unit 120, last_seen 170, chart 170, alarms 120, archive 170            |
-| `device-quality`     | channel 200                                                                             |
-| `gateways`           | gateway 180                                                                             |
-| `gateway-pairs`      | gateway_a 180, gateway_b 180, common_packets 170, snr_diff_mean 170, rssi_diff_mean 170 |
+| Table (`id`)         | Sizes                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `devices`            | device 220, is_gateway 130, firmware_version 130, live 120, last_seen 150, is_allowed 130, open 80            |
+| `mesh-devices`       | device 220, is_gateway 130, firmware_version 130, live 120, last_seen 150, is_allowed 130, actions 80         |
+| `mesh-problems`      | problem 230, devices 340, meaning 340                                                                         |
+| `meshes`             | label 240, access 130, devices 140, open 80                                                                   |
+| `sources`            | label 200, server 200, encryption 140, topic 200, status 130, terms 160, renewal 220, meshes 120, actions 80  |
+| `sinks`              | label 200, streams 180, connections 160, terms 160, renewal 220, actions 80                                   |
+| `home-issues`        | problem 230, where 220, devices 260                                                                           |
+| `home-meshes`        | mesh 230, live 160                                                                                            |
+| `blueprints`         | name 220, version 160, steps 260, devices 210                                                                 |
+| `data-deletions`     | mesh_id 180, reason 180, requested_at 180, requested_by 160, delete_after 180, completed_at 180, failures 240 |
+| `operator-requests`  | owner_name 180, owner_email 220, reason 280, created_at 180, actions 190                                      |
+| `telemetry-variants` | measurement 200, unit 120, status 120, last_seen 150, chart 170, alarms 120, archive 170                      |
+| `device-quality`     | channel 200                                                                                                   |
+| `gateways`           | gateway 180                                                                                                   |
+| `gateway-pairs`      | gateway_a 180, gateway_b 180, common_packets 170, snr_diff_mean 170, rssi_diff_mean 170                       |
 
 Each fits its header, icon and sort arrow in English and Spanish. Target: at 1440 px with the sidebar open, about 1112 px for the table, no list scrolls sideways unless its terms or owner column is present.
 

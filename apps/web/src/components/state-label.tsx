@@ -1,12 +1,19 @@
 import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement, ReactNode } from "react";
 
-const COLOR = { success: "lime", warning: "orange", error: "rose", info: "cyan" } as const;
+const COLOR = {
+  success: "lime",
+  warning: "orange",
+  error: "rose",
+  info: "cyan",
+  public: "blue",
+  private: "orange",
+} as const;
 
 export type StateLabelProps = {
   /**
    * `success`: working as it should. `warning` and `error`: someone has to look. `info`: a kind worth telling
-   * apart, like a gateway. Leave it out when it is none of these: finished, waiting, unknown, or a plain mark.
+   * apart, like a gateway. `public` and `private`: who can see it. Leave it out when it is none of these: finished, waiting, unknown, or a plain mark.
    */
   tone?: keyof typeof COLOR;
   title?: string;

@@ -4,13 +4,22 @@ import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
-import { RiAddLine, RiCodeSSlashLine, RiRouterLine, RiTimeLine, RiUserStarLine } from "@remixicon/react";
+import {
+  RiAddLine,
+  RiCodeSSlashLine,
+  RiLock2Line,
+  RiPulseLine,
+  RiRouterLine,
+  RiTimeLine,
+  RiUserStarLine,
+} from "@remixicon/react";
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { AccessLabel } from "@/components/access-label";
 import { DeleteButton } from "@/components/delete-button";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
@@ -18,6 +27,7 @@ import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { PanelFrame } from "@/components/panel-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
+import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
@@ -38,8 +48,8 @@ import type { RadioFilter } from "@/features/device/model";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceRowActions } from "@/features/device/ui/device-row-actions";
 import { DeviceFirmwareCell } from "@/features/device/ui/firmware-cell";
-import { DeviceHeardLabel } from "@/features/device/ui/heard-label";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceRadioFilter } from "@/features/device/ui/radio-filter";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -61,7 +71,6 @@ import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
-import { MeshAccessLabel } from "@/features/mesh/ui/mesh-access-label";
 import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
 import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
 import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
@@ -324,28 +333,28 @@ export function MeshDetailPage(): ReactElement {
   /** Loading or some: a list that failed says so in the devices table, and an empty one there too. */
   const hasDevices = devices.isPending || !!devices.data?.length;
 
+  // Allowed is the norm, so the column is there only when a device is blocked.
+  const showAccess = ranked.some((row) => !row.is_allowed);
   const columns = useMemo(
     () => [
       col.accessor((row) => deviceTitle(row), {
         id: "device",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.device", defaultMessage: "Device" }),
-        size: 240,
+        size: 220,
         meta: { icon: RiRouterLine },
         cell: (info) => (
-          <span className="flex items-center gap-2">
-            <Link
-              to={routes.device}
-              params={{ deviceUuid: info.row.original.uuid }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {info.getValue()}
-            </Link>
-            <DeviceAllowedLabel allowed={info.row.original.is_allowed} />
-          </span>
+          <Link
+            to={routes.device}
+            params={{ deviceUuid: info.row.original.uuid }}
+            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            {info.getValue()}
+          </Link>
         ),
       }),
       col.accessor("is_gateway", {
         header: formatMessage({ id: "page.meshes.detail.devices.columns.role", defaultMessage: "Role" }),
+        size: 130,
         meta: { icon: RiUserStarLine, card: false },
         cell: (info) => <DeviceKindLabel isGateway={info.getValue()} />,
       }),
@@ -355,13 +364,40 @@ export function MeshDetailPage(): ReactElement {
         meta: { icon: RiCodeSSlashLine, card: false },
         cell: (info) => <DeviceFirmwareCell device={info.row.original} />,
       }),
+      col.accessor("live", {
+        header: formatMessage({ id: "page.meshes.detail.devices.columns.status", defaultMessage: "Status" }),
+        size: 120,
+        meta: { icon: RiPulseLine },
+        cell: (info) => <LiveLabel live={info.getValue()} />,
+      }),
       col.accessor(deviceLastSeen, {
         id: "last_seen",
         header: formatMessage({ id: "page.meshes.detail.devices.columns.lastSeen", defaultMessage: "Last seen" }),
-        size: 220,
+        size: 150,
         meta: { icon: RiTimeLine },
-        cell: (info) => <DeviceHeardLabel device={info.row.original} live={info.row.original.live} />,
+        cell: (info) => (
+          <span className="text-text-secondary">
+            <RelativeTime iso={info.getValue()} />
+          </span>
+        ),
       }),
+      ...(showAccess
+        ? [
+            col.accessor("is_allowed", {
+              header: formatMessage({ id: "page.meshes.detail.devices.columns.access", defaultMessage: "Access" }),
+              size: 130,
+              meta: { icon: RiLock2Line },
+              cell: (info) =>
+                info.getValue() ? (
+                  <span className="text-text-secondary">
+                    {formatMessage({ id: "page.devices.list.filters.allowedTrue", defaultMessage: "Allowed" })}
+                  </span>
+                ) : (
+                  <DeviceAllowedLabel allowed={false} />
+                ),
+            }),
+          ]
+        : []),
       col.display({
         id: "actions",
         enableSorting: false,
@@ -382,7 +418,7 @@ export function MeshDetailPage(): ReactElement {
         ),
       }),
     ],
-    [formatMessage, canEdit, me, mesh.data?.owner_id],
+    [formatMessage, canEdit, me, mesh.data?.owner_id, showAccess],
   );
 
   return (
@@ -394,7 +430,7 @@ export function MeshDetailPage(): ReactElement {
               {title ?? <SkeletonText className="w-48" />}
             </h1>
             {meshState && meshState.kind !== "hidden" ? <MeshStatusLabel status={meshState} /> : null}
-            {mesh.data ? <MeshAccessLabel mesh={mesh.data} /> : null}
+            {mesh.data ? <AccessLabel isPublic={Boolean(mesh.data.is_public)} /> : null}
           </div>
           {mesh.isPending ? (
             <p className="text-caption-1-regular">

@@ -11,6 +11,7 @@ import {
   RiKey2Line,
   RiNodeTree,
   RiPulseLine,
+  RiRefreshLine,
   RiServerLine,
   RiSettings3Line,
   RiUserLine,
@@ -74,6 +75,10 @@ export function SinksPage(): ReactElement {
     [formatMessage],
   );
 
+  // Terms in order are the norm, so the column is there only when a sink needs them renewed.
+  const termsVersion = currentTerms.data?.version;
+  const showRenewal =
+    termsEnforced && (sinks.data ?? []).some((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok);
   const columns = useMemo(
     () => [
       col.accessor((row) => sinkTitle(row), {
@@ -86,7 +91,7 @@ export function SinksPage(): ReactElement {
       col.accessor((row) => row.streams.map((stream) => streamLabel[stream]).join(", "), {
         id: "streams",
         header: formatMessage({ id: "page.sinks.list.columns.streams", defaultMessage: "Sends" }),
-        size: 200,
+        size: 180,
         meta: { icon: RiBroadcastLine },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
@@ -136,31 +141,43 @@ export function SinksPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
-              size: 280,
+              size: 160,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
-                const row = info.row.original;
-                const standing = grantTermsStanding(row, currentTerms.data?.version);
+                const until = info.getValue();
                 return (
+                  <span className="text-text-secondary">
+                    {until
+                      ? formatMessage(
+                          { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
+                          { when: formatDate(until, { dateStyle: "medium" }) },
+                        )
+                      : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
+                  </span>
+                );
+              },
+            }),
+          ]
+        : []),
+      ...(showRenewal
+        ? [
+            col.accessor((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok, {
+              id: "renewal",
+              header: formatMessage({ id: "page.sinks.list.columns.renewal", defaultMessage: "Renewal" }),
+              size: 220,
+              meta: { icon: RiRefreshLine },
+              cell: ({ row: { original: row }, getValue }) =>
+                getValue() ? (
                   <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
-                    <span className="text-text-secondary">
-                      {row.terms_expires_at
-                        ? formatMessage(
-                            { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
-                          )
-                        : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
-                    </span>
-                    <TermsStandingLabel standing={standing} />
+                    <TermsStandingLabel standing={grantTermsStanding(row, termsVersion)} />
                     {/* Only the operator who created a sink accepts its terms. */}
-                    {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
+                    {row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSinkToRenew(row)}>
                         {formatMessage({ id: "page.sinks.list.renew", defaultMessage: "Renew" })}
                       </Button>
                     ) : null}
                   </span>
-                );
-              },
+                ) : null,
             }),
           ]
         : []),
@@ -192,7 +209,7 @@ export function SinksPage(): ReactElement {
         ),
       }),
     ],
-    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced, streamLabel],
+    [formatDate, formatMessage, formatNumber, meId, showRenewal, termsVersion, termsEnforced, streamLabel],
   );
 
   return (

@@ -7,6 +7,7 @@ import {
   RiAddLine,
   RiDeleteBinLine,
   RiHashtag,
+  RiLock2Line,
   RiLoginBoxLine,
   RiNodeTree,
   RiPulseLine,
@@ -19,6 +20,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { AccessLabel } from "@/components/access-label";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { RowMenu } from "@/components/row-menu";
@@ -34,7 +36,6 @@ import { CreateMeshDialog } from "@/features/mesh/ui/create-mesh-dialog";
 import type { CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { MeshAccessLabel } from "@/features/mesh/ui/mesh-access-label";
 import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
@@ -189,11 +190,11 @@ export function MeshesPage(): ReactElement {
         options: [
           {
             value: "public",
-            label: formatMessage({ id: "feature.mesh.accessBadge.public", defaultMessage: "Public" }),
+            label: formatMessage({ id: "common.access.public", defaultMessage: "Public" }),
           },
           {
             value: "private",
-            label: formatMessage({ id: "page.meshes.list.filters.accessPrivate", defaultMessage: "Private" }),
+            label: formatMessage({ id: "common.access.private", defaultMessage: "Private" }),
           },
         ],
       },
@@ -268,17 +269,21 @@ export function MeshesPage(): ReactElement {
         size: 240,
         meta: { icon: RiNodeTree },
         cell: (info) => (
-          <span className="flex items-center gap-2">
-            <Link
-              to={routes.mesh}
-              params={{ meshId: info.row.original.id }}
-              className="oa-row-link min-w-0 truncate rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {info.getValue()}
-            </Link>
-            <MeshAccessLabel mesh={info.row.original} />
-          </span>
+          <Link
+            to={routes.mesh}
+            params={{ meshId: info.row.original.id }}
+            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            {info.getValue()}
+          </Link>
         ),
+      }),
+      col.accessor((row) => Boolean(row.is_public), {
+        id: "access",
+        header: formatMessage({ id: "page.meshes.list.columns.access", defaultMessage: "Access" }),
+        size: 130,
+        meta: { icon: RiLock2Line },
+        cell: (info) => <AccessLabel isPublic={info.getValue()} />,
       }),
       col.accessor("channel_id", {
         header: formatMessage({ id: "page.meshes.list.columns.channel", defaultMessage: "Channel" }),

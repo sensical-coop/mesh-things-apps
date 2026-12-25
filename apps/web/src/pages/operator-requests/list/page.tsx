@@ -2,7 +2,7 @@ import type { OperatorRequestAdmin } from "@mtt/contracts";
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiCalendarLine, RiCheckboxCircleLine, RiInformationLine, RiUserLine } from "@remixicon/react";
+import { RiCalendarLine, RiCheckboxCircleLine, RiInformationLine, RiMailLine, RiUserLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
@@ -54,17 +54,20 @@ export function OperatorRequestsPage(): ReactElement {
         size: 180,
         meta: { icon: RiUserLine },
         cell: (info) => (
-          <span className="flex flex-col">
-            <Link
-              to={routes.operatorRequest}
-              params={{ requestId: info.row.original.id }}
-              className="oa-row-link truncate rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {info.getValue()}
-            </Link>
-            <span className="truncate text-caption-1-regular text-text-tertiary">{info.row.original.owner_email}</span>
-          </span>
+          <Link
+            to={routes.operatorRequest}
+            params={{ requestId: info.row.original.id }}
+            className="oa-row-link rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          >
+            {info.getValue()}
+          </Link>
         ),
+      }),
+      col.accessor("owner_email", {
+        header: formatMessage({ id: "page.operatorRequests.columns.email", defaultMessage: "Email" }),
+        size: 220,
+        meta: { icon: RiMailLine },
+        cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("reason", {
         header: formatMessage({ id: "page.operatorRequests.columns.reason", defaultMessage: "Reason" }),
@@ -79,6 +82,7 @@ export function OperatorRequestsPage(): ReactElement {
       }),
       col.accessor("created_at", {
         header: formatMessage({ id: "page.operatorRequests.columns.requested", defaultMessage: "Requested" }),
+        size: 180,
         meta: { icon: RiCalendarLine },
         cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
