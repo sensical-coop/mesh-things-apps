@@ -56,17 +56,19 @@ const live = (n: number, overrides: Partial<DeviceRead> = {}) =>
 const downGateway = live(9, { name: "Hill gateway", is_gateway: true, last_seen: "2026-05-30T12:00:00Z" });
 const main = () => within(screen.getByRole("main"));
 
-/** Each mesh's card as its name, how many are live, and its rows. */
-async function cards() {
+/** Each mesh's row as its name, how many are live, and its rows. */
+async function rows() {
   const list = await screen.findByRole("region", { name: "Your meshes" });
   return within(list)
     .getAllByRole("article")
-    .map((card) => {
-      const rows = within(card).queryAllByRole("listitem");
+    .map((row) => {
+      const problems = within(row).queryAllByRole("listitem");
       return [
-        within(card).getByRole("heading", { level: 2 }).textContent,
-        within(card).queryByText(/^of \d+ live$/)?.textContent ?? null,
-        ...(rows.length ? rows.map(spaced) : [within(card).queryByText(/^(All working|No devices)/)?.textContent]),
+        within(row).getByRole("heading", { level: 2 }).textContent,
+        within(row).queryByText(/^of \d+ live$/)?.textContent ?? null,
+        ...(problems.length
+          ? problems.map(spaced)
+          : [within(row).queryByText(/^(All working|No devices)/)?.textContent]),
       ];
     });
 }
@@ -105,21 +107,60 @@ test("lists what is wrong across the caller's own meshes, the healthy ones last"
   renderApp("/console");
 
   // The blocked device counts on neither side, and is no reason to worry.
-  expect(await cards()).toEqual([
-    ["Broken", "1 of 2 live", "Gateways down | 1 | 2 days ago"],
+  expect(await rows()).toEqual([
+    ["Broken", "1 of 2 live", "Gateways down | Hill gateway | 2 days ago"],
     ["Dead", "0 of 1 live", "No device live | 3 hours ago"],
-    ["Fine", "1 of 1 live", "Blocked | 1"],
+    ["Fine", "1 of 1 live", "Blocked | Node 2"],
   ]);
   await verdict("2 of your 3 meshes need attention");
+  expect(screen.getByText("1 mesh with no device live and 1 gateway down")).toBeTruthy();
   expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
   expect(asked).not.toContain("10000000-0000-4000-8000-000000000003");
+});
+
+test("a mesh with much wrong names the worst devices and sums up the rest", async () => {
+  const quiet = (n: number) => live(n, { last_seen: "2026-06-01T09:00:00Z" });
+  serve([own({ label: "Garden" })], {
+    [MESH_ID]: [
+      live(1),
+      quiet(2),
+      quiet(3),
+      quiet(4),
+      downGateway,
+      live(5, { protocol_mismatch: true }),
+      live(6, { is_allowed: false }),
+    ],
+  });
+  server.use(
+    http.get(`${API}/readings/meshes/:id/stats`, ({ params }) => {
+      const stats = meshStats(String(params.id));
+      const gateways = [{ time: "2026-01-01T05:00:00+00:00", value: 2 }];
+      return HttpResponse.json({
+        ...stats,
+        summary: { ...stats.summary, packets: 5 },
+        activity: { nodes: [], gateways },
+      });
+    }),
+  );
+  renderApp("/console");
+
+  expect(await rows()).toEqual([
+    [
+      "Garden",
+      "2 of 6 live",
+      "Gateways down | Hill gateway | 2 days ago",
+      "Went quiet today | Node 2, Node 3, and 1 more | 3 hours ago",
+      "2 more problems",
+    ],
+  ]);
+  expect(await screen.findByText("22 of the last 24 hours without signal")).toBeTruthy();
 });
 
 test("a mesh that fails to load says so and leaves the others on the page", async () => {
   serve([own({ label: "Fine" }), own({ id: OTHER_MESH_ID, label: "Lost" })], { [MESH_ID]: [live(1)] });
   renderApp("/console");
 
-  expect(await cards()).toEqual([
+  expect(await rows()).toEqual([
     ["Lost", null, "Its devices didn't load"],
     ["Fine", "1 of 1 live", "All working"],
   ]);
@@ -223,7 +264,7 @@ test("a failed download is listed until it is asked for again or a week goes by"
 
   expect(await alerts()).toEqual(["Download failed: Garden · yesterday"]);
   // It says nothing of how the mesh is doing.
-  expect(await cards()).toEqual([["Garden", "1 of 1 live", "All working"]]);
+  expect(await rows()).toEqual([["Garden", "1 of 1 live", "All working"]]);
   await verdict("Your mesh is working well");
 });
 
@@ -238,7 +279,7 @@ test("a mesh whose terms lapsed needs attention though its devices are live", as
   );
   renderApp("/console");
 
-  expect(await cards()).toEqual([["Garden", "1 of 1 live", "Scheduled for deletion | yesterday"]]);
+  expect(await rows()).toEqual([["Garden", "1 of 1 live", "Scheduled for deletion | yesterday"]]);
   await verdict("Your mesh needs attention");
 });
 
@@ -260,7 +301,7 @@ test("the day's packets are added up, and the total says when a mesh is missing 
   );
   const { client } = renderApp("/console");
 
-  expect(await cards()).toEqual([
+  expect(await rows()).toEqual([
     ["Empty", null, "No devices on this mesh yet."],
     ["One", "1 of 1 live", "All working"],
     ["Two", "1 of 1 live", "All working"],
@@ -284,7 +325,7 @@ test("a request that failed can be repeated without losing what the others gave"
   );
   renderApp("/console");
   expect(await screen.findByText("Your downloads didn't load.")).toBeTruthy();
-  expect(await cards()).toEqual([["Garden", "1 of 2 live", "Gateways down | 1 | 2 days ago"]]);
+  expect(await rows()).toEqual([["Garden", "1 of 2 live", "Gateways down | Hill gateway | 2 days ago"]]);
 
   down = false;
   await userEvent
@@ -292,7 +333,7 @@ test("a request that failed can be repeated without losing what the others gave"
     .click(screen.getByRole("button", { name: "Try again" }));
 
   await waitFor(() => expect(screen.queryByText("Your downloads didn't load.")).toBeNull());
-  expect(await cards()).toEqual([["Garden", "1 of 2 live", "Gateways down | 1 | 2 days ago"]]);
+  expect(await rows()).toEqual([["Garden", "1 of 2 live", "Gateways down | Hill gateway | 2 days ago"]]);
 });
 
 test("a caller with no mesh of their own is sent to the list", async () => {
@@ -312,7 +353,7 @@ test("devices go silent as time passes, though the API sends the same list again
   await client.refetchQueries();
 
   await verdict("Your mesh needs attention");
-  expect(await cards()).toEqual([["Garden", "0 of 1 live", "No device live | 1 hour ago"]]);
+  expect(await rows()).toEqual([["Garden", "0 of 1 live", "No device live | 1 hour ago"]]);
 });
 
 test("a problem opens the mesh with its devices filtered", async () => {

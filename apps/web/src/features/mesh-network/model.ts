@@ -1,4 +1,13 @@
-import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink, Traceroute } from "@mtt/contracts";
+import type {
+  DeviceRead,
+  MeshHops,
+  MeshSignalBucket,
+  MeshStatsResponse,
+  MeshTraffic,
+  Point,
+  RfLink,
+  Traceroute,
+} from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { deviceTitle, devicePosition } from "../device/model.ts";
 
@@ -54,6 +63,28 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
     return bucket;
   });
   return { series, rows };
+}
+
+const HOUR_MS = 3_600_000;
+// An hour is stored a minute after it ends, or later when the writer lags.
+const STORE_DELAY_MS = 5 * 60_000;
+
+/**
+ * Whether any gateway heard a packet in each whole hour of an hourly window, oldest first; the API omits the ones
+ * with none. Null where that says nothing: before the mesh existed, or an hour that may not be stored yet.
+ */
+export function heardHours(
+  { activity, hourly_start, generated_at }: Pick<MeshStatsResponse, "activity" | "hourly_start" | "generated_at">,
+  meshCreatedAt: string,
+): Array<boolean | null> {
+  const heard = new Set(activity.gateways.map((point) => Date.parse(point.time)));
+  const now = Date.parse(generated_at);
+  const hours: Array<boolean | null> = [];
+  for (let at = Date.parse(hourly_start); at + HOUR_MS <= now; at += HOUR_MS) {
+    const unknown = at < Date.parse(meshCreatedAt) || now - (at + HOUR_MS) < STORE_DELAY_MS;
+    hours.push(heard.has(at) || (unknown ? null : false));
+  }
+  return hours;
 }
 
 /** Receptions per bucket with every kind summed, for one mesh or for the `traffic` of several joined together. */

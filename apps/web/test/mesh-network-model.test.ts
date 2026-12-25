@@ -3,6 +3,7 @@ import type { Traceroute } from "@mtt/contracts";
 import { test } from "vitest";
 import {
   confirmedRelays,
+  heardHours,
   hullAreaKm2,
   linkGraph,
   positionTrack,
@@ -50,6 +51,19 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("heardHours tells an hour with no signal from one that isn't known", () => {
+  const at = (hour: string) => ({ time: `2026-10-01T${hour}:00:00+00:00`, value: 1 });
+  const day = (generated: string) => ({
+    activity: { nodes: [], gateways: [at("02")] },
+    hourly_start: "2026-10-01T00:00:00Z",
+    generated_at: generated,
+  });
+  // The mesh was made at 00:30, and the hour going on at 04:30 is left out.
+  assert.deepEqual(heardHours(day("2026-10-01T04:30:00Z"), "2026-10-01T00:30:00Z"), [null, false, true, false]);
+  // 03:00 to 04:00 has only just ended.
+  assert.deepEqual(heardHours(day("2026-10-01T04:02:00Z"), "2026-09-01T00:00:00Z"), [false, false, true, null]);
 });
 
 test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {
