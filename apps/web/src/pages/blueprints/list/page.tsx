@@ -15,10 +15,11 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { AccessLabel } from "@/components/access-label";
 import { ListFrame } from "@/components/list-frame";
+import { LoadError } from "@/components/load-error";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
-import { BlueprintAccessLabel } from "@/features/blueprint/ui/blueprint-access-label";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -45,7 +46,7 @@ export function BlueprintsPage(): ReactElement {
           <Link
             to={routes.blueprint}
             params={{ blueprintId: info.row.original.id }}
-            className="oa-row-link rounded-full outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
           >
             {info.getValue()}
           </Link>
@@ -54,7 +55,7 @@ export function BlueprintsPage(): ReactElement {
       col.accessor("is_public", {
         header: formatMessage({ id: "page.blueprints.list.columns.access", defaultMessage: "Access" }),
         meta: { icon: RiLock2Line },
-        cell: (info) => <BlueprintAccessLabel blueprint={info.row.original} />,
+        cell: (info) => <AccessLabel isPublic={info.getValue()} />,
       }),
       col.accessor(
         ({ owner_id: ownerId }) => {
@@ -108,24 +109,20 @@ export function BlueprintsPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage({ id: "page.blueprints.list.title", defaultMessage: "Blueprints" })}
-        description={
-          blueprints.error
-            ? formatMessage({
-                id: "page.blueprints.list.panel.error",
-                defaultMessage: "Blueprints didn't load. Check your connection and try again.",
-              })
-            : formatMessage({
-                id: "page.blueprints.list.panel.description",
-                defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
-              })
-        }
+        description={formatMessage({
+          id: "page.blueprints.list.panel.description",
+          defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
+        })}
         action={
           <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
             {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
           </Button>
         }
       >
-        {blueprints.error ? null : (
+        <LoadError query={blueprints} className="px-5 py-4">
+          {formatMessage({ id: "page.blueprints.list.panel.error", defaultMessage: "Blueprints didn't load." })}
+        </LoadError>
+        {blueprints.error && !blueprints.data ? null : (
           <DataTable
             id="blueprints"
             {...tableLabels}

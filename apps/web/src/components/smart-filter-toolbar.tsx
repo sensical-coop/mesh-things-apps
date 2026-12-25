@@ -18,7 +18,7 @@ export function SmartFilterToolbar({
 }): ReactNode {
   const labels = resolveFilterLabels(labelsProp);
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <div className="flex min-w-0 flex-wrap items-start gap-2">
       <Filters
         fields={filters.fields}
         query={filters.query}

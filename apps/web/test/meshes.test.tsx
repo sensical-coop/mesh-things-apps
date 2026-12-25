@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { device, mesh as meshFixture, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const ME = ownerProfile();
@@ -67,6 +67,21 @@ test("lists the owner's meshes, showing the label over the channel ID", async ()
   expect(screen.getAllByText("Roof")).toHaveLength(2);
   // The channel column still names the channel behind a label.
   expect(screen.getByText("LongFast")).toBeTruthy();
+});
+
+test("each mesh says Public or Private in the Access column", async () => {
+  serve(ME, [
+    mesh({ label: "Garden", is_public: true }),
+    mesh({ id: "10000000-0000-4000-8000-000000000002", label: "Harbour" }),
+  ]);
+  renderApp("/console/meshes");
+
+  await screen.findByText("Garden");
+  const column = screen.getAllByRole("columnheader").findIndex((header) => header.textContent === "Access");
+  const access = (label: string) =>
+    within(screen.getByText(label).closest("tr") as HTMLElement).getAllByRole("cell")[column]?.textContent;
+  expect(access("Garden")).toBe("Public");
+  expect(access("Harbour")).toBe("Private");
 });
 
 test("creating a mesh sends the typed fields and opens the new mesh", async () => {
@@ -163,7 +178,7 @@ test("a member edits their own mesh: the PSK is sent only when typed", async () 
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Edit mesh" }));
+  await chooseRowAction(user, "Edit mesh");
   const dialog = await screen.findByRole("dialog");
   const label = within(dialog).getByLabelText("Label");
   await user.clear(label);
@@ -183,8 +198,7 @@ test("someone else's public mesh is listed with no edit or delete", async () => 
   expect((await screen.findAllByText("Shared")).length).toBeGreaterThan(0);
   expect(await screen.findByText("Ada")).toBeTruthy();
   expect(screen.getByRole("link", { name: "Shared" })).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Edit mesh" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Delete mesh" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Actions for Shared" })).toBeNull();
 });
 
 test("a superuser can edit a mesh owned by someone else", async () => {
@@ -192,8 +206,9 @@ test("a superuser can edit a mesh owned by someone else", async () => {
   renderApp("/console/meshes");
 
   expect((await screen.findAllByText("Theirs")).length).toBeGreaterThan(0);
-  expect(await screen.findByRole("button", { name: "Edit mesh" })).toBeTruthy();
-  expect(screen.getByRole("button", { name: "Delete mesh" })).toBeTruthy();
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Actions for Theirs" }));
+  expect(await screen.findByRole("menuitem", { name: "Edit mesh" })).toBeTruthy();
+  expect(screen.getByRole("menuitem", { name: "Delete mesh" })).toBeTruthy();
 });
 
 test("an operator stores every device of a mesh from the list, which never loads every device", async () => {
@@ -219,7 +234,7 @@ test("an operator stores every device of a mesh from the list, which never loads
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+  await chooseRowAction(user, /^S3 storage/);
   await user.click(await screen.findByRole("button", { name: "Store all 2 devices" }));
 
   await expect.poll(() => saved).toEqual([["20000000-0000-4000-8000-000000000002", { archive_enabled: true }]]);
@@ -239,7 +254,7 @@ test("the mesh storage dialog counts from the loaded devices when the list's cou
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 1 of 2 devices" }));
+  await chooseRowAction(user, /^S3 storage/);
 
   expect(await screen.findByRole("button", { name: "Store all 2 devices" })).toBeTruthy();
   await expect.poll(() => screen.queryByRole("button", { name: "Stop storing all" })).toBeNull();
@@ -258,7 +273,7 @@ test("the mesh storage dialog says when the devices fail to load, and loads them
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "S3 storage for LongFast: 0 of 1 device" }));
+  await chooseRowAction(user, /^S3 storage/);
   expect(await screen.findByText("Couldn't load the mesh's devices.")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled).toBe(true);
 
@@ -340,11 +355,19 @@ test("a mesh whose key the caller can't see offers no channel key", async () => 
   expect(screen.queryByRole("button", { name: "Channel key" })).toBeNull();
 });
 
-test("Show in table narrows the devices to the gateways that are down", async () => {
+test("a problem lists its devices, and only those", async () => {
   const own = mesh();
   serve(ME, [own]);
   serveDetail(own, [
     device({ mesh_id: own.id, name: "Roof sensor", last_seen: new Date().toISOString() }),
+    device({
+      uuid: "20000000-0000-4000-8000-000000000003",
+      node_id: 103,
+      mesh_id: own.id,
+      name: "Barn gateway",
+      is_gateway: true,
+      last_seen: new Date().toISOString(),
+    }),
     device({
       uuid: "20000000-0000-4000-8000-000000000002",
       node_id: 102,
@@ -354,16 +377,39 @@ test("Show in table narrows the devices to the gateways that are down", async ()
       last_seen: "2026-01-01T00:00:00Z",
     }),
   ]);
-  renderApp(`/console/meshes/${own.id}`);
+  const { router } = renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
-  await screen.findByRole("heading", { name: "Gateways down" });
-  const table = screen.getByRole("grid");
+  const row = await screen.findByRole("button", { name: "Gateways down" });
+  const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
+  // The count of the last 24 hours agrees with the problem above it.
+  expect(await screen.findByText("1 of 2 gateways live")).toBeTruthy();
   expect(within(table).getByText("Roof sensor")).toBeTruthy();
 
-  await user.click(screen.getByRole("button", { name: "Show in table" }));
+  // Whatever the table was narrowed to before, the row's devices are what it shows.
+  await user.click(screen.getByRole("tab", { name: /Live ?2/ }));
+  await user.click(row);
 
   // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
+  await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
+  await waitFor(() => expect(router.state.location.search).toEqual({ problem: "has_any_of:gatewaysDown" }));
+
+  // The radio state is the tab beside the filters, whose counts follow them.
+  expect(await screen.findByRole("tab", { name: /All ?1/, selected: true })).toBeTruthy();
+});
+
+test("devices that don't load are said to have failed once, with no verdict on the mesh", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own);
+  server.use(
+    http.get(`${API}/meshes/:id/devices`, () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 })),
+  );
+  renderApp(`/console/meshes/${own.id}`);
+
+  expect(await screen.findByText("Devices didn't load.")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Needs attention" })).toBeNull();
+  expect(screen.queryByText(/Register coordinates/)).toBeNull();
 });

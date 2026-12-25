@@ -2,23 +2,27 @@ import type { SinkCredentials, SinkRead } from "@mtt/contracts";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
   RiBroadcastLine,
+  RiDeleteBinLine,
   RiFileTextLine,
   RiKey2Line,
   RiNodeTree,
   RiPulseLine,
+  RiRefreshLine,
   RiServerLine,
+  RiSettings3Line,
   RiUserLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { SettingsButton } from "@/components/settings-button";
+import { LoadError } from "@/components/load-error";
+import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { sinkTitle } from "@/features/sink/model";
@@ -71,6 +75,10 @@ export function SinksPage(): ReactElement {
     [formatMessage],
   );
 
+  // Terms in order are the norm, so the column is there only when a sink needs them renewed.
+  const termsVersion = currentTerms.data?.version;
+  const showRenewal =
+    termsEnforced && (sinks.data ?? []).some((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok);
   const columns = useMemo(
     () => [
       col.accessor((row) => sinkTitle(row), {
@@ -83,7 +91,7 @@ export function SinksPage(): ReactElement {
       col.accessor((row) => row.streams.map((stream) => streamLabel[stream]).join(", "), {
         id: "streams",
         header: formatMessage({ id: "page.sinks.list.columns.streams", defaultMessage: "Sends" }),
-        size: 200,
+        size: 180,
         meta: { icon: RiBroadcastLine },
         cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
@@ -133,31 +141,43 @@ export function SinksPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
-              size: 280,
+              size: 160,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
-                const row = info.row.original;
-                const standing = grantTermsStanding(row, currentTerms.data?.version);
+                const until = info.getValue();
                 return (
+                  <span className="text-text-secondary">
+                    {until
+                      ? formatMessage(
+                          { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
+                          { when: formatDate(until, { dateStyle: "medium" }) },
+                        )
+                      : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
+                  </span>
+                );
+              },
+            }),
+          ]
+        : []),
+      ...(showRenewal
+        ? [
+            col.accessor((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok, {
+              id: "renewal",
+              header: formatMessage({ id: "page.sinks.list.columns.renewal", defaultMessage: "Renewal" }),
+              size: 220,
+              meta: { icon: RiRefreshLine },
+              cell: ({ row: { original: row }, getValue }) =>
+                getValue() ? (
                   <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
-                    <span className="text-text-secondary">
-                      {row.terms_expires_at
-                        ? formatMessage(
-                            { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
-                          )
-                        : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
-                    </span>
-                    <TermsStandingLabel standing={standing} />
+                    <TermsStandingLabel standing={grantTermsStanding(row, termsVersion)} />
                     {/* Only the operator who created a sink accepts its terms. */}
-                    {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
+                    {row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSinkToRenew(row)}>
                         {formatMessage({ id: "page.sinks.list.renew", defaultMessage: "Renew" })}
                       </Button>
                     ) : null}
                   </span>
-                );
-              },
+                ) : null,
             }),
           ]
         : []),
@@ -169,32 +189,27 @@ export function SinksPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        size: 150,
+        size: 80,
         meta: { align: "end", pinned: true },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            <SettingsButton
-              label={formatMessage({ id: "page.sinks.list.edit", defaultMessage: "Edit sink" })}
-              onClick={() => setSinkToEdit(row.original)}
-            />
-            <Button
-              type="button"
-              size="xs"
-              variant="secondary"
-              iconOnly
-              leadingIcon={RiKey2Line}
-              aria-label={formatMessage({ id: "page.sinks.list.rotate", defaultMessage: "Issue a new password" })}
-              onClick={() => setSinkToRotate(row.original)}
-            />
-            <DeleteButton
-              label={formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
-              onClick={() => setSinkToDelete(row.original)}
-            />
-          </div>
+          <RowMenu name={sinkTitle(row.original)}>
+            <DropdownMenuItem onClick={() => setSinkToEdit(row.original)}>
+              <RiSettings3Line aria-hidden />
+              {formatMessage({ id: "page.sinks.list.edit", defaultMessage: "Edit sink" })}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setSinkToRotate(row.original)}>
+              <RiKey2Line aria-hidden />
+              {formatMessage({ id: "page.sinks.list.rotate", defaultMessage: "Issue a new password" })}
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onClick={() => setSinkToDelete(row.original)}>
+              <RiDeleteBinLine aria-hidden />
+              {formatMessage({ id: "page.sinks.list.delete", defaultMessage: "Delete sink" })}
+            </DropdownMenuItem>
+          </RowMenu>
         ),
       }),
     ],
-    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced, streamLabel],
+    [formatDate, formatMessage, formatNumber, meId, showRenewal, termsVersion, termsEnforced, streamLabel],
   );
 
   return (
@@ -208,15 +223,10 @@ export function SinksPage(): ReactElement {
                 defaultMessage:
                   "This instance doesn't offer sinks. It has no broker for third parties to subscribe to.",
               })
-            : sinks.error
-              ? formatMessage({
-                  id: "page.sinks.list.panel.error",
-                  defaultMessage: "Sinks didn't load. Check your connection to the API and try again.",
-                })
-              : formatMessage({
-                  id: "page.sinks.list.panel.description",
-                  defaultMessage: "Each sink has its own credentials and topics.",
-                })
+            : formatMessage({
+                id: "page.sinks.list.panel.description",
+                defaultMessage: "Each sink has its own credentials and topics.",
+              })
         }
         action={
           unavailable ? undefined : (
@@ -241,7 +251,12 @@ export function SinksPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sinks.error ? null : (
+        {unavailable ? null : (
+          <LoadError query={sinks} className="px-5 py-4">
+            {formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })}
+          </LoadError>
+        )}
+        {sinks.error && !sinks.data ? null : (
           <DataTable
             id="sinks"
             {...tableLabels}

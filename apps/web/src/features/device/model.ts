@@ -68,6 +68,14 @@ export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovere
 
 type Heard = Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">;
 
+export const RADIO_FILTERS = ["all", "live", "silent"] as const;
+export type RadioFilter = (typeof RADIO_FILTERS)[number];
+
+/** A list of devices split by radio state, each the rows that filter shows. */
+export function byRadioState<T extends { live: boolean }>(rows: Array<T>): Record<RadioFilter, Array<T>> {
+  return { all: rows, live: rows.filter((row) => row.live), silent: rows.filter((row) => !row.live) };
+}
+
 /** Heard within its expected publish interval: the opposite of the Silent badge. */
 export function isDeviceLive(device: Heard, now = Date.now()): boolean {
   return !isSilent(deviceLastSeen(device), device.publish_interval_seconds, now);

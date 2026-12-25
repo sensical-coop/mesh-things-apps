@@ -1,6 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 import { deviceRoleLabel } from "../model";
 import type { DeviceRoleLabels } from "../model";
 
@@ -26,5 +27,5 @@ export function DeviceRoleLabel({ device }: DeviceRoleLabelProps): ReactElement 
     gateway: formatMessage({ id: "feature.device.role.gateway", defaultMessage: "Gateway" }),
     node: formatMessage({ id: "feature.device.role.node", defaultMessage: "Node" }),
   };
-  return <span>{deviceRoleLabel(device, labels)}</span>;
+  return <StateLabel tone={device.is_gateway ? "info" : undefined}>{deviceRoleLabel(device, labels)}</StateLabel>;
 }

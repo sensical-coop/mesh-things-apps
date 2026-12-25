@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
 export type DeviceKindLabelProps = {
   isGateway: boolean;
@@ -8,10 +9,10 @@ export type DeviceKindLabelProps = {
 export function DeviceKindLabel({ isGateway }: DeviceKindLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <span className="text-body-2-regular text-text-secondary">
+    <StateLabel tone={isGateway ? "info" : undefined}>
       {isGateway
         ? formatMessage({ id: "feature.device.kindBadge.gateway", defaultMessage: "Gateway" })
         : formatMessage({ id: "feature.device.kindBadge.node", defaultMessage: "Node" })}
-    </span>
+    </StateLabel>
   );
 }

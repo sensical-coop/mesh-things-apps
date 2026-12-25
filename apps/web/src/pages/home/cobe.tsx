@@ -6,7 +6,8 @@ import { landingGlobeNodes } from "./mesh";
 
 const coral: [number, number, number] = [255 / 255, 73 / 255, 95 / 255];
 const inkLight: [number, number, number] = [0.96, 0.96, 0.96];
-const inkDark: [number, number, number] = [0.13, 0.13, 0.14];
+/** #242930, the dark theme's plate. */
+const inkDark: [number, number, number] = [0.14, 0.16, 0.19];
 const glowLight: [number, number, number] = [1, 1, 1];
 
 export function LandingCobe(): ReactElement {

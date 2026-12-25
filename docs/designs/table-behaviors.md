@@ -67,8 +67,8 @@ Terms used below:
 ### CUJ 4: Read a table with the keyboard
 
 - **Given**: focus on the control before a table.
-- **When**: the user presses Tab, then arrows, then Enter on an actions cell with three buttons.
-- **Then**: Tab lands on one cell, arrows move focus and scroll it into view, Enter moves to the first button, Tab moves between the buttons, Escape returns to the cell, and the next Tab leaves the table.
+- **When**: the user presses Tab, then arrows, then Enter on an actions cell.
+- **Then**: Tab lands on one cell, and arrows move focus and scroll it into view. A row's actions are one menu: arrows walk past its button, Enter opens it and Escape closes it. In a cell with several controls Enter moves to the first, Tab moves between them and Escape returns to the cell. The next Tab leaves the table.
 
 ### CUJ 5: Change density
 
@@ -118,24 +118,27 @@ Status and reason columns that show a translated label keep sorting by the API v
 ### Column widths
 
 - `table-layout: fixed` and one `<col>` per column, from TanStack's `getSize()` (its default is 150 px). The last column's `<col>` has no width, which makes it the slack column. The table's minimum width is the sum of all sizes, so the wrapper scrolls when they do not fit.
-- Body cells clip. A plain-text cell shows an ellipsis. In the name cells that pair a link with a badge, the link truncates (the `truncate` class, which the tooltip also looks for) and the badge keeps its size.
-- In the card layout the table is not a table box, so `<col>` has no effect; `oa.css` hides the colgroup there and removes the minimum width and the clipping.
+- Body cells clip. A plain-text cell shows an ellipsis. A cell holds one fact: a state, an access mark or a second date has its own column, not a place beside the name. A column most rows would leave empty (blocked devices, no TLS, renewals, failures) shows only when some row fills it.
+- In the card layout the table is not a table box, so `<col>` has no effect; `oa.css` hides the colgroup there and removes the minimum width and the clipping. A column with `meta.card: false` is left out of the cards.
 - Sizes that differ from the default (px):
 
-| Table (`id`)         | Sizes                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------- |
-| `devices`            | device 240, radio 120, firmware_version 130, last_seen 170, open 110                    |
-| `mesh-devices`       | device 240, radio 120, firmware_version 130, last_seen 170, actions 110                 |
-| `meshes`             | label 240, devices 140, open 150                                                        |
-| `sources`            | label 200, server 220, topic 220, terms 280, meshes 120, actions 150                    |
-| `sinks`              | label 200, streams 200, connections 160, terms 280, actions 150                         |
-| `blueprints`         | name 220, version 160, steps 260, devices 210                                           |
-| `data-deletions`     | mesh_id 180, reason 180, delete_after 180                                               |
-| `operator-requests`  | owner_name 180, reason 280, actions 190                                                 |
-| `telemetry-variants` | measurement 200, unit 120, last_seen 170, chart 170, alarms 120, archive 170            |
-| `device-quality`     | channel 200                                                                             |
-| `gateways`           | gateway 180                                                                             |
-| `gateway-pairs`      | gateway_a 180, gateway_b 180, common_packets 170, snr_diff_mean 170, rssi_diff_mean 170 |
+| Table (`id`)         | Sizes                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `devices`            | device 220, is_gateway 130, firmware_version 130, live 120, last_seen 150, is_allowed 130, open 80            |
+| `mesh-devices`       | device 220, is_gateway 130, firmware_version 130, live 120, last_seen 150, is_allowed 130, actions 80         |
+| `mesh-problems`      | problem 230, devices 340, meaning 340                                                                         |
+| `meshes`             | label 240, access 130, devices 140, open 80                                                                   |
+| `sources`            | label 200, server 200, encryption 140, topic 200, status 130, terms 160, renewal 220, meshes 120, actions 80  |
+| `sinks`              | label 200, streams 180, connections 160, terms 160, renewal 220, actions 80                                   |
+| `home-issues`        | problem 230, where 220, devices 260                                                                           |
+| `home-meshes`        | mesh 230, live 160                                                                                            |
+| `blueprints`         | name 220, version 160, steps 260, devices 210                                                                 |
+| `data-deletions`     | mesh_id 180, reason 180, requested_at 180, requested_by 160, delete_after 180, completed_at 180, failures 240 |
+| `operator-requests`  | owner_name 180, owner_email 220, reason 280, created_at 180, actions 190                                      |
+| `telemetry-variants` | measurement 200, unit 120, status 120, last_seen 150, chart 170, alarms 120, archive 170                      |
+| `device-quality`     | channel 200                                                                                                   |
+| `gateways`           | gateway 180                                                                                                   |
+| `gateway-pairs`      | gateway_a 180, gateway_b 180, common_packets 170, snr_diff_mean 170, rssi_diff_mean 170                       |
 
 Each fits its header, icon and sort arrow in English and Spanish. Target: at 1440 px with the sidebar open, about 1112 px for the table, no list scrolls sideways unless its terms or owner column is present.
 
@@ -194,7 +197,7 @@ New hook `packages/ui/src/hooks/use-table-grid.ts`, instead of the runtime's `gr
 - A cell with exactly one control, not counting `aria-hidden` ones, passes focus to that control, so sort buttons, checkboxes and links keep their native keys. In a cell with several, Enter goes to the first, Tab moves among them, and Escape returns to the cell.
 - Arrows move one cell, Home and End go to the row's ends, with Ctrl or Cmd to the table's corners, and Page Up and Page Down move 10 rows. Focus uses the browser's own scrolling, with a scroll margin that clears the sticky breadcrumbs above and the bulk bar below.
 - Focus is shown by an inset outline on the cell, or by the control's own ring.
-- It attaches native listeners to the table. A dialog opened from a cell is a portal, and React would bubble its keys to the table.
+- It attaches native listeners to the table. A dialog opened from a cell is a portal, and React would bubble its keys to the table. A key that moves the cell stops there: a menu button would open on the same arrow.
 - The hook remembers the element, not its position. React keeps a row's element when rows reorder, so the tab stop travels with its row. After each commit the hook restores the invariant: if the remembered cell is gone, the tab stop becomes the first body cell, and if that cell held focus, focus goes to the same column of the nearest remaining row.
 - In the card layout the hook does nothing and removes what it set: the table keeps its native role and Tab order. `DataTable` detects the card layout from the table's computed `display`, on the resize observer it already has, so the breakpoint lives only in `oa.css`.
 - The visually hidden header rule in `oa.css` matches `th:not([tabindex])`. It changes to match headers without a button.

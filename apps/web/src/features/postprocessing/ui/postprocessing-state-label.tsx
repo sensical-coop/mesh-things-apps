@@ -12,7 +12,7 @@ export function PostprocessingStateLabel({ postprocessing }: PostprocessingState
   const { formatMessage } = useIntl();
   if (postprocessing.is_enabled) {
     return (
-      <StateLabel>
+      <StateLabel tone="success">
         {formatMessage({ id: "feature.postprocessing.state.running", defaultMessage: "Running" })}
       </StateLabel>
     );

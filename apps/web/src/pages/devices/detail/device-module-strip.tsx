@@ -63,7 +63,7 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
                         {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
                       </StateLabel>
                     ) : (
-                      <StateLabel>
+                      <StateLabel tone="success">
                         {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
                       </StateLabel>
                     )}

@@ -12,7 +12,7 @@ export function SourceStatusLabel({ status }: SourceStatusLabelProps): ReactElem
   const { formatMessage } = useIntl();
   const known = {
     [SourceStatus.Connected]: {
-      tone: undefined,
+      tone: "success",
       label: formatMessage({ id: "feature.source.status.connected", defaultMessage: "Connected" }),
     },
     [SourceStatus.Disconnected]: {

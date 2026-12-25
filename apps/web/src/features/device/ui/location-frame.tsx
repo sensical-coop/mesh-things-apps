@@ -83,7 +83,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   return (
     <Frame className="shadow-card">
       <FrameHeader className="flex flex-row items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <FrameTitle>
               {formatMessage({ id: "page.devices.detail.location.title", defaultMessage: "Location" })}

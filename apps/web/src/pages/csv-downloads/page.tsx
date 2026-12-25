@@ -5,6 +5,7 @@ import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/
 import { useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { LoadError } from "@/components/load-error";
 import { SkeletonFields } from "@/components/skeleton-fields";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -87,14 +88,9 @@ export function CsvDownloadsPage(): ReactElement {
             </FrameHeader>
             <FramePanel className="flex flex-col gap-6">
               {meshes.isPending ? <SkeletonFields /> : null}
-              {meshes.isError ? (
-                <StatusCopy>
-                  {formatMessage({
-                    id: "page.csvDownloads.meshesError",
-                    defaultMessage: "Meshes didn't load. Check your connection to the API and try again.",
-                  })}
-                </StatusCopy>
-              ) : null}
+              <LoadError query={meshes}>
+                {formatMessage({ id: "page.csvDownloads.meshesError", defaultMessage: "Meshes didn't load." })}
+              </LoadError>
               {meshes.data && own.length === 0 ? (
                 <StatusCopy>
                   {formatMessage({
@@ -120,14 +116,9 @@ export function CsvDownloadsPage(): ReactElement {
                 })}
               />
               {exports.isPending ? <SkeletonRows rows={3} /> : null}
-              {exports.isError ? (
-                <StatusCopy>
-                  {formatMessage({
-                    id: "page.csvDownloads.list.error",
-                    defaultMessage: "Your downloads didn't load. Try again shortly.",
-                  })}
-                </StatusCopy>
-              ) : null}
+              <LoadError query={exports}>
+                {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
+              </LoadError>
               {exports.data && rows.length === 0 ? (
                 <StatusCopy>
                   {formatMessage({ id: "feature.export.history.empty", defaultMessage: "No downloads yet." })}

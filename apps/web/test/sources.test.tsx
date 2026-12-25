@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { device, mesh } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { ownerProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
@@ -187,7 +187,7 @@ test("a source used by meshes cannot be deleted: the meshes are listed and nothi
   renderApp("/console/sources");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Delete source" }));
+  await chooseRowAction(user, "Delete source");
   const dialog = await screen.findByRole("dialog");
 
   expect(await within(dialog).findByText("Rooftop")).toBeTruthy();
@@ -209,7 +209,7 @@ test("deletes an unused source and refreshes the list", async () => {
   renderApp("/console/sources");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Delete source" }));
+  await chooseRowAction(user, "Delete source");
   const dialog = await screen.findByRole("dialog");
   const confirm = within(dialog).getByRole("button", { name: "Delete source" }) as HTMLButtonElement;
   await expect.poll(() => confirm.disabled).toBe(false);

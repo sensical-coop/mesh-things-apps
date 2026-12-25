@@ -8,6 +8,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
+import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { pollInterval, requestOf } from "@/features/export/model";
@@ -113,6 +114,9 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
           })}
         />
         {exports.isPending ? <SkeletonRows rows={2} /> : null}
+        <LoadError query={exports}>
+          {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
+        </LoadError>
         {exports.data && rows.length === 0 ? (
           <StatusCopy>
             {formatMessage({ id: "feature.export.history.empty", defaultMessage: "No downloads yet." })}

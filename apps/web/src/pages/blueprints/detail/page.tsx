@@ -4,6 +4,7 @@ import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { AccessLabel } from "@/components/access-label";
 import { DeleteButton } from "@/components/delete-button";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -12,7 +13,6 @@ import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { canEditBlueprint } from "@/features/blueprint/model";
 import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
-import { BlueprintAccessLabel } from "@/features/blueprint/ui/blueprint-access-label";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { DeleteBlueprintDialog } from "@/features/blueprint/ui/delete-blueprint-dialog";
@@ -55,7 +55,7 @@ export function BlueprintPage(): ReactElement {
           <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
             {title ?? <SkeletonText className="w-48" />}
           </h1>
-          {row ? <BlueprintAccessLabel blueprint={row} /> : null}
+          {row ? <AccessLabel isPublic={row.is_public} /> : null}
         </div>
         {row && editable ? (
           <div className={pageActionClass}>

@@ -1,6 +1,7 @@
 import { parseAsString, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { canUseArchive } from "@/features/archive/model";
@@ -57,14 +58,9 @@ export function ArchivePage(): ReactElement {
         </div>
       </div>
       <div className="flex flex-col gap-6">
-        {meshes.error ? (
-          <StatusCopy>
-            {formatMessage({
-              id: "page.archive.error",
-              defaultMessage: "Meshes didn't load. Check your connection to the API and try again.",
-            })}
-          </StatusCopy>
-        ) : null}
+        <LoadError query={meshes}>
+          {formatMessage({ id: "page.archive.error", defaultMessage: "Meshes didn't load." })}
+        </LoadError>
         {noArchive ? (
           <StatusCopy>
             {formatMessage({

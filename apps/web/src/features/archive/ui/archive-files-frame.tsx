@@ -66,24 +66,22 @@ export function ArchiveFilesFrame({
 
   return (
     <Frame className="shadow-card">
-      <FrameHeader className="flex flex-row items-start justify-between gap-3">
-        <div className="flex min-w-0 flex-col gap-1">
-          <FrameTitle>{formatMessage({ id: "feature.archive.files.title", defaultMessage: "Files" })}</FrameTitle>
-          <FrameDescription>
-            {manifest
-              ? formatMessage(
-                  {
-                    id: "feature.archive.files.description",
-                    defaultMessage: "Stored under {prefix}.",
-                  },
-                  { prefix: manifest.prefix },
-                )
-              : formatMessage({
-                  id: "feature.archive.files.descriptionLoading",
-                  defaultMessage: "One Parquet file per hour of readings.",
-                })}
-          </FrameDescription>
-        </div>
+      <FrameHeader>
+        <FrameTitle>{formatMessage({ id: "feature.archive.files.title", defaultMessage: "Files" })}</FrameTitle>
+        <FrameDescription>
+          {manifest
+            ? formatMessage(
+                {
+                  id: "feature.archive.files.description",
+                  defaultMessage: "Stored under {prefix}.",
+                },
+                { prefix: manifest.prefix },
+              )
+            : formatMessage({
+                id: "feature.archive.files.descriptionLoading",
+                defaultMessage: "One Parquet file per hour of readings.",
+              })}
+        </FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-6">
         {pending ? <KpiSkeleton className="@md:grid-cols-2 @min-[49rem]:grid-cols-4" tileClassName="px-4" /> : null}

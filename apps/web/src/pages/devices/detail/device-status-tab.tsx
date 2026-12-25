@@ -10,12 +10,12 @@ import { DetailItem } from "@/components/detail-item";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
-import { StateLabel } from "@/components/state-label";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
+import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -190,15 +190,13 @@ export function DeviceStatusTab({
                             })
                       }
                     >
-                      <StateLabel tone={device.data.protocol_mismatch ? "error" : undefined}>
+                      <span className="inline-flex flex-wrap items-center gap-2">
                         {formatMessage(
                           { id: "page.devices.detail.identity.protocolValue", defaultMessage: "Meshtastic {version}" },
                           { version: device.data.protocol },
                         )}
-                        {device.data.protocol_mismatch
-                          ? ` · ${formatMessage({ id: "feature.device.protocolBadge.mismatch", defaultMessage: "Protocol mismatch" })}`
-                          : null}
-                      </StateLabel>
+                        <DeviceProtocolBadge device={device.data} />
+                      </span>
                     </HintTooltip>
                   }
                 />

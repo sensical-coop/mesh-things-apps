@@ -24,13 +24,15 @@ import { flushSync } from "react-dom";
 export type DataTableColumn<T> = any;
 
 /**
- * What a column declares in `meta`: the header icon, `end` for figures and row actions, and `pinned` for a last
- * column (the row actions) that stays in view while the others scroll under it.
+ * What a column declares in `meta`: the header icon, `end` for figures and row actions, `pinned` for a last
+ * column (the row actions) that stays in view while the others scroll under it, and `card: false` for one the
+ * card layout leaves out.
  */
 export type DataTableColumnMeta = {
   icon?: RemixiconComponentType;
   align?: "end";
   pinned?: boolean;
+  card?: false;
 };
 
 export type SortDirection = "asc" | "desc" | "none";
@@ -360,6 +362,7 @@ export function DataTable<T>({
                   return (
                     <th
                       key={header.id}
+                      data-card={meta?.card === false ? "off" : undefined}
                       className={cx(headClass, isPinned(column.id) ? "sticky inset-e-0 z-10" : "relative")}
                       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
                     >
@@ -412,6 +415,10 @@ export function DataTable<T>({
                     <td
                       key={column.id}
                       data-label={typeof column.columnDef.header === "string" ? column.columnDef.header : undefined}
+                      data-card={
+                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
+                        (column.columnDef.meta as DataTableColumnMeta | undefined)?.card === false ? "off" : undefined
+                      }
                       className="h-(--table-row) px-3.5 py-(--table-cell-y) align-middle first:ps-4 last:pe-4"
                     >
                       <span
@@ -461,6 +468,12 @@ export function DataTable<T>({
                       key={cell.id}
                       data-label={
                         typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined
+                      }
+                      data-card={
+                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
+                        (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.card === false
+                          ? "off"
+                          : undefined
                       }
                       className={cx(
                         "h-(--table-row) overflow-x-clip px-3.5 py-(--table-cell-y) align-middle text-ellipsis whitespace-nowrap first:ps-4 last:pe-4",

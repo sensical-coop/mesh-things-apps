@@ -1,9 +1,9 @@
 import type { Mesh } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiRefreshLine } from "@remixicon/react";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { LoadError } from "@/components/load-error";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { devicesArchiveState, devicesToSwitch } from "@/features/archive/model";
@@ -71,25 +71,14 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
               "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
           })}
         </p>
-        {devices.isError && !devices.data ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-body-regular text-text-error-primary" role="alert">
-              {formatMessage({
-                id: "feature.archive.meshDialog.devicesFailed",
-                defaultMessage: "Couldn't load the mesh's devices.",
-              })}
-            </p>
-            <Button
-              type="button"
-              size="xs"
-              variant="secondary"
-              leadingIcon={RiRefreshLine}
-              onClick={() => void devices.refetch()}
-            >
-              {formatMessage({ id: "feature.archive.meshDialog.retry", defaultMessage: "Try again" })}
-            </Button>
-          </div>
-        ) : null}
+        {devices.data ? null : (
+          <LoadError query={devices}>
+            {formatMessage({
+              id: "feature.archive.meshDialog.devicesFailed",
+              defaultMessage: "Couldn't load the mesh's devices.",
+            })}
+          </LoadError>
+        )}
         {apply.data ? (
           <StatusCopy>
             {formatMessage(

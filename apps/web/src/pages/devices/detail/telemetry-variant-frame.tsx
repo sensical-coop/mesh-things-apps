@@ -6,6 +6,7 @@ import {
   RiAlarmWarningLine,
   RiDatabase2Line,
   RiInformationLine,
+  RiLineChartLine,
   RiPriceTag3Line,
   RiPulseLine,
   RiText,
@@ -17,9 +18,9 @@ import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
 import { RelativeTime } from "@/components/relative-time";
 import { limitsLabel } from "@/components/series/value-limits";
-import { StateLabel } from "@/components/state-label";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { channelShortName } from "@/lib/measurement";
@@ -47,7 +48,7 @@ export function TelemetryVariantFrame({
 }: TelemetryVariantFrameProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const tableLabels = useDataTableLabels();
-  const { formatSecondsAsHms, formatWhen } = useFormatters();
+  const { formatSecondsAsHms } = useFormatters();
   const { variant, rows } = group;
   const tv = variant?.telemetry_variant;
   const silenceInterval = device?.reading_interval_seconds ?? tv?.default_reading_interval_seconds;
@@ -111,37 +112,36 @@ export function TelemetryVariantFrame({
         );
       },
     }),
+    col.accessor((row) => (row.last_seen ? !isSilent(row.last_seen, silenceInterval) : undefined), {
+      id: "status",
+      header: formatMessage({ id: "page.devices.detail.variants.columns.status", defaultMessage: "Status" }),
+      size: 120,
+      meta: { icon: RiPulseLine },
+      cell: (info) => {
+        const live = info.getValue();
+        return live === undefined ? null : <LiveLabel live={live} />;
+      },
+    }),
     col.accessor("last_seen", {
       header: formatMessage({ id: "page.devices.detail.variants.columns.lastSeen", defaultMessage: "Last seen" }),
-      size: 170,
+      size: 150,
       meta: { icon: RiTimeLine },
-      cell: (info) => {
-        const seen = info.getValue();
-        if (!seen) {
-          return <span className="text-text-secondary">{formatWhen(null)}</span>;
-        }
-        return (
-          <span className="flex items-center gap-2 text-text-secondary">
-            <RelativeTime iso={seen} />
-            {isSilent(seen, silenceInterval) ? (
-              <StateLabel tone="error">
-                {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
-              </StateLabel>
-            ) : null}
-          </span>
-        );
-      },
+      cell: (info) => (
+        <span className="text-text-secondary">
+          <RelativeTime iso={info.getValue()} />
+        </span>
+      ),
     }),
     col.display({
       id: "chart",
       header: formatMessage({ id: "page.devices.detail.variants.columns.chart", defaultMessage: "Chart" }),
       size: 170,
-      meta: { icon: RiPulseLine },
+      meta: { icon: RiLineChartLine },
       cell: ({ row: { original } }) => (
         <button
           type="button"
           onClick={() => onViewChart(original)}
-          className="rounded-full text-caption-1-medium whitespace-nowrap text-accent-600 outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+          className="rounded-full text-caption-1-medium whitespace-nowrap text-text-primary underline underline-offset-2 outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
           {formatMessage({ id: "page.devices.detail.variants.viewChart", defaultMessage: "View chart" })}
         </button>

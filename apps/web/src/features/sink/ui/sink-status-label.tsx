@@ -15,6 +15,8 @@ export function SinkStatusLabel({ sink }: SinkStatusLabelProps): ReactElement {
       {formatMessage({ id: "feature.sink.status.paused", defaultMessage: "Paused" })}
     </StateLabel>
   ) : (
-    <StateLabel>{formatMessage({ id: "feature.sink.status.sending", defaultMessage: "Sending" })}</StateLabel>
+    <StateLabel tone="success">
+      {formatMessage({ id: "feature.sink.status.sending", defaultMessage: "Sending" })}
+    </StateLabel>
   );
 }

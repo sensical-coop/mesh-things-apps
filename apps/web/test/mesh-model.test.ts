@@ -100,7 +100,7 @@ test("meshAttention names what wants a look", () => {
   assert.deepEqual(uuids(attention.gatewaysDown), ["gateway-down"]);
   assert.deepEqual(uuids(attention.wentQuiet), ["quiet-recent", "quiet-earlier"]);
   // Long gone and never heard; a blocked device is listed as blocked, not again as silent.
-  assert.equal(attention.longSilent, 2);
+  assert.deepEqual(uuids(attention.longSilent), ["gone-long", "never-heard"]);
   assert.deepEqual(uuids(attention.blocked), ["blocked"]);
   assert.deepEqual(uuids(attention.mismatched), ["mismatch"]);
   assert.deepEqual(uuids(attention.offPreset), ["preset"]);

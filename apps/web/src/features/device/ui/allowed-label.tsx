@@ -1,6 +1,6 @@
-import { RiForbidLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
 export type DeviceAllowedLabelProps = {
   allowed: boolean;
@@ -12,10 +12,5 @@ export function DeviceAllowedLabel({ allowed }: DeviceAllowedLabelProps): ReactE
   if (allowed) {
     return null;
   }
-  return (
-    <span className="inline-flex shrink-0 items-center gap-1 text-body-2-regular text-text-secondary">
-      <RiForbidLine className="size-4 shrink-0" aria-hidden />
-      {formatMessage({ id: "feature.device.allowedBadge.no", defaultMessage: "Blocked" })}
-    </span>
-  );
+  return <StateLabel>{formatMessage({ id: "feature.device.allowedBadge.no", defaultMessage: "Blocked" })}</StateLabel>;
 }

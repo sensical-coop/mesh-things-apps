@@ -18,9 +18,12 @@ const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 export function MeshOverviewKpis({
   meshId,
   devices,
+  now,
 }: {
   meshId: string;
   devices: Array<DeviceRead> | undefined;
+  /** When the devices arrived. */
+  now: number;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
@@ -159,7 +162,7 @@ export function MeshOverviewKpis({
                   id: "page.meshes.detail.overview.gatewaysLive",
                   defaultMessage: "{live, number} of {total, plural, one {# gateway} other {# gateways}} live",
                 },
-                { live: gateways.filter(isDeviceLive).length, total: gateways.length },
+                { live: gateways.filter((device) => isDeviceLive(device, now)).length, total: gateways.length },
               )
             : undefined
         }

@@ -10,7 +10,7 @@ export type ListFrameProps = {
   description?: ReactNode;
   /** The title row's one control, e.g. "Create mesh". */
   action?: ReactNode;
-  /** Filters, on a strip above the table. */
+  /** Filters, on a strip above the table: `SmartFilterToolbar` at the start, `SegmentedFilter` at the end. */
   toolbar?: ReactNode;
   children: ReactNode;
 };
@@ -36,7 +36,9 @@ export function ListFrame({
       action={action}
       flush
     >
-      {toolbar ? <div className="border-b border-separator-border px-4 py-2">{toolbar}</div> : null}
+      {toolbar ? (
+        <div className="flex flex-wrap items-center gap-2 border-b border-separator-border px-4 py-2">{toolbar}</div>
+      ) : null}
       {children}
     </PanelFrame>
   );

@@ -2,23 +2,29 @@ import type { SourceRead } from "@mtt/contracts";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
+  RiDeleteBinLine,
   RiFileTextLine,
   RiHashtag,
   RiLinkM,
+  RiLock2Line,
   RiNodeTree,
   RiPulseLine,
+  RiRefreshLine,
   RiRestartLine,
   RiServerLine,
+  RiSettings3Line,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { DeleteButton } from "@/components/delete-button";
 import { ListFrame } from "@/components/list-frame";
-import { SettingsButton } from "@/components/settings-button";
+import { LoadError } from "@/components/load-error";
+import { RowMenu } from "@/components/row-menu";
+import { StateLabel } from "@/components/state-label";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useMeshesQuery } from "@/features/mesh/queries";
@@ -77,6 +83,10 @@ export function SourcesPage(): ReactElement {
     return (sources.data ?? []).map((source) => ({ ...source, meshes: counts.get(source.id) ?? 0 }));
   }, [sources.data, meshes.data]);
 
+  // TLS and terms in order are the norm, so their columns are there only when a source lacks them.
+  const showEncryption = rows.some((row) => row.ssl === false);
+  const termsVersion = currentTerms.data?.version;
+  const showRenewal = termsEnforced && rows.some((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok);
   const columns = useMemo(
     () => [
       col.accessor((row) => sourceTitle(row), {
@@ -88,28 +98,39 @@ export function SourcesPage(): ReactElement {
       }),
       col.accessor("server", {
         header: formatMessage({ id: "page.sources.list.columns.server", defaultMessage: "Server" }),
-        size: 220,
+        size: 200,
         meta: { icon: RiServerLine },
-        cell: (info) => (
-          <span className="flex items-center gap-2 font-mono text-text-secondary">
-            <span className="truncate">{info.getValue()}</span>
-            {/* TLS is the norm, so only a source without it says so. */}
-            {info.row.original.ssl === false ? (
-              <span className="font-sans text-caption-1-medium text-status-orange-text">
-                {formatMessage({ id: "page.sources.list.noTls", defaultMessage: "No TLS" })}
-              </span>
-            ) : null}
-          </span>
-        ),
+        cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
+      ...(showEncryption
+        ? [
+            col.accessor((row) => row.ssl !== false, {
+              id: "encryption",
+              header: formatMessage({ id: "page.sources.list.columns.encryption", defaultMessage: "Encryption" }),
+              size: 140,
+              meta: { icon: RiLock2Line },
+              cell: (info) =>
+                info.getValue() ? (
+                  <span className="text-text-secondary">
+                    {formatMessage({ id: "page.sources.list.tls", defaultMessage: "TLS" })}
+                  </span>
+                ) : (
+                  <StateLabel tone="warning">
+                    {formatMessage({ id: "page.sources.list.noTls", defaultMessage: "No TLS" })}
+                  </StateLabel>
+                ),
+            }),
+          ]
+        : []),
       col.accessor("topic", {
         header: formatMessage({ id: "page.sources.list.columns.topic", defaultMessage: "Topic filter" }),
-        size: 220,
+        size: 200,
         meta: { icon: RiHashtag },
         cell: (info) => <span className="font-mono text-text-secondary">{info.getValue()}</span>,
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
+        size: 130,
         meta: { icon: RiPulseLine },
         cell: (info) => <SourceStatusLabel status={info.getValue()} />,
       }),
@@ -118,31 +139,43 @@ export function SourcesPage(): ReactElement {
             col.accessor("terms_expires_at", {
               id: "terms",
               header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
-              size: 280,
+              size: 160,
               meta: { icon: RiFileTextLine },
               cell: (info) => {
-                const row = info.row.original;
-                const standing = grantTermsStanding(row, currentTerms.data?.version);
+                const until = info.getValue();
                 return (
+                  <span className="text-text-secondary">
+                    {until
+                      ? formatMessage(
+                          { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
+                          { when: formatDate(until, { dateStyle: "medium" }) },
+                        )
+                      : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
+                  </span>
+                );
+              },
+            }),
+          ]
+        : []),
+      ...(showRenewal
+        ? [
+            col.accessor((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok, {
+              id: "renewal",
+              header: formatMessage({ id: "page.sources.list.columns.renewal", defaultMessage: "Renewal" }),
+              size: 220,
+              meta: { icon: RiRefreshLine },
+              cell: ({ row: { original: row }, getValue }) =>
+                getValue() ? (
                   <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
-                    <span className="text-text-secondary">
-                      {row.terms_expires_at
-                        ? formatMessage(
-                            { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
-                            { when: formatDate(row.terms_expires_at, { dateStyle: "medium" }) },
-                          )
-                        : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
-                    </span>
-                    <TermsStandingLabel standing={standing} />
+                    <TermsStandingLabel standing={grantTermsStanding(row, termsVersion)} />
                     {/* Only the operator who created a source accepts its terms. */}
-                    {standing !== TermsStanding.Ok && row.created_by_id === meId ? (
+                    {row.created_by_id === meId ? (
                       <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
                         {formatMessage({ id: "page.sources.list.renew", defaultMessage: "Renew" })}
                       </Button>
                     ) : null}
                   </span>
-                );
-              },
+                ) : null,
             }),
           ]
         : []),
@@ -160,49 +193,36 @@ export function SourcesPage(): ReactElement {
           </span>
         ),
         enableSorting: false,
-        size: 150,
+        size: 80,
         meta: { align: "end", pinned: true },
         cell: ({ row }) => (
-          <div className="flex justify-end gap-2">
-            <SettingsButton
-              label={formatMessage({ id: "page.sources.list.edit", defaultMessage: "Edit source" })}
-              onClick={() => setSourceToEdit(row.original)}
-            />
+          <RowMenu name={sourceTitle(row.original)}>
+            <DropdownMenuItem onClick={() => setSourceToEdit(row.original)}>
+              <RiSettings3Line aria-hidden />
+              {formatMessage({ id: "page.sources.list.edit", defaultMessage: "Edit source" })}
+            </DropdownMenuItem>
             {/* A paused source has no bridge to restart; renewing its terms starts it. */}
             {row.original.paused_at ? null : (
-              <Button
-                type="button"
-                size="xs"
-                variant="secondary"
-                iconOnly
-                leadingIcon={RiRestartLine}
-                aria-label={formatMessage({ id: "page.sources.list.restart", defaultMessage: "Restart source" })}
-                onClick={() => setSourceToRestart(row.original)}
-              />
+              <DropdownMenuItem onClick={() => setSourceToRestart(row.original)}>
+                <RiRestartLine aria-hidden />
+                {formatMessage({ id: "page.sources.list.restart", defaultMessage: "Restart source" })}
+              </DropdownMenuItem>
             )}
-            <DeleteButton
-              label={formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
-              onClick={() => setSourceToDelete(row.original)}
-            />
-          </div>
+            <DropdownMenuItem variant="destructive" onClick={() => setSourceToDelete(row.original)}>
+              <RiDeleteBinLine aria-hidden />
+              {formatMessage({ id: "page.sources.list.delete", defaultMessage: "Delete source" })}
+            </DropdownMenuItem>
+          </RowMenu>
         ),
       }),
     ],
-    [formatDate, formatMessage, formatNumber, meId, currentTerms.data?.version, termsEnforced],
+    [formatDate, formatMessage, formatNumber, meId, showRenewal, termsVersion, showEncryption, termsEnforced],
   );
 
   return (
     <>
       <ListFrame
         title={formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
-        description={
-          sources.error
-            ? formatMessage({
-                id: "page.sources.list.panel.error",
-                defaultMessage: "Sources didn't load. Check your connection to the API and try again.",
-              })
-            : undefined
-        }
         action={
           <Button
             type="button"
@@ -241,7 +261,10 @@ export function SourcesPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {sources.error ? null : (
+        <LoadError query={sources} className="px-5 py-4">
+          {formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
+        </LoadError>
+        {sources.error && !sources.data ? null : (
           <DataTable
             id="sources"
             {...tableLabels}

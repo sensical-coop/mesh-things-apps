@@ -1,5 +1,6 @@
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import type { UserEvent } from "@testing-library/user-event";
 import { Layout } from "@/layout";
 import { loadMessages } from "@/lib/messages";
 import { createQueryClient } from "@/lib/query-client";
@@ -23,4 +24,10 @@ export function renderApp(path: string) {
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   const result = render(<Layout router={router} queryClient={client} />);
   return { ...result, client, router };
+}
+
+/** Picks an action from the menu of the only row that has one. */
+export async function chooseRowAction(user: UserEvent, action: string | RegExp) {
+  await user.click(await screen.findByRole("button", { name: /^Actions for / }));
+  await user.click(await screen.findByRole("menuitem", { name: action }));
 }

@@ -10,12 +10,12 @@
   --table-cell-y: 4px;
 
   /*
-   * sensical.es CTAs: rgb(255, 73, 95), the brand coral: logo, charts, focus ring, dots and tints (3:1 is
-   * enough there). Text needs 4.5:1, so fills under white text use --oa-primary-fill (4.53:1) and coral text
-   * uses --oa-primary-text (4.5:1 on the coral tints). Mixes use a darker coral, not OA's indigo.
+   * --oa-primary is the coral of the Sensical logo, rgb(255, 73, 95), in both themes: every primary fill, charts,
+   * focus ring, dots and tints. Its white label is 3.26:1, under AA for text: a brand decision, which
+   * tests/contrast.test.mjs allows for that pair only. Coral text is --oa-primary-text (4.5:1 on the coral tints).
    */
   --oa-primary: #ff495f;
-  --oa-primary-fill: #e22848;
+  --oa-primary-hover: color-mix(in oklch, var(--oa-primary) 92%, black);
   --oa-primary-text: #d1083b;
   --oa-primary-deep: #b81f38;
   --oa-ring: #ff495f;
@@ -67,17 +67,13 @@
   --shadow-resting: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-floating: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
 
-  /* Never lighter than --oa-primary-fill, so the white label keeps 4.5:1 in every state. */
-  --gradient-button-primary-default: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 90%, black) 0%,
-    var(--oa-primary-fill) 100%
-  );
-  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-fill) 0%, var(--oa-primary-fill) 100%);
+  /* Only darker than the logo's coral, so the white label never loses contrast. */
+  --gradient-button-primary-default: linear-gradient(180deg, var(--oa-primary) 0%, var(--oa-primary) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-hover) 0%, var(--oa-primary-hover) 100%);
   --gradient-button-primary-active: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 0%,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 100%
+    color-mix(in oklch, var(--oa-primary) 85%, black) 0%,
+    color-mix(in oklch, var(--oa-primary) 85%, black) 100%
   );
 
   /* BoardUI starts at red-500 (3.81:1 under white) and lightens on hover; these start at red-600. */
@@ -86,44 +82,44 @@
   --gradient-button-danger-active: linear-gradient(180deg, var(--color-red-700) 0%, var(--color-red-800) 100%);
 }
 
+/* The one dark theme: landing, console and docs. Cool greys, all on hue 260. */
 .dark {
-  --ink: #ededed;
-  --oa-stage: #191919;
-  --oa-primary: #ff6b7c;
-  --oa-primary-deep: #ff495f;
-  --oa-secondary: #2e2e2e;
-  --oa-muted-foreground: #969696;
+  --ink: oklch(95.5% 0.006 260deg); /* #eef0f4 */
+  --oa-stage: oklch(23.8% 0.014 260deg); /* #1b1f26 */
+  --oa-secondary: oklch(33.5% 0.016 260deg); /* #32373f */
+  --oa-muted-foreground: oklch(76.5% 0.014 260deg); /* #adb3bc: 6.96:1 on #242930 */
   --color-text-primary: var(--ink);
   --color-text-secondary: var(--oa-muted-foreground);
   --color-text-tertiary: color-mix(in oklch, var(--ink) 54%, transparent);
   --color-foreground-icon-primary: var(--ink);
   --color-foreground-icon-secondary: var(--oa-muted-foreground);
-  --color-background-full: #191919;
-  --color-background-primary-default: #212121;
-  --color-background-inner-default: #212121;
+  --color-background-full: var(--oa-stage);
+  --color-background-primary-default: oklch(27.8% 0.015 260deg); /* #242930 */
+  --color-background-inner-default: var(--color-background-primary-default);
   --color-background-primary-hover: color-mix(in oklch, var(--ink) 5%, transparent);
-  --color-background-secondary-default: #191919;
+  --color-background-secondary-default: var(--oa-stage);
   --color-background-secondary-hover: color-mix(in oklch, var(--ink) 7%, var(--oa-stage));
-  --color-background-tertiary-default: #2e2e2e;
+  --color-background-tertiary-default: var(--oa-secondary);
   --color-separator-border: color-mix(in oklch, var(--ink) 14%, transparent);
   --color-separator-border-strong: color-mix(in oklch, var(--ink) 16%, transparent);
   --color-border-button-default: color-mix(in oklch, var(--ink) 14%, transparent);
   --color-border-focus-ring: var(--oa-ring);
   --color-accent-500: var(--oa-primary);
 
-  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and labels on a coral fill turn dark. */
-  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 80%, white);
+  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and what sits on that lighter coral turns dark. */
+  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 75%, white);
   --oa-on-primary: var(--oa-stage);
   --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
   --color-status-accent-text: var(--oa-primary-text);
+  --color-status-rose-text: var(--color-rose-400);
   --color-chart-1: var(--oa-primary);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 12%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 18%, transparent);
   --color-button-ghost-active: color-mix(in oklch, var(--oa-primary) 24%, transparent);
-  --color-segmented-control-background: #2e2e2e;
-  --color-segmented-control-selected-background: #212121;
+  --color-segmented-control-background: var(--oa-secondary);
+  --color-segmented-control-selected-background: var(--color-background-primary-default);
 }
 
 @theme inline {
@@ -149,9 +145,9 @@
   /* Legend swatches (chart series, map pins): a 10px square, barely rounded. */
   --radius-swatch: 3px;
 
-  /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
-  --color-primary: var(--oa-primary-text);
-  --color-primary-foreground: var(--oa-on-primary);
+  /* shadcn paints `primary` as a fill; coral text in the vendored kits is `text-accent-600`. */
+  --color-primary: var(--oa-primary);
+  --color-primary-foreground: var(--color-text-white);
   --color-secondary: var(--oa-secondary);
   --color-secondary-foreground: var(--ink);
   --color-ring: var(--oa-ring);
@@ -368,7 +364,8 @@
     text-align: start;
   }
 
-  .oa-cards td:empty {
+  .oa-cards td:empty,
+  .oa-cards :is(th, td)[data-card="off"] {
     display: none;
   }
 
