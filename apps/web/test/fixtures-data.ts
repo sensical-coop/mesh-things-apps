@@ -1,4 +1,4 @@
-import type { DeviceRead, Export, Mesh, OperatorRequestAdmin } from "@mtt/contracts";
+import type { DeviceRead, Export, Mesh, MeshStatsResponse, OperatorRequestAdmin } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { API, server } from "./server.ts";
 
@@ -60,6 +60,39 @@ export function device(overrides: Partial<DeviceRead> = {}): DeviceRead {
     telemetry_variant_ids: [],
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
+  };
+}
+
+/** A day of no traffic at all. */
+export function meshStats(meshId: string, overrides: Partial<MeshStatsResponse> = {}): MeshStatsResponse {
+  return {
+    mesh_id: meshId,
+    range: "24h",
+    window: "15m",
+    activity_window: "1h",
+    hourly_start: "2026-01-01T00:00:00Z",
+    generated_at: "2026-01-02T00:00:00Z",
+    summary: {
+      active_nodes: 0,
+      bytes: 0,
+      channel_utilization_mean: null,
+      channel_utilization_peak: null,
+      decoded_packets: 0,
+      packets: 0,
+      receptions: 0,
+      receptions_per_packet: null,
+      rejected_packets: 0,
+    },
+    traffic: [],
+    airtime: [],
+    nodes: [],
+    gateways: [],
+    hops: [],
+    signal: { snr: [], rssi: [] },
+    gateway_pairs: [],
+    relays: [],
+    activity: { nodes: [], gateways: [] },
     ...overrides,
   };
 }

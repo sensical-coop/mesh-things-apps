@@ -16,6 +16,7 @@ import {
   routeCoordinates,
   snrStrength,
   portnumLabel,
+  receptionPoints,
   stackedTraffic,
   tracerouteSummary,
   trafficNodeLabel,
@@ -49,6 +50,25 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {
+  const garden = [
+    kind("TELEMETRY_APP", 5, [["2026-10-01T00:00:00Z", 5]]),
+    kind("POSITION_APP", 1, [["2026-10-01T00:00:00Z", 1]]),
+  ];
+  const roof = [
+    kind("TELEMETRY_APP", 5, [
+      ["2026-10-01T00:00:00Z", 3],
+      ["2026-10-01T02:00:00Z", 2],
+    ]),
+  ];
+  assert.deepEqual(receptionPoints([...garden, ...roof], 3_600_000), [
+    { time: "2026-10-01T00:00:00Z", value: 9 },
+    { time: "2026-10-01T01:00:00.000Z", value: 0 },
+    { time: "2026-10-01T02:00:00Z", value: 2 },
+  ]);
+  assert.deepEqual(receptionPoints([], 3_600_000), []);
 });
 
 test("fillSignalBuckets runs from the weakest to the strongest bucket with no gaps", () => {

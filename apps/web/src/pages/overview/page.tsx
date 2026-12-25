@@ -1,101 +1,33 @@
-import type { Mesh } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
-import { ExportFormat } from "@mtt/domain/export/status";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { RiAlertLine, RiBroadcastLine, RiMapPinLine, RiNodeTree, RiRouterLine, RiTimeLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
-import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { useMemo } from "react";
+import { cx } from "@mtt/ui/utils/cx";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ListFrame } from "@/components/list-frame";
+import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
-import { RelativeTime } from "@/components/relative-time";
-import { StateLabel } from "@/components/state-label";
+import { SkeletonText } from "@/components/skeleton-text";
 import { useMe } from "@/features/auth/use-me";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { isDeviceLive } from "@/features/device/model";
-import { DeviceNames } from "@/features/device/ui/device-names";
 import { useExportsQuery } from "@/features/export/queries";
-import { MESH_PROBLEMS, meshTitle } from "@/features/mesh/model";
+import { meshTitle } from "@/features/mesh/model";
 import { useFleetsQueries, useMeshesQuery } from "@/features/mesh/queries";
-import { useMeshProblemLabels } from "@/features/mesh/use-mesh-problem-labels";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
+import { pageHeadingClass } from "@/lib/page-heading";
 import { REFRESH_MS } from "@/lib/refresh";
-import { routes } from "@/router";
-import { homeIssues } from "./issues";
-import type { HomeIssue, HomeIssueKind } from "./issues";
+import { FleetSummary } from "./fleet-summary";
+import { HomeAlerts } from "./home-alerts";
+import { ISSUE_TEXT } from "./issue-look";
+import { homeIssues, isMeshIssue } from "./issues";
+import { MeshCard } from "./mesh-card";
 import { NoMeshes } from "./no-meshes";
 
-type MeshRow = { mesh: Mesh; live: number | null; total: number };
+// Few meshes fill the row; many wrap.
+const MESH_GRID = "grid-cols-[repeat(auto-fit,minmax(min(20rem,100%),1fr))]";
 
-const issueCol = legacyCreateColumnHelper<HomeIssue>();
-const meshCol = legacyCreateColumnHelper<MeshRow>();
-
-const TONES = ["error", "warning", undefined] as const;
-const linkClass =
-  "oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring";
-
-/** The devices an issue is about, as the mesh page's Devices tab filters them by URL key. */
-function deviceFilter(kind: HomeIssueKind): Record<string, string> {
-  if (kind === "noneLive") {
-    return { tab: "devices", radio: "silent" };
-  }
-  return (MESH_PROBLEMS as ReadonlyArray<string>).includes(kind)
-    ? { tab: "devices", problem: `has_any_of:${kind}` }
-    : {};
-}
-
-/** Where the issue is dealt with. */
-function IssueLink({ issue, children }: { issue: HomeIssue; children: string }): ReactElement {
-  switch (issue.kind) {
-    case "sourceDisconnected":
-    case "sourcePaused":
-      return (
-        <Link to={routes.sources} className={linkClass}>
-          {children}
-        </Link>
-      );
-    case "deletionSoon":
-    case "deletionOverdue":
-      return (
-        <Link to={routes.dataDeletions} className={linkClass}>
-          {children}
-        </Link>
-      );
-    case "exportFailed":
-      return issue.format === ExportFormat.Parquet ? (
-        <Link to={routes.archive} search={{ mesh: issue.meshId }} className={linkClass}>
-          {children}
-        </Link>
-      ) : (
-        <Link to={routes.csvDownloads} className={linkClass}>
-          {children}
-        </Link>
-      );
-    default:
-      return (
-        <Link
-          to={routes.mesh}
-          params={{ meshId: issue.meshId ?? "" }}
-          search={deviceFilter(issue.kind)}
-          hash={issue.devices.length ? "mesh-devices" : undefined}
-          className={linkClass}
-        >
-          {children}
-        </Link>
-      );
-  }
-}
-
-/** The console's home: what is wrong across the caller's meshes, sources and downloads, the worst first. */
+/** The console's home: how the caller's meshes are doing, the worst first, and what else needs them. */
 export function OverviewPage(): ReactElement {
   const { formatMessage } = useIntl();
-  const tableLabels = useDataTableLabels();
   const { me, isOperator, isSuperuser } = useMe();
   const meshes = useMeshesQuery();
   const own = me ? (meshes.data ?? []).filter((mesh) => mesh.owner_id === me.id) : [];
@@ -125,122 +57,20 @@ export function OverviewPage(): ReactElement {
     termsEnforced,
     now: Date.now(),
   });
-  // Without one of the answers the page can't say that all is well.
-  const complete = !sources.isError && !deletions.isError && !exports.isError;
-  const meshRows = fleets
-    .map(({ mesh, devices, now }) => {
-      // Blocked devices are silent on purpose, so they count on neither side.
-      const allowed = devices?.filter((device) => device.is_allowed);
-      return {
-        mesh,
-        live: allowed?.filter((device) => isDeviceLive(device, now)).length ?? null,
-        total: allowed?.length ?? 0,
-      };
-    })
-    .sort((a, b) => meshTitle(a.mesh).localeCompare(meshTitle(b.mesh)));
-
-  const problemLabels = useMeshProblemLabels();
-  const kindLabels = useMemo<Record<HomeIssueKind, string>>(
-    () => ({
-      ...problemLabels,
-      noneLive: formatMessage({ id: "page.overview.issue.noneLive", defaultMessage: "No device live" }),
-      devicesFailed: formatMessage({
-        id: "page.overview.issue.devicesFailed",
-        defaultMessage: "Its devices didn't load",
-      }),
-      sourceDisconnected: formatMessage({
-        id: "feature.mesh.status.sourceDisconnected",
-        defaultMessage: "Source disconnected",
-      }),
-      sourcePaused: formatMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
-      scheduledForDeletion: formatMessage({
-        id: "feature.mesh.status.scheduledForDeletion",
-        defaultMessage: "Scheduled for deletion",
-      }),
-      deletionSoon: formatMessage({
-        id: "page.overview.issue.deletionSoon",
-        defaultMessage: "Readings deleted soon",
-      }),
-      deletionOverdue: formatMessage({
-        id: "page.overview.issue.deletionOverdue",
-        defaultMessage: "Deletion overdue",
-      }),
-      exportFailed: formatMessage({ id: "page.overview.issue.exportFailed", defaultMessage: "Download failed" }),
-    }),
-    [formatMessage, problemLabels],
-  );
-
-  const issueColumns = useMemo(
-    () => [
-      issueCol.accessor((row) => kindLabels[row.kind], {
-        id: "problem",
-        header: formatMessage({ id: "page.overview.columns.problem", defaultMessage: "Problem" }),
-        size: 230,
-        meta: { icon: RiAlertLine },
-        cell: ({ row: { original } }) => (
-          <StateLabel tone={TONES[original.severity]}>
-            <IssueLink issue={original}>{kindLabels[original.kind]}</IssueLink>
-          </StateLabel>
-        ),
-      }),
-      issueCol.accessor("where", {
-        header: formatMessage({ id: "page.overview.columns.where", defaultMessage: "Where" }),
-        size: 220,
-        meta: { icon: RiMapPinLine },
-        cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
-      }),
-      issueCol.accessor("at", {
-        header: formatMessage({ id: "page.overview.columns.when", defaultMessage: "When" }),
-        size: 150,
-        meta: { icon: RiTimeLine },
-        cell: ({ row: { original } }) =>
-          original.at || original.kind === "noneLive" || original.kind === "gatewaysDown" ? (
-            <span className="text-text-secondary">
-              <RelativeTime iso={original.at} />
-            </span>
-          ) : null,
-      }),
-      issueCol.accessor((row) => row.devices.length || null, {
-        id: "devices",
-        header: formatMessage({ id: "page.overview.columns.devices", defaultMessage: "Devices" }),
-        size: 260,
-        meta: { icon: RiRouterLine },
-        cell: ({ row: { original } }) => (original.devices.length ? <DeviceNames devices={original.devices} /> : null),
-      }),
-    ],
-    [formatMessage, kindLabels],
-  );
-
-  const meshColumns = useMemo(
-    () => [
-      meshCol.accessor((row) => meshTitle(row.mesh), {
-        id: "mesh",
-        header: formatMessage({ id: "page.meshes.list.columns.mesh", defaultMessage: "Mesh" }),
-        size: 230,
-        meta: { icon: RiNodeTree },
-        cell: (info) => (
-          <Link to={routes.mesh} params={{ meshId: info.row.original.mesh.id }} className={linkClass}>
-            {info.getValue()}
-          </Link>
-        ),
-      }),
-      meshCol.accessor("live", {
-        header: formatMessage({ id: "page.overview.columns.devices", defaultMessage: "Devices" }),
-        size: 160,
-        meta: { icon: RiBroadcastLine },
-        cell: ({ row: { original } }) =>
-          original.live === null || !original.total ? null : (
-            <span className="text-text-secondary">
-              {formatMessage(
-                { id: "page.overview.live", defaultMessage: "{live, number} of {total, number} live" },
-                { live: original.live, total: original.total },
-              )}
-            </span>
-          ),
-      }),
-    ],
-    [formatMessage],
-  );
+  const meshIssues = issues.filter(isMeshIssue);
+  // Severity 2 is only worth knowing.
+  const urgent = meshIssues.filter((issue) => issue.severity < 2);
+  const unwell = new Set(urgent.map((issue) => issue.meshId)).size;
+  const cards = fleets
+    .map((fleet) => ({ fleet, issues: meshIssues.filter((issue) => issue.meshId === fleet.mesh.id) }))
+    // Not by time: two meshes that fail together would swap places on every refresh.
+    .sort(
+      (a, b) =>
+        (a.issues[0]?.severity ?? 3) - (b.issues[0]?.severity ?? 3) ||
+        b.issues.length - a.issues.length ||
+        meshTitle(a.fleet.mesh).localeCompare(meshTitle(b.fleet.mesh)),
+    );
+  const home = formatMessage({ id: "console.nav.home", defaultMessage: "Home" });
 
   // Nothing to list the meshes of: they failed to load, or they are being asked for again after that.
   const meshesMissing = !meshes.data && meshes.errorUpdateCount > 0;
@@ -248,17 +78,50 @@ export function OverviewPage(): ReactElement {
   return (
     <>
       <div className={pageHeadingClass}>
-        <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-          {formatMessage({ id: "console.nav.home", defaultMessage: "Home" })}
-        </h1>
+        {pending ? (
+          <h1 className="min-w-0 text-title-1-semibold">
+            <span className="sr-only">{home}</span>
+            <SkeletonText className="w-80" />
+          </h1>
+        ) : (
+          <h1 className="min-w-0 text-title-1-semibold text-balance text-text-primary">
+            {!own.length
+              ? home
+              : unwell
+                ? formatMessage(
+                    {
+                      id: "page.overview.unwell",
+                      defaultMessage:
+                        "{total, plural, one {<tone>Your mesh</tone> needs attention} other {{count, plural, one {<tone># of your {total, number} meshes</tone> needs attention} other {<tone># of your {total, number} meshes</tone> need attention}}}}",
+                    },
+                    {
+                      count: unwell,
+                      total: own.length,
+                      tone: (chunks) => (
+                        <span key="tone" className={ISSUE_TEXT[urgent[0]!.severity]}>
+                          {chunks}
+                        </span>
+                      ),
+                    },
+                  )
+                : formatMessage(
+                    {
+                      id: "page.overview.well",
+                      defaultMessage:
+                        "{total, plural, one {Your mesh is working well} other {Your # meshes are working well}}",
+                    },
+                    { total: own.length },
+                  )}
+          </h1>
+        )}
         {/* The oldest of them: the page is only as fresh as that. */}
         {!pending && loaded.length ? (
-          <div className={pageActionClass}>
+          <div className="flex shrink-0 items-center @2xl/page:min-h-8.5">
             <RefreshedHint at={Math.min(...loaded.map((fleet) => fleet.now))} />
           </div>
         ) : null}
       </div>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3 empty:hidden">
           <LoadError query={meshes}>
             {formatMessage({ id: "page.overview.error", defaultMessage: "Your meshes didn't load." })}
@@ -273,46 +136,27 @@ export function OverviewPage(): ReactElement {
             {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
           </LoadError>
         </div>
-        {pending || own.length || issues.length ? (
-          <ListFrame
-            heading="h2"
-            title={formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}
-          >
-            <DataTable
-              id="home-issues"
-              {...tableLabels}
-              data={pending ? undefined : issues}
-              columns={issueColumns}
-              getRowId={(row) => row.id}
-              // Refreshes itself: keep the reader's page.
-              pageResetKey=""
-              empty={
-                complete
-                  ? formatMessage({
-                      id: "page.overview.allWell",
-                      defaultMessage: "Nothing needs your attention.",
-                    })
-                  : formatMessage({
-                      id: "page.overview.partlyLoaded",
-                      defaultMessage: "Nothing wrong in what did load.",
-                    })
-              }
-            />
-          </ListFrame>
-        ) : null}
-        {pending || own.length ? (
-          <ListFrame heading="h2" title={formatMessage({ id: "page.overview.meshes", defaultMessage: "Your meshes" })}>
-            <DataTable
-              id="home-meshes"
-              {...tableLabels}
-              data={pending ? undefined : meshRows}
-              columns={meshColumns}
-              getRowId={(row) => row.mesh.id}
-              pageResetKey=""
-            />
-          </ListFrame>
-        ) : meshesMissing ? null : (
-          <NoMeshes />
+        {pending ? (
+          <KpiSkeleton className={MESH_GRID} tileClassName="min-h-44" tiles={own.length || 3} />
+        ) : (
+          <>
+            <HomeAlerts issues={issues.filter((issue) => !isMeshIssue(issue))} />
+            {own.length ? (
+              <>
+                <section
+                  aria-label={formatMessage({ id: "page.overview.meshes", defaultMessage: "Your meshes" })}
+                  className={cx("oa-arrive grid gap-3", MESH_GRID)}
+                >
+                  {cards.map((card) => (
+                    <MeshCard key={card.fleet.mesh.id} {...card} />
+                  ))}
+                </section>
+                <FleetSummary fleets={fleets} />
+              </>
+            ) : meshesMissing ? null : (
+              <NoMeshes />
+            )}
+          </>
         )}
       </div>
     </>

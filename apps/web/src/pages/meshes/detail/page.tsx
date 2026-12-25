@@ -2,9 +2,10 @@ import type { DeviceRead } from "@mtt/contracts";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { DataTable } from "@mtt/ui/components/data-table";
 import { cx } from "@mtt/ui/utils/cx";
+import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import {
   RiAddLine,
   RiArrowUpDownLine,
@@ -31,7 +32,7 @@ import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
-import { PageTab } from "@/components/page-tab";
+import { PageTabs } from "@/components/page-tabs";
 import { PanelFrame } from "@/components/panel-frame";
 import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
@@ -564,30 +565,32 @@ export function MeshDetailPage(): ReactElement {
           onChange={canEdit ? () => setEditOpen(true) : undefined}
         />
       ) : null}
-      <Tabs
-        className="flex flex-col gap-0"
+      <PageTabs
         value={tab}
-        onValueChange={(value) => {
-          const next = MESH_TABS.find((name) => name === value);
-          if (next) {
-            changeTab(MESH_TABS, tab, next, () => void setTab(next));
-          }
-        }}
+        onChange={(next) => void setTab(next)}
+        tabs={[
+          {
+            value: "overview",
+            icon: RiDashboardLine,
+            label: formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" }),
+          },
+          {
+            value: "devices",
+            icon: RiRouterLine,
+            label: formatMessage({ id: "page.meshes.detail.tabs.devices", defaultMessage: "Devices" }),
+          },
+          {
+            value: "traffic",
+            icon: RiArrowUpDownLine,
+            label: formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" }),
+          },
+          {
+            value: "topology",
+            icon: RiShareLine,
+            label: formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" }),
+          },
+        ]}
       >
-        <TabsList className="p-0">
-          <PageTab value="overview" icon={RiDashboardLine}>
-            {formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" })}
-          </PageTab>
-          <PageTab value="devices" icon={RiRouterLine}>
-            {formatMessage({ id: "page.meshes.detail.tabs.devices", defaultMessage: "Devices" })}
-          </PageTab>
-          <PageTab value="traffic" icon={RiArrowUpDownLine}>
-            {formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
-          </PageTab>
-          <PageTab value="topology" icon={RiShareLine}>
-            {formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
-          </PageTab>
-        </TabsList>
         <TabsContent data-page-tab value="overview" keepMounted className="mt-6 flex flex-col gap-8">
           {mesh.error ? (
             <StatusCopy>
@@ -729,7 +732,7 @@ export function MeshDetailPage(): ReactElement {
             <MeshTopologyTab meshId={meshId} devices={devices.data ?? []} />
           </Suspense>
         </TabsContent>
-      </Tabs>
+      </PageTabs>
       {mesh.data && canEdit ? (
         <RegisterDeviceDialog meshId={mesh.data.id} open={open} onClose={() => setOpen(false)} />
       ) : null}

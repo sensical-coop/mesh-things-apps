@@ -10,7 +10,7 @@ import { SkeletonBlock } from "@/components/skeleton-block";
 import { isDeviceLive } from "@/features/device/model";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { newDevices, stackedTraffic } from "../model";
+import { newDevices, receptionPoints } from "../model";
 import { useMeshStatsQuery } from "../queries";
 
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
@@ -104,11 +104,7 @@ export function MeshOverviewKpis({
         chart={
           data ? (
             <Sparkline
-              // Every kind summed into the one `other` column.
-              points={stackedTraffic(data.traffic, 0, parseWindowMs(data.window)).rows.map((row) => ({
-                time: String(row.time),
-                value: row.other ?? 0,
-              }))}
+              points={receptionPoints(data.traffic, parseWindowMs(data.window))}
               label={receptionsLabel}
               windowMs={parseWindowMs(data.window)}
             />

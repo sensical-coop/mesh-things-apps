@@ -56,6 +56,11 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
   return { series, rows };
 }
 
+/** Receptions per bucket with every kind summed, for one mesh or for the `traffic` of several joined together. */
+export function receptionPoints(traffic: Array<MeshTraffic>, stepMs: number | null): Array<Point> {
+  return stackedTraffic(traffic, 0, stepMs).rows.map((row) => ({ time: String(row.time), value: row.other ?? 0 }));
+}
+
 /** Signal buckets from the weakest heard to the strongest, the empty `step`s between them as 0. */
 export function fillSignalBuckets(buckets: Array<MeshSignalBucket>, step: number): Array<MeshSignalBucket> {
   const sorted = [...buckets].sort((a, b) => a.bucket - b.bucket);

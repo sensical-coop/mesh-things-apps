@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh as meshFixture, serveShell } from "./fixtures-data.ts";
+import { device, mesh as meshFixture, meshStats, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -293,36 +293,7 @@ function serveDetail(own: Mesh, devices: Array<DeviceRead> = []) {
     http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json(devices)),
     http.get(`${API}/meshes/${own.id}/links`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${own.id}/traceroutes`, () => HttpResponse.json([])),
-    http.get(`${API}/readings/meshes/${own.id}/stats`, () =>
-      HttpResponse.json({
-        mesh_id: own.id,
-        range: "24h",
-        window: "15m",
-        activity_window: "1h",
-        hourly_start: "2026-01-01T00:00:00Z",
-        generated_at: "2026-01-02T00:00:00Z",
-        summary: {
-          active_nodes: 0,
-          bytes: 0,
-          channel_utilization_mean: null,
-          channel_utilization_peak: null,
-          decoded_packets: 0,
-          packets: 0,
-          receptions: 0,
-          receptions_per_packet: null,
-          rejected_packets: 0,
-        },
-        traffic: [],
-        airtime: [],
-        nodes: [],
-        gateways: [],
-        hops: [],
-        signal: { snr: [], rssi: [] },
-        gateway_pairs: [],
-        relays: [],
-        activity: { nodes: [], gateways: [] },
-      }),
-    ),
+    http.get(`${API}/readings/meshes/${own.id}/stats`, () => HttpResponse.json(meshStats(own.id))),
   );
 }
 
@@ -380,7 +351,7 @@ test("a problem opens the Devices tab with its devices, and only those", async (
   const { router } = renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
-  await screen.findByRole("button", { name: "Gateways down" });
+  await screen.findByRole("button", { name: "Show devices: Gateways down" });
   // The count of the last 24 hours agrees with the problem above it.
   expect(await screen.findByText("1 of 2 gateways live")).toBeTruthy();
   expect(document.getElementById("mesh-devices")).toBeNull();
@@ -389,7 +360,7 @@ test("a problem opens the Devices tab with its devices, and only those", async (
   await user.click(screen.getByRole("tab", { name: "Devices" }));
   await user.click(await screen.findByRole("tab", { name: /Live ?2/ }));
   await user.click(screen.getByRole("tab", { name: "Overview" }));
-  await user.click(await screen.findByRole("button", { name: "Gateways down" }));
+  await user.click(await screen.findByRole("button", { name: "Show devices: Gateways down" }));
   await waitFor(() => expect(document.activeElement?.id).toBe("mesh-devices"));
   const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
 
@@ -415,7 +386,7 @@ test("devices that don't load are said to have failed once, with no verdict on t
   renderApp(`/console/meshes/${own.id}`);
 
   expect(await screen.findByText("Devices didn't load.")).toBeTruthy();
-  expect(screen.queryByRole("heading", { name: "Needs attention" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
   expect(screen.queryByText(/Register coordinates/)).toBeNull();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Devices" }));

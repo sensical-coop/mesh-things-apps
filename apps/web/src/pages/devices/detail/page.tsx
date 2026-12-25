@@ -1,6 +1,6 @@
 import type { MeasurementTypeRead } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
-import { Tabs, TabsContent, TabsList } from "@mtt/ui/vendor/shadcn/tabs";
+import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
 import { RiDashboardLine, RiFlowChart, RiSignalTowerLine } from "@remixicon/react";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
@@ -10,7 +10,7 @@ import { useIntl } from "react-intl";
 import { DetailHeader } from "@/components/detail-header";
 import { DetailItem } from "@/components/detail-item";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
-import { PageTab } from "@/components/page-tab";
+import { PageTabs } from "@/components/page-tabs";
 import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonText } from "@/components/skeleton-text";
@@ -38,7 +38,6 @@ import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuer
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { isNotFoundError } from "@/lib/not-found";
-import { changeTab } from "@/lib/page-transition";
 import { href, routes } from "@/router";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { COMPUTED_GROUP } from "./device-detail";
@@ -273,27 +272,27 @@ export function DeviceDetailPage(): ReactElement {
           <DeviceProtocolNotice device={device.data} onChangeMesh={canEdit ? () => setMeshEditOpen(true) : undefined} />
         </div>
       ) : null}
-      <Tabs
-        className="flex flex-col gap-0"
+      <PageTabs
         value={tab}
-        onValueChange={(value) => {
-          const next = DEVICE_TABS.find((name) => name === value);
-          if (next) {
-            changeTab(DEVICE_TABS, tab, next, () => void setTab(next));
-          }
-        }}
+        onChange={(next) => void setTab(next)}
+        tabs={[
+          {
+            value: "overview",
+            icon: RiDashboardLine,
+            label: formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" }),
+          },
+          {
+            value: "processing",
+            icon: RiFlowChart,
+            label: formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" }),
+          },
+          {
+            value: "network",
+            icon: RiSignalTowerLine,
+            label: formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" }),
+          },
+        ]}
       >
-        <TabsList className="p-0">
-          <PageTab value="overview" icon={RiDashboardLine}>
-            {formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" })}
-          </PageTab>
-          <PageTab value="processing" icon={RiFlowChart}>
-            {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
-          </PageTab>
-          <PageTab value="network" icon={RiSignalTowerLine}>
-            {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
-          </PageTab>
-        </TabsList>
         <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-6">
           <StatsSection
             title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}
@@ -350,7 +349,7 @@ export function DeviceDetailPage(): ReactElement {
             <KpiSkeleton className="@md/page:grid-cols-2 @3xl/page:grid-cols-4" />
           ) : null}
         </TabsContent>
-      </Tabs>
+      </PageTabs>
     </>
   );
 }
