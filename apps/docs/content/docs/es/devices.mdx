@@ -64,6 +64,26 @@ Cada canal admite los siguientes ajustes:
 
 La detección de ausencia no se configura por canal. Se activa con `absence_detection_enabled` en el dispositivo. Véase [Calidad y alarmas](/quality).
 
+## Listar dispositivos con la API
+
+`GET /devices` se puede filtrar, ordenar y leer por páginas en el servidor. Sus parámetros siguen las convenciones de [django-filter](https://django-filter.readthedocs.io/) y [Django REST framework](https://www.django-rest-framework.org/api-guide/pagination/#limitoffsetpagination), así que cualquier cliente que las conozca funciona sin nada propio de Mesh Things.
+
+| Parámetro                                                                | Uso                                                                                                                                 |
+| ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `mesh_id`                                                                | Dispositivos de una malla.                                                                                                          |
+| `mesh_id__in`, `mesh_id__not_in`                                         | Dispositivos de alguna, o de ninguna, de varias mallas, separadas por comas.                                                        |
+| `is_gateway`, `is_allowed`, `archive_enabled`, `has_postprocessing`      | `true` o `false`.                                                                                                                   |
+| `search`                                                                 | Texto en el nombre, la etiqueta o el nombre corto, sin distinguir mayúsculas, o un número de nodo en decimal o `!hex`.              |
+| `telemetry_variant`, `telemetry_variant__all`, `telemetry_variant__none` | Dispositivos que han enviado alguna, todas o ninguna de estas variantes de telemetría, con los identificadores separados por comas. |
+| `ordering`                                                               | `name`, `last_seen`, `node_id` o `created_at`, varios separados por comas, `-` para orden descendente. Por defecto, `name`.         |
+| `limit`, `offset`                                                        | Una página de hasta 500 dispositivos.                                                                                               |
+
+Sin `limit`, la respuesta es la lista completa. Con él, la respuesta es una página: `results`, el total `count` tras los filtros, y los enlaces `next` y `previous` a las páginas vecinas. Los dispositivos con el mismo valor de orden llegan siempre en el mismo orden, así que las páginas nunca se solapan.
+
+`name` ordena por el nombre que muestra la consola: el nombre del dispositivo o, si no tiene, su etiqueta. `last_seen` usa cuándo se descubrió un dispositivo mientras no se haya vuelto a oír. Un identificador mal formado o un orden desconocido se rechazan indicando el parámetro; los parámetros que la lista no conoce se ignoran.
+
+`GET /meshes/{id}/devices` devuelve siempre todos los dispositivos de la malla, para los mapas, y admite los tres filtros `telemetry_variant`.
+
 ## Archivo
 
 `archive_enabled` incluye el dispositivo en el archivo Parquet. La API solo acepta este ajuste en una malla cuyo propietario es operador, y solo cuando la instancia dispone de archivo. Al desactivarlo, se deja de crear ficheros nuevos y se conservan los ya escritos. La consola denomina este ajuste **Almacenamiento S3**. Véase [Archivo](/archive).

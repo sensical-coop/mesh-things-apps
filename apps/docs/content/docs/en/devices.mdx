@@ -63,6 +63,26 @@ Each channel supports the following settings:
 
 Absence detection is not configured per channel. It is enabled with `absence_detection_enabled` on the device. See [Quality and alarms](/quality).
 
+## Listing devices through the API
+
+`GET /devices` can be filtered, sorted and read a page at a time on the server. Its query parameters follow the conventions of [django-filter](https://django-filter.readthedocs.io/) and [Django REST framework](https://www.django-rest-framework.org/api-guide/pagination/#limitoffsetpagination), so any client that knows them works without anything specific to Mesh Things.
+
+| Parameter                                                                | Use                                                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `mesh_id`                                                                | Devices on one mesh.                                                                                             |
+| `mesh_id__in`, `mesh_id__not_in`                                         | Devices on any, or none, of several meshes, comma-separated.                                                     |
+| `is_gateway`, `is_allowed`, `archive_enabled`, `has_postprocessing`      | `true` or `false`.                                                                                               |
+| `search`                                                                 | Text in the name, label or short name, ignoring case, or a node number as decimal or `!hex`.                     |
+| `telemetry_variant`, `telemetry_variant__all`, `telemetry_variant__none` | Devices that reported any, all or none of these telemetry variants, comma-separated ids.                         |
+| `ordering`                                                               | `name`, `last_seen`, `node_id` or `created_at`, several comma-separated, `-` for descending. Defaults to `name`. |
+| `limit`, `offset`                                                        | One page of up to 500 devices.                                                                                   |
+
+Without `limit`, the response is the whole list. With it, the response is one page: `results`, the total `count` after the filters, and `next` and `previous` links to the neighbouring pages. Devices with the same sort value always come in the same order, so pages never overlap.
+
+`name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
+
+`GET /meshes/{id}/devices` always returns every device of the mesh, for maps, and takes the three `telemetry_variant` filters.
+
 ## Archive
 
 `archive_enabled` includes the device in the Parquet archive. The API accepts this setting only on a mesh whose owner is an operator, and only when the instance provides an archive. Disabling it stops the creation of new files and retains the files already written. The console labels this setting **S3 storage**. See [Archive](/archive).
