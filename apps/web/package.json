@@ -33,7 +33,7 @@
     "react": "^19.3.1",
     "react-day-picker": "^10.0.3",
     "react-dom": "^19.3.1",
-    "react-intl": "^12.2.2",
+    "react-intl": "^13.0.0",
     "temporal-polyfill": "^1.0.9",
     "zod": "^4.6.6"
   },

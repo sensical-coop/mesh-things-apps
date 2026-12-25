@@ -24,7 +24,7 @@
     "fumadocs-ui": "npm:@fumadocs/base-ui@^16.20.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-intl": "^12.2.2"
+    "react-intl": "^13.0.0"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
