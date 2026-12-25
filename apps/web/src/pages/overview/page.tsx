@@ -15,10 +15,12 @@ import { RelativeTime } from "@/components/relative-time";
 import { StateLabel } from "@/components/state-label";
 import { useMe } from "@/features/auth/use-me";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { deviceTitle, isDeviceLive } from "@/features/device/model";
+import { isDeviceLive } from "@/features/device/model";
+import { DeviceNames } from "@/features/device/ui/device-names";
 import { useExportsQuery } from "@/features/export/queries";
-import { meshTitle } from "@/features/mesh/model";
+import { MESH_PROBLEMS, meshTitle } from "@/features/mesh/model";
 import { useFleetsQueries, useMeshesQuery } from "@/features/mesh/queries";
+import { useMeshProblemLabels } from "@/features/mesh/use-mesh-problem-labels";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
@@ -35,18 +37,16 @@ const issueCol = legacyCreateColumnHelper<HomeIssue>();
 const meshCol = legacyCreateColumnHelper<MeshRow>();
 
 const TONES = ["error", "warning", undefined] as const;
-const DEVICES_NAMED = 2;
 const linkClass =
   "oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring";
 
 /** The devices an issue is about, as the mesh page's table filters them by URL key. */
-const DEVICE_FILTERS: Partial<Record<HomeIssueKind, Record<string, string>>> = {
-  noneLive: { radio: "silent" },
-  gatewaysDown: { is_gateway: "is:true", radio: "silent" },
-  wentQuiet: { is_gateway: "is:false", radio: "silent" },
-  mismatched: { protocol_mismatch: "is:true" },
-  blocked: { is_allowed: "is:false" },
-};
+function deviceFilter(kind: HomeIssueKind): Record<string, string> {
+  if (kind === "noneLive") {
+    return { radio: "silent" };
+  }
+  return (MESH_PROBLEMS as ReadonlyArray<string>).includes(kind) ? { problem: `has_any_of:${kind}` } : {};
+}
 
 /** Where the issue is dealt with. */
 function IssueLink({ issue, children }: { issue: HomeIssue; children: string }): ReactElement {
@@ -80,7 +80,7 @@ function IssueLink({ issue, children }: { issue: HomeIssue; children: string }):
         <Link
           to={routes.mesh}
           params={{ meshId: issue.meshId ?? "" }}
-          search={DEVICE_FILTERS[issue.kind] ?? {}}
+          search={deviceFilter(issue.kind)}
           hash={issue.devices.length ? "mesh-devices" : undefined}
           className={linkClass}
         >
@@ -137,26 +137,11 @@ export function OverviewPage(): ReactElement {
     })
     .sort((a, b) => meshTitle(a.mesh).localeCompare(meshTitle(b.mesh)));
 
+  const problemLabels = useMeshProblemLabels();
   const kindLabels = useMemo<Record<HomeIssueKind, string>>(
     () => ({
+      ...problemLabels,
       noneLive: formatMessage({ id: "page.overview.issue.noneLive", defaultMessage: "No device live" }),
-      gatewaysDown: formatMessage({
-        id: "page.meshes.detail.attention.gatewaysDown",
-        defaultMessage: "Gateways down",
-      }),
-      wentQuiet: formatMessage({
-        id: "page.meshes.detail.attention.wentQuiet",
-        defaultMessage: "Went quiet today",
-      }),
-      mismatched: formatMessage({
-        id: "page.meshes.detail.attention.mismatched",
-        defaultMessage: "Other protocol",
-      }),
-      offPreset: formatMessage({
-        id: "page.meshes.detail.attention.offPreset",
-        defaultMessage: "Other modem preset",
-      }),
-      blocked: formatMessage({ id: "page.meshes.detail.attention.blocked", defaultMessage: "Blocked" }),
       devicesFailed: formatMessage({
         id: "page.overview.issue.devicesFailed",
         defaultMessage: "Its devices didn't load",
@@ -180,7 +165,7 @@ export function OverviewPage(): ReactElement {
       }),
       exportFailed: formatMessage({ id: "page.overview.issue.exportFailed", defaultMessage: "Download failed" }),
     }),
-    [formatMessage],
+    [formatMessage, problemLabels],
   );
 
   const issueColumns = useMemo(
@@ -218,29 +203,7 @@ export function OverviewPage(): ReactElement {
         header: formatMessage({ id: "page.overview.columns.devices", defaultMessage: "Devices" }),
         size: 260,
         meta: { icon: RiRouterLine },
-        cell: ({ row: { original } }) =>
-          original.devices.length ? (
-            <span className="block truncate text-text-secondary">
-              {original.devices.slice(0, DEVICES_NAMED).map((device, index) => (
-                <span key={device.uuid}>
-                  {index > 0 ? ", " : null}
-                  <Link
-                    to={routes.device}
-                    params={{ deviceUuid: device.uuid }}
-                    className="rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                  >
-                    {deviceTitle(device)}
-                  </Link>
-                </span>
-              ))}
-              {original.devices.length > DEVICES_NAMED
-                ? ` ${formatMessage(
-                    { id: "page.meshes.detail.attention.more", defaultMessage: "and {count, number} more" },
-                    { count: original.devices.length - DEVICES_NAMED },
-                  )}`
-                : null}
-            </span>
-          ) : null,
+        cell: ({ row: { original } }) => (original.devices.length ? <DeviceNames devices={original.devices} /> : null),
       }),
     ],
     [formatMessage, kindLabels],

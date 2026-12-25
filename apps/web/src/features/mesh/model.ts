@@ -14,7 +14,11 @@ export function meshTitle(mesh: Pick<Mesh, "channel_id" | "label">): string {
   return mesh.label?.trim() || mesh.channel_id;
 }
 
-/** What on a mesh's fleet wants a look, worst first. Lists run from the most recently heard. */
+/** What can be wrong with a mesh's devices, worst first. Also the values of the page's `problem` filter. */
+export const MESH_PROBLEMS = ["gatewaysDown", "wentQuiet", "mismatched", "offPreset", "blocked", "longSilent"] as const;
+export type MeshProblem = (typeof MESH_PROBLEMS)[number];
+
+/** What on a mesh's fleet wants a look. Silent devices run from the most recently heard. */
 export type MeshAttention = {
   /** Allowed gateways past their publish interval: whatever only they hear goes missing. */
   gatewaysDown: Array<DeviceRead>;
@@ -29,7 +33,7 @@ export type MeshAttention = {
   /** Devices the owner rejected: their packets are dropped. */
   blocked: Array<DeviceRead>;
   /** Allowed nodes silent for over a day or never heard: on a public mesh, mostly nodes passing through. */
-  longSilent: number;
+  longSilent: Array<DeviceRead>;
 };
 
 const DAY_MS = 86_400_000;
@@ -59,7 +63,7 @@ export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAtte
       : [],
     usualPreset,
     blocked: devices.filter((device) => !device.is_allowed),
-    longSilent: silent.length - gatewaysDown.length - wentQuiet.length,
+    longSilent: silent.filter((device) => !device.is_gateway && now - heardAt(device) > DAY_MS),
   };
 }
 

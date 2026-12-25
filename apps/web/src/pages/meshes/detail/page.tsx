@@ -8,7 +8,7 @@ import { RiAddLine, RiCodeSSlashLine, RiRouterLine, RiTimeLine, RiUserStarLine }
 import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DeleteButton } from "@/components/delete-button";
@@ -48,14 +48,21 @@ import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-vari
 import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { StatsTabSkeleton } from "@/features/mesh-network/ui/stats-tab-skeleton";
-import { canEditMesh, meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
+import {
+  canEditMesh,
+  MESH_PROBLEMS,
+  meshAttention,
+  meshStatus,
+  meshTermsStanding,
+  meshTitle,
+} from "@/features/mesh/model";
+import type { MeshProblem } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
 import { MeshAccessLabel } from "@/features/mesh/ui/mesh-access-label";
 import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
-import type { DeviceFilter } from "@/features/mesh/ui/mesh-attention-panel";
 import { MeshComposition } from "@/features/mesh/ui/mesh-composition";
 import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
 import { MeshProtocolLabel } from "@/features/mesh/ui/mesh-protocol-label";
@@ -63,6 +70,7 @@ import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
 import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
+import { useMeshProblemLabels } from "@/features/mesh/use-mesh-problem-labels";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -143,7 +151,7 @@ export function MeshDetailPage(): ReactElement {
       }),
     [devices.data],
   );
-  const [mapRadio, setMapRadio] = useState<RadioFilter>("live");
+  const [mapRadio, setMapRadio] = useState<RadioFilter>("all");
   const live = useMemo(() => plotted.filter(({ device }) => isDeviceLive(device, now)), [plotted, now]);
   const mapCounts: Record<RadioFilter, number> = {
     all: plotted.length,
@@ -192,6 +200,7 @@ export function MeshDetailPage(): ReactElement {
   const filterLabels = useTranslatedFilterLabels();
   const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const variantOptions = useTelemetryVariantOptions();
+  const problemLabels = useMeshProblemLabels();
   // Same keys as the devices list, so a filtered URL reads the same on both pages.
   const specs = useMemo<Array<FilterSpec>>(
     () => [
@@ -234,23 +243,11 @@ export function MeshDetailPage(): ReactElement {
         ],
       },
       {
-        key: "protocol_mismatch",
-        urlKey: "protocol_mismatch",
-        label: formatMessage({ id: "page.meshes.detail.devices.filters.protocol", defaultMessage: "Protocol" }),
-        type: "select",
-        options: [
-          {
-            value: "false",
-            label: formatMessage({
-              id: "page.meshes.detail.devices.filters.protocolMesh",
-              defaultMessage: "The mesh's",
-            }),
-          },
-          {
-            value: "true",
-            label: formatMessage({ id: "page.meshes.detail.devices.filters.protocolOther", defaultMessage: "Another" }),
-          },
-        ],
+        key: "problem",
+        urlKey: "problem",
+        label: formatMessage({ id: "page.overview.columns.problem", defaultMessage: "Problem" }),
+        type: "multiselect",
+        options: MESH_PROBLEMS.map((value) => ({ value, label: problemLabels[value] })),
       },
       ...(variantOptions.length
         ? [
@@ -264,9 +261,19 @@ export function MeshDetailPage(): ReactElement {
           ]
         : []),
     ],
-    [variantOptions, formatMessage],
+    [variantOptions, problemLabels, formatMessage],
   );
   const filters = useSmartFilters({ specs });
+  const attention = useMemo(() => devices.data && meshAttention(devices.data, now), [devices.data, now]);
+  const problemsOf = useMemo(() => {
+    const kinds = new Map<string, Array<MeshProblem>>();
+    for (const kind of attention ? MESH_PROBLEMS : []) {
+      for (const { uuid } of attention?.[kind] ?? []) {
+        kinds.set(uuid, [...(kinds.get(uuid) ?? []), kind]);
+      }
+    }
+    return kinds;
+  }, [attention]);
   const ranked = useMemo<Array<DeviceRow>>(
     () => silentFirst(devices.data ?? [], now).map((device) => ({ ...device, live: isDeviceLive(device, now) })),
     [devices.data, now],
@@ -282,8 +289,8 @@ export function MeshDetailPage(): ReactElement {
             return String(device.is_gateway);
           case "is_allowed":
             return String(device.is_allowed);
-          case "protocol_mismatch":
-            return String(device.protocol_mismatch);
+          case "problem":
+            return problemsOf.get(device.uuid) ?? [];
           case "telemetry_variant":
             return device.telemetry_variant_ids;
           default:
@@ -293,17 +300,29 @@ export function MeshDetailPage(): ReactElement {
     ),
   );
   const shownDevices = byRadio[radio];
-  const showInTable = ({ radio: state = "all", ...filter }: DeviceFilter) => {
-    void setRadio(state);
-    filters.onChange(
-      createFilterQuery(
-        Object.entries(filter).map(([key, value]) =>
-          createFilterRule({ id: `url-${key}`, path: [key], operator: "is", value }),
-        ),
-      ),
-    );
-    document.getElementById("mesh-devices")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  const { onChange: setFilters } = filters;
+  const showInTable = useCallback(
+    (problem: MeshProblem) => {
+      void setRadio("all");
+      setFilters(
+        createFilterQuery([
+          createFilterRule({ id: "url-problem", path: ["problem"], operator: "has_any_of", value: [problem] }),
+        ]),
+      );
+      const table = document.getElementById("mesh-devices");
+      if (table) {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        table.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+        // A keyboard goes on from the list it asked for.
+        table.tabIndex = -1;
+        table.focus({ preventScroll: true });
+      }
+    },
+    [setFilters, setRadio],
+  );
+
+  /** Loading or some: a list that failed says so in the devices table, and an empty one there too. */
+  const hasDevices = devices.isPending || !!devices.data?.length;
 
   const columns = useMemo(
     () => [
@@ -494,24 +513,15 @@ export function MeshDetailPage(): ReactElement {
               })}
             </StatusCopy>
           ) : null}
-          <div className="grid gap-3 @4xl/page:grid-cols-3">
-            <MeshAttentionPanel
-              title={
-                // As tall as the full screen button across from it, so both panels start level.
-                <h2 className="flex items-center @4xl/page:min-h-9">
-                  {formatMessage({ id: "page.meshes.detail.attention.title", defaultMessage: "Needs attention" })}
-                </h2>
-              }
-              devices={devices.data}
-              now={now}
-              onShow={showInTable}
-            />
+          {hasDevices ? <MeshAttentionPanel attention={attention} onShow={showInTable} /> : null}
+          <StatsSection
+            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
+          >
+            <MeshOverviewKpis meshId={meshId} devices={devices.data} now={now} />
+          </StatsSection>
+          {hasDevices ? (
             <PanelFrame
-              title={
-                <span className="flex items-center @4xl/page:min-h-9">
-                  {formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
-                </span>
-              }
+              title={<h2>{formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}</h2>}
               action={
                 plotted.length ? (
                   <FullScreenDialog
@@ -521,15 +531,14 @@ export function MeshDetailPage(): ReactElement {
                   </FullScreenDialog>
                 ) : undefined
               }
-              className="@4xl/page:col-span-2"
               flush={plotted.length > 0 || devices.isPending}
             >
               {plotted.length ? (
                 // Remount on a filter change so the map fits the points it now shows.
-                <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="min-h-112 flex-1" />
+                <FleetMap key={shownRadio} points={mapPoints} controls={mapFilter} className="h-112" />
               ) : devices.isPending ? (
-                // Taller than the map by what the full screen button adds to the header, except where the title already leaves it room.
-                <SkeletonBlock className="min-h-116 flex-1 @4xl/page:min-h-112" />
+                // Taller than the map by what the full screen button adds to the header.
+                <SkeletonBlock className="h-116" />
               ) : (
                 <StatusCopy>
                   {formatMessage({
@@ -539,29 +548,13 @@ export function MeshDetailPage(): ReactElement {
                 </StatusCopy>
               )}
             </PanelFrame>
-          </div>
-          <StatsSection
-            title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
-          >
-            <MeshOverviewKpis meshId={meshId} devices={devices.data} />
-          </StatsSection>
-          {devices.isPending || devices.data?.length ? (
-            <StatsSection
-              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
-              description={formatMessage({
-                id: "page.meshes.detail.composition.description",
-                defaultMessage: "As each device last reported it.",
-              })}
-            >
-              <MeshComposition devices={devices.data} />
-            </StatsSection>
           ) : null}
           <ListFrame
             id="mesh-devices"
             heading="h2"
             title={formatMessage({ id: "page.meshes.detail.devices.title", defaultMessage: "Devices" })}
             toolbar={
-              devices.isPending || devices.data?.length ? (
+              hasDevices ? (
                 <>
                   <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
                   <DeviceRadioFilter
@@ -613,7 +606,7 @@ export function MeshDetailPage(): ReactElement {
             <LoadError query={devices} className="px-5 py-4">
               {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
             </LoadError>
-            {devices.isPending || devices.data?.length ? (
+            {hasDevices ? (
               <DataTable
                 id="mesh-devices"
                 data={devices.data && shownDevices}
@@ -644,6 +637,17 @@ export function MeshDetailPage(): ReactElement {
               </div>
             ) : null}
           </ListFrame>
+          {hasDevices ? (
+            <StatsSection
+              title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
+              description={formatMessage({
+                id: "page.meshes.detail.composition.description",
+                defaultMessage: "As each device last reported it.",
+              })}
+            >
+              <MeshComposition devices={devices.data} />
+            </StatsSection>
+          ) : null}
         </TabsContent>
         <TabsContent data-page-tab value="traffic" className="mt-6">
           <Suspense

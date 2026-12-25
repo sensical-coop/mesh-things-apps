@@ -340,7 +340,7 @@ test("a mesh whose key the caller can't see offers no channel key", async () => 
   expect(screen.queryByRole("button", { name: "Channel key" })).toBeNull();
 });
 
-test("Show in table narrows the devices to the gateways that are down", async () => {
+test("a problem lists its devices, and only those", async () => {
   const own = mesh();
   serve(ME, [own]);
   serveDetail(own, [
@@ -365,21 +365,36 @@ test("Show in table narrows the devices to the gateways that are down", async ()
   const { router } = renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
-  await screen.findByRole("heading", { name: "Gateways down" });
-  const table = screen.getByRole("grid");
+  const row = await screen.findByRole("button", { name: "Gateways down" });
+  const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
+  // The count of the last 24 hours agrees with the problem above it.
+  expect(await screen.findByText("1 of 2 gateways live")).toBeTruthy();
   expect(within(table).getByText("Roof sensor")).toBeTruthy();
 
-  await user.click(screen.getByRole("button", { name: "Show in table" }));
+  // Whatever the table was narrowed to before, the row's devices are what it shows.
+  await user.click(screen.getByRole("tab", { name: /Live ?2/ }));
+  await user.click(row);
 
   // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
   await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
-  await waitFor(() => expect(router.state.location.search).toEqual({ is_gateway: "is:true", radio: "silent" }));
+  await waitFor(() => expect(router.state.location.search).toEqual({ problem: "has_any_of:gatewaysDown" }));
 
-  // The radio state is the tab beside the filters, whose counts follow them once the debounce passes.
-  expect(screen.getByRole("tab", { name: /Silent ?1/ }).getAttribute("aria-selected")).toBe("true");
-  await user.click(await screen.findByRole("tab", { name: /All ?2/ }));
-  expect(await within(table).findByText("Barn gateway")).toBeTruthy();
-  expect(within(table).queryByText("Roof sensor")).toBeNull();
+  // The radio state is the tab beside the filters, whose counts follow them.
+  expect(await screen.findByRole("tab", { name: /All ?1/, selected: true })).toBeTruthy();
+});
+
+test("devices that don't load are said to have failed once, with no verdict on the mesh", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own);
+  server.use(
+    http.get(`${API}/meshes/:id/devices`, () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 })),
+  );
+  renderApp(`/console/meshes/${own.id}`);
+
+  expect(await screen.findByText("Devices didn't load.")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Needs attention" })).toBeNull();
+  expect(screen.queryByText(/Register coordinates/)).toBeNull();
 });

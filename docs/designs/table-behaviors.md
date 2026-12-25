@@ -126,6 +126,7 @@ Status and reason columns that show a translated label keep sorting by the API v
 | -------------------- | --------------------------------------------------------------------------------------- |
 | `devices`            | device 240, firmware_version 130, last_seen 220, open 80                                |
 | `mesh-devices`       | device 240, firmware_version 130, last_seen 220, actions 80                             |
+| `mesh-problems`      | problem 230, devices 340, meaning 340                                                   |
 | `meshes`             | label 240, devices 140, open 80                                                         |
 | `sources`            | label 200, server 220, topic 220, terms 280, meshes 120, actions 80                     |
 | `sinks`              | label 200, streams 200, connections 160, terms 280, actions 80                          |
