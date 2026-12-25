@@ -78,11 +78,11 @@ La detección de ausencia no se configura por canal. Se activa con `absence_dete
 | `ordering`                                                               | `name`, `last_seen`, `node_id` o `created_at`, varios separados por comas, `-` para orden descendente. Por defecto, `name`.         |
 | `limit`, `offset`                                                        | Una página de hasta 500 dispositivos.                                                                                               |
 
-Sin `limit`, la respuesta es la lista completa. Con él, la respuesta es una página: `results`, el total `count` tras los filtros, y los enlaces `next` y `previous` a las páginas vecinas. Los dispositivos con el mismo valor de orden llegan siempre en el mismo orden, así que las páginas nunca se solapan.
+Sin `limit`, la respuesta es la lista completa. Con él, la respuesta es una página: `results`, el total `count` tras los filtros, y los enlaces `next` y `previous` a las páginas vecinas. Los dispositivos con el mismo valor de orden llegan siempre en el mismo orden, así que dos páginas seguidas no repiten ningún dispositivo mientras la lista no cambie. Si se añaden o se eliminan dispositivos entre dos peticiones, una página puede repetir u omitir alguno.
 
-`name` ordena por el nombre que muestra la consola: el nombre del dispositivo o, si no tiene, su etiqueta. `last_seen` usa cuándo se descubrió un dispositivo mientras no se haya vuelto a oír. Un identificador mal formado o un orden desconocido se rechazan indicando el parámetro; los parámetros que la lista no conoce se ignoran.
+`name` ordena por el nombre que muestra la consola: el nombre del dispositivo o, si no tiene, su etiqueta. `last_seen` usa cuándo se descubrió un dispositivo mientras no se haya vuelto a oír. Los dispositivos sin valor para el criterio de orden van al final en ambos sentidos. `archive_enabled` solo encuentra dispositivos de las mallas propias, porque no se muestra si el dispositivo de otro propietario está archivado. Un identificador mal formado o un orden desconocido se rechazan indicando el parámetro; los parámetros que la lista no conoce se ignoran.
 
-`GET /meshes/{id}/devices` devuelve siempre todos los dispositivos de la malla, para los mapas, y admite los tres filtros `telemetry_variant`.
+`GET /meshes/{id}/devices` no se pagina: devuelve todos los dispositivos visibles de la malla, para los mapas, y admite los tres filtros `telemetry_variant`.
 
 ## Archivo
 
