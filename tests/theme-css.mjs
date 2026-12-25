@@ -18,7 +18,6 @@ const SELECTORS = {
   light: BASE,
   dark: [...BASE, ".dark"],
   console: [...BASE, CONSOLE, ":root:not(.dark):has([data-console-shell])"],
-  "console-dark": [...BASE, ".dark", CONSOLE, ".dark:has([data-console-shell])"],
 };
 
 /** `--name: value` pairs of the top-level rules whose selector is listed; nested blocks (@media) are skipped. */

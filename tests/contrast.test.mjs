@@ -35,10 +35,9 @@ const PAIRS = [
 ];
 
 for (const [name, resolve] of Object.entries(THEMES)) {
-  // Only the console has the grey rail, which carries navigation labels and section titles.
-  const rail = name.startsWith("console")
-    ? ["text-primary", "text-secondary", "text-tertiary"].map((fg) => [fg, "rail", 4.5])
-    : [];
+  // The console's rail carries navigation labels and section titles; the public pages have none in light.
+  const rail =
+    name !== "light" ? ["text-primary", "text-secondary", "text-tertiary"].map((fg) => [fg, "rail", 4.5]) : [];
   test(`${name} theme tokens meet WCAG AA contrast`, () => {
     const token = (key) => color(resolve(key.startsWith("--") ? key : `--color-${key}`));
     const plate = token("background-primary-default");
