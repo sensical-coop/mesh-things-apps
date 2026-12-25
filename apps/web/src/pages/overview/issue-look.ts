@@ -26,7 +26,11 @@ export const ISSUE_ICONS: Record<HomeIssueKind, RemixiconComponentType> = {
 };
 
 /** By severity. */
-export const ISSUE_TEXT = ["text-status-rose-text", "text-status-orange-text", "text-text-secondary"] as const;
+export const ISSUE_TEXT = [
+  "text-status-rose-text [&>svg]:text-accent-500",
+  "text-status-orange-text",
+  "text-text-secondary",
+] as const;
 
 /** Whether to say since when: always for silence, where no date means never heard. */
 export function hasTime({ at, kind }: HomeIssue): boolean {

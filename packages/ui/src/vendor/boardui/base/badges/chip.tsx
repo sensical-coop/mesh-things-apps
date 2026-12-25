@@ -15,7 +15,7 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *
  * Status pairs are semantic so the same component follows both Figma modes:
  *   lime    light 200/800 · dark 950 @ 60% / 500
- *   rose    light 200/800 · dark 950 @ 60% / 400 (oa.css: 500 is under 4.5:1 there)
+ *   rose    the same pair as accent (oa.css): what is wrong wears the brand's coral
  *   yellow  light 200/800 · dark 950 @ 60% / 500
  *   accent  OA coral tint + deep coral text (oa.css; mesh nodes)
  *   orange  light 200/800 · dark 950 @ 60% / 400 (manually set device location)

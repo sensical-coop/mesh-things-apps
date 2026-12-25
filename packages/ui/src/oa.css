@@ -49,6 +49,10 @@
   /* Accent status chip: the coral as a tint, like the other status pairs. */
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 16%, transparent);
   --color-status-accent-text: var(--color-accent-600);
+
+  /* What is wrong wears the brand's coral too, in place of BoardUI's crimson: never a second red. */
+  --color-status-rose-background: var(--color-status-accent-background);
+  --color-status-rose-text: var(--color-status-accent-text);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 8%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 12%, transparent);
@@ -112,7 +116,8 @@
   --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
   --color-status-accent-text: var(--oa-primary-text);
-  --color-status-rose-text: var(--color-rose-400);
+  --color-status-rose-background: var(--color-status-accent-background);
+  --color-status-rose-text: var(--color-status-accent-text);
   --color-chart-1: var(--oa-primary);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 12%, transparent);

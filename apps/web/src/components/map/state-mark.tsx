@@ -26,7 +26,7 @@ export function DeviceStateMark({
         className={cx(
           "relative size-full",
           shape,
-          live ? "bg-status-lime-text" : "border-3 border-status-rose-text bg-background-primary-default",
+          live ? "bg-status-lime-text" : "border-3 border-accent-500 bg-background-primary-default",
         )}
       />
     </span>

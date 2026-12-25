@@ -17,7 +17,7 @@ const alertVariants = cva(
       variant: {
         // House restyle: a flat tint of the status chips' colours, in place of the kit's own tokens.
         default: "bg-background-secondary-default [&>svg]:text-text-secondary",
-        destructive: "border-status-rose-text/40 bg-status-rose-background/30 [&>:not([data-slot=alert-description])]:text-status-rose-text",
+        destructive: "border-accent-500/40 bg-status-rose-background/60 [&>:not([data-slot=alert-description])]:text-status-rose-text [&>svg:not([data-slot])]:text-accent-500",
         warning: "border-status-orange-text/40 bg-status-orange-background/30 [&>:not([data-slot=alert-description])]:text-status-orange-text",
         caution:
           "border-warning-border bg-warning-background [&>:not([data-slot=alert-description])]:text-status-yellow-text",
