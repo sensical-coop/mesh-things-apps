@@ -24,6 +24,7 @@ import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpi
 import { DeviceTrackFrame } from "@/features/mesh-network/ui/device-track-frame";
 import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
 import { StatsRangeBar } from "@/features/mesh-network/ui/stats-range-bar";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshQuery } from "@/features/mesh/queries";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
@@ -37,6 +38,7 @@ import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { COMPUTED_GROUP } from "./device-detail";
 import type { ChartChannelGroup, LatestKpiGroup } from "./device-detail";
 import { DeviceProcessingTab } from "./device-processing-tab";
+import { DeviceStatusKpis } from "./device-status-kpis";
 import { DeviceStatusTab } from "./device-status-tab";
 
 const DEVICE_TABS = ["overview", "processing", "network"] as const;
@@ -235,7 +237,7 @@ export function DeviceDetailPage(): ReactElement {
             />
           </div>
         ) : null}
-        <TabsList className="mt-6 p-1">
+        <TabsList className="mt-6 p-0">
           <TabsTrigger value="overview" className="px-4 py-1.5 text-body-medium">
             {formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" })}
           </TabsTrigger>
@@ -247,6 +249,15 @@ export function DeviceDetailPage(): ReactElement {
           </TabsTrigger>
         </TabsList>
         <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-6">
+          <StatsSection
+            title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}
+          >
+            <DeviceStatusKpis
+              device={device.data}
+              quality={quality.data}
+              pending={device.isPending || quality.isPending}
+            />
+          </StatsSection>
           <DeviceDashboardTab
             deviceUuid={deviceUuid}
             device={device.data}

@@ -549,7 +549,7 @@ export function MeshDetailPage(): ReactElement {
           }
         }}
       >
-        <TabsList className="p-1">
+        <TabsList className="p-0">
           <TabsTrigger value="overview" className="px-2 py-1.5 text-body-medium @md/page:px-4">
             {formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" })}
           </TabsTrigger>
