@@ -1,7 +1,7 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { StateLabel } from "@/components/state-label";
+import { StatusBadge } from "@/components/status-badge";
 
 export type PostprocessingStateLabelProps = {
   postprocessing: Pick<DevicePostprocessing, "is_enabled" | "problems">;
@@ -12,16 +12,18 @@ export function PostprocessingStateLabel({ postprocessing }: PostprocessingState
   const { formatMessage } = useIntl();
   if (postprocessing.is_enabled) {
     return (
-      <StateLabel tone="success">
+      <StatusBadge tone="success">
         {formatMessage({ id: "feature.postprocessing.state.running", defaultMessage: "Running" })}
-      </StateLabel>
+      </StatusBadge>
     );
   }
   return postprocessing.problems.length ? (
-    <StateLabel tone="warning">
+    <StatusBadge tone="warning">
       {formatMessage({ id: "feature.postprocessing.state.incomplete", defaultMessage: "Needs setup" })}
-    </StateLabel>
+    </StatusBadge>
   ) : (
-    <StateLabel>{formatMessage({ id: "feature.postprocessing.state.stopped", defaultMessage: "Stopped" })}</StateLabel>
+    <StatusBadge>
+      {formatMessage({ id: "feature.postprocessing.state.stopped", defaultMessage: "Stopped" })}
+    </StatusBadge>
   );
 }

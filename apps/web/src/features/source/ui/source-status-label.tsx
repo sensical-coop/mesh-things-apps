@@ -1,7 +1,7 @@
 import { SourceStatus } from "@mtt/domain/source/status";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { StateLabel } from "@/components/state-label";
+import { StatusBadge } from "@/components/status-badge";
 
 export type SourceStatusLabelProps = {
   /** The bridge's status as the API reports it: connected, disconnected, paused, or unknown. */
@@ -30,5 +30,5 @@ export function SourceStatusLabel({ status }: SourceStatusLabelProps): ReactElem
         tone: undefined,
         label: formatMessage({ id: "feature.source.status.unknown", defaultMessage: "Unknown" }),
       };
-  return <StateLabel tone={shown.tone}>{shown.label}</StateLabel>;
+  return <StatusBadge tone={shown.tone}>{shown.label}</StatusBadge>;
 }

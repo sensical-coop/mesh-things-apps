@@ -9,7 +9,6 @@ import {
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useRelative } from "@/hooks/use-relative";
 import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
 
@@ -18,10 +17,9 @@ export function useStatsRange() {
   return useQueryState("range", parseAsStringLiteral(MESH_STATS_RANGES).withDefault("24h"));
 }
 
-/** A tab's one-line scope, with when its figures were computed and the range picker on its right. */
-export function StatsRangeBar({ description, updatedAt }: { description: string; updatedAt?: string }): ReactElement {
+/** A tab's one-line scope, with the range picker on its right. */
+export function StatsRangeBar({ description }: { description: string }): ReactElement {
   const { formatMessage } = useIntl();
-  const updated = useRelative(updatedAt ?? null);
   const [range, setRange] = useStatsRange();
   const labels: Record<MeshStatsRange, string> = {
     "1h": formatMessage({ id: "page.meshes.detail.network.range.1h", defaultMessage: "Last hour" }),
@@ -32,38 +30,28 @@ export function StatsRangeBar({ description, updatedAt }: { description: string;
   return (
     <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
       <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
-      <div className="flex shrink-0 items-center gap-3">
-        {updated ? (
-          <span className="text-caption-1-regular text-text-tertiary">
-            {formatMessage(
-              { id: "page.meshes.detail.network.updated", defaultMessage: "Updated {when}" },
-              { when: updated },
-            )}
-          </span>
-        ) : null}
-        <Select
-          items={MESH_STATS_RANGES.map((value) => ({ value, label: labels[value] }))}
-          value={range}
-          onValueChange={(value) => void setRange(value)}
+      <Select
+        items={MESH_STATS_RANGES.map((value) => ({ value, label: labels[value] }))}
+        value={range}
+        onValueChange={(value) => void setRange(value)}
+      >
+        <SelectTrigger
+          size="sm"
+          className="shrink-0"
+          aria-label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
         >
-          <SelectTrigger
-            size="sm"
-            className="shrink-0"
-            aria-label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
-          >
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            <SelectGroup>
-              {MESH_STATS_RANGES.map((value) => (
-                <SelectItem key={value} value={value}>
-                  {labels[value]}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-      </div>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent alignItemWithTrigger={false}>
+          <SelectGroup>
+            {MESH_STATS_RANGES.map((value) => (
+              <SelectItem key={value} value={value}>
+                {labels[value]}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
     </div>
   );
 }

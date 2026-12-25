@@ -16,7 +16,7 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *   State    = Default | Hover | Active | Disabled        (CSS pseudo)
  *   OnlyIcon = false   | true
  *
- * Sizing (Medium from Figma; Small and Xs raised for legibility, two heights in all):
+ * Sizing (Medium from Figma; Small and Xs raised for legibility):
  *
  *                       Medium                    Small                     Xs
  *   container          h=36, p=8,   r=10         h=36, px=10, r=8          h=32, px=8, r=8
@@ -27,7 +27,8 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  *   icon-only square    36×36 (content-derived)   36×36 (forced size)      32×32 (forced size)
  *
  * Page and panel actions are 36 tall (Medium, Small); a table row's actions
- * and the table's toolbar are 32 (Xs), so a row stays compact.
+ * and the table's toolbar are 32 (Xs), so a row stays compact. House addition:
+ * a notice's action is 28 (2xs), so it doesn't outweigh its text.
  *
  * Icons are rendered by the component itself via the `leadingIcon` /
  * `trailingIcon` props so the consumer can't pass the wrong size. Pass
@@ -40,8 +41,8 @@ import { cx, sortCx } from "@mtt/ui/utils/cx";
  * `variant` to avoid the clash.
  */
 
-type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
-type ButtonSize = "medium" | "small" | "xs";
+type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "tonal";
+type ButtonSize = "medium" | "small" | "xs" | "2xs";
 
 type IconComponent = ComponentType<{
   className?: string;
@@ -84,6 +85,7 @@ const styles = sortCx({
     medium: "h-9 rounded-2lg p-2 text-body-medium",
     small:  "h-9 rounded-lg px-2.5 text-body-medium",
     xs:     "h-8 rounded-lg px-2 text-body-2-medium",
+    "2xs":  "h-7 rounded-lg px-2 text-caption-1-medium",
   },
 
   // Icon-only override:
@@ -93,18 +95,21 @@ const styles = sortCx({
     medium: "",
     small:  "size-9 p-0",      // 36×36
     xs:     "size-8 p-0",      // 32×32
+    "2xs":  "size-7 p-0",      // 28×28
   },
 
   icon: {
     medium: "size-5 shrink-0",        // 20px
     small:  "size-[18px] shrink-0",   // 18px
     xs:     "size-4 shrink-0",        // 16px
+    "2xs":  "size-3.5 shrink-0",      // 14px
   },
 
   label: {
     medium: "inline-flex items-center justify-center px-1 shrink-0",    // px=4
     small:  "inline-flex items-center justify-center px-0.5 shrink-0",  // px=2
     xs:     "inline-flex items-center justify-center px-0.5 shrink-0",  // px=2
+    "2xs":  "inline-flex items-center justify-center px-0.5 shrink-0",  // px=2
   },
 
   variant: {
@@ -125,6 +130,11 @@ const styles = sortCx({
       "active:bg-background-primary-active active:border-border-button-active",
       "disabled:bg-background-primary-disabled disabled:border-border-button-default disabled:text-text-tertiary disabled:shadow-none",
       "aria-disabled:bg-background-primary-disabled aria-disabled:border-border-button-default aria-disabled:text-text-tertiary aria-disabled:shadow-none",
+    ].join(" "),
+    // House addition: for a coloured surface. It takes the text colour around it.
+    tonal: [
+      "bg-current/10 text-inherit hover:bg-current/15 active:bg-current/20",
+      "disabled:opacity-50 aria-disabled:opacity-50",
     ].join(" "),
     ghost: [
       "bg-button-ghost-background text-button-ghost-foreground",

@@ -1,4 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils/cx";
 import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -9,7 +10,7 @@ import { SkeletonBlock } from "@/components/skeleton-block";
 import { isDeviceLive } from "@/features/device/model";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { newDevices, stackedTraffic } from "../model";
+import { newDevices, receptionPoints } from "../model";
 import { useMeshStatsQuery } from "../queries";
 
 const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
@@ -19,11 +20,14 @@ export function MeshOverviewKpis({
   meshId,
   devices,
   now,
+  column = false,
 }: {
   meshId: string;
   devices: Array<DeviceRead> | undefined;
   /** When the devices arrived. */
   now: number;
+  /** Stacks the figures on a wide page, for the map that then sits on their right. */
+  column?: boolean;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
@@ -44,7 +48,13 @@ export function MeshOverviewKpis({
   });
 
   return (
-    <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
+    <div
+      className={cx(
+        "oa-arrive grid gap-3 @md/page:grid-cols-2",
+        column ? "@5xl/page:grid-cols-1" : "@min-[57rem]/page:grid-cols-4",
+      )}
+      role="group"
+    >
       <Kpi
         className={kpiPlateClass}
         icon={RiNodeTree}
@@ -94,11 +104,7 @@ export function MeshOverviewKpis({
         chart={
           data ? (
             <Sparkline
-              // Every kind summed into the one `other` column.
-              points={stackedTraffic(data.traffic, 0, parseWindowMs(data.window)).rows.map((row) => ({
-                time: String(row.time),
-                value: row.other ?? 0,
-              }))}
+              points={receptionPoints(data.traffic, parseWindowMs(data.window))}
               label={receptionsLabel}
               windowMs={parseWindowMs(data.window)}
             />

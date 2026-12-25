@@ -3,7 +3,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh as meshFixture, serveShell } from "./fixtures-data.ts";
+import { device, mesh as meshFixture, meshStats, serveShell } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -293,36 +293,7 @@ function serveDetail(own: Mesh, devices: Array<DeviceRead> = []) {
     http.get(`${API}/meshes/${own.id}/devices`, () => HttpResponse.json(devices)),
     http.get(`${API}/meshes/${own.id}/links`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${own.id}/traceroutes`, () => HttpResponse.json([])),
-    http.get(`${API}/readings/meshes/${own.id}/stats`, () =>
-      HttpResponse.json({
-        mesh_id: own.id,
-        range: "24h",
-        window: "15m",
-        activity_window: "1h",
-        hourly_start: "2026-01-01T00:00:00Z",
-        generated_at: "2026-01-02T00:00:00Z",
-        summary: {
-          active_nodes: 0,
-          bytes: 0,
-          channel_utilization_mean: null,
-          channel_utilization_peak: null,
-          decoded_packets: 0,
-          packets: 0,
-          receptions: 0,
-          receptions_per_packet: null,
-          rejected_packets: 0,
-        },
-        traffic: [],
-        airtime: [],
-        nodes: [],
-        gateways: [],
-        hops: [],
-        signal: { snr: [], rssi: [] },
-        gateway_pairs: [],
-        relays: [],
-        activity: { nodes: [], gateways: [] },
-      }),
-    ),
+    http.get(`${API}/readings/meshes/${own.id}/stats`, () => HttpResponse.json(meshStats(own.id))),
   );
 }
 
@@ -355,7 +326,7 @@ test("a mesh whose key the caller can't see offers no channel key", async () => 
   expect(screen.queryByRole("button", { name: "Channel key" })).toBeNull();
 });
 
-test("a problem lists its devices, and only those", async () => {
+test("a problem opens the Devices tab with its devices, and only those", async () => {
   const own = mesh();
   serve(ME, [own]);
   serveDetail(own, [
@@ -380,21 +351,26 @@ test("a problem lists its devices, and only those", async () => {
   const { router } = renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
-  const row = await screen.findByRole("button", { name: "Gateways down" });
-  const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
+  await screen.findByRole("button", { name: "Show devices: Gateways down" });
   // The count of the last 24 hours agrees with the problem above it.
   expect(await screen.findByText("1 of 2 gateways live")).toBeTruthy();
-  expect(within(table).getByText("Roof sensor")).toBeTruthy();
+  expect(document.getElementById("mesh-devices")).toBeNull();
 
   // Whatever the table was narrowed to before, the row's devices are what it shows.
-  await user.click(screen.getByRole("tab", { name: /Live ?2/ }));
-  await user.click(row);
+  await user.click(screen.getByRole("tab", { name: "Devices" }));
+  await user.click(await screen.findByRole("tab", { name: /Live ?2/ }));
+  await user.click(screen.getByRole("tab", { name: "Overview" }));
+  await user.click(await screen.findByRole("button", { name: "Show devices: Gateways down" }));
+  await waitFor(() => expect(document.activeElement?.id).toBe("mesh-devices"));
+  const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
 
   // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
   await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
-  await waitFor(() => expect(router.state.location.search).toEqual({ problem: "has_any_of:gatewaysDown" }));
+  await waitFor(() =>
+    expect(router.state.location.search).toEqual({ tab: "devices", problem: "has_any_of:gatewaysDown" }),
+  );
 
   // The radio state is the tab beside the filters, whose counts follow them.
   expect(await screen.findByRole("tab", { name: /All ?1/, selected: true })).toBeTruthy();
@@ -410,6 +386,46 @@ test("devices that don't load are said to have failed once, with no verdict on t
   renderApp(`/console/meshes/${own.id}`);
 
   expect(await screen.findByText("Devices didn't load.")).toBeTruthy();
-  expect(screen.queryByRole("heading", { name: "Needs attention" })).toBeNull();
+  expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
   expect(screen.queryByText(/Register coordinates/)).toBeNull();
+
+  await userEvent.setup().click(screen.getByRole("tab", { name: "Devices" }));
+  await waitFor(() => expect(document.getElementById("mesh-devices")).toBeTruthy());
+  expect(screen.queryByText("Gateways down")).toBeNull();
+});
+
+test("the Devices tab counts its devices as the table's filters do", async () => {
+  const own = mesh();
+  const now = new Date().toISOString();
+  const seen = (id: number, overrides: Partial<DeviceRead>) =>
+    device({ uuid: `20000000-0000-4000-8000-00000000000${id}`, node_id: 100 + id, mesh_id: own.id, ...overrides });
+  serve(ME, [own]);
+  serveDetail(own, [
+    seen(1, { last_seen: now }),
+    seen(2, { last_seen: now, is_gateway: true }),
+    seen(3, { last_seen: null, is_gateway: true }),
+    seen(4, { last_seen: "2026-01-01T00:00:00Z", is_allowed: false }),
+    seen(5, { last_seen: new Date(Date.now() - 12 * 3_600_000).toISOString(), publish_interval_seconds: 60 }),
+  ]);
+  renderApp(`/console/meshes/${own.id}?tab=devices`);
+
+  // The overview stays mounted, hidden, with some of the same words.
+  const panel = await screen.findByRole("tabpanel", { name: "Devices" });
+  const kpi = async (hint: string) => (await within(panel).findByText(hint)).parentElement?.textContent;
+  expect(await kpi("of 5 devices")).toMatch(/^Live2/);
+  // The device never heard and the one of January; the third went silent today.
+  expect(await kpi("2 for over a day")).toMatch(/^Silent3/);
+  expect(await kpi("of 2 gateways")).toMatch(/^Gateways down1/);
+  expect(await kpi("Their packets are dropped.")).toMatch(/^Blocked1/);
+  expect(screen.getByRole("tab", { name: /Live ?2/ })).toBeTruthy();
+  expect(screen.getByRole("tab", { name: /Silent ?3/ })).toBeTruthy();
+});
+
+test("a mesh with no devices says so on the overview", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own);
+  renderApp(`/console/meshes/${own.id}`);
+
+  expect(await screen.findByText("Register a node or gateway to start decoding traffic.")).toBeTruthy();
 });

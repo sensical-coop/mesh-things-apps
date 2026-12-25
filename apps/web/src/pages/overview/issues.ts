@@ -40,6 +40,11 @@ export type HomeIssue = {
   format?: Export["format"];
 };
 
+/** Whether it is about how a mesh of the caller's is doing. A download can fail on anyone's, and says nothing of the mesh. */
+export function isMeshIssue(issue: HomeIssue): boolean {
+  return issue.meshId !== undefined && issue.kind !== "exportFailed";
+}
+
 /** `devices` is undefined for a mesh whose list didn't load; `now` is when it last did. */
 export type Fleet = { mesh: Mesh; devices: Array<DeviceRead> | undefined; now: number };
 

@@ -3,7 +3,7 @@ import { isSilent } from "@mtt/domain/shared/silence";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
-import { StateLabel } from "@/components/state-label";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { COMPUTED_GROUP, moduleAnchorId } from "./device-detail";
 
 export type DeviceModuleStripProps = {
@@ -55,18 +55,14 @@ export function DeviceModuleStrip({ sections, modules, device }: DeviceModuleStr
                     <span className="text-caption-1-regular text-text-secondary">
                       <RelativeTime iso={last.last_seen} />
                     </span>
-                    {isSilent(
-                      last.last_seen,
-                      device?.reading_interval_seconds ?? last.telemetry_variant.default_reading_interval_seconds,
-                    ) ? (
-                      <StateLabel tone="error">
-                        {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
-                      </StateLabel>
-                    ) : (
-                      <StateLabel tone="success">
-                        {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
-                      </StateLabel>
-                    )}
+                    <LiveLabel
+                      live={
+                        !isSilent(
+                          last.last_seen,
+                          device?.reading_interval_seconds ?? last.telemetry_variant.default_reading_interval_seconds,
+                        )
+                      }
+                    />
                   </>
                 ) : null}
               </button>

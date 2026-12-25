@@ -17,7 +17,7 @@ export type MeshProtocolNoticeProps = {
 export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolNoticeProps): ReactElement | null {
   const { formatMessage, formatDate } = useIntl();
   const action = onChange ? (
-    <Button type="button" size="small" onClick={onChange}>
+    <Button type="button" size="2xs" variant="tonal" onClick={onChange}>
       {formatMessage({ id: "feature.mesh.protocolNotice.change", defaultMessage: "Change protocol" })}
     </Button>
   ) : undefined;

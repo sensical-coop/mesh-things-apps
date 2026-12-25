@@ -1,18 +1,24 @@
 import type { MeasurementTypeRead } from "@mtt/contracts";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
+import { formatNodeId } from "@mtt/domain/device/NodeId";
+import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
+import { RiDashboardLine, RiFlowChart, RiSignalTowerLine } from "@remixicon/react";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DetailHeader } from "@/components/detail-header";
+import { DetailItem } from "@/components/detail-item";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
-import { RefreshedHint } from "@/components/refreshed-hint";
+import { PageTabs } from "@/components/page-tabs";
+import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonText } from "@/components/skeleton-text";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
-import { deviceTitle } from "@/features/device/model";
+import { deviceLastSeen, deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
+import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
 import { DeviceRoleLabel } from "@/features/device/ui/role-label";
@@ -24,6 +30,7 @@ import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpi
 import { DeviceTrackFrame } from "@/features/mesh-network/ui/device-track-frame";
 import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
 import { StatsRangeBar } from "@/features/mesh-network/ui/stats-range-bar";
+import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshQuery } from "@/features/mesh/queries";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
@@ -31,12 +38,12 @@ import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuer
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { isNotFoundError } from "@/lib/not-found";
-import { changeTab } from "@/lib/page-transition";
 import { href, routes } from "@/router";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
 import { COMPUTED_GROUP } from "./device-detail";
 import type { ChartChannelGroup, LatestKpiGroup } from "./device-detail";
 import { DeviceProcessingTab } from "./device-processing-tab";
+import { DeviceStatusKpis } from "./device-status-kpis";
 import { DeviceStatusTab } from "./device-status-tab";
 
 const DEVICE_TABS = ["overview", "processing", "network"] as const;
@@ -181,41 +188,22 @@ export function DeviceDetailPage(): ReactElement {
           onClose={() => setMeshEditOpen(false)}
         />
       ) : null}
-      <Tabs
-        className="flex flex-col gap-0"
-        value={tab}
-        onValueChange={(value) => {
-          const next = DEVICE_TABS.find((name) => name === value);
-          if (next) {
-            changeTab(DEVICE_TABS, tab, next, () => void setTab(next));
-          }
-        }}
-      >
-        <div className="flex min-w-0 flex-col gap-3 @lg/page:flex-row @lg/page:items-end @lg/page:justify-between">
-          <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex flex-wrap items-center gap-x-2 text-caption-1-regular text-text-secondary">
-              {mesh.data ? (
-                <Link to={routes.mesh} params={{ meshId: mesh.data.id }} className="hover:text-text-primary">
-                  {meshTitle(mesh.data)}
-                </Link>
-              ) : mesh.isPending && !device.error ? (
-                <span>
-                  <SkeletonText className="w-32" />
-                </span>
-              ) : null}
-              <RefreshedHint at={latest.dataUpdatedAt} />
-            </div>
-            <div className="flex min-w-0 flex-wrap items-center gap-2">
-              <h1 className="min-w-0 text-title-2-semibold text-balance wrap-break-word text-text-primary">
-                {title ?? <SkeletonText className="w-48" />}
-              </h1>
-              {device.data ? <DeviceSilentLabel device={device.data} /> : null}
-              {device.data ? <DeviceRoleLabel device={device.data} /> : null}
-              {device.data ? <DeviceProtocolBadge device={device.data} /> : null}
-            </div>
-          </div>
-          {device.data && canEdit ? (
-            <div className="flex shrink-0 flex-wrap gap-2 @lg/page:-my-1.25">
+      <DetailHeader
+        title={title}
+        badges={
+          device.data ? (
+            <>
+              <DeviceSilentLabel device={device.data} />
+              <DeviceRoleLabel device={device.data} />
+              <DeviceAllowedLabel allowed={device.data.is_allowed} />
+              <DeviceProtocolBadge device={device.data} />
+            </>
+          ) : null
+        }
+        refreshedAt={latest.dataUpdatedAt}
+        actions={
+          device.data && canEdit ? (
+            <>
               <DeviceCsvButton device={device.data} />
               <SettingsButton
                 size="small"
@@ -223,30 +211,94 @@ export function DeviceDetailPage(): ReactElement {
                 label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
                 onClick={() => setSettingsOpen(true)}
               />
-            </div>
-          ) : null}
-        </div>
-        {device.data ? (
-          // The notice renders nothing on a matching protocol; don't leave its margin behind.
-          <div className="mt-6 empty:hidden">
-            <DeviceProtocolNotice
-              device={device.data}
-              onChangeMesh={canEdit ? () => setMeshEditOpen(true) : undefined}
+            </>
+          ) : null
+        }
+      >
+        {device.error ? null : (
+          <>
+            <DetailItem
+              label={formatMessage({ id: "page.devices.detail.identity.lastSeen", defaultMessage: "Last seen" })}
+              value={
+                device.data ? <RelativeTime iso={deviceLastSeen(device.data)} /> : <SkeletonText className="w-24" />
+              }
             />
-          </div>
-        ) : null}
-        <TabsList className="mt-6 p-1">
-          <TabsTrigger value="overview" className="px-4 py-1.5 text-body-medium">
-            {formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" })}
-          </TabsTrigger>
-          <TabsTrigger value="processing" className="px-4 py-1.5 text-body-medium">
-            {formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" })}
-          </TabsTrigger>
-          <TabsTrigger value="network" className="px-4 py-1.5 text-body-medium">
-            {formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" })}
-          </TabsTrigger>
-        </TabsList>
+            <DetailItem
+              label={formatMessage({ id: "page.meshes.detail.fallbackTitle", defaultMessage: "Mesh" })}
+              value={
+                mesh.data ? (
+                  <Link
+                    to={routes.mesh}
+                    params={{ meshId: mesh.data.id }}
+                    className="text-body-medium text-text-primary underline underline-offset-2"
+                  >
+                    {meshTitle(mesh.data)}
+                  </Link>
+                ) : mesh.isPending ? (
+                  <SkeletonText className="w-24" />
+                ) : (
+                  formatMessage({ id: "common.format.emDash", defaultMessage: "—" })
+                )
+              }
+            />
+            <DetailItem
+              label={formatMessage({ id: "page.devices.detail.identity.nodeId", defaultMessage: "Node ID" })}
+              value={
+                device.data ? (
+                  <span className="font-mono text-code select-all">{formatNodeId(device.data.node_id, "hex")}</span>
+                ) : (
+                  <SkeletonText className="w-24" />
+                )
+              }
+            />
+            {device.data?.hardware_type ? (
+              <DetailItem
+                label={formatMessage({ id: "page.devices.detail.identity.hardware", defaultMessage: "Hardware" })}
+                value={device.data.hardware_type}
+              />
+            ) : null}
+            {device.data?.firmware_version ? (
+              <DetailItem
+                label={formatMessage({ id: "page.devices.detail.identity.firmware", defaultMessage: "Firmware" })}
+                value={device.data.firmware_version}
+              />
+            ) : null}
+          </>
+        )}
+      </DetailHeader>
+      {device.data ? (
+        // The notice renders nothing on a matching protocol; don't leave its margin behind.
+        <div className="mb-6 empty:hidden">
+          <DeviceProtocolNotice device={device.data} onChangeMesh={canEdit ? () => setMeshEditOpen(true) : undefined} />
+        </div>
+      ) : null}
+      <PageTabs
+        value={tab}
+        onChange={(next) => void setTab(next)}
+        tabs={[
+          {
+            value: "overview",
+            icon: RiDashboardLine,
+            label: formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" }),
+          },
+          {
+            value: "processing",
+            icon: RiFlowChart,
+            label: formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" }),
+          },
+          {
+            value: "network",
+            icon: RiSignalTowerLine,
+            label: formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" }),
+          },
+        ]}
+      >
         <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-6">
+          <StatsSection
+            title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}
+          >
+            <DeviceStatusKpis quality={quality.data} pending={quality.isPending} />
+          </StatsSection>
           <DeviceDashboardTab
             deviceUuid={deviceUuid}
             device={device.data}
@@ -297,7 +349,7 @@ export function DeviceDetailPage(): ReactElement {
             <KpiSkeleton className="@md/page:grid-cols-2 @3xl/page:grid-cols-4" />
           ) : null}
         </TabsContent>
-      </Tabs>
+      </PageTabs>
     </>
   );
 }

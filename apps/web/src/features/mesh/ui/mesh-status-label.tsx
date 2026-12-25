@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { StateLabel } from "@/components/state-label";
+import { StatusBadge } from "@/components/status-badge";
 import type { MeshStatus } from "@/features/mesh/model";
 import { useFormatters } from "@/hooks/use-formatters";
 
@@ -93,8 +93,8 @@ export function MeshStatusLabel({ status }: MeshStatusLabelProps): ReactElement 
   } as const;
   const { tone, label, title } = shown[status.kind];
   return (
-    <StateLabel tone={tone} title={title}>
+    <StatusBadge tone={tone} title={title}>
       {label}
-    </StateLabel>
+    </StatusBadge>
   );
 }
