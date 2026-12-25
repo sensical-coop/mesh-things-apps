@@ -10,12 +10,12 @@
   --table-cell-y: 4px;
 
   /*
-   * sensical.es CTAs: rgb(255, 73, 95), the brand coral: logo, charts, focus ring, dots and tints (3:1 is
-   * enough there). Text needs 4.5:1, so fills under white text use --oa-primary-fill (4.53:1) and coral text
-   * uses --oa-primary-text (4.5:1 on the coral tints). Mixes use a darker coral, not OA's indigo.
+   * --oa-primary is the coral of the Sensical logo, rgb(255, 73, 95), in both themes: every primary fill, charts,
+   * focus ring, dots and tints. Its white label is 3.26:1, under AA for text: a brand decision, which
+   * tests/contrast.test.mjs allows for that pair only. Coral text is --oa-primary-text (4.5:1 on the coral tints).
    */
   --oa-primary: #ff495f;
-  --oa-primary-fill: #e22848;
+  --oa-primary-hover: color-mix(in oklch, var(--oa-primary) 92%, black);
   --oa-primary-text: #d1083b;
   --oa-primary-deep: #b81f38;
   --oa-ring: #ff495f;
@@ -67,17 +67,13 @@
   --shadow-resting: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-floating: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
 
-  /* Never lighter than --oa-primary-fill, so the white label keeps 4.5:1 in every state. */
-  --gradient-button-primary-default: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 90%, black) 0%,
-    var(--oa-primary-fill) 100%
-  );
-  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-fill) 0%, var(--oa-primary-fill) 100%);
+  /* Only darker than the logo's coral, so the white label never loses contrast. */
+  --gradient-button-primary-default: linear-gradient(180deg, var(--oa-primary) 0%, var(--oa-primary) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-hover) 0%, var(--oa-primary-hover) 100%);
   --gradient-button-primary-active: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 0%,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 100%
+    color-mix(in oklch, var(--oa-primary) 85%, black) 0%,
+    color-mix(in oklch, var(--oa-primary) 85%, black) 100%
   );
 
   /* BoardUI starts at red-500 (3.81:1 under white) and lightens on hover; these start at red-600. */
@@ -89,8 +85,6 @@
 .dark {
   --ink: #ededed;
   --oa-stage: #191919;
-  --oa-primary: #ff6b7c;
-  --oa-primary-deep: #ff495f;
   --oa-secondary: #2e2e2e;
   --oa-muted-foreground: #969696;
   --color-text-primary: var(--ink);
@@ -111,8 +105,8 @@
   --color-border-focus-ring: var(--oa-ring);
   --color-accent-500: var(--oa-primary);
 
-  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and labels on a coral fill turn dark. */
-  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 80%, white);
+  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and what sits on that lighter coral turns dark. */
+  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 75%, white);
   --oa-on-primary: var(--oa-stage);
   --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
@@ -150,9 +144,9 @@
   /* Legend swatches (chart series, map pins): a 10px square, barely rounded. */
   --radius-swatch: 3px;
 
-  /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
-  --color-primary: var(--oa-primary-text);
-  --color-primary-foreground: var(--oa-on-primary);
+  /* shadcn paints `primary` as a fill; coral text in the vendored kits is `text-accent-600`. */
+  --color-primary: var(--oa-primary);
+  --color-primary-foreground: var(--color-text-white);
   --color-secondary: var(--oa-secondary);
   --color-secondary-foreground: var(--ink);
   --color-ring: var(--oa-ring);

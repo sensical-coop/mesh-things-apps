@@ -640,7 +640,7 @@ const CascaderItem = React.memo(function CascaderItem({
               /* The marker a consumer (and a test) reads to tell the two
                  numbers apart without matching on a colour class. */
               {...(showsSelectedCount ? { "data-selected-count": "" } : null)}
-              className={cn(showsSelectedCount && "text-primary!")}
+              className={cn(showsSelectedCount && "text-accent-600!")}
             >
               {trailingCount}
             </span>
@@ -684,7 +684,7 @@ const CascaderItem = React.memo(function CascaderItem({
           aria-hidden="true"
           className={cn(
             "ms-auto shrink-0 text-xs text-muted-foreground tabular-nums",
-            showsSelectedCount && "text-primary!"
+            showsSelectedCount && "text-accent-600!"
           )}
         >
           {trailingCount}

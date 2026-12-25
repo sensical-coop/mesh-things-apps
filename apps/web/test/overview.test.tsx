@@ -219,7 +219,7 @@ test("a caller with no mesh of their own is sent to the list", async () => {
   serve([]);
   renderApp("/console");
 
-  expect(await screen.findByText(/You have no meshes yet/)).toBeTruthy();
+  expect(await screen.findByRole("heading", { level: 2, name: "You have no meshes yet" })).toBeTruthy();
   expect(main().getByRole("link", { name: "Go to meshes" }).getAttribute("href")).toBe("/console/meshes");
 });
 

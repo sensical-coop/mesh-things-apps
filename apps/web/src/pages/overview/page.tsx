@@ -12,9 +12,7 @@ import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { RelativeTime } from "@/components/relative-time";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { StateLabel } from "@/components/state-label";
-import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { deviceTitle, isDeviceLive } from "@/features/device/model";
@@ -29,6 +27,7 @@ import { REFRESH_MS } from "@/lib/refresh";
 import { routes } from "@/router";
 import { homeIssues } from "./issues";
 import type { HomeIssue, HomeIssueKind } from "./issues";
+import { NoMeshes } from "./no-meshes";
 
 type MeshRow = { mesh: Mesh; live: number | null; total: number };
 
@@ -348,17 +347,7 @@ export function OverviewPage(): ReactElement {
             />
           </ListFrame>
         ) : meshesMissing ? null : (
-          <div className="flex flex-col items-start gap-4">
-            <StatusCopy>
-              {formatMessage({
-                id: "page.overview.none",
-                defaultMessage: "You have no meshes yet. Create one, or open a public one, from the list of meshes.",
-              })}
-            </StatusCopy>
-            <RouterButtonLink to={routes.meshes} size="small">
-              {formatMessage({ id: "page.overview.toMeshes", defaultMessage: "Go to meshes" })}
-            </RouterButtonLink>
-          </div>
+          <NoMeshes />
         )}
       </div>
     </>

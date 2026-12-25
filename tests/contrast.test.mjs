@@ -1,7 +1,10 @@
 // WCAG 2.2 AA contrast of the theme tokens: 4.5:1 for text (1.4.3), 3:1 for focus rings and accents (1.4.11).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { THEMES, color, contrast, over } from "./theme-css.mjs";
+
+const LOGO = readFileSync(new URL("../apps/web/public/brand/snscl-w-p-square.svg", import.meta.url), "utf8");
 
 const SURFACES = ["background-full", "background-primary-default", "background-secondary-default"];
 const TEXT = [
@@ -10,7 +13,6 @@ const TEXT = [
   "text-tertiary",
   "text-placeholder",
   "accent-600",
-  "primary",
   "button-ghost-foreground",
 ];
 // [foreground, background, minimum]; a background with alpha sits on a plate (background-primary-default).
@@ -22,10 +24,12 @@ const PAIRS = [
     bg,
     4.5,
   ]),
-  ["primary-foreground", "primary", 4.5],
+  ["--oa-on-primary", "--oa-primary-text", 4.5],
   ["status-yellow-text", "warning-background", 4.5],
-  // White labels: the primary button never gets lighter than the fill, the danger button than red-600.
-  ["text-white", "--oa-primary-fill", 4.5],
+  // The one exception to AA: Sensical chose the logo's coral under a white label, as in the logo (3.26:1).
+  ["primary-foreground", "primary", 3],
+  ["text-white", "--oa-primary", 3],
+  // White labels on the danger button, which never gets lighter than red-600.
   ["text-white", "red-600", 4.5],
   ...["border-focus-ring", "accent-500"].flatMap((fg) => SURFACES.map((bg) => [fg, bg, 3])),
 ];
@@ -44,5 +48,11 @@ for (const [name, resolve] of Object.entries(THEMES)) {
       return ratio < min ? [`${fg} on ${bg}: ${ratio.toFixed(2)}:1 < ${min}:1`] : [];
     });
     assert.deepEqual(failures, []);
+  });
+
+  test(`${name} theme paints primary in the logo's coral`, () => {
+    const [, coral] = /\.st0\s*\{\s*fill:\s*(#[\da-f]{6})/i.exec(LOGO);
+    assert.equal(resolve("--color-primary"), coral);
+    assert.equal(resolve("--oa-primary"), coral);
   });
 }

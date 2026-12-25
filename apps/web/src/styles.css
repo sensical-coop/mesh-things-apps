@@ -45,8 +45,8 @@
   --font-mono: "Geist Mono", ui-monospace, monospace;
   --color-foreground: var(--color-text-primary);
   --color-background: var(--color-background-primary-default);
-  --color-primary: var(--oa-primary-text);
-  --color-primary-foreground: var(--oa-on-primary);
+  --color-primary: var(--oa-primary);
+  --color-primary-foreground: var(--color-text-white);
   --color-muted: var(--color-background-secondary-default);
   --color-muted-foreground: var(--color-text-secondary);
   --color-border: var(--color-separator-border);
@@ -203,6 +203,55 @@
 
   .oa-reveal[data-inview] {
     translate: 0 0;
+  }
+}
+
+/* The drawing on an empty home (pages/overview/no-meshes.tsx). Plays once, under 5 s; without motion it is just there. */
+.mesh-link {
+  stroke-dasharray: 1;
+}
+
+.mesh-node,
+.mesh-wave {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mesh-wave {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mesh-link {
+    animation: mesh-link 0.5s var(--ease-morph) var(--delay) backwards;
+  }
+
+  .mesh-node {
+    animation: mesh-node 0.4s var(--ease-morph) var(--delay) backwards;
+  }
+
+  .mesh-wave {
+    animation: mesh-wave 2s ease-out 0.2s 2;
+  }
+}
+
+@keyframes mesh-link {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes mesh-node {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes mesh-wave {
+  from {
+    opacity: 0.7;
+    scale: 0.2;
   }
 }
 
