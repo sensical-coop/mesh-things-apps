@@ -26,7 +26,7 @@
     "@remixicon/react": "^4.9.0",
     "@tanstack/react-query": "^5.108.9",
     "@tanstack/react-router": "^1.171.0",
-    "@tanstack/react-table": "^9.3.3",
+    "@tanstack/react-table": "^9.3.6",
     "cobe": "^2.2.1",
     "nitro": "3.0.260903-beta",
     "nuqs": "^2.10.3",
@@ -38,7 +38,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
-    "@formatjs/cli": "^6.24.5",
+    "@formatjs/cli": "^6.24.7",
     "@mtt/tsconfig": "workspace:^",
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/dom": "^10.4.2",
@@ -48,7 +48,7 @@
     "@types/node": "^22.15.21",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.1.5",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
     "msw": "^3.0.13",
     "tailwindcss": "^4.3.5",
