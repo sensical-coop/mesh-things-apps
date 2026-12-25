@@ -79,7 +79,7 @@ Absence detection is not configured per channel. It is enabled with `absence_det
 
 Without `limit`, the response is the whole list, and so it is when `limit` is not a positive integer. With a valid `limit`, the response is one page: `results`, the total `count` after the filters, and `next` and `previous` links to the neighbouring pages. Devices with the same sort value always come in the same order, so consecutive pages do not repeat a device while the list stays the same. If devices are added or removed between two requests, a page can repeat or skip one.
 
-`name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. Devices without a value for the sort key come last in either direction. `archive_enabled` only matches devices on your own meshes, because whether another owner's device is archived is not shown. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
+`name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. Devices without a value for the sort key come last in either direction. `archive_enabled` only matches devices on your own meshes, unless you are a superuser, because whether another owner's device is archived is not shown. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
 
 `GET /meshes/{id}/devices` is not paged: it returns every device of the mesh that you can see, for maps, and takes the three `telemetry_variant` filters.
 
