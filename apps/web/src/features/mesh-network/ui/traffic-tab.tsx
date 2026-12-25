@@ -26,7 +26,6 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
           defaultMessage:
             "Packets heard by this mesh's gateways, including text, routing and packets that could not be decrypted.",
         })}
-        updatedAt={stats.data?.generated_at}
       />
       {stats.isPending ? <KpiSkeleton className="@md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" /> : null}
       {stats.error ? (

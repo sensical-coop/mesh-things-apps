@@ -1,29 +1,23 @@
-import type { DeviceQualityResponse, DeviceRead } from "@mtt/contracts";
-import { RiAlarmWarningLine, RiCheckboxCircleLine, RiFocus3Line, RiStackLine, RiTimeLine } from "@remixicon/react";
+import type { DeviceQualityResponse } from "@mtt/contracts";
+import { RiAlarmWarningLine, RiCheckboxCircleLine, RiFocus3Line, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
-import { deviceLastSeen } from "@/features/device/model";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
-import { useRelative } from "@/hooks/use-relative";
 
 export type DeviceStatusKpisProps = {
-  device: DeviceRead | undefined;
   quality: DeviceQualityResponse | undefined;
-  /** One of the two is still loading. */
   pending: boolean;
 };
 
-/** Whether the device is healthy at a glance: when it was last heard, then its last 24 hours of quality and alarms. */
-export function DeviceStatusKpis({ device, quality, pending }: DeviceStatusKpisProps): ReactElement {
+/** Whether the device is healthy at a glance: its last 24 hours of quality and alarms. */
+export function DeviceStatusKpis({ quality, pending }: DeviceStatusKpisProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const detectorName = useDetectorName();
-  const { formatRatio, formatWhen } = useFormatters();
+  const { formatRatio } = useFormatters();
   const blank = pending ? undefined : formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const lastSeen = device ? deviceLastSeen(device) : null;
-  const heard = useRelative(lastSeen);
   const ratios = (quality?.channels ?? []).flatMap((channel) =>
     channel.completeness_ratio != null ? [channel.completeness_ratio] : [],
   );
@@ -32,13 +26,6 @@ export function DeviceStatusKpis({ device, quality, pending }: DeviceStatusKpisP
 
   return (
     <div className="oa-arrive grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3" role="group">
-      <Kpi
-        className={kpiPlateClass}
-        icon={RiTimeLine}
-        label={formatMessage({ id: "page.devices.detail.identity.lastSeen", defaultMessage: "Last seen" })}
-        value={device ? (heard ?? formatWhen(null)) : blank}
-        hint={lastSeen ? formatWhen(lastSeen) : undefined}
-      />
       <Kpi
         className={kpiPlateClass}
         icon={RiCheckboxCircleLine}

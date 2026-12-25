@@ -6,21 +6,34 @@ import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 
 /** A full screen button that opens `children` in a dialog filling most of the viewport. */
-export function FullScreenDialog({ title, children }: { title: string; children: ReactNode }): ReactElement {
+export function FullScreenDialog({
+  title,
+  iconOnly = false,
+  children,
+}: {
+  title: string;
+  /** For a button that floats over a map, beside its other controls. */
+  iconOnly?: boolean;
+  children: ReactNode;
+}): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
+  const label = formatMessage({ id: "common.fullScreen.open", defaultMessage: "Full screen" });
 
   return (
     <>
       <Button
         type="button"
-        size="small"
+        size={iconOnly ? "xs" : "small"}
         variant="secondary"
         className="shrink-0"
+        iconOnly={iconOnly}
         leadingIcon={RiFullscreenLine}
+        aria-label={iconOnly ? label : undefined}
+        title={iconOnly ? label : undefined}
         onClick={() => setOpen(true)}
       >
-        {formatMessage({ id: "common.fullScreen.open", defaultMessage: "Full screen" })}
+        {iconOnly ? null : label}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent

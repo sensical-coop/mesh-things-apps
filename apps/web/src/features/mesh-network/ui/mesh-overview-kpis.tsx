@@ -1,4 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils/cx";
 import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -19,11 +20,14 @@ export function MeshOverviewKpis({
   meshId,
   devices,
   now,
+  column = false,
 }: {
   meshId: string;
   devices: Array<DeviceRead> | undefined;
   /** When the devices arrived. */
   now: number;
+  /** Stacks the figures on a wide page, for the map that then sits on their right. */
+  column?: boolean;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
@@ -44,7 +48,13 @@ export function MeshOverviewKpis({
   });
 
   return (
-    <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
+    <div
+      className={cx(
+        "oa-arrive grid gap-3 @md/page:grid-cols-2",
+        column ? "@5xl/page:grid-cols-1" : "@min-[57rem]/page:grid-cols-4",
+      )}
+      role="group"
+    >
       <Kpi
         className={kpiPlateClass}
         icon={RiNodeTree}
