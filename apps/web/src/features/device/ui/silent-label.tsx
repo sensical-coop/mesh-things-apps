@@ -16,6 +16,8 @@ export function DeviceSilentLabel({ device }: DeviceSilentLabelProps): ReactElem
       {formatMessage({ id: "feature.device.silentBadge.silent", defaultMessage: "Silent" })}
     </StateLabel>
   ) : (
-    <StateLabel>{formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}</StateLabel>
+    <StateLabel tone="success">
+      {formatMessage({ id: "feature.device.silentBadge.live", defaultMessage: "Live" })}
+    </StateLabel>
   );
 }

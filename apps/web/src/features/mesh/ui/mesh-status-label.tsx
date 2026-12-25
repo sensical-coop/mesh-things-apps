@@ -8,7 +8,7 @@ export type MeshStatusLabelProps = {
   status: MeshStatus;
 };
 
-/** No dot when it's storing data, a warning when something needs doing soon, an error when it has stopped. */
+/** Green when it's storing data, grey when that can't be told or only the terms are missing, a warning when something needs doing soon, an error when it has stopped. */
 export function MeshStatusLabel({ status }: MeshStatusLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
@@ -17,7 +17,7 @@ export function MeshStatusLabel({ status }: MeshStatusLabelProps): ReactElement 
   }
   const shown = {
     active: {
-      tone: undefined,
+      tone: "success",
       label: formatMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }),
       title: formatMessage({
         id: "feature.mesh.status.activeTitle",

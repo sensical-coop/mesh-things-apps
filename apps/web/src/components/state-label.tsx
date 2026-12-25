@@ -1,16 +1,19 @@
 import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement, ReactNode } from "react";
 
-const COLOR = { warning: "orange", error: "rose" } as const;
+const COLOR = { success: "lime", warning: "orange", error: "rose", info: "cyan" } as const;
 
 export type StateLabelProps = {
-  /** Only for a state someone has to look at. Leave it out when all is well. */
+  /**
+   * `success`: working as it should. `warning` and `error`: someone has to look. `info`: a kind worth telling
+   * apart, like a gateway. Leave it out when it is none of these: finished, waiting, unknown, or a plain mark.
+   */
   tone?: keyof typeof COLOR;
   title?: string;
   children: ReactNode;
 };
 
-/** The state of a record as a badge: grey when all is well, so the coloured one is the one that matters. */
+/** The state of a record, its role, or a mark beside its name, as a badge. */
 export function StateLabel({ tone, title, children }: StateLabelProps): ReactElement {
   return (
     <Chip

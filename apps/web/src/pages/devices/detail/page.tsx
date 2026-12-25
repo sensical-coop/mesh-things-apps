@@ -203,7 +203,6 @@ export function DeviceDetailPage(): ReactElement {
                   <SkeletonText className="w-32" />
                 </span>
               ) : null}
-              {device.data ? <DeviceRoleLabel device={device.data} /> : null}
               <RefreshedHint at={latest.dataUpdatedAt} />
             </div>
             <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -211,6 +210,7 @@ export function DeviceDetailPage(): ReactElement {
                 {title ?? <SkeletonText className="w-48" />}
               </h1>
               {device.data ? <DeviceSilentLabel device={device.data} /> : null}
+              {device.data ? <DeviceRoleLabel device={device.data} /> : null}
               {device.data ? <DeviceProtocolBadge device={device.data} /> : null}
             </div>
           </div>

@@ -15,7 +15,7 @@ export type DeviceHeardLabelProps = {
 export function DeviceHeardLabel({ device, live }: DeviceHeardLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const heard = deviceLastSeen(device);
-  const tone = live ? undefined : "error";
+  const tone = live ? "success" : "error";
   if (heard === null) {
     return (
       <StateLabel tone={tone}>

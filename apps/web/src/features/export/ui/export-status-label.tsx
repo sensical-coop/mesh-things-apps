@@ -16,5 +16,6 @@ export function ExportStatusLabel({ status }: ExportStatusLabelProps): ReactElem
     failed: formatMessage({ id: "feature.export.status.failed", defaultMessage: "Failed" }),
     expired: formatMessage({ id: "feature.export.status.expired", defaultMessage: "Expired" }),
   }[status];
-  return <StateLabel tone={status === "failed" ? "error" : undefined}>{label}</StateLabel>;
+  const tone = status === "failed" ? "error" : status === "ready" ? "success" : undefined;
+  return <StateLabel tone={tone}>{label}</StateLabel>;
 }

@@ -14,5 +14,6 @@ export function OperatorRequestStatusLabel({ status }: OperatorRequestStatusLabe
     approved: formatMessage({ id: "feature.operatorRequest.status.approved", defaultMessage: "Approved" }),
     rejected: formatMessage({ id: "feature.operatorRequest.status.rejected", defaultMessage: "Rejected" }),
   };
-  return <StateLabel tone={status === "pending" ? "warning" : undefined}>{labels[status]}</StateLabel>;
+  const tone = { pending: "warning", approved: "success", rejected: undefined } as const;
+  return <StateLabel tone={tone[status]}>{labels[status]}</StateLabel>;
 }
