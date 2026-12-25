@@ -173,6 +173,11 @@ const sections: Array<Section> = [
           "You can export your meshes' data at any time, including the Parquet archive of archived devices or via the API. When you delete a mesh or a source, when its terms lapse without renewal, or when you delete your account, Sensical deletes the related data after the grace period stated in those terms, unless you renew in the meantime or EU or Member State law requires it to be kept.",
       },
       {
+        id: "page.dpa.deletion.retention",
+        defaultMessage:
+          "On the Free plan, Sensical keeps your meshes' readings, in the time-series database and the archive, for at most 6 months: every day it deletes those older than that. On the other plans they are kept for as long as their terms are valid. When an account moves to a plan that keeps readings for less time, those it no longer keeps are deleted after the grace period stated in the terms, unless the account moves back first.",
+      },
+      {
         id: "page.dpa.deletion.p2",
         defaultMessage:
           "Backups are overwritten on rotation, within 7 days of the data being deleted from the service. Sensical keeps the records needed to prove proper processing, such as terms acceptances and archive and sink instructions, for 5 years after your account is deleted, and uses them for no other purpose.",
@@ -293,7 +298,7 @@ const processingDetails: Array<AnnexGroup> = [
       {
         id: "page.dpa.annex1.duration.p1",
         defaultMessage:
-          "While the mesh, source or sink is in use and its terms are valid, plus the deletion grace period and backup rotation in section 11.",
+          "While the mesh, source or sink is in use and its terms are valid, plus the deletion grace period and backup rotation in section 11. On the Free plan, readings are kept for at most 6 months.",
       },
     ],
     items: [],
@@ -550,7 +555,7 @@ export function DpaPage(): ReactElement {
             {formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
           </h1>
           <p className="text-body-regular text-text-secondary">
-            {formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.1. Last updated 2026-10-08." })}
+            {formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.2. Last updated 2026-12-23." })}
           </p>
           <p className="text-body-regular text-text-secondary">
             {formatMessage({
