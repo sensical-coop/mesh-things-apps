@@ -663,6 +663,7 @@
   "console.nav.collapse": "Contraer navegación",
   "console.nav.expand": "Expandir navegación",
   "console.nav.open": "Abrir navegación",
+  "console.breadcrumbs.label": "Ruta de navegación",
   "console.breadcrumbs.more": "{count,plural,one{Mostrar # nivel oculto} other{Mostrar # niveles ocultos}}",
   "console.nav.label": "Navegación",
   "console.nav.skipToContent": "Saltar al contenido",

@@ -663,6 +663,7 @@
   "console.nav.collapse": "Collapse navigation",
   "console.nav.expand": "Expand navigation",
   "console.nav.open": "Open navigation",
+  "console.breadcrumbs.label": "Breadcrumb",
   "console.breadcrumbs.more": "{count,plural,one{Show # hidden level} other{Show # hidden levels}}",
   "console.nav.label": "Navigation",
   "console.nav.skipToContent": "Skip to content",

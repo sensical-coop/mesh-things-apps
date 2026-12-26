@@ -485,7 +485,7 @@ test("only the page itself is current in the navigation, never the home it sits 
   const nav = await screen.findByRole("navigation", { name: "Primary" });
   expect(within(nav).getByRole("link", { name: "Devices" }).getAttribute("aria-current")).toBe("page");
   expect(within(nav).getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBeNull();
-  const trail = screen.getByRole("navigation", { name: "breadcrumb" });
+  const trail = screen.getByRole("navigation", { name: "Breadcrumb" });
   expect(within(trail).getByText("Devices")).toBeTruthy();
   expect(within(trail).queryByText("Home")).toBeNull();
 });
