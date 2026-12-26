@@ -43,6 +43,7 @@ Each link gives the number of samples, the mean SNR (`snr_mean`), the latest SNR
 Every packet received by a registered gateway is counted.
 
 - `GET /readings/meshes/{id}/stats` returns mesh-level statistics: gateway overlap, relays, and activity.
+- `GET /readings/meshes/{id}/uptime` returns, for each of the last 90 UTC days, how many hours at least one gateway heard something (`hours_heard`) out of the hours that count (`hours`). Days before the first hour heard are left out, so a mesh with less history returns fewer.
 - `GET /readings/devices/{uuid}/traffic`, and the equivalent endpoint addressed by node number, return what a single node transmitted over `range` (`1h`, `24h`, `7d` or `30d`): the total, and a series for each kind of packet, so a chart can be stacked by kind. `gateways` lists the gateways that heard the node over the air, most packets first, with how many of its packets each heard, how many of those with no hop in between, and the mean SNR of those direct receptions. Receptions forwarded through MQTT are not counted.
 
 Hourly figures start at the whole hour on or before the start of `range`, so they can cover up to an hour more than the range itself: at 10:59, `range=1h` counts from 09:00.

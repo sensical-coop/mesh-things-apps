@@ -1,22 +1,14 @@
-import {
-  RiDeleteBinLine,
-  RiDownloadLine,
-  RiErrorWarningLine,
-  RiPauseCircleLine,
-  RiPlugLine,
-  RiWifiOffLine,
-} from "@remixicon/react";
+import { RiDeleteBinLine, RiDownloadLine, RiPauseCircleLine, RiPlugLine, RiWifiOffLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { MESH_PROBLEM_ICONS } from "@/features/mesh/problem-look";
 import { useMeshProblemLabels } from "@/features/mesh/use-mesh-problem-labels";
-import type { HomeIssue, HomeIssueKind } from "./issues";
+import type { Issue, IssueKind } from "./model";
 
-export const ISSUE_ICONS: Record<HomeIssueKind, RemixiconComponentType> = {
+export const ISSUE_ICONS: Record<IssueKind, RemixiconComponentType> = {
   ...MESH_PROBLEM_ICONS,
   noneLive: RiWifiOffLine,
-  devicesFailed: RiErrorWarningLine,
   scheduledForDeletion: RiDeleteBinLine,
   sourceDisconnected: RiPlugLine,
   sourcePaused: RiPauseCircleLine,
@@ -33,21 +25,17 @@ export const ISSUE_TEXT = [
 ] as const;
 
 /** Whether to say since when: always for silence, where no date means never heard. */
-export function hasTime({ at, kind }: HomeIssue): boolean {
+export function hasTime({ at, kind }: Issue): boolean {
   return at !== null || kind === "noneLive" || kind === "gatewaysDown";
 }
 
-export function useIssueLabels(): Record<HomeIssueKind, string> {
+export function useIssueLabels(): Record<IssueKind, string> {
   const { formatMessage } = useIntl();
   const problemLabels = useMeshProblemLabels();
   return useMemo(
     () => ({
       ...problemLabels,
       noneLive: formatMessage({ id: "page.overview.issue.noneLive", defaultMessage: "No device live" }),
-      devicesFailed: formatMessage({
-        id: "page.overview.issue.devicesFailed",
-        defaultMessage: "Its devices didn't load",
-      }),
       sourceDisconnected: formatMessage({
         id: "feature.mesh.status.sourceDisconnected",
         defaultMessage: "Source disconnected",

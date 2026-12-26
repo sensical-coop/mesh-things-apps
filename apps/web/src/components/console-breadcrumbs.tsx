@@ -4,6 +4,7 @@ import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { BreadcrumbTrail } from "@/components/breadcrumb-trail";
+import { AttentionBell } from "@/features/attention/ui/attention-bell";
 import type { BreadcrumbRecord, Crumb } from "@/hooks/use-breadcrumb-label";
 import { isOnPage, useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
@@ -17,7 +18,7 @@ export type ConsoleBreadcrumbsProps = {
   onOpenNav: () => void;
 };
 
-/** The bar atop the console card: the menu button below `md`, then brand / section (or the record's own trail) / record. */
+/** The bar atop the console card: the menu button below `md`, then brand / section (or the record's own trail) / record, and the bell. */
 export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadcrumbsProps): ReactElement {
   const { formatMessage } = useIntl();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
@@ -52,6 +53,7 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
         crumbs={[{ to: routes.console, label: "Mesh Things" }, ...crumbs]}
         rootMark={<BrandMark className="h-3" />}
       />
+      {pending ? null : <AttentionBell />}
     </header>
   );
 }

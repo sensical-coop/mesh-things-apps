@@ -53,7 +53,8 @@ function serve(rows: Array<DataDeletion>) {
 const rowOf = (text: string) => screen.getByText(text).closest("tr") as HTMLElement;
 
 test("a pending deletion past its date is marked overdue; a future one is scheduled", async () => {
-  const asked = serve([
+  serve([
+    deletion({ id: "50000000-0000-4000-8000-000000000003", status: "cancelled", last_error: "Not pending" }),
     deletion({
       id: "50000000-0000-4000-8000-000000000001",
       delete_after: "2026-06-10T00:00:00Z",
@@ -71,7 +72,7 @@ test("a pending deletion past its date is marked overdue; a future one is schedu
   expect(await screen.findByText("Overdue")).toBeTruthy();
   expect(screen.getAllByText("Scheduled").length).toBeGreaterThan(0);
   expect(screen.getByText(/2 failed attempts: S3 timeout/)).toBeTruthy();
-  expect(asked).toContain("pending");
+  expect(screen.queryByText(/Not pending/)).toBeNull();
 });
 
 test("a deletion that is done is never overdue, however old its date", async () => {

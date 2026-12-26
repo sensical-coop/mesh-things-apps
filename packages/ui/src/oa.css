@@ -136,6 +136,10 @@
   /* A selected traceroute: cyan, so it stands apart from the coral links on the map and in the lists. */
   --color-route: var(--color-cyan-500);
 
+  /* Solid status fills, in both themes: the status text colours are too dark to fill with in light. */
+  --color-status-lime-fill: var(--color-lime-500);
+  --color-status-orange-fill: var(--color-orange-400);
+
   /* Table header band: hairlines below and between columns, as inset shadows so they never detach. */
   --shadow-table-head: inset 0 -1px 0 var(--color-separator-border), inset -1px 0 0 var(--color-separator-border);
   --shadow-table-head-end: inset 0 -1px 0 var(--color-separator-border);

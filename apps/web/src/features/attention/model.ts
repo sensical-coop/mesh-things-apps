@@ -20,16 +20,15 @@ const SEVERITY = {
   wentQuiet: 1,
   mismatched: 1,
   offPreset: 1,
-  devicesFailed: 1,
   exportFailed: 1,
   blocked: 2,
 } as const;
 
-export type HomeIssueKind = keyof typeof SEVERITY;
+export type IssueKind = keyof typeof SEVERITY;
 
-export type HomeIssue = {
+export type Issue = {
   id: string;
-  kind: HomeIssueKind;
+  kind: IssueKind;
   severity: 0 | 1 | 2;
   /** The mesh or source it is about, by name. */
   where: string;
@@ -40,12 +39,17 @@ export type HomeIssue = {
   format?: Export["format"];
 };
 
+/** Severity 2 is only worth knowing. */
+export function isUrgent(issue: Issue): boolean {
+  return issue.severity < 2;
+}
+
 /** Whether it is about how a mesh of the caller's is doing. A download can fail on anyone's, and says nothing of the mesh. */
-export function isMeshIssue(issue: HomeIssue): boolean {
+export function isMeshIssue(issue: Issue): boolean {
   return issue.meshId !== undefined && issue.kind !== "exportFailed";
 }
 
-/** `devices` is undefined for a mesh whose list didn't load; `now` is when it last did. */
+/** `devices` is undefined where they didn't load; `now` is when they last did. */
 export type Fleet = { mesh: Mesh; devices: Array<DeviceRead> | undefined; now: number };
 
 const HOUR_MS = 3_600_000;
@@ -53,8 +57,8 @@ const SOON_MS = 48 * HOUR_MS;
 /** The API lists a failed export for 30 days, long past being news. */
 const EXPORT_NEWS_MS = 7 * 24 * HOUR_MS;
 
-function fleetIssues({ mesh, devices, now }: Fleet): Array<Omit<HomeIssue, "severity">> {
-  const issue = (kind: HomeIssueKind, on: Array<DeviceRead> = [], at: string | null = null) => ({
+function fleetIssues({ mesh, devices, now }: Fleet): Array<Omit<Issue, "severity">> {
+  const issue = (kind: IssueKind, on: Array<DeviceRead> = [], at: string | null = null) => ({
     id: `${kind}-${mesh.id}`,
     kind,
     where: meshTitle(mesh),
@@ -63,7 +67,7 @@ function fleetIssues({ mesh, devices, now }: Fleet): Array<Omit<HomeIssue, "seve
     at,
   });
   if (!devices) {
-    return [issue("devicesFailed")];
+    return [];
   }
   const { gatewaysDown, wentQuiet, mismatched, offPreset, blocked } = meshAttention(devices, now);
   // Blocked devices are silent on purpose.
@@ -72,7 +76,7 @@ function fleetIssues({ mesh, devices, now }: Fleet): Array<Omit<HomeIssue, "seve
     .sort((a, b) => (deviceLastSeen(b) ?? "").localeCompare(deviceLastSeen(a) ?? ""));
   const dead = allowed.length > 0 && !allowed.some((device) => isDeviceLive(device, now));
   // Each list runs from the most recently heard, so its first device dates the issue.
-  const silent = (kind: HomeIssueKind, on: Array<DeviceRead>) => issue(kind, on, on[0] ? deviceLastSeen(on[0]) : null);
+  const silent = (kind: IssueKind, on: Array<DeviceRead>) => issue(kind, on, on[0] ? deviceLastSeen(on[0]) : null);
   return [
     ...(dead ? [silent("noneLive", allowed)] : [silent("gatewaysDown", gatewaysDown), silent("wentQuiet", wentQuiet)]),
     issue("mismatched", mismatched),
@@ -82,7 +86,7 @@ function fleetIssues({ mesh, devices, now }: Fleet): Array<Omit<HomeIssue, "seve
 }
 
 /** Everything that wants the caller's attention, the worst first and then the closest to now. */
-export function homeIssues({
+export function attentionIssues({
   fleets,
   meshes,
   sources,
@@ -102,7 +106,7 @@ export function homeIssues({
   /** False where the instance asks for no terms, so nothing lapses. */
   termsEnforced: boolean;
   now: number;
-}): Array<HomeIssue> {
+}): Array<Issue> {
   const nameOf = (meshId: string) => {
     const mesh = meshes.find((candidate) => candidate.id === meshId);
     return mesh ? meshTitle(mesh) : meshId;
@@ -118,7 +122,7 @@ export function homeIssues({
       newestExports.set(key, row);
     }
   }
-  const rows: Array<Omit<HomeIssue, "severity">> = [
+  const rows: Array<Omit<Issue, "severity">> = [
     ...fleets.flatMap(fleetIssues),
     ...fleets
       .filter(
