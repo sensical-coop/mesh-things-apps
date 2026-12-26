@@ -12,6 +12,7 @@ import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
 import { ProfileForm } from "@/features/auth/ui/profile-form";
 import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
+import { PlanPanel } from "@/features/plan/ui/plan-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
@@ -46,6 +47,7 @@ export function ProfilePage(): ReactElement {
         <ChangePasswordDialog open={passwordOpen} onClose={() => setPasswordOpen(false)} />
         <ApiKeyPanel />
         <AccountTermsPanel />
+        <PlanPanel />
         <OperatorRolePanel />
         <NotificationsPanel />
         <Frame variant="danger" className="shadow-card">

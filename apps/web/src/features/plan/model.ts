@@ -1,0 +1,75 @@
+import type { OwnerPlan, PlanRequest } from "@mtt/contracts";
+import { planRequestCreateMonthsMax, planRequestCreateMonthsMin } from "@mtt/contracts";
+import { canDecidePlanRequests as canDecide, canRequestPlan as canRequest } from "@mtt/domain/authz/authz";
+import { OperatorRequestFilter, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
+import { principalOf } from "../auth/principal.ts";
+
+type Me = Parameters<typeof principalOf>[0];
+
+export const PLAN_MONTHS_MIN = planRequestCreateMonthsMin;
+export const PLAN_MONTHS_MAX = planRequestCreateMonthsMax;
+
+export function canRequestPlan(me: Me | undefined): boolean {
+  return me ? canRequest(principalOf(me)) : false;
+}
+
+export function canDecidePlanRequests(me: Me | undefined): boolean {
+  return me ? canDecide(principalOf(me)) : false;
+}
+
+/** Where a request stands for its owner: the API's status, with an approved one split by whether it started. */
+export const PlanRequestStage = {
+  Pending: "pending",
+  ReadyToStart: "ready_to_start",
+  Started: "started",
+  Rejected: "rejected",
+} as const;
+
+export type PlanRequestStage = (typeof PlanRequestStage)[keyof typeof PlanRequestStage];
+
+export function planRequestStage(request: Pick<PlanRequest, "status" | "awaiting_start">): PlanRequestStage {
+  if (request.status === OperatorRequestStatus.Approved) {
+    return request.awaiting_start ? PlanRequestStage.ReadyToStart : PlanRequestStage.Started;
+  }
+  return request.status === OperatorRequestStatus.Pending ? PlanRequestStage.Pending : PlanRequestStage.Rejected;
+}
+
+/** A new request can be made unless one is waiting on a superuser or on its owner to start it. */
+export function canAskForPlan(request: PlanRequest | null | undefined): boolean {
+  if (!request) {
+    return true;
+  }
+  const stage = planRequestStage(request);
+  return stage === PlanRequestStage.Started || stage === PlanRequestStage.Rejected;
+}
+
+/**
+ * The plans an owner can ask for: any listed one, except the plan they are on, which they can only
+ * ask for again to renew it while it has an end.
+ */
+export function requestablePlans<T extends { code: string }>(
+  plans: ReadonlyArray<T>,
+  current: Pick<OwnerPlan, "plan" | "ends_at"> | undefined,
+): Array<T> {
+  return plans.filter((plan) => plan.code !== current?.plan.code || current.ends_at !== null);
+}
+
+/** The day a plan started at `start` ends, as the API counts it: whole calendar months, kept within a short month. */
+export function planEndFrom(start: Date, months: number): Date {
+  const end = new Date(start);
+  end.setDate(1);
+  end.setMonth(end.getMonth() + months);
+  const lastDay = new Date(end.getFullYear(), end.getMonth() + 1, 0).getDate();
+  end.setDate(Math.min(start.getDate(), lastDay));
+  return end;
+}
+
+/** Pending, approved, rejected, then everything: the order the superusers' filter shows them. */
+export const PLAN_REQUEST_STATUSES = [
+  OperatorRequestStatus.Pending,
+  OperatorRequestStatus.Approved,
+  OperatorRequestStatus.Rejected,
+  OperatorRequestFilter.All,
+] as const;
+
+export type PlanRequestStatusFilter = (typeof PLAN_REQUEST_STATUSES)[number];

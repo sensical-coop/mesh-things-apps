@@ -23,6 +23,7 @@ export const routes = Object.freeze({
   csvDownloads: "/console/csv-downloads",
   operatorRequests: "/console/operator-requests",
   operatorRequest: "/console/operator-requests/$requestId",
+  planRequests: "/console/plan-requests",
   dataDeletions: "/console/data-deletions",
   profile: "/console/profile",
   consoleChild: Object.freeze({
@@ -40,6 +41,7 @@ export const routes = Object.freeze({
     csvDownloads: "csv-downloads",
     operatorRequests: "operator-requests",
     operatorRequest: "operator-requests/$requestId",
+    planRequests: "plan-requests",
     dataDeletions: "data-deletions",
     profile: "profile",
   }),

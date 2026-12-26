@@ -26,6 +26,7 @@ import { meshListPage } from "@/pages/meshes/list/route";
 import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
 import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
 import { overviewPage } from "@/pages/overview/route";
+import { planRequestListPage } from "@/pages/plan-requests/list/route";
 import { profilePage } from "@/pages/profile/route";
 import { authResetPasswordPage } from "@/pages/reset-password/route";
 import { authSignupPage } from "@/pages/signup/route";
@@ -169,6 +170,11 @@ const operatorRequestRoute = createRoute({
   ...operatorRequestDetailPage,
 });
 
+const planRequestsRoute = createRoute({
+  getParentRoute: () => consoleRoute,
+  ...planRequestListPage,
+});
+
 const dataDeletionsRoute = createRoute({
   getParentRoute: () => consoleRoute,
   ...dataDeletionListPage,
@@ -204,6 +210,7 @@ const routeTree = rootRoute.addChildren([
     csvDownloadsRoute,
     operatorRequestsRoute,
     operatorRequestRoute,
+    planRequestsRoute,
     dataDeletionsRoute,
     profileRoute,
   ]),
