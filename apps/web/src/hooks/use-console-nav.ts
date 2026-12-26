@@ -9,6 +9,7 @@ import {
   RiLogoutBoxRLine,
   RiNodeTree,
   RiRouterLine,
+  RiPriceTag3Line,
   RiUserStarLine,
 } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
@@ -41,7 +42,7 @@ export function isOnPage(to: string, pathname: string): boolean {
 export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
   const { isOperator, isSuperuser } = useMe();
-  const { pendingRequests, overdueDeletions } = useSuperuserCounts();
+  const { pendingRequests, pendingPlanRequests, overdueDeletions } = useSuperuserCounts();
 
   const sections: Array<ConsoleNavSection> = [
     {
@@ -125,6 +126,16 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
           countLabel: formatMessage(
             { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
             { count: pendingRequests },
+          ),
+        },
+        {
+          to: routes.planRequests,
+          title: formatMessage({ id: "console.header.management.planRequests", defaultMessage: "Plan requests" }),
+          icon: RiPriceTag3Line,
+          count: pendingPlanRequests,
+          countLabel: formatMessage(
+            { id: "console.header.planRequestsCount", defaultMessage: "{count} waiting" },
+            { count: pendingPlanRequests },
           ),
         },
         {

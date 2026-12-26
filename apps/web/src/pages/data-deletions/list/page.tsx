@@ -72,6 +72,10 @@ export function DataDeletionsPage(): ReactElement {
         defaultMessage: "Moved off its source",
       }),
       terms_lapsed: formatMessage({ id: "page.dataDeletions.reason.termsLapsed", defaultMessage: "Terms lapsed" }),
+      plan_retention: formatMessage({
+        id: "page.dataDeletions.reason.planRetention",
+        defaultMessage: "Older than the plan keeps",
+      }),
     }),
     [formatMessage],
   );
