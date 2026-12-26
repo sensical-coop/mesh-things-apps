@@ -9,11 +9,11 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import type { TermsAcceptance } from "@/features/terms/model";
@@ -239,42 +239,44 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
             label={formatMessage({ id: "feature.source.createDialog.ssl", defaultMessage: "Connect over TLS" })}
             defaultChecked={source?.ssl ?? true}
           />
-          <FormField
-            id="source-username"
-            label={formatMessage({ id: "feature.source.createDialog.username", defaultMessage: "Username" })}
-            error={errors.username}
-          >
-            <Input id="source-username" name="username" autoComplete="off" defaultValue={source?.username ?? ""} />
-          </FormField>
-          <FormField
-            id="source-password"
-            label={formatMessage({ id: "feature.source.createDialog.password", defaultMessage: "Password" })}
-            hint={
-              !editing
-                ? formatMessage({
-                    id: "feature.source.createDialog.passwordHint",
-                    defaultMessage: "Stored for the bridge and never shown again.",
-                  })
-                : keepPassword
-                  ? formatMessage({
-                      id: "feature.source.dialog.passwordKeptHint",
-                      defaultMessage: "The current password stays. Untick below to change or remove it.",
-                    })
-                  : formatMessage({
-                      id: "feature.source.dialog.passwordEditHint",
-                      defaultMessage: "Type a new password, or leave blank to remove the current one.",
-                    })
-            }
-            error={errors.password}
-          >
-            <Input
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+            <FormField
+              id="source-username"
+              label={formatMessage({ id: "feature.source.createDialog.username", defaultMessage: "Username" })}
+              error={errors.username}
+            >
+              <Input id="source-username" name="username" autoComplete="off" defaultValue={source?.username ?? ""} />
+            </FormField>
+            <FormField
               id="source-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              disabled={editing && keepPassword}
-            />
-          </FormField>
+              label={formatMessage({ id: "feature.source.createDialog.password", defaultMessage: "Password" })}
+              hint={
+                !editing
+                  ? formatMessage({
+                      id: "feature.source.createDialog.passwordHint",
+                      defaultMessage: "Stored for the bridge and never shown again.",
+                    })
+                  : keepPassword
+                    ? formatMessage({
+                        id: "feature.source.dialog.passwordKeptHint",
+                        defaultMessage: "The current password stays. Untick below to change or remove it.",
+                      })
+                    : formatMessage({
+                        id: "feature.source.dialog.passwordEditHint",
+                        defaultMessage: "Type a new password, or leave blank to remove the current one.",
+                      })
+              }
+              error={errors.password}
+            >
+              <Input
+                id="source-password"
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                disabled={editing && keepPassword}
+              />
+            </FormField>
+          </div>
           {editing ? (
             <Field orientation="horizontal">
               <Checkbox
@@ -295,12 +297,12 @@ export function SourceDialog({ open, source, termsAcceptance, onClose, onSaved }
             <FormSelect id="source-qos" name="qos" items={QOS_ITEMS} defaultValue={String(source?.qos ?? 1)} />
           </FormField>
         </FieldGroup>
-        {formError ? <StatusCopy>{formError}</StatusCopy> : null}
+        {formError ? <ErrorCopy>{formError}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.source.createDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={pending}>
+          <Button type="submit" size="xs" disabled={pending}>
             {editing
               ? pending
                 ? formatMessage({ id: "feature.source.dialog.savingEdit", defaultMessage: "Saving" })

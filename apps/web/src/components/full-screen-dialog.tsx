@@ -4,6 +4,7 @@ import { RiFullscreenLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 
 /** A full screen button that opens `children` in a dialog filling most of the viewport. */
 export function FullScreenDialog({
@@ -22,19 +23,20 @@ export function FullScreenDialog({
 
   return (
     <>
-      <Button
-        type="button"
-        size={iconOnly ? "xs" : "small"}
-        variant="secondary"
-        className="shrink-0"
-        iconOnly={iconOnly}
-        leadingIcon={RiFullscreenLine}
-        aria-label={iconOnly ? label : undefined}
-        title={iconOnly ? label : undefined}
-        onClick={() => setOpen(true)}
-      >
-        {iconOnly ? null : label}
-      </Button>
+      <IconTooltip label={iconOnly ? label : undefined}>
+        <Button
+          type="button"
+          size="xs"
+          variant="secondary"
+          className="shrink-0"
+          iconOnly={iconOnly}
+          leadingIcon={RiFullscreenLine}
+          aria-label={iconOnly ? label : undefined}
+          onClick={() => setOpen(true)}
+        >
+          {iconOnly ? null : label}
+        </Button>
+      </IconTooltip>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           closeLabel={formatMessage({ id: "common.fullScreen.close", defaultMessage: "Close" })}

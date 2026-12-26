@@ -399,7 +399,7 @@ export function MeshesPage(): ReactElement {
       <ListFrame
         title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
         action={
-          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
+          <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={startCreate}>
             {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
           </Button>
         }

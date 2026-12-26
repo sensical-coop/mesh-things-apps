@@ -321,5 +321,5 @@ test("someone else's public blueprint cannot get a new version", async () => {
 
   expect(await screen.findByRole("heading", { name: "Doubler" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "New version" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Edit blueprint" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Actions for Doubler" })).toBeNull();
 });

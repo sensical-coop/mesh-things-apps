@@ -22,6 +22,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -60,6 +61,10 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
+  const actionsLabel = formatMessage(
+    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
+    { name: postprocessing.blueprint_name },
+  );
   const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
   const [refused, setRefused] = useState<Array<string>>([]);
   const toggle = useMutation({
@@ -111,21 +116,20 @@ export function PostprocessingItem({
             </Button>
           ) : null}
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="secondary"
-                  iconOnly
-                  leadingIcon={RiMoreLine}
-                  aria-label={formatMessage(
-                    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
-                    { name: postprocessing.blueprint_name },
-                  )}
-                />
-              }
-            />
+            <IconTooltip label={actionsLabel}>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="secondary"
+                    iconOnly
+                    leadingIcon={RiMoreLine}
+                    aria-label={actionsLabel}
+                  />
+                }
+              />
+            </IconTooltip>
             <DropdownMenuContent align="end" className="w-auto min-w-48">
               {canEdit ? (
                 <DropdownMenuItem onClick={onWire}>

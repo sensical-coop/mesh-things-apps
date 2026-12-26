@@ -6,6 +6,7 @@ import { useIntl } from "react-intl";
 import { ConsoleNav } from "@/components/console-nav";
 import { ConsolePrefs } from "@/components/console-prefs";
 import { ConsoleProfileMenu } from "@/components/console-profile-menu";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { SidebarLabel } from "@/components/sidebar-label";
 import { useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
@@ -111,19 +112,20 @@ export function ConsoleSidebar({ mobile = false, onClose }: ConsoleSidebarProps)
     <div className="relative h-full">
       {rail}
       {/* Outside the rail so it floats on the content card's edge. */}
-      <button
-        type="button"
-        aria-label={toggleLabel}
-        title={toggleLabel}
-        aria-expanded={!collapsed}
-        onClick={() => persistOpen(!open)}
-        className="group/toggle absolute inset-s-full top-1/2 ms-0.5 flex h-12 w-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-      >
-        <span
-          aria-hidden
-          className="h-8 w-1 rounded-full bg-separator-border-strong transition-colors group-hover/toggle:bg-foreground-icon-secondary"
-        />
-      </button>
+      <IconTooltip label={toggleLabel} side="right">
+        <button
+          type="button"
+          aria-label={toggleLabel}
+          aria-expanded={!collapsed}
+          onClick={() => persistOpen(!open)}
+          className="group/toggle absolute inset-s-full top-1/2 ms-0.5 flex h-12 w-4 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        >
+          <span
+            aria-hidden
+            className="h-8 w-1 rounded-full bg-separator-border-strong transition-colors group-hover/toggle:bg-foreground-icon-secondary"
+          />
+        </button>
+      </IconTooltip>
     </div>
   );
 }

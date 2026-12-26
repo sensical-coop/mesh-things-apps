@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -100,18 +101,20 @@ export function TermsDialog({
     >
       <div className="flex flex-col gap-5">
         {terms.isPending ? <SkeletonRows /> : null}
-        {terms.error ? (
+        {terms.error && notRequired ? (
           <StatusCopy>
-            {notRequired
-              ? formatMessage({
-                  id: "feature.terms.dialog.notRequired",
-                  defaultMessage: "This instance doesn't ask for terms. Continue.",
-                })
-              : formatMessage({
-                  id: "feature.terms.dialog.loadError",
-                  defaultMessage: "The terms didn't load and they can't be accepted yet. Try again.",
-                })}
+            {formatMessage({
+              id: "feature.terms.dialog.notRequired",
+              defaultMessage: "This instance doesn't ask for terms. Continue.",
+            })}
           </StatusCopy>
+        ) : terms.error ? (
+          <ErrorCopy>
+            {formatMessage({
+              id: "feature.terms.dialog.loadError",
+              defaultMessage: "The terms didn't load and they can't be accepted yet. Try again.",
+            })}
+          </ErrorCopy>
         ) : null}
         {terms.data ? (
           <TermsChecklist
@@ -124,10 +127,10 @@ export function TermsDialog({
         ) : null}
         {error ? <StatusCopy>{error}</StatusCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.terms.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="button" size="small" disabled={!canAccept} onClick={accept}>
+          <Button type="button" size="xs" disabled={!canAccept} onClick={accept}>
             {pending
               ? formatMessage({ id: "feature.terms.dialog.saving", defaultMessage: "Saving" })
               : notRequired

@@ -158,7 +158,7 @@ export function CsvRequestForm({ meshes, initial, requested, busy }: CsvRequestF
       <div className="flex justify-end">
         <Button
           type="submit"
-          size="small"
+          size="xs"
           leadingIcon={RiDownloadLine}
           disabled={busy || requested.pending || !meshId || problem !== null || noneChosen}
         >

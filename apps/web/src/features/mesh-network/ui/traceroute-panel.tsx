@@ -62,7 +62,7 @@ export function TraceroutePanel({
         snr={snr}
       />
       {traceroutes.data.length >= limit ? (
-        <Button type="button" size="small" variant="secondary" className="self-start" onClick={onMore}>
+        <Button type="button" size="xs" variant="secondary" className="self-start" onClick={onMore}>
           {formatMessage({ id: "page.meshes.detail.network.traceroutes.more", defaultMessage: "Show older" })}
         </Button>
       ) : null}

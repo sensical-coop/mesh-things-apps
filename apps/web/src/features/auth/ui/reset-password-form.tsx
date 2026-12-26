@@ -145,7 +145,7 @@ export function ResetPasswordForm({ token }: { token: string | null }): ReactEle
             </FormField>
           </FieldGroup>
           {error ? <StatusCopy>{error}</StatusCopy> : null}
-          <Button type="submit" size="small" disabled={resetPassword.isPending} className="mt-1">
+          <Button type="submit" size="xs" disabled={resetPassword.isPending} className="mt-1">
             {resetPassword.isPending
               ? formatMessage({ id: "page.resetPassword.form.submitting", defaultMessage: "Resetting" })
               : formatMessage({ id: "page.resetPassword.form.submit", defaultMessage: "Reset password" })}

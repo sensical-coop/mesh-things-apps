@@ -27,10 +27,10 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactElement 
         <p className="max-w-prose font-mono text-caption-1-regular text-text-tertiary">{error.message}</p>
       ) : null}
       <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="small" variant="primary" leadingIcon={RiRefreshLine} onClick={reset}>
+        <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={reset}>
           {formatMessage({ id: "routeError.retry", defaultMessage: "Try again" })}
         </Button>
-        <RouterButtonLink to={routes.meshes} size="small" variant="secondary" leadingIcon={RiArrowLeftLine}>
+        <RouterButtonLink to={routes.meshes} size="xs" variant="secondary" leadingIcon={RiArrowLeftLine}>
           {formatMessage({ id: "routeError.back", defaultMessage: "Back to meshes" })}
         </RouterButtonLink>
       </div>

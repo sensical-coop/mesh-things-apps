@@ -338,7 +338,7 @@ test("a DRF 400 on saving settings is reported in the dialog", async () => {
 
   await user.click(within(dialog).getByRole("button", { name: "Save settings" }));
 
-  expect(await within(dialog).findByText(/Update failed\. Device is archived\./)).toBeTruthy();
+  expect(await within(dialog).findByText(/The settings were not saved\..* Device is archived\./)).toBeTruthy();
 });
 
 async function openAlarms() {

@@ -19,7 +19,7 @@ import { operatorRequestRepository } from "@/features/operator-request/repositor
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { formActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
 
 /**
@@ -108,7 +108,7 @@ export function OperatorRolePanel(): ReactElement | null {
       </FrameHeader>
       <FramePanel>
         {isOperator ? (
-          <RouterButtonLink to={routes.sources} size="small" variant="secondary">
+          <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
             {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}
           </RouterButtonLink>
         ) : mine.isPending ? (
@@ -183,8 +183,8 @@ export function OperatorRolePanel(): ReactElement | null {
                         }))}
                   </StatusCopy>
                 ) : null}
-                <div className={dialogActionsClass}>
-                  <Button type="submit" size="small" disabled={create.isPending}>
+                <div className={formActionsClass}>
+                  <Button type="submit" size="xs" disabled={create.isPending}>
                     {create.isPending
                       ? formatMessage({
                           id: "feature.operatorRequest.panel.sending",

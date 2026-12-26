@@ -18,7 +18,7 @@ export function DeviceCsvButton({ device }: DeviceCsvButtonProps): ReactElement 
     <>
       <Button
         type="button"
-        size="small"
+        size="xs"
         variant="secondary"
         leadingIcon={RiFileDownloadLine}
         onClick={() => setOpen(true)}

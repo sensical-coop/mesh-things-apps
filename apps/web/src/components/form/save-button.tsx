@@ -34,7 +34,7 @@ export function SaveButton({ pending, saved, savedKey }: SaveButtonProps): React
   return (
     <Button
       type="submit"
-      size="small"
+      size="xs"
       variant={pending || showSaved ? "secondary" : "primary"}
       disabled={pending}
       aria-live="polite"

@@ -96,7 +96,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
             <div className="flex justify-end">
               <Button
                 type="submit"
-                size="small"
+                size="xs"
                 leadingIcon={RiFolderZipLine}
                 disabled={requested.pending || rangeProblem(range.start, range.stop) !== null}
               >

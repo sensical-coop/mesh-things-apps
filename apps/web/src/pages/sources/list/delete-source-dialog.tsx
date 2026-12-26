@@ -3,6 +3,7 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { meshTitle } from "@/features/mesh/model";
@@ -40,6 +41,12 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
   const blocked = attached.isPending || attachedMeshes.length > 0;
 
+  // The dialog stays mounted, so a past error must not greet the next opening.
+  function close() {
+    destroy.reset();
+    onClose();
+  }
+
   return (
     <Modal
       open={source !== null}
@@ -55,7 +62,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
             )
           : ""
       }
-      onClose={onClose}
+      onClose={close}
     >
       <div className="flex flex-col gap-5">
         {attachedMeshes.length > 0 ? (
@@ -86,7 +93,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
           </div>
         ) : null}
         {destroy.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {status === 409
               ? formatMessage({
                   id: "feature.source.deleteDialog.inUse",
@@ -101,16 +108,16 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
                     id: "feature.source.deleteDialog.error",
                     defaultMessage: "The source was not deleted. Try again.",
                   })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.source.deleteDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             variant="danger"
-            size="small"
+            size="xs"
             disabled={destroy.isPending || blocked}
             onClick={() => source && remove(source.id)}
           >

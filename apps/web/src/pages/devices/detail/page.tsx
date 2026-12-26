@@ -206,7 +206,6 @@ export function DeviceDetailPage(): ReactElement {
             <>
               <DeviceCsvButton device={device.data} />
               <SettingsButton
-                size="small"
                 className="shrink-0"
                 label={formatMessage({ id: "page.devices.detail.editSettings", defaultMessage: "Edit settings" })}
                 onClick={() => setSettingsOpen(true)}

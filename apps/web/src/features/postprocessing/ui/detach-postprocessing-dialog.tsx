@@ -3,8 +3,8 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { errorMessages } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -28,6 +28,12 @@ export function DetachPostprocessingDialog({
     },
   });
 
+  // The dialog stays mounted, so a past error must not greet the next opening.
+  function close() {
+    detach.reset();
+    onClose();
+  }
+
   return (
     <Modal
       open={postprocessing !== null}
@@ -47,25 +53,24 @@ export function DetachPostprocessingDialog({
             )
           : ""
       }
-      onClose={() => {
-        detach.reset();
-        onClose();
-      }}
+      onClose={close}
     >
       <div className="flex flex-col gap-5">
-        {detach.error ? <StatusCopy>{errorMessages(detach.error).join(" ")}</StatusCopy> : null}
+        {detach.error ? <ErrorCopy>{errorMessages(detach.error).join(" ")}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.postprocessing.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             variant="danger"
-            size="small"
+            size="xs"
             disabled={detach.isPending || !postprocessing}
             onClick={() => postprocessing && detach.mutate({ deviceUuid, postprocessingId: postprocessing.id })}
           >
-            {formatMessage({ id: "feature.postprocessing.detach.confirm", defaultMessage: "Detach" })}
+            {detach.isPending
+              ? formatMessage({ id: "feature.postprocessing.detach.detaching", defaultMessage: "Detaching" })
+              : formatMessage({ id: "feature.postprocessing.detach.confirm", defaultMessage: "Detach blueprint" })}
           </Button>
         </div>
       </div>

@@ -145,7 +145,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
                 </FormField>
                 <Button
                   type="button"
-                  size="small"
+                  size="xs"
                   variant="ghost"
                   iconOnly
                   leadingIcon={RiDeleteBinLine}

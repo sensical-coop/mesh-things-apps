@@ -226,7 +226,7 @@ export function SourcesPage(): ReactElement {
         action={
           <Button
             type="button"
-            size="small"
+            size="xs"
             leadingIcon={RiAddLine}
             onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}
           >

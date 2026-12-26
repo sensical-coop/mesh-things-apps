@@ -100,7 +100,7 @@ test("creating a mesh sends the typed fields and opens the new mesh", async () =
 
   await user.type(within(dialog).getByLabelText("Label"), "  Garden  ");
   await user.type(within(dialog).getByLabelText("Channel ID"), " Fresh ");
-  await user.type(within(dialog).getByLabelText("PSK"), "c2VjcmV0LWtleS0xMjM0NTY3ODkwMTIzNDU2Nzg=");
+  await user.type(within(dialog).getByLabelText("Channel key (PSK)"), "c2VjcmV0LWtleS0xMjM0NTY3ODkwMTIzNDU2Nzg=");
   await user.click(within(dialog).getByRole("button", { name: "Create mesh" }));
 
   await expect.poll(() => router.state.location.pathname).toBe(`/console/meshes/${created.id}`);
@@ -122,7 +122,7 @@ test("a DRF 400 on create shows the field's message and keeps the dialog open", 
   const { user, dialog } = await openCreateDialog();
 
   await user.type(within(dialog).getByLabelText("Channel ID"), "Fresh");
-  await user.type(within(dialog).getByLabelText("PSK"), "%%%");
+  await user.type(within(dialog).getByLabelText("Channel key (PSK)"), "%%%");
   await user.click(within(dialog).getByRole("button", { name: "Create mesh" }));
 
   expect(await within(dialog).findByText("Not valid base64.")).toBeTruthy();
@@ -135,7 +135,7 @@ test("a member cannot turn on gateway discovery with a default PSK, and the form
   renderApp("/console/meshes");
   const { user, dialog } = await openCreateDialog();
 
-  await user.type(within(dialog).getByLabelText("PSK"), "AQ==");
+  await user.type(within(dialog).getByLabelText("Channel key (PSK)"), "AQ==");
   await user.click(within(dialog).getByRole("checkbox", { name: "Add gateways automatically" }));
 
   expect(await within(dialog).findByText(/Only operators can enable automatic discovery/)).toBeTruthy();
@@ -147,7 +147,7 @@ test("a custom PSK leaves gateway discovery available to a member", async () => 
   renderApp("/console/meshes");
   const { user, dialog } = await openCreateDialog();
 
-  await user.type(within(dialog).getByLabelText("PSK"), "c2VjcmV0LWtleS0xMjM0NTY3ODkwMTIzNDU2Nzg=");
+  await user.type(within(dialog).getByLabelText("Channel key (PSK)"), "c2VjcmV0LWtleS0xMjM0NTY3ODkwMTIzNDU2Nzg=");
   await user.click(within(dialog).getByRole("checkbox", { name: "Add gateways automatically" }));
 
   expect(within(dialog).queryByText(/Only operators can enable automatic discovery/)).toBeNull();

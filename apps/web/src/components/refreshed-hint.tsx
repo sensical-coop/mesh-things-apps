@@ -11,7 +11,7 @@ export function RefreshedHint({ at }: { at: number }): ReactElement | null {
     return null;
   }
   return (
-    <span className="text-caption-1-regular text-text-secondary">
+    <span className="text-caption-1-regular whitespace-nowrap text-text-secondary">
       {fresh
         ? formatMessage({ id: "component.refreshed.now", defaultMessage: "Updated just now" })
         : formatMessage({ id: "component.refreshed.ago", defaultMessage: "Updated {when}" }, { when })}

@@ -232,7 +232,7 @@ export function SinksPage(): ReactElement {
           unavailable ? undefined : (
             <Button
               type="button"
-              size="small"
+              size="xs"
               leadingIcon={RiAddLine}
               onClick={() => (termsEnforced ? setTermsOpen(true) : setCreateOpen(true))}
             >

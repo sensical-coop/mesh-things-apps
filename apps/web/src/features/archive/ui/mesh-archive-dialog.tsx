@@ -3,9 +3,9 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { LoadError } from "@/components/load-error";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { devicesArchiveState, devicesToSwitch } from "@/features/archive/model";
 import type { MeshArchiveState } from "@/features/archive/model";
 import { archiveRepository } from "@/features/archive/repository";
@@ -44,6 +44,11 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
       }
     },
   });
+  const close = () => {
+    apply.reset();
+    onClose();
+  };
+  const saving = formatMessage({ id: "feature.archive.settingsDialog.saving", defaultMessage: "Saving" });
   const busy = apply.isPending || !devices.data;
 
   return (
@@ -61,7 +66,7 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
         },
         { archived: state.archived, devices: state.devices },
       )}
-      onClose={onClose}
+      onClose={close}
     >
       <div className="flex flex-col gap-5">
         <p className="text-caption-1-regular text-text-secondary">
@@ -80,7 +85,7 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
           </LoadError>
         )}
         {apply.data ? (
-          <StatusCopy>
+          <ErrorCopy>
             {formatMessage(
               {
                 id: "feature.archive.meshDialog.error",
@@ -89,32 +94,36 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
               },
               { failed: apply.data },
             )}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.archive.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           {state.archived > 0 ? (
             <Button
               type="button"
               variant={state.archived < state.devices ? "secondary" : "primary"}
-              size="small"
+              size="xs"
               disabled={busy}
               onClick={() => apply.mutate(false)}
             >
-              {formatMessage({ id: "feature.archive.meshDialog.disable", defaultMessage: "Stop storing all" })}
+              {apply.isPending && !apply.variables
+                ? saving
+                : formatMessage({ id: "feature.archive.meshDialog.disable", defaultMessage: "Stop storing all" })}
             </Button>
           ) : null}
           {state.archived < state.devices ? (
-            <Button type="button" size="small" disabled={busy} onClick={() => apply.mutate(true)}>
-              {formatMessage(
-                {
-                  id: "feature.archive.meshDialog.enable",
-                  defaultMessage: "{count,plural,one{Store all # device} other{Store all # devices}}",
-                },
-                { count: state.devices },
-              )}
+            <Button type="button" size="xs" disabled={busy} onClick={() => apply.mutate(true)}>
+              {apply.isPending && apply.variables
+                ? saving
+                : formatMessage(
+                    {
+                      id: "feature.archive.meshDialog.enable",
+                      defaultMessage: "{count,plural,one{Store all # device} other{Store all # devices}}",
+                    },
+                    { count: state.devices },
+                  )}
             </Button>
           ) : null}
         </div>

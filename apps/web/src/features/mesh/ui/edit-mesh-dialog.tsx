@@ -10,6 +10,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
@@ -98,6 +99,8 @@ export function EditMeshDialog({
     setProtocol(null);
     setDiscover(mesh.discover_gateways ?? false);
     setTypedPsk("");
+    setErrors({});
+    update.reset();
     onClose();
   };
   const update = useMutation({
@@ -211,7 +214,7 @@ export function EditMeshDialog({
           </FormField>
           <FormField
             id="mesh-edit-psk"
-            label={formatMessage({ id: "feature.mesh.editDialog.psk", defaultMessage: "PSK" })}
+            label={formatMessage({ id: "feature.mesh.editDialog.psk", defaultMessage: "Channel key (PSK)" })}
             hint={formatMessage({
               id: "feature.mesh.editDialog.pskHint",
               defaultMessage: "In Base64. Leave blank to keep the current key.",
@@ -231,20 +234,15 @@ export function EditMeshDialog({
               id="mesh-edit-public"
               name="is_public"
               label={formatMessage({ id: "feature.mesh.editDialog.public", defaultMessage: "Make this mesh public" })}
-              defaultChecked={mesh.is_public ?? false}
-            />
-            <p className="ps-6 text-caption-1-regular text-text-tertiary">
-              {formatMessage({
+              hint={`${formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
                 defaultMessage: "Public meshes have public devices and readings.",
-              })}
-            </p>
-            <p className="ps-6 text-caption-1-regular text-text-tertiary">
-              {formatMessage({
+              })} ${formatMessage({
                 id: "feature.mesh.editDialog.publicNote",
-                defaultMessage: "The PSK stays private, and only the owner can change the mesh.",
-              })}
-            </p>
+                defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
+              })}`}
+              defaultChecked={mesh.is_public ?? false}
+            />
           </div>
           <div className="flex flex-col gap-1">
             <FormCheckbox
@@ -254,15 +252,13 @@ export function EditMeshDialog({
                 id: "feature.mesh.editDialog.discoverGateways",
                 defaultMessage: "Add gateways automatically",
               })}
-              defaultChecked={mesh.discover_gateways ?? false}
-              onCheckedChange={setDiscover}
-            />
-            <p className="ps-6 text-caption-1-regular text-text-tertiary">
-              {formatMessage({
+              hint={formatMessage({
                 id: "feature.mesh.editDialog.discoverGatewaysHint",
                 defaultMessage: "Gateways already discovered are not removed if you turn this off.",
               })}
-            </p>
+              defaultChecked={mesh.discover_gateways ?? false}
+              onCheckedChange={setDiscover}
+            />
             {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
           </div>
           <ProtocolField
@@ -306,7 +302,7 @@ export function EditMeshDialog({
           ) : null}
         </FieldGroup>
         {update.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {updateStatus === 502
               ? formatMessage({
                   id: "feature.mesh.editDialog.bridgeFailed",
@@ -317,13 +313,13 @@ export function EditMeshDialog({
                   defaultMessage: "The mesh was not updated. Check the fields and try again.",
                 })}
             {updateStatus !== 502 && formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.mesh.editDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={update.isPending || discoveryBlocked}>
+          <Button type="submit" size="xs" disabled={update.isPending || discoveryBlocked}>
             {update.isPending
               ? formatMessage({ id: "feature.mesh.editDialog.saving", defaultMessage: "Saving" })
               : formatMessage({ id: "feature.mesh.editDialog.save", defaultMessage: "Save mesh" })}

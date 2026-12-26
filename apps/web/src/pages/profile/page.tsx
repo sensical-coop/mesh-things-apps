@@ -62,7 +62,7 @@ export function ProfilePage(): ReactElement {
             </FrameDescription>
           </FrameHeader>
           <FramePanel>
-            <Button type="button" variant="danger" size="small" onClick={() => setDeleteOpen(true)}>
+            <Button type="button" variant="danger" size="xs" onClick={() => setDeleteOpen(true)}>
               {formatMessage({ id: "page.profile.dangerZone.delete", defaultMessage: "Delete account" })}
             </Button>
           </FramePanel>

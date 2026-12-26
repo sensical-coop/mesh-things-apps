@@ -1,12 +1,13 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
+import { RiDeleteBinLine, RiSettings3Line } from "@remixicon/react";
 import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
-import { DeleteButton } from "@/components/delete-button";
-import { SettingsButton } from "@/components/settings-button";
+import { RowMenu } from "@/components/row-menu";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
@@ -59,19 +60,19 @@ export function BlueprintPage(): ReactElement {
         </div>
         {row && editable ? (
           <div className={pageActionClass}>
-            <Button type="button" size="small" onClick={() => setAddingVersion(true)}>
+            <Button type="button" size="xs" onClick={() => setAddingVersion(true)}>
               {formatMessage({ id: "page.blueprint.newVersion", defaultMessage: "New version" })}
             </Button>
-            <SettingsButton
-              size="small"
-              label={formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
-              onClick={() => setEditing(true)}
-            />
-            <DeleteButton
-              size="small"
-              label={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
-              onClick={() => setDeleting(true)}
-            />
+            <RowMenu name={row.name}>
+              <DropdownMenuItem onClick={() => setEditing(true)}>
+                <RiSettings3Line aria-hidden />
+                {formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+                <RiDeleteBinLine aria-hidden />
+                {formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
+              </DropdownMenuItem>
+            </RowMenu>
           </div>
         ) : null}
       </div>

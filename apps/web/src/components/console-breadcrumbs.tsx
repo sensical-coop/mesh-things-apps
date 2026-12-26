@@ -51,7 +51,8 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
       </button>
       <BreadcrumbTrail
         crumbs={[{ to: routes.console, label: "Mesh Things" }, ...crumbs]}
-        rootMark={<BrandMark className="h-3" />}
+        // As tall as the crumbs' capitals, so both share a baseline.
+        rootMark={<BrandMark className="h-2.5" />}
       />
       {pending ? null : <AttentionBell />}
     </header>

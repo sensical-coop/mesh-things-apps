@@ -72,7 +72,7 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
           ))}
         </ul>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.mesh.originDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
         </div>

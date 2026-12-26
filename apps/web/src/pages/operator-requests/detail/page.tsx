@@ -50,13 +50,13 @@ export function OperatorRequestPage(): ReactElement {
           <div className={pageActionClass}>
             <Button
               type="button"
-              size="small"
+              size="xs"
               variant="secondary"
               onClick={() => setDecision(OperatorRequestDecision.Reject)}
             >
               {formatMessage({ id: "page.operatorRequest.reject", defaultMessage: "Reject" })}
             </Button>
-            <Button type="button" size="small" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
+            <Button type="button" size="xs" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
               {formatMessage({ id: "page.operatorRequest.approve", defaultMessage: "Approve" })}
             </Button>
           </div>

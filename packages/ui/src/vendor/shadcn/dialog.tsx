@@ -69,11 +69,11 @@ function DialogContent({
               render={
                 <Button
                   variant="ghost"
-                  size="small"
+                  size="xs"
                   iconOnly
                   leadingIcon={RiCloseLine}
                   aria-label={closeLabel}
-                  className="absolute top-4 right-3 rounded-full"
+                  className="absolute top-4.5 right-3.5 rounded-full"
                 />
               }
             />
@@ -116,7 +116,7 @@ function DialogFooter({
       {children}
       {showCloseButton ? (
         <DialogPrimitive.Close
-          render={<Button variant="secondary" size="small" className="rounded-full" />}
+          render={<Button variant="secondary" size="xs" className="rounded-full" />}
         >
           {closeLabel}
         </DialogPrimitive.Close>

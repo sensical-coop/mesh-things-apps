@@ -5,15 +5,18 @@ import { cx } from "@mtt/ui/utils/cx";
 import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import {
   RiAddLine,
   RiArrowUpDownLine,
   RiCodeSSlashLine,
   RiDashboardLine,
+  RiDeleteBinLine,
   RiLock2Line,
   RiPulseLine,
   RiRouterLine,
+  RiSettings3Line,
   RiShareLine,
   RiTimeLine,
   RiUserStarLine,
@@ -25,7 +28,6 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
-import { DeleteButton } from "@/components/delete-button";
 import { DetailHeader } from "@/components/detail-header";
 import { DetailItem } from "@/components/detail-item";
 import { FullScreenDialog } from "@/components/full-screen-dialog";
@@ -35,7 +37,7 @@ import { LoadError } from "@/components/load-error";
 import { PageTabs } from "@/components/page-tabs";
 import { PanelFrame } from "@/components/panel-frame";
 import { RelativeTime } from "@/components/relative-time";
-import { SettingsButton } from "@/components/settings-button";
+import { RowMenu } from "@/components/row-menu";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -467,19 +469,19 @@ export function MeshDetailPage(): ReactElement {
               {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
               {canEdit ? (
                 <>
-                  <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
+                  <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setOpen(true)}>
                     {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
                   </Button>
-                  <SettingsButton
-                    size="small"
-                    label={formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
-                    onClick={() => setEditOpen(true)}
-                  />
-                  <DeleteButton
-                    size="small"
-                    label={formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
-                    onClick={() => setDeleteOpen(true)}
-                  />
+                  <RowMenu name={title ?? ""}>
+                    <DropdownMenuItem onClick={() => setEditOpen(true)}>
+                      <RiSettings3Line aria-hidden />
+                      {formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}
+                    </DropdownMenuItem>
+                    <DropdownMenuItem variant="destructive" onClick={() => setDeleteOpen(true)}>
+                      <RiDeleteBinLine aria-hidden />
+                      {formatMessage({ id: "page.meshes.list.delete", defaultMessage: "Delete mesh" })}
+                    </DropdownMenuItem>
+                  </RowMenu>
                 </>
               ) : null}
             </>
