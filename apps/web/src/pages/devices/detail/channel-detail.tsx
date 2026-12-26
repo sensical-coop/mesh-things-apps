@@ -26,7 +26,7 @@ import type { ChartControls } from "./use-chart-controls";
 
 /**
  * A dashboard card opened in a dialog: the channel's chart large, with its own range, bucket and aggregate,
- * drag-to-zoom, and the min/max/mean of what it shows. Starts from the dashboard's controls; mounted per open.
+ * drag-to-zoom, and the min/max/mean of what it shows. Starts on the range the cards show; mounted per open.
  */
 export function ChannelDetail({
   deviceUuid,
@@ -122,7 +122,7 @@ export function ChannelDetail({
               >
                 {formatMessage({
                   id: "page.devices.detail.dashboard.zoomReset",
-                  defaultMessage: "Back to the dashboard range",
+                  defaultMessage: "Back to the last 24 hours",
                 })}
               </Button>
             ) : null}

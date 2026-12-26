@@ -463,7 +463,7 @@ test("a DRF 400 on saving alarms is shown in the dialog", async () => {
   expect(within(dialog).getByText(/The alarm settings were not saved/)).toBeTruthy();
 });
 
-test("the dashboard has a chip per section, computed outputs included, each live by its own interval", async () => {
+test("each dashboard section says beside its title whether it is live, by its own interval", async () => {
   at("2026-06-01T12:20:00Z");
   serve(device({ reading_interval_seconds: null }));
   const variant = (n: number, payload_kind: string, name: string, default_reading_interval_seconds: number) => ({
@@ -501,11 +501,10 @@ test("the dashboard has a chip per section, computed outputs included, each live
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  const strip = await screen.findByRole("navigation", { name: "Detected modules" });
-  expect(within(strip).getByRole("button", { name: /Environment Metrics.*Live/ })).toBeTruthy();
-  expect(await within(strip).findByRole("button", { name: /Computed.*Silent/ })).toBeTruthy();
-  // Quality metrics have no dashboard section, so no chip that would land nowhere.
-  expect(within(strip).queryByText("Data quality metrics")).toBeNull();
+  const environment = await screen.findByRole("heading", { name: "Environment Metrics" });
+  expect(within(environment.parentElement!).getByText("Live")).toBeTruthy();
+  const computed = await screen.findByRole("heading", { name: "Computed" });
+  expect(within(computed.parentElement!).getByText("Silent")).toBeTruthy();
 });
 
 test("a dashboard card opens its chart in a dialog, with the min, max and mean of what it shows", async () => {

@@ -11,11 +11,6 @@ export type ChartChannelGroup = { key: string; title: string; channels: Array<st
 /** The one dashboard section for every blueprint output, whatever variant it came from. */
 export const COMPUTED_GROUP = "computed";
 
-/** The dashboard section of one telemetry variant, which the detected-modules strip scrolls to. */
-export function moduleAnchorId(variantId: string): string {
-  return `module-${variantId}`;
-}
-
 /** What is wrong with a channel's latest reading. */
 export type ReadingStatus = "none" | "stale" | "outOfRange";
 

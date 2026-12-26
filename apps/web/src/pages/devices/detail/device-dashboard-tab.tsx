@@ -1,5 +1,6 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { isSilent } from "@mtt/domain/shared/silence";
 import { cx } from "@mtt/ui/utils/cx";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -10,6 +11,7 @@ import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { RelativeTime } from "@/components/relative-time";
 import { StatusCopy } from "@/components/status-copy";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -19,11 +21,8 @@ import { ChannelActionsMenu } from "./channel-actions-menu";
 import { ChannelCard } from "./channel-card";
 import { ChannelDetail } from "./channel-detail";
 import { chartRangeQuery } from "./chart-range";
-import { DeviceChartRangePicker } from "./chart-range-picker";
-import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
-import { moduleAnchorId, readingStatus } from "./device-detail";
+import { COMPUTED_GROUP, readingStatus } from "./device-detail";
 import type { ChartChannelGroup, LatestKpiGroup, NamesByChannel } from "./device-detail";
-import { DeviceModuleStrip } from "./device-module-strip";
 import { useChartControls } from "./use-chart-controls";
 
 export function DeviceDashboardTab({
@@ -61,7 +60,7 @@ export function DeviceDashboardTab({
   const { formatMessage } = useIntl();
   const { formatValue, formatWhen } = useFormatters();
   const measurementName = useMeasurementName();
-  const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
+  const { range, resolution, agg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
   const seriesOf = useReadingsSeriesQueries(
     deviceUuid,
@@ -99,20 +98,7 @@ export function DeviceDashboardTab({
     });
 
   return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
-        <DeviceModuleStrip sections={sections} modules={modules} device={device} />
-        <div className="flex shrink-0 flex-wrap items-center gap-2 @2xl/page:ms-auto">
-          <DeviceChartRangePicker value={range} onChange={setRange} />
-          <DeviceChartResolutionPicker
-            spanMs={range.spanMs}
-            resolution={resolution}
-            onResolutionChange={setResolution}
-            agg={agg}
-            onAggChange={setAgg}
-          />
-        </div>
-      </div>
+    <div className="flex flex-col gap-6">
       {latestPending && !sections.length ? (
         <KpiSkeleton
           className="@md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"
@@ -120,7 +106,12 @@ export function DeviceDashboardTab({
         />
       ) : null}
       {sections.map((section) => {
-        const module = modules.find((row) => row.telemetry_variant.id === section.key)?.telemetry_variant;
+        const variant = modules.find((row) =>
+          section.key === COMPUTED_GROUP
+            ? row.telemetry_variant.payload_kind === "computed:derived"
+            : row.telemetry_variant.id === section.key,
+        );
+        const module = section.key === COMPUTED_GROUP ? undefined : variant?.telemetry_variant;
         // Blueprint outputs are read at no interval of their own, so none of them is late.
         const interval = module
           ? (device?.reading_interval_seconds ?? module.default_reading_interval_seconds)
@@ -128,8 +119,24 @@ export function DeviceDashboardTab({
         return (
           <StatsSection
             key={section.key}
-            id={moduleAnchorId(section.key)}
             title={section.title}
+            badge={
+              variant?.last_seen ? (
+                <>
+                  <span className="text-body-2-regular text-text-secondary">
+                    <RelativeTime iso={variant.last_seen} />
+                  </span>
+                  <LiveLabel
+                    live={
+                      !isSilent(
+                        variant.last_seen,
+                        device?.reading_interval_seconds ?? variant.telemetry_variant.default_reading_interval_seconds,
+                      )
+                    }
+                  />
+                </>
+              ) : undefined
+            }
             description={module?.description ?? undefined}
           >
             <div
