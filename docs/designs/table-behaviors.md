@@ -48,7 +48,7 @@ Terms used below:
 
 ### CUJ 1: Sort a list
 
-- **Given**: the device list in its default order, silent devices first.
+- **Given**: the device list in its default order, by name.
 - **When**: the user activates the "Last seen" header three times.
 - **Then**: rows go oldest first, newest first, then back to the default order. Devices never seen stay at the bottom in the first two states. Each state is announced, for example "Sorted by Last seen, ascending". The page returns to 1. A poll during any state keeps the sort.
 
@@ -102,6 +102,7 @@ html[data-density]  ──►  --table-row  ──►  row height in every table
 
 - The header cell holds a real `<button>`; `aria-sort` stays on the `<th>`. One arrow rotates 180 degrees between directions. An unsorted sortable header shows it at reduced opacity on hover, on focus and on touch screens.
 - A default column definition sets `sortFn` to one module-level comparison, `sortDescFirst: false` and `sortUndefined: false`. It compares numbers and booleans by value and everything else by an `Intl.Collator` with `numeric`. It reads the current direction from the table of the row it receives, not from React state: TanStack keeps the first comparison until the columns change. Blanks return last in both directions. Shift-click multi-sort is switched off.
+- With `remote`, `data` is one page and the server sorts, filters and pages. The caller holds the sort and the page in `useTableView` (`packages/ui/src/hooks/use-table-view.ts`) and builds its request from them; only columns the API can order by are sortable. The rows of the previous page stay, dimmed, until the next one arrives. Selecting covers the page on screen. The device list works this way, because public meshes add over a thousand devices to it. It has no All/Live/Silent filter, which the API cannot apply; the mesh page, which loads its whole list, keeps it.
 - The state change runs inside `glide`, and the new order is announced with the column's header text.
 - An accessor returns what the cell shows, or a blank when there is nothing to show. These columns break that rule today and change:
 
@@ -204,11 +205,11 @@ New hook `packages/ui/src/hooks/use-table-grid.ts`, instead of the runtime's `gr
 
 ### Behavior sheet
 
-It applies to every `DataTable`. Selection is the only aspect that differs between them.
+It applies to every `DataTable`. Two aspects differ between them: selection, and `remote`, which only the device list uses.
 
 | Aspect            | Behavior                                                           |
 | ----------------- | ------------------------------------------------------------------ |
-| Rows              | All loaded, over a thousand on a public mesh; 25 rendered per page |
+| Rows              | All loaded, 25 rendered per page; with `remote`, one page loaded   |
 | Row height        | 32, 40 or 48 px, more when the content needs it                    |
 | Scroll            | Page vertically, wrapper horizontally with an edge fade            |
 | Row actions       | `meta.pinned`: the last column stays in view while the rest scroll |

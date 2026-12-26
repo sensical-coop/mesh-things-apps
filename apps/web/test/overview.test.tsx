@@ -5,7 +5,16 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
 import { loadMessages } from "@/lib/messages";
-import { device, exportRow, mesh, MESH_ID, OTHER_MESH_ID, serveShell, STRANGER_ID } from "./fixtures-data.ts";
+import {
+  device,
+  devicesPage,
+  exportRow,
+  mesh,
+  MESH_ID,
+  OTHER_MESH_ID,
+  serveShell,
+  STRANGER_ID,
+} from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
@@ -467,7 +476,7 @@ test("a notice opens the mesh with its devices filtered, from any page", async (
 test("only the page itself is current in the navigation, never the home it sits under", async () => {
   serve([own()], { [MESH_ID]: [] });
   server.use(
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
+    http.get(`${API}/devices`, ({ request }) => devicesPage([], request)),
     http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
   );

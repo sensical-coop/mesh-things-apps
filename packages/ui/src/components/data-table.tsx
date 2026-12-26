@@ -2,6 +2,8 @@ import { DataTableBulkBar } from "@mtt/ui/components/data-table-bulk-bar";
 import { DataTableTip } from "@mtt/ui/components/data-table-tip";
 import { MAX_COLUMN, MIN_COLUMN, useColumnSizes } from "@mtt/ui/hooks/use-column-sizes";
 import { useTableGrid } from "@mtt/ui/hooks/use-table-grid";
+import { PAGE_SIZE, useTableView } from "@mtt/ui/hooks/use-table-view";
+import type { TableView } from "@mtt/ui/hooks/use-table-view";
 import { cx } from "@mtt/ui/utils/cx";
 import { glide } from "@mtt/ui/utils/glide";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
@@ -64,6 +66,11 @@ export type DataTableProps<T> = {
    * key (its filters) or of the sort goes back to the first. Without it any new data does.
    */
   pageResetKey?: string;
+  /**
+   * For a table whose server sorts and pages: `data` is then the one page `view` (a `useTableView`) asks for, out of
+   * `total` rows. `pending` while those on screen are still the previous ones.
+   */
+  remote?: { view: TableView; total: number; pending: boolean };
   selection?: DataTableSelection<T>;
   selectAllLabel?: string;
   clearSelectionLabel?: string;
@@ -73,7 +80,6 @@ export type DataTableProps<T> = {
   resizedLabel?: (resize: { column: string; width: number }) => string;
 };
 
-const PAGE_SIZE = 25;
 const FADE = "3rem";
 const NUDGE = 8;
 const SELECT_COLUMN = 44;
@@ -191,6 +197,7 @@ export function DataTable<T>({
   pageRangeLabel = ({ start, end, total }) => `${start} – ${end} of ${total}`,
   paginationLabel = "Pagination",
   pageResetKey,
+  remote,
   selection,
   selectAllLabel = "Select all rows on this page",
   clearSelectionLabel = "Clear selection",
@@ -200,14 +207,13 @@ export function DataTable<T>({
 }: DataTableProps<T>): ReactElement {
   const loading = loaded === undefined;
   const data: Array<T> = loaded ?? NO_ROWS;
-  const [sorting, setSorting] = useState<Array<{ id: string; desc: boolean }>>([]);
-  const [page, setPage] = useState({ index: 0, key: pageResetKey });
+  const total = remote ? remote.total : data.length;
+  const ownView = useTableView(pageResetKey);
+  const view = remote?.view ?? ownView;
+  const { sorting } = view;
   // Refreshed data can be shorter than the page it was left on.
-  const lastPage = Math.max(0, Math.ceil(data.length / PAGE_SIZE) - 1);
-  const pagination = {
-    pageIndex: page.key === pageResetKey ? Math.min(page.index, lastPage) : 0,
-    pageSize: PAGE_SIZE,
-  };
+  const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+  const pagination = { pageIndex: Math.min(view.pageIndex, lastPage), pageSize: PAGE_SIZE };
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({});
   const { sizes, resize, startResize } = useColumnSizes(id);
   const [status, setStatus] = useState("");
@@ -216,15 +222,13 @@ export function DataTable<T>({
     columns,
     defaultColumn,
     enableMultiSort: false,
-    onSortingChange: (updater) => {
-      setSorting(updater);
-      setPage({ index: 0, key: pageResetKey });
-    },
-    onPaginationChange: (updater) => {
-      const next = typeof updater === "function" ? updater(pagination) : updater;
-      setPage({ index: next.pageIndex, key: pageResetKey });
-    },
-    autoResetPageIndex: pageResetKey === undefined,
+    onSortingChange: (updater) => view.setSorting(typeof updater === "function" ? updater(sorting) : updater),
+    onPaginationChange: (updater) =>
+      view.setPageIndex((typeof updater === "function" ? updater(pagination) : updater).pageIndex),
+    autoResetPageIndex: !remote && pageResetKey === undefined,
+    manualSorting: remote !== undefined,
+    manualPagination: remote !== undefined,
+    rowCount: remote?.total,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -248,8 +252,11 @@ export function DataTable<T>({
   const isPinned = (column: string) => pinned > 0 && column === lastColumn;
   // Cards have no room for either: they stay as they are without a selection.
   // The column is there while loading, or it would push the others aside when the rows arrive.
+  // A page from the server says nothing of the others: with one, whoever passes `selection` decides.
   const selectable =
-    selection !== undefined && !layout.cards && (loading || data.some((row) => selection.canSelect(row)));
+    selection !== undefined &&
+    !layout.cards &&
+    (loading || remote !== undefined || data.some((row) => selection.canSelect(row)));
   const selected = selectable
     ? table.getCoreRowModel().rows.filter((row) => rowSelection[row.id] && row.getCanSelect())
     : [];
@@ -279,7 +286,6 @@ export function DataTable<T>({
   }, [barShown]);
 
   const rows = table.getRowModel().rows;
-  const total = data.length;
   const { pageIndex, pageSize } = pagination;
   const pageCount = Math.max(1, table.getPageCount());
 
@@ -300,7 +306,7 @@ export function DataTable<T>({
           ref={tableRef}
           role={layout.cards ? undefined : "grid"}
           aria-multiselectable={selectable ? true : undefined}
-          aria-busy={loading}
+          aria-busy={loading || remote?.pending === true}
           className="oa-cards w-full min-w-(--table-min) table-fixed caption-bottom text-start text-body-2-regular tabular-nums"
           style={{
             "--table-min": `${table.getTotalSize() + (selectable ? SELECT_COLUMN : 0)}px`,
@@ -406,7 +412,10 @@ export function DataTable<T>({
             ))}
           </thead>
           {/* A new key, so the rows fade in where the bars were. */}
-          <tbody key={loading ? "loading" : "rows"} className={loading ? undefined : "oa-arrive"}>
+          <tbody
+            key={loading ? "loading" : "rows"}
+            className={cx(!loading && "oa-arrive", remote?.pending && "opacity-60")}
+          >
             {loading ? (
               Array.from({ length: LOADING_ROWS }, (_, row) => (
                 <tr key={row} className={row % 2 === 1 ? "bg-background-row-alt" : "bg-background-primary-default"}>
