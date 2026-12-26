@@ -12,10 +12,11 @@ import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
-import { pollInterval, progressOf, requestOf } from "@/features/export/model";
+import { pollInterval, requestOf } from "@/features/export/model";
 import { useExportsQuery } from "@/features/export/queries";
 import { exportRepository } from "@/features/export/repository";
 import { ExportLimits } from "@/features/export/ui/export-limits";
+import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
 import type { ExportRange } from "@/features/export/ui/export-range-fields";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
@@ -79,6 +80,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <ExportRangeFields
             idPrefix="device-csv"
+            presets
             value={range}
             onChange={(next) => {
               requested.reset();
@@ -124,14 +126,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                 </div>
                 <p className="text-caption-1-regular text-text-secondary">
                   {isActive(latest.status)
-                    ? formatMessage(
-                        {
-                          id: "feature.export.device.progress",
-                          defaultMessage:
-                            "{done} of {total, plural, one {# day} other {# days}} prepared. You can close this; we'll email you when it's ready.",
-                        },
-                        { done: latest.days_done, total: latest.days_total },
-                      )
+                    ? formatMessage({
+                        id: "feature.export.device.preparing",
+                        defaultMessage: "You can close this; we'll email you when it's ready.",
+                      })
                     : latest.status === ExportStatus.Ready
                       ? formatMessage(
                           { id: "feature.export.device.readyUntil", defaultMessage: "{size}, available until {when}." },
@@ -145,11 +143,8 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                           })}
                 </p>
                 {latest.status === ExportStatus.Running ? (
-                  <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-background-tertiary-default">
-                    <div
-                      className="h-full w-(--fill) rounded-full bg-accent-500 transition-width"
-                      style={{ "--fill": `${progressOf(latest) * 100}%` }}
-                    />
+                  <div className="max-w-xs">
+                    <ExportProgress row={latest} />
                   </div>
                 ) : null}
               </div>

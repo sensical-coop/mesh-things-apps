@@ -57,6 +57,7 @@ test("an operator requests a Parquet zip of everything stored", async () => {
 
   await userEvent.setup().click(await screen.findByRole("button", { name: "Export as ZIP" }));
 
+  expect(screen.queryByRole("button", { name: "Last 7 days" })).toBeNull();
   await expect.poll(() => sent).toEqual([{ format: "parquet", start: "2026-06-01", stop: "2026-06-03" }]);
 });
 
