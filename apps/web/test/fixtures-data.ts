@@ -21,10 +21,23 @@ export function mesh(overrides: Partial<Mesh> = {}): Mesh {
     protocol_status: "current",
     protocol_sunset: null,
     device_count: 0,
+    live_device_count: 0,
     created_at: "2026-01-01T00:00:00Z",
     updated_at: "2026-01-01T00:00:00Z",
     ...overrides,
   };
+}
+
+/** The page of `devices` that a `/devices` request asks for. */
+export function devicesPage(devices: Array<DeviceRead>, request: Request) {
+  const params = new URL(request.url).searchParams;
+  const offset = Number(params.get("offset"));
+  return HttpResponse.json({
+    count: devices.length,
+    next: null,
+    previous: null,
+    results: devices.slice(offset, offset + Number(params.get("limit"))),
+  });
 }
 
 export function device(overrides: Partial<DeviceRead> = {}): DeviceRead {

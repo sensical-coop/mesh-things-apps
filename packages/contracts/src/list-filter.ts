@@ -22,7 +22,7 @@ const listFilterOperators = [
 
 type ListFilterOperator = (typeof listFilterOperators)[number];
 
-type ListFilter = {
+export type ListFilter = {
   field: string;
   operator: ListFilterOperator;
   values: Array<string>;
@@ -61,7 +61,7 @@ export function formatListFilterValue(filter: { operator: string; values: Readon
 }
 
 /** Every `field=operator:values` of a query string. */
-function parseListQuery(queryString: string): Array<ListFilter> {
+export function parseListQuery(queryString: string): Array<ListFilter> {
   const out: Array<ListFilter> = [];
   for (const [field, raw] of new URLSearchParams(queryString)) {
     const parsed = parseListFilterValue(raw);

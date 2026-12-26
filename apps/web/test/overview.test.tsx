@@ -3,7 +3,16 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
-import { device, exportRow, mesh, MESH_ID, OTHER_MESH_ID, serveShell, STRANGER_ID } from "./fixtures-data.ts";
+import {
+  device,
+  devicesPage,
+  exportRow,
+  mesh,
+  MESH_ID,
+  OTHER_MESH_ID,
+  serveShell,
+  STRANGER_ID,
+} from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
@@ -259,7 +268,7 @@ test("a problem opens the mesh the mesh with its devices filtered", async () => 
 test("only the page itself is current in the navigation, never the home it sits under", async () => {
   serve([own()], { [MESH_ID]: [] });
   server.use(
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
+    http.get(`${API}/devices`, ({ request }) => devicesPage([], request)),
     http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
   );
