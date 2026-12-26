@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh, STRANGER_ID } from "./fixtures-data.ts";
+import { device, devicesPage, mesh, STRANGER_ID } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
@@ -21,7 +21,7 @@ function serve(devices: Array<DeviceRead>, answer: (id: string) => Response | nu
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/meshes`, () => HttpResponse.json([ownMesh])),
-    http.get(`${API}/devices`, () => HttpResponse.json(devices)),
+    http.get(`${API}/devices`, ({ request }) => devicesPage(devices, request)),
     http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
     http.put(`${API}/devices/:id`, async ({ params, request }) => {
       const id = String(params.id);
