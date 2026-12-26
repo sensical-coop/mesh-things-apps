@@ -66,6 +66,13 @@ export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovere
   return device.last_seen ?? device.discovered_at ?? null;
 }
 
+/** The latest any of these devices was heard, or null when none has been. */
+export function lastHeard(devices: Array<Pick<DeviceRead, "last_seen" | "discovered_at">>): string | null {
+  return devices.map(deviceLastSeen).reduce((latest, seen) => {
+    return seen && (!latest || Date.parse(seen) > Date.parse(latest)) ? seen : latest;
+  }, null);
+}
+
 type Heard = Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_seconds">;
 
 export const RADIO_FILTERS = ["all", "live", "silent"] as const;

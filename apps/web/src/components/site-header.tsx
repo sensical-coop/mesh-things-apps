@@ -51,7 +51,7 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
           <Button
             type="button"
             variant="secondary"
-            size="small"
+            size="xs"
             iconOnly
             leadingIcon={theme === "dark" ? RiSunLine : RiMoonLine}
             aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}
@@ -59,7 +59,7 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
               toggleTheme();
             }}
           />
-          <RouterButtonLink to={routes.login} size="small">
+          <RouterButtonLink to={routes.login} size="xs">
             {formatMessage({ id: "page.home.header.signIn", defaultMessage: "Sign in" })}
           </RouterButtonLink>
         </div>

@@ -14,7 +14,8 @@ export function PanelFrame({
 }: {
   /** Anchor for links that scroll to the plate. */
   id?: string;
-  title: ReactNode;
+  /** Left out when a section heading above the plate already names it: the plate is then only its content. */
+  title?: ReactNode;
   description?: ReactNode;
   /** Controls on the right of the title row, e.g. a view toggle or full screen. */
   action?: ReactNode;
@@ -25,16 +26,18 @@ export function PanelFrame({
 }): ReactElement {
   return (
     <Frame id={id} className={cx("min-w-0 shadow-card", className)}>
-      <FrameHeader>
-        {/* Title and description are one block, so a taller action can't push them apart. */}
-        <div className="grid gap-3 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
-          <div className="min-w-0">
-            <FrameTitle>{title}</FrameTitle>
-            {description ? <FrameDescription>{description}</FrameDescription> : null}
+      {title ? (
+        <FrameHeader>
+          {/* Title and description are one block, so a taller action can't push them apart. */}
+          <div className="grid gap-3 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
+            <div className="min-w-0">
+              <FrameTitle>{title}</FrameTitle>
+              {description ? <FrameDescription>{description}</FrameDescription> : null}
+            </div>
+            {action ? <div className="flex shrink-0 flex-wrap gap-2 @sm:justify-end">{action}</div> : null}
           </div>
-          {action ? <div className="flex shrink-0 flex-wrap gap-2 @sm:justify-end">{action}</div> : null}
-        </div>
-      </FrameHeader>
+        </FrameHeader>
+      ) : null}
       <FramePanel className={flush ? "flex min-h-0 flex-1 flex-col p-0" : undefined}>{children}</FramePanel>
     </Frame>
   );

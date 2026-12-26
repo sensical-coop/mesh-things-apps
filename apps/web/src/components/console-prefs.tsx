@@ -9,6 +9,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { routes } from "@/router";
 
 const prefClass =
@@ -28,48 +29,47 @@ export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): React
     },
     { density },
   );
+  const termsLabel = formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" });
+  const themeLabel = formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" });
+  const languageLabel = formatMessage({ id: "common.languageSwitcher.label", defaultMessage: "Change language" });
   const nextLocale = SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length] ?? locale;
 
   return (
     <div className="flex items-center gap-1 group-data-[collapsed=true]/sidebar:flex-col">
-      <Link
-        to={routes.terms}
-        onClick={onNavigate}
-        className={prefClass}
-        aria-label={formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" })}
-        title={formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" })}
-      >
-        <RiScales3Line aria-hidden className="size-4" />
-      </Link>
-      <button
-        type="button"
-        className={prefClass}
-        aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}
-        onClick={() => toggleTheme()}
-      >
-        {theme === "dark" ? (
-          <RiSunLine aria-hidden className="size-4" />
-        ) : (
-          <RiMoonLine aria-hidden className="size-4" />
-        )}
-      </button>
-      <button
-        type="button"
-        className={prefClass}
-        aria-label={densityLabel}
-        title={densityLabel}
-        onClick={() => setDensity(cycleDensity())}
-      >
-        <RiLineHeight aria-hidden className="size-4" />
-      </button>
-      <button
-        type="button"
-        className={cx(prefClass, "text-caption-1-medium uppercase")}
-        aria-label={formatMessage({ id: "common.languageSwitcher.label", defaultMessage: "Change language" })}
-        onClick={() => setLocale(nextLocale)}
-      >
-        {locale}
-      </button>
+      <IconTooltip label={termsLabel}>
+        <Link to={routes.terms} onClick={onNavigate} className={prefClass} aria-label={termsLabel}>
+          <RiScales3Line aria-hidden className="size-4" />
+        </Link>
+      </IconTooltip>
+      <IconTooltip label={themeLabel}>
+        <button type="button" className={prefClass} aria-label={themeLabel} onClick={() => toggleTheme()}>
+          {theme === "dark" ? (
+            <RiSunLine aria-hidden className="size-4" />
+          ) : (
+            <RiMoonLine aria-hidden className="size-4" />
+          )}
+        </button>
+      </IconTooltip>
+      <IconTooltip label={densityLabel}>
+        <button
+          type="button"
+          className={prefClass}
+          aria-label={densityLabel}
+          onClick={() => setDensity(cycleDensity())}
+        >
+          <RiLineHeight aria-hidden className="size-4" />
+        </button>
+      </IconTooltip>
+      <IconTooltip label={languageLabel}>
+        <button
+          type="button"
+          className={cx(prefClass, "text-caption-1-medium uppercase")}
+          aria-label={languageLabel}
+          onClick={() => setLocale(nextLocale)}
+        >
+          {locale}
+        </button>
+      </IconTooltip>
     </div>
   );
 }

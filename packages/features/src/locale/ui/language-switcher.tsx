@@ -20,7 +20,7 @@ export function LanguageSwitcher({ className }: { className?: string }): ReactEl
     <Button
       type="button"
       variant="secondary"
-      size="small"
+      size="xs"
       className={className}
       aria-label={formatMessage({ id: "common.languageSwitcher.label", defaultMessage: "Change language" })}
       onClick={() => setLocale(nextLocale)}

@@ -14,7 +14,7 @@ export function MeshKeyButton({ psk }: { psk: string }): ReactElement {
     <Popover>
       <PopoverTrigger
         render={
-          <Button type="button" size="small" variant="secondary" leadingIcon={RiKey2Line}>
+          <Button type="button" size="xs" variant="secondary" leadingIcon={RiKey2Line}>
             {title}
           </Button>
         }

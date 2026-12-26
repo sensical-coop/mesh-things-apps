@@ -20,7 +20,6 @@ export function DeviceStatePin({
   return (
     <Tooltip>
       <TooltipTrigger
-        delay={0}
         aria-label={label}
         className="relative flex size-5 cursor-pointer items-center justify-center rounded-md bg-transparent p-0 outline-hidden transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-border-focus-ring motion-reduce:transition-none"
         render={<Link to={routes.device} params={{ deviceUuid }} />}

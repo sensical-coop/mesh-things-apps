@@ -236,7 +236,7 @@ export function TopologySection({
             <>
               <Button
                 type="button"
-                size="small"
+                size="xs"
                 variant="secondary"
                 leadingIcon={graph ? RiMapLine : RiShareLine}
                 onClick={() => void setLinkView(graph ? null : "graph")}

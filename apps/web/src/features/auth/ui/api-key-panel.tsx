@@ -22,7 +22,7 @@ export function ApiKeyPanel(): ReactElement {
         </FrameDescription>
       </FrameHeader>
       <FramePanel>
-        <Button type="button" variant="secondary" size="small" onClick={() => setOpen(true)}>
+        <Button type="button" variant="secondary" size="xs" onClick={() => setOpen(true)}>
           {formatMessage({ id: "feature.auth.apiKey.generate", defaultMessage: "Generate new key" })}
         </Button>
       </FramePanel>

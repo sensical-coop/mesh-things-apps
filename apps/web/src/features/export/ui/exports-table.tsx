@@ -16,6 +16,7 @@ import {
 } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { TableCard } from "@/components/table-card";
 import { progressOf } from "@/features/export/model";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
@@ -58,6 +59,11 @@ export function ExportsTable({
     }
     return row.node_ids.map((node) => deviceTitles?.get(`${row.mesh_id}:${node}`) ?? `Node ${node}`).join(", ");
   }
+
+  const anotherLabel = formatMessage({
+    id: "feature.export.table.anotherInterval",
+    defaultMessage: "Request other days for the same devices",
+  });
 
   const columns = {
     devices: formatMessage({ id: "feature.export.table.devices", defaultMessage: "Devices" }),
@@ -201,22 +207,17 @@ export function ExportsTable({
                     </Button>
                   ) : null}
                   {onAnotherInterval && !isActive(row.status) ? (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="secondary"
-                      iconOnly
-                      leadingIcon={RiCalendarScheduleLine}
-                      aria-label={formatMessage({
-                        id: "feature.export.table.anotherInterval",
-                        defaultMessage: "Request other days for the same devices",
-                      })}
-                      title={formatMessage({
-                        id: "feature.export.table.anotherInterval",
-                        defaultMessage: "Request other days for the same devices",
-                      })}
-                      onClick={() => onAnotherInterval(row)}
-                    />
+                    <IconTooltip label={anotherLabel}>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="secondary"
+                        iconOnly
+                        leadingIcon={RiCalendarScheduleLine}
+                        aria-label={anotherLabel}
+                        onClick={() => onAnotherInterval(row)}
+                      />
+                    </IconTooltip>
                   ) : null}
                 </div>
               </td>

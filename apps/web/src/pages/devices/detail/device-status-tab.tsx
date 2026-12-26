@@ -16,13 +16,11 @@ import type { DeviceQueryResult } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
-import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import type { NamesByChannel } from "./device-detail";
-import { DeviceStatusKpis } from "./device-status-kpis";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
 
@@ -78,9 +76,6 @@ export function DeviceStatusTab({
   ];
   return (
     <>
-      <StatsSection title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}>
-        <DeviceStatusKpis device={device.data} quality={quality.data} pending={device.isPending || quality.isPending} />
-      </StatsSection>
       <ListFrame
         heading="h2"
         title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}

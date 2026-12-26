@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
@@ -15,7 +16,7 @@ import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
 import { errorMessages } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 
 export type BackfillDialogProps = {
   deviceUuid: string;
@@ -121,17 +122,17 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
               />
             </FieldGroup>
             {messages.length ? (
-              <ul className="flex flex-col gap-1" role="status">
+              <ErrorCopy>
                 {messages.map((message) => (
-                  <li key={message} className="text-body-regular text-text-secondary">
-                    {message}
-                  </li>
+                  <p key={message}>{message}</p>
                 ))}
-              </ul>
+              </ErrorCopy>
             ) : null}
-            <div className={dialogActionsClass}>
-              <Button type="submit" size="small" disabled={request.isPending}>
-                {formatMessage({ id: "feature.postprocessing.backfill.request", defaultMessage: "Recompute" })}
+            <div className={formActionsClass}>
+              <Button type="submit" size="xs" disabled={request.isPending}>
+                {request.isPending
+                  ? formatMessage({ id: "feature.postprocessing.backfill.requesting", defaultMessage: "Requesting" })
+                  : formatMessage({ id: "feature.postprocessing.backfill.request", defaultMessage: "Recompute" })}
               </Button>
             </div>
           </form>
@@ -172,7 +173,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
           )}
         </section>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.calibration.close", defaultMessage: "Close" })}
           </Button>
         </div>

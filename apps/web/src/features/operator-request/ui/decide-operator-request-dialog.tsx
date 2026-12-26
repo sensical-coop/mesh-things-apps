@@ -8,9 +8,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -119,7 +119,7 @@ export function DecideOperatorRequestDialog({
           </FormField>
         </FieldGroup>
         {decide.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {conflict
               ? formatMessage({
                   id: "feature.operatorRequest.decide.conflict",
@@ -130,13 +130,13 @@ export function DecideOperatorRequestDialog({
                   defaultMessage: "The decision was not saved. Try again.",
                 })}
             {!conflict && formLevelMessage(decide.error) ? ` ${formLevelMessage(decide.error)}` : ""}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.operatorRequest.decide.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
+          <Button type="submit" size="xs" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
             {decide.isPending
               ? formatMessage({ id: "feature.operatorRequest.decide.saving", defaultMessage: "Saving" })
               : approving

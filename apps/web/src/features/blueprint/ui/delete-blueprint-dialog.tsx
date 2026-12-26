@@ -3,8 +3,8 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -27,6 +27,12 @@ export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteB
   });
   const inUse = destroy.error ? readApiError(destroy.error).status === 409 : false;
 
+  // The dialog stays mounted, so a past error must not greet the next opening.
+  function close() {
+    destroy.reset();
+    onClose();
+  }
+
   return (
     <Modal
       open={blueprint !== null}
@@ -42,30 +48,27 @@ export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteB
             )
           : ""
       }
-      onClose={() => {
-        destroy.reset();
-        onClose();
-      }}
+      onClose={close}
     >
       <div className="flex flex-col gap-5">
         {destroy.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {inUse
               ? formatMessage({
                   id: "feature.blueprint.deleteDialog.inUse",
                   defaultMessage: "Devices still run a version of this blueprint. Detach it from them first.",
                 })
               : `${formatMessage({ id: "feature.blueprint.deleteDialog.failed", defaultMessage: "The blueprint was not deleted." })} ${formLevelMessage(destroy.error) ?? ""}`}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.blueprint.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             variant="danger"
-            size="small"
+            size="xs"
             disabled={destroy.isPending || inUse || !blueprint}
             onClick={() => blueprint && destroy.mutate({ blueprintId: blueprint.id })}
           >

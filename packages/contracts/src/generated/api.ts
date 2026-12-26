@@ -45,6 +45,7 @@ import {
   MeasurementTypeRead,
   Mesh,
   MeshStatsResponse,
+  MeshUptimeResponse,
   MetricsResponse,
   NodeTrafficResponse,
   OperatorRequest,
@@ -100,6 +101,7 @@ import type {
   OwnerResetPassword,
   OwnerRole,
   OwnerUpdate,
+  OwnersMeDevicesRetrieveParams,
   OwnersVerifyEmailRetrieveParams,
   PostprocessingBackfillRequest,
   PostprocessingBackfillsListParams,
@@ -6425,20 +6427,31 @@ export const useOwnersMeChangePasswordCreate = <TError = ErrorType<unknown>,
       return useMutation(getOwnersMeChangePasswordCreateMutationOptions(options), queryClient);
     }
 
-export const getOwnersMeDevicesRetrieveUrl = () => {
+export const getOwnersMeDevicesRetrieveUrl = (params?: OwnersMeDevicesRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/owners/me/devices`
+  return stringifiedParams.length > 0 ? `/owners/me/devices?${stringifiedParams}` : `/owners/me/devices`
 }
 
 /**
- * List the devices the authenticated owner may access.
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
  */
-export const ownersMeDevicesRetrieve = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnerDevices> => {
+export const ownersMeDevicesRetrieve = async (params?: OwnersMeDevicesRetrieveParams, options?: Parameters<typeof apiFetch>[1]): Promise<OwnerDevices> => {
 
-  return apiFetch<OwnerDevices>(getOwnersMeDevicesRetrieveUrl(),
+  return apiFetch<OwnerDevices>(getOwnersMeDevicesRetrieveUrl(params),
   {
     ...options,
     method: 'GET'
@@ -6452,24 +6465,24 @@ export const ownersMeDevicesRetrieve = async ( options?: Parameters<typeof apiFe
 
 
 
-export const getOwnersMeDevicesRetrieveQueryKey = () => {
+export const getOwnersMeDevicesRetrieveQueryKey = (params?: OwnersMeDevicesRetrieveParams,) => {
     const queryKey = [
-    `/owners/me/devices`
+    `/owners/me/devices`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, ErrorType<unknown>>;
     }
 
 
-export const getOwnersMeDevicesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getOwnersMeDevicesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getOwnersMeDevicesRetrieveQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getOwnersMeDevicesRetrieveQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>> = ({ signal }) => ownersMeDevicesRetrieve({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>> = ({ signal }) => ownersMeDevicesRetrieve(params, { signal, ...requestOptions });
 
 
 
@@ -6482,9 +6495,15 @@ export type OwnersMeDevicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<
 export type OwnersMeDevicesRetrieveQueryError = ErrorType<unknown>
 
 
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
+ params: undefined |  OwnersMeDevicesRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>,
           TError,
@@ -6493,9 +6512,15 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>,
           TError,
@@ -6504,18 +6529,30 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> } {
 
-  const queryOptions = getOwnersMeDevicesRetrieveQueryOptions(options)
+  const queryOptions = getOwnersMeDevicesRetrieveQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> };
 
@@ -11752,6 +11789,167 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
   const queryOptions = getReadingsMeshesStatsRetrieveQueryOptions(meshId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadingsMeshesUptimeRetrieveUrl = (meshId: string,) => {
+
+
+
+
+  return `/readings/meshes/${meshId}/uptime`
+}
+
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export const readingsMeshesUptimeRetrieve = async (meshId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MeshUptimeResponse> => {
+
+  return apiFetch<MeshUptimeResponse>(getReadingsMeshesUptimeRetrieveUrl(meshId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: MeshUptimeResponse
+  }
+);}
+
+
+
+
+
+export const getReadingsMeshesUptimeRetrieveQueryKey = (meshId: string,) => {
+    const queryKey = [
+    `/readings/meshes/${meshId}/uptime`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getReadingsMeshesUptimeRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadingsMeshesUptimeRetrieveQueryKey(meshId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>> = ({ signal }) => readingsMeshesUptimeRetrieve(meshId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+}
+
+export type ReadingsMeshesUptimeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>>
+export type ReadingsMeshesUptimeRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> } {
+
+  const queryOptions = getReadingsMeshesUptimeRetrieveQueryOptions(meshId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

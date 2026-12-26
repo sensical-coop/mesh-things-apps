@@ -21,7 +21,7 @@ import { DeviceLocationSourceLabel } from "@/features/device/ui/location-source-
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { PickOnClick } from "@/features/device/ui/pick-on-click";
 import { formLevelMessage } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { formActionsClass } from "@/lib/dialog-actions";
 
 // Where the picker opens for a device that has never reported a position.
 const WORLD_VIEW = { center: [0, 20] as [number, number], zoom: 1.5 };
@@ -176,11 +176,11 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
                 {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
               </StatusCopy>
             ) : null}
-            <div className={dialogActionsClass}>
-              <Button type="button" variant="secondary" size="small" onClick={stopEditing}>
+            <div className={formActionsClass}>
+              <Button type="button" variant="secondary" size="xs" onClick={stopEditing}>
                 {formatMessage({ id: "feature.device.location.cancel", defaultMessage: "Cancel" })}
               </Button>
-              <Button type="button" size="small" disabled={!draft || update.isPending} onClick={save}>
+              <Button type="button" size="xs" disabled={!draft || update.isPending} onClick={save}>
                 {update.isPending
                   ? formatMessage({ id: "feature.device.location.saving", defaultMessage: "Saving" })
                   : formatMessage({ id: "feature.device.location.save", defaultMessage: "Save location" })}

@@ -18,7 +18,7 @@ export function DocumentationActions({ className, ...props }: DocumentationActio
       <LanguageSwitcher />
       <Button
         variant="secondary"
-        size="small"
+        size="xs"
         iconOnly
         leadingIcon={theme === "dark" ? RiSunLine : RiMoonLine}
         aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}

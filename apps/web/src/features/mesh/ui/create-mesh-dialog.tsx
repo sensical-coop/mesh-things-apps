@@ -8,11 +8,11 @@ import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DEFAULT_BROKER } from "@/features/mesh/model";
 import { meshRepository } from "@/features/mesh/repository";
@@ -57,6 +57,8 @@ export function CreateMeshDialog({
     setProtocol(null);
     setDiscover(false);
     setTypedPsk("");
+    setErrors({});
+    create.reset();
     onClose();
   };
   const sourceItems = [
@@ -145,7 +147,7 @@ export function CreateMeshDialog({
           </FormField>
           <FormField
             id="mesh-psk"
-            label={formatMessage({ id: "page.meshes.list.createDialog.psk", defaultMessage: "PSK" })}
+            label={formatMessage({ id: "page.meshes.list.createDialog.psk", defaultMessage: "Channel key (PSK)" })}
             hint={formatMessage({
               id: "page.meshes.list.createDialog.pskHint",
               defaultMessage: "In Base64.",
@@ -169,14 +171,12 @@ export function CreateMeshDialog({
                 id: "page.meshes.list.createDialog.discoverGateways",
                 defaultMessage: "Add gateways automatically",
               })}
-              onCheckedChange={setDiscover}
-            />
-            <p className="ps-6 text-caption-1-regular text-text-tertiary">
-              {formatMessage({
+              hint={formatMessage({
                 id: "page.meshes.list.createDialog.discoverGatewaysHint",
                 defaultMessage: "Gateways already discovered are not removed if you turn this off.",
               })}
-            </p>
+              onCheckedChange={setDiscover}
+            />
             {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
           </div>
           <ProtocolField
@@ -209,7 +209,7 @@ export function CreateMeshDialog({
           ) : null}
         </FieldGroup>
         {create.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {formatMessage({
               id: "page.meshes.list.createDialog.error",
               defaultMessage: "The mesh was not created. Check the fields and try again.",
@@ -221,13 +221,13 @@ export function CreateMeshDialog({
                   defaultMessage: "The mesh terms changed. Close this dialog and accept the current terms.",
                 })}`
               : ""}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "page.meshes.list.createDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={create.isPending || discoveryBlocked}>
+          <Button type="submit" size="xs" disabled={create.isPending || discoveryBlocked}>
             {create.isPending
               ? formatMessage({ id: "page.meshes.list.createDialog.creating", defaultMessage: "Creating mesh" })
               : formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}

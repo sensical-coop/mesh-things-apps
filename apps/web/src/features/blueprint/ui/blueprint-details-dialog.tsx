@@ -7,10 +7,10 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { formLevelMessage, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -59,6 +59,13 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
     });
   }
 
+  // The dialog stays mounted, so a past error must not greet the next opening.
+  function close() {
+    setNameError(undefined);
+    update.reset();
+    onClose();
+  }
+
   return (
     <Modal
       open={blueprint !== null}
@@ -67,7 +74,7 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
         id: "feature.blueprint.detailsDialog.description",
         defaultMessage: "To change inputs or steps, add a version instead.",
       })}
-      onClose={onClose}
+      onClose={close}
     >
       {blueprint ? (
         <form key={blueprint.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
@@ -96,22 +103,22 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
             />
           </FieldGroup>
           {update.error && !nameError ? (
-            <StatusCopy>
+            <ErrorCopy>
               {formatMessage({
                 id: "feature.blueprint.detailsDialog.failed",
                 defaultMessage: "The blueprint was not saved.",
               })}
               {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
-            </StatusCopy>
+            </ErrorCopy>
           ) : null}
           <div className={dialogActionsClass}>
-            <Button type="button" variant="secondary" size="small" onClick={onClose}>
+            <Button type="button" variant="secondary" size="xs" onClick={close}>
               {formatMessage({ id: "feature.blueprint.dialog.cancel", defaultMessage: "Cancel" })}
             </Button>
-            <Button type="submit" size="small" disabled={update.isPending}>
+            <Button type="submit" size="xs" disabled={update.isPending}>
               {update.isPending
                 ? formatMessage({ id: "feature.blueprint.dialog.saving", defaultMessage: "Saving" })
-                : formatMessage({ id: "feature.blueprint.detailsDialog.save", defaultMessage: "Save" })}
+                : formatMessage({ id: "feature.blueprint.detailsDialog.save", defaultMessage: "Save blueprint" })}
             </Button>
           </div>
         </form>

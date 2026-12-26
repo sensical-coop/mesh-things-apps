@@ -4,6 +4,7 @@ import { RiArchiveFill, RiArchiveLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 import { deviceTitle } from "@/features/device/model";
 
@@ -27,16 +28,17 @@ export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
       );
   return (
     <>
-      <Button
-        type="button"
-        size="xs"
-        variant="secondary"
-        iconOnly
-        leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
-        aria-label={label}
-        title={label}
-        onClick={() => setOpen(true)}
-      />
+      <IconTooltip label={label}>
+        <Button
+          type="button"
+          size="xs"
+          variant="secondary"
+          iconOnly
+          leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
+          aria-label={label}
+          onClick={() => setOpen(true)}
+        />
+      </IconTooltip>
       {open ? <ArchiveSettingsDialog device={device} open onClose={() => setOpen(false)} /> : null}
     </>
   );

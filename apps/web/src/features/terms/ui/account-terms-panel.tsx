@@ -68,7 +68,7 @@ export function AccountTermsPanel(): ReactElement | null {
             {notice ? <StatusCopy>{notice}</StatusCopy> : null}
             {standing === TermsStanding.Ok ? null : (
               <div>
-                <Button type="button" size="small" onClick={() => setOpen(true)}>
+                <Button type="button" size="xs" onClick={() => setOpen(true)}>
                   {formatMessage({ id: "feature.terms.account.review", defaultMessage: "Review and accept" })}
                 </Button>
               </div>

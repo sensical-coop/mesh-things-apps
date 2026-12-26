@@ -80,7 +80,7 @@ export function SinkCredentialsDialog({ credentials, rotated, onClose }: SinkCre
             />
           </div>
           <div className={dialogActionsClass}>
-            <Button type="button" size="small" onClick={onClose}>
+            <Button type="button" size="xs" onClick={onClose}>
               {formatMessage({ id: "feature.sink.credentials.done", defaultMessage: "I've saved them" })}
             </Button>
           </div>

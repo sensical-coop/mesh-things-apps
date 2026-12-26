@@ -1088,6 +1088,28 @@ export const MeshUpdate = zod.object({
 export type MeshUpdate = zod.input<typeof MeshUpdate>;
 export type MeshUpdateOutput = zod.output<typeof MeshUpdate>;
 
+export const MeshUptimeDay = zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "hours_heard": zod.int().describe('Hours in which a gateway received at least one packet.'),
+  "hours": zod.int().describe('Hours that count: 24, or fewer on the first day and today.')
+})
+
+export type MeshUptimeDay = zod.input<typeof MeshUptimeDay>;
+export type MeshUptimeDayOutput = zod.output<typeof MeshUptimeDay>;
+
+export const MeshUptimeResponse = zod.object({
+  "mesh_id": zod.string(),
+  "generated_at": zod.iso.datetime({"offset":true}),
+  "days": zod.array(zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "hours_heard": zod.int().describe('Hours in which a gateway received at least one packet.'),
+  "hours": zod.int().describe('Hours that count: 24, or fewer on the first day and today.')
+})).describe('Oldest first.')
+})
+
+export type MeshUptimeResponse = zod.input<typeof MeshUptimeResponse>;
+export type MeshUptimeResponseOutput = zod.output<typeof MeshUptimeResponse>;
+
 export const MetricsResponse = zod.object({
   "devices": zod.int(),
   "owners": zod.int(),
@@ -2449,6 +2471,13 @@ export const OwnersMeChangePasswordCreateBody = zod.object({
 
 export type OwnersMeChangePasswordCreateBody = zod.input<typeof OwnersMeChangePasswordCreateBody>;
 export type OwnersMeChangePasswordCreateBodyOutput = zod.output<typeof OwnersMeChangePasswordCreateBody>;
+
+export const OwnersMeDevicesRetrieveParams = zod.object({
+  "owned": zod.boolean().optional()
+})
+
+export type OwnersMeDevicesRetrieveParams = zod.input<typeof OwnersMeDevicesRetrieveParams>;
+export type OwnersMeDevicesRetrieveParamsOutput = zod.output<typeof OwnersMeDevicesRetrieveParams>;
 
 export const ownersMeOperatorRequestCreateBodyReasonMax = 2000;
 

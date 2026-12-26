@@ -7,8 +7,10 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { pollInterval, progressOf, requestOf } from "@/features/export/model";
 import { useExportsQuery } from "@/features/export/queries";
@@ -19,7 +21,7 @@ import type { ExportRange } from "@/features/export/ui/export-range-fields";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 import { formatBytes, formatDays } from "@/lib/format";
 import { lastDays } from "@/lib/time";
 import { routes } from "@/router";
@@ -83,19 +85,20 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
               setRange(next);
             }}
           />
-          {requested.error || busy ? (
-            <p className="text-body-regular text-text-secondary" role="status">
-              {requested.error ??
-                formatMessage({
-                  id: "feature.export.error.busy",
-                  defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
-                })}
-            </p>
+          {requested.error ? (
+            <ErrorCopy>{requested.error}</ErrorCopy>
+          ) : busy ? (
+            <StatusCopy>
+              {formatMessage({
+                id: "feature.export.error.busy",
+                defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
+              })}
+            </StatusCopy>
           ) : null}
-          <div className={dialogActionsClass}>
+          <div className={formActionsClass}>
             <Button
               type="submit"
-              size="small"
+              size="xs"
               leadingIcon={RiDownloadLine}
               disabled={busy || requested.pending || rangeProblem(range.start, range.stop) !== null}
             >
@@ -151,13 +154,13 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                 ) : null}
               </div>
               {latest.status === ExportStatus.Ready && latest.url ? (
-                <ButtonLink href={latest.url} size="small" leadingIcon={RiDownloadLine} className="shrink-0">
+                <ButtonLink href={latest.url} size="xs" leadingIcon={RiDownloadLine} className="shrink-0">
                   {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
                 </ButtonLink>
               ) : latest.status === ExportStatus.Expired || latest.status === ExportStatus.Failed ? (
                 <Button
                   type="button"
-                  size="small"
+                  size="xs"
                   variant="secondary"
                   leadingIcon={RiRefreshLine}
                   className="shrink-0"
@@ -172,10 +175,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
         ) : null}
 
         <div className={dialogActionsClass}>
-          <RouterButtonLink to={routes.csvDownloads} size="small" variant="secondary">
+          <RouterButtonLink to={routes.csvDownloads} size="xs" variant="secondary">
             {formatMessage({ id: "feature.export.device.all", defaultMessage: "All CSV downloads" })}
           </RouterButtonLink>
-          <Button type="button" size="small" variant="secondary" onClick={onClose}>
+          <Button type="button" size="xs" variant="secondary" onClick={onClose}>
             {formatMessage({ id: "feature.export.device.close", defaultMessage: "Close" })}
           </Button>
         </div>

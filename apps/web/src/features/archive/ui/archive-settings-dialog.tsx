@@ -4,9 +4,9 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
@@ -40,6 +40,11 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
     },
   });
 
+  function close() {
+    setError(null);
+    onClose();
+  }
+
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const enabled = new FormData(event.currentTarget).get("archive_enabled") === "on";
@@ -63,7 +68,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
         defaultMessage:
           "Keep this device's readings in S3 as hourly Parquet files you can download or query from the Archive page.",
       })}
-      onClose={onClose}
+      onClose={close}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <div className="flex flex-col gap-2">
@@ -74,15 +79,13 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
               id: "feature.archive.settingsDialog.enable",
               defaultMessage: "Store this device's readings in the Archive",
             })}
-            defaultChecked={device.archive_enabled === true}
-          />
-          <p className="ps-6 text-caption-1-regular text-text-secondary">
-            {formatMessage({
+            hint={formatMessage({
               id: "feature.archive.settingsDialog.enableHint",
               defaultMessage:
                 "From now on, its decoded and derived readings are stored. Turning it off stops storing new ones, but keeps already stored data.",
             })}
-          </p>
+            defaultChecked={device.archive_enabled === true}
+          />
           {device.archive_enabled && device.archive_enabled_at ? (
             <p className="ps-6 text-caption-1-regular text-text-tertiary">
               {device.archive_enabled_by
@@ -100,15 +103,15 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
             </p>
           ) : null}
         </div>
-        {error ? <StatusCopy>{error}</StatusCopy> : null}
+        {error ? <ErrorCopy>{error}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.archive.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={update.isPending}>
+          <Button type="submit" size="xs" disabled={update.isPending}>
             {update.isPending
               ? formatMessage({ id: "feature.archive.settingsDialog.saving", defaultMessage: "Saving" })
-              : formatMessage({ id: "feature.archive.settingsDialog.save", defaultMessage: "Save" })}
+              : formatMessage({ id: "feature.archive.settingsDialog.save", defaultMessage: "Save storage setting" })}
           </Button>
         </div>
       </form>

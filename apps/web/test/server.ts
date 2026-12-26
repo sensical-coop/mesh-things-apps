@@ -14,12 +14,16 @@ function termsDocument(version: string, request: Request) {
 }
 
 // `apiFetch` asks for the CSRF cookie before the first unsafe request; every page asks who is signed in; the
-// console shell's terms banner reads both terms and the owner's meshes. Tests override these and
-// declare the other routes they exercise.
+// console shell's terms banner reads both terms and the owner's meshes, and its bell the devices, downloads,
+// sources and deletions. Tests override these and declare the other routes they exercise.
 export const server = setupServer(
   http.get(`${API}/owners/csrf-cookie`, () => HttpResponse.json({ detail: "CSRF cookie set" })),
   http.get(`${API}/owners/me`, signedOut),
   http.get(`${API}/terms`, ({ request }) => termsDocument("platform-2026-09", request)),
   http.get(`${API}/meshes/terms`, ({ request }) => termsDocument("mesh-2026-09", request)),
   http.get(`${API}/meshes`, () => HttpResponse.json([])),
+  http.get(`${API}/owners/me/devices`, () => HttpResponse.json({ devices: [] })),
+  http.get(`${API}/readings/exports`, () => HttpResponse.json([])),
+  http.get(`${API}/sources`, () => HttpResponse.json([])),
+  http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
 );

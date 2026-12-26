@@ -99,7 +99,7 @@ export function LoginForm(): ReactElement {
             {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
           </Link>
           {error ? <StatusCopy>{error}</StatusCopy> : null}
-          <Button type="submit" size="small" disabled={login.isPending} className="mt-1">
+          <Button type="submit" size="xs" disabled={login.isPending} className="mt-1">
             {login.isPending
               ? formatMessage({ id: "page.login.form.signingIn", defaultMessage: "Signing in" })
               : formatMessage({ id: "page.login.form.signIn", defaultMessage: "Sign in" })}

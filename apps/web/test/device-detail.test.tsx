@@ -155,9 +155,9 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
 
 afterEach(() => vi.useRealTimers());
 
-/** Frozen clock the silence rule reads; the timers still advance so requests resolve. */
+/** Frozen clock the silence rule reads. The timers stay real: jsdom draws no frame again after a faked one is dropped. */
 function at(iso: string) {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date(iso));
 }
 
@@ -338,7 +338,7 @@ test("a DRF 400 on saving settings is reported in the dialog", async () => {
 
   await user.click(within(dialog).getByRole("button", { name: "Save settings" }));
 
-  expect(await within(dialog).findByText(/Update failed\. Device is archived\./)).toBeTruthy();
+  expect(await within(dialog).findByText(/The settings were not saved\..* Device is archived\./)).toBeTruthy();
 });
 
 async function openAlarms() {

@@ -3,8 +3,8 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { readApiError } from "@/lib/api-errors";
@@ -53,7 +53,7 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
     >
       <div className="flex flex-col gap-5">
         {restart.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {status === 409
               ? formatMessage({
                   id: "feature.source.restartDialog.paused",
@@ -68,15 +68,15 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
                     id: "feature.source.restartDialog.error",
                     defaultMessage: "The source was not restarted. Try again.",
                   })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.source.restartDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
-            size="small"
+            size="xs"
             disabled={restart.isPending}
             onClick={() => source && restart.mutate({ sourceId: source.id })}
           >

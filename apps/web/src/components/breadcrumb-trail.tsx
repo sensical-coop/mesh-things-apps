@@ -146,7 +146,10 @@ export function BreadcrumbTrail({
   );
 
   return (
-    <Breadcrumb className="min-w-0 flex-1 basis-0">
+    <Breadcrumb
+      aria-label={formatMessage({ id: "console.breadcrumbs.label", defaultMessage: "Breadcrumb" })}
+      className="min-w-0 flex-1 basis-0"
+    >
       <BreadcrumbList ref={listRef} className="-ms-0.5 flex-nowrap gap-0">
         {items}
       </BreadcrumbList>

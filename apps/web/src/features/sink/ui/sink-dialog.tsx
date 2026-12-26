@@ -3,12 +3,13 @@ import type { DeviceRead, SinkCredentials, SinkRead, StreamsEnum } from "@mtt/co
 import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldError, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
@@ -284,8 +285,9 @@ export function SinkDialog({
                 {formatMessage({ id: "feature.sink.dialog.streams", defaultMessage: "Publish" })}
               </legend>
               {SINK_STREAMS.map((stream) => (
-                <Field key={stream} orientation="horizontal">
+                <Field key={stream} orientation="horizontal" className="items-start">
                   <Checkbox
+                    className="mt-0.5"
                     id={`sink-stream-${stream}`}
                     checked={streams.has(stream)}
                     onCheckedChange={(checked) => setStreams((current) => toggled(current, stream, checked))}
@@ -298,7 +300,7 @@ export function SinkDialog({
                   </FieldLabel>
                 </Field>
               ))}
-              {errors.streams ? <FieldError>{errors.streams}</FieldError> : null}
+              {errors.streams ? <ErrorCopy>{errors.streams}</ErrorCopy> : null}
             </fieldset>
 
             <fieldset className="flex min-w-0 flex-col gap-2">
@@ -325,8 +327,9 @@ export function SinkDialog({
                     const whole = meshIds.has(mesh.id);
                     return (
                       <div key={mesh.id} className="flex flex-col gap-2 py-3">
-                        <Field orientation="horizontal">
+                        <Field orientation="horizontal" className="items-start">
                           <Checkbox
+                            className="mt-0.5"
                             id={`sink-mesh-${mesh.id}`}
                             checked={whole}
                             onCheckedChange={(checked) => setMeshIds((current) => toggled(current, mesh.id, checked))}
@@ -356,17 +359,17 @@ export function SinkDialog({
                   })}
                 </div>
               )}
-              {errors.mesh_ids ? <FieldError>{errors.mesh_ids}</FieldError> : null}
-              {errors.device_ids ? <FieldError>{errors.device_ids}</FieldError> : null}
+              {errors.mesh_ids ? <ErrorCopy>{errors.mesh_ids}</ErrorCopy> : null}
+              {errors.device_ids ? <ErrorCopy>{errors.device_ids}</ErrorCopy> : null}
             </fieldset>
           </div>
         </FieldGroup>
-        {formError ? <StatusCopy>{formError}</StatusCopy> : null}
+        {formError ? <ErrorCopy>{formError}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.sink.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={pending}>
+          <Button type="submit" size="xs" disabled={pending}>
             {editing
               ? pending
                 ? formatMessage({ id: "feature.sink.dialog.saving", defaultMessage: "Saving" })

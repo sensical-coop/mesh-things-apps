@@ -50,7 +50,7 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
     <div className="oa-squircle mb-6 flex flex-wrap items-center justify-between gap-3 bg-background-secondary-default px-5 py-3 shadow-card">
       <StatusCopy className="text-text-primary">{message}</StatusCopy>
       {canRenew ? (
-        <Button type="button" size="small" onClick={() => setOpen(true)}>
+        <Button type="button" size="xs" onClick={() => setOpen(true)}>
           {formatMessage({ id: "feature.mesh.terms.renew", defaultMessage: "Renew terms" })}
         </Button>
       ) : null}

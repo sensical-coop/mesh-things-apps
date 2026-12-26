@@ -3,6 +3,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@mtt/ui/
 import { RiMoreLine } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 
 export type RowMenuProps = {
   /** Whose actions they are: "Actions for LongFast". */
@@ -11,25 +12,19 @@ export type RowMenuProps = {
   children: ReactNode;
 };
 
-/** A row's or card's actions behind one button. */
+/** An item's actions behind one button: on its row, its card or its page. */
 export function RowMenu({ name, children }: RowMenuProps): ReactElement {
   const { formatMessage } = useIntl();
   const label = formatMessage({ id: "common.rowMenu.label", defaultMessage: "Actions for {name}" }, { name });
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <Button
-            type="button"
-            size="xs"
-            variant="secondary"
-            iconOnly
-            leadingIcon={RiMoreLine}
-            aria-label={label}
-            title={label}
-          />
-        }
-      />
+      <IconTooltip label={label}>
+        <DropdownMenuTrigger
+          render={
+            <Button type="button" size="xs" variant="secondary" iconOnly leadingIcon={RiMoreLine} aria-label={label} />
+          }
+        />
+      </IconTooltip>
       <DropdownMenuContent align="end" className="w-auto min-w-44">
         {children}
       </DropdownMenuContent>

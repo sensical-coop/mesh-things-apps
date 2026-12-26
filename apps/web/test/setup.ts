@@ -1,6 +1,9 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./server.ts";
+
+// The first render of a test file also loads the page's chunk, which takes over the default second on a busy CI runner.
+configure({ asyncUtilTimeout: 4000 });
 
 // jsdom has no canvas (the globe and charts draw nothing on a null context), no scrolling
 // (the router's scroll restoration calls it on every navigation) and no ResizeObserver (the

@@ -39,11 +39,14 @@ function FleetPin({ device }: { device: DeviceRead }): ReactElement {
 export function FleetMap({
   points,
   controls,
+  fitKey,
   className,
 }: {
   points: Array<FleetPoint>;
   /** Floats over the map's top-right corner, e.g. a filter. */
   controls?: ReactNode;
+  /** A new one, e.g. another filter, redraws the map to fit its points; `controls` stay mounted. */
+  fitKey?: string;
   className?: string;
 }): ReactElement {
   const [loose, setLoose] = useState<ReadonlySet<string>>(new Set());
@@ -80,7 +83,13 @@ export function FleetMap({
   return (
     <div className={cx("oa-arrive oa-squircle-inset relative overflow-hidden", className)}>
       <DeviceMapLegend controls={controls} />
-      <Map center={[points[0]!.lng, points[0]!.lat]} zoom={12} unsupported={<MapUnsupported />} className="size-full">
+      <Map
+        key={fitKey}
+        center={[points[0]!.lng, points[0]!.lat]}
+        zoom={12}
+        unsupported={<MapUnsupported />}
+        className="size-full"
+      >
         <MapControls showCompass />
         <FitToPoints points={points} padding={72} />
         <MapClusterLayer<FleetProps>

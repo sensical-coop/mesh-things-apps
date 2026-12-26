@@ -130,7 +130,7 @@ export function SourcesPage(): ReactElement {
       }),
       col.accessor("status", {
         header: formatMessage({ id: "page.sources.list.columns.status", defaultMessage: "Status" }),
-        size: 130,
+        size: 160,
         meta: { icon: RiPulseLine },
         cell: (info) => <SourceStatusLabel status={info.getValue()} />,
       }),
@@ -226,7 +226,7 @@ export function SourcesPage(): ReactElement {
         action={
           <Button
             type="button"
-            size="small"
+            size="xs"
             leadingIcon={RiAddLine}
             onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}
           >

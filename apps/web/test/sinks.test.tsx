@@ -40,7 +40,7 @@ function console_(
     devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE],
   }: { meshes?: Array<Mesh>; devices?: Array<DeviceRead> } = {},
 ) {
-  const state = { sinks, sinkListings: 0, devicesLoadedFor: [] as Array<string> };
+  const state = { sinks, sinkListings: 0 };
   const devicesOf = (meshId: unknown) => devices.filter((row) => row.mesh_id === meshId);
   serveShell(meshes.map((row) => ({ ...row, device_count: devicesOf(row.id).length })));
   server.use(
@@ -51,10 +51,7 @@ function console_(
       state.sinkListings += 1;
       return HttpResponse.json(state.sinks);
     }),
-    http.get(`${API}/meshes/:meshId/devices`, ({ params }) => {
-      state.devicesLoadedFor.push(String(params.meshId));
-      return HttpResponse.json(devicesOf(params.meshId));
-    }),
+    http.get(`${API}/meshes/:meshId/devices`, ({ params }) => HttpResponse.json(devicesOf(params.meshId))),
     http.get(`${API}/devices/:uuid`, ({ params }) =>
       HttpResponse.json(devices.find((row) => row.uuid === params.uuid)),
     ),
@@ -108,17 +105,15 @@ test("an instance without a broker says so and offers no way to create sinks", a
   expect(screen.queryByRole("button", { name: "Create sink" })).toBeNull();
 });
 
-test("an operator is only offered the meshes they can edit, and a mesh's devices load once it is opened", async () => {
-  const state = console_(operator(), []);
+test("an operator is only offered the meshes they can edit, with the devices of the one they open", async () => {
+  console_(operator(), []);
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
-  expect(state.devicesLoadedFor).toEqual([]);
 
   await user.click(within(dialog).getByRole("button", { name: "2 devices in Rooftop" }));
 
   expect(within(dialog).getByText("Garden")).toBeTruthy();
   expect(await within(dialog).findByText("Roof node")).toBeTruthy();
-  expect(state.devicesLoadedFor).toEqual([MINE.id]);
   expect(within(dialog).queryByText("Neighbour")).toBeNull();
   expect(within(dialog).queryByText("Their node")).toBeNull();
 });

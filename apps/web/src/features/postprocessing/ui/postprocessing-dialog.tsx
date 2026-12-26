@@ -7,6 +7,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
@@ -311,13 +312,11 @@ export function PostprocessingDialog({
           ) : null}
         </FieldGroup>
         {messages.length ? (
-          <ul className="flex flex-col gap-1" role="status">
+          <ErrorCopy>
             {messages.map((message) => (
-              <li key={message} className="text-body-regular text-text-secondary">
-                {message}
-              </li>
+              <p key={message}>{message}</p>
             ))}
-          </ul>
+          </ErrorCopy>
         ) : null}
         {blueprints.length === 0 && !postprocessing ? (
           <StatusCopy>
@@ -328,10 +327,10 @@ export function PostprocessingDialog({
           </StatusCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={pending || !version}>
+          <Button type="submit" size="xs" disabled={pending || !version}>
             {pending
               ? formatMessage({ id: "feature.postprocessing.dialog.saving", defaultMessage: "Saving" })
               : postprocessing

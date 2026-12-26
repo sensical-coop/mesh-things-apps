@@ -9,6 +9,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
@@ -19,7 +20,7 @@ import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { useFormatters } from "@/hooks/use-formatters";
 import { errorMessages, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 
 export type CalibrationDialogProps = {
   deviceUuid: string;
@@ -174,8 +175,8 @@ export function CalibrationDialog({
                 <Input id="calibration-valid-from" name="valid_from" type="datetime-local" />
               </FormField>
             </FieldGroup>
-            <div className={dialogActionsClass}>
-              <Button type="submit" size="small" disabled={calibrate.isPending}>
+            <div className={formActionsClass}>
+              <Button type="submit" size="xs" disabled={calibrate.isPending}>
                 {calibrate.isPending
                   ? formatMessage({ id: "feature.postprocessing.calibration.saving", defaultMessage: "Saving" })
                   : formatMessage({
@@ -195,13 +196,11 @@ export function CalibrationDialog({
           </StatusCopy>
         ) : null}
         {messages.length ? (
-          <ul className="flex flex-col gap-1" role="status">
+          <ErrorCopy>
             {messages.map((message) => (
-              <li key={message} className="text-body-regular text-text-secondary">
-                {message}
-              </li>
+              <p key={message}>{message}</p>
             ))}
-          </ul>
+          </ErrorCopy>
         ) : null}
         <section className="flex flex-col gap-2">
           <h3 className="text-caption-1-medium text-text-secondary">
@@ -270,7 +269,7 @@ export function CalibrationDialog({
           )}
         </section>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.calibration.close", defaultMessage: "Close" })}
           </Button>
         </div>

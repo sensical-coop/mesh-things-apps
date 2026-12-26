@@ -456,7 +456,7 @@ function RowIssueHint({
 }) {
   if (!message) return null
   return (
-    <TooltipProvider delay={200}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger
           render={

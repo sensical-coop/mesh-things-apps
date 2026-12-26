@@ -88,7 +88,7 @@ export function ForgotPasswordForm(): ReactElement {
             </FormField>
           </FieldGroup>
           {error ? <StatusCopy>{error}</StatusCopy> : null}
-          <Button type="submit" size="small" disabled={requestReset.isPending} className="mt-1">
+          <Button type="submit" size="xs" disabled={requestReset.isPending} className="mt-1">
             {requestReset.isPending
               ? formatMessage({ id: "page.forgotPassword.form.sending", defaultMessage: "Sending" })
               : formatMessage({ id: "page.forgotPassword.form.submit", defaultMessage: "Send reset link" })}

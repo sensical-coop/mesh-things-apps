@@ -4,7 +4,8 @@ import { PanelFrame } from "@/components/panel-frame";
 export type ListFrameProps = {
   /** Anchor for links that scroll to the table. */
   id?: string;
-  title: ReactNode;
+  /** Left out when a `StatsSection` around the table names it: the frame then starts at the filters. */
+  title?: ReactNode;
   /** `h1` on a list page; `h2`/`h3` for a table that is one section of a detail page. */
   heading?: "h1" | "h2" | "h3";
   description?: ReactNode;
@@ -30,7 +31,11 @@ export function ListFrame({
       id={id}
       className="w-full"
       title={
-        <Heading className={Heading === "h1" ? "text-title-3-semibold text-text-primary" : undefined}>{title}</Heading>
+        title ? (
+          <Heading className={Heading === "h1" ? "text-title-3-semibold text-text-primary" : undefined}>
+            {title}
+          </Heading>
+        ) : undefined
       }
       description={description}
       action={action}

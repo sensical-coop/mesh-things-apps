@@ -17,7 +17,7 @@ export function PskReveal({ value }: { value: string }): ReactElement {
         <Button
           type="button"
           variant="secondary"
-          size="small"
+          size="xs"
           leadingIcon={open ? RiEyeOffLine : RiEyeLine}
           onClick={() => setOpen((v) => !v)}
         >
@@ -28,7 +28,7 @@ export function PskReveal({ value }: { value: string }): ReactElement {
         <Button
           type="button"
           variant="secondary"
-          size="small"
+          size="xs"
           leadingIcon={RiFileCopyLine}
           onClick={() => {
             void navigator.clipboard.writeText(value).then(() => setCopied(true));

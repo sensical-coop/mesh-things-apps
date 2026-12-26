@@ -10,7 +10,7 @@ export function SkeletonFields({ fields = 3 }: { fields?: number }): ReactElemen
           <div>
             <SkeletonText className="w-28" />
           </div>
-          <div className="h-9 rounded-lg border border-separator-border bg-background-secondary-default" />
+          <div className="h-8 rounded-lg border border-separator-border bg-background-secondary-default" />
         </div>
       ))}
     </div>

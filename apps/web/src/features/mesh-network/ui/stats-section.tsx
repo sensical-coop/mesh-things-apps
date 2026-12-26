@@ -1,6 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 
-/** One titled group of the Traffic tab: activity, who transmits, radio. */
+/** One titled group of a detail page: its heading sits on the page, above the cards or the table. */
 export function StatsSection({
   id,
   title,

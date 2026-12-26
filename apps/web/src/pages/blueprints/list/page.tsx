@@ -114,7 +114,7 @@ export function BlueprintsPage(): ReactElement {
           defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
         })}
         action={
-          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
+          <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
             {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
           </Button>
         }

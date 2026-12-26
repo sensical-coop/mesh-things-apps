@@ -295,7 +295,7 @@ export function SignupForm(): ReactElement {
             </div>
           )}
           {error ? <StatusCopy>{error}</StatusCopy> : null}
-          <Button type="submit" size="small" disabled={signup.isPending || !termsAccepted} className="mt-1">
+          <Button type="submit" size="xs" disabled={signup.isPending || !termsAccepted} className="mt-1">
             {signup.isPending
               ? formatMessage({ id: "page.signup.form.creating", defaultMessage: "Creating account" })
               : formatMessage({ id: "page.signup.form.submit", defaultMessage: "Create account" })}

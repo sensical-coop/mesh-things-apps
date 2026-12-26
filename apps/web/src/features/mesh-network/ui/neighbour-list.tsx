@@ -2,6 +2,7 @@ import type { RfLink } from "@mtt/contracts";
 import { RiArrowDownLine, RiArrowRightUpLine, RiArrowUpLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { RelativeTime } from "@/components/relative-time";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router/router";
@@ -50,6 +51,9 @@ export function NeighbourList({
   const showDistance = neighbours.some((n) => n.distanceKm != null);
   const showSources = new Set(neighbours.map((n) => n.sources.join())).size > 1;
 
+  const openLabel = (node: number) =>
+    formatMessage({ id: "page.devices.detail.links.open", defaultMessage: "Open {name}" }, { name: nodeName(node) });
+
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {neighbours.map((n) => (
@@ -59,19 +63,18 @@ export function NeighbourList({
           onClick={() => onSelect(n.node)}
           action={
             deviceUuid(n.node) ? (
-              <RouterButtonLink
-                to={routes.device}
-                params={{ deviceUuid: deviceUuid(n.node)! }}
-                search={{ tab: "network" }}
-                size="xs"
-                variant="secondary"
-                iconOnly
-                leadingIcon={RiArrowRightUpLine}
-                aria-label={formatMessage(
-                  { id: "page.devices.detail.links.open", defaultMessage: "Open {name}" },
-                  { name: nodeName(n.node) },
-                )}
-              />
+              <IconTooltip label={openLabel(n.node)}>
+                <RouterButtonLink
+                  to={routes.device}
+                  params={{ deviceUuid: deviceUuid(n.node)! }}
+                  search={{ tab: "network" }}
+                  size="xs"
+                  variant="secondary"
+                  iconOnly
+                  leadingIcon={RiArrowRightUpLine}
+                  aria-label={openLabel(n.node)}
+                />
+              </IconTooltip>
             ) : null
           }
         >

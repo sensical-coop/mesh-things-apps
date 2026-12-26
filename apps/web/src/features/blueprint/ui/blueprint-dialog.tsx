@@ -7,10 +7,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { draftProblemMessage } from "@/features/blueprint/draft-problem-message";
 import { draftFromVersion, draftProblems, emptyDraft, versionBody } from "@/features/blueprint/model";
 import type { BlueprintDraft } from "@/features/blueprint/model";
@@ -154,12 +154,12 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
           </FieldGroup>
         )}
         {algorithms.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {formatMessage({
               id: "feature.blueprint.dialog.algorithmsFailed",
               defaultMessage: "The algorithms didn't load. Close this dialog and try again.",
             })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : (
           <VersionEditor
             draft={draft}
@@ -169,19 +169,17 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
           />
         )}
         {shown.length ? (
-          <ul className="flex flex-col gap-1" role="status">
+          <ErrorCopy>
             {shown.map((message) => (
-              <li key={message} className="text-body-regular text-text-secondary">
-                {message}
-              </li>
+              <p key={message}>{message}</p>
             ))}
-          </ul>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.blueprint.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={pending || !algorithms.data}>
+          <Button type="submit" size="xs" disabled={pending || !algorithms.data}>
             {pending
               ? formatMessage({ id: "feature.blueprint.dialog.saving", defaultMessage: "Saving" })
               : blueprint
