@@ -456,7 +456,7 @@ const securityMeasures: Array<AnnexGroup> = [
       {
         id: "page.dpa.annex2.availability.li2",
         defaultMessage:
-          "The registry database, which holds accounts, meshes and devices, is also dumped daily on the server. The dumps are encrypted with a key that Sensical keeps off the server, so neither the server nor its backups can decrypt them, and they are kept for 7 days.",
+          "The registry database, which holds accounts, meshes and devices, and the time-series database, which holds readings, are also dumped daily. The dumps are encrypted with a key that Sensical keeps off its servers, so neither the servers nor their backups can decrypt them. They are kept for 7 days, on the server and on a second Sensical server in another of Hetzner's EU data centres.",
       },
     ],
   },
@@ -545,7 +545,7 @@ export function DpaPage(): ReactElement {
     <LegalDocument
       title={formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
       intro={[
-        formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.1. Last updated 2026-10-08." }),
+        formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.2. Last updated 2026-12-27." }),
         formatMessage({
           id: "page.dpa.intro",
           defaultMessage:
