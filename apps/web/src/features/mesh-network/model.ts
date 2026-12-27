@@ -1,7 +1,17 @@
-import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink, Traceroute } from "@mtt/contracts";
+import type {
+  DeviceRead,
+  MeshHops,
+  MeshSignalBucket,
+  MeshSilence,
+  MeshStatsResponse,
+  Point,
+  RfLink,
+  Traceroute,
+} from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
 import { deviceTitle, devicePosition } from "@/features/device/model";
+import { parseWindowMs } from "@/lib/time";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
@@ -23,13 +33,38 @@ type StackedTraffic = {
 
 // A 30-day range at its 6h window is 120 buckets; this only guards a bad window.
 const MAX_TRAFFIC_ROWS = 2000;
+// The API takes a few minutes to write what it received, so the last ones are not a 0 yet.
+const WRITE_DELAY_MS = 5 * 60_000;
+
+type TrafficStats = Pick<MeshStatsResponse, "generated_at" | "range" | "silences" | "traffic" | "window">;
+
+/**
+ * The time of every whole bucket of a range, each at its end as the API stamps them: from the first one heard, or the
+ * silence before it, up to now. A mesh never heard has none.
+ */
+function trafficGrid(heard: Array<number>, stats: TrafficStats, stepMs: number): Array<number> {
+  const now = Date.parse(stats.generated_at);
+  const starts = heard.slice(0, 1);
+  const silence = stats.silences[0];
+  if (silence) {
+    // Silences are counted from the whole hour before the range.
+    const from = Math.max(Date.parse(silence.start), now - (parseWindowMs(stats.range) ?? 0));
+    starts.push((Math.floor(from / stepMs) + 1) * stepMs);
+  }
+  if (!starts.length) {
+    return [];
+  }
+  const first = Math.ceil(Math.min(...starts) / stepMs);
+  const last = Math.floor(Math.max(heard.at(-1) ?? 0, now - WRITE_DELAY_MS) / stepMs);
+  return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => (first + index) * stepMs);
+}
 
 /**
  * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
- * Buckets nobody was heard in are omitted by the API; with `stepMs` they come back as 0 so time keeps its width.
+ * The API omits the buckets nothing was heard in; they come back as 0, up to now.
  */
-export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs: number | null): StackedTraffic {
-  const ranked = [...traffic].sort((a, b) => b.receptions - a.receptions);
+export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic {
+  const ranked = [...stats.traffic].sort((a, b) => b.receptions - a.receptions);
   const series: StackedTraffic["series"] = ranked
     .slice(0, top)
     .map((row, index) => ({ key: `s${index}`, name: row.name }));
@@ -46,16 +81,10 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
       byTime.set(at, bucket);
     }
   });
-  const times = [...byTime.keys()].sort((a, b) => a - b);
-  const first = times[0];
-  const last = times.at(-1);
-  if (stepMs && first !== undefined && last !== undefined && (last - first) / stepMs < MAX_TRAFFIC_ROWS) {
-    times.length = 0;
-    for (let at = first; at <= last; at += stepMs) {
-      times.push(at);
-    }
-  }
-  const rows = times.map((at) => {
+  const heard = [...byTime.keys()].sort((a, b) => a - b);
+  const stepMs = parseWindowMs(stats.window);
+  const grid = stepMs ? trafficGrid(heard, stats, stepMs) : heard;
+  const rows = (grid.length < MAX_TRAFFIC_ROWS ? grid : heard).map((at) => {
     const bucket = byTime.get(at) ?? { time: new Date(at).toISOString() };
     for (const { key } of series) {
       bucket[key] ??= 0;
@@ -65,8 +94,65 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
   return { series, rows };
 }
 
-export function receptionPoints(traffic: Array<MeshTraffic>, stepMs: number | null): Array<Point> {
-  return stackedTraffic(traffic, 0, stepMs).rows.map((row) => ({ time: String(row.time), value: row.other ?? 0 }));
+export function receptionPoints(stats: TrafficStats): Array<Point> {
+  return stackedTraffic(stats, 0).rows.map((row) => ({ time: String(row.time), value: row.other ?? 0 }));
+}
+
+/** Why nothing was heard: only this mesh went silent, or every mesh did, which can also be the server. */
+type SilenceCause = "mesh" | "unknown";
+/** By epoch ms of a chart's bucket. */
+export type SilenceCauses = Map<number, SilenceCause>;
+
+/** The cause that every silence between two times agrees on. */
+function silenceCause(silences: Array<MeshSilence>, from: number, to: number): SilenceCause | null {
+  const within = silences.filter((silence) => Date.parse(silence.start) < to && Date.parse(silence.stop) > from);
+  const receiving = within[0]?.server_receiving;
+  if (receiving === undefined || within.some((silence) => silence.server_receiving !== receiving)) {
+    return null;
+  }
+  return receiving ? "mesh" : "unknown";
+}
+
+/** Causes for the zeros of `stackedTraffic`, whose buckets are stamped at their end. */
+export function trafficSilences({ series, rows }: StackedTraffic, stats: TrafficStats): SilenceCauses {
+  const stepMs = parseWindowMs(stats.window) ?? 0;
+  const causes: SilenceCauses = new Map();
+  for (const row of rows) {
+    const at = Date.parse(String(row.time));
+    const cause = silenceCause(stats.silences, at - stepMs, at);
+    if (cause && series.every(({ key }) => row[key] === 0)) {
+      causes.set(at, cause);
+    }
+  }
+  return causes;
+}
+
+/**
+ * Causes for the zeros of the active nodes, whose buckets are stamped at their start. Read from the gateways: with
+ * only rejected nodes on air there are 0 active nodes, but the mesh was heard.
+ */
+export function activitySilences(
+  stats: Pick<MeshStatsResponse, "activity" | "activity_window" | "silences">,
+): SilenceCauses {
+  const stepMs = parseWindowMs(stats.activity_window) ?? 1;
+  const causes: SilenceCauses = new Map();
+  for (const point of stats.activity.gateways) {
+    const at = Date.parse(point.time);
+    // The first bucket may be stamped inside itself, at the start of the range.
+    const cause = silenceCause(stats.silences, at, (Math.floor(at / stepMs) + 1) * stepMs);
+    if (cause && point.value === 0) {
+      causes.set(at, cause);
+    }
+  }
+  return causes;
+}
+
+export function silentHours(silences: Array<MeshSilence>): Record<SilenceCause, number> {
+  const hours = { mesh: 0, unknown: 0 };
+  for (const { start, stop, server_receiving } of silences) {
+    hours[server_receiving ? "mesh" : "unknown"] += (Date.parse(stop) - Date.parse(start)) / HOUR_MS;
+  }
+  return hours;
 }
 
 /** Signal buckets from the weakest heard to the strongest, the empty `step`s between them as 0. */

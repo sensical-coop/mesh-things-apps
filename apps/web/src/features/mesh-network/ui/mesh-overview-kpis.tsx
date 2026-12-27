@@ -89,11 +89,7 @@ export function MeshOverviewKpis({
         }
         chart={
           data ? (
-            <Sparkline
-              points={receptionPoints(data.traffic, parseWindowMs(data.window))}
-              label={receptionsLabel}
-              windowMs={parseWindowMs(data.window)}
-            />
+            <Sparkline points={receptionPoints(data)} label={receptionsLabel} windowMs={parseWindowMs(data.window)} />
           ) : (
             noChart
           )

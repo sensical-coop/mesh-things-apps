@@ -804,11 +804,11 @@ export const MeshActivity = zod.object({
   "nodes": zod.array(zod.object({
   "time": zod.string(),
   "value": zod.unknown()
-})).describe('Nodes that sent at least one packet, per `activity_window`.'),
+})).describe('Nodes that sent at least one packet, per `activity_window`. 0 where none did.'),
   "gateways": zod.array(zod.object({
   "time": zod.string(),
   "value": zod.unknown()
-})).describe('Gateways that heard at least one packet, per `activity_window`.')
+})).describe('Gateways that heard at least one packet, per `activity_window`. 0 where none did.')
 })
 
 export type MeshActivity = zod.input<typeof MeshActivity>;
@@ -945,6 +945,15 @@ export const MeshSignal = zod.object({
 export type MeshSignal = zod.input<typeof MeshSignal>;
 export type MeshSignalOutput = zod.output<typeof MeshSignal>;
 
+export const MeshSilence = zod.object({
+  "start": zod.iso.datetime({"offset":true}),
+  "stop": zod.iso.datetime({"offset":true}).describe('End of the last silent hour.'),
+  "server_receiving": zod.boolean().describe('Whether the server received a packet from another mesh in each of these hours.')
+})
+
+export type MeshSilence = zod.input<typeof MeshSilence>;
+export type MeshSilenceOutput = zod.output<typeof MeshSilence>;
+
 export const MeshStatsSummary = zod.object({
   "packets": zod.int().describe('Distinct packets, counted once however many gateways heard them.'),
   "receptions": zod.int().describe('Packets counted once per gateway that heard them.'),
@@ -1063,12 +1072,17 @@ export const MeshStatsResponse = zod.object({
   "nodes": zod.array(zod.object({
   "time": zod.string(),
   "value": zod.unknown()
-})).describe('Nodes that sent at least one packet, per `activity_window`.'),
+})).describe('Nodes that sent at least one packet, per `activity_window`. 0 where none did.'),
   "gateways": zod.array(zod.object({
   "time": zod.string(),
   "value": zod.unknown()
-})).describe('Gateways that heard at least one packet, per `activity_window`.')
-})
+})).describe('Gateways that heard at least one packet, per `activity_window`. 0 where none did.')
+}),
+  "silences": zod.array(zod.object({
+  "start": zod.iso.datetime({"offset":true}),
+  "stop": zod.iso.datetime({"offset":true}).describe('End of the last silent hour.'),
+  "server_receiving": zod.boolean().describe('Whether the server received a packet from another mesh in each of these hours.')
+})).describe('Whole hours in which no gateway of the mesh delivered a packet, oldest first.')
 })
 
 export type MeshStatsResponse = zod.input<typeof MeshStatsResponse>;
@@ -1333,12 +1347,16 @@ export const planCodeRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
 export const planNameMax = 64;
 
 export const planMaxMeshesMin = 0;
+export const planMaxMeshesMax = 2147483647;
 
 export const planMaxActiveDevicesMin = 0;
+export const planMaxActiveDevicesMax = 2147483647;
 
 export const planMaxSourcesMin = 0;
+export const planMaxSourcesMax = 2147483647;
 
 export const planMaxSinksMin = 0;
+export const planMaxSinksMax = 2147483647;
 
 export const planRetentionDaysMin = 1;
 export const planRetentionDaysMax = 36500;
@@ -1351,10 +1369,10 @@ export const Plan = zod.object({
   "code": zod.string().regex(planCodeRegExp),
   "name": zod.string().max(planNameMax),
   "description": zod.string().optional(),
-  "max_meshes": zod.int().min(planMaxMeshesMin).nullish().describe('Null is unlimited.'),
-  "max_active_devices": zod.int().min(planMaxActiveDevicesMin).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
-  "max_sources": zod.int().min(planMaxSourcesMin).nullish().describe('Null is unlimited.'),
-  "max_sinks": zod.int().min(planMaxSinksMin).nullish().describe('Null is unlimited.'),
+  "max_meshes": zod.int().min(planMaxMeshesMin).max(planMaxMeshesMax).nullish().describe('Null is unlimited.'),
+  "max_active_devices": zod.int().min(planMaxActiveDevicesMin).max(planMaxActiveDevicesMax).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
+  "max_sources": zod.int().min(planMaxSourcesMin).max(planMaxSourcesMax).nullish().describe('Null is unlimited.'),
+  "max_sinks": zod.int().min(planMaxSinksMin).max(planMaxSinksMax).nullish().describe('Null is unlimited.'),
   "retention_days": zod.int().min(planRetentionDaysMin).max(planRetentionDaysMax).nullish().describe('Readings older than this many days are deleted, daily, from the meshes of accounts on the plan, in the time-series store and the archive. Null keeps them for as long as the terms do.'),
   "is_public": zod.boolean().optional(),
   "sort_order": zod.int().min(planSortOrderMin).max(planSortOrderMax).optional()
@@ -1406,12 +1424,16 @@ export const ownerPlanPlanCodeRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
 export const ownerPlanPlanNameMax = 64;
 
 export const ownerPlanPlanMaxMeshesMin = 0;
+export const ownerPlanPlanMaxMeshesMax = 2147483647;
 
 export const ownerPlanPlanMaxActiveDevicesMin = 0;
+export const ownerPlanPlanMaxActiveDevicesMax = 2147483647;
 
 export const ownerPlanPlanMaxSourcesMin = 0;
+export const ownerPlanPlanMaxSourcesMax = 2147483647;
 
 export const ownerPlanPlanMaxSinksMin = 0;
+export const ownerPlanPlanMaxSinksMax = 2147483647;
 
 export const ownerPlanPlanRetentionDaysMin = 1;
 export const ownerPlanPlanRetentionDaysMax = 36500;
@@ -1425,10 +1447,10 @@ export const OwnerPlan = zod.object({
   "code": zod.string().regex(ownerPlanPlanCodeRegExp),
   "name": zod.string().max(ownerPlanPlanNameMax),
   "description": zod.string().optional(),
-  "max_meshes": zod.int().min(ownerPlanPlanMaxMeshesMin).nullish().describe('Null is unlimited.'),
-  "max_active_devices": zod.int().min(ownerPlanPlanMaxActiveDevicesMin).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
-  "max_sources": zod.int().min(ownerPlanPlanMaxSourcesMin).nullish().describe('Null is unlimited.'),
-  "max_sinks": zod.int().min(ownerPlanPlanMaxSinksMin).nullish().describe('Null is unlimited.'),
+  "max_meshes": zod.int().min(ownerPlanPlanMaxMeshesMin).max(ownerPlanPlanMaxMeshesMax).nullish().describe('Null is unlimited.'),
+  "max_active_devices": zod.int().min(ownerPlanPlanMaxActiveDevicesMin).max(ownerPlanPlanMaxActiveDevicesMax).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
+  "max_sources": zod.int().min(ownerPlanPlanMaxSourcesMin).max(ownerPlanPlanMaxSourcesMax).nullish().describe('Null is unlimited.'),
+  "max_sinks": zod.int().min(ownerPlanPlanMaxSinksMin).max(ownerPlanPlanMaxSinksMax).nullish().describe('Null is unlimited.'),
   "retention_days": zod.int().min(ownerPlanPlanRetentionDaysMin).max(ownerPlanPlanRetentionDaysMax).nullish().describe('Readings older than this many days are deleted, daily, from the meshes of accounts on the plan, in the time-series store and the archive. Null keeps them for as long as the terms do.'),
   "is_public": zod.boolean().optional(),
   "sort_order": zod.int().min(ownerPlanPlanSortOrderMin).max(ownerPlanPlanSortOrderMax).optional()
@@ -1657,12 +1679,16 @@ export const patchedPlanCodeRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
 export const patchedPlanNameMax = 64;
 
 export const patchedPlanMaxMeshesMin = 0;
+export const patchedPlanMaxMeshesMax = 2147483647;
 
 export const patchedPlanMaxActiveDevicesMin = 0;
+export const patchedPlanMaxActiveDevicesMax = 2147483647;
 
 export const patchedPlanMaxSourcesMin = 0;
+export const patchedPlanMaxSourcesMax = 2147483647;
 
 export const patchedPlanMaxSinksMin = 0;
+export const patchedPlanMaxSinksMax = 2147483647;
 
 export const patchedPlanRetentionDaysMin = 1;
 export const patchedPlanRetentionDaysMax = 36500;
@@ -1675,10 +1701,10 @@ export const PatchedPlan = zod.object({
   "code": zod.string().regex(patchedPlanCodeRegExp).optional(),
   "name": zod.string().max(patchedPlanNameMax).optional(),
   "description": zod.string().optional(),
-  "max_meshes": zod.int().min(patchedPlanMaxMeshesMin).nullish().describe('Null is unlimited.'),
-  "max_active_devices": zod.int().min(patchedPlanMaxActiveDevicesMin).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
-  "max_sources": zod.int().min(patchedPlanMaxSourcesMin).nullish().describe('Null is unlimited.'),
-  "max_sinks": zod.int().min(patchedPlanMaxSinksMin).nullish().describe('Null is unlimited.'),
+  "max_meshes": zod.int().min(patchedPlanMaxMeshesMin).max(patchedPlanMaxMeshesMax).nullish().describe('Null is unlimited.'),
+  "max_active_devices": zod.int().min(patchedPlanMaxActiveDevicesMin).max(patchedPlanMaxActiveDevicesMax).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
+  "max_sources": zod.int().min(patchedPlanMaxSourcesMin).max(patchedPlanMaxSourcesMax).nullish().describe('Null is unlimited.'),
+  "max_sinks": zod.int().min(patchedPlanMaxSinksMin).max(patchedPlanMaxSinksMax).nullish().describe('Null is unlimited.'),
   "retention_days": zod.int().min(patchedPlanRetentionDaysMin).max(patchedPlanRetentionDaysMax).nullish().describe('Readings older than this many days are deleted, daily, from the meshes of accounts on the plan, in the time-series store and the archive. Null keeps them for as long as the terms do.'),
   "is_public": zod.boolean().optional(),
   "sort_order": zod.int().min(patchedPlanSortOrderMin).max(patchedPlanSortOrderMax).optional()
@@ -1688,12 +1714,16 @@ export type PatchedPlan = zod.input<typeof PatchedPlan>;
 export type PatchedPlanOutput = zod.output<typeof PatchedPlan>;
 
 export const planGrantMaxMeshesMin = 0;
+export const planGrantMaxMeshesMax = 2147483647;
 
 export const planGrantMaxActiveDevicesMin = 0;
+export const planGrantMaxActiveDevicesMax = 2147483647;
 
 export const planGrantMaxSourcesMin = 0;
+export const planGrantMaxSourcesMax = 2147483647;
 
 export const planGrantMaxSinksMin = 0;
+export const planGrantMaxSinksMax = 2147483647;
 
 export const planGrantNoteDefault = ``;
 export const planGrantNoteMax = 2000;
@@ -1704,10 +1734,10 @@ export const planGrantMonthsMax = 36;
 
 export const PlanGrant = zod.object({
   "plan": zod.string(),
-  "max_meshes": zod.int().min(planGrantMaxMeshesMin).nullish(),
-  "max_active_devices": zod.int().min(planGrantMaxActiveDevicesMin).nullish(),
-  "max_sources": zod.int().min(planGrantMaxSourcesMin).nullish(),
-  "max_sinks": zod.int().min(planGrantMaxSinksMin).nullish(),
+  "max_meshes": zod.int().min(planGrantMaxMeshesMin).max(planGrantMaxMeshesMax).nullish(),
+  "max_active_devices": zod.int().min(planGrantMaxActiveDevicesMin).max(planGrantMaxActiveDevicesMax).nullish(),
+  "max_sources": zod.int().min(planGrantMaxSourcesMin).max(planGrantMaxSourcesMax).nullish(),
+  "max_sinks": zod.int().min(planGrantMaxSinksMin).max(planGrantMaxSinksMax).nullish(),
   "note": zod.string().max(planGrantNoteMax).default(planGrantNoteDefault),
   "months": zod.int().min(planGrantMonthsMin).max(planGrantMonthsMax).nullish().describe('Months the plan lasts from now, after which the account returns to Free. Null has no end.')
 })
@@ -2336,12 +2366,16 @@ export type MeshCreateRequestOutput = zod.output<typeof MeshCreateRequest>;
 export const patchedPlanRequestNameMax = 64;
 
 export const patchedPlanRequestMaxMeshesMin = 0;
+export const patchedPlanRequestMaxMeshesMax = 2147483647;
 
 export const patchedPlanRequestMaxActiveDevicesMin = 0;
+export const patchedPlanRequestMaxActiveDevicesMax = 2147483647;
 
 export const patchedPlanRequestMaxSourcesMin = 0;
+export const patchedPlanRequestMaxSourcesMax = 2147483647;
 
 export const patchedPlanRequestMaxSinksMin = 0;
+export const patchedPlanRequestMaxSinksMax = 2147483647;
 
 export const patchedPlanRequestRetentionDaysMin = 1;
 export const patchedPlanRequestRetentionDaysMax = 36500;
@@ -2353,10 +2387,10 @@ export const patchedPlanRequestSortOrderMax = 32767;
 export const PatchedPlanRequest = zod.object({
   "name": zod.string().max(patchedPlanRequestNameMax).optional(),
   "description": zod.string().optional(),
-  "max_meshes": zod.int().min(patchedPlanRequestMaxMeshesMin).nullish().describe('Null is unlimited.'),
-  "max_active_devices": zod.int().min(patchedPlanRequestMaxActiveDevicesMin).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
-  "max_sources": zod.int().min(patchedPlanRequestMaxSourcesMin).nullish().describe('Null is unlimited.'),
-  "max_sinks": zod.int().min(patchedPlanRequestMaxSinksMin).nullish().describe('Null is unlimited.'),
+  "max_meshes": zod.int().min(patchedPlanRequestMaxMeshesMin).max(patchedPlanRequestMaxMeshesMax).nullish().describe('Null is unlimited.'),
+  "max_active_devices": zod.int().min(patchedPlanRequestMaxActiveDevicesMin).max(patchedPlanRequestMaxActiveDevicesMax).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
+  "max_sources": zod.int().min(patchedPlanRequestMaxSourcesMin).max(patchedPlanRequestMaxSourcesMax).nullish().describe('Null is unlimited.'),
+  "max_sinks": zod.int().min(patchedPlanRequestMaxSinksMin).max(patchedPlanRequestMaxSinksMax).nullish().describe('Null is unlimited.'),
   "retention_days": zod.int().min(patchedPlanRequestRetentionDaysMin).max(patchedPlanRequestRetentionDaysMax).nullish().describe('Readings older than this many days are deleted, daily, from the meshes of accounts on the plan, in the time-series store and the archive. Null keeps them for as long as the terms do.'),
   "is_public": zod.boolean().optional(),
   "sort_order": zod.int().min(patchedPlanRequestSortOrderMin).max(patchedPlanRequestSortOrderMax).optional()
@@ -2779,12 +2813,16 @@ export type OwnersUpdateBody = zod.input<typeof OwnersUpdateBody>;
 export type OwnersUpdateBodyOutput = zod.output<typeof OwnersUpdateBody>;
 
 export const ownersPlanUpdateBodyMaxMeshesMin = 0;
+export const ownersPlanUpdateBodyMaxMeshesMax = 2147483647;
 
 export const ownersPlanUpdateBodyMaxActiveDevicesMin = 0;
+export const ownersPlanUpdateBodyMaxActiveDevicesMax = 2147483647;
 
 export const ownersPlanUpdateBodyMaxSourcesMin = 0;
+export const ownersPlanUpdateBodyMaxSourcesMax = 2147483647;
 
 export const ownersPlanUpdateBodyMaxSinksMin = 0;
+export const ownersPlanUpdateBodyMaxSinksMax = 2147483647;
 
 export const ownersPlanUpdateBodyNoteDefault = ``;
 export const ownersPlanUpdateBodyNoteMax = 2000;
@@ -2795,10 +2833,10 @@ export const ownersPlanUpdateBodyMonthsMax = 36;
 
 export const OwnersPlanUpdateBody = zod.object({
   "plan": zod.string(),
-  "max_meshes": zod.int().min(ownersPlanUpdateBodyMaxMeshesMin).nullish(),
-  "max_active_devices": zod.int().min(ownersPlanUpdateBodyMaxActiveDevicesMin).nullish(),
-  "max_sources": zod.int().min(ownersPlanUpdateBodyMaxSourcesMin).nullish(),
-  "max_sinks": zod.int().min(ownersPlanUpdateBodyMaxSinksMin).nullish(),
+  "max_meshes": zod.int().min(ownersPlanUpdateBodyMaxMeshesMin).max(ownersPlanUpdateBodyMaxMeshesMax).nullish(),
+  "max_active_devices": zod.int().min(ownersPlanUpdateBodyMaxActiveDevicesMin).max(ownersPlanUpdateBodyMaxActiveDevicesMax).nullish(),
+  "max_sources": zod.int().min(ownersPlanUpdateBodyMaxSourcesMin).max(ownersPlanUpdateBodyMaxSourcesMax).nullish(),
+  "max_sinks": zod.int().min(ownersPlanUpdateBodyMaxSinksMin).max(ownersPlanUpdateBodyMaxSinksMax).nullish(),
   "note": zod.string().max(ownersPlanUpdateBodyNoteMax).default(ownersPlanUpdateBodyNoteDefault),
   "months": zod.int().min(ownersPlanUpdateBodyMonthsMin).max(ownersPlanUpdateBodyMonthsMax).nullish().describe('Months the plan lasts from now, after which the account returns to Free. Null has no end.')
 })
@@ -2944,12 +2982,16 @@ export type PlanRequestsUpdateBodyOutput = zod.output<typeof PlanRequestsUpdateB
 export const plansPartialUpdateBodyNameMax = 64;
 
 export const plansPartialUpdateBodyMaxMeshesMin = 0;
+export const plansPartialUpdateBodyMaxMeshesMax = 2147483647;
 
 export const plansPartialUpdateBodyMaxActiveDevicesMin = 0;
+export const plansPartialUpdateBodyMaxActiveDevicesMax = 2147483647;
 
 export const plansPartialUpdateBodyMaxSourcesMin = 0;
+export const plansPartialUpdateBodyMaxSourcesMax = 2147483647;
 
 export const plansPartialUpdateBodyMaxSinksMin = 0;
+export const plansPartialUpdateBodyMaxSinksMax = 2147483647;
 
 export const plansPartialUpdateBodyRetentionDaysMin = 1;
 export const plansPartialUpdateBodyRetentionDaysMax = 36500;
@@ -2961,10 +3003,10 @@ export const plansPartialUpdateBodySortOrderMax = 32767;
 export const PlansPartialUpdateBody = zod.object({
   "name": zod.string().max(plansPartialUpdateBodyNameMax).optional(),
   "description": zod.string().optional(),
-  "max_meshes": zod.int().min(plansPartialUpdateBodyMaxMeshesMin).nullish().describe('Null is unlimited.'),
-  "max_active_devices": zod.int().min(plansPartialUpdateBodyMaxActiveDevicesMin).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
-  "max_sources": zod.int().min(plansPartialUpdateBodyMaxSourcesMin).nullish().describe('Null is unlimited.'),
-  "max_sinks": zod.int().min(plansPartialUpdateBodyMaxSinksMin).nullish().describe('Null is unlimited.'),
+  "max_meshes": zod.int().min(plansPartialUpdateBodyMaxMeshesMin).max(plansPartialUpdateBodyMaxMeshesMax).nullish().describe('Null is unlimited.'),
+  "max_active_devices": zod.int().min(plansPartialUpdateBodyMaxActiveDevicesMin).max(plansPartialUpdateBodyMaxActiveDevicesMax).nullish().describe('Allowed devices heard or registered within the active period. Null is unlimited.'),
+  "max_sources": zod.int().min(plansPartialUpdateBodyMaxSourcesMin).max(plansPartialUpdateBodyMaxSourcesMax).nullish().describe('Null is unlimited.'),
+  "max_sinks": zod.int().min(plansPartialUpdateBodyMaxSinksMin).max(plansPartialUpdateBodyMaxSinksMax).nullish().describe('Null is unlimited.'),
   "retention_days": zod.int().min(plansPartialUpdateBodyRetentionDaysMin).max(plansPartialUpdateBodyRetentionDaysMax).nullish().describe('Readings older than this many days are deleted, daily, from the meshes of accounts on the plan, in the time-series store and the archive. Null keeps them for as long as the terms do.'),
   "is_public": zod.boolean().optional(),
   "sort_order": zod.int().min(plansPartialUpdateBodySortOrderMin).max(plansPartialUpdateBodySortOrderMax).optional()

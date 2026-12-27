@@ -24,6 +24,7 @@ export function SeriesPlot({
   partialLast = false,
   limits,
   onZoom,
+  note,
 }: {
   points: Array<Point>;
   seriesLabel: string;
@@ -42,10 +43,12 @@ export function SeriesPlot({
   limits?: ValueLimits;
   /** A drag across the plot picks the times it spans. */
   onZoom?: (from: string, to: string) => void;
+  /** Said after the time in the tooltip. */
+  note?: (time: string) => string | null;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatAxisTime } = useFormatters();
-  const tooltip = useSeriesTooltip(unit);
+  const tooltip = useSeriesTooltip(unit, note);
   const data = seriesRows(points, windowMs);
   if (!drawable(data)) {
     return (

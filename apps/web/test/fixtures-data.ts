@@ -129,6 +129,7 @@ export function meshStats(meshId: string, overrides: Partial<MeshStatsResponse> 
     gateway_pairs: [],
     relays: [],
     activity: { nodes: [], gateways: [] },
+    silences: [],
     ...overrides,
   };
 }

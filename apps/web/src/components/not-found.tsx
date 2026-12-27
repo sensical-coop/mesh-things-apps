@@ -1,6 +1,7 @@
 import { RiArrowLeftLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { defineMessage, useIntl } from "react-intl";
+import { PageNotice } from "@/components/page-notice";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router";
 
@@ -76,13 +77,10 @@ export function NotFound({ kind = "page" }: NotFoundProps): ReactElement {
   const copy = COPY[kind];
 
   return (
-    <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
-      <p className="font-mono text-caption-1-regular text-text-tertiary">404</p>
-      <h1 className="text-title-2-medium text-text-primary">{formatMessage(copy.title)}</h1>
-      <p className="max-w-prose text-body-regular text-text-secondary">{formatMessage(copy.description)}</p>
-      <RouterButtonLink to={copy.to} size="xs" variant="secondary" leadingIcon={RiArrowLeftLine} className="mt-2">
+    <PageNotice mark="404" title={formatMessage(copy.title)} description={formatMessage(copy.description)}>
+      <RouterButtonLink to={copy.to} size="xs" variant="secondary" leadingIcon={RiArrowLeftLine}>
         {formatMessage(copy.back)}
       </RouterButtonLink>
-    </section>
+    </PageNotice>
   );
 }
