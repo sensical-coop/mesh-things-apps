@@ -3,11 +3,10 @@ import type { TermsStanding } from "@mtt/domain/terms/status";
 import { termsStanding } from "@mtt/domain/terms/Terms";
 import type { TermsLocale } from "@mtt/domain/terms/Terms";
 
+export type GrantTermsRow = Pick<SourceRead, "terms_accepted_version" | "terms_expires_at" | "paused_at">;
+
 /** A source's or a sink's terms against the version served now. */
-export function grantTermsStanding(
-  grant: Pick<SourceRead, "terms_accepted_version" | "terms_expires_at" | "paused_at">,
-  currentVersion: string | undefined,
-): TermsStanding {
+export function grantTermsStanding(grant: GrantTermsRow, currentVersion: string | undefined): TermsStanding {
   return termsStanding({
     acceptedVersion: grant.terms_accepted_version,
     expiresAt: grant.terms_expires_at,
@@ -17,8 +16,13 @@ export function grantTermsStanding(
   });
 }
 
-/** What was accepted: sent back as `terms_version` and `terms_locale`. */
 export type TermsAcceptance = { version: string; locale: TermsLocale };
+
+export type TermsFields = { terms_version: string; terms_locale: TermsLocale };
+
+export function termsFields(acceptance: TermsAcceptance): TermsFields {
+  return { terms_version: acceptance.version, terms_locale: acceptance.locale };
+}
 
 /** The API serves `en` and `es`; any other console language gets English. */
 export function termsLocale(intlLocale: string): TermsLocale {

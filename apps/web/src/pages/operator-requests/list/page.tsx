@@ -1,22 +1,22 @@
 import type { OperatorRequestAdmin } from "@mtt/contracts";
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCalendarLine, RiCheckboxCircleLine, RiInformationLine, RiMailLine, RiUserLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
+import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
+import type { OperatorRequestDeciding } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router";
 
@@ -25,12 +25,9 @@ const col = legacyCreateColumnHelper<OperatorRequestAdmin>();
 export function OperatorRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const [status, setStatus] = useState<OperatorRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = useOperatorRequestsQuery({ status });
-  const [deciding, setDeciding] = useState<{ request: OperatorRequestAdmin; decision: OperatorRequestDecision } | null>(
-    null,
-  );
+  const [deciding, setDeciding] = useState<OperatorRequestDeciding | null>(null);
   const statusLabels: Record<OperatorRequestStatusFilter, string> = {
     [OperatorRequestStatus.Pending]: formatMessage({
       id: "page.operatorRequests.filter.pending",
@@ -54,13 +51,9 @@ export function OperatorRequestsPage(): ReactElement {
         size: 180,
         meta: { icon: RiUserLine },
         cell: (info) => (
-          <Link
-            to={routes.operatorRequest}
-            params={{ requestId: info.row.original.id }}
-            className="oa-row-link rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <RowLink to={routes.operatorRequest} params={{ requestId: info.row.original.id }}>
             {info.getValue()}
-          </Link>
+          </RowLink>
         ),
       }),
       col.accessor("owner_email", {
@@ -150,7 +143,6 @@ export function OperatorRequestsPage(): ReactElement {
         {requests.error && !requests.data ? null : (
           <DataTable
             id="operator-requests"
-            {...tableLabels}
             data={requests.data}
             columns={columns}
             getRowId={(row) => row.id}
@@ -162,11 +154,7 @@ export function OperatorRequestsPage(): ReactElement {
           />
         )}
       </ListFrame>
-      <DecideOperatorRequestDialog
-        request={deciding?.request ?? null}
-        decision={deciding?.decision ?? OperatorRequestDecision.Approve}
-        onClose={() => setDeciding(null)}
-      />
+      <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} />
     </>
   );
 }

@@ -2,7 +2,6 @@ import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, EXPORT_MAX_DAYS } from "@mtt/do
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-/** The limits every download form states up front, so a refusal is never a surprise. */
 export function ExportLimits(): ReactElement {
   const { formatMessage } = useIntl();
   const items = [

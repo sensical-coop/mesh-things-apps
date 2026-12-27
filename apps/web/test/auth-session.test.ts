@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { isOwnerSession } from "../src/features/auth/session.ts";
+import { sessionState } from "../src/features/auth/queries.ts";
 
 test("stale me data after a failed refetch is not a session", () => {
-  assert.equal(isOwnerSession({ isSuccess: true, data: { is_active: true } }), true);
-  assert.equal(isOwnerSession({ isSuccess: false, data: { is_active: true } }), false);
-  assert.equal(isOwnerSession({ isSuccess: false, data: undefined }), false);
+  assert.equal(sessionState({ isSuccess: true, isPending: false, data: { is_active: true } }), "active");
+  assert.equal(sessionState({ isSuccess: false, isPending: false, data: { is_active: true } }), "guest");
+  assert.equal(sessionState({ isSuccess: false, isPending: false }), "guest");
+  assert.equal(sessionState({ isSuccess: false, isPending: true }), "loading");
 });
 
 test("an inactive owner (email not verified yet) is not a usable session", () => {
-  assert.equal(isOwnerSession({ isSuccess: true, data: { is_active: false } }), false);
+  assert.equal(sessionState({ isSuccess: true, isPending: false, data: { is_active: false } }), "unverified");
 });

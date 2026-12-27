@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RotateApiKeyDialog } from "@/features/auth/ui/rotate-api-key-dialog";
 
-/** The console signs in with a session; the API key is only for scripts and gateways, so it's generated here on demand. */
+/** The console signs in with a session; the key is only for scripts and gateways, so it is generated on demand. */
 export function ApiKeyPanel(): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);

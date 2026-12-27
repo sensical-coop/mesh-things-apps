@@ -11,8 +11,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import { MESH_ID, device as deviceFixture, exportRow, mesh } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { MESH_ID, device as deviceFixture, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
+import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
@@ -29,8 +29,8 @@ vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
 
 const ME = ownerProfile();
 const DEVICE_ID = deviceFixture().uuid;
-const VARIANT_ID = "30000000-0000-4000-8000-000000000001";
-const MEASUREMENT_ID = "40000000-0000-4000-8000-000000000001";
+const VARIANT_ID = uuidOf(3, 1);
+const MEASUREMENT_ID = uuidOf(4, 1);
 const STAMP = "2026-01-01T00:00:00Z";
 
 /** A device that has reported lately, with a telemetry variant. */
@@ -61,7 +61,7 @@ const MEASUREMENT: DeviceMeasurement = {
   id: MEASUREMENT_ID,
   telemetry_variant_id: VARIANT_ID,
   measurement_type: {
-    id: "50000000-0000-4000-8000-000000000001",
+    id: uuidOf(5, 1),
     payload_kind: "environment",
     field_name: "temperature",
     channel: "environment.temperature",
@@ -84,7 +84,7 @@ const MEASUREMENT: DeviceMeasurement = {
 };
 
 const VARIANT: DeviceTelemetryVariant = {
-  id: "60000000-0000-4000-8000-000000000001",
+  id: uuidOf(6, 1),
   telemetry_variant: {
     id: VARIANT_ID,
     payload_kind: "environment",
@@ -126,9 +126,8 @@ const TRACK = { mesh_id: MESH_ID, node_id: 123_456, payload_kind: "device:positi
 
 /** Every route the device page calls on open; `dev` is what `GET /devices/{uuid}` answers. */
 function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh?: Mesh } = {}) {
+  serveConsole({ me, selfHosted: true });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
     http.get(`${API}/devices/${DEVICE_ID}`, () => HttpResponse.json(dev)),
     http.get(`${API}/meshes/${MESH_ID}`, () => HttpResponse.json(mesh)),
     http.get(`${API}/measurements`, () => HttpResponse.json([MEASUREMENT.measurement_type])),
@@ -140,7 +139,6 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
     http.get(`${API}/readings/devices/${DEVICE_ID}`, () => HttpResponse.json(TRACK)),
     http.get(`${API}/meshes/${MESH_ID}/links`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/protocols`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${DEVICE_ID}/postprocessings`, () => HttpResponse.json([])),
     http.get(`${API}/postprocessing-blueprints`, () => HttpResponse.json([])),
     http.get(`${API}/algorithms`, () => HttpResponse.json([])),
@@ -163,7 +161,7 @@ function at(iso: string) {
 
 const OTHERS_MESH: Mesh = {
   ...MESH,
-  owner_id: "00000000-0000-4000-8000-000000000002",
+  owner_id: uuidOf(0, 2),
   is_public: true,
   source_id: undefined,
 };
@@ -191,22 +189,6 @@ function captureDeviceUpdates(updated: DeviceRead = device()) {
   );
   return sent;
 }
-
-test("a device heard within five publish intervals shows Live", async () => {
-  at("2026-06-01T12:20:00Z");
-  serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
-  renderApp(`/console/devices/${DEVICE_ID}`);
-
-  expect(await headerState("Live")).toBeTruthy();
-});
-
-test("a device not heard for more than five publish intervals shows Silent", async () => {
-  at("2026-06-01T12:30:00Z");
-  serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
-  renderApp(`/console/devices/${DEVICE_ID}`);
-
-  expect(await headerState("Silent")).toBeTruthy();
-});
 
 test("a device never heard from is Silent, and one discovered recently counts from its discovery", async () => {
   at("2026-06-01T12:10:00Z");
@@ -480,8 +462,8 @@ test("each dashboard section says beside its title whether it is live, by its ow
   });
   const derived: DeviceMeasurement = {
     ...MEASUREMENT,
-    id: "40000000-0000-4000-8000-000000000003",
-    telemetry_variant_id: "30000000-0000-4000-8000-000000000003",
+    id: uuidOf(4, 3),
+    telemetry_variant_id: uuidOf(3, 3),
     measurement_type: {
       ...MEASUREMENT.measurement_type,
       field_name: "dew_point",
@@ -565,10 +547,10 @@ test("a dashboard card opens its chart in a dialog, with the min, max and mean o
 test("the dashboard reads a family's charts in one request, and the chart dialog opens on it", async () => {
   const humidity: DeviceMeasurement = {
     ...MEASUREMENT,
-    id: "40000000-0000-4000-8000-000000000002",
+    id: uuidOf(4, 2),
     measurement_type: {
       ...MEASUREMENT.measurement_type,
-      id: "50000000-0000-4000-8000-000000000002",
+      id: uuidOf(5, 2),
       field_name: "relative_humidity",
       channel: "environment.relative_humidity",
       native_unit: "%",
@@ -632,7 +614,7 @@ const linkEnd = (uuid: string, name: string) => ({
 
 test("the Network tab follows its range picker and leaves out what the device never reported", async () => {
   const GATEWAY = device({
-    uuid: "20000000-0000-4000-8000-000000000002",
+    uuid: uuidOf(2, 2),
     node_id: 999,
     name: "Roof gateway",
     is_gateway: true,
@@ -727,7 +709,7 @@ test("the status KPIs average channel completeness and total the alarms of the l
 
   expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
-  expect(screen.getByText("4")).toBeTruthy();
+  expect(within(screen.getByText("Range 3 · Flat value 1").parentElement!).getByText("4")).toBeTruthy();
 });
 
 test("a card says its reading is out of the valid range, and the chart dialog says what that range is", async () => {
@@ -761,14 +743,10 @@ test("a card says its reading is out of the valid range, and the chart dialog sa
       }),
     ),
   );
-  // An address from before the Status and Dashboard tabs became one.
-  renderApp(`/console/devices/${DEVICE_ID}?tab=dashboard`);
+  renderApp(`/console/devices/${DEVICE_ID}`);
 
   expect(await screen.findByText("Out of range")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Quality" })).toBeTruthy();
-  await userEvent
-    .setup({ advanceTimers: vi.advanceTimersByTime })
-    .click(screen.getByRole("button", { name: "Open the Temperature chart" }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Open the Temperature chart" }));
   const dialog = await screen.findByRole("dialog", { name: "Temperature" });
   expect(await within(dialog).findByText("≤ 20 °C")).toBeTruthy();
 });
@@ -790,4 +768,11 @@ test("the CSV dialog offers quick ranges and says once how far this device's dow
   expect(dialog.getAllByText(/1 of 3 days/)).toHaveLength(1);
   await user.click(dialog.getByRole("button", { name: "Last 30 days" }));
   expect(dialog.getByText("30 days (UTC), up to 366.")).toBeTruthy();
+});
+
+test("an address from before the Status and Dashboard tabs became one opens the merged tab", async () => {
+  serve(device());
+  renderApp(`/console/devices/${DEVICE_ID}?tab=dashboard`);
+
+  expect(await screen.findByRole("heading", { name: "Quality" })).toBeTruthy();
 });

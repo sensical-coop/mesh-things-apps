@@ -27,15 +27,15 @@ export type Attention = {
 };
 
 /**
- * What wants the caller's attention, for the home and the header's bell, which share the requests. `watching` keeps it
- * current; the bell is on every page and otherwise asks seldom.
+ * What wants the caller's attention, for the home and the header's bell, which share the requests. `refreshFast`
+ * keeps it current; the bell is on every page and otherwise asks seldom.
  */
-export function useAttention(watching: boolean): Attention {
+export function useAttention(refreshFast: boolean): Attention {
   const { me, isOperator, isSuperuser } = useMe();
   const meshes = useMeshesQuery();
   const own = me ? (meshes.data ?? []).filter((mesh) => mesh.owner_id === me.id) : [];
-  const devices = useOwnDevicesQuery(own.length > 0, watching);
-  const sources = useSourcesQuery(isOperator, watching ? REFRESH_MS : SLOW_REFRESH_MS);
+  const devices = useOwnDevicesQuery(own.length > 0, refreshFast);
+  const sources = useSourcesQuery(isOperator, refreshFast ? REFRESH_MS : SLOW_REFRESH_MS);
   const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
   const exports = useExportsQuery();
   const termsEnforced = useTermsEnforced() === true;

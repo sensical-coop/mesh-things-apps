@@ -16,6 +16,7 @@ export type HistogramColumn = {
 // Ticks under at most this many columns, so each one keeps its room.
 const MAX_TICKS = 7;
 const ACCENT = "var(--color-accent-500)";
+export const accentColors = { light: [ACCENT], dark: [ACCENT] };
 
 /** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({
@@ -32,7 +33,7 @@ export function HistogramPanel({
 }): ReactElement {
   const { formatNumber } = useIntl();
   const tickEvery = Math.ceil(columns.length / MAX_TICKS);
-  const config = { value: { label: valueLabel, colors: { light: [ACCENT], dark: [ACCENT] } } } satisfies ChartConfig;
+  const config = { value: { label: valueLabel, colors: accentColors } } satisfies ChartConfig;
 
   return (
     <PanelFrame title={title} description={hint}>

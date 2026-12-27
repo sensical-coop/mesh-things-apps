@@ -14,7 +14,6 @@ export function foldCrumbs(widths: Array<number>, space: number, more: number): 
   return folded;
 }
 
-/** Whether the crumb at `index` is among the `folded` ones of a trail of `count`. */
 export function isFolded(index: number, folded: number, count: number): boolean {
   return index === 0 ? folded > 0 && folded === count - 2 : index <= folded && index < count - 2;
 }

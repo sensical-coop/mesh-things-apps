@@ -3,15 +3,15 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, devicesPage, mesh, OTHER_MESH_ID, serveShell, STRANGER_ID } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { device, devicesPage, mesh, OTHER_MESH_ID, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
+import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const unavailable = () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 });
 const node = (n: number, overrides: Partial<DeviceRead> = {}) =>
   device({
-    uuid: `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`,
+    uuid: uuidOf(2, n),
     node_id: n,
     name: `Node ${n}`,
     ...overrides,
@@ -20,14 +20,8 @@ const nodes = (count: number) => Array.from({ length: count }, (_, i) => node(i 
 
 /** The devices list; `answer` gives each `/devices` response. */
 function serve(answer: (request: Request) => Response | Promise<Response>, meshes = [mesh()]) {
-  serveShell(meshes);
-  server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
-    http.get(`${API}/devices`, ({ request }) => answer(request)),
-  );
+  serveConsole({ me: ownerProfile(), selfHosted: true, meshes });
+  server.use(http.get(`${API}/devices`, ({ request }) => answer(request)));
 }
 
 /** Serves `devices` by pages, keeping the query of each request. */
@@ -162,13 +156,11 @@ test("a refresh that fails keeps the rows on screen", async () => {
 });
 
 test("from the keyboard, arrows walk past a row's menu and Enter opens it", async () => {
-  serveShell([mesh({ label: "Garden" }), mesh({ id: "10000000-0000-4000-8000-000000000002", label: "Rooftop" })]);
-  server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/protocols`, () => HttpResponse.json([])),
-  );
+  serveConsole({
+    me: ownerProfile(),
+    selfHosted: true,
+    meshes: [mesh({ label: "Garden" }), mesh({ id: OTHER_MESH_ID, label: "Rooftop" })],
+  });
   renderApp("/console/meshes");
   const user = userEvent.setup();
   const grid = await screen.findByRole("grid");

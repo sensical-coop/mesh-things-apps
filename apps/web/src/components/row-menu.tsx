@@ -12,7 +12,6 @@ export type RowMenuProps = {
   children: ReactNode;
 };
 
-/** An item's actions behind one button: on its row, its card or its page. */
 export function RowMenu({ name, children }: RowMenuProps): ReactElement {
   const { formatMessage } = useIntl();
   const label = formatMessage({ id: "common.rowMenu.label", defaultMessage: "Actions for {name}" }, { name });

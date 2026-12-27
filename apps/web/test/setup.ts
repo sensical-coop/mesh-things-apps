@@ -11,6 +11,7 @@ configure({ asyncUtilTimeout: 4000 });
 // does when it sorts.
 HTMLCanvasElement.prototype.getContext = () => null;
 window.scrollTo = () => {};
+Element.prototype.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 HTMLTableRowElement.prototype.getAnimations = () => [];
 HTMLTableRowElement.prototype.animate = () => ({}) as Animation;

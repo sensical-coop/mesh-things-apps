@@ -9,8 +9,7 @@ import { ConsoleSidebar } from "@/components/console-sidebar";
 import { RouteError } from "@/components/route-error";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
-import { useMeQuery } from "@/features/auth/queries";
-import { isOwnerSession } from "@/features/auth/session";
+import { useSession } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { Footer } from "@/footer";
 import { BreadcrumbLabelContext } from "@/hooks/use-breadcrumb-label";
@@ -19,10 +18,9 @@ import { readApiError } from "@/lib/api-errors";
 import { pageWidth } from "@/lib/site";
 import { routes } from "@/router";
 
-/** The console: auth gate, rail, breadcrumb, page and footer. */
 export function ConsoleShell(): ReactElement {
   const { formatMessage } = useIntl();
-  const me = useMeQuery();
+  const { me, state } = useSession();
   const [navOpen, setNavOpen] = useState(false);
   const [record, setRecord] = useState<BreadcrumbRecord>();
 
@@ -39,7 +37,7 @@ export function ConsoleShell(): ReactElement {
     );
   }
   // Until the session is known the console shows its frame and none of its pages.
-  if (!me.isPending && !isOwnerSession(me)) {
+  if (state === "unverified") {
     return <Navigate to={routes.verifyPending} />;
   }
 

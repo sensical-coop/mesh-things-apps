@@ -14,10 +14,11 @@ import { Modal } from "@/components/modal";
 import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { alarmRepository } from "@/features/alarm/repository";
+import { readingInterval } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { readApiError, withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 type MeasurementAlarms = {
@@ -27,13 +28,11 @@ type MeasurementAlarms = {
 };
 
 export function AlarmDetectorsDialog({
-  open,
   onClose,
   deviceUuid,
   channel,
   label,
 }: {
-  open: boolean;
   onClose: () => void;
   deviceUuid: string;
   channel: string;
@@ -51,20 +50,19 @@ export function AlarmDetectorsDialog({
 
   const updateMeasurement = useMutation(deviceRepository.measurementUpdate());
 
-  const device = useQuery({ ...deviceRepository.retrieve(deviceUuid), enabled: open });
-  const measurements = useQuery({ ...deviceRepository.measurements(deviceUuid), enabled: open });
+  const device = useQuery({ ...deviceRepository.retrieve(deviceUuid) });
+  const measurements = useQuery({ ...deviceRepository.measurements(deviceUuid) });
   const row = measurements.data?.find((m) => m.measurement_type.channel === channel);
-  const variants = useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), enabled: open });
+  const variants = useQuery({ ...deviceRepository.telemetryVariants(deviceUuid) });
   const variant = variants.data?.find((v) => v.telemetry_variant.id === row?.telemetry_variant_id);
-  const detectorsQuery = useQuery({ ...alarmRepository.detectors(), enabled: open });
+  const detectorsQuery = useQuery({ ...alarmRepository.detectors() });
   const measurementDetectors = (detectorsQuery.data ?? []).filter((d) => d.scope === "measurement");
 
   const loading = measurements.isPending || detectorsQuery.isPending || device.isPending;
   const effective = new Set(row?.effective_detectors ?? []);
-  const readingInterval =
-    device.data?.reading_interval_seconds ?? variant?.telemetry_variant.default_reading_interval_seconds ?? null;
+  const interval = readingInterval(device.data, variant?.telemetry_variant);
   const intervalHint =
-    readingInterval === null
+    interval === null
       ? formatMessage({
           id: "feature.alarm.detectorsDialog.noReadingInterval",
           defaultMessage: "No reading interval configured yet.",
@@ -74,17 +72,8 @@ export function AlarmDetectorsDialog({
             id: "feature.alarm.detectorsDialog.readingIntervalHint",
             defaultMessage: "Uses this device's reading interval: {interval}.",
           },
-          { interval: formatSecondsAsHms(readingInterval) },
+          { interval: formatSecondsAsHms(interval) },
         );
-
-  // The dialog stays mounted, so the next opening starts from what is saved.
-  function close() {
-    setError(null);
-    setFieldErrors({});
-    setRangeOff(null);
-    setUnsaved(null);
-    onClose();
-  }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,24 +114,26 @@ export function AlarmDetectorsDialog({
     setRangeOff(null);
     try {
       await updateMeasurement.mutateAsync({ deviceUuid, measurementId: row.id, data });
-      close();
+      onClose();
     } catch (error_) {
       setUnsaved(data);
-      const { fields } = readApiError(error_);
-      setFieldErrors(fields);
-      const extra = fields.enabled_detectors ?? formLevelMessage(error_);
+      setFieldErrors(readApiError(error_).fields);
       setError(
-        formatMessage({
-          id: "feature.alarm.detectorsDialog.error",
-          defaultMessage: "The alarm settings were not saved. Try again.",
-        }) + (extra ? ` ${extra}` : ""),
+        withReason(
+          formatMessage({
+            id: "feature.alarm.detectorsDialog.error",
+            defaultMessage: "The alarm settings were not saved. Try again.",
+          }),
+          error_,
+          "enabled_detectors",
+        ),
       );
     }
   }
 
   return (
     <Modal
-      open={open}
+      open
       title={formatMessage(
         { id: "feature.alarm.detectorsDialog.title", defaultMessage: "Alarms for {label}" },
         { label },
@@ -152,7 +143,7 @@ export function AlarmDetectorsDialog({
         defaultMessage:
           "These watch this channel only. To be alerted when the whole device goes silent, turn on absence detection in its settings.",
       })}
-      onClose={close}
+      onClose={onClose}
     >
       {loading ? <SkeletonFields /> : null}
       {!loading && !row ? (
@@ -272,7 +263,7 @@ export function AlarmDetectorsDialog({
           </FieldGroup>
           {error ? <ErrorCopy>{error}</ErrorCopy> : null}
           <div className={dialogActionsClass}>
-            <Button type="button" variant="secondary" size="xs" onClick={close}>
+            <Button type="button" variant="secondary" size="xs" onClick={onClose}>
               {formatMessage({ id: "feature.alarm.detectorsDialog.cancel", defaultMessage: "Cancel" })}
             </Button>
             <Button type="submit" size="xs" disabled={updateMeasurement.isPending}>

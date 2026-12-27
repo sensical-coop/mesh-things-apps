@@ -28,11 +28,6 @@ function secondsToHours(seconds: number | null | undefined): number | undefined 
 
 const sectionTitleClass = "text-body-medium text-text-primary";
 
-/**
- * The profile's "Notifications" panel: how often alarm emails repeat, and, for
- * operators, whether to be emailed when one of their sources or sinks stops working
- * or a source is unusually busy.
- */
 export function NotificationsPanel(): ReactElement {
   const { formatMessage } = useIntl();
   const { me, isOperator } = useMe();

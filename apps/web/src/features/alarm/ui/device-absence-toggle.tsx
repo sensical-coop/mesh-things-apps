@@ -9,10 +9,6 @@ export type DeviceAbsenceToggleProps = {
   device: DeviceRead;
 };
 
-// Directly toggles Device.absence_detection_enabled — fires only when this
-// device stops publishing entirely. Per-channel detectors are unaffected
-// and keep running either way, so this is a plain toggle, not a
-// confirm-guarded bulk action.
 export function DeviceAbsenceToggle({ device }: DeviceAbsenceToggleProps): ReactElement {
   const { formatMessage } = useIntl();
   const update = useMutation(deviceRepository.update());

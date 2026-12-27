@@ -11,7 +11,6 @@ export type CodeBlockProps = {
   label: string;
 };
 
-/** Monospaced, scrollable, with a copy button that says when it copied. */
 export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   const { formatMessage } = useIntl();
   const [copied, setCopied] = useState(false);

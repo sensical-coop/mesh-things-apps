@@ -10,7 +10,6 @@ export type SettingsButtonProps = {
   className?: string;
 };
 
-/** The one way to open an item's settings, everywhere: a cog, named by its label. */
 export function SettingsButton({ label, onClick, className }: SettingsButtonProps): ReactElement {
   return (
     <IconTooltip label={label}>

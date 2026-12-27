@@ -12,7 +12,7 @@ import { HintTooltip } from "@/components/hint-tooltip";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
-import { deviceTitle } from "@/features/device/model";
+import { devicePosition, deviceTitle } from "@/features/device/model";
 import type { LngLat } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { DeviceDot } from "@/features/device/ui/device-dot";
@@ -20,7 +20,7 @@ import { FollowPoint } from "@/features/device/ui/follow-point";
 import { DeviceLocationSourceLabel } from "@/features/device/ui/location-source-label";
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { PickOnClick } from "@/features/device/ui/pick-on-click";
-import { formLevelMessage } from "@/lib/api-errors";
+import { withReason } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
 
 // Where the picker opens for a device that has never reported a position.
@@ -36,18 +36,10 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   const { formatMessage } = useIntl();
   const [draft, setDraft] = useState<LngLat | null>(null);
   const [editing, setEditing] = useState(false);
-  const saved: LngLat | null =
-    device?.latitude != null && device.longitude != null ? { lng: device.longitude, lat: device.latitude } : null;
+  const position = device && devicePosition(device);
+  const saved: LngLat | null = position ? { lng: position[0], lat: position[1] } : null;
   const pin = editing ? (draft ?? saved) : saved;
-  const update = useMutation({
-    ...deviceRepository.update(),
-    onSuccess: () => {
-      if (!device) {
-        return;
-      }
-      stopEditing();
-    },
-  });
+  const update = useMutation({ ...deviceRepository.update(), onSuccess: () => stopEditing() });
 
   function pick(point: LngLat) {
     setDraft({ lng: roundCoordinate(point.lng), lat: roundCoordinate(point.lat) });
@@ -70,6 +62,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   }
 
   const label = device ? deviceTitle(device) : "";
+  const isGateway = device?.is_gateway ?? false;
   // Instructions stay visible while editing; the badge names the source of saved coordinates.
   const description = editing
     ? formatMessage({
@@ -138,12 +131,12 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
                   <MarkerContent>
                     {editing ? (
                       <DeviceDot
-                        isGateway={device?.is_gateway ?? false}
+                        isGateway={isGateway}
                         size="md"
                         className="cursor-grab shadow-dropdown active:cursor-grabbing"
                       />
                     ) : (
-                      <DeviceMapPin isGateway={device?.is_gateway ?? false} label={label} pulse />
+                      <DeviceMapPin isGateway={isGateway} label={label} pulse />
                     )}
                   </MarkerContent>
                 </MapMarker>
@@ -172,8 +165,10 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
             </p>
             {update.error ? (
               <StatusCopy>
-                {formatMessage({ id: "feature.device.location.saveFailed", defaultMessage: "Location wasn't saved." })}
-                {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+                {withReason(
+                  formatMessage({ id: "feature.device.location.saveFailed", defaultMessage: "Location wasn't saved." }),
+                  update.error,
+                )}
               </StatusCopy>
             ) : null}
             <div className={formActionsClass}>

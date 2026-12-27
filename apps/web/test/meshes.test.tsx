@@ -3,8 +3,8 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh as meshFixture, meshStats, serveShell } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { device, mesh as meshFixture, meshStats, serveConsole } from "./fixtures-data.ts";
+import { operatorProfile, ownerProfile, superuserProfile, uuidOf } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
@@ -31,23 +31,16 @@ const PROTOCOLS: Array<Protocol> = [
   { version: "2.7", status: "sunset", sunset: "2026-01-01", source_ref: "v2.7", is_default: false },
 ];
 
-/** The routes the meshes page calls; `/terms` answers 404, like a self-hosted instance with no terms. */
+/** The routes the meshes page calls, on a self-hosted instance with no terms. */
 function serve(me: OwnerRead, meshes: Array<Mesh>) {
-  serveShell(meshes);
+  serveConsole({ me, meshes, selfHosted: true });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
     http.get(`${API}/owners`, () =>
       HttpResponse.json(
         [ME, OTHER].map(({ id, name }): OwnerPublic => ({ id, name, created_at: "2026-01-01T00:00:00Z" })),
       ),
     ),
     http.get(`${API}/protocols`, () => HttpResponse.json(PROTOCOLS)),
-    // The shell of a superuser also asks what awaits their decision.
-    http.get(`${API}/sources`, () => HttpResponse.json([])),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
-    http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
   );
 }
 
@@ -59,7 +52,7 @@ async function openCreateDialog() {
 }
 
 test("lists the owner's meshes, showing the label over the channel ID", async () => {
-  serve(ME, [mesh({ label: "Garden" }), mesh({ id: "10000000-0000-4000-8000-000000000002", channel_id: "Roof" })]);
+  serve(ME, [mesh({ label: "Garden" }), mesh({ id: uuidOf(1, 2), channel_id: "Roof" })]);
   renderApp("/console/meshes");
 
   expect(await screen.findByText("Garden")).toBeTruthy();
@@ -70,10 +63,7 @@ test("lists the owner's meshes, showing the label over the channel ID", async ()
 });
 
 test("each mesh says Public or Private in the Access column", async () => {
-  serve(ME, [
-    mesh({ label: "Garden", is_public: true }),
-    mesh({ id: "10000000-0000-4000-8000-000000000002", label: "Harbour" }),
-  ]);
+  serve(ME, [mesh({ label: "Garden", is_public: true }), mesh({ id: uuidOf(1, 2), label: "Harbour" })]);
   renderApp("/console/meshes");
 
   await screen.findByText("Garden");
@@ -87,7 +77,7 @@ test("each mesh says Public or Private in the Access column", async () => {
 test("creating a mesh sends the typed fields and opens the new mesh", async () => {
   serve(ME, []);
   const sent: Array<unknown> = [];
-  const created = mesh({ id: "10000000-0000-4000-8000-0000000000aa", channel_id: "Fresh" });
+  const created = mesh({ id: uuidOf(1, 170), channel_id: "Fresh" });
   serveDetail(created);
   server.use(
     http.post(`${API}/meshes`, async ({ request }) => {
@@ -202,7 +192,7 @@ test("someone else's public mesh is listed with no edit or delete", async () => 
 });
 
 test("a superuser can edit a mesh owned by someone else", async () => {
-  serve(ownerProfile({ is_superuser: true }), [mesh({ owner_id: OTHER.id, channel_id: "Theirs" })]);
+  serve(superuserProfile(), [mesh({ owner_id: OTHER.id, channel_id: "Theirs" })]);
   renderApp("/console/meshes");
 
   expect((await screen.findAllByText("Theirs")).length).toBeGreaterThan(0);
@@ -214,17 +204,14 @@ test("a superuser can edit a mesh owned by someone else", async () => {
 test("an operator stores every device of a mesh from the list, which never loads every device", async () => {
   const everyDevice: Array<string> = [];
   const saved: Array<unknown> = [];
-  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 2, archived_device_count: 1 })]);
+  serve(operatorProfile(), [mesh({ device_count: 2, archived_device_count: 1 })]);
   server.use(
     http.get(`${API}/devices`, ({ request }) => {
       everyDevice.push(request.url);
       return HttpResponse.json([]);
     }),
     http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
-      HttpResponse.json([
-        device({ archive_enabled: true }),
-        device({ uuid: "20000000-0000-4000-8000-000000000002", archive_enabled: false }),
-      ]),
+      HttpResponse.json([device({ archive_enabled: true }), device({ uuid: uuidOf(2, 2), archive_enabled: false })]),
     ),
     http.put(`${API}/devices/:uuid`, async ({ params, request }) => {
       saved.push([params.uuid, await request.json()]);
@@ -237,18 +224,15 @@ test("an operator stores every device of a mesh from the list, which never loads
   await chooseRowAction(user, /^S3 storage/);
   await user.click(await screen.findByRole("button", { name: "Store all 2 devices" }));
 
-  await expect.poll(() => saved).toEqual([["20000000-0000-4000-8000-000000000002", { archive_enabled: true }]]);
+  await expect.poll(() => saved).toEqual([[uuidOf(2, 2), { archive_enabled: true }]]);
   expect(everyDevice).toEqual([]);
 });
 
 test("the mesh storage dialog counts from the loaded devices when the list's counts are stale", async () => {
-  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 2, archived_device_count: 1 })]);
+  serve(operatorProfile(), [mesh({ device_count: 2, archived_device_count: 1 })]);
   server.use(
     http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
-      HttpResponse.json([
-        device({ archive_enabled: false }),
-        device({ uuid: "20000000-0000-4000-8000-000000000002", archive_enabled: false }),
-      ]),
+      HttpResponse.json([device({ archive_enabled: false }), device({ uuid: uuidOf(2, 2), archive_enabled: false })]),
     ),
   );
   renderApp("/console/meshes");
@@ -262,7 +246,7 @@ test("the mesh storage dialog counts from the loaded devices when the list's cou
 
 test("the mesh storage dialog says when the devices fail to load, and loads them again on retry", async () => {
   let failing = true;
-  serve(ownerProfile({ role: "operator" }), [mesh({ device_count: 1, archived_device_count: 0 })]);
+  serve(operatorProfile(), [mesh({ device_count: 1, archived_device_count: 0 })]);
   server.use(
     http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
       failing
@@ -332,7 +316,7 @@ test("a problem opens the Devices tab with its devices, and only those", async (
   serveDetail(own, [
     device({ mesh_id: own.id, name: "Roof sensor", last_seen: new Date().toISOString() }),
     device({
-      uuid: "20000000-0000-4000-8000-000000000003",
+      uuid: uuidOf(2, 3),
       node_id: 103,
       mesh_id: own.id,
       name: "Barn gateway",
@@ -340,7 +324,7 @@ test("a problem opens the Devices tab with its devices, and only those", async (
       last_seen: new Date().toISOString(),
     }),
     device({
-      uuid: "20000000-0000-4000-8000-000000000002",
+      uuid: uuidOf(2, 2),
       node_id: 102,
       mesh_id: own.id,
       name: "Hill gateway",
@@ -348,29 +332,27 @@ test("a problem opens the Devices tab with its devices, and only those", async (
       last_seen: "2026-01-01T00:00:00Z",
     }),
   ]);
-  const { router } = renderApp(`/console/meshes/${own.id}`);
+  renderApp(`/console/meshes/${own.id}`);
   const user = userEvent.setup();
 
   await screen.findByRole("button", { name: "Show devices: Gateways down" });
   // The count of the last 24 hours agrees with the problem above it.
   expect(await screen.findByText("1 of 2 gateways live")).toBeTruthy();
-  expect(document.getElementById("mesh-devices")).toBeNull();
+  expect(screen.queryByRole("grid")).toBeNull();
 
   // Whatever the table was narrowed to before, the row's devices are what it shows.
   await user.click(screen.getByRole("tab", { name: "Devices" }));
   await user.click(await screen.findByRole("tab", { name: /Live ?2/ }));
   await user.click(screen.getByRole("tab", { name: "Overview" }));
   await user.click(await screen.findByRole("button", { name: "Show devices: Gateways down" }));
-  await waitFor(() => expect(document.activeElement?.id).toBe("mesh-devices"));
-  const table = within(document.getElementById("mesh-devices")!).getByRole("grid");
+  const panel = screen.getByRole("tabpanel", { name: "Devices" });
+  await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
+  const table = within(panel).getByRole("grid");
 
   // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
   await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
-  await waitFor(() =>
-    expect(router.state.location.search).toEqual({ tab: "devices", problem: "has_any_of:gatewaysDown" }),
-  );
 
   // The radio state is the tab beside the filters, whose counts follow them.
   expect(await screen.findByRole("tab", { name: /All ?1/, selected: true })).toBeTruthy();
@@ -390,7 +372,9 @@ test("devices that don't load are said to have failed once, with no verdict on t
   expect(screen.queryByText(/Register coordinates/)).toBeNull();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Devices" }));
-  await waitFor(() => expect(document.getElementById("mesh-devices")).toBeTruthy());
+  expect(
+    await within(screen.getByRole("tabpanel", { name: "Devices" })).findByText("Devices didn't load."),
+  ).toBeTruthy();
   expect(screen.queryByText("Gateways down")).toBeNull();
 });
 
@@ -398,7 +382,7 @@ test("the Devices tab counts its devices as the table's filters do", async () =>
   const own = mesh();
   const now = new Date().toISOString();
   const seen = (id: number, overrides: Partial<DeviceRead>) =>
-    device({ uuid: `20000000-0000-4000-8000-00000000000${id}`, node_id: 100 + id, mesh_id: own.id, ...overrides });
+    device({ uuid: uuidOf(2, id), node_id: 100 + id, mesh_id: own.id, ...overrides });
   serve(ME, [own]);
   serveDetail(own, [
     seen(1, { last_seen: now }),

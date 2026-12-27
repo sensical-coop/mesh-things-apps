@@ -19,7 +19,6 @@ export type MeshPickerProps = {
   allLabel?: string;
 };
 
-/** Which mesh a page shows, for pages that work on one mesh at a time. */
 export function MeshPicker({ meshes, value, onChange, allLabel }: MeshPickerProps): ReactElement {
   const { formatMessage } = useIntl();
   const items = [

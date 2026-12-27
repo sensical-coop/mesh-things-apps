@@ -1,20 +1,20 @@
 import type { MeshUptimeResponse } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { DAY_MS } from "@mtt/domain/shared/duration";
+import { cx } from "@mtt/ui/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/tooltip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-const DAYS = 90;
-const DAY_MS = 24 * 3_600_000;
+/** How many days the API's uptime report covers. */
+export const UPTIME_DAYS = 90;
 
-/** A mesh's last 90 days, a day a bar: green heard every hour, orange only some, coral none and grey no data. */
 export function DaysStrip({ uptime }: { uptime: MeshUptimeResponse }): ReactElement {
   const { formatMessage, formatDate, formatNumber } = useIntl();
   // The API leaves out the days it knows nothing of, and its days are UTC.
   const known = new Map(uptime.days.map((day) => [Date.parse(day.date), day]));
   const today = Math.floor(Date.parse(uptime.generated_at) / DAY_MS) * DAY_MS;
-  const bars = Array.from({ length: DAYS }, (_, index) => {
-    const at = today - (DAYS - 1 - index) * DAY_MS;
+  const bars = Array.from({ length: UPTIME_DAYS }, (_, index) => {
+    const at = today - (UPTIME_DAYS - 1 - index) * DAY_MS;
     return { at, day: known.get(at) };
   });
   const heard = uptime.days.reduce((total, day) => total + day.hours_heard, 0);
@@ -58,7 +58,7 @@ export function DaysStrip({ uptime }: { uptime: MeshUptimeResponse }): ReactElem
         ))}
       </div>
       <p className="flex items-center gap-2 text-caption-1-regular text-text-secondary tabular-nums">
-        {formatMessage({ id: "page.overview.strip.from", defaultMessage: "90 days ago" })}
+        {formatMessage({ id: "page.overview.strip.from", defaultMessage: "{days} days ago" }, { days: UPTIME_DAYS })}
         <span aria-hidden className="h-px flex-1 bg-separator-border" />
         {formatMessage(
           { id: "page.overview.strip.signal", defaultMessage: "{ratio} with signal" },

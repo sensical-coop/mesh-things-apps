@@ -5,11 +5,9 @@ import type { ReactElement, ReactNode } from "react";
 export type WarningBannerProps = {
   title: string;
   children: ReactNode;
-  /** A button or link that resolves the warning. */
   action?: ReactNode;
 };
 
-/** A page-level warning: something on the page needs the owner's attention. */
 export function WarningBanner({ title, children, action }: WarningBannerProps): ReactElement {
   return (
     <Alert role="status" variant="caution" className="mb-6">

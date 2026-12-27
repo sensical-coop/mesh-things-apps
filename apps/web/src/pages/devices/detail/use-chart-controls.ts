@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { defaultChartRange, windowForSpanMs } from "./chart-range";
 import type { DeviceChartRange } from "./chart-range";
 import { availableResolutions } from "./chart-resolution";
@@ -13,20 +13,26 @@ export type ChartControls = {
   setAgg: (agg: ChartAgg) => void;
 };
 
-/** Range, bucket and aggregate for a set of reading charts, seeded from `initial` (else the last 24 hours). */
-export function useChartControls(initial?: Pick<ChartControls, "range" | "resolution" | "agg">): ChartControls {
-  const [range, setRange] = useState<DeviceChartRange>(() => initial?.range ?? defaultChartRange());
-  const [resolution, setResolution] = useState(() => initial?.resolution ?? windowForSpanMs(range.spanMs));
-  const [agg, setAgg] = useState<ChartAgg>(initial?.agg ?? "mean");
+const defaultRange = defaultChartRange();
 
-  // The resolution ladder is bounded by the selected range (so a 30-day range
-  // can't be asked for at 1-minute buckets); when the range grows/shrinks past
-  // what the current resolution supports, fall back to that range's default.
-  useEffect(() => {
-    if (!availableResolutions(range.spanMs).some((option) => option.value === resolution)) {
-      setResolution(windowForSpanMs(range.spanMs));
-    }
-  }, [range.spanMs, resolution]);
+/** What every dashboard chart shows: the last 24 hours, in the bucket and aggregate the channel dialog opens on. */
+export const DEFAULT_CHART_CONTROLS: Pick<ChartControls, "range" | "resolution" | "agg"> = {
+  range: defaultRange,
+  resolution: windowForSpanMs(defaultRange.spanMs),
+  agg: "mean",
+};
+
+/** Range, bucket and aggregate for the channel chart, starting from `DEFAULT_CHART_CONTROLS`. */
+export function useChartControls(): ChartControls {
+  const [range, setRange] = useState(DEFAULT_CHART_CONTROLS.range);
+  const [chosen, setResolution] = useState(DEFAULT_CHART_CONTROLS.resolution);
+  const [agg, setAgg] = useState(DEFAULT_CHART_CONTROLS.agg);
+
+  // The resolution ladder is bounded by the selected range (so a 30-day range can't be asked for at
+  // 1-minute buckets); a range past what the chosen resolution supports uses its own default.
+  const resolution = availableResolutions(range.spanMs).some((option) => option.value === chosen)
+    ? chosen
+    : windowForSpanMs(range.spanMs);
 
   return { range, setRange, resolution, setResolution, agg, setAgg };
 }

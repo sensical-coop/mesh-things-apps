@@ -2,18 +2,15 @@ import type { OwnerRead } from "@mtt/contracts";
 import { isOperator } from "@/features/auth/principal";
 import { useMeQuery } from "@/features/auth/queries";
 
-/** The signed-in owner and its roles, from the one shared `GET /owners/me` query. */
 export function useMe(): {
   me: OwnerRead | undefined;
   isSuperuser: boolean;
   isOperator: boolean;
-  meId: string | undefined;
 } {
-  const me = useMeQuery();
+  const { data: me } = useMeQuery();
   return {
-    me: me.data,
-    isSuperuser: me.data?.is_superuser === true,
-    isOperator: me.data !== undefined && isOperator(me.data),
-    meId: me.data?.id,
+    me,
+    isSuperuser: me?.is_superuser === true,
+    isOperator: isOperator(me),
   };
 }

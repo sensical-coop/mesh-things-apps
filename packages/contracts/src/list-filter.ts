@@ -29,8 +29,16 @@ export type ListFilter = {
 };
 
 const operators = new Set<string>(listFilterOperators);
-const valueless = new Set<string>(["empty", "not_empty"]);
-const sets = new Set<string>(["is_any_of", "is_not_any_of", "has_any_of", "has_all_of", "has_none_of"]);
+/** Operators that take no value. */
+export const valuelessOperators: ReadonlySet<string> = new Set(["empty", "not_empty"]);
+/** Operators that take a list of values. */
+export const setOperators: ReadonlySet<string> = new Set([
+  "is_any_of",
+  "is_not_any_of",
+  "has_any_of",
+  "has_all_of",
+  "has_none_of",
+]);
 
 /**
  * `operator:value1|value2`. A bare value is `is:<value>`, and so is a token with an unknown
@@ -49,7 +57,7 @@ function parseListFilterValue(raw: string): { operator: ListFilterOperator; valu
     .slice(idx + 1)
     .split("|")
     .filter((value) => value.length > 0);
-  if (!values.length && !valueless.has(operator) && !sets.has(operator)) {
+  if (!values.length && !valuelessOperators.has(operator) && !setOperators.has(operator)) {
     return null;
   }
   return { operator: operator as ListFilterOperator, values };

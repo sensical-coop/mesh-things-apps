@@ -1,5 +1,6 @@
 import type { Algorithm, DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   DropdownMenu,
@@ -30,6 +31,7 @@ import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessi
 import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
 import { errorMessages } from "@/lib/api-errors";
+import { inlineLinkClass } from "@/lib/link-class";
 import { channelShortName } from "@/lib/measurement";
 import { routes } from "@/router";
 
@@ -47,7 +49,6 @@ export type PostprocessingItemProps = {
   onDetach: () => void;
 };
 
-/** One blueprint running (or waiting to) on a device: what it reads, what it writes, what's missing. */
 export function PostprocessingItem({
   deviceUuid,
   postprocessing,
@@ -86,7 +87,7 @@ export function PostprocessingItem({
           <Link
             to={routes.blueprint}
             params={{ blueprintId: postprocessing.blueprint_id }}
-            className="min-w-0 rounded-full text-body-medium wrap-break-word text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className={cx("min-w-0 text-body-medium wrap-break-word text-text-primary", inlineLinkClass)}
           >
             {postprocessing.blueprint_name}
           </Link>

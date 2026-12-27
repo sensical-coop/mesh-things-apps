@@ -1,7 +1,6 @@
 import { cx } from "@mtt/ui/utils";
 import type { ReactElement, ReactNode } from "react";
 
-/** Text in the console rail that fades and folds away when the rail collapses to icons. */
 export function SidebarLabel({ children, className }: { children: ReactNode; className?: string }): ReactElement {
   return (
     <span

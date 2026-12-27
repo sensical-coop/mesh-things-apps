@@ -1,11 +1,11 @@
-import { cx } from "@mtt/ui/utils/cx";
-import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
+import { cx } from "@mtt/ui/utils";
 import { RiDashboardLine, RiMap2Line } from "@remixicon/react";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { LoadError } from "@/components/load-error";
+import { PageTab } from "@/components/page-tab";
 import { PageTabs } from "@/components/page-tabs";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { isMeshIssue } from "@/features/attention/model";
@@ -18,8 +18,8 @@ import { MeshesMap } from "./meshes-map";
 import { NoMeshes } from "./no-meshes";
 
 const HOME_TABS = ["overview", "map"] as const;
+const TAB_ICONS = { overview: RiDashboardLine, map: RiMap2Line };
 
-/** The console's home: a status page of the caller's meshes, the worst first. */
 export function OverviewPage(): ReactElement {
   const { formatMessage } = useIntl();
   const [tab, setTab] = useQueryState("tab", parseAsStringLiteral(HOME_TABS).withDefault("overview"));
@@ -35,6 +35,10 @@ export function OverviewPage(): ReactElement {
         b.issues.length - a.issues.length ||
         meshTitle(a.fleet.mesh).localeCompare(meshTitle(b.fleet.mesh)),
     );
+  const tabLabels = {
+    overview: formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" }),
+    map: formatMessage({ id: "page.overview.tabs.map", defaultMessage: "Map" }),
+  };
   const hour = new Date().getHours();
   // Four parts, as languages split them apart: at seven it is evening in English and still "tarde" in Spanish.
   const part = hour < 6 || hour >= 20 ? "night" : hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
@@ -72,20 +76,9 @@ export function OverviewPage(): ReactElement {
               <PageTabs
                 value={tab}
                 onChange={(next) => void setTab(next)}
-                tabs={[
-                  {
-                    value: "overview",
-                    icon: RiDashboardLine,
-                    label: formatMessage({ id: "page.meshes.detail.tabs.overview", defaultMessage: "Overview" }),
-                  },
-                  {
-                    value: "map",
-                    icon: RiMap2Line,
-                    label: formatMessage({ id: "page.overview.tabs.map", defaultMessage: "Map" }),
-                  },
-                ]}
+                tabs={HOME_TABS.map((value) => ({ value, icon: TAB_ICONS[value], label: tabLabels[value] }))}
               >
-                <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-8">
+                <PageTab value="overview" className="mt-6 flex flex-col gap-8">
                   {devices.isError ? null : <FleetKpis fleets={fleets} />}
                   <section aria-labelledby="home-meshes" className="flex flex-col gap-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4">
@@ -103,10 +96,10 @@ export function OverviewPage(): ReactElement {
                       </div>
                     </div>
                   </section>
-                </TabsContent>
-                <TabsContent data-page-tab value="map" className="mt-6">
+                </PageTab>
+                <PageTab value="map" className="mt-6">
                   {devices.isError ? null : <MeshesMap fleets={fleets} />}
-                </TabsContent>
+                </PageTab>
               </PageTabs>
             ) : meshesMissing ? null : (
               <NoMeshes />

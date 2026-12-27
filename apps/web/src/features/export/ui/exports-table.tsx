@@ -1,7 +1,7 @@
 import type { Export } from "@mtt/contracts";
 import { isActive } from "@mtt/domain/export/Export";
 import { ExportStatus } from "@mtt/domain/export/status";
-import { cn } from "@mtt/ui/utils";
+import { cx } from "@mtt/ui/utils";
 import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiCalendarLine,
@@ -19,6 +19,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
 import { TableCard } from "@/components/table-card";
+import { hasActiveExport } from "@/features/export/model";
 import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -31,7 +32,7 @@ export type ExportsTableProps = {
   /** Device titles by `<mesh_id>:<node_id>`. */
   deviceTitles?: ReadonlyMap<string, string>;
   onRequestAgain: (row: Export) => void;
-  onAnotherInterval?: (row: Export) => void;
+  onAnotherInterval: (row: Export) => void;
   /** While a request is on its way, so the buttons can't send it twice. */
   requesting: boolean;
 };
@@ -44,7 +45,6 @@ const cellClass = "p-2.5 align-middle first:ps-4 last:pe-4";
 const pinnedClass =
   "@xl/table:sticky @xl/table:inset-e-0 @xl/table:z-2 @xl/table:before:absolute @xl/table:before:inset-y-0 @xl/table:before:start-0 @xl/table:before:w-px @xl/table:before:bg-separator-border";
 
-/** Downloads, newest first: what each holds, how it's going, and what can be done with it. */
 export function ExportsTable({
   rows,
   meshTitles,
@@ -56,7 +56,7 @@ export function ExportsTable({
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const anyActive = rows.some((row) => isActive(row.status));
+  const anyActive = hasActiveExport(rows);
 
   function devicesLabel(row: Export): string {
     if (!row.node_ids?.length) {
@@ -111,7 +111,7 @@ export function ExportsTable({
                 {columns.status}
               </span>
             </th>
-            <th className={cn(headClass, "text-end")}>
+            <th className={cx(headClass, "text-end")}>
               <span className="inline-flex w-max items-center gap-1.5">
                 <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
                 {columns.size}
@@ -123,7 +123,7 @@ export function ExportsTable({
                 {columns.available}
               </span>
             </th>
-            <th className={cn(headClass, pinnedClass, "text-end")}>
+            <th className={cx(headClass, pinnedClass, "text-end")}>
               <span className="sr-only">
                 {formatMessage({ id: "feature.export.table.actions", defaultMessage: "Actions" })}
               </span>
@@ -133,18 +133,18 @@ export function ExportsTable({
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} className="border-t border-separator-border text-text-primary">
-              {meshTitles ? <td className={cn(cellClass, "min-w-32")}>{meshTitles.get(row.mesh_id) ?? dash}</td> : null}
+              {meshTitles ? <td className={cx(cellClass, "min-w-32")}>{meshTitles.get(row.mesh_id) ?? dash}</td> : null}
               <td
-                className={cn(cellClass, "max-w-[16rem] truncate")}
+                className={cx(cellClass, "max-w-[16rem] truncate")}
                 title={devicesLabel(row)}
                 data-label={columns.devices}
               >
                 {devicesLabel(row)}
               </td>
-              <td className={cn(cellClass, "whitespace-nowrap tabular-nums")} data-label={columns.days}>
+              <td className={cx(cellClass, "whitespace-nowrap tabular-nums")} data-label={columns.days}>
                 {formatDays(row.start, row.stop, locale)}
               </td>
-              <td className={cn(cellClass, "text-text-secondary")} data-label={columns.requested}>
+              <td className={cx(cellClass, "text-text-secondary")} data-label={columns.requested}>
                 <RelativeTime iso={row.created_at} />
               </td>
               <td className={cellClass} data-label={columns.status}>
@@ -157,20 +157,20 @@ export function ExportsTable({
                 </div>
               </td>
               <td
-                className={cn(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}
+                className={cx(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}
                 data-label={columns.size}
               >
                 {row.size != null ? formatBytes(row.size, locale) : dash}
               </td>
               <td
-                className={cn(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}
+                className={cx(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}
                 data-label={columns.available}
               >
                 {row.status === ExportStatus.Ready ? formatWhen(row.expires_at) : dash}
               </td>
               {/* Labelled, though with nothing: on a phone two buttons leave the title no room, so they go below. */}
               <td
-                className={cn(cellClass, pinnedClass, "bg-background-primary-default text-end")}
+                className={cx(cellClass, pinnedClass, "bg-background-primary-default text-end")}
                 data-label=""
                 data-card={isActive(row.status) ? "off" : undefined}
               >
@@ -201,7 +201,7 @@ export function ExportsTable({
                       {formatMessage({ id: "feature.export.table.requestAgain", defaultMessage: "Request again" })}
                     </Button>
                   ) : null}
-                  {onAnotherInterval && !isActive(row.status) ? (
+                  {!isActive(row.status) ? (
                     <Button
                       type="button"
                       size="xs"

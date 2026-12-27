@@ -1,5 +1,5 @@
 import { useLocale } from "@mtt/features/locale/use-locale";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useRelative } from "@/hooks/use-relative";

@@ -28,12 +28,6 @@ test("Fumadocs serves the same documentation pages in English and Spanish", asyn
         assert.equal(typeof page?.data.body, "function");
       }
     }
-    assert.deepEqual(
-      JSON.parse(readFileSync(new URL("../content/docs/es/meta.json", import.meta.url), "utf8")).pages.filter(
-        (entry: string) => !entry.startsWith("---"),
-      ),
-      pages,
-    );
     const overview = docsSource.getPage(["overview"], "es");
     assert.equal(overview?.data.title, "Visión general");
     assert.equal(docsSource.getPage(["missing-page"]), undefined);

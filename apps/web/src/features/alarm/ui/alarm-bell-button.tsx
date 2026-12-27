@@ -32,13 +32,7 @@ export function AlarmBellButton({
         />
       </IconTooltip>
       {open ? (
-        <AlarmDetectorsDialog
-          open={open}
-          onClose={() => setOpen(false)}
-          deviceUuid={deviceUuid}
-          channel={channel}
-          label={label}
-        />
+        <AlarmDetectorsDialog onClose={() => setOpen(false)} deviceUuid={deviceUuid} channel={channel} label={label} />
       ) : null}
     </>
   );

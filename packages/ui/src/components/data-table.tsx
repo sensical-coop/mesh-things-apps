@@ -4,7 +4,7 @@ import { MAX_COLUMN, MIN_COLUMN, useColumnSizes } from "@mtt/ui/hooks/use-column
 import { useTableGrid } from "@mtt/ui/hooks/use-table-grid";
 import { PAGE_SIZE, useTableView } from "@mtt/ui/hooks/use-table-view";
 import type { TableView } from "@mtt/ui/hooks/use-table-view";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { glide } from "@mtt/ui/utils/glide";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
@@ -37,6 +37,26 @@ export type DataTableColumnMeta = {
   card?: false;
 };
 
+// TanStack's legacy columns type `meta` as unknown; every column here is a `DataTableColumn`.
+function metaOf(column: { columnDef: { meta?: unknown } }): DataTableColumnMeta {
+  return (column.columnDef.meta as DataTableColumnMeta | undefined) ?? {};
+}
+
+/** The table's own copy, in the reader's language. */
+export type DataTableLabels = {
+  previousPage: string;
+  nextPage: string;
+  /** The rows on screen out of all of them; `start` and `end` count from 1. */
+  pageRange: (range: { start: number; end: number; total: number }) => string;
+  pagination: string;
+  selectAll: string;
+  clearSelection: string;
+  selected: (count: number) => string;
+  /** Said to screen readers, which don't see the rows move or the column grow. */
+  sorted: (sort: { column: string; direction: SortDirection }) => string;
+  resized: (resize: { column: string; width: number }) => string;
+};
+
 export type SortDirection = "asc" | "desc" | "none";
 
 /** Rows the user can pick, and what can be done with them. */
@@ -55,12 +75,8 @@ export type DataTableProps<T> = {
   data: Array<T> | undefined;
   columns: Array<DataTableColumn<T>>;
   empty?: ReactNode;
+  labels: DataTableLabels;
   getRowId?: (row: T) => string;
-  previousPageLabel?: string;
-  nextPageLabel?: string;
-  /** The rows on screen out of all of them; `start` and `end` count from 1. */
-  pageRangeLabel?: (range: { start: number; end: number; total: number }) => string;
-  paginationLabel?: string;
   /**
    * For a table whose `data` refreshes itself: new data then keeps the reader's page, and only a change of this
    * key (its filters) or of the sort goes back to the first. Without it any new data does.
@@ -72,12 +88,6 @@ export type DataTableProps<T> = {
    */
   remote?: { view: TableView; total: number; pending: boolean };
   selection?: DataTableSelection<T>;
-  selectAllLabel?: string;
-  clearSelectionLabel?: string;
-  selectedLabel?: (count: number) => string;
-  /** Said to screen readers, which don't see the rows move or the column grow. */
-  sortedLabel?: (sort: { column: string; direction: SortDirection }) => string;
-  resizedLabel?: (resize: { column: string; width: number }) => string;
 };
 
 const FADE = "3rem";
@@ -121,7 +131,7 @@ const defaultColumn = {
 } as const;
 
 /** Header band: hairline below and between columns, as inset shadows so they never detach. */
-const headClass =
+export const tableHeadClass =
   "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 /** Which sides of the scroller clip the table, and whether `oa.css` is showing its rows as cards. */
@@ -191,19 +201,11 @@ export function DataTable<T>({
   data: loaded,
   columns,
   empty,
+  labels,
   getRowId,
-  previousPageLabel = "Previous page",
-  nextPageLabel = "Next page",
-  pageRangeLabel = ({ start, end, total }) => `${start} – ${end} of ${total}`,
-  paginationLabel = "Pagination",
   pageResetKey,
   remote,
   selection,
-  selectAllLabel = "Select all rows on this page",
-  clearSelectionLabel = "Clear selection",
-  selectedLabel = (count) => `${count} selected`,
-  sortedLabel = ({ column, direction }) => `${column}: ${direction}`,
-  resizedLabel = ({ column, width }) => `${column}: ${width} px`,
 }: DataTableProps<T>): ReactElement {
   const loading = loaded === undefined;
   const data: Array<T> = loaded ?? NO_ROWS;
@@ -246,8 +248,7 @@ export function DataTable<T>({
   const last = leafColumns.at(-1);
   const lastColumn = last?.id;
   // Its width while pinned, which is its declared one: a table that scrolls has no slack to give it.
-  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
-  const pins = (last?.columnDef.meta as DataTableColumnMeta | undefined)?.pinned === true;
+  const pins = last !== undefined && metaOf(last).pinned === true;
   const pinned = last && pins && !layout.cards && (layout.start || layout.end) ? last.getSize() : 0;
   const isPinned = (column: string) => pinned > 0 && column === lastColumn;
   // Cards have no room for either: they stay as they are without a selection.
@@ -272,7 +273,7 @@ export function DataTable<T>({
       return;
     }
     const width = resize(column.id, column.getSize() + direction * NUDGE);
-    setStatus(resizedLabel({ column: columnName(column), width: width ?? column.getSize() }));
+    setStatus(labels.resized({ column: columnName(column), width: width ?? column.getSize() }));
   });
 
   // The bar can take the focus with it when it goes.
@@ -295,7 +296,7 @@ export function DataTable<T>({
         {status}
       </span>
       <span role="status" className="sr-only">
-        {barShown ? selectedLabel(selected.length) : ""}
+        {barShown ? labels.selected(selected.length) : ""}
       </span>
       <div
         ref={scrollRef}
@@ -328,9 +329,9 @@ export function DataTable<T>({
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {selectable ? (
-                  <th className={headClass}>
+                  <th className={tableHeadClass}>
                     <Checkbox
-                      aria-label={selectAllLabel}
+                      aria-label={labels.selectAll}
                       disabled={loading}
                       checked={table.getIsAllPageRowsSelected()}
                       indeterminate={table.getIsSomePageRowsSelected()}
@@ -342,9 +343,8 @@ export function DataTable<T>({
                   const { column } = header;
                   const canSort = column.getCanSort();
                   const sorted = column.getIsSorted();
-                  // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- tsrs cannot resolve the legacy table's column types; tsc reads `meta` as any.
-                  const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
-                  const Icon = meta?.icon;
+                  const meta = metaOf(column);
+                  const Icon = meta.icon;
                   const label = (
                     <>
                       {Icon ? <Icon aria-hidden className="size-3.5 shrink-0" /> : null}
@@ -355,11 +355,11 @@ export function DataTable<T>({
                   );
                   const labelClass = cx(
                     "flex w-full min-w-0 items-center gap-1.5",
-                    meta?.align === "end" && "justify-end",
+                    meta.align === "end" && "justify-end",
                   );
                   const sort = () => {
                     setStatus(
-                      sortedLabel({ column: columnName(column), direction: column.getNextSortingOrder() || "none" }),
+                      labels.sorted({ column: columnName(column), direction: column.getNextSortingOrder() || "none" }),
                     );
                     if (tableRef.current) {
                       glide(tableRef.current, () => flushSync(() => column.toggleSorting()));
@@ -368,8 +368,8 @@ export function DataTable<T>({
                   return (
                     <th
                       key={header.id}
-                      data-card={meta?.card === false ? "off" : undefined}
-                      className={cx(headClass, isPinned(column.id) ? "sticky inset-e-0 z-10" : "relative")}
+                      data-card={meta.card === false ? "off" : undefined}
+                      className={cx(tableHeadClass, isPinned(column.id) ? "sticky inset-e-0 z-10" : "relative")}
                       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
                     >
                       {canSort ? (
@@ -387,7 +387,7 @@ export function DataTable<T>({
                             className={cx(
                               "size-3.5 shrink-0 transition duration-200 ease-out motion-reduce:transition-none",
                               // Before an end-aligned label, so the label ends where the figures under it do.
-                              meta?.align === "end" && "order-first",
+                              meta.align === "end" && "order-first",
                               !sorted &&
                                 "opacity-0 group-hover:opacity-50 group-focus-visible:opacity-50 pointer-coarse:opacity-50",
                               sorted === "desc" && "rotate-180",
@@ -424,10 +424,7 @@ export function DataTable<T>({
                     <td
                       key={column.id}
                       data-label={typeof column.columnDef.header === "string" ? column.columnDef.header : undefined}
-                      data-card={
-                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
-                        (column.columnDef.meta as DataTableColumnMeta | undefined)?.card === false ? "off" : undefined
-                      }
+                      data-card={metaOf(column).card === false ? "off" : undefined}
                       className="h-(--table-row) px-3.5 py-(--table-cell-y) align-middle first:ps-4 last:pe-4"
                     >
                       <span
@@ -435,8 +432,7 @@ export function DataTable<T>({
                         className={cx(
                           "oa-skeleton-bar block h-3 max-w-40",
                           BAR_WIDTHS[(row * 2 + index) % BAR_WIDTHS.length],
-                          // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
-                          (column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "ms-auto",
+                          metaOf(column).align === "end" && "ms-auto",
                         )}
                       />
                     </td>
@@ -478,16 +474,10 @@ export function DataTable<T>({
                       data-label={
                         typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : undefined
                       }
-                      data-card={
-                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
-                        (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.card === false
-                          ? "off"
-                          : undefined
-                      }
+                      data-card={metaOf(cell.column).card === false ? "off" : undefined}
                       className={cx(
                         "h-(--table-row) overflow-x-clip px-3.5 py-(--table-cell-y) align-middle text-ellipsis whitespace-nowrap first:ps-4 last:pe-4",
-                        // oxlint-disable-next-line typescript/no-unnecessary-type-assertion -- same as the header's `meta`.
-                        (cell.column.columnDef.meta as DataTableColumnMeta | undefined)?.align === "end" && "text-end",
+                        metaOf(cell.column).align === "end" && "text-end",
                         isPinned(cell.column.id) && "sticky inset-e-0 z-2 bg-inherit",
                       )}
                     >
@@ -502,7 +492,7 @@ export function DataTable<T>({
                   colSpan={leafColumns.length + (selectable ? 1 : 0)}
                   className="h-24 px-4 text-center text-body-regular text-text-secondary"
                 >
-                  {empty ?? "Nothing to show."}
+                  {empty}
                 </td>
               </tr>
             )}
@@ -512,8 +502,8 @@ export function DataTable<T>({
       <DataTableTip tableRef={tableRef} />
       {selection && barShown ? (
         <DataTableBulkBar
-          count={selectedLabel(selected.length)}
-          clearLabel={clearSelectionLabel}
+          count={labels.selected(selected.length)}
+          clearLabel={labels.clearSelection}
           onClear={() => setSelected([])}
         >
           {selection.actions(
@@ -525,20 +515,20 @@ export function DataTable<T>({
       {total > pageSize ? (
         <div className="flex h-12 min-w-0 shrink-0 items-center justify-end gap-3 border-t border-separator-border px-4">
           <p className="text-body-2-regular whitespace-nowrap text-text-secondary tabular-nums">
-            {pageRangeLabel({
+            {labels.pageRange({
               start: pageIndex * pageSize + 1,
               end: Math.min((pageIndex + 1) * pageSize, total),
               total,
             })}
           </p>
-          <nav aria-label={paginationLabel} className="flex items-center gap-0.5">
+          <nav aria-label={labels.pagination} className="flex items-center gap-0.5">
             <Button
               type="button"
               variant="ghost"
               size="xs"
               iconOnly
               leadingIcon={RiArrowLeftSLine}
-              aria-label={previousPageLabel}
+              aria-label={labels.previousPage}
               disabled={!table.getCanPreviousPage()}
               onClick={() => table.previousPage()}
             />
@@ -573,7 +563,7 @@ export function DataTable<T>({
               size="xs"
               iconOnly
               leadingIcon={RiArrowRightSLine}
-              aria-label={nextPageLabel}
+              aria-label={labels.nextPage}
               disabled={!table.getCanNextPage()}
               onClick={() => table.nextPage()}
             />

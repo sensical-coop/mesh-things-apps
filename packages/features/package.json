@@ -6,13 +6,15 @@
   "exports": {
     "./brand/ui/*": "./src/brand/ui/*.tsx",
     "./locale/*": "./src/locale/*.ts",
-    "./locale/ui/*": "./src/locale/ui/*.tsx"
+    "./locale/ui/*": "./src/locale/ui/*.tsx",
+    "./theme/ui/*": "./src/theme/ui/*.tsx"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@mtt/ui": "workspace:*"
+    "@mtt/ui": "workspace:*",
+    "@remixicon/react": "^4.9.0"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",

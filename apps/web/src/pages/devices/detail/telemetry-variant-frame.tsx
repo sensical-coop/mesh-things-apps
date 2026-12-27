@@ -1,7 +1,6 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
 import { isSilent } from "@mtt/domain/shared/silence";
-import { DataTable } from "@mtt/ui/components/data-table";
 import {
   RiAlarmWarningLine,
   RiDatabase2Line,
@@ -15,13 +14,14 @@ import {
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { RelativeTime } from "@/components/relative-time";
 import { limitsLabel } from "@/components/series/value-limits";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
+import { readingInterval } from "@/features/device/model";
 import { LiveLabel } from "@/features/device/ui/live-label";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { channelShortName } from "@/lib/measurement";
 
@@ -47,11 +47,10 @@ export function TelemetryVariantFrame({
   onViewChart,
 }: TelemetryVariantFrameProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const tableLabels = useDataTableLabels();
   const { formatSecondsAsHms } = useFormatters();
   const { variant, rows } = group;
   const tv = variant?.telemetry_variant;
-  const silenceInterval = device?.reading_interval_seconds ?? tv?.default_reading_interval_seconds;
+  const silenceInterval = readingInterval(device, tv);
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
 
   const meta = (): string => {
@@ -187,7 +186,13 @@ export function TelemetryVariantFrame({
       }
       description={meta()}
     >
-      <DataTable id="telemetry-variants" data={rows} columns={columns} getRowId={(row) => row.id} {...tableLabels} />
+      <DataTable
+        id="telemetry-variants"
+        data={rows}
+        columns={columns}
+        getRowId={(row) => row.id}
+        empty={formatMessage({ id: "page.devices.detail.variants.empty", defaultMessage: "Nothing to show." })}
+      />
     </ListFrame>
   );
 }

@@ -3,6 +3,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, test, vi } from "vitest";
+import { serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server, signedOut } from "./server.ts";
@@ -122,11 +123,7 @@ test("signing out from verify-pending ends the session and opens the login page"
 });
 
 test("an owner who is already verified is taken to the console instead", async () => {
-  server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-  );
+  serveConsole({ me: ownerProfile() });
   const { router } = renderApp("/verify-pending");
 
   await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");

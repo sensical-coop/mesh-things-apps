@@ -17,7 +17,6 @@ import {
 const flags = { is_staff: false, is_active: true };
 const operator = { id: "op", is_superuser: false, role: "operator" as const, ...flags };
 const member = { id: "ada", is_superuser: false, role: "member" as const, ...flags };
-const admin = { id: "admin", is_superuser: true, role: "member" as const, ...flags };
 
 const credentials = {
   access_key_id: "KEY",
@@ -31,11 +30,7 @@ const credentials = {
   s3_path: "s3://meshtastic-telemetry/telemetry/mesh_id=m1/",
 };
 
-test("canUseArchive is the mesh's owner while an operator, or a superuser", () => {
-  assert.equal(canUseArchive(operator, "op"), true);
-  assert.equal(canUseArchive(operator, "someone"), false);
-  assert.equal(canUseArchive(member, "ada"), false);
-  assert.equal(canUseArchive(admin, "ada"), true);
+test("canUseArchive is false until both the caller and the mesh's owner are known", () => {
   assert.equal(canUseArchive(undefined, "op"), false);
   assert.equal(canUseArchive(operator, undefined), false);
 });

@@ -1,18 +1,17 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiMapPinLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
-import { deviceTitle } from "@/features/device/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
-import { meshRepository } from "@/features/mesh/repository";
-import { deviceNeighbours, LINK_WINDOWS, nodeHex, nodePositions, pairLinks, routeCoordinates } from "../model";
+import { deviceNeighbours, LINK_WINDOWS, nodePositions, pairLinks, routeCoordinates } from "../model";
+import { useDeviceLinksQuery } from "../queries";
+import { useNodeName } from "../use-node-name";
 import { LinksMap } from "./links-map";
 import { NeighbourList } from "./neighbour-list";
 import { useStatsRange } from "./stats-range-bar";
@@ -31,19 +30,14 @@ export function DeviceLinksFrame({
   const { formatMessage } = useIntl();
   const [range] = useStatsRange();
   const [selected, setSelected] = useState<number | null>(null);
-  const links = useQuery(
-    meshRepository.links(device.mesh_id, { since: LINK_WINDOWS[range], node_id: String(device.node_id) }),
-  );
+  const links = useDeviceLinksQuery(device, range);
   const meshDevices = useMeshDevicesQuery(device.mesh_id);
   const devices = useMemo(() => meshDevices.data ?? [], [meshDevices.data]);
   const byNode = useMemo(() => new Map(devices.map((d) => [d.node_id, d])), [devices]);
   const positions = useMemo(() => nodePositions(devices), [devices]);
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const neighbours = useMemo(() => deviceNeighbours(links.data ?? [], device.node_id), [links.data, device.node_id]);
-  const nodeName = (node: number) => {
-    const known = byNode.get(node);
-    return known ? deviceTitle(known) : nodeHex(node);
-  };
+  const nodeName = useNodeName(devices);
   const located = positions.has(device.node_id);
   const mappable = located && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
   const locate = !located && neighbours.length > 0;

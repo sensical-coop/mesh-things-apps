@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { LandingFooter } from "@/components/landing-footer";
-import { SiteHeader } from "@/components/site-header";
+import { LegalDocument } from "@/components/legal-document";
+import { LegalSection } from "@/components/legal-section";
 
 type Message = { id: string; defaultMessage: string };
 type Section = { id: string; heading: Message; paragraphs: Array<Message> };
@@ -516,9 +516,6 @@ const subProcessors: Array<SubProcessor> = [
   },
 ];
 
-const tocLinkClass = "text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary";
-const tocHeadingClass = "text-body-regular text-accent-600 underline underline-offset-2";
-
 export function DpaPage(): ReactElement {
   const { formatMessage } = useIntl();
   const annexes = [
@@ -541,160 +538,125 @@ export function DpaPage(): ReactElement {
     defaultMessage: "Annex III. Sub-processors",
   });
 
+  const agreementHeading = formatMessage({ id: "page.dpa.agreement.heading", defaultMessage: "Agreement" });
+  const annexesHeading = formatMessage({ id: "page.dpa.annexes.heading", defaultMessage: "Annexes" });
+
   return (
-    <div className="flex min-h-svh flex-col bg-background-full">
-      <SiteHeader />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:pt-16 sm:pb-20">
+    <LegalDocument
+      title={formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
+      intro={[
+        formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.1. Last updated 2026-10-08." }),
+        formatMessage({
+          id: "page.dpa.intro",
+          defaultMessage:
+            'This Data Processing Agreement ("DPA") forms part of the Mesh Things Terms of Use. It is agreed between Sensical SCCL, CIF ESF27637909, Diputació 151, 08011 Barcelona, Spain ("Sensical"), as processor, and each owner who accepts the terms of a mesh, a source or a sink ("you"), as controller, under Article 28 of the General Data Protection Regulation (EU) 2016/679 ("GDPR"). You accept it when you accept a mesh\'s, a source\'s or a sink\'s terms, and the version you accepted is recorded with that acceptance.',
+        }),
+      ]}
+      tocLabel={formatMessage({ id: "page.dpa.toc.heading", defaultMessage: "Contents" })}
+      toc={[
+        {
+          href: "#agreement",
+          label: agreementHeading,
+          children: sections.map((section) => ({ href: `#${section.id}`, label: formatMessage(section.heading) })),
+        },
+        {
+          href: "#annexes",
+          label: annexesHeading,
+          children: [
+            ...annexes.map((annex) => ({ href: `#${annex.id}`, label: annex.heading })),
+            { href: "#annex-3", label: subProcessorsHeading },
+          ],
+        },
+      ]}
+    >
+      <div className="flex flex-col gap-6">
+        <h2 id="agreement" className="scroll-mt-20 text-title-2-medium text-text-primary">
+          {agreementHeading}
+        </h2>
+        {sections.map((section) => (
+          <LegalSection key={section.id} id={section.id} heading={formatMessage(section.heading)}>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph.id} className="text-body-regular text-text-secondary">
+                {formatMessage(paragraph)}
+              </p>
+            ))}
+          </LegalSection>
+        ))}
+      </div>
+
+      <div className="flex flex-col gap-6">
         <div className="flex flex-col gap-2">
-          <h1 className="text-title-1-medium text-text-primary">
-            {formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
-          </h1>
-          <p className="text-body-regular text-text-secondary">
-            {formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.1. Last updated 2026-10-08." })}
-          </p>
+          <h2 id="annexes" className="scroll-mt-20 text-title-2-medium text-text-primary">
+            {annexesHeading}
+          </h2>
           <p className="text-body-regular text-text-secondary">
             {formatMessage({
-              id: "page.dpa.intro",
+              id: "page.dpa.annexes.intro",
               defaultMessage:
-                'This Data Processing Agreement ("DPA") forms part of the Mesh Things Terms of Use. It is agreed between Sensical SCCL, CIF ESF27637909, Diputació 151, 08011 Barcelona, Spain ("Sensical"), as processor, and each owner who accepts the terms of a mesh, a source or a sink ("you"), as controller, under Article 28 of the General Data Protection Regulation (EU) 2016/679 ("GDPR"). You accept it when you accept a mesh\'s, a source\'s or a sink\'s terms, and the version you accepted is recorded with that acceptance.',
+                "The annexes describe the processing, the security measures and the sub-processors. Sensical may update them as described in sections 6 and 8 without you accepting this DPA again.",
             })}
           </p>
         </div>
+        {annexes.map((annex) => (
+          <LegalSection key={annex.id} id={annex.id} heading={annex.heading} className="gap-5">
+            {annex.groups.map((group) => (
+              <div key={group.id} className="flex flex-col gap-2">
+                <h4 className="text-body-medium text-text-primary">{formatMessage(group.heading)}</h4>
+                {group.paragraphs.map((paragraph) => (
+                  <p key={paragraph.id} className="text-body-regular text-text-secondary">
+                    {formatMessage(paragraph)}
+                  </p>
+                ))}
+                {group.items.length > 0 && (
+                  <ul className="ml-5 flex list-disc flex-col gap-1">
+                    {group.items.map((item) => (
+                      <li key={item.id} className="text-body-regular text-text-secondary">
+                        {formatMessage(item)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </LegalSection>
+        ))}
 
-        <nav aria-label={formatMessage({ id: "page.dpa.toc.heading", defaultMessage: "Contents" })}>
-          <p className="text-caption-1-caps text-text-tertiary uppercase">
-            {formatMessage({ id: "page.dpa.toc.heading", defaultMessage: "Contents" })}
+        <LegalSection id="annex-3" heading={subProcessorsHeading} className="gap-3">
+          <p className="text-body-regular text-text-secondary">
+            {formatMessage({
+              id: "page.dpa.annex3.intro",
+              defaultMessage:
+                "Sensical uses the following sub-processors. None of them processes the data outside the EU.",
+            })}
           </p>
-          <ol className="mt-3 flex flex-col gap-1">
-            <li>
-              <a href="#agreement" className={tocHeadingClass}>
-                {formatMessage({ id: "page.dpa.agreement.heading", defaultMessage: "Agreement" })}
-              </a>
-              <ol className="mt-1 ml-5 flex flex-col gap-1">
-                {sections.map((section) => (
-                  <li key={section.id}>
-                    <a href={`#${section.id}`} className={tocLinkClass}>
-                      {formatMessage(section.heading)}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </li>
-            <li className="mt-2">
-              <a href="#annexes" className={tocHeadingClass}>
-                {formatMessage({ id: "page.dpa.annexes.heading", defaultMessage: "Annexes" })}
-              </a>
-              <ol className="mt-1 ml-5 flex flex-col gap-1">
-                {annexes.map((annex) => (
-                  <li key={annex.id}>
-                    <a href={`#${annex.id}`} className={tocLinkClass}>
-                      {annex.heading}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a href="#annex-3" className={tocLinkClass}>
-                    {subProcessorsHeading}
-                  </a>
-                </li>
-              </ol>
-            </li>
-          </ol>
-        </nav>
-
-        <div className="flex flex-col gap-6">
-          <h2 id="agreement" className="scroll-mt-20 text-title-2-medium text-text-primary">
-            {formatMessage({ id: "page.dpa.agreement.heading", defaultMessage: "Agreement" })}
-          </h2>
-          {sections.map((section) => (
-            <section key={section.id} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
-              <h3 className="text-title-3-medium text-text-primary">{formatMessage(section.heading)}</h3>
-              {section.paragraphs.map((paragraph) => (
-                <p key={paragraph.id} className="text-body-regular text-text-secondary">
-                  {formatMessage(paragraph)}
-                </p>
-              ))}
-            </section>
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <h2 id="annexes" className="scroll-mt-20 text-title-2-medium text-text-primary">
-              {formatMessage({ id: "page.dpa.annexes.heading", defaultMessage: "Annexes" })}
-            </h2>
-            <p className="text-body-regular text-text-secondary">
-              {formatMessage({
-                id: "page.dpa.annexes.intro",
-                defaultMessage:
-                  "The annexes describe the processing, the security measures and the sub-processors. Sensical may update them as described in sections 6 and 8 without you accepting this DPA again.",
-              })}
-            </p>
-          </div>
-          {annexes.map((annex) => (
-            <section key={annex.id} id={annex.id} className="flex scroll-mt-20 flex-col gap-5">
-              <h3 className="text-title-3-medium text-text-primary">{annex.heading}</h3>
-              {annex.groups.map((group) => (
-                <div key={group.id} className="flex flex-col gap-2">
-                  <h4 className="text-body-medium text-text-primary">{formatMessage(group.heading)}</h4>
-                  {group.paragraphs.map((paragraph) => (
-                    <p key={paragraph.id} className="text-body-regular text-text-secondary">
-                      {formatMessage(paragraph)}
-                    </p>
-                  ))}
-                  {group.items.length > 0 && (
-                    <ul className="ml-5 flex list-disc flex-col gap-1">
-                      {group.items.map((item) => (
-                        <li key={item.id} className="text-body-regular text-text-secondary">
-                          {formatMessage(item)}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
-              ))}
-            </section>
-          ))}
-
-          <section id="annex-3" className="flex scroll-mt-20 flex-col gap-3">
-            <h3 className="text-title-3-medium text-text-primary">{subProcessorsHeading}</h3>
-            <p className="text-body-regular text-text-secondary">
-              {formatMessage({
-                id: "page.dpa.annex3.intro",
-                defaultMessage:
-                  "Sensical uses the following sub-processors. None of them processes the data outside the EU.",
-              })}
-            </p>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-separator-border">
-                    <th scope="col" className="py-2 pr-4 text-caption-1-medium text-text-tertiary">
-                      {formatMessage({ id: "page.dpa.annex3.col.name", defaultMessage: "Sub-processor" })}
-                    </th>
-                    <th scope="col" className="py-2 pr-4 text-caption-1-medium text-text-tertiary">
-                      {formatMessage({ id: "page.dpa.annex3.col.service", defaultMessage: "Service" })}
-                    </th>
-                    <th scope="col" className="py-2 text-caption-1-medium text-text-tertiary">
-                      {formatMessage({ id: "page.dpa.annex3.col.location", defaultMessage: "Location" })}
-                    </th>
+          <div className="overflow-x-auto">
+            <table className="w-full border-collapse text-left">
+              <thead>
+                <tr className="border-b border-separator-border">
+                  <th scope="col" className="py-2 pr-4 text-caption-1-medium text-text-tertiary">
+                    {formatMessage({ id: "page.dpa.annex3.col.name", defaultMessage: "Sub-processor" })}
+                  </th>
+                  <th scope="col" className="py-2 pr-4 text-caption-1-medium text-text-tertiary">
+                    {formatMessage({ id: "page.dpa.annex3.col.service", defaultMessage: "Service" })}
+                  </th>
+                  <th scope="col" className="py-2 text-caption-1-medium text-text-tertiary">
+                    {formatMessage({ id: "page.dpa.annex3.col.location", defaultMessage: "Location" })}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {subProcessors.map((row) => (
+                  <tr key={row.id} className="border-b border-separator-border align-top">
+                    <td className="py-2 pr-4 text-body-medium text-text-primary">{row.name}</td>
+                    <td className="py-2 pr-4 text-body-regular text-text-secondary">{formatMessage(row.service)}</td>
+                    <td className="py-2 text-body-regular text-text-secondary">{formatMessage(row.location)}</td>
                   </tr>
-                </thead>
-                <tbody>
-                  {subProcessors.map((row) => (
-                    <tr key={row.id} className="border-b border-separator-border align-top">
-                      <td className="py-2 pr-4 text-body-medium text-text-primary">{row.name}</td>
-                      <td className="py-2 pr-4 text-body-regular text-text-secondary">{formatMessage(row.service)}</td>
-                      <td className="py-2 text-body-regular text-text-secondary">{formatMessage(row.location)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </section>
-        </div>
-      </main>
-      <LandingFooter />
-    </div>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </LegalSection>
+      </div>
+    </LegalDocument>
   );
 }

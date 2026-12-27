@@ -6,7 +6,6 @@ export type ExportHistoryHeadingProps = {
   description: string;
 };
 
-/** Heads the past downloads under a download form, set off from the form by a rule. */
 export function ExportHistoryHeading({ description }: ExportHistoryHeadingProps): ReactElement {
   const { formatMessage } = useIntl();
   return (

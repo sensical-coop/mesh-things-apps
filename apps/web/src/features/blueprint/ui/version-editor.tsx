@@ -23,7 +23,7 @@ export type VersionEditorProps = {
   withNotes?: boolean;
 };
 
-/** Rewrite step inputs that read `from` so they read `to` instead. */
+/** Rewrites every step input reference through `rename`. */
 function renameRefs(steps: Array<StepDraft>, rename: (ref: string) => string): Array<StepDraft> {
   return steps.map((step) => ({
     ...step,

@@ -1,19 +1,19 @@
-import type { MeasurementTypeRead } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
-import { TabsContent } from "@mtt/ui/vendor/beui/tabs";
 import { RiDashboardLine, RiFlowChart, RiSignalTowerLine } from "@remixicon/react";
 import { Link, notFound, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { useCallback, useMemo, useState } from "react";
+import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DetailHeader } from "@/components/detail-header";
 import { DetailItem } from "@/components/detail-item";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
+import { PageTab } from "@/components/page-tab";
 import { PageTabs } from "@/components/page-tabs";
 import { RelativeTime } from "@/components/relative-time";
 import { SettingsButton } from "@/components/settings-button";
 import { SkeletonText } from "@/components/skeleton-text";
+import { StatsSection } from "@/components/stats-section";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
 import { deviceLastSeen, deviceTitle } from "@/features/device/model";
@@ -30,23 +30,22 @@ import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpi
 import { DeviceTrackFrame } from "@/features/mesh-network/ui/device-track-frame";
 import { DeviceTrafficFrame } from "@/features/mesh-network/ui/device-traffic-frame";
 import { StatsRangeBar } from "@/features/mesh-network/ui/stats-range-bar";
-import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshQuery } from "@/features/mesh/queries";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { useLatestReadingsQuery, useReadingsCatalogQuery, useReadingsQualityQuery } from "@/features/readings/queries";
+import { useReadingsQualityQuery } from "@/features/readings/queries";
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
-import { isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { isNotFoundError } from "@/lib/not-found";
 import { href, routes } from "@/router";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
-import { COMPUTED_GROUP } from "./device-detail";
-import type { ChartChannelGroup, LatestKpiGroup } from "./device-detail";
+import { QUALITY_START } from "./device-detail";
 import { DeviceProcessingTab } from "./device-processing-tab";
 import { DeviceStatusKpis } from "./device-status-kpis";
 import { DeviceStatusTab } from "./device-status-tab";
+import { useDeviceChannels } from "./use-device-channels";
 
 const DEVICE_TABS = ["overview", "processing", "network"] as const;
+const TAB_ICONS = { overview: RiDashboardLine, processing: RiFlowChart, network: RiSignalTowerLine };
 
 export function DeviceDetailPage(): ReactElement {
   const { formatMessage } = useIntl();
@@ -77,15 +76,10 @@ export function DeviceDetailPage(): ReactElement {
         ]
       : undefined,
   );
-  const catalog = useReadingsCatalogQuery();
   const seen = useDeviceMeasurementsQuery(deviceUuid);
   const variants = useDeviceTelemetryVariantsQuery(deviceUuid);
-  const latest = useLatestReadingsQuery(deviceUuid);
-  const quality = useReadingsQualityQuery(deviceUuid, { start: "-24h" });
-  const names = useMemo(
-    () => new globalThis.Map((catalog.data ?? []).map((m: MeasurementTypeRead) => [m.channel, m])),
-    [catalog.data],
-  );
+  const channels = useDeviceChannels(deviceUuid);
+  const quality = useReadingsQualityQuery(deviceUuid, { start: QUALITY_START });
   const { me } = useMe();
   // A device on someone else's public mesh is read-only: no settings, no alarms.
   // False until the mesh loads, so write chrome never flashes for a viewer.
@@ -95,86 +89,11 @@ export function DeviceDetailPage(): ReactElement {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [meshEditOpen, setMeshEditOpen] = useState(false);
 
-  const chartChannels = useMemo(() => {
-    const fromLatest = (latest.data?.readings ?? [])
-      .filter((reading) => isChartableMeasurement(reading))
-      .map((reading) => reading.channel);
-    const fromSeen = (seen.data ?? [])
-      .filter((row) => isChartableMeasurement(row.measurement_type))
-      .map((row) => row.measurement_type.channel);
-    return [...new Set([...fromLatest, ...fromSeen])];
-  }, [latest.data, seen.data]);
-
-  const latestKpis = useMemo(
-    () => (latest.data?.readings ?? []).filter((reading) => isChartableMeasurement(reading)),
-    [latest.data],
-  );
-
-  // Shared by every grouping below: each channel belongs to exactly one
-  // telemetry variant, discovered via `seen` (the per-device measurement
-  // list, which is the only place carrying telemetry_variant_id).
-  const variantIdByChannel = useMemo(
-    () => new globalThis.Map((seen.data ?? []).map((row) => [row.measurement_type.channel, row.telemetry_variant_id])),
-    [seen.data],
-  );
-  const variantById = useMemo(
-    () => new globalThis.Map((variants.data ?? []).map((row) => [row.telemetry_variant.id, row.telemetry_variant])),
-    [variants.data],
-  );
-
-  // Channels a blueprint derives get a group of their own, after what the device reports.
-  const groupTitle = useCallback(
-    (variantId: string): string => {
-      if (variantId === COMPUTED_GROUP) {
-        return formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" });
-      }
-      const tv = variantId ? variantById.get(variantId) : undefined;
-      return (
-        tv?.name ??
-        tv?.payload_kind ??
-        formatMessage({ id: "page.devices.detail.dashboard.latest.other", defaultMessage: "Other" })
-      );
-    },
-    [variantById, formatMessage],
-  );
-
-  const latestGroups = useMemo<Array<LatestKpiGroup>>(() => {
-    const groups = new globalThis.Map<string, LatestKpiGroup>();
-    const order: Array<string> = [];
-    for (const reading of latestKpis) {
-      const variantId = isDerivedMeasurement(reading)
-        ? COMPUTED_GROUP
-        : (variantIdByChannel.get(reading.channel) ?? "");
-      if (!groups.has(variantId)) {
-        groups.set(variantId, { key: variantId || "other", title: groupTitle(variantId), readings: [] });
-        order.push(variantId);
-      }
-      groups.get(variantId)?.readings.push(reading);
-    }
-    return computedLast(order).flatMap((id) => {
-      const group = groups.get(id);
-      return group ? [group] : [];
-    });
-  }, [latestKpis, variantIdByChannel, groupTitle]);
-
-  // Same grouping, applied to the History section's chart channels.
-  const chartChannelGroups = useMemo<Array<ChartChannelGroup>>(() => {
-    const groups = new globalThis.Map<string, ChartChannelGroup>();
-    const order: Array<string> = [];
-    for (const channel of chartChannels) {
-      const variantId = isDerivedMeasurement({ channel }) ? COMPUTED_GROUP : (variantIdByChannel.get(channel) ?? "");
-      if (!groups.has(variantId)) {
-        groups.set(variantId, { key: variantId || "other", title: groupTitle(variantId), channels: [] });
-        order.push(variantId);
-      }
-      groups.get(variantId)?.channels.push(channel);
-    }
-    return computedLast(order).flatMap((id) => {
-      const group = groups.get(id);
-      return group ? [group] : [];
-    });
-  }, [chartChannels, variantIdByChannel, groupTitle]);
-
+  const tabLabels = {
+    overview: formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" }),
+    processing: formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" }),
+    network: formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" }),
+  };
   return (
     <>
       {device.data && canEdit ? (
@@ -200,7 +119,7 @@ export function DeviceDetailPage(): ReactElement {
             </>
           ) : null
         }
-        refreshedAt={latest.dataUpdatedAt}
+        refreshedAt={channels.readAt}
         actions={
           device.data && canEdit ? (
             <>
@@ -274,25 +193,9 @@ export function DeviceDetailPage(): ReactElement {
       <PageTabs
         value={tab}
         onChange={(next) => void setTab(next)}
-        tabs={[
-          {
-            value: "overview",
-            icon: RiDashboardLine,
-            label: formatMessage({ id: "page.devices.detail.tabs.overview", defaultMessage: "Overview" }),
-          },
-          {
-            value: "processing",
-            icon: RiFlowChart,
-            label: formatMessage({ id: "page.devices.detail.tabs.processing", defaultMessage: "Processing" }),
-          },
-          {
-            value: "network",
-            icon: RiSignalTowerLine,
-            label: formatMessage({ id: "page.devices.detail.tabs.network", defaultMessage: "Network" }),
-          },
-        ]}
+        tabs={DEVICE_TABS.map((value) => ({ value, icon: TAB_ICONS[value], label: tabLabels[value] }))}
       >
-        <TabsContent data-page-tab value="overview" className="mt-6 flex flex-col gap-6">
+        <PageTab value="overview" className="mt-6 flex flex-col gap-6">
           <StatsSection
             title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}
           >
@@ -301,32 +204,24 @@ export function DeviceDetailPage(): ReactElement {
           <DeviceDashboardTab
             deviceUuid={deviceUuid}
             device={device.data}
-            ready={Boolean(device.data)}
-            latestPending={latest.isPending}
-            readAt={latest.dataUpdatedAt}
-            latestGroups={latestGroups}
-            chartChannels={chartChannels}
-            chartChannelGroups={chartChannelGroups}
-            names={names}
-            modules={variants.data ?? []}
-            measurements={seen.data ?? []}
+            channels={channels}
             canEdit={canEdit}
             canArchive={canArchive}
           />
-          <DeviceStatusTab device={device} quality={quality} names={names} canEdit={canEdit} />
-        </TabsContent>
-        <TabsContent data-page-tab value="processing" className="mt-6 flex flex-col gap-6">
+          <DeviceStatusTab device={device} quality={quality} names={channels.names} canEdit={canEdit} />
+        </PageTab>
+        <PageTab value="processing" className="mt-6 flex flex-col gap-6">
           <DeviceProcessingTab
-            device={device}
+            device={device.data}
+            channels={channels}
             variants={variants}
             seen={seen}
             canEdit={canEdit}
             canArchive={canArchive}
             meshOwnerId={mesh.data?.owner_id}
-            latest={latest.data?.readings ?? []}
           />
-        </TabsContent>
-        <TabsContent data-page-tab value="network" className="mt-6 flex flex-col gap-6">
+        </PageTab>
+        <PageTab value="network" className="mt-6 flex flex-col gap-6">
           {device.data ? (
             <>
               <StatsRangeBar
@@ -347,12 +242,8 @@ export function DeviceDetailPage(): ReactElement {
           ) : device.isPending ? (
             <KpiSkeleton className="@md/page:grid-cols-2 @3xl/page:grid-cols-4" />
           ) : null}
-        </TabsContent>
+        </PageTab>
       </PageTabs>
     </>
   );
-}
-
-function computedLast(order: Array<string>): Array<string> {
-  return [...order.filter((id) => id !== COMPUTED_GROUP), ...order.filter((id) => id === COMPUTED_GROUP)];
 }
