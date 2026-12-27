@@ -31,3 +31,6 @@ export async function chooseRowAction(user: UserEvent, action: string | RegExp) 
   await user.click(await screen.findByRole("button", { name: /^Actions for / }));
   await user.click(await screen.findByRole("menuitem", { name: action }));
 }
+
+/** The table row whose text matches `name`. */
+export const rowOf = (name: RegExp) => screen.getByRole("row", { name });

@@ -15,8 +15,6 @@ concurrency:
 
 env:
   IMAGE: ghcr.io/sensical-coop/mesh-things-apps-web
-  TRIVY_VERSION: 0.77.0
-  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
 
 jobs:
   web:
@@ -39,18 +37,14 @@ jobs:
           VITE_CSRF_COOKIE_NAME: ${{ vars.VITE_CSRF_COOKIE_NAME }}
         run: |
           docker build -f docker/Dockerfile \
+            --build-arg APP=web \
             --build-arg "VITE_API_URL=$VITE_API_URL" \
             --build-arg "VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME" \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             -t "$IMAGE:$GITHUB_SHA" .
 
-      - name: Install Trivy
-        run: |
-          curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
-          tar -xzf trivy.tgz trivy
-          sudo install trivy /usr/local/bin/trivy
+      - uses: ./.github/actions/install-trivy
 
       - name: Scan the image
         # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.

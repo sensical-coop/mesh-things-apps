@@ -19,9 +19,12 @@ export function bindableChannels(
   return measurements.filter((row) => !postprocessingId || row.produced_by !== postprocessingId);
 }
 
-export function channelLabel(row: Pick<DeviceMeasurement, "measurement_type">): string {
+export function channelLabel(
+  row: Pick<DeviceMeasurement, "measurement_type">,
+  measurementName: (channel: string, displayName?: string | null) => string,
+): string {
   const type = row.measurement_type;
-  return type.display_name ? `${type.display_name} (${type.channel})` : type.channel;
+  return `${measurementName(type.channel, type.display_name)} (${type.channel})`;
 }
 
 /** The blueprints the caller may attach to a device of a mesh owned by `meshOwnerId`. */

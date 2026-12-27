@@ -1,14 +1,11 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
-import { Modal } from "@/components/modal";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RotateSinkCredentialsDialogProps = {
   sink: Pick<SinkRead, "id" | "label">;
@@ -29,7 +26,7 @@ export function RotateSinkCredentialsDialog({
   });
 
   return (
-    <Modal
+    <ConfirmDialog
       title={formatMessage({ id: "feature.sink.rotate.title", defaultMessage: "Issue a new password" })}
       description={formatMessage(
         {
@@ -39,38 +36,24 @@ export function RotateSinkCredentialsDialog({
         },
         { sink: sinkTitle(sink) },
       )}
+      confirmLabel={formatMessage({ id: "feature.sink.rotate.confirm", defaultMessage: "Issue new password" })}
+      pendingLabel={formatMessage({ id: "feature.sink.rotate.issuing", defaultMessage: "Issuing" })}
+      pending={rotate.isPending}
+      error={
+        rotate.error
+          ? readApiError(rotate.error).status === 502
+            ? formatMessage({
+                id: "feature.sink.rotate.brokerFailed",
+                defaultMessage: "The broker could not be told, so the old password still works. Try again.",
+              })
+            : formatMessage({
+                id: "feature.sink.rotate.error",
+                defaultMessage: "No new password was issued. Try again.",
+              })
+          : null
+      }
+      onConfirm={() => rotate.mutate({ sinkId: sink.id })}
       onClose={onClose}
-    >
-      <div className="flex flex-col gap-5">
-        {rotate.error ? (
-          <ErrorCopy>
-            {readApiError(rotate.error).status === 502
-              ? formatMessage({
-                  id: "feature.sink.rotate.brokerFailed",
-                  defaultMessage: "The broker could not be told, so the old password still works. Try again.",
-                })
-              : formatMessage({
-                  id: "feature.sink.rotate.error",
-                  defaultMessage: "No new password was issued. Try again.",
-                })}
-          </ErrorCopy>
-        ) : null}
-        <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-            {formatMessage({ id: "feature.sink.rotate.cancel", defaultMessage: "Cancel" })}
-          </Button>
-          <Button
-            type="button"
-            size="xs"
-            disabled={rotate.isPending}
-            onClick={() => rotate.mutate({ sinkId: sink.id })}
-          >
-            {rotate.isPending
-              ? formatMessage({ id: "feature.sink.rotate.issuing", defaultMessage: "Issuing" })
-              : formatMessage({ id: "feature.sink.rotate.confirm", defaultMessage: "Issue new password" })}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+    />
   );
 }

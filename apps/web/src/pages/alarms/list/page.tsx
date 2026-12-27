@@ -8,14 +8,13 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
-import { deviceFilterField, useDeviceFilterSpecs } from "@/features/device/use-device-filter-specs";
+import { CONSOLE_PAGES } from "@/features/console/pages";
+import { useDeviceFilterSpecs } from "@/features/device/use-device-filter-specs";
 import { useVariantCatalog } from "@/features/device/use-variant-catalog";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
-import type { FilterSpec } from "@/hooks/use-smart-filters";
-import { matchesFilters } from "@/lib/list-filter";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 
 // One mesh at a time, its devices collapsed until opened: listing every device's channels
@@ -38,25 +37,19 @@ export function AlarmsPage(): ReactElement {
   // One catalog request names every variant, instead of one per device.
   const { catalog: variants } = useVariantCatalog();
   const deviceSpecs = useDeviceFilterSpecs();
-  const specs = useMemo<Array<FilterSpec>>(
+  const specs = useMemo(
     () => [deviceSpecs.label, deviceSpecs.is_gateway, ...deviceSpecs.telemetry_variant],
     [deviceSpecs],
   );
   const filters = useSmartFilters({ specs });
-  const shownDevices = (devices.data ?? []).filter((device) =>
-    matchesFilters((field) => deviceFilterField(device, field), filters.applied),
-  );
+  const shownDevices = (devices.data ?? []).filter(filters.matches);
 
   const meshesLoading = meshes.isPending || !me;
 
   return (
     <>
       <PanelFrame
-        title={
-          <h1 className="text-title-3-semibold text-text-primary">
-            {formatMessage({ id: "page.alarms.list.title", defaultMessage: "Alarms" })}
-          </h1>
-        }
+        title={<h1 className="text-title-3-semibold text-text-primary">{formatMessage(CONSOLE_PAGES.alarms.title)}</h1>}
         description={formatMessage({
           id: "page.alarms.list.panel.descriptionByMesh",
           defaultMessage: "Select a mesh to configure the alarms on each channel.",

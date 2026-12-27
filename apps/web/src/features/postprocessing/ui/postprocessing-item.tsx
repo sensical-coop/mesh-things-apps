@@ -30,9 +30,9 @@ import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessing-channel";
 import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages } from "@/lib/api-errors";
 import { inlineLinkClass } from "@/lib/link-class";
-import { channelShortName } from "@/lib/measurement";
 import { routes } from "@/router";
 
 export type PostprocessingItemProps = {
@@ -62,6 +62,7 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
   const actionsLabel = formatMessage(
     { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
     { name: postprocessing.blueprint_name },
@@ -169,7 +170,7 @@ export function PostprocessingItem({
                   key={slot}
                   name={
                     row
-                      ? (row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel))
+                      ? measurementName(row.measurement_type.channel, row.measurement_type.display_name)
                       : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
                   }
                   detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}

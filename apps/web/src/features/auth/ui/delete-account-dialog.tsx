@@ -1,11 +1,8 @@
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
-import { Modal } from "@/components/modal";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { authRepository } from "@/features/auth/repository";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function DeleteAccountDialog({
   onClose,
@@ -26,40 +23,29 @@ export function DeleteAccountDialog({
   });
 
   return (
-    <Modal
+    <ConfirmDialog
       title={formatMessage({ id: "feature.auth.deleteAccountDialog.title", defaultMessage: "Delete account" })}
       description={formatMessage({
         id: "feature.auth.deleteAccountDialog.description",
         defaultMessage: "This deletes your account along with everything you own in Mesh Things. This can't be undone.",
       })}
-      onClose={onClose}
-    >
-      <div className="flex flex-col gap-5">
-        {destroy.error ? (
-          <ErrorCopy>
-            {formatMessage({
+      confirmLabel={formatMessage({
+        id: "feature.auth.deleteAccountDialog.confirm",
+        defaultMessage: "Delete account",
+      })}
+      pendingLabel={formatMessage({ id: "feature.auth.deleteAccountDialog.deleting", defaultMessage: "Deleting" })}
+      danger
+      pending={destroy.isPending}
+      error={
+        destroy.error
+          ? formatMessage({
               id: "feature.auth.deleteAccountDialog.error",
               defaultMessage: "The account was not deleted. Try again.",
-            })}
-          </ErrorCopy>
-        ) : null}
-        <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-            {formatMessage({ id: "feature.auth.deleteAccountDialog.cancel", defaultMessage: "Cancel" })}
-          </Button>
-          <Button
-            type="button"
-            variant="danger"
-            size="xs"
-            disabled={destroy.isPending}
-            onClick={() => destroy.mutate()}
-          >
-            {destroy.isPending
-              ? formatMessage({ id: "feature.auth.deleteAccountDialog.deleting", defaultMessage: "Deleting" })
-              : formatMessage({ id: "feature.auth.deleteAccountDialog.confirm", defaultMessage: "Delete account" })}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+            })
+          : null
+      }
+      onConfirm={() => destroy.mutate()}
+      onClose={onClose}
+    />
   );
 }

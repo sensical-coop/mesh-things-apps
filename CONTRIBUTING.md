@@ -106,7 +106,7 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | `apps/web` or `packages/contracts`                                                               | `web`                                                  |
 | `apps/docs`                                                                                      | `docs`                                                 |
 | `packages/ui`, `packages/features` or `packages/tsconfig`, which both apps build from            | `web` and `docs`                                       |
-| `docker/Dockerfile` or `docker/Dockerfile.docs`                                                  | the image built from it                                |
+| `docker/Dockerfile`                                                                              | `web` and `docs`                                       |
 | The root workspace files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`) | `web` and `docs`                                       |
 | `docker/Caddyfile`                                                                               | nothing: `docker compose up -d --force-recreate caddy` |
 | `SITE_ADDRESS` in `.env`                                                                         | nothing: `docker compose up -d caddy`                  |

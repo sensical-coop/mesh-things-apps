@@ -1,5 +1,4 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { isSilent } from "@mtt/domain/shared/silence";
 import { cx } from "@mtt/ui/utils";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -10,7 +9,7 @@ import { RelativeTime } from "@/components/relative-time";
 import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
-import { readingInterval } from "@/features/device/model";
+import { heardState, readingInterval } from "@/features/device/model";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { ChannelActionsMenu } from "./channel-actions-menu";
@@ -69,7 +68,9 @@ export function DeviceDashboardTab({
                   <span className="text-body-2-regular text-text-secondary">
                     <RelativeTime iso={variant.last_seen} />
                   </span>
-                  <LiveLabel live={!isSilent(variant.last_seen, readingInterval(device, variant.telemetry_variant))} />
+                  <LiveLabel
+                    state={heardState(variant.last_seen, readingInterval(device, variant.telemetry_variant))}
+                  />
                 </>
               ) : undefined
             }

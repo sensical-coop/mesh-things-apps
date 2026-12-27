@@ -1,11 +1,11 @@
 import type { OperatorRequest, OperatorRequestAdmin, OperatorRequestDecision } from "@mtt/contracts";
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { operatorRequest, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile, superuserProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { renderApp, rowOf } from "./render.tsx";
 import { API, server, record } from "./server.ts";
 
 /** A superuser's session and an API holding `requests`, which filters them by `?status=`. */
@@ -93,9 +93,10 @@ test("decided requests offer no approve or reject", async () => {
 
   await user.click(await screen.findByRole("tab", { name: "All" }));
 
-  const approvedRow = (await screen.findByText("Bo")).closest("tr") as HTMLElement;
+  await screen.findByText("Bo");
+  const approvedRow = rowOf(/\bBo\b/);
   expect(within(approvedRow).queryByRole("button")).toBeNull();
-  expect(within(screen.getByText("Ada").closest("tr") as HTMLElement).getAllByRole("button")).toHaveLength(2);
+  expect(within(rowOf(/\bAda\b/)).getAllByRole("button")).toHaveLength(2);
   expect(asked).toContain("all");
 });
 
@@ -166,4 +167,50 @@ test("too many requests in a day is explained", async () => {
   await user.click(screen.getByRole("button", { name: "Request operator role" }));
 
   expect(await screen.findByText("Too many requests today. Try again tomorrow.")).toBeTruthy();
+});
+
+const REQUEST_ID = "40000000-0000-4000-8000-000000000001";
+
+test("a request's own page approves it, sending the decision and note, and then offers no more", async () => {
+  const { decisions } = serveAdmin([]);
+  let row = operatorRequest();
+  server.use(
+    http.get(`${API}/operator-requests/${REQUEST_ID}`, () => HttpResponse.json(row)),
+    http.put(`${API}/operator-requests/${REQUEST_ID}`, async ({ request }) => {
+      decisions.push({ id: REQUEST_ID, body: (await request.json()) as OperatorRequestDecision });
+      row = operatorRequest({ status: "approved", decision_note: "Welcome aboard" });
+      return HttpResponse.json(row);
+    }),
+  );
+  renderApp(`/console/operator-requests/${REQUEST_ID}`);
+  const user = userEvent.setup();
+
+  expect(await screen.findByText("Bridge the town broker")).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Approve" }));
+  await user.type(await screen.findByLabelText("Note to the requester"), "Welcome aboard");
+  await user.click(screen.getByRole("button", { name: "Approve and make operator" }));
+
+  await expect
+    .poll(() => decisions)
+    .toEqual([{ id: REQUEST_ID, body: { decision: "approve", note: "Welcome aboard" } }]);
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Approve" })).toBeNull());
+  expect(screen.queryByRole("button", { name: "Reject" })).toBeNull();
+});
+
+test("a request's own page rejects it without a note", async () => {
+  const { decisions } = serveAdmin([]);
+  server.use(
+    http.get(`${API}/operator-requests/${REQUEST_ID}`, () => HttpResponse.json(operatorRequest())),
+    http.put(`${API}/operator-requests/${REQUEST_ID}`, async ({ request }) => {
+      decisions.push({ id: REQUEST_ID, body: (await request.json()) as OperatorRequestDecision });
+      return HttpResponse.json(operatorRequest({ status: "rejected" }));
+    }),
+  );
+  renderApp(`/console/operator-requests/${REQUEST_ID}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Reject" }));
+  await user.click(await screen.findByRole("button", { name: "Reject request" }));
+
+  await expect.poll(() => decisions.map((d) => d.body)).toEqual([{ decision: "reject", note: "" }]);
 });

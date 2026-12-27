@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 
 export type BrandMarkProps = {
   className?: string;
-  /** The logo's square mark instead of its wordmark. */
   square?: boolean;
   // The app's Vite BASE_URL; each app serves the SVGs from its public/brand.
   base?: string;

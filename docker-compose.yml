@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       args:
+        APP: web
         VITE_API_URL: ${VITE_API_URL}
         VITE_CSRF_COOKIE_NAME: ${VITE_CSRF_COOKIE_NAME:-}
     restart: unless-stopped
@@ -19,8 +20,9 @@ services:
   docs:
     build:
       context: .
-      dockerfile: docker/Dockerfile.docs
+      dockerfile: docker/Dockerfile
       args:
+        APP: docs
         VITE_WEB_URL: ${VITE_WEB_URL}
     restart: unless-stopped
     mem_limit: 256m

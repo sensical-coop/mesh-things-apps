@@ -17,10 +17,10 @@ import { SkeletonText } from "@/components/skeleton-text";
 import { StatsSection } from "@/components/stats-section";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
-import { DEVICE_TABS, deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
+import { DEVICE_TABS, deviceLastSeen, deviceState, deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
-import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
@@ -70,9 +70,9 @@ export function DeviceDetailPage(): ReactElement {
     title,
     device.data
       ? [
-          { to: routes.meshes, label: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }) },
+          { to: routes.meshes, label: formatMessage(CONSOLE_PAGES.meshes.title) },
           { to: href(routes.mesh, { meshId: device.data.mesh_id }), label: meshName },
-          { to: routes.devices, label: formatMessage({ id: "console.footer.devices", defaultMessage: "Devices" }) },
+          { to: routes.devices, label: formatMessage(CONSOLE_PAGES.devices.title) },
         ]
       : undefined,
   );
@@ -111,9 +111,8 @@ export function DeviceDetailPage(): ReactElement {
         badges={
           device.data ? (
             <>
-              <LiveLabel live={isDeviceLive(device.data)} />
+              <LiveLabel state={deviceState(device.data)} />
               <DeviceRoleLabel device={device.data} />
-              <DeviceAllowedLabel allowed={device.data.is_allowed} />
               <DeviceProtocolBadge device={device.data} />
             </>
           ) : null

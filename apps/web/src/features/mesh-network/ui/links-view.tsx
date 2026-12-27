@@ -25,7 +25,6 @@ export function LinksView({
   pairs: Array<LinkPair>;
   positions: Map<number, [number, number]>;
   byNode: Map<number, DeviceRead>;
-  /** The nodes of the selected route or link. */
   highlighted: Array<number>;
   route: Array<[number, number]> | null;
   className: string;

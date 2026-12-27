@@ -1,19 +1,12 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@mtt/ui/vendor/shadcn/select";
 import { RiKey2Line } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { CodeBlock } from "@/components/code-block";
 import { StatusCopy } from "@/components/status-copy";
+import { ToolbarSelect } from "@/components/toolbar-select";
 import { awsCliCommand, duckdbCommand, duckdbExportCommand, meshSlug } from "@/features/archive/model";
 import type { ArchiveCredentialsState } from "@/features/archive/use-archive-credentials";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -29,10 +22,6 @@ export type ArchiveConnectFrameProps = {
 type QueryMode = "query" | "file" | "mirror";
 
 const QUERY_MODES: ReadonlyArray<QueryMode> = ["query", "file", "mirror"];
-
-function isQueryMode(value: unknown): value is QueryMode {
-  return QUERY_MODES.some((mode) => mode === value);
-}
 
 /**
  * Temporary S3 credentials for the mesh's path, and a command for the way the caller wants
@@ -129,31 +118,13 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       </FrameHeader>
       <FramePanel className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
-          <Select
+          <ToolbarSelect
+            className="min-w-64"
+            label={formatMessage({ id: "feature.archive.query.modeLabel", defaultMessage: "How to use the archive" })}
             items={QUERY_MODES.map((value) => ({ value, label: modes[value].label }))}
             value={mode}
-            onValueChange={(next) => isQueryMode(next) && setMode(next)}
-          >
-            <SelectTrigger
-              size="sm"
-              className="min-w-64"
-              aria-label={formatMessage({
-                id: "feature.archive.query.modeLabel",
-                defaultMessage: "How to use the archive",
-              })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
-              <SelectGroup>
-                {QUERY_MODES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {modes[value].label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+            onChange={setMode}
+          />
           <Button
             type="button"
             size="xs"

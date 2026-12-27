@@ -17,7 +17,6 @@ export function problemFilter(problem: MeshProblem): ListFilter {
   return { field: PROBLEM_FIELD, operator: "has_any_of", values: [problem] };
 }
 
-/** The mesh page's search params that open its Devices tab. */
 export function meshDevicesSearch({ radio, problem }: { radio?: RadioFilter; problem?: MeshProblem }) {
   return {
     tab: "devices" satisfies MeshTab,

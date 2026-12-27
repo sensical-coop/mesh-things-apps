@@ -3,7 +3,7 @@ import { MapPopup } from "@mtt/ui/vendor/mapcn/map";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { deviceTitle, isDeviceLive } from "@/features/device/model";
+import { deviceState, deviceTitle } from "@/features/device/model";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { routes } from "@/router";
 
@@ -41,7 +41,7 @@ export function DeviceStackPopup({
                 className="flex items-center justify-between gap-3 rounded-md px-1 py-1.5 hover:bg-background-secondary-default"
               >
                 <span className="min-w-0 truncate text-body-medium text-text-primary">{deviceTitle(device)}</span>
-                <LiveLabel live={isDeviceLive(device)} />
+                <LiveLabel state={deviceState(device)} />
               </Link>
             </li>
           ))}

@@ -27,6 +27,6 @@ test("remarkDiagrams replaces mermaid code blocks and leaves other code alone", 
   remarkDiagrams()(tree);
   const [diagram, shell, image] = tree.children;
   assert.equal(diagram?.type, "mdxJsxFlowElement");
-  assert.equal(shell?.type, "code");
-  assert.equal(image !== undefined && "children" in image, false);
+  assert.deepEqual(shell, { type: "code", lang: "bash", value: "docker compose up" });
+  assert.deepEqual(image, { type: "image", url: "../assets/mesh-grid.svg", alt: "Mesh" });
 });

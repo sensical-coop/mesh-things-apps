@@ -21,6 +21,7 @@ import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
 import type { DataDeletionStatusFilter } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
@@ -225,7 +226,7 @@ export function DataDeletionsPage(): ReactElement {
 
   return (
     <ListFrame
-      title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
+      title={formatMessage(CONSOLE_PAGES.dataDeletions.title)}
       description={formatMessage({
         id: "page.dataDeletions.panel.description",
         defaultMessage:

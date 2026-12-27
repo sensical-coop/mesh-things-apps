@@ -25,6 +25,7 @@ import { RowMenu } from "@/components/row-menu";
 import { StateLabel } from "@/components/state-label";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
@@ -164,7 +165,7 @@ export function SourcesPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
+        title={formatMessage(CONSOLE_PAGES.sources.title)}
         action={
           <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={grant.startCreate}>
             {formatMessage({ id: "page.sources.list.addSource", defaultMessage: "Add source" })}

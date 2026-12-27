@@ -1,7 +1,6 @@
 /** `pointwise` algorithms run on one reading at a time; they are the only ones a blueprint may use. */
 export const AlgorithmMode = { Pointwise: "pointwise" } as const;
 
-/** What validating a step needs from the registry. */
 export type AlgorithmSpec = {
   name: string;
   inputs: ReadonlyArray<string>;

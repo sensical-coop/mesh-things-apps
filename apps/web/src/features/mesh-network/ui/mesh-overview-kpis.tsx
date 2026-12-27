@@ -6,7 +6,7 @@ import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
 import { SkeletonBlock } from "@/components/skeleton-block";
-import { isDeviceLive } from "@/features/device/model";
+import { deviceState } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
 import { CHANNEL_UTILIZATION, newDevices, RANGE_MS, receptionPoints } from "../model";
 import { useMeshStatsQuery } from "../queries";
@@ -32,7 +32,8 @@ export function MeshOverviewKpis({
   const noChart = stats.isPending ? <SkeletonBlock className="h-10" /> : null;
   const data = stats.data;
   const list = devices ?? [];
-  const gateways = list.filter((device) => device.is_gateway);
+  // A blocked gateway is silent on purpose: it is neither live nor down.
+  const gateways = list.filter((device) => device.is_gateway && device.is_allowed);
   const utilization = data?.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
   const receptionsLabel = formatMessage({
     id: "page.meshes.detail.network.signal.value",
@@ -125,7 +126,10 @@ export function MeshOverviewKpis({
                   id: "page.meshes.detail.overview.gatewaysLive",
                   defaultMessage: "{live, number} of {total, plural, one {# gateway} other {# gateways}} live",
                 },
-                { live: gateways.filter((device) => isDeviceLive(device, now)).length, total: gateways.length },
+                {
+                  live: gateways.filter((device) => deviceState(device, now) === "live").length,
+                  total: gateways.length,
+                },
               )
             : undefined
         }

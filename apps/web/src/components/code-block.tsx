@@ -1,9 +1,9 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { IconTooltip } from "@/components/icon-tooltip";
+import { useCopy } from "@/hooks/use-copy";
 
 export type CodeBlockProps = {
   code: string;
@@ -13,15 +13,7 @@ export type CodeBlockProps = {
 
 export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   const { formatMessage } = useIntl();
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
+  const { copied, copy } = useCopy();
 
   const action = copied
     ? formatMessage({ id: "common.codeBlock.copied", defaultMessage: "Copied" })
@@ -47,9 +39,7 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
           leadingIcon={copied ? RiCheckLine : RiFileCopyLine}
           className="absolute inset-e-3 top-3"
           aria-label={action}
-          onClick={() => {
-            void navigator.clipboard.writeText(code).then(() => setCopied(true));
-          }}
+          onClick={() => copy(code)}
         />
       </IconTooltip>
     </div>

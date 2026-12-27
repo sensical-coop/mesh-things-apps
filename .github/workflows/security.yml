@@ -14,8 +14,6 @@ permissions: {}
 env:
   GITLEAKS_VERSION: 8.30.1
   GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-  TRIVY_VERSION: 0.77.0
-  TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
 
 jobs:
   gitleaks:
@@ -63,12 +61,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install Trivy
-        run: |
-          curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
-          echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
-          tar -xzf trivy.tgz trivy
-          sudo install trivy /usr/local/bin/trivy
+      - uses: ./.github/actions/install-trivy
 
       - name: Scan
         # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.

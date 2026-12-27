@@ -3,11 +3,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { freezeDate } from "./clock.ts";
 import { OTHER_OWNER_ID, device, mesh as meshFixture, meshStats, serveConsole } from "./fixtures-data.ts";
 import { operatorProfile, ownerProfile, superuserProfile, uuidOf } from "./fixtures.ts";
-import { chooseRowAction, renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp, rowOf } from "./render.tsx";
 import { API, problem, record, server } from "./server.ts";
 
+const NOW = "2026-06-01T12:00:00Z";
 const ME = ownerProfile();
 const OTHER = ownerProfile({ id: OTHER_OWNER_ID, name: "Ada", email: "ada@example.test" });
 
@@ -68,8 +70,7 @@ test("each mesh says Public or Private in the Access column", async () => {
 
   await screen.findByText("Garden");
   const column = screen.getAllByRole("columnheader").findIndex((header) => header.textContent === "Access");
-  const access = (label: string) =>
-    within(screen.getByText(label).closest("tr") as HTMLElement).getAllByRole("cell")[column]?.textContent;
+  const access = (label: string) => within(rowOf(new RegExp(label))).getAllByRole("cell")[column]?.textContent;
   expect(access("Garden")).toBe("Public");
   expect(access("Harbour")).toBe("Private");
 });
@@ -297,17 +298,18 @@ test("a mesh whose key the caller can't see offers no channel key", async () => 
 });
 
 test("a problem opens the Devices tab with its devices, and only those", async () => {
+  freezeDate(NOW);
   const own = mesh();
   serve(ME, [own]);
   serveDetail(own, [
-    device({ mesh_id: own.id, name: "Roof sensor", last_seen: new Date().toISOString() }),
+    device({ mesh_id: own.id, name: "Roof sensor", last_seen: NOW }),
     device({
       uuid: uuidOf(2, 3),
       node_id: 103,
       mesh_id: own.id,
       name: "Barn gateway",
       is_gateway: true,
-      last_seen: new Date().toISOString(),
+      last_seen: NOW,
     }),
     device({
       uuid: uuidOf(2, 2),
@@ -362,8 +364,9 @@ test("devices that don't load are said to have failed once, with no verdict on t
 });
 
 test("the Devices tab counts its devices as the table's filters do", async () => {
+  freezeDate(NOW);
   const own = mesh();
-  const now = new Date().toISOString();
+  const now = NOW;
   const seen = (id: number, overrides: Partial<DeviceRead>) =>
     device({ uuid: uuidOf(2, id), node_id: 100 + id, mesh_id: own.id, ...overrides });
   serve(ME, [own]);
@@ -372,20 +375,26 @@ test("the Devices tab counts its devices as the table's filters do", async () =>
     seen(2, { last_seen: now, is_gateway: true }),
     seen(3, { last_seen: null, is_gateway: true }),
     seen(4, { last_seen: "2026-01-01T00:00:00Z", is_allowed: false }),
-    seen(5, { last_seen: new Date(Date.now() - 12 * 3_600_000).toISOString(), publish_interval_seconds: 60 }),
+    seen(5, { last_seen: "2026-06-01T00:00:00Z", publish_interval_seconds: 60 }),
   ]);
   renderApp(`/console/meshes/${own.id}?tab=devices`);
 
   // The overview stays mounted, hidden, with some of the same words.
   const panel = await screen.findByRole("tabpanel", { name: "Devices" });
-  const kpi = async (hint: string) => (await within(panel).findByText(hint)).parentElement?.textContent;
-  expect(await kpi("of 5 devices")).toMatch(/^Live2/);
-  // The device never heard and the one of January; the third went silent today.
-  expect(await kpi("2 for over a day")).toMatch(/^Silent3/);
-  expect(await kpi("of 2 gateways")).toMatch(/^Gateways down1/);
-  expect(await kpi("Their packets are dropped.")).toMatch(/^Blocked1/);
+  const kpi = async (label: string) => (await within(panel).findByRole("group", { name: label })).textContent;
+  expect(await kpi("Live")).toMatch(/^Live2.*of 5 devices/);
+  // The gateway never heard; the other went silent today. The blocked one is neither live nor silent.
+  expect(await kpi("Silent")).toMatch(/^Silent2.*1 for over a day/);
+  expect(await kpi("Gateways down")).toMatch(/^Gateways down1.*of 2 gateways/);
+  expect(await kpi("Blocked")).toMatch(/^Blocked1.*Their packets are dropped\./);
   expect(screen.getByRole("tab", { name: /Live ?2/ })).toBeTruthy();
-  expect(screen.getByRole("tab", { name: /Silent ?3/ })).toBeTruthy();
+  expect(screen.getByRole("tab", { name: /Silent ?2/ })).toBeTruthy();
+
+  await userEvent.setup().click(within(panel).getByRole("button", { name: "Status" }));
+  const states = within(panel)
+    .getAllByRole("row")
+    .flatMap((row) => row.textContent.match(/Silent|Live|Blocked/) ?? []);
+  expect(states).toEqual(["Silent", "Silent", "Live", "Live", "Blocked"]);
 });
 
 test("a mesh with no devices says so on the overview", async () => {
@@ -395,4 +404,20 @@ test("a mesh with no devices says so on the overview", async () => {
   renderApp(`/console/meshes/${own.id}`);
 
   expect(await screen.findByText("Register a node or gateway to start decoding traffic.")).toBeTruthy();
+});
+
+test("deleting a mesh from its page sends DELETE and returns to the list", async () => {
+  const own = mesh();
+  serve(ME, [own]);
+  serveDetail(own);
+  const sent = record("delete", `/meshes/${own.id}`, () => new HttpResponse(null, { status: 204 }));
+  const { router } = renderApp(`/console/meshes/${own.id}`);
+  const user = userEvent.setup();
+
+  await chooseRowAction(user, "Delete mesh");
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: "Delete mesh" }));
+
+  await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
+  expect(sent).toHaveLength(1);
 });

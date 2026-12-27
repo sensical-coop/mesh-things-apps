@@ -1,6 +1,7 @@
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
@@ -10,9 +11,15 @@ import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
  * scheduled deletions past their date. Zero for everyone else, who never fetch them.
  */
 export function useSuperuserCounts(): { pendingRequests: number; overdueDeletions: number } {
-  const { isSuperuser } = useMe();
-  const requests = useOperatorRequestsQuery({ status: OperatorRequestStatus.Pending }, isSuperuser);
-  const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
+  const { me } = useMe();
+  const requests = useOperatorRequestsQuery(
+    { status: OperatorRequestStatus.Pending },
+    CONSOLE_PAGES.operatorRequests.allow(me),
+  );
+  const deletions = useDataDeletionsQuery(
+    { status: DataDeletionStatus.Pending },
+    CONSOLE_PAGES.dataDeletions.allow(me),
+  );
   const now = Date.now();
   return {
     pendingRequests: requests.data?.length ?? 0,

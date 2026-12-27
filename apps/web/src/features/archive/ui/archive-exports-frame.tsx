@@ -10,7 +10,7 @@ import { useIntl } from "react-intl";
 import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { requestOf } from "@/features/export/model";
+import { EXPORT_PAGE, requestOf } from "@/features/export/model";
 import type { ExportRange } from "@/features/export/model";
 import { useMeshExportsQuery } from "@/features/export/queries";
 import { ExportHistoryHeading } from "@/features/export/ui/export-history-heading";
@@ -43,7 +43,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
   const [edited, setEdited] = useState<ExportRange | null>(null);
   const range = edited ?? wholeArchive(manifest);
   const exports = useMeshExportsQuery(meshId);
-  const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Parquet);
+  const rows = (exports.data ?? []).filter((row) => EXPORT_PAGE[row.format] === "archive");
   const empty = manifest != null && manifest.partitions.length === 0;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {

@@ -4,6 +4,7 @@ import { RiEyeLine, RiEyeOffLine, RiFileCopyLine, RiKey2Line } from "@remixicon/
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { useCopy } from "@/hooks/use-copy";
 
 /** The channel's pre-shared key, which a node needs to join the mesh, behind a header button. */
 export function MeshKeyButton({ psk }: { psk: string }): ReactElement {
@@ -40,7 +41,7 @@ export function MeshKeyButton({ psk }: { psk: string }): ReactElement {
 function PskReveal({ value }: { value: string }): ReactElement {
   const { formatMessage } = useIntl();
   const [shown, setShown] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
   return (
     <div className="oa-arrive flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <code className="min-w-0 font-mono text-body-2-regular break-all text-text-primary">
@@ -58,15 +59,7 @@ function PskReveal({ value }: { value: string }): ReactElement {
             ? formatMessage({ id: "page.meshes.detail.psk.hide", defaultMessage: "Hide" })
             : formatMessage({ id: "page.meshes.detail.psk.show", defaultMessage: "Show" })}
         </Button>
-        <Button
-          type="button"
-          variant="secondary"
-          size="xs"
-          leadingIcon={RiFileCopyLine}
-          onClick={() => {
-            void navigator.clipboard.writeText(value).then(() => setCopied(true));
-          }}
-        >
+        <Button type="button" variant="secondary" size="xs" leadingIcon={RiFileCopyLine} onClick={() => copy(value)}>
           {copied
             ? formatMessage({ id: "page.meshes.detail.psk.copied", defaultMessage: "Copied" })
             : formatMessage({ id: "page.meshes.detail.psk.copy", defaultMessage: "Copy" })}

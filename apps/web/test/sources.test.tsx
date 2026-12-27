@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { device, mesh, serveConsole } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { operatorProfile, superuserProfile } from "./fixtures.ts";
-import { chooseRowAction, renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp, rowOf } from "./render.tsx";
 import { API, server, record } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
@@ -54,10 +54,11 @@ test.each<"operator" | "superuser">(["operator", "superuser"])(
     );
     renderApp("/console/sources");
 
-    const row = (await screen.findByText("Valencia bridge")).closest("tr")!;
+    await screen.findByText("Valencia bridge");
+    const row = rowOf(/Valencia bridge/);
     expect(within(row).getByText("mqtt.example.org:1883")).toBeTruthy();
     expect(within(row).getByText("2")).toBeTruthy();
-    expect(within(screen.getByText("Idle").closest("tr")!).getByText("0")).toBeTruthy();
+    expect(within(rowOf(/Idle/)).getByText("0")).toBeTruthy();
   },
 );
 
@@ -70,8 +71,7 @@ test("an operator with no sources is invited to add one", async () => {
 
 test("refuses a server without a port or a $SYS topic and sends nothing", async () => {
   console_(operatorProfile(), []);
-  let created = 0;
-  server.use(http.post(`${API}/sources`, () => ((created += 1), HttpResponse.json(source(), { status: 201 }))));
+  const created = record("post", "/sources", () => HttpResponse.json(source(), { status: 201 }));
   renderApp("/console/sources");
   const user = await openAddDialog();
 
@@ -80,7 +80,7 @@ test("refuses a server without a port or a $SYS topic and sends nothing", async 
 
   expect(await screen.findByText("Must be host:port.")).toBeTruthy();
   expect(screen.getByText(/Must be a plain topic filter/)).toBeTruthy();
-  expect(created).toBe(0);
+  expect(created).toEqual([]);
 });
 
 test("adds a source with the trimmed server and topic, closes, and shows the refreshed list", async () => {
@@ -152,8 +152,7 @@ test("explains a 403 on create", async () => {
 test("a source used by meshes cannot be deleted: the meshes are listed and nothing is sent", async () => {
   const used = source();
   console_(operatorProfile(), [used], [mesh({ source_id: used.id, label: "Rooftop" })]);
-  let deleted = 0;
-  server.use(http.delete(`${API}/sources/${used.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))));
+  const deleted = record("delete", `/sources/${used.id}`, () => new HttpResponse(null, { status: 204 }));
   renderApp("/console/sources");
   const user = userEvent.setup();
 
@@ -164,7 +163,7 @@ test("a source used by meshes cannot be deleted: the meshes are listed and nothi
   const confirm = within(dialog).getByRole("button", { name: "Delete source" }) as HTMLButtonElement;
   expect(confirm.disabled).toBe(true);
   await user.click(confirm);
-  expect(deleted).toBe(0);
+  expect(deleted).toEqual([]);
 });
 
 test("deletes an unused source and refreshes the list", async () => {

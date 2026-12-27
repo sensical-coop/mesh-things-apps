@@ -11,8 +11,9 @@ import { ListFrame } from "@/components/list-frame";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { DEVICE_LIST_OPERATORS, deviceListParams } from "@/features/device/list-params";
-import { isDeviceLive } from "@/features/device/model";
+import { deviceState } from "@/features/device/model";
 import { useDevicesPageQuery } from "@/features/device/queries";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -32,7 +33,7 @@ const col = legacyCreateColumnHelper<DeviceRow>();
 const ownerOfRow = (row: DeviceRow): string => row.ownerId;
 
 function LiveCell({ device }: { device: DeviceRead }): ReactElement {
-  return <LiveLabel live={useClock(() => isDeviceLive(device))} />;
+  return <LiveLabel state={useClock(() => deviceState(device))} />;
 }
 
 export function DevicesPage(): ReactElement {
@@ -45,7 +46,7 @@ export function DevicesPage(): ReactElement {
     [meshes.data],
   );
   const deviceSpecs = useDeviceFilterSpecs();
-  const bulkAllow = useBulkAllow<DeviceRow>((row) => canEditMesh({ owner_id: row.ownerId }, me));
+  const bulkAllow = useBulkAllow<DeviceRow>(ownerOfRow);
   const specs = useMemo<Array<FilterSpec>>(
     () => [
       deviceSpecs.label,
@@ -158,16 +159,15 @@ export function DevicesPage(): ReactElement {
         cell: ({ row }) => <LiveCell device={row.original} />,
       }),
       shared.lastSeen,
-      ...(managesSome ? [shared.access] : []),
       shared.actions("open"),
     ],
-    [formatMessage, ownerLabel, managesSome, showOwner, shared],
+    [formatMessage, ownerLabel, showOwner, shared],
   );
 
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
+        title={formatMessage(CONSOLE_PAGES.devices.title)}
         action={<RefreshedHint at={devices.dataUpdatedAt} />}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >

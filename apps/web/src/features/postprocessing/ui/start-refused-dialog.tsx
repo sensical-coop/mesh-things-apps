@@ -5,7 +5,6 @@ import { Modal } from "@/components/modal";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type StartRefusedDialogProps = {
-  /** Why the API refused to start. */
   reasons: ReadonlyArray<string>;
   blueprintName: string;
   /** Offered when the blueprint has calibrated steps, since that's the usual gap. */
@@ -13,7 +12,6 @@ export type StartRefusedDialogProps = {
   onClose: () => void;
 };
 
-/** Explains why a blueprint couldn't start on a device, and points at the fix when there is one. */
 export function StartRefusedDialog({
   reasons,
   blueprintName,

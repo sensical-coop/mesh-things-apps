@@ -2,7 +2,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/t
 import { useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 
-/** Shows `hint` on hover, focus or tap of its children; renders the children alone when there is none. */
+/** Renders the children alone when there is no `hint`. */
 export function HintTooltip({ hint, children }: { hint?: string; children: ReactNode }): ReactElement {
   const [open, setOpen] = useState(false);
   if (!hint) {

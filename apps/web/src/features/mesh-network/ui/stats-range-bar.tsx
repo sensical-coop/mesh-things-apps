@@ -1,13 +1,6 @@
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@mtt/ui/vendor/shadcn/select";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ToolbarSelect } from "@/components/toolbar-select";
 import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
 import { useStatsRange } from "../use-stats-range";
@@ -24,28 +17,13 @@ export function StatsRangeBar({ description }: { description: string }): ReactEl
   return (
     <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
       <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
-      <Select
+      <ToolbarSelect
+        className="shrink-0"
+        label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
         items={MESH_STATS_RANGES.map((value) => ({ value, label: labels[value] }))}
         value={range}
-        onValueChange={(value) => void setRange(value)}
-      >
-        <SelectTrigger
-          size="sm"
-          className="shrink-0"
-          aria-label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false}>
-          <SelectGroup>
-            {MESH_STATS_RANGES.map((value) => (
-              <SelectItem key={value} value={value}>
-                {labels[value]}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+        onChange={(value) => void setRange(value)}
+      />
     </div>
   );
 }

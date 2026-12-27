@@ -1,4 +1,3 @@
-import { ExportFormat } from "@mtt/domain/export/status";
 import {
   RiAlertFill,
   RiCheckboxCircleFill,
@@ -11,6 +10,7 @@ import {
 } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { MessageDescriptor } from "react-intl";
+import { EXPORT_PAGE } from "@/features/export/model";
 import { meshDevicesSearch, MESH_DEVICES_ANCHOR } from "@/features/mesh/devices-link";
 import { MESH_STATUSES } from "@/features/mesh/model";
 import { MESH_PROBLEM_LOOK } from "@/features/mesh/problem-look";
@@ -88,16 +88,10 @@ export function issueTarget(issue: Issue) {
   switch (issue.kind) {
     case "noneLive":
       return meshTarget(issue.meshId, meshDevicesSearch({ radio: "silent" }), MESH_DEVICES_ANCHOR);
-    case "gatewaysDown":
-    case "wentQuiet":
-    case "mismatched":
-    case "offPreset":
-    case "blocked":
-      return meshTarget(issue.meshId, meshDevicesSearch({ problem: issue.kind }), MESH_DEVICES_ANCHOR);
     case "scheduledForDeletion":
       return meshTarget(issue.meshId, {});
     case "exportFailed":
-      return issue.format === ExportFormat.Parquet
+      return EXPORT_PAGE[issue.format] === "archive"
         ? { to: routes.archive, search: { mesh: issue.meshId } }
         : { to: routes.csvDownloads };
     case "deletionSoon":
@@ -106,5 +100,8 @@ export function issueTarget(issue: Issue) {
     case "sourceDisconnected":
     case "sourcePaused":
       return { to: routes.sources };
+    default:
+      // What is left is a problem the mesh page lists.
+      return meshTarget(issue.meshId, meshDevicesSearch({ problem: issue.kind }), MESH_DEVICES_ANCHOR);
   }
 }

@@ -59,7 +59,7 @@ export function MeshDetailHeader({
         title={title}
         badges={
           <>
-            {meshState && meshState.kind !== "hidden" ? <MeshStatusLabel status={meshState} /> : null}
+            {meshState ? <MeshStatusLabel status={meshState} /> : null}
             {mesh.data ? <AccessLabel isPublic={Boolean(mesh.data.is_public)} /> : null}
           </>
         }

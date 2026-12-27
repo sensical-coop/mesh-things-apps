@@ -6,5 +6,5 @@
     },
     "types": ["vite/client"]
   },
-  "include": ["src", "test", "vite.config.ts", "../../packages/ui/src/css-variables.d.ts"]
+  "include": ["src", "test", "scripts", "vite.config.ts", "../../packages/ui/src/css-variables.d.ts"]
 }

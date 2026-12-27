@@ -51,7 +51,6 @@ export function activeFilters(query: FilterQuery): Array<ListFilter> {
     .filter(isActive);
 }
 
-/** The query of `filters`, as the filter bar shows it. */
 export function filterQuery(filters: ReadonlyArray<ListFilter>): FilterQuery {
   return createFilterQuery(
     filters.map(({ field, operator, values }) =>

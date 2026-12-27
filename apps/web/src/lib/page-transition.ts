@@ -85,7 +85,6 @@ export function focusPage({ fromLocation, toLocation, pathChanged }: LocationCha
   target.focus({ preventScroll: true });
 }
 
-/** Changes a page's tab with its panel sliding towards the tab picked. */
 export function changeTab<T extends string>(tabs: ReadonlyArray<T>, from: T, to: T, change: () => void): void {
   const panel = document.querySelector("[data-page-tab]:not([hidden])");
   const scroller = panel?.closest("[data-page]");

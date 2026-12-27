@@ -2,8 +2,8 @@ import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { IntlProvider } from "react-intl";
 import { expect, test } from "vitest";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { loadMessages } from "@/lib/messages";
-import { useMeasurementName } from "@/pages/devices/detail/use-measurement-name";
 
 const MESSAGES = { en: await loadMessages("en"), es: await loadMessages("es") };
 

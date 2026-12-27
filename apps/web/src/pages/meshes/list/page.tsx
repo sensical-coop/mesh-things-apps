@@ -28,10 +28,10 @@ import type { MeshArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import {
   MESH_STATUSES,
   MESH_STATUS_KINDS,
-  MESH_STATUS_RANK,
   canEditMesh,
   meshSourceItems,
   meshSourceText,
@@ -48,7 +48,6 @@ import { useMeshStatus } from "@/features/mesh/use-mesh-status";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
-import { matchesFilters } from "@/lib/list-filter";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<Mesh>();
@@ -70,17 +69,19 @@ export function MeshesPage(): ReactElement {
   const sourceRows = useMemo(() => sources.data ?? [], [sources.data]);
 
   const ownerIds = useMemo(() => [...new Set(rows.map((row) => row.owner_id))], [rows]);
-  const specs = useMemo<Array<FilterSpec>>(
+  const specs = useMemo<Array<FilterSpec<Mesh>>>(
     () => [
       {
         key: "label",
         label: formatMessage({ id: "page.meshes.list.filters.label", defaultMessage: "Label" }),
         type: "text",
+        read: meshTitle,
       },
       {
         key: "channel_id",
         label: formatMessage({ id: "page.meshes.list.filters.channelId", defaultMessage: "Channel ID" }),
         type: "text",
+        read: (row) => row.channel_id,
       },
       ...(showSource
         ? [
@@ -88,6 +89,7 @@ export function MeshesPage(): ReactElement {
               key: "source",
               label: formatMessage({ id: "page.meshes.list.filters.source", defaultMessage: "Source" }),
               type: "select" as const,
+              read: (row: Mesh) => sourceSelectValue(row.source_id),
               options: meshSourceItems(sourceRows, formatMessage),
             },
           ]
@@ -96,6 +98,8 @@ export function MeshesPage(): ReactElement {
         key: "status",
         label: formatMessage({ id: "page.meshes.list.filters.status", defaultMessage: "Status" }),
         type: "select",
+        // A mesh whose status the API hides is none of them.
+        read: (row) => statusOf(row)?.kind ?? "",
         options: MESH_STATUS_KINDS.map((kind) => ({
           value: kind,
           label: formatMessage(MESH_STATUSES[kind].label),
@@ -105,6 +109,7 @@ export function MeshesPage(): ReactElement {
         key: "access",
         label: formatMessage({ id: "page.meshes.list.filters.access", defaultMessage: "Access" }),
         type: "select",
+        read: (row) => (row.is_public ? "public" : "private"),
         options: [
           {
             value: "public",
@@ -120,6 +125,7 @@ export function MeshesPage(): ReactElement {
         key: "devices",
         label: formatMessage({ id: "page.meshes.list.filters.devices", defaultMessage: "Devices" }),
         type: "select",
+        read: (row) => String(row.device_count > 0),
         options: [
           {
             value: "true",
@@ -137,6 +143,7 @@ export function MeshesPage(): ReactElement {
               key: "owner",
               label: formatMessage({ id: "page.meshes.list.filters.owner", defaultMessage: "Owner" }),
               type: "select" as const,
+              read: (row: Mesh) => row.owner_id,
               options: ownerIds.map((ownerId) => ({
                 value: ownerId,
                 label: ownerLabel(ownerId),
@@ -145,31 +152,10 @@ export function MeshesPage(): ReactElement {
           ]
         : []),
     ],
-    [formatMessage, showSource, showOwner, sourceRows, ownerIds, ownerLabel],
+    [formatMessage, showSource, showOwner, sourceRows, ownerIds, ownerLabel, statusOf],
   );
   const filters = useSmartFilters({ specs });
-  const shownRows = rows.filter((row) =>
-    matchesFilters((field) => {
-      switch (field) {
-        case "label":
-          return meshTitle(row);
-        case "channel_id":
-          return row.channel_id;
-        case "source":
-          return sourceSelectValue(row.source_id);
-        case "status":
-          return statusOf(row).kind;
-        case "access":
-          return row.is_public ? "public" : "private";
-        case "devices":
-          return String(row.device_count > 0);
-        case "owner":
-          return row.owner_id;
-        default:
-          return undefined;
-      }
-    }, filters.applied),
-  );
+  const shownRows = rows.filter(filters.matches);
 
   const columns = useMemo(
     () => [
@@ -206,14 +192,21 @@ export function MeshesPage(): ReactElement {
             }),
           ]
         : []),
-      col.accessor((row) => MESH_STATUS_RANK[statusOf(row).kind], {
-        id: "status",
-        // Ranked most urgent first, so the first click lists what needs attention on top.
-        header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
-        size: 220,
-        meta: { icon: RiPulseLine },
-        cell: (info) => <MeshStatusLabel status={statusOf(info.row.original)} />,
-      }),
+      col.accessor(
+        (row) => {
+          const status = statusOf(row);
+          // A mesh whose status the API hides sorts last.
+          return status ? MESH_STATUS_KINDS.indexOf(status.kind) : MESH_STATUS_KINDS.length;
+        },
+        {
+          id: "status",
+          // Ranked most urgent first, so the first click lists what needs attention on top.
+          header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
+          size: 220,
+          meta: { icon: RiPulseLine },
+          cell: (info) => <MeshStatusLabel status={statusOf(info.row.original)} />,
+        },
+      ),
       col.accessor("device_count", {
         id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
@@ -273,7 +266,7 @@ export function MeshesPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
+        title={formatMessage(CONSOLE_PAGES.meshes.title)}
         action={<CreateMeshFlow />}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >

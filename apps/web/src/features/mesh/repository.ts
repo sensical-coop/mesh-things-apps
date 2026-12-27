@@ -16,7 +16,6 @@ export const meshRepository = {
   update: getMeshesUpdateMutationOptions,
   destroy: getMeshesDestroyMutationOptions,
   devices: getMeshesDevicesListQueryOptions,
-  /** The devices of every mesh the caller owns. */
   ownDevices: () => getOwnersMeDevicesRetrieveQueryOptions({ owned: true }),
   protocols: getProtocolsListQueryOptions,
 };

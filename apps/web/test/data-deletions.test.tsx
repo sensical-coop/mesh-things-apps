@@ -6,7 +6,7 @@ import { beforeEach, expect, test } from "vitest";
 import { freezeDate } from "./clock.ts";
 import { MESH_ID, OTHER_MESH_ID, deletion, mesh, serveConsole } from "./fixtures-data.ts";
 import { superuserProfile } from "./fixtures.ts";
-import { renderApp } from "./render.tsx";
+import { renderApp, rowOf } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 beforeEach(() => freezeDate("2026-06-15T12:00:00Z"));
@@ -24,8 +24,6 @@ function serve(rows: Array<DataDeletion>) {
   );
   return asked;
 }
-
-const rowOf = (text: string) => screen.getByText(text).closest("tr") as HTMLElement;
 
 test("a pending deletion past its date is marked overdue; a future one is scheduled", async () => {
   serve([
@@ -56,7 +54,8 @@ test("a deletion that is done is never overdue, however old its date", async () 
 
   await userEvent.setup().click(await screen.findByRole("tab", { name: "Deleted" }));
 
-  const row = (await screen.findByText("Garden")).closest("tr") as HTMLElement;
+  await screen.findByText("Garden");
+  const row = rowOf(/Garden/);
   expect(within(row).getByText("Deleted")).toBeTruthy();
   expect(screen.queryByText("Overdue")).toBeNull();
 });
@@ -69,7 +68,7 @@ test("names the mesh while it exists and says 'Deleted mesh' once it is gone", a
   renderApp("/console/data-deletions");
 
   expect(await screen.findByText("Garden")).toBeTruthy();
-  expect(within(rowOf("Deleted mesh")).getByText(OTHER_MESH_ID.slice(0, 8))).toBeTruthy();
+  expect(within(rowOf(/Deleted mesh/)).getByText(OTHER_MESH_ID.slice(0, 8))).toBeTruthy();
 });
 
 test("the status filter asks the API for that status, and says so when nothing matches", async () => {

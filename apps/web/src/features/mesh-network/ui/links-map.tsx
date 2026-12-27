@@ -5,7 +5,7 @@ import type { FeatureCollection, Point } from "geojson";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useMapColors } from "@/components/map/map-colors";
-import { deviceTitle, isDeviceLive } from "@/features/device/model";
+import { deviceState, deviceTitle } from "@/features/device/model";
 import { ClusteredDeviceMap } from "@/features/device/ui/clustered-device-map";
 import { DeviceStatePin } from "@/features/device/ui/state-pin";
 import { snrStrength } from "../model";
@@ -168,7 +168,7 @@ export function LinksMap({
                     label={deviceTitle(device)}
                     deviceUuid={device.uuid}
                     gateway={device.is_gateway}
-                    live={isDeviceLive(device)}
+                    state={deviceState(device)}
                   />
                 </MarkerContent>
               </MapMarker>,

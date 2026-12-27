@@ -52,6 +52,11 @@ export function deviceLastSeen(device: Pick<DeviceRead, "last_seen" | "discovere
   return device.last_seen ?? device.discovered_at ?? null;
 }
 
+/** `deviceLastSeen` in milliseconds, 0 when never heard, to sort and compare by. */
+export function deviceHeardAt(device: Pick<DeviceRead, "last_seen" | "discovered_at">): number {
+  return Date.parse(deviceLastSeen(device) ?? "") || 0;
+}
+
 /** The latest any of these devices was heard, or null when none has been. */
 export function lastHeard(devices: Array<Pick<DeviceRead, "last_seen" | "discovered_at">>): string | null {
   return devices.map(deviceLastSeen).reduce((latest, seen) => {
@@ -64,35 +69,45 @@ type Heard = Pick<DeviceRead, "last_seen" | "discovered_at" | "publish_interval_
 export const RADIO_FILTERS = ["all", "live", "silent"] as const;
 export type RadioFilter = (typeof RADIO_FILTERS)[number];
 
-/** A list of devices split by radio state, each the rows that filter shows. */
-export function byRadioState<T extends { live: boolean }>(rows: Array<T>): Record<RadioFilter, Array<T>> {
-  return { all: rows, live: rows.filter((row) => row.live), silent: rows.filter((row) => !row.live) };
-}
-
-/** Heard within its expected publish interval: the opposite of the Silent badge. */
-export function isDeviceLive(device: Heard, now = Date.now()): boolean {
-  return !isSilent(deviceLastSeen(device), device.publish_interval_seconds, now);
+/** A list of devices split by radio state, each the rows that filter shows. Blocked ones are in `all` only. */
+export function byRadioState<T extends { state: DeviceState }>(rows: Array<T>): Record<RadioFilter, Array<T>> {
+  return {
+    all: rows,
+    live: rows.filter((row) => row.state === "live"),
+    silent: rows.filter((row) => row.state === "silent"),
+  };
 }
 
 export type DeviceState = "live" | "silent" | "blocked";
 
-/** Blocked devices are silent on purpose, so they count on neither side. */
-export function deviceState(device: Heard & Pick<DeviceRead, "is_allowed">, now: number): DeviceState {
+/** Heard within its expected publish interval, or silent past it. Blocked devices are silent on purpose, so they count on neither side. */
+export function deviceState(device: Heard & Pick<DeviceRead, "is_allowed">, now = Date.now()): DeviceState {
   if (!device.is_allowed) {
     return "blocked";
   }
-  return isDeviceLive(device, now) ? "live" : "silent";
+  return heardState(deviceLastSeen(device), device.publish_interval_seconds, now);
 }
 
-/** The silent ones first, then the live; each from the most recently heard, so a fresh silence tops the list. */
-export function silentFirst<T extends Heard>(devices: Array<T>, now: number): Array<T> {
+/** The state of anything that should be heard every `intervalSeconds`. */
+export function heardState(
+  lastSeen: string | null,
+  intervalSeconds: number | null | undefined,
+  now = Date.now(),
+): "live" | "silent" {
+  return isSilent(lastSeen, intervalSeconds, now) ? "silent" : "live";
+}
+
+/** The order devices are listed and sorted in by state. */
+export const STATE_ORDER: Record<DeviceState, number> = { silent: 0, live: 1, blocked: 2 };
+
+/** The silent ones first, then the live, then the blocked; each from the most recently heard, so a fresh silence tops the list. */
+export function silentFirst<T extends Heard & Pick<DeviceRead, "is_allowed">>(
+  devices: Array<T>,
+  now: number,
+): Array<T> {
   return devices
-    .map((device) => ({
-      device,
-      live: Number(isDeviceLive(device, now)),
-      heard: Date.parse(deviceLastSeen(device) ?? "") || 0,
-    }))
-    .sort((a, b) => a.live - b.live || b.heard - a.heard)
+    .map((device) => ({ device, order: STATE_ORDER[deviceState(device, now)], heard: deviceHeardAt(device) }))
+    .sort((a, b) => a.order - b.order || b.heard - a.heard)
     .map(({ device }) => device);
 }
 
@@ -107,6 +122,11 @@ export function devicePosition(device: Pick<DeviceRead, "latitude" | "longitude"
     return null;
   }
   return [longitude, latitude];
+}
+
+/** What a telemetry variant is called; its payload kind when the catalog gives no name. */
+export function variantTitle(variant: Pick<TelemetryVariantRead, "name" | "payload_kind">): string {
+  return variant.name ?? variant.payload_kind;
 }
 
 /** How often a device reads a variant: its own setting, else the variant's default. */

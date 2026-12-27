@@ -14,7 +14,6 @@ export function orderedSteps<S extends { order: number }>(steps: ReadonlyArray<S
   return [...steps].sort((a, b) => a.order - b.order);
 }
 
-/** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: {
   steps: ReadonlyArray<{ order: number; outputs: Record<string, string> }>;
 }): Array<string> {

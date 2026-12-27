@@ -115,15 +115,13 @@ test("negating a filter that has no opposite leaves it as it was", async () => {
   expect(asked.at(-1)?.search).toBe("roof");
 });
 
-test("a page of someone else's devices keeps the columns of the others", async () => {
+test("a page of someone else's devices keeps the owner and the row selection", async () => {
   const stranger = mesh({ id: OTHER_MESH_ID, owner_id: STRANGER_ID, is_public: true });
   servePages(() => [node(1, { mesh_id: OTHER_MESH_ID })], [mesh(), stranger]);
   renderApp("/console/devices");
 
   expect(await screen.findByText("Node 1")).toBeTruthy();
-  for (const name of ["Owner", "Access"]) {
-    expect(await screen.findByRole("columnheader", { name })).toBeTruthy();
-  }
+  expect(await screen.findByRole("columnheader", { name: "Owner" })).toBeTruthy();
   expect(screen.getByRole("checkbox", { name: "Select Node 1" }).getAttribute("aria-disabled")).toBe("true");
 });
 

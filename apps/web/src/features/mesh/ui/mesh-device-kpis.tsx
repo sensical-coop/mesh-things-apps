@@ -5,7 +5,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
-import { deviceLastSeen, isDeviceLive } from "@/features/device/model";
+import { deviceHeardAt, deviceState } from "@/features/device/model";
 import type { MeshAttention } from "../model";
 import { useMeshProblemLabels } from "../problem-look";
 
@@ -21,7 +21,8 @@ export type MeshDeviceKpisProps = {
 export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const problemLabels = useMeshProblemLabels();
-  const silent = devices?.filter((device) => !isDeviceLive(device, now));
+  const live = devices?.filter((device) => deviceState(device, now) === "live");
+  const silent = devices?.filter((device) => deviceState(device, now) === "silent");
   const dayAgo = now - DAY_MS;
   const count = (list: Array<DeviceRead> | undefined) => list && formatNumber(list.length);
 
@@ -31,7 +32,7 @@ export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps)
         className={kpiPlateClass}
         icon={RiPulseLine}
         label={formatMessage({ id: "page.meshes.detail.devices.kpi.live", defaultMessage: "Live" })}
-        value={devices && silent && formatNumber(devices.length - silent.length)}
+        value={count(live)}
         hint={
           devices &&
           formatMessage(
@@ -56,7 +57,7 @@ export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps)
               defaultMessage: "{count, plural, =0 {none for over a day} other {# for over a day}}",
             },
             // Never heard counts as over a day.
-            { count: silent.filter((device) => !(Date.parse(deviceLastSeen(device) ?? "") >= dayAgo)).length },
+            { count: silent.filter((device) => !(deviceHeardAt(device) >= dayAgo)).length },
           )
         }
       />
@@ -72,7 +73,7 @@ export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps)
               id: "page.meshes.detail.devices.kpi.gatewaysHint",
               defaultMessage: "of {total, plural, one {# gateway} other {# gateways}}",
             },
-            { total: devices.filter((device) => device.is_gateway).length },
+            { total: devices.filter((device) => device.is_gateway && device.is_allowed).length },
           )
         }
       />

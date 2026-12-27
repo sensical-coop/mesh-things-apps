@@ -9,25 +9,27 @@ const ORDERINGS: Partial<Record<string, "name" | "last_seen">> = { device: "name
 
 const BOOLEAN_OPERATORS = ["is", "is_not"];
 
-/** The operators the API can answer for each filter of the devices list. */
-export const DEVICE_LIST_OPERATORS: Partial<Record<string, ReadonlyArray<string>>> = {
-  label: ["contains"],
-  mesh_id: ["is", "is_not", "is_any_of", "is_none_of"],
-  is_gateway: BOOLEAN_OPERATORS,
-  is_allowed: BOOLEAN_OPERATORS,
-  has_postprocessing: BOOLEAN_OPERATORS,
-  archive_enabled: BOOLEAN_OPERATORS,
-  telemetry_variant: ["has_any_of", "has_all_of", "has_none_of"],
-};
-
-function filterParams(filter: ListFilter): DevicesListParams {
-  const { field, operator, values } = filter;
-  switch (field) {
-    case "label":
-      return { search: values.join("|") };
-    case "mesh_id":
-      return operator === "is_not" || operator === "is_none_of" ? { mesh_id__not_in: values } : { mesh_id__in: values };
-    case "telemetry_variant":
+/** Each filter of the devices list: the operators the API can answer, and the request parameters one sets. */
+const DEVICE_FILTERS: Record<
+  string,
+  { operators: ReadonlyArray<string>; params: (filter: ListFilter) => DevicesListParams }
+> = {
+  label: { operators: ["contains"], params: ({ values }) => ({ search: values.join("|") }) },
+  mesh_id: {
+    operators: ["is", "is_not", "is_any_of", "is_none_of"],
+    params: ({ operator, values }) =>
+      operator === "is_not" || operator === "is_none_of" ? { mesh_id__not_in: values } : { mesh_id__in: values },
+  },
+  is_gateway: { operators: BOOLEAN_OPERATORS, params: (filter) => ({ is_gateway: booleanFilter(filter) }) },
+  is_allowed: { operators: BOOLEAN_OPERATORS, params: (filter) => ({ is_allowed: booleanFilter(filter) }) },
+  has_postprocessing: {
+    operators: BOOLEAN_OPERATORS,
+    params: (filter) => ({ has_postprocessing: booleanFilter(filter) }),
+  },
+  archive_enabled: { operators: BOOLEAN_OPERATORS, params: (filter) => ({ archive_enabled: booleanFilter(filter) }) },
+  telemetry_variant: {
+    operators: ["has_any_of", "has_all_of", "has_none_of"],
+    params: ({ operator, values }) => {
       switch (operator) {
         case "has_all_of":
           return { telemetry_variant__all: values };
@@ -36,24 +38,21 @@ function filterParams(filter: ListFilter): DevicesListParams {
         default:
           return { telemetry_variant: values };
       }
-    case "is_gateway":
-    case "is_allowed":
-    case "has_postprocessing":
-    case "archive_enabled":
-      return { [field]: booleanFilter(filter) };
-    default:
-      return {};
-  }
-}
+    },
+  },
+};
 
-/** The request for one page of the devices table, from its filters, sort and page. */
+export const DEVICE_LIST_OPERATORS = Object.fromEntries(
+  Object.entries(DEVICE_FILTERS).map(([field, { operators }]) => [field, operators]),
+);
+
 export function deviceListParams(
   filters: ReadonlyArray<ListFilter>,
   { sorting, pageIndex }: Pick<TableView, "sorting" | "pageIndex">,
 ): DevicesListParams & { limit: number } {
   const params: DevicesListParams & { limit: number } = { limit: PAGE_SIZE, offset: pageIndex * PAGE_SIZE };
   for (const filter of filters) {
-    Object.assign(params, filterParams(filter));
+    Object.assign(params, DEVICE_FILTERS[filter.field]?.params(filter));
   }
   const [sort] = sorting;
   const ordering = sort && ORDERINGS[sort.id];

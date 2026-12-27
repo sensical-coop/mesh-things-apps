@@ -5,19 +5,9 @@ export type ListFilter = {
   values: Array<string>;
 };
 
-/** Whether a row passes every filter. `get` reads a field: one value, or many for a multi-valued one. */
-export function matchesFilters(
-  get: (field: string) => string | ReadonlyArray<string> | undefined,
-  filters: ReadonlyArray<ListFilter>,
-): boolean {
-  return filters.every((filter) => {
-    const value = get(filter.field);
-    // A field this list doesn't have narrows nothing.
-    if (value === undefined) {
-      return true;
-    }
-    return typeof value === "string" ? matchCell(value, filter) : matchList(value, filter);
-  });
+/** Whether what a row holds for a filter's field passes it: one value, or many for a multi-valued field. */
+export function matchesFilter(value: string | ReadonlyArray<string>, filter: ListFilter): boolean {
+  return typeof value === "string" ? matchCell(value, filter) : matchList(value, filter);
 }
 
 /** A yes/no filter reduced to the boolean the API takes, or undefined when it doesn't narrow. */

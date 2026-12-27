@@ -12,6 +12,7 @@ import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
 import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
@@ -117,7 +118,7 @@ export function OperatorRequestsPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.operatorRequests.title", defaultMessage: "Operator requests" })}
+        title={formatMessage(CONSOLE_PAGES.operatorRequests.title)}
         description={formatMessage({
           id: "page.operatorRequests.panel.description",
           defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",

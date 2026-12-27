@@ -7,9 +7,9 @@ import { useIntl } from "react-intl";
 import { DataTable } from "@/components/data-table";
 import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatsSection } from "@/components/stats-section";
+import { STATE_ORDER } from "@/features/device/model";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceRadioFilter } from "@/features/device/ui/radio-filter";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -43,28 +43,28 @@ export function MeshDevicesTab({
   ownerId: string | undefined;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { filters, radio, setRadio, ranked, byRadio } = view;
+  const { filters, radio, setRadio, byRadio } = view;
   const [settingsDevice, setSettingsDevice] = useState<DeviceRead | null>(null);
-  const bulkAllow = useBulkAllow(() => canEdit);
   const ownerOf = useCallback(() => ownerId, [ownerId]);
+  const bulkAllow = useBulkAllow<MeshDeviceRow>(ownerOf);
   const shared = useDeviceColumns<MeshDeviceRow>({ sortable: true, ownerOf, onSettings: setSettingsDevice });
-  const showAccess = ranked.some((row) => !row.is_allowed);
   const columns = useMemo(
     () => [
       shared.device,
       shared.role,
       shared.firmware,
-      col.accessor("live", {
+      col.accessor((row) => STATE_ORDER[row.state], {
+        // The column's saved width is stored under this id.
+        id: "live",
         header: formatMessage({ id: "page.devices.list.columns.status", defaultMessage: "Status" }),
         size: 120,
         meta: { icon: RiPulseLine },
-        cell: (info) => <LiveLabel live={info.getValue()} />,
+        cell: ({ row }) => <LiveLabel state={row.original.state} />,
       }),
       shared.lastSeen,
-      ...(showAccess ? [shared.access] : []),
       shared.actions("actions"),
     ],
-    [formatMessage, shared, showAccess],
+    [formatMessage, shared],
   );
   return (
     <>
@@ -79,13 +79,7 @@ export function MeshDevicesTab({
               <>
                 <SmartFilterToolbar filters={filters} />
                 <DeviceRadioFilter
-                  counts={
-                    devices.data && {
-                      all: byRadio.all.length,
-                      live: byRadio.live.length,
-                      silent: byRadio.silent.length,
-                    }
-                  }
+                  byRadio={devices.data && byRadio}
                   value={radio}
                   onChange={(next) => void setRadio(next)}
                 />
@@ -93,12 +87,14 @@ export function MeshDevicesTab({
             ) : undefined
           }
         >
-          <LoadError query={devices} className="px-5 py-4">
-            {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
-          </LoadError>
-          {hasDevices ? (
+          {devices.data?.length !== 0 ? (
             <DataTable
               id="mesh-devices"
+              query={devices}
+              loadError={formatMessage({
+                id: "page.devices.list.inventory.error",
+                defaultMessage: "Devices didn't load.",
+              })}
               data={devices.data && byRadio[radio]}
               columns={columns}
               getRowId={(row) => row.uuid}

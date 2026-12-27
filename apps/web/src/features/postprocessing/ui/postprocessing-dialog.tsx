@@ -17,6 +17,7 @@ import { newestFirst, versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -43,6 +44,7 @@ export function PostprocessingDialog({
   onClose,
 }: PostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
   const [blueprintId, setBlueprintId] = useState(postprocessing?.blueprint_id ?? "");
   const [versionNumber, setVersionNumber] = useState<number | null>(postprocessing?.blueprint_version ?? null);
   const [bindings, setBindings] = useState<Record<string, string>>(() => ({ ...postprocessing?.input_bindings }));
@@ -252,7 +254,7 @@ export function PostprocessingDialog({
                     value: UNBOUND,
                     label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }),
                   },
-                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row) })),
+                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row, measurementName) })),
                 ]}
                 onValueChange={(value) =>
                   setBindings((current) => ({ ...current, [input.slot]: value === UNBOUND ? "" : value }))

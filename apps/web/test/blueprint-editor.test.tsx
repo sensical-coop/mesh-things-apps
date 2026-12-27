@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { OTHER_OWNER_ID, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, record, server } from "./server.ts";
+import { API, problem, record, server } from "./server.ts";
 
 const ME = ownerProfile();
 const BLUEPRINT_ID = "70000000-0000-4000-8000-000000000001";
@@ -308,4 +308,19 @@ test("someone else's public blueprint cannot get a new version", async () => {
   expect(await screen.findByRole("heading", { name: "Doubler" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "New version" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Actions for Doubler" })).toBeNull();
+});
+
+test("deleting a blueprint that devices still run says it is in use", async () => {
+  const row = blueprint();
+  serve({ stored: [row] });
+  record("delete", `/postprocessing-blueprints/${row.id}`, () => problem(409));
+  renderApp(`/console/blueprints/${row.id}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: /^Actions for / }));
+  await user.click(await screen.findByRole("menuitem", { name: "Delete blueprint" }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: "Delete blueprint" }));
+
+  expect(await within(dialog).findByText(/Devices still run a version of this blueprint/)).toBeTruthy();
 });

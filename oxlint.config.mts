@@ -388,9 +388,7 @@ export default defineConfig({
     { files: ["packages/contracts/src/**/*.ts"], rules: restrictImports([onlyItself("contracts")]) },
     {
       files: ["packages/features/src/**/*.{ts,tsx}"],
-      excludeFiles: ["packages/features/src/*/repository.ts"],
       rules: restrictImports([...everywhere, featuresPackage]),
     },
-    { files: ["packages/features/src/*/repository.ts"], rules: restrictImports([classJoin, featuresPackage]) },
   ],
 });

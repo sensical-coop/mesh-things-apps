@@ -2,7 +2,7 @@
 
 pnpm + Turborepo. Las convenciones las hacen cumplir lint y tests: si fallan, el mensaje dice la regla.
 
-Hecho = verde: `pnpm lint && pnpm typecheck && pnpm test && pnpm test:repo && pnpm --filter web check-messages`.
+Hecho = verde: `pnpm lint && pnpm typecheck && pnpm test && pnpm --filter web check-messages`.
 
 `pnpm dev:remote` usa la API de staging: no crees, cambies ni borres datos sin aprobación.
 

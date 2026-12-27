@@ -29,6 +29,7 @@ test("channels group under their variant, named from the catalog, in API order",
       { id: "env", name: "Environment", payload_kind: "telemetry:environment_metrics" },
       { id: "dev", name: null, payload_kind: "telemetry:device_metrics" },
     ],
+    (channel) => channel,
   );
   assert.deepEqual(
     groups.map((group) => [group.title, group.channels.map((channel) => channel.channel)]),
@@ -47,6 +48,7 @@ test("quality channels are left out, and a variant missing from the catalog has 
       measurement("d", "derived", "derived.dew_point", "computed"),
     ],
     [],
+    (channel) => channel,
   );
   assert.equal(groups.length, 1);
   assert.equal(groups[0]?.title, undefined);

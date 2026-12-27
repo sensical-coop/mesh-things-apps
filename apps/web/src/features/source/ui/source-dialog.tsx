@@ -2,8 +2,7 @@ import { SourceCreateRequest, SourceUpdateRequest } from "@mtt/contracts";
 import type { SourceRead } from "@mtt/contracts";
 import { validateSource } from "@mtt/domain/source/Source";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -212,16 +211,12 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
             </FormField>
           </div>
           {editing ? (
-            <Field orientation="horizontal">
-              <Checkbox
-                id="source-keep-password"
-                checked={keepPassword}
-                onCheckedChange={(checked) => setKeepPassword(checked)}
-              />
-              <FieldLabel htmlFor="source-keep-password" className="text-body-regular text-text-primary">
-                {formatMessage({ id: "feature.source.dialog.keepPassword", defaultMessage: "Keep password as is" })}
-              </FieldLabel>
-            </Field>
+            <FormCheckbox
+              id="source-keep-password"
+              checked={keepPassword}
+              onCheckedChange={setKeepPassword}
+              label={formatMessage({ id: "feature.source.dialog.keepPassword", defaultMessage: "Keep password as is" })}
+            />
           ) : null}
           <FormField
             id="source-qos"

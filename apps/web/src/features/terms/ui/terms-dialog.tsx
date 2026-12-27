@@ -25,7 +25,6 @@ export type TermsDialogProps = {
   acceptLabel?: string;
   /** While the caller saves the acceptance (renewals). */
   pending?: boolean;
-  /** Why the caller's save failed, if it did. */
   error?: string | null;
 };
 

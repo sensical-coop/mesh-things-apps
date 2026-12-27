@@ -23,6 +23,7 @@ import { RowLink } from "@/components/row-link";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 import { routes } from "@/router";
 
@@ -103,7 +104,7 @@ export function BlueprintsPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.blueprints.list.title", defaultMessage: "Blueprints" })}
+        title={formatMessage(CONSOLE_PAGES.blueprints.title)}
         description={formatMessage({
           id: "page.blueprints.list.panel.description",
           defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",

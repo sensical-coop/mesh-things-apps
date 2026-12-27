@@ -1,10 +1,9 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { FormCheckbox } from "@/components/form/form-checkbox";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { deviceTitle } from "@/features/device/model";
 import { meshTitle } from "@/features/mesh/model";
@@ -77,25 +76,26 @@ export function SinkMeshDevices({
             </p>
           ) : null}
           {devices.data?.map((device) => (
-            <Field key={device.uuid} orientation="horizontal">
-              <Checkbox
-                id={`sink-device-${device.uuid}`}
-                checked={whole || picked.has(device.uuid)}
-                disabled={whole}
-                onCheckedChange={(checked) => onPick(device, checked)}
-              />
-              <FieldLabel htmlFor={`sink-device-${device.uuid}`} className="text-body-regular text-text-primary">
-                {deviceTitle(device)}
-                {whole ? (
-                  <span className="text-caption-1-regular text-text-tertiary">
-                    {formatMessage({
-                      id: "feature.sink.dialog.includedWithMesh",
-                      defaultMessage: "included with the mesh",
-                    })}
-                  </span>
-                ) : null}
-              </FieldLabel>
-            </Field>
+            <FormCheckbox
+              key={device.uuid}
+              id={`sink-device-${device.uuid}`}
+              checked={whole || picked.has(device.uuid)}
+              disabled={whole}
+              onCheckedChange={(checked) => onPick(device, checked)}
+              label={
+                <>
+                  {deviceTitle(device)}
+                  {whole ? (
+                    <span className="text-caption-1-regular text-text-tertiary">
+                      {formatMessage({
+                        id: "feature.sink.dialog.includedWithMesh",
+                        defaultMessage: "included with the mesh",
+                      })}
+                    </span>
+                  ) : null}
+                </>
+              }
+            />
           ))}
         </div>
       ) : null}

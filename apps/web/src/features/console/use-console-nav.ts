@@ -14,9 +14,10 @@ import {
 import type { RemixiconComponentType } from "@remixicon/react";
 import { useIntl } from "react-intl";
 import { useSuperuserCounts } from "@/features/attention/use-superuser-counts";
-import { canDecideOperatorRequests, canSeeDataDeletions, isOperator } from "@/features/auth/principal";
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
+import { CONSOLE_PAGES } from "./pages";
+import type { ConsolePage, ConsolePageKey } from "./pages";
 
 type ConsoleNavItem = {
   to: string;
@@ -33,6 +34,21 @@ export type ConsoleNavSection = {
   items: Array<ConsoleNavItem>;
 };
 
+// Profile has no link in the rail (the account menu opens it), so it has no icon either.
+const ICONS: Record<Exclude<ConsolePageKey, "profile">, RemixiconComponentType> = {
+  home: RiHome5Line,
+  meshes: RiNodeTree,
+  devices: RiRouterLine,
+  alarms: RiAlarmWarningLine,
+  blueprints: RiFlowChart,
+  csvDownloads: RiDownload2Line,
+  archive: RiArchive2Line,
+  sources: RiLoginBoxLine,
+  sinks: RiLogoutBoxRLine,
+  operatorRequests: RiUserStarLine,
+  dataDeletions: RiDeleteBin6Line,
+};
+
 /** Whether `pathname` is a nav page or a record under it. Every page is under the home, so that one only matches itself. */
 export function isOnPage(to: string, pathname: string): boolean {
   return pathname === to || (to !== routes.console && pathname.startsWith(`${to}/`));
@@ -44,108 +60,45 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
   const { me } = useMe();
   const { pendingRequests, overdueDeletions } = useSuperuserCounts();
 
-  return [
-    {
-      items: [
-        {
-          to: routes.console,
-          title: formatMessage({ id: "console.nav.home", defaultMessage: "Home" }),
-          icon: RiHome5Line,
-        },
-        {
-          to: routes.meshes,
-          title: formatMessage({ id: "console.footer.meshes", defaultMessage: "Meshes" }),
-          icon: RiNodeTree,
-        },
-        {
-          to: routes.devices,
-          title: formatMessage({ id: "console.footer.devices", defaultMessage: "Devices" }),
-          icon: RiRouterLine,
-        },
-      ],
+  const counts: Partial<Record<ConsolePageKey, Pick<ConsoleNavItem, "count" | "countLabel">>> = {
+    operatorRequests: {
+      count: pendingRequests,
+      countLabel: formatMessage(
+        { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
+        { count: pendingRequests },
+      ),
     },
+    dataDeletions: {
+      count: overdueDeletions,
+      countLabel: formatMessage(
+        { id: "console.header.dataDeletionsCount", defaultMessage: "{count} overdue" },
+        { count: overdueDeletions },
+      ),
+    },
+  };
+  const items = (keys: Array<keyof typeof ICONS>): Array<ConsoleNavItem> =>
+    keys
+      .filter((key) => (CONSOLE_PAGES[key] as ConsolePage).allow?.(me) ?? true)
+      .map((key) => ({
+        to: CONSOLE_PAGES[key].to,
+        title: formatMessage(CONSOLE_PAGES[key].title),
+        icon: ICONS[key],
+        ...counts[key],
+      }));
+
+  return [
+    { items: items(["home", "meshes", "devices"]) },
     {
       label: formatMessage({ id: "console.header.automation", defaultMessage: "Automation" }),
-      items: [
-        {
-          to: routes.alarms,
-          title: formatMessage({ id: "console.footer.alarms", defaultMessage: "Alarms" }),
-          icon: RiAlarmWarningLine,
-        },
-        {
-          to: routes.blueprints,
-          title: formatMessage({ id: "console.footer.blueprints", defaultMessage: "Blueprints" }),
-          icon: RiFlowChart,
-        },
-      ],
+      items: items(["alarms", "blueprints"]),
     },
     {
       label: formatMessage({ id: "console.header.data", defaultMessage: "Data" }),
-      items: [
-        {
-          to: routes.csvDownloads,
-          title: formatMessage({ id: "console.header.data.csvDownloads", defaultMessage: "CSV downloads" }),
-          icon: RiDownload2Line,
-        },
-        ...(isOperator(me)
-          ? [
-              {
-                to: routes.archive,
-                title: formatMessage({ id: "console.header.data.archive", defaultMessage: "Archive" }),
-                icon: RiArchive2Line,
-              },
-              {
-                to: routes.sources,
-                title: formatMessage({ id: "console.footer.sources", defaultMessage: "Sources" }),
-                icon: RiLoginBoxLine,
-              },
-              {
-                to: routes.sinks,
-                title: formatMessage({ id: "console.header.data.sinks", defaultMessage: "Sinks" }),
-                icon: RiLogoutBoxRLine,
-              },
-            ]
-          : []),
-      ],
+      items: items(["csvDownloads", "archive", "sources", "sinks"]),
     },
     {
       label: formatMessage({ id: "console.header.management", defaultMessage: "Management" }),
-      items: [
-        ...(canDecideOperatorRequests(me)
-          ? [
-              {
-                to: routes.operatorRequests,
-                title: formatMessage({
-                  id: "console.header.management.operatorRequests",
-                  defaultMessage: "Operator requests",
-                }),
-                icon: RiUserStarLine,
-                count: pendingRequests,
-                countLabel: formatMessage(
-                  { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
-                  { count: pendingRequests },
-                ),
-              },
-            ]
-          : []),
-        ...(canSeeDataDeletions(me)
-          ? [
-              {
-                to: routes.dataDeletions,
-                title: formatMessage({
-                  id: "console.header.management.dataDeletions",
-                  defaultMessage: "Scheduled deletions",
-                }),
-                icon: RiDeleteBin6Line,
-                count: overdueDeletions,
-                countLabel: formatMessage(
-                  { id: "console.header.dataDeletionsCount", defaultMessage: "{count} overdue" },
-                  { count: overdueDeletions },
-                ),
-              },
-            ]
-          : []),
-      ],
+      items: items(["operatorRequests", "dataDeletions"]),
     },
   ].filter((section) => section.items.length > 0);
 }

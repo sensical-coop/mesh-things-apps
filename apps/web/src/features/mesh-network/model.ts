@@ -12,7 +12,6 @@ export const RANGE_MS: Record<MeshStatsRange, number> = {
   "30d": 30 * DAY_MS,
 };
 
-/** The backend's name for the channel-utilization airtime series. */
 export const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
 /** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
@@ -136,7 +135,6 @@ export type LinkPair = {
   lastSeen: string;
 };
 
-/** Folds another directional link of the same pair of nodes into `entry`. */
 function absorb(
   entry: { sources: Array<RfLink["source"]>; distanceKm: number | null; lastSeen: string },
   link: RfLink,
@@ -268,7 +266,6 @@ export const UNKNOWN_NODE = 0xff_ff_ff_ff;
 
 type TracerouteSummary = {
   total: number;
-  /** Routes that reached their target. */
   complete: number;
   /** Hops of the middle complete route, or null when none completed. */
   medianHops: number | null;

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { activeFilters, filterQuery, formatUrlFilter, parseAsUrlFilter } from "@/lib/filter-url";
 import type { UrlFilter } from "@/lib/filter-url";
+import { matchesFilter } from "@/lib/list-filter";
 import type { ListFilter } from "@/lib/list-filter";
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -16,39 +17,42 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export type FilterSpec = Omit<FilterField, "id" | "type" | "operators"> & {
+/** A filter of a list: its bar field, and for a list filtered here, what it reads off a row (many values for a multi-valued field). */
+export type FilterSpec<Row = never> = Omit<FilterField, "id" | "type" | "operators"> & {
   key: string;
+  read?: (row: Row) => string | ReadonlyArray<string>;
   /** Where the URL keeps it, when not under its `key`. */
   urlKey?: string;
   type: FilterValueType;
 };
 
-export type SmartFilters = {
+export type SmartFilters<Row = never> = {
   fields: Array<FilterField>;
   query: FilterQuery;
   /** Whether what the bar shows narrows the list. */
   active: boolean;
   onChange: (next: FilterQuery) => void;
-  /** Replaces every filter with these. */
   show: (filters: ReadonlyArray<ListFilter>) => void;
+  /** Whether a row passes the filters applied; for a list whose specs have `read`. */
+  matches: (row: Row) => boolean;
   /** The filters to apply, once typing pauses. */
   applied: Array<ListFilter>;
   /** Changes with `applied`: what a table goes back to its first page on. */
   appliedKey: string;
 };
 
-export function useSmartFilters({
+export function useSmartFilters<Row = never>({
   specs,
   operators: supported,
 }: {
-  specs: Array<FilterSpec>;
+  specs: Array<FilterSpec<Row>>;
   /** The operators the list understands for a field, by its key, when not all of its type's. */
   operators?: Partial<Record<string, ReadonlyArray<string>>>;
-}): SmartFilters {
+}): SmartFilters<Row> {
   const operatorLabels = useTranslatedFilterOperatorLabels();
   const fields = useMemo(() => {
     const byType = createFilterOperators(operatorLabels);
-    return specs.map(({ urlKey: _urlKey, key, ...field }) => ({
+    return specs.map(({ urlKey: _urlKey, read: _read, key, ...field }) => ({
       ...field,
       id: key,
       operators: byType[field.type].filter(({ value }) => supported?.[key]?.includes(value) ?? true),
@@ -110,12 +114,20 @@ export function useSmartFilters({
   const appliedKey = useDebouncedValue(JSON.stringify(active), 400);
   const applied = useMemo(() => JSON.parse(appliedKey) as Array<ListFilter>, [appliedKey]);
 
+  const matches = (row: Row) =>
+    applied.every((filter) => {
+      // The filters lag the specs by the typing pause, so one can outlive its spec: it narrows nothing.
+      const read = specs.find(({ key }) => key === filter.field)?.read;
+      return !read || matchesFilter(read(row), filter);
+    });
+
   return {
     fields,
     query,
     active: active.length > 0,
     onChange,
     show: (filters) => onChange(filterQuery(filters)),
+    matches,
     applied,
     appliedKey,
   };

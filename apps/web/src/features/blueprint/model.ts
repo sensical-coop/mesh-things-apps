@@ -20,7 +20,6 @@ export function newestFirst<V extends { number: number }>(versions: ReadonlyArra
   return [...versions].sort((a, b) => b.number - a.number);
 }
 
-/** The fields of a blueprint's own form: name, description and visibility. */
 export function blueprintMeta(form: FormData): { name: string; description: string | null; is_public: boolean } {
   return {
     name: String(form.get("name") ?? "").trim(),
@@ -58,14 +57,13 @@ export function valueMap(value: unknown): Record<string, unknown> {
   return { ...value };
 }
 
-/** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): Array<string> {
   return outputFieldsOf({
     steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })),
   });
 }
 
-/** One slot of a version being edited. `id` only keys the row in the form. */
+/** `id` only keys the row in the form. */
 type SlotDraft = { id: string; slot: string; defaultChannel: string };
 
 /** One step being edited. Params hold the text typed; see `parseParam`. */
@@ -90,7 +88,6 @@ export function emptyDraft(): BlueprintDraft {
   return { slots: [], steps: [], notes: "" };
 }
 
-/** A version as an editable draft, to start the next one from. */
 export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "steps">): BlueprintDraft {
   return {
     slots: version.inputs.map((input) => ({

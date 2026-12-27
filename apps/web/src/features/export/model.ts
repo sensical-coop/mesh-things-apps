@@ -1,5 +1,6 @@
 import type { Export, ExportRequest } from "@mtt/contracts";
 import { daysInRange, isActive } from "@mtt/domain/export/Export";
+import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { shiftDay, utcToday } from "@/lib/time";
 
 export type ExportRange = { start: string; stop: string };
@@ -25,6 +26,21 @@ export function requestOf(row: Pick<Export, "format" | "start" | "stop" | "node_
 /** The API builds one download per owner at a time, so while any is building another can't be asked for. */
 export function hasActiveExport(rows: ReadonlyArray<Pick<Export, "status">> | undefined): boolean {
   return rows?.some((row) => isActive(row.status)) ?? false;
+}
+
+export const EXPORT_PAGE: Record<ExportFormat, "archive" | "csvDownloads"> = {
+  [ExportFormat.Csv]: "csvDownloads",
+  [ExportFormat.Parquet]: "archive",
+};
+
+export function offersOf(row: Pick<Export, "status" | "url">) {
+  return {
+    progress: row.status === ExportStatus.Running,
+    download: row.status === ExportStatus.Ready && !!row.url,
+    requestAgain: row.status === ExportStatus.Expired || row.status === ExportStatus.Failed,
+    error: row.status === ExportStatus.Failed,
+    anotherInterval: !isActive(row.status),
+  };
 }
 
 export function pollInterval(rows: ReadonlyArray<Pick<Export, "status">> | undefined): number | false {

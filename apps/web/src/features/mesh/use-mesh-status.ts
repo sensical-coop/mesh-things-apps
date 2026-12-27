@@ -8,7 +8,7 @@ import { meshStatus } from "./model";
 import type { MeshStatus } from "./model";
 
 /** What a mesh's status chip says. Terms count once confirmed, so a lite instance never flashes terms states. */
-export function useMeshStatus(): (mesh: Mesh) => MeshStatus {
+export function useMeshStatus(): (mesh: Mesh) => MeshStatus | null {
   const { isOperator } = useMe();
   const sources = useSourcesQuery(isOperator);
   const termsEnforced = useTermsEnforced() === true;

@@ -32,7 +32,7 @@ test("meshStatus covers every state the Status column shows", () => {
     terms_expires_at: "2027-09-26T00:00:00Z",
     paused_at: null,
   };
-  const kind = (mesh: object, extra: object = {}) => meshStatus({ ...own, ...mesh }, { ...ctx, ...extra }).kind;
+  const kind = (mesh: object, extra: object = {}) => meshStatus({ ...own, ...mesh }, { ...ctx, ...extra })?.kind;
 
   assert.equal(kind({}), "active");
   assert.equal(kind({ terms_expires_at: "2026-10-10T00:00:00Z" }), "renewSoon");
@@ -47,7 +47,7 @@ test("meshStatus covers every state the Status column shows", () => {
   assert.equal(kind({ source_id: "s" }), "sourceUnknown");
   assert.equal(kind({ terms_accepted_version: null }, { termsEnforced: false }), "active");
   // Someone else's mesh: the API hides its state.
-  assert.equal(meshStatus({ source_id: undefined }, ctx).kind, "hidden");
+  assert.equal(meshStatus({ source_id: undefined }, ctx), null);
 });
 
 test("meshAttention names what wants a look", () => {

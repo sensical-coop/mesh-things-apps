@@ -1,6 +1,5 @@
 import type { DeviceMeasurement, DeviceRead, DeviceTelemetryVariant } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
-import { isSilent } from "@mtt/domain/shared/silence";
 import {
   RiAlarmWarningLine,
   RiDatabase2Line,
@@ -20,10 +19,10 @@ import { RelativeTime } from "@/components/relative-time";
 import { limitsLabel } from "@/components/series/value-limits";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
-import { readingInterval } from "@/features/device/model";
+import { heardState, readingInterval, variantTitle } from "@/features/device/model";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { useFormatters } from "@/hooks/use-formatters";
-import { channelShortName } from "@/lib/measurement";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 
 /** The channels of one reported variant, or (variant null) the ones blueprints derive. */
 export type MeasurementGroup = { key: string; variant: DeviceTelemetryVariant | null; rows: Array<DeviceMeasurement> };
@@ -48,6 +47,7 @@ export function TelemetryVariantFrame({
 }: TelemetryVariantFrameProps): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatSecondsAsHms } = useFormatters();
+  const measurementName = useMeasurementName();
   const { variant, rows } = group;
   const tv = variant?.telemetry_variant;
   const silenceInterval = readingInterval(device, tv);
@@ -85,7 +85,7 @@ export function TelemetryVariantFrame({
   };
 
   const columns = [
-    col.accessor((row) => row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel), {
+    col.accessor((row) => measurementName(row.measurement_type.channel, row.measurement_type.display_name), {
       id: "measurement",
       header: formatMessage({ id: "page.devices.detail.variants.columns.measurement", defaultMessage: "Measurement" }),
       size: 200,
@@ -111,14 +111,14 @@ export function TelemetryVariantFrame({
         );
       },
     }),
-    col.accessor((row) => (row.last_seen ? !isSilent(row.last_seen, silenceInterval) : undefined), {
+    col.accessor((row) => (row.last_seen ? heardState(row.last_seen, silenceInterval) : undefined), {
       id: "status",
       header: formatMessage({ id: "page.devices.detail.variants.columns.status", defaultMessage: "Status" }),
       size: 120,
       meta: { icon: RiPulseLine },
       cell: (info) => {
-        const live = info.getValue();
-        return live === undefined ? null : <LiveLabel live={live} />;
+        const state = info.getValue();
+        return state === undefined ? null : <LiveLabel state={state} />;
       },
     }),
     col.accessor("last_seen", {
@@ -157,7 +157,7 @@ export function TelemetryVariantFrame({
               <AlarmBellButton
                 deviceUuid={device.uuid}
                 channel={original.measurement_type.channel}
-                label={original.measurement_type.display_name ?? original.measurement_type.channel}
+                label={measurementName(original.measurement_type.channel, original.measurement_type.display_name)}
               />
             ),
           }),
@@ -180,9 +180,7 @@ export function TelemetryVariantFrame({
     <ListFrame
       heading="h2"
       title={
-        tv
-          ? (tv.name ?? tv.payload_kind)
-          : formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" })
+        tv ? variantTitle(tv) : formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" })
       }
       description={meta()}
     >

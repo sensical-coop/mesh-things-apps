@@ -23,6 +23,7 @@ import { ListFrame } from "@/components/list-frame";
 import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { sinkTitle } from "@/features/sink/model";
 import { useSinksQuery } from "@/features/sink/queries";
 import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
@@ -154,7 +155,7 @@ export function SinksPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.sinks.list.title", defaultMessage: "Sinks" })}
+        title={formatMessage(CONSOLE_PAGES.sinks.title)}
         description={
           unavailable
             ? formatMessage({

@@ -2,14 +2,14 @@ import { SinkCreate, SinkWrite } from "@mtt/contracts";
 import type { DeviceRead, SinkCredentials, SinkRead, StreamsEnum } from "@mtt/contracts";
 import { orderStreams, SINK_STREAMS } from "@mtt/domain/sink/Sink";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { defineMessages, useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
+import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
@@ -207,20 +207,14 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
                 {formatMessage({ id: "feature.sink.dialog.streams", defaultMessage: "Publish" })}
               </legend>
               {SINK_STREAMS.map((stream) => (
-                <Field key={stream} orientation="horizontal" className="items-start">
-                  <Checkbox
-                    className="mt-0.5"
-                    id={`sink-stream-${stream}`}
-                    checked={streams.has(stream)}
-                    onCheckedChange={(checked) => setStreams((current) => toggleIn(current, stream, checked))}
-                  />
-                  <FieldLabel htmlFor={`sink-stream-${stream}`} className="flex flex-col items-start gap-0.5">
-                    <span className="text-body-regular text-text-primary">{streamCopy[stream].label}</span>
-                    {streamCopy[stream].hint ? (
-                      <span className="text-caption-1-regular text-text-tertiary">{streamCopy[stream].hint}</span>
-                    ) : null}
-                  </FieldLabel>
-                </Field>
+                <FormCheckbox
+                  key={stream}
+                  id={`sink-stream-${stream}`}
+                  checked={streams.has(stream)}
+                  onCheckedChange={(checked) => setStreams((current) => toggleIn(current, stream, checked))}
+                  label={streamCopy[stream].label}
+                  hint={streamCopy[stream].hint}
+                />
               ))}
               {form.errors.streams ? <ErrorCopy>{form.errors.streams}</ErrorCopy> : null}
             </fieldset>
@@ -249,23 +243,22 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
                     const whole = meshIds.has(mesh.id);
                     return (
                       <div key={mesh.id} className="flex flex-col gap-2 py-3">
-                        <Field orientation="horizontal" className="items-start">
-                          <Checkbox
-                            className="mt-0.5"
-                            id={`sink-mesh-${mesh.id}`}
-                            checked={whole}
-                            onCheckedChange={(checked) => setMeshIds((current) => toggleIn(current, mesh.id, checked))}
-                          />
-                          <FieldLabel htmlFor={`sink-mesh-${mesh.id}`} className="flex flex-col items-start gap-0.5">
-                            <span className="text-body-medium text-text-primary">{meshTitle(mesh)}</span>
-                            <span className="text-caption-1-regular text-text-tertiary">
-                              {formatMessage({
-                                id: "feature.sink.dialog.wholeMesh",
-                                defaultMessage: "Whole mesh: all nodes, including new ones",
-                              })}
+                        <FormCheckbox
+                          id={`sink-mesh-${mesh.id}`}
+                          checked={whole}
+                          onCheckedChange={(checked) => setMeshIds((current) => toggleIn(current, mesh.id, checked))}
+                          label={
+                            <span className="flex flex-col items-start gap-0.5">
+                              <span className="text-body-medium text-text-primary">{meshTitle(mesh)}</span>
+                              <span className="text-caption-1-regular text-text-tertiary">
+                                {formatMessage({
+                                  id: "feature.sink.dialog.wholeMesh",
+                                  defaultMessage: "Whole mesh: all nodes, including new ones",
+                                })}
+                              </span>
                             </span>
-                          </FieldLabel>
-                        </Field>
+                          }
+                        />
                         <SinkMeshDevices
                           mesh={mesh}
                           whole={whole}

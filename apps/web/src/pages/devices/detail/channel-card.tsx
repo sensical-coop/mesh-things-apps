@@ -45,7 +45,6 @@ export function ChannelCard({
   action?: ReactNode;
   points?: Array<Point>;
   chartPending: boolean;
-  /** How far back the trend goes. */
   rangeMs: number;
   windowMs: number | null;
   /** Shown after each value in the sparkline's tooltip. */

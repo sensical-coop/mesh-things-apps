@@ -1,6 +1,5 @@
 import type { Export } from "@mtt/contracts";
 import { EXPORT_HISTORY_DAYS, isActive } from "@mtt/domain/export/Export";
-import { ExportFormat } from "@mtt/domain/export/status";
 import { useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -10,8 +9,9 @@ import { SkeletonFields } from "@/components/skeleton-fields";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { deviceTitle } from "@/features/device/model";
-import { anotherIntervalDraft, requestOf } from "@/features/export/model";
+import { anotherIntervalDraft, EXPORT_PAGE, requestOf } from "@/features/export/model";
 import type { CsvRequestDraft } from "@/features/export/model";
 import { useExportsQuery } from "@/features/export/queries";
 import { CsvRequestForm } from "@/features/export/ui/csv-request-form";
@@ -32,7 +32,7 @@ export function CsvDownloadsPage(): ReactElement {
     () => new Map((meshes.data ?? []).map((mesh) => [mesh.id, meshTitle(mesh)])),
     [meshes.data],
   );
-  const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Csv);
+  const rows = (exports.data ?? []).filter((row) => EXPORT_PAGE[row.format] === "csvDownloads");
   // Only downloads of chosen devices name them, so only their meshes' devices are loaded.
   const namedMeshIds = new Set(
     rows.filter((row) => row.node_ids && meshTitles.has(row.mesh_id)).map((row) => row.mesh_id),
@@ -64,7 +64,7 @@ export function CsvDownloadsPage(): ReactElement {
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-            {formatMessage({ id: "page.csvDownloads.title", defaultMessage: "CSV downloads" })}
+            {formatMessage(CONSOLE_PAGES.csvDownloads.title)}
           </h1>
         </div>
       </div>

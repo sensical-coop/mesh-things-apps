@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { device, mesh, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
 import { sink, sinkCredentials } from "./fixtures-sources.ts";
 import { operatorProfile, superuserProfile, uuidOf } from "./fixtures.ts";
-import { chooseRowAction, renderApp } from "./render.tsx";
+import { chooseRowAction, renderApp, rowOf } from "./render.tsx";
 import { API, server, record } from "./server.ts";
 
 const MINE = mesh({ id: uuidOf(2, 1), label: "Rooftop" });
@@ -78,10 +78,11 @@ test("lists each sink with what it sends and where from", async () => {
   ]);
   renderApp("/console/sinks");
 
-  const row = (await screen.findByText("Partner dashboard")).closest("tr")!;
+  await screen.findByText("Partner dashboard");
+  const row = rowOf(/Partner dashboard/);
   expect(within(row).getByText("Decoded, Alarms")).toBeTruthy();
   expect(within(row).getByText("1 mesh, 2 devices")).toBeTruthy();
-  expect(within(screen.getByText("Empty one").closest("tr")!).getByText("Nothing yet")).toBeTruthy();
+  expect(within(rowOf(/Empty one/)).getByText("Nothing yet")).toBeTruthy();
 });
 
 test("an instance without a broker says so and offers no way to create sinks", async () => {
@@ -126,8 +127,7 @@ test("a superuser is offered every mesh", async () => {
 
 test("a sink with no stream ticked is refused and nothing is sent", async () => {
   console_(operatorProfile(), []);
-  let created = 0;
-  server.use(http.post(`${API}/sinks`, () => ((created += 1), HttpResponse.json(sinkCredentials(), { status: 201 }))));
+  const created = record("post", "/sinks", () => HttpResponse.json(sinkCredentials(), { status: 201 }));
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
 
@@ -135,7 +135,7 @@ test("a sink with no stream ticked is refused and nothing is sent", async () => 
   await user.click(create(dialog));
 
   expect(await within(dialog).findByText("Choose at least one stream.")).toBeTruthy();
-  expect(created).toBe(0);
+  expect(created).toEqual([]);
 });
 
 test("sends the streams in canonical order and a ticked mesh without its own devices", async () => {
@@ -226,7 +226,7 @@ test("shows the new credentials once, closes the form and refreshes the list", a
 
   expect(await screen.findByText("Credentials for Partner dashboard")).toBeTruthy();
   expect(screen.getAllByText("s3cret-password", { exact: false }).length).toBeGreaterThan(0);
-  expect(screen.queryByText("Create sink", { selector: "h2" })).toBeNull();
+  expect(screen.queryByRole("dialog", { name: "Create sink" })).toBeNull();
   await expect.poll(() => state.sinkListings).toBeGreaterThan(1);
 });
 
@@ -246,10 +246,7 @@ test("a broker failure on create is explained, with the API's detail", async () 
 test("a sink that still sends meshes cannot be deleted, only edited", async () => {
   const attached = sink({ mesh_ids: [MINE.id] });
   console_(operatorProfile(), [attached]);
-  let deleted = 0;
-  server.use(
-    http.delete(`${API}/sinks/${attached.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))),
-  );
+  const deleted = record("delete", `/sinks/${attached.id}`, () => new HttpResponse(null, { status: 204 }));
   renderApp("/console/sinks");
   const user = userEvent.setup();
 
@@ -260,7 +257,7 @@ test("a sink that still sends meshes cannot be deleted, only edited", async () =
   expect(within(dialog).queryByRole("button", { name: "Delete sink" })).toBeNull();
   await user.click(within(dialog).getByRole("button", { name: "Edit sink" }));
   expect(await screen.findByText("Edit Partner dashboard")).toBeTruthy();
-  expect(deleted).toBe(0);
+  expect(deleted).toEqual([]);
 });
 
 test("deletes a sink with nothing attached and refreshes the list", async () => {

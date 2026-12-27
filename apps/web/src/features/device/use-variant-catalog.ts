@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useMe } from "@/features/auth/use-me";
+import { variantTitle } from "./model";
 import { deviceRepository } from "./repository";
 
 type TelemetryVariantOption = { value: string; label: string };
@@ -12,7 +13,7 @@ export function useVariantCatalog() {
   const options = useMemo<Array<TelemetryVariantOption>>(
     () =>
       (query.data ?? [])
-        .map((variant) => ({ value: variant.id, label: variant.name ?? variant.payload_kind }))
+        .map((variant) => ({ value: variant.id, label: variantTitle(variant) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [query.data],
   );

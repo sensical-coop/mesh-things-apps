@@ -12,6 +12,7 @@ import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog"
 import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
 import { ProfileForm } from "@/features/auth/ui/profile-form";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { pageHeadingClass } from "@/lib/page-heading";
@@ -28,7 +29,7 @@ export function ProfilePage(): ReactElement {
     <>
       <div className={pageHeadingClass}>
         <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-          {formatMessage({ id: "page.profile.title", defaultMessage: "Profile" })}
+          {formatMessage(CONSOLE_PAGES.profile.title)}
         </h1>
       </div>
       <div className="flex max-w-3xl flex-col gap-6">

@@ -11,7 +11,7 @@ import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
-import { hasActiveExport, requestOf } from "@/features/export/model";
+import { EXPORT_PAGE, hasActiveExport, offersOf, requestOf } from "@/features/export/model";
 import type { ExportRange } from "@/features/export/model";
 import { useExportsQuery, useMeshExportsQuery } from "@/features/export/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
@@ -31,7 +31,7 @@ export type DeviceCsvDialogProps = {
 };
 
 function isThisDevice(row: Export, device: DeviceRead): boolean {
-  return row.format === ExportFormat.Csv && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
+  return EXPORT_PAGE[row.format] === "csvDownloads" && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
 }
 
 export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): ReactElement {
@@ -43,6 +43,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
   const busy = hasActiveExport(useExportsQuery().data);
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
+  const offers = latest ? offersOf(latest) : null;
 
   function submit(body: ExportRequest = { format: ExportFormat.Csv, ...range, node_ids: [device.node_id] }) {
     requested.request(device.mesh_id, body);
@@ -129,17 +130,17 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                             defaultMessage: "The file was deleted. Request it again to rebuild it.",
                           })}
                 </p>
-                {latest.status === ExportStatus.Running ? (
+                {offers?.progress ? (
                   <div className="max-w-xs">
                     <ExportProgress row={latest} />
                   </div>
                 ) : null}
               </div>
-              {latest.status === ExportStatus.Ready && latest.url ? (
+              {offers?.download && latest.url ? (
                 <ButtonLink href={latest.url} size="xs" leadingIcon={RiDownloadLine} className="shrink-0">
                   {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
                 </ButtonLink>
-              ) : latest.status === ExportStatus.Expired || latest.status === ExportStatus.Failed ? (
+              ) : offers?.requestAgain ? (
                 <Button
                   type="button"
                   size="xs"

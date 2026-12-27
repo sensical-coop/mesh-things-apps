@@ -59,7 +59,6 @@ export type DataTableLabels = {
 
 export type SortDirection = "asc" | "desc" | "none";
 
-/** Rows the user can pick, and what can be done with them. */
 export type DataTableSelection<T> = {
   /** Names the row's checkbox. */
   rowLabel: (row: T) => string;

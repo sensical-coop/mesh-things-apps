@@ -1,11 +1,11 @@
 import type { DataDeletion, DeviceRead, Export, Mesh, SourceRead } from "@mtt/contracts";
 import { ExportStatus } from "@mtt/domain/export/status";
 import { HOUR_MS } from "@mtt/domain/shared/duration";
-import { SourceStatus } from "@mtt/domain/source/status";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
-import { deviceLastSeen, deviceState } from "@/features/device/model";
+import { deviceHeardAt, deviceLastSeen, deviceState } from "@/features/device/model";
 import { meshAttention, meshStatus, meshTitle } from "@/features/mesh/model";
-import { sourceTitle } from "@/features/source/model";
+import type { MeshProblem } from "@/features/mesh/model";
+import { sourceProblem, sourceTitle } from "@/features/source/model";
 
 type Subject = {
   id: string;
@@ -15,14 +15,8 @@ type Subject = {
   at: string | null;
 };
 
-type MeshIssueKind =
-  | "noneLive"
-  | "gatewaysDown"
-  | "wentQuiet"
-  | "mismatched"
-  | "offPreset"
-  | "blocked"
-  | "scheduledForDeletion";
+/** A long-silent device is no issue of its own: the mesh page lists it, the bell doesn't. */
+type MeshIssueKind = Exclude<MeshProblem, "longSilent"> | "noneLive" | "scheduledForDeletion";
 
 type IssueBody =
   | (Subject & { kind: MeshIssueKind; meshId: string; devices: Array<DeviceRead> })
@@ -82,7 +76,7 @@ function fleetIssues({ mesh, devices, now }: Fleet): Array<IssueBody> {
   const { gatewaysDown, wentQuiet, mismatched, offPreset, blocked } = meshAttention(devices, now);
   const allowed = devices
     .filter((device) => deviceState(device, now) !== "blocked")
-    .sort((a, b) => (deviceLastSeen(b) ?? "").localeCompare(deviceLastSeen(a) ?? ""));
+    .sort((a, b) => deviceHeardAt(b) - deviceHeardAt(a));
   const dead = allowed.length > 0 && allowed.every((device) => deviceState(device, now) === "silent");
   // Each list runs from the most recently heard, so its first device dates the issue.
   const silent = (kind: MeshIssueKind, on: Array<DeviceRead>) => issue(kind, on, on[0] ? deviceLastSeen(on[0]) : null);
@@ -138,7 +132,7 @@ export function attentionIssues({
         sourceStatus: undefined,
         now: new Date(now),
       });
-      return status.kind === "scheduledForDeletion" && !due.some((row) => row.mesh_id === mesh.id)
+      return status?.kind === "scheduledForDeletion" && !due.some((row) => row.mesh_id === mesh.id)
         ? [
             {
               id: `scheduledForDeletion-${mesh.id}`,
@@ -151,15 +145,11 @@ export function attentionIssues({
           ]
         : [];
     }),
-    ...sources
-      .filter(({ status }) => status === SourceStatus.Disconnected || status === SourceStatus.Paused)
-      .map((source) => ({
-        id: `source-${source.id}`,
-        kind: source.status === SourceStatus.Paused ? ("sourcePaused" as const) : ("sourceDisconnected" as const),
-        where: sourceTitle(source),
-        // The API doesn't say when a bridge lost its broker.
-        at: source.paused_at,
-      })),
+    ...sources.flatMap((source) => {
+      const kind = sourceProblem(source.status);
+      // The API doesn't say when a bridge lost its broker.
+      return kind ? [{ id: `source-${source.id}`, kind, where: sourceTitle(source), at: source.paused_at }] : [];
+    }),
     ...due.map((row) => ({
       id: `deletion-${row.id}`,
       kind: isDeletionOverdue(row, now) ? ("deletionOverdue" as const) : ("deletionSoon" as const),

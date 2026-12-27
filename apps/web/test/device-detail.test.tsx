@@ -684,7 +684,7 @@ test("the status KPIs average channel completeness and total the alarms of the l
 
   expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
-  expect(within(screen.getByText("Range 3 · Flat value 1").parentElement!).getByText("4")).toBeTruthy();
+  expect(within(screen.getByRole("group", { name: "Alarms" })).getByText("4")).toBeTruthy();
 });
 
 test("a card says its reading is out of the valid range, and the chart dialog says what that range is", async () => {

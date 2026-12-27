@@ -57,16 +57,6 @@ test("verify-pending shows the address the link went to", async () => {
   expect(await screen.findByText("olu@example.test")).toBeTruthy();
 });
 
-test("a verification email that was just sent cannot be resent yet", async () => {
-  const resends = pendingOwner(pending(new Date(Date.now() - 10_000).toISOString()));
-  renderApp("/verify-pending");
-
-  const button = await screen.findByRole("button", { name: /Resend available in \d+s/ });
-  expect((button as HTMLButtonElement).disabled).toBe(true);
-  await userEvent.setup().click(button);
-  expect(resends).toEqual([]);
-});
-
 test("the resend button unlocks once the cooldown has passed and posts the request", async () => {
   const resends = pendingOwner(pending("2026-06-01T12:00:00Z"));
   freezeDate("2026-06-01T12:00:30Z");

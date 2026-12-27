@@ -11,7 +11,6 @@ export function getDensity(): Density {
   return isDensity(current) ? current : "default";
 }
 
-/** Applies the density a previous visit chose. */
 export function initDensity(): void {
   try {
     const stored = localStorage.getItem(DENSITY_STORAGE_KEY);

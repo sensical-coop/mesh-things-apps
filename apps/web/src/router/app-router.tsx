@@ -100,7 +100,6 @@ export function createAppRouter(history?: RouterHistory) {
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
-    // Back returns to where a list was left.
     scrollRestoration: true,
     defaultViewTransition: pageTransition,
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or

@@ -2,11 +2,10 @@ import type { Export, Mesh } from "@mtt/contracts";
 import { rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { RiDownloadLine } from "@remixicon/react";
 import type { FormEvent, ReactElement, Ref } from "react";
 import { useIntl } from "react-intl";
+import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { LoadError } from "@/components/load-error";
@@ -122,18 +121,17 @@ export function CsvRequestForm({
             <legend className="mb-1 text-caption-1-medium text-text-secondary">
               {formatMessage({ id: "feature.export.form.devices", defaultMessage: "Devices" })}
             </legend>
-            <Field orientation="horizontal">
-              <Checkbox
-                id="csv-all-devices"
-                checked={nodeIds === null}
-                onCheckedChange={(checked) => {
-                  onChange({ ...value, nodeIds: checked ? null : [] });
-                }}
-              />
-              <FieldLabel htmlFor="csv-all-devices" className="text-body-regular text-text-primary">
-                {formatMessage({ id: "feature.export.form.allDevices", defaultMessage: "Every device of the mesh" })}
-              </FieldLabel>
-            </Field>
+            <FormCheckbox
+              id="csv-all-devices"
+              checked={nodeIds === null}
+              onCheckedChange={(checked) => {
+                onChange({ ...value, nodeIds: checked ? null : [] });
+              }}
+              label={formatMessage({
+                id: "feature.export.form.allDevices",
+                defaultMessage: "Every device of the mesh",
+              })}
+            />
             {nodeIds !== null ? (
               <div className="flex flex-col gap-2 rounded-xl border border-separator-border bg-background-primary-default p-3">
                 {devices.isPending ? <SkeletonRows rows={3} /> : null}
@@ -147,19 +145,12 @@ export function CsvRequestForm({
                   <ul className="grid max-h-56 gap-x-4 gap-y-2 overflow-y-auto sm:grid-cols-2 xl:grid-cols-3">
                     {choices.map(({ node, title }) => (
                       <li key={node} className="min-w-0">
-                        <Field orientation="horizontal">
-                          <Checkbox
-                            id={`csv-device-${node}`}
-                            checked={chosen.has(node)}
-                            onCheckedChange={(checked) => toggle(node, checked === true)}
-                          />
-                          <FieldLabel
-                            htmlFor={`csv-device-${node}`}
-                            className="min-w-0 text-body-regular wrap-anywhere text-text-primary"
-                          >
-                            {title}
-                          </FieldLabel>
-                        </Field>
+                        <FormCheckbox
+                          id={`csv-device-${node}`}
+                          checked={chosen.has(node)}
+                          onCheckedChange={(checked) => toggle(node, checked)}
+                          label={title}
+                        />
                       </li>
                     ))}
                   </ul>

@@ -3,8 +3,9 @@ import { setLocale } from "@mtt/features/locale/locale";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { loadMessages } from "@/lib/messages";
+import { freezeDate } from "./clock.ts";
 import {
   deletion,
   device,
@@ -42,8 +43,7 @@ function serve(
   fleets: Record<string, Array<DeviceRead>> = {},
   me: OwnerRead = ME,
 ) {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.setSystemTime(new Date(NOW));
+  freezeDate(NOW);
   serveConsole({ me, meshes, selfHosted: true });
   const asked: Array<string> = [];
   const devices = Object.entries(fleets).flatMap(([id, fleet]) => fleet.map((row) => ({ ...row, mesh_id: id })));
@@ -56,8 +56,6 @@ function serve(
   );
   return asked;
 }
-
-afterEach(() => vi.useRealTimers());
 
 const live = (n: number, overrides: Partial<DeviceRead> = {}) =>
   device({
@@ -96,9 +94,9 @@ const spaced = (row: HTMLElement) =>
     .getAllByText(/./)
     .map((piece) => piece.textContent)
     .join(" | ");
-const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+const user = () => userEvent.setup();
 /** A figure of all the meshes, with what it says under it. */
-const figure = (label: string) => main().getByText(label).closest("div.gap-1")?.textContent;
+const figure = (label: string) => main().getByRole("group", { name: label }).textContent;
 
 test("lists what is wrong across the caller's own meshes, the healthy ones last", async () => {
   const asked = serve(
@@ -304,7 +302,7 @@ test("a superuser sees the deletions due within two days and any that is overdue
 
   expect(await notices(/^Notices: 3/)).toEqual([
     "Deletion overdue | 12 days ago | Garden",
-    `Readings deleted soon | in 23 hours | ${OTHER_MESH_ID}`,
+    `Readings deleted soon | tomorrow | ${OTHER_MESH_ID}`,
     "Readings deleted soon | in 2 days | Garden",
   ]);
 });

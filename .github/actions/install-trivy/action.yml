@@ -1,0 +1,15 @@
+name: Install Trivy
+description: Trivy from its GitHub release, checked against a pinned SHA-256. Run it after checkout.
+runs:
+  using: composite
+  steps:
+    - name: Install Trivy
+      shell: bash
+      env:
+        TRIVY_VERSION: 0.77.0
+        TRIVY_SHA256: c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6
+      run: |
+        curl -fsSL -o trivy.tgz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+        echo "${TRIVY_SHA256}  trivy.tgz" | sha256sum -c -
+        tar -xzf trivy.tgz trivy
+        sudo install trivy /usr/local/bin/trivy
