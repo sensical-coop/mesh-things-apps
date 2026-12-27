@@ -552,6 +552,7 @@
   "page.blueprints.list.panel.description": "Asocia una desde la página de un dispositivo.",
   "page.blueprints.list.none": "Todavía no hay plantillas. Crea una para calcular canales nuevos.",
   "page.profile.title": "Perfil",
+  "page.profile.panel.title": "Cuenta",
   "page.profile.role.owner": "Miembro",
   "page.profile.role.operator": "Operador",
   "page.profile.role.staff": "Staff",

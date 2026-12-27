@@ -9,9 +9,9 @@ function initials(name: string): string {
 /** An owner's initials; empty until the name is known. The name itself always stands next to it. */
 export function OwnerAvatar({ name, size }: { name: string; size?: "lg" }): ReactElement {
   return (
-    <Avatar size={size} aria-hidden>
-      <AvatarFallback className="bg-background-tertiary-default text-caption-1-medium text-text-primary">
-        {initials(name)}
+    <Avatar className={size === "lg" ? "size-16" : undefined} aria-hidden>
+      <AvatarFallback className="bg-background-tertiary-default text-text-primary">
+        <span className={size === "lg" ? "text-title-2-medium" : "text-caption-1-medium"}>{initials(name)}</span>
       </AvatarFallback>
     </Avatar>
   );

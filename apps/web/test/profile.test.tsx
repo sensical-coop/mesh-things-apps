@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { mesh, MESH_ID, OTHER_MESH_ID, OTHER_OWNER_ID, OWNER_ID, STRANGER_ID } from "./fixtures-data.ts";
 import { operatorProfile, ownerProfile, staffProfile, superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, problem, record, server, serveSession } from "./server.ts";
@@ -254,8 +255,8 @@ test.each([
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
   renderApp("/console/profile");
 
-  const account = (await screen.findByRole("heading", { level: 2, name: owner.name })).closest("header")!;
-  expect(within(account).getByText(role)).toBeTruthy();
+  const heading = await screen.findByRole("heading", { level: 1, name: owner.name });
+  expect(within(heading.parentElement!).getByText(role)).toBeTruthy();
   if (asks) {
     expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
   }
@@ -291,4 +292,33 @@ test("account terms that changed since they were accepted ask for the new versio
   await user.click(screen.getByRole("button", { name: "Review and accept" }));
 
   expect(await screen.findByRole("dialog")).toBeTruthy();
+});
+
+test("the heading counts the owner's meshes and devices, not the public ones, and opens each list on them", async () => {
+  signedInOperator();
+  server.use(
+    http.get(`${API}/meshes`, () =>
+      HttpResponse.json([
+        mesh({ id: MESH_ID, device_count: 3 }),
+        mesh({ id: OTHER_MESH_ID, device_count: 4 }),
+        mesh({ id: STRANGER_ID, device_count: 50, owner_id: OTHER_OWNER_ID, is_public: true }),
+      ]),
+    ),
+  );
+  renderApp("/console/profile");
+  await screen.findByRole("heading", { level: 1 });
+
+  const meshes = await screen.findByRole("link", { name: /^Meshes ?2$/ });
+  const devices = screen.getByRole("link", { name: /^Devices ?7$/ });
+  const search = (link: HTMLElement) => new URL((link as HTMLAnchorElement).href).searchParams;
+  expect(search(meshes).get("owner")).toBe(`is:${OWNER_ID}`);
+  expect(search(devices).get("mesh_id")).toBe(`is_any_of:${MESH_ID}|${OTHER_MESH_ID}`);
+});
+
+test("an owner without meshes sees zeros that open nothing", async () => {
+  signedInOperator();
+  renderApp("/console/profile");
+
+  expect(await screen.findAllByText("0")).toHaveLength(2);
+  expect(screen.queryByRole("link", { name: /^Meshes ?0$/ })).toBeNull();
 });

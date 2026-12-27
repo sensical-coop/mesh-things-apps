@@ -552,6 +552,7 @@
   "page.blueprints.list.panel.description": "Attach one from a device's page.",
   "page.blueprints.list.none": "No blueprints yet. Create one to compute new channels.",
   "page.profile.title": "Profile",
+  "page.profile.panel.title": "Account",
   "page.profile.role.owner": "Member",
   "page.profile.role.operator": "Operator",
   "page.profile.role.staff": "Staff",
