@@ -4,7 +4,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "types": ["vite/client"]
+    "types": ["vite/client", "bun-types/vitest"]
   },
   "include": ["src", "test", "scripts", "vite.config.ts", "../../packages/ui/src/css-variables.d.ts"]
 }

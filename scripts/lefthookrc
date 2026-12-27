@@ -1,0 +1,3 @@
+# Sourced by the Git hooks. Without the flag, lefthook takes the unstaged edits of a partly staged file off the disk
+# while it runs, and loses what an editor or another session writes over them in the meantime.
+lefthook() { node_modules/.bin/lefthook "$@" --no-stage-fixed; }

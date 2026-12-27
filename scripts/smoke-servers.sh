@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 # Boots the built web and docs servers the way the Docker images do, and fails unless each page serves the app
 # shell and its first script. Both apps render on the client, so this proves boot, routing and assets, not content.
-# Run after `pnpm build`.
+# Run after `bun run build`.
 set -euo pipefail
 
 PORT=3100 node apps/web/.output/server/index.mjs &
 PORT=3101 node apps/docs/.output/server/index.mjs &
-trap 'kill $(jobs -p) 2>/dev/null' EXIT
+profile=$(mktemp -d)
+trap 'rm -rf "$profile"; kill $(jobs -p) 2>/dev/null' EXIT
 
 get() { curl --fail --silent --show-error --retry 20 --retry-connrefused --retry-delay 1 "$1"; }
 
@@ -20,4 +21,12 @@ check() {
 
 for path in / /login /console; do check "http://localhost:3100$path"; done
 check http://localhost:3101/docs/overview
-echo "web and docs servers answer"
+
+# Content only shows up in a browser, so Chrome opens one docs page. Its virtual time runs past the data requests.
+chrome=$(command -v google-chrome || echo "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+dom=$("$chrome" --headless --user-data-dir="$profile" --accept-lang=en-US --virtual-time-budget=10000 \
+  --dump-dom http://localhost:3101/docs/concepts)
+for part in 'id="mesh"' 'href="/docs/accounts"'; do
+  [[ $dom == *"$part"* ]] || { echo "/docs/concepts: no $part in the page" >&2; exit 1; }
+done
+echo "web and docs servers answer, and a docs page renders"

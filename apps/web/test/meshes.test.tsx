@@ -1,4 +1,4 @@
-import type { DeviceRead, Mesh, OwnerRead, OwnerPublic, Protocol } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead, OwnerPublic, Protocol, Terms } from "@mtt/contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -420,4 +420,50 @@ test("deleting a mesh from its page sends DELETE and returns to the list", async
 
   await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
   expect(sent).toHaveLength(1);
+});
+
+/** An instance with terms, whose mesh terms are newer than the ones accepted for `own`. */
+function serveNewTerms(me: OwnerRead, own: Mesh) {
+  const terms: Terms = {
+    version: "mesh-2",
+    locale: "en",
+    title: "Mesh terms",
+    description: "",
+    statements: [{ id: "data", text: "I accept the mesh terms." }],
+    footnote: "",
+  };
+  serve(me, [own]);
+  serveDetail(own);
+  server.use(
+    http.get(`${API}/terms`, () => HttpResponse.json(terms)),
+    http.get(`${API}/meshes/terms`, () => HttpResponse.json(terms)),
+  );
+}
+
+test("the owner accepts a mesh's new terms from its page, and the notice goes away", async () => {
+  const own = mesh();
+  serveNewTerms(ME, own);
+  const accepted = { ...own, terms_accepted_version: "mesh-2" };
+  const sent = record("post", `/meshes/${own.id}/terms-acceptance`, () => {
+    serveDetail(accepted);
+    return HttpResponse.json(accepted, { status: 201 });
+  });
+  renderApp(`/console/meshes/${own.id}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Renew terms" }));
+  await user.click(await screen.findByRole("checkbox", { name: "I accept the mesh terms." }));
+  await user.click(screen.getByRole("button", { name: "Renew LongFast" }));
+
+  await waitFor(() => expect(screen.queryByRole("button", { name: "Renew terms" })).toBeNull());
+  expect(sent).toEqual([{ terms_version: "mesh-2", terms_locale: "en" }]);
+});
+
+test("a superuser is told that only the owner can accept a mesh's terms, with no button", async () => {
+  const theirs = mesh({ owner_id: OTHER.id });
+  serveNewTerms(superuserProfile(), theirs);
+  renderApp(`/console/meshes/${theirs.id}`);
+
+  expect(await screen.findByText(/Only its owner can accept the new version\./)).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Renew terms" })).toBeNull();
 });
