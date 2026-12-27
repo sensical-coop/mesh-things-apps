@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// `pnpm shadcn <command>`: the shadcn CLI, run in packages/ui, where each registry's code lives in src/vendor/<registry>.
+// `bun run shadcn <command>`: the shadcn CLI, run in packages/ui, where each registry's code lives in src/vendor/<registry>.
 // shadcn has one install path for every registry: its own primitives land in vendor/shadcn (`aliases.ui`), while
 // another registry either pins a target (`components/reui/…`, written under src/components) or ships flat files that
 // land next to the primitives. After `add`, this moves each namespaced registry's files into vendor/<registry>.
@@ -26,7 +26,7 @@ const vendor = join(src, "vendor");
 const args = process.argv.slice(2);
 
 const shadcn = (cliArgs, stdio = "inherit") => {
-  const run = spawnSync("pnpm", ["dlx", "shadcn@latest", ...cliArgs], { cwd: ui, stdio });
+  const run = spawnSync("bunx", ["shadcn@latest", ...cliArgs], { cwd: ui, stdio });
   if (run.status !== 0) {
     process.exit(run.status ?? 1);
   }

@@ -12,8 +12,8 @@
     // Copied whole from the responsive-strategy skill; the apps call part of it.
     "packages/ui/src/vendor/responsive-strategy/responsive-strategy.js": ["exports"],
   },
-  // Modules Bun provides: `bun test` the first, `bun lint` the second.
-  "ignoreDependencies": ["vitest", "oxlint"],
+  // `bun test` provides it.
+  "ignoreDependencies": ["vitest"],
   "workspaces": {
     ".": {
       // Resolves the `browserslist` field in package.json ("baseline widely available").

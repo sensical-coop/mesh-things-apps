@@ -28,7 +28,7 @@ jobs:
           # The changed scope needs the merge base, or it reports every issue in the touched files.
           fetch-depth: 0
 
-      # The action runs the react-doctor installed from the lockfile, the same one `pnpm doctor` runs.
+      # The action runs the react-doctor installed from the lockfile, the same one `bun run doctor` runs.
       - uses: ./.github/actions/setup
 
       - name: React Doctor

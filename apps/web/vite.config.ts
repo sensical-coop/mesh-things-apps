@@ -40,7 +40,7 @@ function proxyDocs(target: string): Plugin {
   };
 }
 
-// `pnpm dev:remote` (.env.remote: API_PROXY_TARGET + VITE_API_URL=/remote-api) runs against a deployed
+// `bun run dev:remote` (.env.remote: API_PROXY_TARGET + VITE_API_URL=/remote-api) runs against a deployed
 // API. The browser stays on one origin, so the API's SameSite=Lax cookies and CORS allowlist don't need
 // to know about localhost. A middleware like proxyDocs, since server.proxy runs after Nitro's SPA fallback.
 function proxyRemoteApi(): Plugin {

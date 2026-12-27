@@ -1,6 +1,5 @@
 import { readdirSync } from "node:fs";
 import cloudflare from "@cloudflare/oxlint-config";
-import { defineConfig } from "oxlint";
 
 type Pattern = { group?: Array<string>; regex?: string; message: string };
 const restrictImports = (patterns: Array<Pattern>) => ({ "no-restricted-imports": ["error", { patterns }] }) as const;
@@ -197,7 +196,7 @@ const a11yStrict = {
   "jsx-a11y/tabindex-no-positive": "error",
 } as const;
 
-// Vendored kits (packages/ui/src/vendor/<registry>, installed with `pnpm shadcn` or BoardUI's CLI) keep the code they
+// Vendored kits (packages/ui/src/vendor/<registry>, installed with `bun run shadcn` or BoardUI's CLI) keep the code they
 // ship with: the preset's and @shadcn/lint's rules are off there, while the Tailwind and accessibility rules apply.
 const vendoredKits = ["packages/ui/src/vendor/**"];
 const presetOff = Object.fromEntries(
@@ -211,7 +210,7 @@ const presetOff = Object.fromEntries(
  * then this repo's rules: the Tailwind classes, jsx-a11y strict, and the import boundaries and house style AGENTS.md describes.
  * The house style is `no-restricted-syntax`.
  */
-export default defineConfig({
+export default {
   // bun lint runs oxlint 1.87's rules, whose await-thenable takes no options yet.
   extends: [{ ...cloudflare, rules: { ...cloudflare.rules, "@typescript-eslint/await-thenable": "error" } }],
   env: cloudflare.env,
@@ -388,4 +387,4 @@ export default defineConfig({
       rules: restrictImports([...everywhere, featuresPackage]),
     },
   ],
-});
+};

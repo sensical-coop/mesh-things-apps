@@ -3,7 +3,7 @@
   "sortImports": { "newlinesBetween": false },
   "sortPackageJson": { "sortScripts": true },
   "ignorePatterns": [
-    "pnpm-lock.yaml",
+    "bun.lock",
     "docs/openapi.json",
     "packages/contracts/src/generated/**",
     "**/routeTree.gen.ts",

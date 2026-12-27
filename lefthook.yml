@@ -1,4 +1,4 @@
-# Hooks for every clone; `pnpm install` sets them up. CI runs the same checks on the whole repository.
+# Hooks for every clone; `bun install` sets them up. CI runs the same checks on the whole repository.
 rc: ./scripts/lefthookrc
 
 pre-commit:
@@ -8,12 +8,12 @@ pre-commit:
     # Each tool reads the staged version: a partial stage must not be judged by unstaged edits.
     - name: stylelint
       glob: "*.css"
-      run: for file in {staged_files}; do git show ":$file" | pnpm exec stylelint --stdin --stdin-filename "$file" || exit 1; done
+      run: for file in {staged_files}; do git show ":$file" | bunx stylelint --stdin --stdin-filename "$file" || exit 1; done
     # `--no-script`: the built-in tools, not package.json's scripts.
     - name: format
-      run: pnpm exec bun fmt --no-script --check --staged
+      run: bun fmt --no-script --check --staged
     - name: lint
-      run: pnpm exec bun lint --no-script --staged
+      run: bun lint --no-script --staged
 
 commit-msg:
   jobs:
