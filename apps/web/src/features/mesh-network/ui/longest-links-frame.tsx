@@ -1,15 +1,11 @@
-import { EChartsBarChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
-import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
-import { accentColors } from "@/features/mesh-network/chart-colors";
 import type { LinkPair } from "../model";
+import { RankedBars } from "./ranked-bars";
 
 const LONGEST_LINKS = 10;
-const ROW_PX = 30;
-const MAX_LABEL = 28;
 
 export function LongestLinksFrame({
   pairs,
@@ -20,20 +16,14 @@ export function LongestLinksFrame({
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const title = formatMessage({ id: "page.meshes.detail.network.longest.title", defaultMessage: "Longest links" });
-  const config = {
-    km: {
-      label: formatMessage({ id: "page.meshes.detail.network.longest.distance", defaultMessage: "Distance (km)" }),
-      colors: accentColors,
-    },
-  } satisfies ChartConfig;
-  // pairLinks sorts longest first, and the chart draws its first row on top.
+  // pairLinks sorts longest first.
   const rows = pairs
     .flatMap((pair) => (pair.distanceKm == null ? [] : [{ pair, km: pair.distanceKm }]))
     .slice(0, LONGEST_LINKS)
     .map(({ pair, km }) => ({
       key: pair.key,
       label: `${nodeName(pair.a)} ↔ ${nodeName(pair.b)}`,
-      km: Math.round(km * 10) / 10,
+      value: Math.round(km * 10) / 10,
     }));
 
   return (
@@ -45,30 +35,15 @@ export function LongestLinksFrame({
       })}
     >
       {rows.length ? (
-        <div className="h-(--chart-height)" style={{ "--chart-height": `${rows.length * ROW_PX + 48}px` }}>
-          <ol aria-label={title} className="sr-only">
-            {rows.map((row) => (
-              <li key={row.key}>{`${row.label}: ${formatNumber(row.km)} km`}</li>
-            ))}
-          </ol>
-          <EChartsBarChart
-            data={rows}
-            config={config}
-            xDataKey="label"
-            label={title}
-            layout="horizontal"
-            className="size-full"
-          >
-            <EChartsBarChart.YAxis
-              dataKey="label"
-              tickFormatter={(value) => (value.length > MAX_LABEL ? `${value.slice(0, MAX_LABEL - 1)}…` : value)}
-            />
-            <EChartsBarChart.XAxis />
-            <EChartsBarChart.Grid />
-            <EChartsBarChart.Tooltip />
-            <EChartsBarChart.Bar dataKey="km" enableHoverHighlight />
-          </EChartsBarChart>
-        </div>
+        <RankedBars
+          label={title}
+          measure={formatMessage({
+            id: "page.meshes.detail.network.longest.distance",
+            defaultMessage: "Distance (km)",
+          })}
+          rows={rows}
+          describe={(km) => `${formatNumber(km)} km`}
+        />
       ) : (
         <StatusCopy>
           {formatMessage({

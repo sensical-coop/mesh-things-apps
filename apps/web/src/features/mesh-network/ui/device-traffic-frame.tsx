@@ -1,15 +1,17 @@
 import type { DeviceRead } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { TOP_SERIES } from "@/components/charts/series-colors";
 import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
-import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { parseWindowMs } from "@/lib/time";
+import { stackedPackets } from "../model";
 import { useDeviceTrafficQuery } from "../queries";
 import { usePortName } from "../use-port-name";
 import { useStatsRange } from "../use-stats-range";
+import { GatewaySnrPanel } from "./gateway-snr-panel";
+import { TrafficPlot } from "./traffic-plot";
 
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();
@@ -54,7 +56,8 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
   );
   const typesTitle = formatMessage({ id: "page.devices.detail.traffic.types", defaultMessage: "Packet types" });
   // Packets are kept by the hour: a one-hour range is a single bucket, nothing to draw a line through.
-  const drawn = data.points.length > 1;
+  const stacked = stackedPackets(data, TOP_SERIES);
+  const drawn = stacked.rows.length > 1;
   const description = [
     formatMessage(
       {
@@ -83,13 +86,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     >
       <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
-          <SeriesPlot
-            points={data.points}
-            seriesLabel={chartTitle}
-            windowMs={parseWindowMs(data.window)}
-            legend={false}
-            partialLast
-          />
+          <TrafficPlot {...stacked} label={chartTitle} partialLast />
         ) : (
           <StatusCopy>
             {formatMessage({
@@ -114,6 +111,9 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
           total={data.packets}
         />
       </PanelFrame>
+      <div className="@4xl/page:col-span-3">
+        <GatewaySnrPanel traffic={data} />
+      </div>
     </div>
   );
 }

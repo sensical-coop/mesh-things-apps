@@ -10,6 +10,7 @@ import {
   deviceNeighbours,
   expectedPerHour,
   fillHops,
+  gatewaySnr,
   fillSignalBuckets,
   newDevices,
   pairLinks,
@@ -17,6 +18,7 @@ import {
   snrStrength,
   portnumLabel,
   receptionPoints,
+  stackedPackets,
   stackedTraffic,
   tracerouteSummary,
   trafficSilences,
@@ -61,6 +63,61 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("stackedPackets fills the buckets a node was silent in with 0, from a first bucket off the grid", () => {
+  const { rows } = stackedPackets(
+    {
+      window: "6h",
+      ports: [
+        kind("POSITION_APP", 1, [["2026-10-01T18:00:00Z", 1]]),
+        kind("TELEMETRY_APP", 9, [["2026-10-01T05:00:00Z", 9]]),
+      ],
+    },
+    5,
+  );
+  assert.deepEqual(rows, [
+    { time: "2026-10-01T05:00:00Z", s0: 9, s1: 0 },
+    { time: "2026-10-01T06:00:00.000Z", s0: 0, s1: 0 },
+    { time: "2026-10-01T12:00:00.000Z", s0: 0, s1: 0 },
+    { time: "2026-10-01T18:00:00Z", s0: 0, s1: 1 },
+  ]);
+});
+
+test("gatewaySnr draws the gateways that heard a node directly the most, with a gap where they heard nothing", () => {
+  const gateway = (gateway_id: number, direct_packets: number, snr: Array<[string, number]>) => ({
+    gateway_id,
+    gateway_uuid: null,
+    packets: 100,
+    direct_packets,
+    snr_mean: null,
+    snr: snr.map(([hour, value]) => ({ time: `2026-10-01T${hour}:00:00Z`, value })),
+  });
+  const { series, rows, omitted } = gatewaySnr(
+    {
+      window: "1h",
+      gateways: [
+        gateway(1, 0, []),
+        gateway(2, 1, [["09", 3]]),
+        gateway(3, 2, [["02", -7.5]]),
+        gateway(4, 5, [
+          ["00", 0],
+          ["02", 6],
+        ]),
+      ],
+    },
+    2,
+  );
+  assert.deepEqual(series, [
+    { key: "g0", node: 4 },
+    { key: "g1", node: 3 },
+  ]);
+  assert.deepEqual(rows, [
+    { time: "2026-10-01T00:00:00.000Z", g0: 0, g1: null },
+    { time: "2026-10-01T01:00:00.000Z", g0: null, g1: null },
+    { time: "2026-10-01T02:00:00.000Z", g0: 6, g1: -7.5 },
+  ]);
+  assert.equal(omitted, 1);
 });
 
 test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {

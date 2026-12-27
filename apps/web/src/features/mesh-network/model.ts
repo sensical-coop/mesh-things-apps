@@ -4,6 +4,7 @@ import type {
   MeshSignalBucket,
   MeshSilence,
   MeshStatsResponse,
+  NodeTrafficResponse,
   Point,
   RfLink,
   Traceroute,
@@ -24,8 +25,8 @@ export const RANGE_MS: Record<MeshStatsRange, number> = {
 
 export const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
-/** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
-type StackedTraffic = {
+/** The rows of a stacked traffic chart: one column per series key, 0 where a kind was not heard. */
+export type StackedTraffic = {
   /** `name` is the portnum's Meshtastic name, or null for the summed rest. */
   series: Array<{ key: string; name: string | null }>;
   rows: Array<Record<string, string | number>>;
@@ -59,12 +60,12 @@ function trafficGrid(heard: Array<number>, stats: TrafficStats, stepMs: number):
   return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => (first + index) * stepMs);
 }
 
-/**
- * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
- * The API omits the buckets nothing was heard in; they come back as 0, up to now.
- */
-export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic {
-  const ranked = [...stats.traffic].sort((a, b) => b.receptions - a.receptions);
+/** Counts per bucket for the first `top` kinds, the rest summed as `other`; `times` picks the buckets to draw. */
+function stackKinds(
+  ranked: Array<{ name: string; points: Array<Point> }>,
+  top: number,
+  times: (heard: Array<number>) => Array<number>,
+): StackedTraffic {
   const series: StackedTraffic["series"] = ranked
     .slice(0, top)
     .map((row, index) => ({ key: `s${index}`, name: row.name }));
@@ -81,10 +82,7 @@ export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic
       byTime.set(at, bucket);
     }
   });
-  const heard = [...byTime.keys()].sort((a, b) => a - b);
-  const stepMs = parseWindowMs(stats.window);
-  const grid = stepMs ? trafficGrid(heard, stats, stepMs) : heard;
-  const rows = (grid.length < MAX_TRAFFIC_ROWS ? grid : heard).map((at) => {
+  const rows = times([...byTime.keys()].sort((a, b) => a - b)).map((at) => {
     const bucket = byTime.get(at) ?? { time: new Date(at).toISOString() };
     for (const { key } of series) {
       bucket[key] ??= 0;
@@ -92,6 +90,69 @@ export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic
     return bucket;
   });
   return { series, rows };
+}
+
+/**
+ * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
+ * The API omits the buckets nothing was heard in; they come back as 0, up to now.
+ */
+export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic {
+  const ranked = [...stats.traffic].sort((a, b) => b.receptions - a.receptions);
+  return stackKinds(ranked, top, (heard) => {
+    const stepMs = parseWindowMs(stats.window);
+    const grid = stepMs ? trafficGrid(heard, stats, stepMs) : heard;
+    return grid.length < MAX_TRAFFIC_ROWS ? grid : heard;
+  });
+}
+
+/** The buckets heard, with the empty ones between them that the API omits. */
+function withEmptyBuckets(heard: Array<number>, window: string): Array<number> {
+  const first = heard[0];
+  const last = heard.at(-1);
+  const stepMs = parseWindowMs(window);
+  if (first === undefined || last === undefined || !stepMs || (last - first) / stepMs > MAX_TRAFFIC_ROWS) {
+    return heard;
+  }
+  const times = new Set(heard);
+  // The first bucket may be stamped at the start of the range, off the grid.
+  for (let at = (Math.floor(first / stepMs) + 1) * stepMs; at < last; at += stepMs) {
+    times.add(at);
+  }
+  return [...times].sort((a, b) => a - b);
+}
+
+/** A node's packets per bucket, stacked as in `stackedTraffic`, from the first bucket heard to the last. */
+export function stackedPackets(
+  { ports, window }: Pick<NodeTrafficResponse, "ports" | "window">,
+  top: number,
+): StackedTraffic {
+  const ranked = [...ports].sort((a, b) => b.packets - a.packets);
+  return stackKinds(ranked, top, (heard) => withEmptyBuckets(heard, window));
+}
+
+/**
+ * The mean SNR per bucket at each of the `top` gateways that heard a node directly the most; `omitted` counts the rest.
+ * A bucket a gateway heard nothing directly in is null, a gap in its line.
+ */
+export function gatewaySnr({ gateways, window }: Pick<NodeTrafficResponse, "gateways" | "window">, top: number) {
+  const direct = gateways.filter((gateway) => gateway.snr.length);
+  const lines = direct
+    .sort((a, b) => b.direct_packets - a.direct_packets)
+    .slice(0, top)
+    .map((gateway, index) => ({
+      key: `g${index}`,
+      node: gateway.gateway_id,
+      byTime: new Map(gateway.snr.map((point) => [Date.parse(point.time), point.value])),
+    }));
+  const heard = [...new Set(lines.flatMap(({ byTime }) => [...byTime.keys()]))].sort((a, b) => a - b);
+  return {
+    series: lines.map(({ key, node }) => ({ key, node })),
+    rows: withEmptyBuckets(heard, window).map((at) => ({
+      time: new Date(at).toISOString(),
+      ...Object.fromEntries(lines.map(({ key, byTime }) => [key, byTime.get(at) ?? null])),
+    })),
+    omitted: direct.length - lines.length,
+  };
 }
 
 export function receptionPoints(stats: TrafficStats): Array<Point> {

@@ -21,7 +21,6 @@ export function SeriesPlot({
   className = "h-52 w-full",
   legend = true,
   fitY = false,
-  partialLast = false,
   limits,
   onZoom,
   note,
@@ -37,8 +36,6 @@ export function SeriesPlot({
   legend?: boolean;
   /** Fit the y axis to the data instead of anchoring it at zero. */
   fitY?: boolean;
-  /** The last bucket is still filling: draw its segment dashed so a dip there doesn't read as a drop. */
-  partialLast?: boolean;
   /** The valid range: each end is a dashed line, once the axis reaches it. */
   limits?: ValueLimits;
   /** A drag across the plot picks the times it spans. */
@@ -91,13 +88,7 @@ export function SeriesPlot({
       />
       <EChartsAreaChart.Tooltip {...tooltip} />
       {legend ? <EChartsAreaChart.Legend align="right" variant="horizontal-bar" /> : null}
-      <EChartsAreaChart.Area
-        enableBufferLine={partialLast}
-        dataKey="value"
-        variant="gradient"
-        strokeVariant="solid"
-        strokeWidth={2}
-      >
+      <EChartsAreaChart.Area dataKey="value" variant="gradient" strokeVariant="solid" strokeWidth={2}>
         <EChartsAreaChart.ActiveDot variant="colored-border" />
       </EChartsAreaChart.Area>
     </EChartsAreaChart>
