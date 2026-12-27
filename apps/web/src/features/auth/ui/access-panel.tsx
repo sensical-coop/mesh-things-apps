@@ -9,16 +9,15 @@ import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingRow } from "@/components/setting-row";
 import { isOperator } from "@/features/auth/principal";
 import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog";
-import { RotateApiKeyDialog } from "@/features/auth/ui/rotate-api-key-dialog";
 import { useFormatters } from "@/hooks/use-formatters";
 import { settingRowsClass } from "@/lib/setting-rows";
 import { routes } from "@/router";
 
-/** How the owner gets in (password, API key) and what the operator role opens. Members ask for the role further down. */
+/** How the owner gets in (the password) and what the operator role opens. Members ask for the role further down. */
 export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const [dialog, setDialog] = useState<"password" | "apiKey" | null>(null);
+  const [changing, setChanging] = useState(false);
 
   return (
     <Frame className="shadow-card">
@@ -40,20 +39,8 @@ export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
                 : undefined
             }
           >
-            <Button type="button" variant="secondary" size="xs" onClick={() => setDialog("password")}>
+            <Button type="button" variant="secondary" size="xs" onClick={() => setChanging(true)}>
               {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
-            </Button>
-          </SettingRow>
-          {/* The console signs in with a session; the key is only for scripts and gateways, so it is generated on demand. */}
-          <SettingRow
-            title={formatMessage({ id: "feature.auth.apiKey.title", defaultMessage: "API key" })}
-            description={formatMessage({
-              id: "feature.auth.apiKey.description",
-              defaultMessage: "Use it to access the REST API.",
-            })}
-          >
-            <Button type="button" variant="secondary" size="xs" onClick={() => setDialog("apiKey")}>
-              {formatMessage({ id: "feature.auth.apiKey.generate", defaultMessage: "Generate new key" })}
             </Button>
           </SettingRow>
           {isOperator(me) ? (
@@ -71,12 +58,7 @@ export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
           ) : null}
         </div>
       </FramePanel>
-      <DialogPresence>
-        {dialog === "password" ? <ChangePasswordDialog onClose={() => setDialog(null)} /> : null}
-      </DialogPresence>
-      <DialogPresence>
-        {dialog === "apiKey" ? <RotateApiKeyDialog onClose={() => setDialog(null)} /> : null}
-      </DialogPresence>
+      <DialogPresence>{changing ? <ChangePasswordDialog onClose={() => setChanging(false)} /> : null}</DialogPresence>
     </Frame>
   );
 }

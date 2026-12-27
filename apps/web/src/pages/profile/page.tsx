@@ -1,11 +1,13 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { useNavigate } from "@tanstack/react-router";
+import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
 import { SettingRow } from "@/components/setting-row";
+import { ApiKeysPanel } from "@/features/api-key/ui/api-keys-panel";
 import { AccessPanel } from "@/features/auth/ui/access-panel";
 import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
@@ -15,11 +17,13 @@ import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { routes } from "@/router";
 import { ProfileHeading } from "./profile-heading";
+import { PROFILE_SECTIONS, ProfileRail } from "./profile-rail";
 
 export function ProfilePage(): ReactElement | null {
   const { formatMessage } = useIntl();
   const navigate = useNavigate();
   const { me } = useMe();
+  const [section] = useQueryState("tab", parseAsStringLiteral(PROFILE_SECTIONS).withDefault("account"));
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // The console shell shows its pages only once `me` is known.
@@ -29,47 +33,61 @@ export function ProfilePage(): ReactElement | null {
 
   return (
     <>
-      <ProfileHeading me={me} />
-      <div className="mx-auto flex max-w-3xl flex-col gap-6">
-        <Frame className="shadow-card">
-          <FrameHeader>
-            <FrameTitle>
-              <h2>{formatMessage({ id: "page.profile.panel.title", defaultMessage: "Account" })}</h2>
-            </FrameTitle>
-          </FrameHeader>
-          <FramePanel>
-            <ProfileForm me={me} />
-          </FramePanel>
-          <AccountTermsPanel />
-        </Frame>
-        <AccessPanel me={me} />
-        <OperatorRolePanel />
-        <NotificationsPanel me={me} />
-        <Frame variant="danger" className="shadow-card">
-          <FrameHeader>
-            <FrameTitle className="text-text-error-primary">
-              <h2>{formatMessage({ id: "page.profile.dangerZone.title", defaultMessage: "Danger zone" })}</h2>
-            </FrameTitle>
-          </FrameHeader>
-          <FramePanel>
-            <SettingRow
-              title={formatMessage({ id: "page.profile.dangerZone.delete", defaultMessage: "Delete account" })}
-              description={
-                // The secondary grey falls under 4.5:1 on the red tint.
-                <span className="text-text-primary">
-                  {formatMessage({
-                    id: "page.profile.dangerZone.description",
-                    defaultMessage: "Deletes your account, meshes, devices and readings. This can't be undone.",
-                  })}
-                </span>
-              }
-            >
-              <Button type="button" variant="danger" size="xs" onClick={() => setDeleteOpen(true)}>
-                {formatMessage({ id: "page.profile.dangerZone.delete", defaultMessage: "Delete account" })}
-              </Button>
-            </SettingRow>
-          </FramePanel>
-        </Frame>
+      <div className="mx-auto w-full max-w-5xl">
+        <ProfileHeading me={me} />
+        <div className="flex flex-col gap-6 @3xl/page:flex-row">
+          <ProfileRail section={section} />
+          <div className="flex min-w-0 flex-1 flex-col gap-6">
+            {section === "account" ? (
+              <>
+                <Frame className="shadow-card">
+                  <FrameHeader>
+                    <FrameTitle>
+                      <h2>{formatMessage({ id: "page.profile.panel.title", defaultMessage: "Account" })}</h2>
+                    </FrameTitle>
+                  </FrameHeader>
+                  <FramePanel>
+                    <ProfileForm me={me} />
+                  </FramePanel>
+                  <AccountTermsPanel />
+                </Frame>
+                <Frame variant="danger" className="shadow-card">
+                  <FrameHeader>
+                    <FrameTitle className="text-text-error-primary">
+                      <h2>{formatMessage({ id: "page.profile.dangerZone.title", defaultMessage: "Danger zone" })}</h2>
+                    </FrameTitle>
+                  </FrameHeader>
+                  <FramePanel>
+                    <SettingRow
+                      title={formatMessage({ id: "page.profile.dangerZone.delete", defaultMessage: "Delete account" })}
+                      description={
+                        // The secondary grey falls under 4.5:1 on the red tint.
+                        <span className="text-text-primary">
+                          {formatMessage({
+                            id: "page.profile.dangerZone.description",
+                            defaultMessage: "Deletes your account, meshes, devices and readings. This can't be undone.",
+                          })}
+                        </span>
+                      }
+                    >
+                      <Button type="button" variant="danger" size="xs" onClick={() => setDeleteOpen(true)}>
+                        {formatMessage({ id: "page.profile.dangerZone.delete", defaultMessage: "Delete account" })}
+                      </Button>
+                    </SettingRow>
+                  </FramePanel>
+                </Frame>
+              </>
+            ) : null}
+            {section === "access" ? (
+              <>
+                <AccessPanel me={me} />
+                <OperatorRolePanel />
+              </>
+            ) : null}
+            {section === "notifications" ? <NotificationsPanel me={me} /> : null}
+            {section === "api-keys" ? <ApiKeysPanel /> : null}
+          </div>
+        </div>
       </div>
       <DialogPresence>
         {deleteOpen ? (

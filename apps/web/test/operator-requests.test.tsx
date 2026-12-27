@@ -118,7 +118,7 @@ const pending = operatorRequest();
 
 test("a member who never asked must give a reason before the request is sent", async () => {
   const sent = serveMember(null);
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("button", { name: "Request operator role" }));
@@ -133,7 +133,7 @@ test("a member who never asked must give a reason before the request is sent", a
 
 test("a member's request sends the trimmed reason", async () => {
   const sent = serveMember(null);
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.type(await screen.findByLabelText(/Explain why you want to be an operator/), "  Our town broker  ");
@@ -144,7 +144,7 @@ test("a member's request sends the trimmed reason", async () => {
 
 test("a member with a pending request cannot send another", async () => {
   serveMember(pending);
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
 
   expect(await screen.findByText(/A superuser will review it/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Request operator role" })).toBeNull();
@@ -152,7 +152,7 @@ test("a member with a pending request cannot send another", async () => {
 
 test("a rejected member sees the note and may ask again", async () => {
   serveMember({ ...pending, status: "rejected", decision_note: "Need more detail" });
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
 
   expect(await screen.findByText("Note: Need more detail")).toBeTruthy();
   expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
@@ -160,7 +160,7 @@ test("a rejected member sees the note and may ask again", async () => {
 
 test("too many requests in a day is explained", async () => {
   serveMember(null, () => HttpResponse.json({ detail: "Throttled" }, { status: 429 }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.type(await screen.findByLabelText(/Explain why you want to be an operator/), "Because");

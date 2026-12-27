@@ -1,4 +1,4 @@
-import type { OwnerRead, OwnerWithApiKey } from "@mtt/contracts";
+import type { ApiKey, OwnerRead } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -33,7 +33,7 @@ const dialogSubmit = () => screen.getAllByRole("button", { name: "Change passwor
 test("changing the password sends the current and new one and closes the dialog", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -47,7 +47,7 @@ test("changing the password sends the current and new one and closes the dialog"
 test("a new password equal to the current one is refused before any request", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -61,7 +61,7 @@ test("a new password equal to the current one is refused before any request", as
 test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -75,7 +75,7 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
 test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -93,7 +93,7 @@ test("a wrong current password shows the API's message on its field and the dial
       HttpResponse.json({ current_password: ["Current password is incorrect."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -112,7 +112,7 @@ test("a too-weak new password shows the API's reason on the new-password field",
       HttpResponse.json({ new_password: ["This password is too common."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -122,40 +122,102 @@ test("a too-weak new password shows the API's reason on the new-password field",
   expect(await screen.findByText("This password is too common.")).toBeTruthy();
 });
 
-test("generating a new API key shows the key the API returned", async () => {
+function apiKey(overrides: Partial<ApiKey> = {}): ApiKey {
+  return {
+    id: "50000000-0000-4000-8000-000000000001",
+    name: "Home server",
+    created_at: "2026-01-02T10:00:00Z",
+    expires_at: null,
+    ...overrides,
+  };
+}
+
+function serveApiKeys(keys: Array<ApiKey>) {
   signedInOperator();
-  let rotations = 0;
-  server.use(
-    http.post(`${API}/owners/me/rotate-key`, () => {
-      rotations += 1;
-      const rotated: OwnerWithApiKey = { ...ownerProfile({ role: "operator" }), api_key: "mtt_brand_new_key" };
-      return HttpResponse.json(rotated);
-    }),
-  );
-  renderApp("/console/profile");
+  server.use(http.get(`${API}/owners/me/api-keys`, () => HttpResponse.json(keys)));
+  renderApp("/console/profile?tab=api-keys");
+}
+
+test("the rail opens each section and Back returns to the last one", async () => {
+  signedInOperator();
+  const { router } = renderApp("/console/profile?tab=nonsense");
   const user = userEvent.setup();
+  const rail = within(await screen.findByRole("navigation", { name: "Profile sections" }));
+  const current = () => rail.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
 
-  await user.click(await screen.findByRole("button", { name: "Generate new key" }));
-  await screen.findByRole("dialog");
-  expect(rotations).toBe(0);
-  await user.click(screen.getAllByRole("button", { name: "Generate new key" }).at(-1)!);
+  expect(current().map((link) => link.textContent)).toEqual(["Account"]);
+  await user.click(rail.getByRole("link", { name: "Access" }));
+  expect(await screen.findByRole("button", { name: "Change password" })).toBeTruthy();
+  await user.click(rail.getByRole("link", { name: "Notifications" }));
+  expect(await screen.findByRole("button", { name: "Save notifications" })).toBeTruthy();
 
-  expect(await screen.findByText("mtt_brand_new_key")).toBeTruthy();
-  expect(rotations).toBe(1);
+  router.history.back();
+  await expect.poll(() => current().map((link) => link.textContent)).toEqual(["Access"]);
 });
 
-test("a failed rotation says the current key still works", async () => {
-  signedInOperator();
-  server.use(http.post(`${API}/owners/me/rotate-key`, () => HttpResponse.json({}, { status: 500 })));
-  renderApp("/console/profile");
+test("the keys table tells a key that never expires from one that has expired and one that will", async () => {
+  serveApiKeys([
+    apiKey(),
+    apiKey({ id: "50000000-0000-4000-8000-000000000002", name: "Old", expires_at: "2026-01-03T10:00:00Z" }),
+    apiKey({ id: "50000000-0000-4000-8000-000000000003", name: "Notebook", expires_at: "2999-01-03T10:00:00Z" }),
+  ]);
+
+  const row = async (name: string) => within((await screen.findByText(name)).closest("tr")!);
+  expect((await row("Home server")).getByText("No expiration")).toBeTruthy();
+  expect((await row("Old")).getByText("Expired")).toBeTruthy();
+  expect((await row("Notebook")).getByText(/2999/)).toBeTruthy();
+});
+
+test("creating a key defaults to 30 days, warns about one that never expires and shows the key once", async () => {
+  serveApiKeys([]);
+  const sent = record("post", "/owners/me/api-keys", () =>
+    HttpResponse.json({ ...apiKey(), api_key: "brand_new_key" }, { status: 201 }),
+  );
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Generate new key" }));
-  await screen.findByRole("dialog");
-  const buttons = screen.getAllByRole("button", { name: "Generate new key" });
-  await user.click(buttons.at(-1)!);
+  await user.click(await screen.findByRole("button", { name: "Create key" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const expiry = dialog.getByRole("combobox", { name: "Expires" });
+  expect(expiry.textContent).toContain("In 30 days");
+  await user.click(dialog.getByRole("button", { name: "Create key" }));
+  expect(await screen.findByText("Give the key a name.")).toBeTruthy();
 
-  expect(await screen.findByText("No new key was generated. The current one still works. Try again.")).toBeTruthy();
+  await user.type(dialog.getByLabelText("Name"), " Home server ");
+  expect(screen.queryByText("A key without an expiry date is risky")).toBeNull();
+  await user.click(expiry);
+  await user.click(await screen.findByRole("option", { name: "No expiration" }));
+  expect(await screen.findByText("A key without an expiry date is risky")).toBeTruthy();
+  await user.click(dialog.getByRole("button", { name: "Create key" }));
+
+  expect(await screen.findByText("brand_new_key")).toBeTruthy();
+  expect(sent).toEqual([{ name: "Home server", expires_in: "never" }]);
+  await user.click(screen.getByRole("button", { name: "I've saved it" }));
+  await expect.poll(() => screen.queryByText("brand_new_key")).toBeNull();
+});
+
+test("revoking a key asks first, and a failure says it still works", async () => {
+  serveApiKeys([apiKey()]);
+  let answer = 500;
+  let revoked = 0;
+  server.use(
+    http.delete(`${API}/owners/me/api-keys/${apiKey().id}`, () => {
+      revoked += 1;
+      return answer === 204 ? new HttpResponse(null, { status: 204 }) : problem(answer);
+    }),
+  );
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Actions for Home server" }));
+  await user.click(await screen.findByRole("menuitem", { name: "Revoke key" }));
+  const dialog = within(await screen.findByRole("dialog", { name: "Revoke Home server" }));
+  expect(revoked).toBe(0);
+  await user.click(dialog.getByRole("button", { name: "Revoke key" }));
+  expect(await screen.findByText("The key was not revoked and still works. Try again.")).toBeTruthy();
+
+  answer = 204;
+  await user.click(dialog.getByRole("button", { name: "Revoke key" }));
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+  expect(revoked).toBe(2);
 });
 
 test("saving the profile sends the edited name and email", async () => {
@@ -253,7 +315,7 @@ test.each([
 ])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
 
   const heading = await screen.findByRole("heading", { level: 1, name: owner.name });
   expect(within(heading.parentElement!).getByText(role)).toBeTruthy();
@@ -271,7 +333,7 @@ test.each([
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
   const sent = record("put", "/owners/me", () => HttpResponse.json(owner));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=notifications");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("checkbox", { name: "Send status alerts" }));
