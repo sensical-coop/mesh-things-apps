@@ -1,17 +1,17 @@
-import { cx } from "@mtt/ui/utils";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/vendor/shadcn/sheet";
+import { RiCloudOffLine, RiRefreshLine } from "@remixicon/react";
 import { Navigate, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { RouteError } from "@/components/route-error";
+import { PageNotice } from "@/components/page-notice";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
 import { useSession } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { Footer } from "@/footer";
 import { readApiError } from "@/lib/api-errors";
-import { pageWidth } from "@/lib/site";
 import { routes } from "@/router";
 import { BreadcrumbLabelContext } from "../use-breadcrumb-label";
 import type { BreadcrumbRecord } from "../use-breadcrumb-label";
@@ -32,8 +32,21 @@ export function ConsoleShell(): ReactElement {
       return <Navigate to={routes.login} />;
     }
     return (
-      <main className={cx(pageWidth, "py-24")}>
-        <RouteError error={me.error} reset={() => void me.refetch()} />
+      <main data-console-shell className="flex min-h-svh items-center bg-background-full px-4 sm:px-6">
+        {/* No link back: every console page needs the session that didn't load. */}
+        <PageNotice
+          mark={<RiCloudOffLine aria-hidden className="size-6" />}
+          title={formatMessage({ id: "console.unreachable.title", defaultMessage: "The console couldn't load" })}
+          description={formatMessage({
+            id: "console.unreachable.description",
+            defaultMessage:
+              "Check your connection and try again. If it still fails, wait a few minutes: the server may be restarting.",
+          })}
+        >
+          <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={() => void me.refetch()}>
+            {formatMessage({ id: "common.loadError.retry", defaultMessage: "Try again" })}
+          </Button>
+        </PageNotice>
       </main>
     );
   }

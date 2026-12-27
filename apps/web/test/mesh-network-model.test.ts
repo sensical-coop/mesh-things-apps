@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
-import type { Traceroute } from "@mtt/contracts";
+import type { MeshStatsResponse, Traceroute } from "@mtt/contracts";
 import { test } from "vitest";
 import {
+  activitySilences,
   confirmedRelays,
   hullAreaKm2,
   linkGraph,
@@ -18,9 +19,11 @@ import {
   receptionPoints,
   stackedTraffic,
   tracerouteSummary,
+  trafficSilences,
   trafficNodeLabel,
   weakestHop,
 } from "../src/features/mesh-network/model.ts";
+import { MESH_ID, meshStats } from "./fixtures-data.ts";
 
 const kind = (name: string, receptions: number, points: Array<[string, number]>) => ({
   portnum: 1,
@@ -28,6 +31,15 @@ const kind = (name: string, receptions: number, points: Array<[string, number]>)
   packets: receptions,
   receptions,
   points: points.map(([time, value]) => ({ time, value })),
+});
+
+/** Stats of 1 October 2026, generated at `now`. */
+const octoberStats = (now: string, overrides: Partial<MeshStatsResponse>) =>
+  meshStats(MESH_ID, { generated_at: `2026-10-01T${now}:00Z`, ...overrides });
+const silence = (start: string, stop: string, server_receiving: boolean) => ({
+  start: `2026-10-01T${start}:00Z`,
+  stop: `2026-10-01T${stop}:00Z`,
+  server_receiving,
 });
 
 test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped buckets with 0", () => {
@@ -39,7 +51,7 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     ]),
     kind("TEXT_MESSAGE_APP", 2, [["2026-10-01T02:00:00Z", 2]]),
   ];
-  const { series, rows } = stackedTraffic(traffic, 1, 3_600_000);
+  const { series, rows } = stackedTraffic(octoberStats("02:04", { window: "1h", traffic }), 1);
   assert.deepEqual(series, [
     { key: "s0", name: "TELEMETRY_APP" },
     { key: "other", name: null },
@@ -62,12 +74,84 @@ test("receptionPoints sums every kind of several meshes by bucket and fills skip
       ["2026-10-01T02:00:00Z", 2],
     ]),
   ];
-  assert.deepEqual(receptionPoints([...garden, ...roof], 3_600_000), [
+  assert.deepEqual(receptionPoints(octoberStats("02:04", { window: "1h", traffic: [...garden, ...roof] })), [
     { time: "2026-10-01T00:00:00Z", value: 9 },
     { time: "2026-10-01T01:00:00.000Z", value: 0 },
     { time: "2026-10-01T02:00:00Z", value: 2 },
   ]);
-  assert.deepEqual(receptionPoints([], 3_600_000), []);
+  assert.deepEqual(receptionPoints(octoberStats("02:04", {})), []);
+});
+
+test("receptionPoints runs from the silence before the first bucket heard up to now", () => {
+  const heardAt = (...times: Array<string>) => [
+    kind(
+      "TELEMETRY_APP",
+      1,
+      times.map((time): [string, number] => [`2026-10-01T${time}:00Z`, 1]),
+    ),
+  ];
+  const drawn = (now: string, overrides: Partial<MeshStatsResponse>) =>
+    receptionPoints(octoberStats(now, overrides)).map(({ time, value }) => `${time.slice(11, 16)}=${value}`);
+
+  // Stopped after 10:15; 11:00 may not be written yet at 11:04.
+  assert.deepEqual(drawn("11:04", { traffic: heardAt("10:15") }), ["10:15=1", "10:30=0", "10:45=0"]);
+  assert.deepEqual(drawn("11:05", { traffic: heardAt("10:15") }).at(-1), "11:00=0");
+  // A bucket is stamped at its end, so the first one of a silence from 09:00 is 09:15.
+  assert.deepEqual(drawn("10:15", { traffic: heardAt("10:15"), silences: [silence("09:00", "10:00", true)] }), [
+    "09:15=0",
+    "09:30=0",
+    "09:45=0",
+    "10:00=0",
+    "10:15=1",
+  ]);
+  // The API stamps the bucket still filling at now, off the grid.
+  assert.deepEqual(drawn("10:22", { traffic: heardAt("10:00", "10:22") }), ["10:00=1", "10:15=0"]);
+  // Nothing heard at all, and a range that starts inside the silence.
+  assert.deepEqual(drawn("10:50", { range: "1h", window: "15m", silences: [silence("09:00", "10:00", false)] }), [
+    "10:00=0",
+    "10:15=0",
+    "10:30=0",
+    "10:45=0",
+  ]);
+  // No bucket ends in the future.
+  assert.deepEqual(
+    drawn("14:30", { window: "6h", traffic: heardAt("06:00"), silences: [silence("12:00", "14:00", true)] }),
+    ["06:00=1", "12:00=0"],
+  );
+});
+
+test("a 0 is a silence of this mesh, of every mesh, or of neither when it isn't one or the causes differ", () => {
+  const silences = [silence("01:00", "02:00", true), silence("02:00", "03:00", false)];
+  const traffic = [kind("TELEMETRY_APP", 1, [["2026-10-01T01:00:00Z", 1]])];
+  const causes = (window: string) => {
+    const stats = octoberStats("04:30", { window, traffic, silences });
+    return [...trafficSilences(stackedTraffic(stats, 1), stats)].map(
+      ([at, cause]) => `${new Date(at).toISOString().slice(11, 16)} ${cause}`,
+    );
+  };
+  assert.deepEqual(causes("1h"), ["02:00 mesh", "03:00 unknown"]);
+  assert.deepEqual(causes("4h"), []);
+
+  const activity = (activity_window: string, gateways: Array<[string, number]>) => [
+    ...activitySilences({
+      activity_window,
+      silences,
+      activity: { nodes: [], gateways: gateways.map(([time, value]) => ({ time: `2026-10-01T${time}:00Z`, value })) },
+    }).values(),
+  ];
+  assert.deepEqual(
+    activity("1h", [
+      ["01:00", 0],
+      ["02:00", 0],
+      ["03:00", 0],
+    ]),
+    ["mesh", "unknown"],
+  );
+  // Heard by a gateway, if only from rejected nodes.
+  assert.deepEqual(activity("1h", [["01:00", 1]]), []);
+  assert.deepEqual(activity("1d", [["00:00", 0]]), []);
+  // The first daily bucket is stamped where the range starts and ends with its day.
+  assert.deepEqual(activity("1d", [["02:00", 0]]), ["unknown"]);
 });
 
 test("fillSignalBuckets runs from the weakest to the strongest bucket with no gaps", () => {
