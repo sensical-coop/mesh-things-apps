@@ -101,7 +101,7 @@ export default defineConfig({
   // ponytail: SPA + Nitro node_server, not TanStack Start. Start if we need SSR/server fns.
   // The dev compose overlay runs the docs server in another container.
   plugins: [
-    proxyDocs(process.env.DOCS_DEV_URL ?? "http://127.0.0.1:5175"),
+    proxyDocs(process.env.DOCS_DEV_URL ?? "http://localhost:5175"),
     proxyRemoteApi(),
     nitro(),
     react(),
