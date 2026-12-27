@@ -29,6 +29,7 @@ flowchart LR
 | Quality series              | `.../quality`                                                                |
 | Packet traffic for one node | `.../traffic`                                                                |
 | Traffic for the whole mesh  | `GET /readings/meshes/{mesh}/stats`                                          |
+| Hours heard per day         | `GET /readings/meshes/{mesh}/uptime`                                         |
 
 A series is queried with the parameters `channel`, `start`, `stop`, `window`, and `agg`. By default, the device page shows the last 24 hours, aggregated as the mean over one-hour windows, and selects `environment_metrics.temperature` when that channel exists.
 

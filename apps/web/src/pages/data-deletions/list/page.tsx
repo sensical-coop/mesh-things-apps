@@ -1,6 +1,6 @@
 import type { DataDeletion } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
-import { DataTable } from "@mtt/ui/components/data-table";
+import { cx } from "@mtt/ui/utils";
 import {
   RiCalendarLine,
   RiCheckboxCircleLine,
@@ -17,6 +17,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
@@ -29,8 +30,8 @@ import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<DataDeletion>();
@@ -42,7 +43,6 @@ const failedAttempts = (row: DataDeletion) => (row.status === DataDeletionStatus
 export function DataDeletionsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const { ownerName } = useOwnerDirectory();
   const [status, setStatus] = useState<DataDeletionStatusFilter>(DataDeletionStatus.Pending);
   const deletions = useDataDeletionsQuery({ status });
@@ -53,15 +53,9 @@ export function DataDeletionsPage(): ReactElement {
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
   const statusLabels: Record<DataDeletionStatusFilter, string> = {
-    [DataDeletionStatus.Pending]: formatMessage({
-      id: "page.dataDeletions.filter.pending",
-      defaultMessage: "Scheduled",
-    }),
-    [DataDeletionStatus.Done]: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
-    [DataDeletionStatus.Cancelled]: formatMessage({
-      id: "page.dataDeletions.filter.cancelled",
-      defaultMessage: "Cancelled",
-    }),
+    pending: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
+    done: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
+    cancelled: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
     all: formatMessage({ id: "page.dataDeletions.filter.all", defaultMessage: "All" }),
   };
   const reasonLabels = useMemo<Record<DataDeletion["reason"], string>>(
@@ -106,11 +100,7 @@ export function DataDeletionsPage(): ReactElement {
             const { mesh_id: meshId } = info.row.original;
             const mesh = meshById.get(meshId);
             return mesh ? (
-              <Link
-                to={routes.mesh}
-                params={{ meshId: mesh.id }}
-                className="rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-              >
+              <Link to={routes.mesh} params={{ meshId: mesh.id }} className={cx("text-text-primary", inlineLinkClass)}>
                 {info.getValue()}
               </Link>
             ) : (
@@ -264,7 +254,6 @@ export function DataDeletionsPage(): ReactElement {
         {deletions.error && !deletions.data ? null : (
           <DataTable
             id="data-deletions"
-            {...tableLabels}
             data={deletions.data}
             columns={columns}
             getRowId={(row) => row.id}

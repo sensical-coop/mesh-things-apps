@@ -40,11 +40,6 @@
   view-transition-name: page;
 }
 
-/* The panel a tab leaves stays mounted for a frame, above the new one. */
-[data-page-tab][data-ending-style] {
-  display: none;
-}
-
 ::view-transition {
   background: var(--color-background-full);
 }

@@ -9,24 +9,19 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
-import { deviceTitle } from "@/features/device/model";
-import { useVariantCatalogQuery } from "@/features/device/queries";
-import { useTelemetryVariantOptions } from "@/features/device/use-telemetry-variant-options";
+import { deviceFilterField, useDeviceFilterSpecs } from "@/features/device/use-device-filter-specs";
+import { useVariantCatalog } from "@/features/device/use-variant-catalog";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
-import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 
 // One mesh at a time, its devices collapsed until opened: listing every device's channels
 // up front cost two requests per device and ran a large mesh into the API's rate limit.
 export function AlarmsPage(): ReactElement {
   const { formatMessage } = useIntl();
-  const filterLabels = useTranslatedFilterLabels();
-  const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const { me } = useMe();
   const [selected, setSelected] = useQueryState("mesh", parseAsString);
   const meshes = useMeshesQuery();
@@ -41,61 +36,15 @@ export function AlarmsPage(): ReactElement {
   const current = editableMeshes.find((mesh) => mesh.id === selected) ?? editableMeshes[0];
   const devices = useMeshDevicesQuery(current?.id);
   // One catalog request names every variant, instead of one per device.
-  const variants = useVariantCatalogQuery(me != null);
-
-  const variantOptions = useTelemetryVariantOptions();
+  const { catalog: variants } = useVariantCatalog();
+  const deviceSpecs = useDeviceFilterSpecs();
   const specs = useMemo<Array<FilterSpec>>(
-    () => [
-      {
-        key: "label",
-        urlKey: "label",
-        label: formatMessage({ id: "page.alarms.list.filters.label", defaultMessage: "Label" }),
-        type: "text",
-      },
-      {
-        key: "is_gateway",
-        urlKey: "is_gateway",
-        label: formatMessage({ id: "page.alarms.list.filters.role", defaultMessage: "Role" }),
-        type: "select",
-        options: [
-          {
-            value: "true",
-            label: formatMessage({ id: "page.alarms.list.filters.roleGateway", defaultMessage: "Gateway" }),
-          },
-          {
-            value: "false",
-            label: formatMessage({ id: "page.alarms.list.filters.roleNode", defaultMessage: "Node" }),
-          },
-        ],
-      },
-      ...(variantOptions.length
-        ? [
-            {
-              key: "telemetry_variant",
-              urlKey: "telemetry",
-              label: formatMessage({ id: "page.alarms.list.filters.telemetry", defaultMessage: "Telemetry" }),
-              type: "multiselect" as const,
-              options: variantOptions,
-            },
-          ]
-        : []),
-    ],
-    [variantOptions, formatMessage],
+    () => [deviceSpecs.label, deviceSpecs.is_gateway, ...deviceSpecs.telemetry_variant],
+    [deviceSpecs],
   );
   const filters = useSmartFilters({ specs });
   const shownDevices = (devices.data ?? []).filter((device) =>
-    matchesListQuery((field) => {
-      switch (field) {
-        case "label":
-          return deviceTitle(device);
-        case "is_gateway":
-          return String(device.is_gateway);
-        case "telemetry_variant":
-          return device.telemetry_variant_ids;
-        default:
-          return undefined;
-      }
-    }, filters.queryString),
+    matchesListQuery((field) => deviceFilterField(device, field), filters.queryString),
   );
 
   const meshesLoading = meshes.isPending || !me;
@@ -134,7 +83,7 @@ export function AlarmsPage(): ReactElement {
                   value={current.id}
                   onChange={(meshId) => void setSelected(meshId)}
                 />
-                <SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />
+                <SmartFilterToolbar filters={filters} />
               </div>
               {devices.isPending ? <SkeletonRows rows={3} /> : null}
               <LoadError query={devices}>
@@ -157,7 +106,7 @@ export function AlarmsPage(): ReactElement {
                 <MeshAlarmsList
                   key={`${current.id}?${filters.queryString}`}
                   devices={shownDevices}
-                  variants={variants.data ?? []}
+                  variants={variants ?? []}
                 />
               ) : null}
             </>

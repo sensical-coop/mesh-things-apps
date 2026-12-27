@@ -2,8 +2,8 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -27,6 +27,11 @@ export function DeleteAccountDialog({
     },
   });
 
+  function close() {
+    destroy.reset();
+    onClose();
+  }
+
   return (
     <Modal
       open={open}
@@ -35,25 +40,25 @@ export function DeleteAccountDialog({
         id: "feature.auth.deleteAccountDialog.description",
         defaultMessage: "This deletes your account along with everything you own in Mesh Things. This can't be undone.",
       })}
-      onClose={onClose}
+      onClose={close}
     >
       <div className="flex flex-col gap-5">
         {destroy.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {formatMessage({
               id: "feature.auth.deleteAccountDialog.error",
               defaultMessage: "The account was not deleted. Try again.",
             })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.auth.deleteAccountDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             variant="danger"
-            size="small"
+            size="xs"
             disabled={destroy.isPending}
             onClick={() => destroy.mutate()}
           >

@@ -1,10 +1,7 @@
 import type { Mesh } from "@mtt/contracts";
 import { matchesListQuery } from "@mtt/contracts/list-filter";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
-  RiAddLine,
   RiDeleteBinLine,
   RiHashtag,
   RiLock2Line,
@@ -15,14 +12,15 @@ import {
   RiSettings3Line,
   RiUserLine,
 } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
+import { RowLink } from "@/components/row-link";
 import { RowMenu } from "@/components/row-menu";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { canUseArchive, meshArchiveState } from "@/features/archive/model";
@@ -30,64 +28,47 @@ import type { MeshArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { DEFAULT_BROKER, MESH_STATUS_RANK, canEditMesh, meshStatus, meshTitle } from "@/features/mesh/model";
+import {
+  MESH_STATUSES,
+  MESH_STATUS_KINDS,
+  MESH_STATUS_RANK,
+  canEditMesh,
+  meshSourceItems,
+  meshSourceText,
+  meshStatus,
+  meshTitle,
+  sourceSelectValue,
+} from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
-import { CreateMeshDialog } from "@/features/mesh/ui/create-mesh-dialog";
-import type { CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
+import { CreateMeshFlow } from "@/features/mesh/ui/create-mesh-flow";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { MeshOriginDialog } from "@/features/mesh/ui/mesh-origin-dialog";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
-import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
-import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
-import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<Mesh>();
 
 export function MeshesPage(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const filterLabels = useTranslatedFilterLabels();
-  const filterOperatorLabels = useTranslatedFilterOperatorLabels();
-  const tableLabels = useDataTableLabels();
   // Every visible mesh loads at once and the filters run on the rows, so they can cover
   // what the table derives (status) as well as what the API returns.
   const meshes = useMeshesQuery();
-  const { me, isSuperuser, isOperator, meId, ownerName } = useOwnerDirectory();
+  const { me, isSuperuser, isOperator, ownerLabel } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
-  // Creating a mesh: operators with sources first pick where its traffic comes from;
-  // the default broker then asks for the mesh terms, accepted anew for each mesh.
-  const [originOpen, setOriginOpen] = useState(false);
-  const [termsOpen, setTermsOpen] = useState(false);
-  const [createStart, setCreateStart] = useState<CreateMeshStart | null>(null);
-
-  function startCreate() {
-    // With no terms, the origin step has nothing to decide: the form's select covers it.
-    if (!termsEnforced) {
-      setCreateStart({ sourceId: null, termsAcceptance: null });
-    } else if (isOperator && (sources.data?.length ?? 0) > 0) {
-      setOriginOpen(true);
-    } else {
-      setTermsOpen(true);
-    }
-  }
   const enforced = useTermsEnforced();
-  const termsEnforced = enforced !== false;
   const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<Mesh | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<Mesh | null>(null);
   const [meshToArchive, setMeshToArchive] = useState<{ mesh: Mesh; state: MeshArchiveState } | null>(null);
   const rows = useMemo(() => meshes.data ?? [], [meshes.data]);
   // Public meshes can belong to someone else, so say whose.
-  const showOwner = isSuperuser || rows.some((row) => row.owner_id !== meId);
+  const showOwner = isSuperuser || rows.some((row) => row.owner_id !== me?.id);
   // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
   const sourceStatusById = useMemo(
@@ -129,13 +110,7 @@ export function MeshesPage(): ReactElement {
               urlKey: "source",
               label: formatMessage({ id: "page.meshes.list.filters.source", defaultMessage: "Source" }),
               type: "select" as const,
-              options: [
-                {
-                  value: DEFAULT_BROKER,
-                  label: formatMessage({ id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" }),
-                },
-                ...sourceRows.map((source) => ({ value: source.id, label: sourceTitle(source) })),
-              ],
+              options: meshSourceItems(sourceRows, formatMessage),
             },
           ]
         : []),
@@ -144,43 +119,10 @@ export function MeshesPage(): ReactElement {
         urlKey: "status",
         label: formatMessage({ id: "page.meshes.list.filters.status", defaultMessage: "Status" }),
         type: "select",
-        options: [
-          { value: "active", label: formatMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }) },
-          {
-            value: "renewSoon",
-            label: formatMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
-          },
-          {
-            value: "termsChanged",
-            label: formatMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
-          },
-          {
-            value: "termsNotAccepted",
-            label: formatMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
-          },
-          {
-            value: "scheduledForDeletion",
-            label: formatMessage({
-              id: "feature.mesh.status.scheduledForDeletion",
-              defaultMessage: "Scheduled for deletion",
-            }),
-          },
-          {
-            value: "sourcePaused",
-            label: formatMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
-          },
-          {
-            value: "sourceDisconnected",
-            label: formatMessage({
-              id: "feature.mesh.status.sourceDisconnected",
-              defaultMessage: "Source disconnected",
-            }),
-          },
-          {
-            value: "sourceUnknown",
-            label: formatMessage({ id: "feature.mesh.status.sourceUnknown", defaultMessage: "Source status unknown" }),
-          },
-        ],
+        options: MESH_STATUS_KINDS.map((kind) => ({
+          value: kind,
+          label: formatMessage(MESH_STATUSES[kind].label),
+        })),
       },
       {
         key: "access",
@@ -223,19 +165,13 @@ export function MeshesPage(): ReactElement {
               type: "select" as const,
               options: ownerIds.map((ownerId) => ({
                 value: ownerId,
-                label:
-                  ownerId === meId
-                    ? formatMessage(
-                        { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
-                        { name: ownerName(ownerId) },
-                      )
-                    : ownerName(ownerId),
+                label: ownerLabel(ownerId),
               })),
             },
           ]
         : []),
     ],
-    [formatMessage, showSource, showOwner, sourceRows, ownerIds, meId, ownerName],
+    [formatMessage, showSource, showOwner, sourceRows, ownerIds, ownerLabel],
   );
   const filters = useSmartFilters({ specs });
   const shownRows = rows.filter((row) =>
@@ -246,7 +182,7 @@ export function MeshesPage(): ReactElement {
         case "channel_id":
           return row.channel_id;
         case "source":
-          return row.source_id ?? DEFAULT_BROKER;
+          return sourceSelectValue(row.source_id);
         case "status":
           return statusOf(row).kind;
         case "access":
@@ -269,13 +205,9 @@ export function MeshesPage(): ReactElement {
         size: 240,
         meta: { icon: RiNodeTree },
         cell: (info) => (
-          <Link
-            to={routes.mesh}
-            params={{ meshId: info.row.original.id }}
-            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <RowLink to={routes.mesh} params={{ meshId: info.row.original.id }}>
             {info.getValue()}
-          </Link>
+          </RowLink>
         ),
       }),
       col.accessor((row) => Boolean(row.is_public), {
@@ -292,26 +224,12 @@ export function MeshesPage(): ReactElement {
       }),
       ...(showSource
         ? [
-            col.accessor(
-              (row) => {
-                if (row.source_id === undefined) {
-                  return "";
-                }
-                if (row.source_id === null) {
-                  return formatMessage({ id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" });
-                }
-                const source = sourceRows.find((candidate) => candidate.id === row.source_id);
-                return source
-                  ? sourceTitle(source)
-                  : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" });
-              },
-              {
-                id: "source",
-                header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
-                meta: { icon: RiLoginBoxLine },
-                cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
-              },
-            ),
+            col.accessor((row) => meshSourceText(row, sourceRows, formatMessage), {
+              id: "source",
+              header: formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" }),
+              meta: { icon: RiLoginBoxLine },
+              cell: (info) => <MeshSourceLabel mesh={info.row.original} sources={sourceRows} />,
+            }),
           ]
         : []),
       col.accessor((row) => MESH_STATUS_RANK[statusOf(row).kind], {
@@ -331,21 +249,12 @@ export function MeshesPage(): ReactElement {
       }),
       ...(showOwner
         ? [
-            col.accessor(
-              (row) =>
-                row.owner_id === meId
-                  ? formatMessage(
-                      { id: "common.ownerColumn.me", defaultMessage: "{name} (me)" },
-                      { name: ownerName(row.owner_id) },
-                    )
-                  : ownerName(row.owner_id),
-              {
-                id: "owner",
-                header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
-                meta: { icon: RiUserLine },
-                cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
-              },
-            ),
+            col.accessor((row) => ownerLabel(row.owner_id), {
+              id: "owner",
+              header: formatMessage({ id: "page.meshes.list.columns.owner", defaultMessage: "Owner" }),
+              meta: { icon: RiUserLine },
+              cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+            }),
           ]
         : []),
       col.display({
@@ -391,19 +300,15 @@ export function MeshesPage(): ReactElement {
         },
       }),
     ],
-    [formatMessage, formatNumber, me, meId, ownerName, showOwner, showSource, sourceRows, statusOf],
+    [formatMessage, formatNumber, me, ownerLabel, showOwner, showSource, sourceRows, statusOf],
   );
 
   return (
     <>
       <ListFrame
         title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
-        action={
-          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={startCreate}>
-            {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
-          </Button>
-        }
-        toolbar={<SmartFilterToolbar filters={filters} labels={filterLabels} operatorLabels={filterOperatorLabels} />}
+        action={<CreateMeshFlow />}
+        toolbar={<SmartFilterToolbar filters={filters} />}
       >
         <LoadError query={meshes} className="px-5 py-4">
           {formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
@@ -411,7 +316,6 @@ export function MeshesPage(): ReactElement {
         {meshes.error && !meshes.data ? null : (
           <DataTable
             id="meshes"
-            {...tableLabels}
             data={meshes.data && shownRows}
             columns={columns}
             getRowId={(row) => row.id}
@@ -429,33 +333,11 @@ export function MeshesPage(): ReactElement {
           />
         )}
       </ListFrame>
-      <MeshOriginDialog
-        open={originOpen}
-        sources={sources.data ?? []}
-        onClose={() => setOriginOpen(false)}
-        onChoose={(sourceId) => {
-          setOriginOpen(false);
-          if (sourceId === null) {
-            setTermsOpen(true);
-          } else {
-            setCreateStart({ sourceId, termsAcceptance: null });
-          }
-        }}
-      />
-      <TermsDialog
-        open={termsOpen}
-        kind="mesh"
-        onClose={() => setTermsOpen(false)}
-        onAccepted={(acceptance) => {
-          setTermsOpen(false);
-          setCreateStart({ sourceId: null, termsAcceptance: acceptance });
-        }}
-      />
-      <CreateMeshDialog start={createStart} onClose={() => setCreateStart(null)} />
       {meshToEdit ? (
         <EditMeshDialog key={meshToEdit.id} mesh={meshToEdit} open onClose={() => setMeshToEdit(null)} />
       ) : null}
-      {meshToArchive ? <MeshArchiveDialog {...meshToArchive} open onClose={() => setMeshToArchive(null)} /> : null}
+      {meshToArchive ? <MeshArchiveDialog {...meshToArchive} onClose={() => setMeshToArchive(null)} /> : null}
+      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
       <DeleteMeshDialog key={meshToDelete?.id ?? "none"} mesh={meshToDelete} onClose={() => setMeshToDelete(null)} />
     </>
   );

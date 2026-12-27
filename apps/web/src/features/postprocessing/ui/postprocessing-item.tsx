@@ -1,5 +1,6 @@
 import type { Algorithm, DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -29,6 +31,7 @@ import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessi
 import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
 import { errorMessages } from "@/lib/api-errors";
+import { inlineLinkClass } from "@/lib/link-class";
 import { channelShortName } from "@/lib/measurement";
 import { routes } from "@/router";
 
@@ -46,7 +49,6 @@ export type PostprocessingItemProps = {
   onDetach: () => void;
 };
 
-/** One blueprint running (or waiting to) on a device: what it reads, what it writes, what's missing. */
 export function PostprocessingItem({
   deviceUuid,
   postprocessing,
@@ -60,6 +62,10 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
+  const actionsLabel = formatMessage(
+    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
+    { name: postprocessing.blueprint_name },
+  );
   const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
   const [refused, setRefused] = useState<Array<string>>([]);
   const toggle = useMutation({
@@ -81,7 +87,7 @@ export function PostprocessingItem({
           <Link
             to={routes.blueprint}
             params={{ blueprintId: postprocessing.blueprint_id }}
-            className="min-w-0 rounded-full text-body-medium wrap-break-word text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className={cx("min-w-0 text-body-medium wrap-break-word text-text-primary", inlineLinkClass)}
           >
             {postprocessing.blueprint_name}
           </Link>
@@ -111,21 +117,20 @@ export function PostprocessingItem({
             </Button>
           ) : null}
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="secondary"
-                  iconOnly
-                  leadingIcon={RiMoreLine}
-                  aria-label={formatMessage(
-                    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
-                    { name: postprocessing.blueprint_name },
-                  )}
-                />
-              }
-            />
+            <IconTooltip label={actionsLabel}>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="secondary"
+                    iconOnly
+                    leadingIcon={RiMoreLine}
+                    aria-label={actionsLabel}
+                  />
+                }
+              />
+            </IconTooltip>
             <DropdownMenuContent align="end" className="w-auto min-w-48">
               {canEdit ? (
                 <DropdownMenuItem onClick={onWire}>

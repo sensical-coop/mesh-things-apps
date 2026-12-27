@@ -1,14 +1,64 @@
-import type { DeviceRead, Mesh, OwnerRead } from "@mtt/contracts";
+import type { DeviceRead, Mesh, OwnerRead, SourceRead } from "@mtt/contracts";
 import { canWriteMesh } from "@mtt/domain/authz/authz";
+import { DAY_MS } from "@mtt/domain/shared/duration";
 import { isSilent } from "@mtt/domain/shared/silence";
 import { SourceStatus } from "@mtt/domain/source/status";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { termsStanding } from "@mtt/domain/terms/Terms";
+import { defineMessage, defineMessages } from "react-intl";
+import type { IntlShape, MessageDescriptor } from "react-intl";
 import { principalOf } from "../auth/principal.ts";
 import { deviceLastSeen } from "../device/model.ts";
+import { sourceTitle } from "../source/model.ts";
 
 /** Select value for "no source": the instance's own broker. */
-export const DEFAULT_BROKER = "default";
+const DEFAULT_BROKER = "default";
+
+export function sourceSelectValue(sourceId: string | null | undefined): string {
+  return sourceId ?? DEFAULT_BROKER;
+}
+
+export function sourceIdFromSelect(value: string): string | null {
+  return value === DEFAULT_BROKER ? null : value;
+}
+
+const sourceMessages = defineMessages({
+  default: { id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" },
+  custom: { id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" },
+});
+
+type SourceNames = ReadonlyArray<Pick<SourceRead, "id" | "label" | "server" | "topic">>;
+
+export function defaultBrokerText(formatMessage: IntlShape["formatMessage"]): string {
+  return formatMessage(sourceMessages.default);
+}
+
+/** The select items for a mesh's source: the default broker, then the caller's sources. */
+export function meshSourceItems(
+  sources: SourceNames,
+  formatMessage: IntlShape["formatMessage"],
+): Array<{ label: string; value: string }> {
+  return [
+    { label: defaultBrokerText(formatMessage), value: DEFAULT_BROKER },
+    ...sources.map((source) => ({ label: sourceTitle(source), value: source.id })),
+  ];
+}
+
+/** Where a mesh's traffic comes from, in words; empty when the API hides its `source_id` (not the caller's mesh). */
+export function meshSourceText(
+  mesh: Pick<Mesh, "source_id">,
+  sources: SourceNames,
+  formatMessage: IntlShape["formatMessage"],
+): string {
+  if (mesh.source_id === undefined) {
+    return "";
+  }
+  if (mesh.source_id === null) {
+    return defaultBrokerText(formatMessage);
+  }
+  const source = sources.find((candidate) => candidate.id === mesh.source_id);
+  return source ? sourceTitle(source) : formatMessage(sourceMessages.custom);
+}
 
 export function meshTitle(mesh: Pick<Mesh, "channel_id" | "label">): string {
   return mesh.label?.trim() || mesh.channel_id;
@@ -35,8 +85,6 @@ export type MeshAttention = {
   /** Allowed nodes silent for over a day or never heard: on a public mesh, mostly nodes passing through. */
   longSilent: Array<DeviceRead>;
 };
-
-const DAY_MS = 86_400_000;
 
 export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
   const presets = new Map<string, number>();
@@ -172,18 +220,87 @@ export function meshStatus(
 
 /** Whether the caller may change the mesh; unknown while `me` loads, so write affordances stay hidden. */
 export function canEditMesh(mesh: Pick<Mesh, "owner_id">, me: OwnerRead | undefined): boolean {
-  return me !== undefined && canWriteMesh(principalOf(me), { ownerId: mesh.owner_id });
+  return canWriteMesh(principalOf(me), { ownerId: mesh.owner_id });
 }
 
-/** For sorting the Status column: most urgent first. */
+type MeshStatusKind = Exclude<MeshStatus["kind"], "hidden">;
+
+/**
+ * Every status, most urgent first: that order is the Status column's sort. A new kind
+ * is a type error here until it has its label and title.
+ */
+export const MESH_STATUSES: Record<
+  MeshStatusKind,
+  { tone: "success" | "warning" | "error" | undefined; label: MessageDescriptor; title: MessageDescriptor }
+> = {
+  scheduledForDeletion: {
+    tone: "error",
+    label: defineMessage({ id: "feature.mesh.status.scheduledForDeletion", defaultMessage: "Scheduled for deletion" }),
+    title: defineMessage({
+      id: "feature.mesh.status.scheduledForDeletionTitle",
+      defaultMessage:
+        "Its terms lapsed, so it stopped storing data, and its readings will be deleted unless the terms are renewed.",
+    }),
+  },
+  sourcePaused: {
+    tone: "error",
+    label: defineMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
+    title: defineMessage({
+      id: "feature.mesh.status.sourcePausedTitle",
+      defaultMessage: "Its source's terms lapsed, so nothing is bridged in until the source is renewed.",
+    }),
+  },
+  sourceDisconnected: {
+    tone: "warning",
+    label: defineMessage({ id: "feature.mesh.status.sourceDisconnected", defaultMessage: "Source disconnected" }),
+    title: defineMessage({
+      id: "feature.mesh.status.sourceDisconnectedTitle",
+      defaultMessage: "Its source's bridge can't reach the remote broker, so no traffic arrives for now.",
+    }),
+  },
+  termsChanged: {
+    tone: "warning",
+    label: defineMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
+    title: defineMessage({
+      id: "feature.mesh.status.termsChangedTitle",
+      defaultMessage: "The mesh terms changed since they were accepted. Accept the new version from the mesh page.",
+    }),
+  },
+  renewSoon: {
+    tone: "warning",
+    label: defineMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
+    title: defineMessage({
+      id: "feature.mesh.status.renewSoonTitle",
+      defaultMessage: "Its terms lapse on {when}. Renew them from the mesh page to keep storing data.",
+    }),
+  },
+  termsNotAccepted: {
+    tone: undefined,
+    label: defineMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
+    title: defineMessage({
+      id: "feature.mesh.status.termsNotAcceptedTitle",
+      defaultMessage: "Still storing data. No terms are on record for this mesh; accept them from the mesh page.",
+    }),
+  },
+  sourceUnknown: {
+    tone: undefined,
+    label: defineMessage({ id: "feature.mesh.status.sourceUnknown", defaultMessage: "Source status unknown" }),
+    title: defineMessage({
+      id: "feature.mesh.status.sourceUnknownTitle",
+      defaultMessage: "The bridge's status couldn't be checked.",
+    }),
+  },
+  active: {
+    tone: "success",
+    label: defineMessage({ id: "feature.mesh.status.active", defaultMessage: "Active" }),
+    title: defineMessage({ id: "feature.mesh.status.activeTitle", defaultMessage: "Storing data from its gateways." }),
+  },
+};
+
+/** The kinds a caller can see, most urgent first. */
+export const MESH_STATUS_KINDS = Object.keys(MESH_STATUSES) as Array<MeshStatusKind>;
+
 export const MESH_STATUS_RANK: Record<MeshStatus["kind"], number> = {
-  scheduledForDeletion: 0,
-  sourcePaused: 1,
-  sourceDisconnected: 2,
-  termsChanged: 3,
-  renewSoon: 4,
-  termsNotAccepted: 5,
-  sourceUnknown: 6,
-  active: 7,
-  hidden: 8,
+  ...(Object.fromEntries(MESH_STATUS_KINDS.map((kind, rank) => [kind, rank])) as Record<MeshStatusKind, number>),
+  hidden: MESH_STATUS_KINDS.length,
 };

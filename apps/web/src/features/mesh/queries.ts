@@ -1,6 +1,6 @@
 import type { DeviceRead, MeshesListParams } from "@mtt/contracts";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { deviceListRefreshMs } from "@/lib/refresh";
+import { deviceListRefreshMs, SLOW_REFRESH_MS } from "@/lib/refresh";
 import { meshRepository } from "./repository";
 
 // Stands in for a mesh id that isn't known yet; the query stays disabled until it is.
@@ -23,14 +23,13 @@ export function useMeshDevicesQuery(meshId: string | undefined, { refresh = fals
   });
 }
 
-/** The devices of several meshes, one request each, in the order of `meshIds`. */
-export function useFleetsQueries(meshIds: Array<string>) {
-  return useQueries({
-    queries: meshIds.map((meshId) => ({
-      ...meshRepository.devices(meshId),
-      refetchInterval: (query: { state: { data?: Array<unknown> } }) =>
-        deviceListRefreshMs(query.state.data?.length ?? 0),
-    })),
+/** The devices of all the caller's own meshes in one request, kept current while `watching` and slowly otherwise. */
+export function useOwnDevicesQuery(enabled: boolean, watching: boolean) {
+  return useQuery({
+    ...meshRepository.ownDevices(),
+    enabled,
+    refetchInterval: (query) =>
+      watching ? deviceListRefreshMs(query.state.data?.devices.length ?? 0) : SLOW_REFRESH_MS,
   });
 }
 

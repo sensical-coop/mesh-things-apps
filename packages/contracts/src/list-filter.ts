@@ -22,15 +22,23 @@ const listFilterOperators = [
 
 type ListFilterOperator = (typeof listFilterOperators)[number];
 
-type ListFilter = {
+export type ListFilter = {
   field: string;
   operator: ListFilterOperator;
   values: Array<string>;
 };
 
 const operators = new Set<string>(listFilterOperators);
-const valueless = new Set<string>(["empty", "not_empty"]);
-const sets = new Set<string>(["is_any_of", "is_not_any_of", "has_any_of", "has_all_of", "has_none_of"]);
+/** Operators that take no value. */
+export const valuelessOperators: ReadonlySet<string> = new Set(["empty", "not_empty"]);
+/** Operators that take a list of values. */
+export const setOperators: ReadonlySet<string> = new Set([
+  "is_any_of",
+  "is_not_any_of",
+  "has_any_of",
+  "has_all_of",
+  "has_none_of",
+]);
 
 /**
  * `operator:value1|value2`. A bare value is `is:<value>`, and so is a token with an unknown
@@ -49,7 +57,7 @@ function parseListFilterValue(raw: string): { operator: ListFilterOperator; valu
     .slice(idx + 1)
     .split("|")
     .filter((value) => value.length > 0);
-  if (!values.length && !valueless.has(operator) && !sets.has(operator)) {
+  if (!values.length && !valuelessOperators.has(operator) && !setOperators.has(operator)) {
     return null;
   }
   return { operator: operator as ListFilterOperator, values };
@@ -61,7 +69,7 @@ export function formatListFilterValue(filter: { operator: string; values: Readon
 }
 
 /** Every `field=operator:values` of a query string. */
-function parseListQuery(queryString: string): Array<ListFilter> {
+export function parseListQuery(queryString: string): Array<ListFilter> {
   const out: Array<ListFilter> = [];
   for (const [field, raw] of new URLSearchParams(queryString)) {
     const parsed = parseListFilterValue(raw);

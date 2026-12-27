@@ -20,7 +20,6 @@ export type StateLabelProps = {
   children: ReactNode;
 };
 
-/** The state of a record, its role, or a mark beside its name, as a badge. */
 export function StateLabel({ tone, title, children }: StateLabelProps): ReactElement {
   return (
     <Chip

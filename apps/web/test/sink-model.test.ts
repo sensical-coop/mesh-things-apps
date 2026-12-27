@@ -1,16 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { consumerCommand, singleDeviceIds, sinkStreamsError, sinkTitle } from "../src/features/sink/model.ts";
+import { consumerCommand, singleDeviceIds, sinkTitle } from "../src/features/sink/model.ts";
 
 test("sinkTitle falls back to the start of the id", () => {
   assert.equal(sinkTitle({ id: "30303030-3030-4303-8303-303030303030", label: "Partner" }), "Partner");
   assert.equal(sinkTitle({ id: "30303030-3030-4303-8303-303030303030", label: "  " }), "Sink 30303030");
   assert.equal(sinkTitle({ id: "30303030-3030-4303-8303-303030303030", label: null }), "Sink 30303030");
-});
-
-test("sinkStreamsError asks for at least one stream", () => {
-  assert.equal(sinkStreamsError([]), "Choose at least one stream.");
-  assert.equal(sinkStreamsError(["decoded"]), undefined);
 });
 
 test("singleDeviceIds drops devices whose whole mesh is sent, keeps unknown ones", () => {

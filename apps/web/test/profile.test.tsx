@@ -13,10 +13,7 @@ const NEXT = "next-passphrase-1";
 /** An operator on the profile page (members would also be offered the operator-request panel). */
 function signedInOperator(owner: OwnerRead = ownerProfile({ role: "operator" })) {
   let session: OwnerRead | null = owner;
-  server.use(
-    http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-  );
+  server.use(http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())));
   return { endSession: () => (session = null) };
 }
 

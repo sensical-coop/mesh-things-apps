@@ -1,6 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 import { trafficNodeLabel } from "../model";
 
@@ -14,11 +15,7 @@ export function TrafficNodeLink({
 }): ReactElement {
   const text = trafficNodeLabel(node, byUuid);
   return node.device_uuid ? (
-    <Link
-      to={routes.device}
-      params={{ deviceUuid: node.device_uuid }}
-      className="rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-    >
+    <Link to={routes.device} params={{ deviceUuid: node.device_uuid }} className={inlineLinkClass}>
       {text}
     </Link>
   ) : (

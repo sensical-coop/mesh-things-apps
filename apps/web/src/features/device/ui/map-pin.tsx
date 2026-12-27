@@ -12,7 +12,6 @@ export function DeviceMapPin({ isGateway, label, pulse }: DeviceMapPinProps): Re
   return (
     <Tooltip>
       <TooltipTrigger
-        delay={0}
         aria-label={label}
         className="relative flex size-5 items-center justify-center rounded-full bg-transparent p-0 outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >

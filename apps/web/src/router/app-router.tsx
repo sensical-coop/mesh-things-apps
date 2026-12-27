@@ -229,6 +229,8 @@ export function createAppRouter(history?: RouterHistory) {
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
     // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
     defaultPreload: "intent",
+    // Long enough that a pointer crossing a list does not fetch every row.
+    defaultPreloadDelay: 100,
     // A page whose chunk is still downloading after `defaultPendingMs` (1 s) shows a spinner, not a blank outlet.
     defaultPendingComponent: () => <Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />,
     // A page that throws while rendering (bad data from a node, say) fails on its

@@ -3,6 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -74,10 +75,8 @@ type Setup = { me?: OwnerRead; algorithms?: () => Response; stored?: Array<Postp
 
 /** The routes the blueprint pages call; `algorithms` can fail the catalog. */
 function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
+  serveConsole({ me, selfHosted: true });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/algorithms`, algorithms ?? (() => HttpResponse.json(ALGORITHMS))),
     http.get(`${API}/postprocessing-blueprints`, () => HttpResponse.json(stored)),
     ...stored.flatMap((row) => [
@@ -321,5 +320,5 @@ test("someone else's public blueprint cannot get a new version", async () => {
 
   expect(await screen.findByRole("heading", { name: "Doubler" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "New version" })).toBeNull();
-  expect(screen.queryByRole("button", { name: "Edit blueprint" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Actions for Doubler" })).toBeNull();
 });

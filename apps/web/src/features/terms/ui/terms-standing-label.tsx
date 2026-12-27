@@ -7,7 +7,6 @@ export type TermsStandingLabelProps = {
   standing: TermsStanding;
 };
 
-/** Nothing when the terms are in order; otherwise why they need accepting again. */
 export function TermsStandingLabel({ standing }: TermsStandingLabelProps): ReactElement | null {
   const { formatMessage } = useIntl();
   if (standing === TermsStanding.Ok) {

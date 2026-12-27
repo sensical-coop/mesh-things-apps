@@ -23,3 +23,10 @@ export function ownerProfile(overrides: Partial<OwnerRead> = {}): OwnerRead {
     ...overrides,
   };
 }
+
+export const staffProfile = () => ownerProfile({ is_staff: true });
+export const operatorProfile = () => ownerProfile({ role: "operator" });
+export const superuserProfile = () => ownerProfile({ is_superuser: true, is_staff: true });
+
+/** A UUID whose first digit says what it identifies and which is the `n`th, to tell kinds of records apart. */
+export const uuidOf = (kind: number, n: number) => `${kind}0000000-0000-4000-8000-${String(n).padStart(12, "0")}`;

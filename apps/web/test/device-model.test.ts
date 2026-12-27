@@ -5,8 +5,10 @@ import {
   devicePosition,
   deviceRoleLabel,
   deviceTitle,
+  lastHeard,
   silentFirst,
 } from "../src/features/device/model.ts";
+import type { DeviceRoleLabels } from "../src/features/device/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
 
 const device = deviceFixture({
@@ -30,10 +32,27 @@ test("deviceTitle prefers the node name over a role-like label", () => {
   assert.equal(deviceTitle(device), "Hill GW");
 });
 
-test("deviceRoleLabel sentence-cases the mesh role", () => {
-  assert.equal(deviceRoleLabel(device), "Router");
-  assert.equal(deviceRoleLabel({ role: "CLIENT_MUTE", is_gateway: false }), "Client mute");
-  assert.equal(deviceRoleLabel({ role: null, is_gateway: true }), "Gateway");
+test("deviceRoleLabel names a known role and sentence-cases any other", () => {
+  const labels: DeviceRoleLabels = {
+    client: "Client",
+    client_mute: "Client mute",
+    client_hidden: "Client hidden",
+    router: "Router",
+    router_client: "Router client",
+    router_late: "Router late",
+    repeater: "Repeater",
+    tracker: "Tracker",
+    sensor: "Sensor",
+    tak: "TAK",
+    tak_tracker: "TAK tracker",
+    lost_and_found: "Lost and found",
+    gateway: "Gateway",
+    node: "Node",
+  };
+  assert.equal(deviceRoleLabel(device, labels), "Router");
+  assert.equal(deviceRoleLabel({ role: "CLIENT_MUTE", is_gateway: false }, labels), "Client mute");
+  assert.equal(deviceRoleLabel({ role: "NEW_ROLE", is_gateway: false }, labels), "New role");
+  assert.equal(deviceRoleLabel({ role: null, is_gateway: true }, labels), "Gateway");
 });
 
 test("deviceLastSeen falls back to discovery until the gateway's own packets arrive", () => {
@@ -67,5 +86,19 @@ test("silentFirst puts the latest silence on top and the live devices last", () 
   assert.deepEqual(
     sorted.map((row) => row.name),
     ["justSilent", "longSilent", "never", "liveLatest", "live"],
+  );
+});
+
+test("lastHeard takes the latest instant whatever its offset, and a discovery when nothing was heard", () => {
+  const none = { last_seen: null, discovered_at: null };
+  assert.equal(lastHeard([]), null);
+  assert.equal(lastHeard([none]), null);
+  assert.equal(
+    lastHeard([
+      none,
+      { last_seen: "2026-01-02T12:30:00+02:00", discovered_at: null },
+      { last_seen: null, discovered_at: "2026-01-02T11:00:00Z" },
+    ]),
+    "2026-01-02T11:00:00Z",
   );
 });

@@ -1,12 +1,14 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
-import { Link, useNavigate, useSearch } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
+import type { IntlShape } from "react-intl";
+import { AuthCard } from "@/components/auth-card";
+import { AuthLink } from "@/components/auth-link";
 import { FormField } from "@/components/form/form-field";
 import { StatusCopy } from "@/components/status-copy";
 import { useRefreshMe } from "@/features/auth/queries";
@@ -14,7 +16,7 @@ import { authRepository } from "@/features/auth/repository";
 import { readApiError } from "@/lib/api-errors";
 import { routes } from "@/router";
 
-type FormatMessage = ReturnType<typeof useIntl>["formatMessage"];
+type FormatMessage = IntlShape["formatMessage"];
 
 function loginErrorMessage(status: number | undefined, formatMessage: FormatMessage): string {
   if (status === 401) {
@@ -67,58 +69,50 @@ export function LoginForm(): ReactElement {
   }
 
   return (
-    <Frame className="w-full shadow-card" spacing="lg">
-      <FramePanel className="flex flex-col gap-6">
-        <h1 className="text-title-2-medium text-text-primary">
-          {formatMessage({ id: "page.login.form.title", defaultMessage: "Sign in" })}
-        </h1>
-        {accountDeleted ? (
-          <StatusCopy className="text-accent-600">
-            {formatMessage({
-              id: "page.login.form.accountDeleted",
-              defaultMessage: "Your account has been deleted.",
-            })}
-          </StatusCopy>
-        ) : null}
-        <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
-          <FieldGroup>
-            <FormField id="login-email" label={formatMessage({ id: "page.login.form.email", defaultMessage: "Email" })}>
-              <Input id="login-email" name="email" type="email" required autoComplete="username" />
-            </FormField>
-            <FormField
-              id="login-password"
-              label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
-            >
-              <Input id="login-password" name="password" type="password" required autoComplete="current-password" />
-            </FormField>
-          </FieldGroup>
-          <Link
-            to={routes.forgotPassword}
-            className="self-end text-caption-1-regular text-text-secondary underline underline-offset-2"
+    <AuthCard title={formatMessage({ id: "page.login.form.title", defaultMessage: "Sign in" })}>
+      {accountDeleted ? (
+        <StatusCopy className="text-accent-600">
+          {formatMessage({
+            id: "page.login.form.accountDeleted",
+            defaultMessage: "Your account has been deleted.",
+          })}
+        </StatusCopy>
+      ) : null}
+      <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
+        <FieldGroup>
+          <FormField id="login-email" label={formatMessage({ id: "page.login.form.email", defaultMessage: "Email" })}>
+            <Input id="login-email" name="email" type="email" required autoComplete="username" />
+          </FormField>
+          <FormField
+            id="login-password"
+            label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
           >
-            {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
-          </Link>
-          {error ? <StatusCopy>{error}</StatusCopy> : null}
-          <Button type="submit" size="small" disabled={login.isPending} className="mt-1">
-            {login.isPending
-              ? formatMessage({ id: "page.login.form.signingIn", defaultMessage: "Signing in" })
-              : formatMessage({ id: "page.login.form.signIn", defaultMessage: "Sign in" })}
-          </Button>
-        </form>
-        <p className="text-caption-1-regular text-text-tertiary">
-          <FormattedMessage
-            id="page.login.form.noAccount"
-            defaultMessage="Don't have an account? <link>Sign up</link>."
-            values={{
-              link: (chunks: ReactNode) => (
-                <Link to={routes.signup} className="text-accent-600 underline underline-offset-2">
-                  {chunks}
-                </Link>
-              ),
-            }}
-          />
-        </p>
-      </FramePanel>
-    </Frame>
+            <Input id="login-password" name="password" type="password" required autoComplete="current-password" />
+          </FormField>
+        </FieldGroup>
+        <AuthLink to={routes.forgotPassword} className="self-end text-caption-1-regular text-text-secondary">
+          {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
+        </AuthLink>
+        {error ? <StatusCopy>{error}</StatusCopy> : null}
+        <Button type="submit" size="xs" disabled={login.isPending} className="mt-1">
+          {login.isPending
+            ? formatMessage({ id: "page.login.form.signingIn", defaultMessage: "Signing in" })
+            : formatMessage({ id: "page.login.form.signIn", defaultMessage: "Sign in" })}
+        </Button>
+      </form>
+      <p className="text-caption-1-regular text-text-tertiary">
+        <FormattedMessage
+          id="page.login.form.noAccount"
+          defaultMessage="Don't have an account? <link>Sign up</link>."
+          values={{
+            link: (chunks: ReactNode) => (
+              <AuthLink to={routes.signup} inline>
+                {chunks}
+              </AuthLink>
+            ),
+          }}
+        />
+      </p>
+    </AuthCard>
   );
 }

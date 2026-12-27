@@ -2,10 +2,12 @@ import type { RfLink } from "@mtt/contracts";
 import { RiArrowDownLine, RiArrowRightUpLine, RiArrowUpLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { RelativeTime } from "@/components/relative-time";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router/router";
 import type { Neighbour } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
 
 /**
@@ -26,7 +28,8 @@ export function NeighbourList({
   /** The registration of a neighbour on this mesh, to link to its page. */
   deviceUuid: (node: number) => string | undefined;
 }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
+  const radio = useRadioFormat();
   const sourceLabel: Record<RfLink["source"], string> = {
     traceroute: formatMessage({ id: "page.devices.detail.links.source.traceroute", defaultMessage: "Traceroute" }),
     neighborinfo: formatMessage({
@@ -38,17 +41,14 @@ export function NeighbourList({
   const hearsLabel = formatMessage({ id: "page.devices.detail.links.hears", defaultMessage: "Heard by this device" });
   const heardByLabel = formatMessage({ id: "page.devices.detail.links.heardBy", defaultMessage: "Heard this device" });
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const snr = (value: number | null) =>
-    value == null
-      ? dash
-      : formatMessage(
-          { id: "page.devices.detail.links.snrValue", defaultMessage: "{snr} dB" },
-          { snr: formatNumber(value, { maximumFractionDigits: 1 }) },
-        );
+  const snr = (value: number | null) => (value == null ? dash : radio.snrDb(value));
   const showHears = neighbours.some((n) => n.hears != null);
   const showHeardBy = neighbours.some((n) => n.heardBy != null);
   const showDistance = neighbours.some((n) => n.distanceKm != null);
   const showSources = new Set(neighbours.map((n) => n.sources.join())).size > 1;
+
+  const openLabel = (node: number) =>
+    formatMessage({ id: "page.devices.detail.links.open", defaultMessage: "Open {name}" }, { name: nodeName(node) });
 
   return (
     <ul className="oa-arrive flex flex-col gap-1">
@@ -59,19 +59,18 @@ export function NeighbourList({
           onClick={() => onSelect(n.node)}
           action={
             deviceUuid(n.node) ? (
-              <RouterButtonLink
-                to={routes.device}
-                params={{ deviceUuid: deviceUuid(n.node)! }}
-                search={{ tab: "network" }}
-                size="xs"
-                variant="secondary"
-                iconOnly
-                leadingIcon={RiArrowRightUpLine}
-                aria-label={formatMessage(
-                  { id: "page.devices.detail.links.open", defaultMessage: "Open {name}" },
-                  { name: nodeName(n.node) },
-                )}
-              />
+              <IconTooltip label={openLabel(n.node)}>
+                <RouterButtonLink
+                  to={routes.device}
+                  params={{ deviceUuid: deviceUuid(n.node)! }}
+                  search={{ tab: "network" }}
+                  size="xs"
+                  variant="secondary"
+                  iconOnly
+                  leadingIcon={RiArrowRightUpLine}
+                  aria-label={openLabel(n.node)}
+                />
+              </IconTooltip>
             ) : null
           }
         >
@@ -93,14 +92,7 @@ export function NeighbourList({
               </span>
             ) : null}
             {showDistance ? (
-              <span className="w-14 shrink-0">
-                {n.distanceKm == null
-                  ? dash
-                  : formatMessage(
-                      { id: "page.meshes.detail.topology.kpi.km", defaultMessage: "{km} km" },
-                      { km: formatNumber(n.distanceKm, { maximumFractionDigits: 1 }) },
-                    )}
-              </span>
+              <span className="w-14 shrink-0">{n.distanceKm == null ? dash : radio.km(n.distanceKm)}</span>
             ) : null}
             {showSources ? (
               <span className="text-text-tertiary">{n.sources.map((source) => sourceLabel[source]).join(" · ")}</span>

@@ -11,11 +11,11 @@ import {
   fillHops,
   fillSignalBuckets,
   newDevices,
-  nodeHex,
   pairLinks,
   routeCoordinates,
   snrStrength,
   portnumLabel,
+  receptionPoints,
   stackedTraffic,
   tracerouteSummary,
   trafficNodeLabel,
@@ -49,6 +49,25 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {
+  const garden = [
+    kind("TELEMETRY_APP", 5, [["2026-10-01T00:00:00Z", 5]]),
+    kind("POSITION_APP", 1, [["2026-10-01T00:00:00Z", 1]]),
+  ];
+  const roof = [
+    kind("TELEMETRY_APP", 5, [
+      ["2026-10-01T00:00:00Z", 3],
+      ["2026-10-01T02:00:00Z", 2],
+    ]),
+  ];
+  assert.deepEqual(receptionPoints([...garden, ...roof], 3_600_000), [
+    { time: "2026-10-01T00:00:00Z", value: 9 },
+    { time: "2026-10-01T01:00:00.000Z", value: 0 },
+    { time: "2026-10-01T02:00:00Z", value: 2 },
+  ]);
+  assert.deepEqual(receptionPoints([], 3_600_000), []);
 });
 
 test("fillSignalBuckets runs from the weakest to the strongest bucket with no gaps", () => {
@@ -232,10 +251,6 @@ test("newDevices counts discovery, or registration when not discovered", () => {
     { created_at: "2026-10-01T00:00:00Z", discovered_at: null },
   ] as Array<never>;
   assert.equal(newDevices(devices, 86_400_000, now), 2);
-});
-
-test("nodeHex pads to eight digits", () => {
-  assert.equal(nodeHex(0xab_cd), "!0000abcd");
 });
 
 test("hullAreaKm2 measures the hull, ignoring points inside it", () => {

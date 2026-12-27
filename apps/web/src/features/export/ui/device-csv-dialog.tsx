@@ -3,23 +3,24 @@ import { isActive, rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiDownloadLine, RiRefreshLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
-import { pollInterval, progressOf, requestOf } from "@/features/export/model";
-import { useExportsQuery } from "@/features/export/queries";
-import { exportRepository } from "@/features/export/repository";
+import { hasActiveExport, requestOf } from "@/features/export/model";
+import { useExportsQuery, useMeshExportsQuery } from "@/features/export/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
+import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
 import type { ExportRange } from "@/features/export/ui/export-range-fields";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 import { formatBytes, formatDays } from "@/lib/format";
 import { lastDays } from "@/lib/time";
 import { routes } from "@/router";
@@ -33,18 +34,14 @@ function isThisDevice(row: Export, device: DeviceRead): boolean {
   return row.format === ExportFormat.Csv && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
 }
 
-/** Ask for one device's readings as CSV over some days, and follow that download until it's ready. */
 export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
   const [range, setRange] = useState<ExportRange>(() => lastDays(7));
-  const exports = useQuery({
-    ...exportRepository.meshList(device.mesh_id),
-    refetchInterval: (query) => pollInterval(query.state.data),
-  });
+  const exports = useMeshExportsQuery(device.mesh_id);
   const requested = useRequestExport();
   // The API builds one download per owner at a time, of any mesh.
-  const busy = useExportsQuery().data?.some((row) => isActive(row.status)) ?? false;
+  const busy = hasActiveExport(useExportsQuery().data);
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
 
@@ -77,25 +74,27 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
         <form className="flex flex-col gap-4" onSubmit={onSubmit}>
           <ExportRangeFields
             idPrefix="device-csv"
+            presets
             value={range}
             onChange={(next) => {
               requested.reset();
               setRange(next);
             }}
           />
-          {requested.error || busy ? (
-            <p className="text-body-regular text-text-secondary" role="status">
-              {requested.error ??
-                formatMessage({
-                  id: "feature.export.error.busy",
-                  defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
-                })}
-            </p>
+          {requested.error ? (
+            <ErrorCopy>{requested.error}</ErrorCopy>
+          ) : busy ? (
+            <StatusCopy>
+              {formatMessage({
+                id: "feature.export.error.busy",
+                defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
+              })}
+            </StatusCopy>
           ) : null}
-          <div className={dialogActionsClass}>
+          <div className={formActionsClass}>
             <Button
               type="submit"
-              size="small"
+              size="xs"
               leadingIcon={RiDownloadLine}
               disabled={busy || requested.pending || rangeProblem(range.start, range.stop) !== null}
             >
@@ -121,14 +120,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                 </div>
                 <p className="text-caption-1-regular text-text-secondary">
                   {isActive(latest.status)
-                    ? formatMessage(
-                        {
-                          id: "feature.export.device.progress",
-                          defaultMessage:
-                            "{done} of {total, plural, one {# day} other {# days}} prepared. You can close this; we'll email you when it's ready.",
-                        },
-                        { done: latest.days_done, total: latest.days_total },
-                      )
+                    ? formatMessage({
+                        id: "feature.export.device.preparing",
+                        defaultMessage: "You can close this; we'll email you when it's ready.",
+                      })
                     : latest.status === ExportStatus.Ready
                       ? formatMessage(
                           { id: "feature.export.device.readyUntil", defaultMessage: "{size}, available until {when}." },
@@ -142,22 +137,19 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                           })}
                 </p>
                 {latest.status === ExportStatus.Running ? (
-                  <div className="h-1 w-full max-w-xs overflow-hidden rounded-full bg-background-tertiary-default">
-                    <div
-                      className="h-full w-(--fill) rounded-full bg-accent-500 transition-width"
-                      style={{ "--fill": `${progressOf(latest) * 100}%` }}
-                    />
+                  <div className="max-w-xs">
+                    <ExportProgress row={latest} />
                   </div>
                 ) : null}
               </div>
               {latest.status === ExportStatus.Ready && latest.url ? (
-                <ButtonLink href={latest.url} size="small" leadingIcon={RiDownloadLine} className="shrink-0">
+                <ButtonLink href={latest.url} size="xs" leadingIcon={RiDownloadLine} className="shrink-0">
                   {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
                 </ButtonLink>
               ) : latest.status === ExportStatus.Expired || latest.status === ExportStatus.Failed ? (
                 <Button
                   type="button"
-                  size="small"
+                  size="xs"
                   variant="secondary"
                   leadingIcon={RiRefreshLine}
                   className="shrink-0"
@@ -172,10 +164,10 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
         ) : null}
 
         <div className={dialogActionsClass}>
-          <RouterButtonLink to={routes.csvDownloads} size="small" variant="secondary">
+          <RouterButtonLink to={routes.csvDownloads} size="xs" variant="secondary">
             {formatMessage({ id: "feature.export.device.all", defaultMessage: "All CSV downloads" })}
           </RouterButtonLink>
-          <Button type="button" size="small" variant="secondary" onClick={onClose}>
+          <Button type="button" size="xs" variant="secondary" onClick={onClose}>
             {formatMessage({ id: "feature.export.device.close", defaultMessage: "Close" })}
           </Button>
         </div>

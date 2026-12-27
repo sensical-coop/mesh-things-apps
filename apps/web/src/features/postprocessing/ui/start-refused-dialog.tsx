@@ -47,14 +47,14 @@ export function StartRefusedDialog({
           ))}
         </ul>
         <div className={dialogActionsClass}>
-          <Button type="button" variant={onCalibrate ? "secondary" : "primary"} size="small" onClick={onClose}>
+          <Button type="button" variant={onCalibrate ? "secondary" : "primary"} size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.startRefused.close", defaultMessage: "Close" })}
           </Button>
           {onCalibrate ? (
             <Button
               type="button"
               variant="primary"
-              size="small"
+              size="xs"
               onClick={() => {
                 onClose();
                 onCalibrate();

@@ -1,5 +1,4 @@
 import type { DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
-import { canAttachBlueprint } from "@mtt/domain/authz/authz";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiAddLine } from "@remixicon/react";
 import { useQuery } from "@tanstack/react-query";
@@ -9,9 +8,9 @@ import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { principalOf } from "@/features/auth/principal";
 import { useMe } from "@/features/auth/use-me";
 import { blueprintRepository } from "@/features/blueprint/repository";
+import { attachableBlueprints } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { BackfillDialog } from "@/features/postprocessing/ui/backfill-dialog";
 import { CalibrationDialog } from "@/features/postprocessing/ui/calibration-dialog";
@@ -31,7 +30,6 @@ type Open =
   | { kind: "wire" | "calibrate" | "backfill" | "detach"; postprocessing: DevicePostprocessing }
   | null;
 
-/** The blueprints attached to a device. */
 export function PostprocessingsPanel({
   deviceUuid,
   meshOwnerId,
@@ -45,9 +43,7 @@ export function PostprocessingsPanel({
   const algorithms = useQuery(blueprintRepository.algorithms());
   const [open, setOpen] = useState<Open>(null);
   const latestById = new Map((blueprints.data ?? []).map((row) => [row.id, row.latest_version.number]));
-  const attachable = (blueprints.data ?? []).filter(
-    (row) => me && canAttachBlueprint(principalOf(me), { ownerId: row.owner_id, isPublic: row.is_public }, meshOwnerId),
-  );
+  const attachable = attachableBlueprints(me, blueprints.data ?? [], meshOwnerId);
   const calibrating = open?.kind === "calibrate" ? open.postprocessing : null;
   const calibratingVersion = useQuery({
     ...blueprintRepository.version(calibrating?.blueprint_id ?? "", calibrating?.blueprint_version ?? 0),
@@ -120,20 +116,12 @@ export function PostprocessingsPanel({
           </ul>
         ) : null}
       </PanelFrame>
-      {open?.kind === "attach" ? (
+      {open?.kind === "attach" || open?.kind === "wire" ? (
         <PostprocessingDialog
           deviceUuid={deviceUuid}
           measurements={measurements}
           blueprints={attachable}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
-      {open?.kind === "wire" ? (
-        <PostprocessingDialog
-          deviceUuid={deviceUuid}
-          measurements={measurements}
-          blueprints={attachable}
-          postprocessing={open.postprocessing}
+          postprocessing={open.kind === "wire" ? open.postprocessing : undefined}
           onClose={() => setOpen(null)}
         />
       ) : null}

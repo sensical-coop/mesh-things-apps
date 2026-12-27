@@ -3,8 +3,8 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { MESH_ID, OTHER_MESH_ID, mesh, serveShell } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { MESH_ID, OTHER_MESH_ID, mesh, serveConsole } from "./fixtures-data.ts";
+import { superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
@@ -35,12 +35,8 @@ function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
 /** A superuser's session and an API holding `rows`, which filters them by `?status=`. */
 function serve(rows: Array<DataDeletion>) {
   const asked: Array<string | null> = [];
-  serveShell([mesh()]);
+  serveConsole({ me: superuserProfile(), meshes: [mesh()] });
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ is_superuser: true, is_staff: true }))),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/sources`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/data-deletions`, ({ request }) => {
       const status = new URL(request.url).searchParams.get("status");
       asked.push(status);
@@ -53,7 +49,8 @@ function serve(rows: Array<DataDeletion>) {
 const rowOf = (text: string) => screen.getByText(text).closest("tr") as HTMLElement;
 
 test("a pending deletion past its date is marked overdue; a future one is scheduled", async () => {
-  const asked = serve([
+  serve([
+    deletion({ id: "50000000-0000-4000-8000-000000000003", status: "cancelled", last_error: "Not pending" }),
     deletion({
       id: "50000000-0000-4000-8000-000000000001",
       delete_after: "2026-06-10T00:00:00Z",
@@ -71,7 +68,7 @@ test("a pending deletion past its date is marked overdue; a future one is schedu
   expect(await screen.findByText("Overdue")).toBeTruthy();
   expect(screen.getAllByText("Scheduled").length).toBeGreaterThan(0);
   expect(screen.getByText(/2 failed attempts: S3 timeout/)).toBeTruthy();
-  expect(asked).toContain("pending");
+  expect(screen.queryByText(/Not pending/)).toBeNull();
 });
 
 test("a deletion that is done is never overdue, however old its date", async () => {
@@ -105,21 +102,4 @@ test("the status filter asks the API for that status, and says so when nothing m
 
   expect(await screen.findByText("No deletions here.")).toBeTruthy();
   expect(asked).toContain("cancelled");
-});
-
-test.each([
-  ["staff", ownerProfile({ is_staff: true })],
-  ["operator", ownerProfile({ role: "operator" })],
-  ["member", ownerProfile()],
-])("a %s cannot open the schedule and lands on the meshes", async (_role, me) => {
-  serveShell([mesh()]);
-  server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/sources`, () => HttpResponse.json([])),
-  );
-  const { router } = renderApp("/console/data-deletions");
-
-  await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
 });

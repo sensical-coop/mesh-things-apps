@@ -4,6 +4,7 @@ import { RiArrowRightSLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
+import { defaultBrokerText } from "@/features/mesh/model";
 import { sourceTitle } from "@/features/source/model";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -44,9 +45,7 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
           <li>
             <button type="button" className={optionClass} onClick={() => onChoose(null)}>
               <span className="flex flex-col">
-                <span className="text-body-medium text-text-primary">
-                  {formatMessage({ id: "feature.mesh.originDialog.default", defaultMessage: "Default broker" })}
-                </span>
+                <span className="text-body-medium text-text-primary">{defaultBrokerText(formatMessage)}</span>
                 <span className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
                     id: "feature.mesh.originDialog.defaultHint",
@@ -72,7 +71,7 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
           ))}
         </ul>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.mesh.originDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
         </div>

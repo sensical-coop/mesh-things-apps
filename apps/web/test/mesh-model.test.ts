@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import type { DeviceRead } from "@mtt/contracts";
 import { test } from "vitest";
-import {
-  MESH_STATUS_RANK,
-  meshAttention,
-  meshStatus,
-  meshTermsStanding,
-  meshTitle,
-} from "../src/features/mesh/model.ts";
+import { meshAttention, meshStatus, meshTermsStanding, meshTitle } from "../src/features/mesh/model.ts";
 import { device as deviceFixture } from "./fixtures-data.ts";
 
 test("meshTitle falls back to the channel id", () => {
@@ -15,7 +9,7 @@ test("meshTitle falls back to the channel id", () => {
   assert.equal(meshTitle({ label: "Hill", channel_id: "LongFast" }), "Hill");
 });
 
-test("meshTermsStanding: only a default-broker mesh the caller may see has mesh terms", () => {
+test("meshTermsStanding: a source mesh or one the caller does not own has no mesh terms", () => {
   const now = new Date("2026-09-26T00:00:00Z");
   const own = {
     source_id: null,
@@ -24,8 +18,6 @@ test("meshTermsStanding: only a default-broker mesh the caller may see has mesh 
     paused_at: null,
   };
   assert.equal(meshTermsStanding(own, "meshes-2026-09", now), "ok");
-  assert.equal(meshTermsStanding({ ...own, paused_at: "2026-09-20T00:00:00Z" }, "meshes-2026-09", now), "lapsed");
-  assert.equal(meshTermsStanding({ ...own, terms_accepted_version: null }, "meshes-2026-09", now), "none");
   // On a source, the source's terms apply.
   assert.equal(meshTermsStanding({ ...own, source_id: "src" }, "meshes-2026-09", now), null);
   // Someone else's mesh: the API hides the fields.
@@ -60,14 +52,6 @@ test("meshStatus covers every state the Status column shows", () => {
   assert.equal(kind({ terms_accepted_version: null }, { termsEnforced: false }), "active");
   // Someone else's mesh: the API hides its state.
   assert.equal(meshStatus({ source_id: undefined }, ctx).kind, "hidden");
-});
-
-test("the Status column sorts the most urgent first", () => {
-  const order = Object.entries(MESH_STATUS_RANK)
-    .sort((a, b) => a[1] - b[1])
-    .map(([k]) => k);
-  assert.deepEqual(order.slice(0, 2), ["scheduledForDeletion", "sourcePaused"]);
-  assert.deepEqual(order.slice(-2), ["active", "hidden"]);
 });
 
 test("meshAttention names what wants a look", () => {

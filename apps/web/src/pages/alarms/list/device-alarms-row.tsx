@@ -1,5 +1,6 @@
 import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { tableHeadClass } from "@mtt/ui/components/data-table";
+import { cx } from "@mtt/ui/utils";
 import { RiAlarmWarningLine, RiArrowDownSLine, RiArrowRightSLine, RiPulseLine, RiText } from "@remixicon/react";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
@@ -15,10 +16,8 @@ import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { useDetectorName } from "@/hooks/use-detector-name";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
-
-const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 export type DeviceAlarmsRowProps = {
   device: DeviceRead;
@@ -44,7 +43,10 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
         <div className="flex min-w-0 items-center gap-2">
           <button
             type="button"
-            className="inline-flex min-w-0 items-center gap-1.5 rounded-full text-start text-body-medium text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className={cx(
+              "inline-flex min-w-0 items-center gap-1.5 text-start text-body-medium text-text-primary",
+              inlineLinkClass,
+            )}
             aria-expanded={expanded}
             aria-controls={channelsId}
             onClick={onToggle}
@@ -93,13 +95,13 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                 <table className="oa-cards w-full min-w-lg table-fixed caption-bottom text-left text-body-2-regular tabular-nums">
                   <thead>
                     <tr>
-                      <th className={cx(headClass, "w-72 wrap-break-word")}>
+                      <th className={cx(tableHeadClass, "w-72 wrap-break-word")}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiText aria-hidden className="size-3.5 shrink-0" />
                           {formatMessage({ id: "page.alarms.list.columns.measurement", defaultMessage: "Measurement" })}
                         </span>
                       </th>
-                      <th className={headClass}>
+                      <th className={tableHeadClass}>
                         <span className="inline-flex items-center gap-1.5">
                           <RiPulseLine aria-hidden className="size-3.5 shrink-0" />
                           {formatMessage({
@@ -108,7 +110,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                           })}
                         </span>
                       </th>
-                      <th className={cx(headClass, "text-end")}>
+                      <th className={cx(tableHeadClass, "text-end")}>
                         <span className="inline-flex w-full items-center justify-end gap-1.5">
                           <RiAlarmWarningLine aria-hidden className="size-3.5 shrink-0" />
                           {formatMessage({ id: "page.alarms.list.columns.actions", defaultMessage: "Actions" })}

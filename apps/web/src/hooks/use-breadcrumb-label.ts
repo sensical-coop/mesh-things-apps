@@ -1,9 +1,7 @@
 import { useMatch } from "@tanstack/react-router";
 import { createContext, useContext, useEffect } from "react";
 
-/** `label` is undefined while the record's name loads. */
 export type Crumb = { to: string; label?: string };
-/** What a detail page tells the breadcrumb: its record, and the crumbs above it when they are not just the section. */
 export type BreadcrumbRecord = { path: string; label?: string; trail?: Array<Crumb> };
 
 /** Set by the console shell; a detail page names its record through `useBreadcrumbLabel`. */

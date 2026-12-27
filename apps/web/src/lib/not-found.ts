@@ -4,14 +4,9 @@ import { readApiError } from "./api-errors.ts";
 
 const uuid = z.uuid();
 
-/** Same check the generated request validator runs on `{…_id}` path params. */
-function isUuid(value: string): boolean {
-  return uuid.safeParse(value).success;
-}
-
-/** A detail route's `beforeLoad`: a param that can't be an id never reaches the API. */
+/** A detail route's `beforeLoad`: a param that can't be an id never reaches the API. It is the check the generated request validator runs on `{…_id}` path params. */
 export function requireUuid(value: string): void {
-  if (!isUuid(value)) {
+  if (!uuid.safeParse(value).success) {
     throw notFound();
   }
 }

@@ -14,7 +14,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { useMe } from "@/features/auth/use-me";
 import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { formActionsClass } from "@/lib/dialog-actions";
 
 const SECONDS_PER_HOUR = 3600;
 const MAX_ALARM_COOLDOWN_HOURS = 720; // matches the backend's 30-day (2592000s) cap
@@ -28,11 +28,6 @@ function secondsToHours(seconds: number | null | undefined): number | undefined 
 
 const sectionTitleClass = "text-body-medium text-text-primary";
 
-/**
- * The profile's "Notifications" panel: how often alarm emails repeat, and, for
- * operators, whether to be emailed when one of their sources or sinks stops working
- * or a source is unusually busy.
- */
 export function NotificationsPanel(): ReactElement {
   const { formatMessage } = useIntl();
   const { me, isOperator } = useMe();
@@ -174,7 +169,7 @@ export function NotificationsPanel(): ReactElement {
                 })}
               </StatusCopy>
             ) : null}
-            <div className={dialogActionsClass}>
+            <div className={formActionsClass}>
               <SaveButton pending={update.isPending} saved={update.isSuccess} savedKey={update.submittedAt} />
             </div>
           </form>

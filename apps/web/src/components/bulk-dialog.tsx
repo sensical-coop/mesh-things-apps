@@ -3,8 +3,8 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
@@ -87,17 +87,15 @@ export function BulkDialog<T>({
     >
       <div className="flex flex-col gap-5">
         {failures.length > 0 ? (
-          <div className="text-body-2-regular text-text-secondary">
-            <StatusCopy>
-              {formatMessage(
-                {
-                  id: "common.bulkDialog.failed",
-                  defaultMessage: "{count, plural, one {# was not changed:} other {# were not changed:}}",
-                },
-                { count: failures.length },
-              )}
-            </StatusCopy>
-            <ul className="mt-2 flex list-disc flex-col gap-1 ps-4">
+          <ErrorCopy>
+            {formatMessage(
+              {
+                id: "common.bulkDialog.failed",
+                defaultMessage: "{count, plural, one {# was not changed:} other {# were not changed:}}",
+              },
+              { count: failures.length },
+            )}
+            <ul className="flex list-disc flex-col gap-1 ps-4">
               {failures.slice(0, NAMED_FAILURES).map(({ item, reason }, index) => (
                 // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- plain text lines, two devices can share a name
                 <li key={index} className="wrap-anywhere">
@@ -115,14 +113,14 @@ export function BulkDialog<T>({
               ) : null}
             </ul>
             {failures.some(({ status }) => status === 429) ? (
-              <p className="mt-2">
+              <p>
                 {formatMessage({
                   id: "common.bulkDialog.throttled",
                   defaultMessage: "The API limits how many changes it takes per minute. Wait a minute and try again.",
                 })}
               </p>
             ) : null}
-          </div>
+          </ErrorCopy>
         ) : null}
         <p role="status" className="text-body-2-regular text-text-secondary tabular-nums empty:hidden">
           {run.isPending
@@ -133,7 +131,7 @@ export function BulkDialog<T>({
             : null}
         </p>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" disabled={run.isPending} onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" disabled={run.isPending} onClick={onClose}>
             {failures.length > 0
               ? formatMessage({ id: "common.bulkDialog.close", defaultMessage: "Close" })
               : formatMessage({ id: "common.bulkDialog.cancel", defaultMessage: "Cancel" })}
@@ -141,7 +139,7 @@ export function BulkDialog<T>({
           {run.data && retryable.length === 0 ? null : (
             <Button
               type="button"
-              size="small"
+              size="xs"
               disabled={run.isPending}
               onClick={() =>
                 run.mutate(

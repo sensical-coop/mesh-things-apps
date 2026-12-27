@@ -24,6 +24,7 @@ import type {
 } from '@tanstack/react-query';
 
 import {
+  AlarmListResponse,
   Algorithm,
   ArchiveCredentials,
   ArchiveManifest,
@@ -44,6 +45,7 @@ import {
   MeasurementTypeRead,
   Mesh,
   MeshStatsResponse,
+  MeshUptimeResponse,
   MetricsResponse,
   NodeTrafficResponse,
   OperatorRequest,
@@ -53,6 +55,7 @@ import {
   OwnerPublic,
   OwnerRead,
   OwnerWithApiKey,
+  PaginatedDeviceReadList,
   Plan,
   PlanLimitHitList,
   PlanRequest,
@@ -103,6 +106,7 @@ import type {
   OwnerResetPassword,
   OwnerRole,
   OwnerUpdate,
+  OwnersMeDevicesRetrieveParams,
   OwnersVerifyEmailRetrieveParams,
   PatchedPlanRequest,
   PlanGrant,
@@ -116,10 +120,12 @@ import type {
   PostprocessingBlueprintUpdate,
   PostprocessingBlueprintsListParams,
   ReadingsArchiveMeshesRetrieveParams,
+  ReadingsDevicesAlarmsRetrieveParams,
   ReadingsDevicesLatestRetrieveParams,
   ReadingsDevicesQualityRetrieveParams,
   ReadingsDevicesRetrieveParams,
   ReadingsDevicesTrafficRetrieveParams,
+  ReadingsMeshesAlarmsRetrieveParams,
   ReadingsMeshesNodesLatestRetrieveParams,
   ReadingsMeshesNodesQualityRetrieveParams,
   ReadingsMeshesNodesRetrieveParams,
@@ -488,6 +494,9 @@ export const getDataDeletionsRunUrl = (deletionId: string,) => {
  * deletion can be run. Its `delete_after` becomes now, and the instance's
  * lifecycle worker deletes the readings from the time-series store and the
  * archive within about a minute; follow its `status` in the deletion list.
+ * A deletion of readings older than the owner's plan keeps deletes only
+ * those the plan already drops today; the daily trim takes the rest as they
+ * age.
  * If that fails, the deletion stays pending, with the error in
  * `last_error`, and is tried again a minute later.
  *
@@ -557,6 +566,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * deletion can be run. Its `delete_after` becomes now, and the instance's
  * lifecycle worker deletes the readings from the time-series store and the
  * archive within about a minute; follow its `status` in the deletion list.
+ * A deletion of readings older than the owner's plan keeps deletes only
+ * those the plan already drops today; the daily trim takes the rest as they
+ * age.
  * If that fails, the deletion stays pending, with the error in
  * `last_error`, and is tried again a minute later.
  *
@@ -741,26 +753,20 @@ export const getDevicesListUrl = (params?: DevicesListParams,) => {
  * Alongside devices on their own meshes, this includes those on public
  * meshes. Rejected registrations are shown only to the mesh's owner.
  *
- * Args:
- *     mesh_id: Restrict to devices on one mesh.
- *     is_gateway: Restrict to gateways, or to plain nodes when false.
- *     is_allowed: Restrict to allowed registrations, or to rejected ones
- *         when false.
- *     has_postprocessing: Restrict to devices with a postprocessing
- *         attached, or to those without one when false.
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * Without `limit` the response is the whole list. With it, the response is
+ * one page: `results`, the total `count` after the filters, and the `next`
+ * and `previous` page links. `limit` is capped at 500, and a `limit` that is
+ * not a positive integer is ignored, returning the whole list.
  */
-export const devicesList = async (params?: DevicesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<DeviceRead[]> => {
+export const devicesList = async (params?: DevicesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<PaginatedDeviceReadList> => {
 
-  return apiFetch<DeviceRead[]>(getDevicesListUrl(params),
+  return apiFetch<PaginatedDeviceReadList>(getDevicesListUrl(params),
   {
     ...options,
     method: 'GET'
 
     ,
-    schema: zod.array(DeviceRead)
+    schema: PaginatedDeviceReadList
   }
 );}
 
@@ -804,16 +810,10 @@ export type DevicesListQueryError = ErrorType<unknown>
  * Alongside devices on their own meshes, this includes those on public
  * meshes. Rejected registrations are shown only to the mesh's owner.
  *
- * Args:
- *     mesh_id: Restrict to devices on one mesh.
- *     is_gateway: Restrict to gateways, or to plain nodes when false.
- *     is_allowed: Restrict to allowed registrations, or to rejected ones
- *         when false.
- *     has_postprocessing: Restrict to devices with a postprocessing
- *         attached, or to those without one when false.
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * Without `limit` the response is the whole list. With it, the response is
+ * one page: `results`, the total `count` after the filters, and the `next`
+ * and `previous` page links. `limit` is capped at 500, and a `limit` that is
+ * not a positive integer is ignored, returning the whole list.
  */
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params: undefined |  DevicesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>> & Pick<
@@ -831,16 +831,10 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
  * Alongside devices on their own meshes, this includes those on public
  * meshes. Rejected registrations are shown only to the mesh's owner.
  *
- * Args:
- *     mesh_id: Restrict to devices on one mesh.
- *     is_gateway: Restrict to gateways, or to plain nodes when false.
- *     is_allowed: Restrict to allowed registrations, or to rejected ones
- *         when false.
- *     has_postprocessing: Restrict to devices with a postprocessing
- *         attached, or to those without one when false.
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * Without `limit` the response is the whole list. With it, the response is
+ * one page: `results`, the total `count` after the filters, and the `next`
+ * and `previous` page links. `limit` is capped at 500, and a `limit` that is
+ * not a positive integer is ignored, returning the whole list.
  */
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params?: DevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>> & Pick<
@@ -858,16 +852,10 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
  * Alongside devices on their own meshes, this includes those on public
  * meshes. Rejected registrations are shown only to the mesh's owner.
  *
- * Args:
- *     mesh_id: Restrict to devices on one mesh.
- *     is_gateway: Restrict to gateways, or to plain nodes when false.
- *     is_allowed: Restrict to allowed registrations, or to rejected ones
- *         when false.
- *     has_postprocessing: Restrict to devices with a postprocessing
- *         attached, or to those without one when false.
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * Without `limit` the response is the whole list. With it, the response is
+ * one page: `results`, the total `count` after the filters, and the `next`
+ * and `previous` page links. `limit` is capped at 500, and a `limit` that is
+ * not a positive integer is ignored, returning the whole list.
  */
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params?: DevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
@@ -879,16 +867,10 @@ export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, 
  * Alongside devices on their own meshes, this includes those on public
  * meshes. Rejected registrations are shown only to the mesh's owner.
  *
- * Args:
- *     mesh_id: Restrict to devices on one mesh.
- *     is_gateway: Restrict to gateways, or to plain nodes when false.
- *     is_allowed: Restrict to allowed registrations, or to rejected ones
- *         when false.
- *     has_postprocessing: Restrict to devices with a postprocessing
- *         attached, or to those without one when false.
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * Without `limit` the response is the whole list. With it, the response is
+ * one page: `results`, the total `count` after the filters, and the `next`
+ * and `previous` page links. `limit` is capped at 500, and a `limit` that is
+ * not a positive integer is ignored, returning the whole list.
  */
 export function useDevicesList<TData = Awaited<ReturnType<typeof devicesList>>, TError = ErrorType<unknown>>(
  params?: DevicesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof devicesList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
@@ -4063,12 +4045,8 @@ export const getMeshesDevicesListUrl = (meshId: string,
  * List every device registered on this mesh, gateways and nodes alike.
  *
  * A public mesh's devices are readable without credentials. Rejected
- * registrations and admin keys are shown only to the mesh's owner.
- *
- * Args:
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * registrations and admin keys are shown only to the mesh's owner. The
+ * list is always complete, for maps that need every device at once.
  */
 export const meshesDevicesList = async (meshId: string,
     params?: MeshesDevicesListParams, options?: Parameters<typeof apiFetch>[1]): Promise<DeviceRead[]> => {
@@ -4123,12 +4101,8 @@ export type MeshesDevicesListQueryError = ErrorType<unknown>
  * List every device registered on this mesh, gateways and nodes alike.
  *
  * A public mesh's devices are readable without credentials. Rejected
- * registrations and admin keys are shown only to the mesh's owner.
- *
- * Args:
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * registrations and admin keys are shown only to the mesh's owner. The
+ * list is always complete, for maps that need every device at once.
  */
 export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDevicesList>>, TError = ErrorType<unknown>>(
  meshId: string,
@@ -4145,12 +4119,8 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
  * List every device registered on this mesh, gateways and nodes alike.
  *
  * A public mesh's devices are readable without credentials. Rejected
- * registrations and admin keys are shown only to the mesh's owner.
- *
- * Args:
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * registrations and admin keys are shown only to the mesh's owner. The
+ * list is always complete, for maps that need every device at once.
  */
 export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDevicesList>>, TError = ErrorType<unknown>>(
  meshId: string,
@@ -4167,12 +4137,8 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
  * List every device registered on this mesh, gateways and nodes alike.
  *
  * A public mesh's devices are readable without credentials. Rejected
- * registrations and admin keys are shown only to the mesh's owner.
- *
- * Args:
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * registrations and admin keys are shown only to the mesh's owner. The
+ * list is always complete, for maps that need every device at once.
  */
 export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDevicesList>>, TError = ErrorType<unknown>>(
  meshId: string,
@@ -4183,12 +4149,8 @@ export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDev
  * List every device registered on this mesh, gateways and nodes alike.
  *
  * A public mesh's devices are readable without credentials. Rejected
- * registrations and admin keys are shown only to the mesh's owner.
- *
- * Args:
- *     telemetry_variant: Restrict by reported telemetry variants, as
- *         `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and
- *         variant ids separated by `|`. Bare ids mean `has_any_of`.
+ * registrations and admin keys are shown only to the mesh's owner. The
+ * list is always complete, for maps that need every device at once.
  */
 export function useMeshesDevicesList<TData = Awaited<ReturnType<typeof meshesDevicesList>>, TError = ErrorType<unknown>>(
  meshId: string,
@@ -6793,20 +6755,31 @@ export const useOwnersMeChangePasswordCreate = <TError = ErrorType<unknown>,
       return useMutation(getOwnersMeChangePasswordCreateMutationOptions(options), queryClient);
     }
 
-export const getOwnersMeDevicesRetrieveUrl = () => {
+export const getOwnersMeDevicesRetrieveUrl = (params?: OwnersMeDevicesRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
 
+  Object.entries(params || {}).forEach(([key, value]) => {
 
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
 
+  const stringifiedParams = normalizedParams.toString();
 
-  return `/owners/me/devices`
+  return stringifiedParams.length > 0 ? `/owners/me/devices?${stringifiedParams}` : `/owners/me/devices`
 }
 
 /**
- * List the devices the authenticated owner may access.
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
  */
-export const ownersMeDevicesRetrieve = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnerDevices> => {
+export const ownersMeDevicesRetrieve = async (params?: OwnersMeDevicesRetrieveParams, options?: Parameters<typeof apiFetch>[1]): Promise<OwnerDevices> => {
 
-  return apiFetch<OwnerDevices>(getOwnersMeDevicesRetrieveUrl(),
+  return apiFetch<OwnerDevices>(getOwnersMeDevicesRetrieveUrl(params),
   {
     ...options,
     method: 'GET'
@@ -6820,24 +6793,24 @@ export const ownersMeDevicesRetrieve = async ( options?: Parameters<typeof apiFe
 
 
 
-export const getOwnersMeDevicesRetrieveQueryKey = () => {
+export const getOwnersMeDevicesRetrieveQueryKey = (params?: OwnersMeDevicesRetrieveParams,) => {
     const queryKey = [
-    `/owners/me/devices`
+    `/owners/me/devices`, ...(params ? [params] : [])
     ] as const;
     return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, ErrorType<unknown>>;
     }
 
 
-export const getOwnersMeDevicesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getOwnersMeDevicesRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryKey =  queryOptions?.queryKey ?? getOwnersMeDevicesRetrieveQueryKey();
+  const queryKey =  queryOptions?.queryKey ?? getOwnersMeDevicesRetrieveQueryKey(params);
 
 
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>> = ({ signal }) => ownersMeDevicesRetrieve({ signal, ...requestOptions });
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>> = ({ signal }) => ownersMeDevicesRetrieve(params, { signal, ...requestOptions });
 
 
 
@@ -6850,9 +6823,15 @@ export type OwnersMeDevicesRetrieveQueryResult = NonNullable<Awaited<ReturnType<
 export type OwnersMeDevicesRetrieveQueryError = ErrorType<unknown>
 
 
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
+ params: undefined |  OwnersMeDevicesRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>,
           TError,
@@ -6861,9 +6840,15 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>,
           TError,
@@ -6872,18 +6857,30 @@ export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof own
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> }
-/** List the devices the authenticated owner may access. */
+/**
+ * List the devices the authenticated owner may access, across all their meshes.
+ *
+ * Args:
+ *     owned: Restrict to devices on meshes the caller owns. Defaults to false,
+ *         which adds those on public meshes, or every device for a superuser.
+ */
 export function useOwnersMeDevicesRetrieve<TData = Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ params?: OwnersMeDevicesRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> } {
 
-  const queryOptions = getOwnersMeDevicesRetrieveQueryOptions(options)
+  const queryOptions = getOwnersMeDevicesRetrieveQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof ownersMeDevicesRetrieve>>, TError> };
 
@@ -7240,6 +7237,10 @@ export const getOwnersMePlanRetrieveUrl = () => {
  * never limited. `limit_hits` lists the limits of the current plan the
  * account reached: the first time for each, its owner is emailed an offer
  * of a higher plan.
+ *
+ * `usage` can be over `limits` after a plan ends. Nothing is removed for
+ * it: what the account holds keeps working, and only new meshes, devices,
+ * sources and sinks are refused until it is back under the limit.
  */
 export const ownersMePlanRetrieve = async ( options?: Parameters<typeof apiFetch>[1]): Promise<OwnerPlan> => {
 
@@ -7295,6 +7296,10 @@ export type OwnersMePlanRetrieveQueryError = ErrorType<unknown>
  * never limited. `limit_hits` lists the limits of the current plan the
  * account reached: the first time for each, its owner is emailed an offer
  * of a higher plan.
+ *
+ * `usage` can be over `limits` after a plan ends. Nothing is removed for
+ * it: what the account holds keeps working, and only new meshes, devices,
+ * sources and sinks are refused until it is back under the limit.
  */
 export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError, TData>> & Pick<
@@ -7314,6 +7319,10 @@ export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof owners
  * never limited. `limit_hits` lists the limits of the current plan the
  * account reached: the first time for each, its owner is emailed an offer
  * of a higher plan.
+ *
+ * `usage` can be over `limits` after a plan ends. Nothing is removed for
+ * it: what the account holds keeps working, and only new meshes, devices,
+ * sources and sinks are refused until it is back under the limit.
  */
 export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError, TData>> & Pick<
@@ -7333,6 +7342,10 @@ export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof owners
  * never limited. `limit_hits` lists the limits of the current plan the
  * account reached: the first time for each, its owner is emailed an offer
  * of a higher plan.
+ *
+ * `usage` can be over `limits` after a plan ends. Nothing is removed for
+ * it: what the account holds keeps working, and only new meshes, devices,
+ * sources and sinks are refused until it is back under the limit.
  */
 export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
@@ -7346,6 +7359,10 @@ export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof owners
  * never limited. `limit_hits` lists the limits of the current plan the
  * account reached: the first time for each, its owner is emailed an offer
  * of a higher plan.
+ *
+ * `usage` can be over `limits` after a plan ends. Nothing is removed for
+ * it: what the account holds keeps working, and only new meshes, devices,
+ * sources and sinks are refused until it is back under the limit.
  */
 export function useOwnersMePlanRetrieve<TData = Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof ownersMePlanRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
@@ -10754,6 +10771,222 @@ export function useReadingsDevicesRetrieve<TData = Awaited<ReturnType<typeof rea
 
 
 
+export const getReadingsDevicesAlarmsRetrieveUrl = (deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/readings/devices/${deviceUuid}/alarms?${stringifiedParams}` : `/readings/devices/${deviceUuid}/alarms`
+}
+
+/**
+ * List the alarms raised on one device, newest first, addressed by its registration ID.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared. Alarms are kept one by one for 30 days.
+ * A device on a public mesh is readable without credentials.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `absence`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed. Defaults to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export const readingsDevicesAlarmsRetrieve = async (deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams, options?: Parameters<typeof apiFetch>[1]): Promise<AlarmListResponse> => {
+
+  return apiFetch<AlarmListResponse>(getReadingsDevicesAlarmsRetrieveUrl(deviceUuid,params),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: AlarmListResponse
+  }
+);}
+
+
+
+
+
+export const getReadingsDevicesAlarmsRetrieveQueryKey = (deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams,) => {
+    const queryKey = [
+    `/readings/devices/${deviceUuid}/alarms`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getReadingsDevicesAlarmsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError = ErrorType<unknown>>(deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadingsDevicesAlarmsRetrieveQueryKey(deviceUuid,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>> = ({ signal }) => readingsDevicesAlarmsRetrieve(deviceUuid,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: deviceUuid !== null && deviceUuid !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> }
+}
+
+export type ReadingsDevicesAlarmsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>>
+export type ReadingsDevicesAlarmsRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * List the alarms raised on one device, newest first, addressed by its registration ID.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared. Alarms are kept one by one for 30 days.
+ * A device on a public mesh is readable without credentials.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `absence`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed. Defaults to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsDevicesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ deviceUuid: string,
+    params: undefined |  ReadingsDevicesAlarmsRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on one device, newest first, addressed by its registration ID.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared. Alarms are kept one by one for 30 days.
+ * A device on a public mesh is readable without credentials.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `absence`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed. Defaults to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsDevicesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on one device, newest first, addressed by its registration ID.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared. Alarms are kept one by one for 30 days.
+ * A device on a public mesh is readable without credentials.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `absence`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed. Defaults to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsDevicesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on one device, newest first, addressed by its registration ID.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared. Alarms are kept one by one for 30 days.
+ * A device on a public mesh is readable without credentials.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `absence`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed. Defaults to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsDevicesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ deviceUuid: string,
+    params?: ReadingsDevicesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> } {
+
+  const queryOptions = getReadingsDevicesAlarmsRetrieveQueryOptions(deviceUuid,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsDevicesAlarmsRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getReadingsDevicesLatestRetrieveUrl = (deviceUuid: string,
     params?: ReadingsDevicesLatestRetrieveParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -11360,6 +11593,237 @@ export function useReadingsExportsList<TData = Awaited<ReturnType<typeof reading
   const queryOptions = getReadingsExportsListQueryOptions(options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsExportsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadingsMeshesAlarmsRetrieveUrl = (meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/readings/meshes/${meshId}/alarms?${stringifiedParams}` : `/readings/meshes/${meshId}/alarms`
+}
+
+/**
+ * List the alarms raised on a mesh, newest first.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared, so this shows what fired rather than
+ * what is active now. Alarms are kept one by one for 30 days, and older ones
+ * are not listed. A public mesh's alarms are readable without credentials,
+ * like its readings.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `range`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed, so a condition that holds for hours is one alarm. Defaults
+ *         to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export const readingsMeshesAlarmsRetrieve = async (meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams, options?: Parameters<typeof apiFetch>[1]): Promise<AlarmListResponse> => {
+
+  return apiFetch<AlarmListResponse>(getReadingsMeshesAlarmsRetrieveUrl(meshId,params),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: AlarmListResponse
+  }
+);}
+
+
+
+
+
+export const getReadingsMeshesAlarmsRetrieveQueryKey = (meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams,) => {
+    const queryKey = [
+    `/readings/meshes/${meshId}/alarms`, ...(params ? [params] : [])
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getReadingsMeshesAlarmsRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError = ErrorType<unknown>>(meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadingsMeshesAlarmsRetrieveQueryKey(meshId,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>> = ({ signal }) => readingsMeshesAlarmsRetrieve(meshId,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> }
+}
+
+export type ReadingsMeshesAlarmsRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>>
+export type ReadingsMeshesAlarmsRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * List the alarms raised on a mesh, newest first.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared, so this shows what fired rather than
+ * what is active now. Alarms are kept one by one for 30 days, and older ones
+ * are not listed. A public mesh's alarms are readable without credentials,
+ * like its readings.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `range`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed, so a condition that holds for hours is one alarm. Defaults
+ *         to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsMeshesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string,
+    params: undefined |  ReadingsMeshesAlarmsRetrieveParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on a mesh, newest first.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared, so this shows what fired rather than
+ * what is active now. Alarms are kept one by one for 30 days, and older ones
+ * are not listed. A public mesh's alarms are readable without credentials,
+ * like its readings.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `range`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed, so a condition that holds for hours is one alarm. Defaults
+ *         to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsMeshesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on a mesh, newest first.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared, so this shows what fired rather than
+ * what is active now. Alarms are kept one by one for 30 days, and older ones
+ * are not listed. A public mesh's alarms are readable without credentials,
+ * like its readings.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `range`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed, so a condition that holds for hours is one alarm. Defaults
+ *         to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsMeshesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> }
+/**
+ * List the alarms raised on a mesh, newest first.
+ *
+ * Each alarm is the moment a detector found a condition, or raised it again
+ * while it held, not when it cleared, so this shows what fired rather than
+ * what is active now. Alarms are kept one by one for 30 days, and older ones
+ * are not listed. A public mesh's alarms are readable without credentials,
+ * like its readings.
+ *
+ * Args:
+ *     start: Start of the range, as a relative duration such as `-24h`, a date
+ *         such as `2026-09-01`, or a timestamp. Defaults to `-24h`.
+ *     stop: End of the range, in the same forms as `start`, or `now()`.
+ *         Defaults to `now()`.
+ *     detector: Only alarms from this detector, for example `range`.
+ *     channel: Only alarms on this channel, for example
+ *         `environment_metrics.temperature`.
+ *     repeats: `false` leaves out the re-raises of a condition already
+ *         alarmed, so a condition that holds for hours is one alarm. Defaults
+ *         to `true`.
+ *     before: Only alarms raised before this time. Pass the previous page's
+ *         `next_before` to read further back.
+ *     limit: Number of alarms to return, up to 500. Defaults to 100.
+ */
+export function useReadingsMeshesAlarmsRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string,
+    params?: ReadingsMeshesAlarmsRetrieveParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> } {
+
+  const queryOptions = getReadingsMeshesAlarmsRetrieveQueryOptions(meshId,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -12848,6 +13312,167 @@ export function useReadingsMeshesStatsRetrieve<TData = Awaited<ReturnType<typeof
   const queryOptions = getReadingsMeshesStatsRetrieveQueryOptions(meshId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesStatsRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadingsMeshesUptimeRetrieveUrl = (meshId: string,) => {
+
+
+
+
+  return `/readings/meshes/${meshId}/uptime`
+}
+
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export const readingsMeshesUptimeRetrieve = async (meshId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MeshUptimeResponse> => {
+
+  return apiFetch<MeshUptimeResponse>(getReadingsMeshesUptimeRetrieveUrl(meshId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: MeshUptimeResponse
+  }
+);}
+
+
+
+
+
+export const getReadingsMeshesUptimeRetrieveQueryKey = (meshId: string,) => {
+    const queryKey = [
+    `/readings/meshes/${meshId}/uptime`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getReadingsMeshesUptimeRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadingsMeshesUptimeRetrieveQueryKey(meshId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>> = ({ signal }) => readingsMeshesUptimeRetrieve(meshId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+}
+
+export type ReadingsMeshesUptimeRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>>
+export type ReadingsMeshesUptimeRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> }
+/**
+ * Return how many hours of each of the last 90 days a mesh was heard.
+ *
+ * An hour counts as heard when at least one of the mesh's gateways received a
+ * packet in it. Days are UTC. The figures start at the first hour heard within
+ * the 90 days, and earlier days are left out: there is no telling a mesh that
+ * was silent then from one that did not exist or whose history is no longer
+ * kept. The current hour counts only once it has been heard. A mesh not heard
+ * at all has no days.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesUptimeRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> } {
+
+  const queryOptions = getReadingsMeshesUptimeRetrieveQueryOptions(meshId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesUptimeRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

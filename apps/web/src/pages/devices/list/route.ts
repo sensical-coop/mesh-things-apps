@@ -1,9 +1,9 @@
 import { lazyRouteComponent } from "@tanstack/react-router";
-import { routes } from "@/router";
+import { consolePath, routes } from "@/router";
 
 const DevicesPage = lazyRouteComponent(() => import("./page"), "DevicesPage");
 
 export const deviceListPage = {
-  path: routes.consoleChild.devices,
+  path: consolePath(routes.devices),
   component: DevicesPage,
 };

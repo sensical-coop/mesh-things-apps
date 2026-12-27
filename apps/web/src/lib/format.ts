@@ -1,3 +1,4 @@
+import { DAY_MS } from "@mtt/domain/shared/duration";
 import { Temporal } from "temporal-polyfill";
 
 function toZoned(iso: string): Temporal.ZonedDateTime | null {
@@ -14,7 +15,6 @@ function toZoned(iso: string): Temporal.ZonedDateTime | null {
 }
 
 const whenOpts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
-const DAY_MS = 86_400_000;
 
 export type FormatLabels = {
   neverSeen: string;

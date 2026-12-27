@@ -11,7 +11,6 @@ export type LoadErrorProps = {
   className?: string;
 };
 
-/** Says a request failed and asks again on a click. Nothing while it hasn't failed. */
 export function LoadError({ query, children, className }: LoadErrorProps): ReactElement | null {
   const { formatMessage } = useIntl();
   if (!query.isError) {

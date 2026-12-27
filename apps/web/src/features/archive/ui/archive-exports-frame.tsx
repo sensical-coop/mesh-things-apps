@@ -4,15 +4,14 @@ import { ExportFormat } from "@mtt/domain/export/status";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiFolderZipLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { pollInterval, requestOf } from "@/features/export/model";
-import { exportRepository } from "@/features/export/repository";
+import { requestOf } from "@/features/export/model";
+import { useMeshExportsQuery } from "@/features/export/queries";
 import { ExportHistoryHeading } from "@/features/export/ui/export-history-heading";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
 import type { ExportRange } from "@/features/export/ui/export-range-fields";
@@ -39,17 +38,11 @@ function wholeArchive(manifest: ArchiveManifest | undefined): ExportRange {
   return { start: first < earliest ? earliest : first, stop: last };
 }
 
-/**
- * A range of the archive as one zip of its hourly files, prepared in the background,
- * and the mesh's Parquet exports so far.
- */
 export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: ArchiveExportsFrameProps): ReactElement {
   const { formatMessage } = useIntl();
-  const [range, setRange] = useState<ExportRange>(() => wholeArchive(manifest));
-  const exports = useQuery({
-    ...exportRepository.meshList(meshId),
-    refetchInterval: (query) => pollInterval(query.state.data),
-  });
+  const [edited, setEdited] = useState<ExportRange | null>(null);
+  const range = edited ?? wholeArchive(manifest);
+  const exports = useMeshExportsQuery(meshId);
   const rows = (exports.data ?? []).filter((row) => row.format === ExportFormat.Parquet);
   const empty = manifest != null && manifest.partitions.length === 0;
 
@@ -89,14 +82,14 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
               value={range}
               onChange={(next) => {
                 requested.reset();
-                setRange(next);
+                setEdited(next);
               }}
             />
             {requested.error ? <StatusCopy>{requested.error}</StatusCopy> : null}
             <div className="flex justify-end">
               <Button
                 type="submit"
-                size="small"
+                size="xs"
                 leadingIcon={RiFolderZipLine}
                 disabled={requested.pending || rangeProblem(range.start, range.stop) !== null}
               >
@@ -110,7 +103,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
         <ExportHistoryHeading
           description={formatMessage({
             id: "feature.archive.exports.history",
-            defaultMessage: "Expired downloads can be requested again. Use the calendar icon for other date ranges.",
+            defaultMessage: "Expired downloads can be requested again, for the same days or others.",
           })}
         />
         {exports.isPending ? <SkeletonRows rows={2} /> : null}
@@ -129,7 +122,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
             onRequestAgain={(row) => requested.request(meshId, requestOf(row))}
             onAnotherInterval={(row) => {
               requested.reset();
-              setRange({ start: row.start, stop: row.stop });
+              setEdited({ start: row.start, stop: row.stop });
               document.getElementById("archive-export-start")?.focus();
             }}
           />

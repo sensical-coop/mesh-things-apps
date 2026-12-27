@@ -23,6 +23,8 @@ function ownerPlan(overrides: Partial<OwnerPlan> = {}): OwnerPlan {
     granted: false,
     granted_at: null,
     ends_at: null,
+    ended_plan: null,
+    readings_deletion: null,
     note: "",
     limit_hits: [],
     ...overrides,
@@ -41,6 +43,7 @@ function planRequest(overrides: Partial<PlanRequestAdmin> = {}): PlanRequestAdmi
     decided_at: null,
     awaiting_start: false,
     started_at: null,
+    ended_at: null,
     created_at: "2026-06-10T09:00:00Z",
     owner_id: STRANGER_ID,
     owner_name: "Ada",
@@ -51,11 +54,11 @@ function planRequest(overrides: Partial<PlanRequestAdmin> = {}): PlanRequestAdmi
 }
 
 /** A member on their profile, with the plan and latest request the API answers for them. */
-function serveMember(request: PlanRequest | null) {
+function serveMember(request: PlanRequest | null, plan = ownerPlan()) {
   const sent: { created: Array<PlanRequestCreate>; started: number } = { created: [], started: 0 };
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/owners/me/plan`, () => HttpResponse.json(ownerPlan())),
+    http.get(`${API}/owners/me/plan`, () => HttpResponse.json(plan)),
     http.get(`${API}/plans`, () => HttpResponse.json([FREE, MEDIUM])),
     // The profile also offers a member the operator role.
     http.get(`${API}/owners/me/operator-request`, () => HttpResponse.json({ detail: "None" }, { status: 404 })),
@@ -125,6 +128,32 @@ test("a pending request waits on a superuser, with nothing to start", async () =
 
   expect(await screen.findByText(/A superuser will review it/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+});
+
+test("an owner whose plan ended is told so, why they are over the limit, and what will be deleted", async () => {
+  serveMember(
+    planRequest({ status: "approved", started_at: "2026-06-11T09:00:00Z", ended_at: "2026-12-11T09:00:00Z" }),
+    ownerPlan({
+      usage: { meshes: 3, active_devices: 2, sources: 0, sinks: 0 },
+      ended_plan: {
+        code: "medium",
+        name: "Medium",
+        started_at: "2026-06-11T09:00:00Z",
+        ended_at: "2026-12-11T09:00:00Z",
+      },
+      readings_deletion: { delete_after: "2027-01-10T09:00:00Z", data_until: "2026-07-14T09:00:00Z" },
+    }),
+  );
+  renderApp("/console/profile");
+
+  expect(await screen.findByText(/on the Free plan\. Your Medium plan ended on December 11, 2026\./)).toBeTruthy();
+  expect(await screen.findByText("Ended")).toBeTruthy();
+  expect(screen.getByText("3, over the limit of 1")).toBeTruthy();
+  expect(screen.getByText("2 of 5")).toBeTruthy();
+  expect(screen.getByText(/What you have keeps working/)).toBeTruthy();
+  expect(screen.getByText(/from before July 14, 2026 will be deleted on January 10, 2027/)).toBeTruthy();
+  // They can ask for a plan again.
+  expect(screen.getByRole("button", { name: "Request plan" })).toBeTruthy();
 });
 
 test("a superuser approves a request for other months", async () => {

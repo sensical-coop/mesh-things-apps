@@ -5,19 +5,18 @@ import { useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   filterUrlPatchEquals,
+  hasFilterValue,
   parseAsFilterValue,
   queryToUrlPatch,
   toWireOperator,
   urlStateToQuery,
 } from "@/lib/filter-url";
 
-const NONE_ARITY = new Set(["empty", "not_empty"]);
-
 function isActiveCondition(operator: string, values: Array<unknown>): boolean {
-  if (NONE_ARITY.has(operator)) {
-    return true;
-  }
-  return values.some((v) => v !== "" && v != null && String(v).trim() !== "");
+  return hasFilterValue(
+    operator,
+    values.filter((v) => v !== "" && v != null && String(v).trim() !== ""),
+  );
 }
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
@@ -68,12 +67,28 @@ export function useSmartFilters({ specs }: { specs: Array<FilterSpec> }): SmartF
     shallow: true,
   });
 
-  const urlQuery = useMemo(() => urlStateToQuery(urlState, urlKeys), [urlState, urlKeys]);
+  // An old link can carry an operator its field no longer offers: its chip would filter nothing.
+  const urlQuery = useMemo(() => {
+    const offered = Object.entries(urlState).filter(([urlKey, value]) => {
+      const operators = specs.find((spec) => spec.urlKey === urlKey)?.operators;
+      return (
+        !value ||
+        !Array.isArray(operators) ||
+        operators.some((operator) => toWireOperator(operator.value) === toWireOperator(value.operator))
+      );
+    });
+    return urlStateToQuery(Object.fromEntries(offered), urlKeys);
+  }, [urlState, urlKeys, specs]);
   const [draft, setDraft] = useState<FilterQuery | null>(null);
   const query = draft ?? urlQuery;
 
   const onChange = useCallback(
-    (next: FilterQuery) => {
+    (changed: FilterQuery) => {
+      // "Negate" on an operator without an opposite sets a flag no list can filter by.
+      const next = {
+        ...changed,
+        rules: changed.rules.map((rule) => (rule.type === "rule" && rule.negated ? { ...rule, negated: false } : rule)),
+      };
       setDraft(next);
       const patch = queryToUrlPatch(next, urlKeys);
       if (!filterUrlPatchEquals(patch, urlState)) {

@@ -15,7 +15,6 @@ const NAMES = defineMessages({
   ppb_to_ugm3: { id: "algorithm.ppb_to_ugm3", defaultMessage: "ppb to µg/m³" },
 });
 
-/** An algorithm (`dew_point`) as the reader's language names it. */
 export function useAlgorithmName(): (name: string) => string {
   const { formatMessage } = useIntl();
   return (name) => (Object.hasOwn(NAMES, name) ? formatMessage(NAMES[name as keyof typeof NAMES]) : humanize(name));

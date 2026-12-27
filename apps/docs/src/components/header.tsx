@@ -20,7 +20,7 @@ export function DocumentationHeader() {
       {slots.searchTrigger && <slots.searchTrigger.sm hideIfDisabled className="p-2" />}
       <Button
         variant="secondary"
-        size="small"
+        size="xs"
         iconOnly
         leadingIcon={RiMenuLine}
         aria-label={formatMessage({ id: "page.docs.ui.openSidebar", defaultMessage: "Open sidebar" })}

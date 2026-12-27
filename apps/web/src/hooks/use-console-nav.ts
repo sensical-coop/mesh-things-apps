@@ -14,8 +14,14 @@ import {
 } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { useIntl } from "react-intl";
+import { useSuperuserCounts } from "@/features/attention/use-superuser-counts";
+import {
+  canDecideOperatorRequests,
+  canDecidePlanRequests,
+  canSeeDataDeletions,
+  isOperator,
+} from "@/features/auth/principal";
 import { useMe } from "@/features/auth/use-me";
-import { useSuperuserCounts } from "@/features/operator-request/use-superuser-counts";
 import { routes } from "@/router";
 
 export type ConsoleNavItem = {
@@ -41,10 +47,10 @@ export function isOnPage(to: string, pathname: string): boolean {
 /** The console's pages, grouped as the rail shows them; what a role can't open is left out. */
 export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
-  const { isOperator, isSuperuser } = useMe();
+  const { me } = useMe();
   const { pendingRequests, pendingPlanRequests, overdueDeletions } = useSuperuserCounts();
 
-  const sections: Array<ConsoleNavSection> = [
+  return [
     {
       items: [
         {
@@ -87,8 +93,7 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
           title: formatMessage({ id: "console.header.data.csvDownloads", defaultMessage: "CSV downloads" }),
           icon: RiDownload2Line,
         },
-        // Sources, sinks and the archive are for operators.
-        ...(isOperator
+        ...(isOperator(me)
           ? [
               {
                 to: routes.archive,
@@ -109,50 +114,58 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
           : []),
       ],
     },
-  ];
-
-  if (isSuperuser) {
-    sections.push({
+    {
       label: formatMessage({ id: "console.header.management", defaultMessage: "Management" }),
       items: [
-        {
-          to: routes.operatorRequests,
-          title: formatMessage({
-            id: "console.header.management.operatorRequests",
-            defaultMessage: "Operator requests",
-          }),
-          icon: RiUserStarLine,
-          count: pendingRequests,
-          countLabel: formatMessage(
-            { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
-            { count: pendingRequests },
-          ),
-        },
-        {
-          to: routes.planRequests,
-          title: formatMessage({ id: "console.header.management.planRequests", defaultMessage: "Plan requests" }),
-          icon: RiPriceTag3Line,
-          count: pendingPlanRequests,
-          countLabel: formatMessage(
-            { id: "console.header.planRequestsCount", defaultMessage: "{count} waiting" },
-            { count: pendingPlanRequests },
-          ),
-        },
-        {
-          to: routes.dataDeletions,
-          title: formatMessage({
-            id: "console.header.management.dataDeletions",
-            defaultMessage: "Scheduled deletions",
-          }),
-          icon: RiDeleteBin6Line,
-          count: overdueDeletions,
-          countLabel: formatMessage(
-            { id: "console.header.dataDeletionsCount", defaultMessage: "{count} overdue" },
-            { count: overdueDeletions },
-          ),
-        },
+        ...(canDecideOperatorRequests(me)
+          ? [
+              {
+                to: routes.operatorRequests,
+                title: formatMessage({
+                  id: "console.header.management.operatorRequests",
+                  defaultMessage: "Operator requests",
+                }),
+                icon: RiUserStarLine,
+                count: pendingRequests,
+                countLabel: formatMessage(
+                  { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
+                  { count: pendingRequests },
+                ),
+              },
+            ]
+          : []),
+        ...(canDecidePlanRequests(me)
+          ? [
+              {
+                to: routes.planRequests,
+                title: formatMessage({ id: "console.header.management.planRequests", defaultMessage: "Plan requests" }),
+                icon: RiPriceTag3Line,
+                count: pendingPlanRequests,
+                countLabel: formatMessage(
+                  { id: "console.header.planRequestsCount", defaultMessage: "{count} waiting" },
+                  { count: pendingPlanRequests },
+                ),
+              },
+            ]
+          : []),
+        ...(canSeeDataDeletions(me)
+          ? [
+              {
+                to: routes.dataDeletions,
+                title: formatMessage({
+                  id: "console.header.management.dataDeletions",
+                  defaultMessage: "Scheduled deletions",
+                }),
+                icon: RiDeleteBin6Line,
+                count: overdueDeletions,
+                countLabel: formatMessage(
+                  { id: "console.header.dataDeletionsCount", defaultMessage: "{count} overdue" },
+                  { count: overdueDeletions },
+                ),
+              },
+            ]
+          : []),
       ],
-    });
-  }
-  return sections;
+    },
+  ].filter((section) => section.items.length > 0);
 }

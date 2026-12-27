@@ -1,5 +1,15 @@
-import type { Algorithm, BlueprintVersion, DeviceMeasurement, StepCalibration } from "@mtt/contracts";
+import type {
+  Algorithm,
+  BlueprintVersion,
+  DeviceMeasurement,
+  PostprocessingBlueprint,
+  StepCalibration,
+} from "@mtt/contracts";
 import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
+import { canAttachBlueprint } from "@mtt/domain/authz/authz";
+import { principalOf } from "../auth/principal.ts";
+import type { Caller } from "../auth/principal.ts";
+import { orderedSteps } from "../blueprint/model.ts";
 
 /** Channels a slot can be bound to: any of the device's, except what this postprocessing derives itself. */
 export function bindableChannels(
@@ -14,17 +24,26 @@ export function channelLabel(row: Pick<DeviceMeasurement, "measurement_type">): 
   return type.display_name ? `${type.display_name} (${type.channel})` : type.channel;
 }
 
+/** The blueprints the caller may attach to a device of a mesh owned by `meshOwnerId`. */
+export function attachableBlueprints(
+  me: Caller | undefined,
+  blueprints: ReadonlyArray<PostprocessingBlueprint>,
+  meshOwnerId: string,
+): Array<PostprocessingBlueprint> {
+  return blueprints.filter((row) =>
+    canAttachBlueprint(principalOf(me), { ownerId: row.owner_id, isPublic: row.is_public }, meshOwnerId),
+  );
+}
+
 /** Steps whose algorithm has per-device calibration parameters. */
 export function calibratedSteps(
   version: Pick<BlueprintVersion, "steps">,
   algorithms: ReadonlyArray<Algorithm>,
 ): Array<{ key: string; algorithm: Algorithm }> {
-  return [...version.steps]
-    .sort((a, b) => a.order - b.order)
-    .flatMap((step) => {
-      const algorithm = algorithms.find((candidate) => candidate.name === step.function_name);
-      return algorithm && calibrationParams(algorithm).length ? [{ key: step.key, algorithm }] : [];
-    });
+  return orderedSteps(version.steps).flatMap((step) => {
+    const algorithm = algorithms.find((candidate) => candidate.name === step.function_name);
+    return algorithm && calibrationParams(algorithm).length ? [{ key: step.key, algorithm }] : [];
+  });
 }
 
 /** The calibration each reading taken at `at` is processed with, per step. */

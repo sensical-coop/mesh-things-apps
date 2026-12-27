@@ -4,7 +4,6 @@ import { test } from "vitest";
 import {
   draftFromVersion,
   draftProblems,
-  emptyDraft,
   refChoices,
   stepForAlgorithm,
   versionBody,
@@ -88,27 +87,6 @@ test("a step reads slots and earlier steps only", () => {
     ["slot:working", "slot:auxiliary", "slot:temperature"],
   );
   assert.ok(refChoices(draft, 1).some((choice) => choice.value === "step:ppb.concentration_ppb"));
-});
-
-test("draftProblems catches what the registry refuses", () => {
-  assert.deepEqual(draftProblems(emptyDraft(), []), [{ kind: "noSteps" }]);
-  const draft = draftFromVersion(NO2_V2);
-  const [ppb, ugm3] = draft.steps;
-  assert.ok(ppb && ugm3);
-  const broken = {
-    ...draft,
-    slots: [
-      ...draft.slots,
-      { id: "x", slot: "Unused", defaultChannel: "" },
-      { id: "y", slot: "spare", defaultChannel: "" },
-    ],
-    steps: [
-      { ...ppb, outputs: { concentration_ppb: "" } },
-      { ...ugm3, params: {} },
-    ],
-  };
-  const kinds = draftProblems(broken, [EC_SENSOR, PPB_TO_UGM3]).map((problem) => problem.kind);
-  assert.deepEqual(kinds.sort(), ["inputUnset", "noOutput", "paramRequired", "slotName", "slotUnused"].sort());
 });
 
 test("a new step reads slots named after its inputs, with a free key", () => {

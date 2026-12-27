@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { RiCheckLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 

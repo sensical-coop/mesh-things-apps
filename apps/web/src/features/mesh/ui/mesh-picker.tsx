@@ -15,12 +15,16 @@ export type MeshPickerProps = {
   meshes: ReadonlyArray<Mesh>;
   value: string;
   onChange: (meshId: string) => void;
+  /** Adds a first choice for all of them at once, whose value is "". */
+  allLabel?: string;
 };
 
-/** Which mesh a page shows, for pages that work on one mesh at a time. */
-export function MeshPicker({ meshes, value, onChange }: MeshPickerProps): ReactElement {
+export function MeshPicker({ meshes, value, onChange, allLabel }: MeshPickerProps): ReactElement {
   const { formatMessage } = useIntl();
-  const items = meshes.map((mesh) => ({ value: mesh.id, label: meshTitle(mesh) }));
+  const items = [
+    ...(allLabel ? [{ value: "", label: allLabel }] : []),
+    ...meshes.map((mesh) => ({ value: mesh.id, label: meshTitle(mesh) })),
+  ];
 
   return (
     <Select items={items} value={value} onValueChange={(next) => typeof next === "string" && onChange(next)}>

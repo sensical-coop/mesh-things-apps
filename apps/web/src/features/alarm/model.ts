@@ -1,7 +1,6 @@
 import type { DeviceMeasurement, MeasurementTypeRead, TelemetryVariantRead } from "@mtt/contracts";
 import { isChartableMeasurement } from "../../lib/measurement.ts";
 
-/** The parts of a device measurement the alarms list reads. */
 export type AlarmMeasurement = Pick<DeviceMeasurement, "id" | "telemetry_variant_id" | "effective_detectors"> & {
   measurement_type: Pick<MeasurementTypeRead, "channel" | "origin" | "display_name">;
 };

@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 
 export type PostprocessingChannelProps = {
@@ -9,7 +9,6 @@ export type PostprocessingChannelProps = {
   missing?: boolean;
 };
 
-/** One channel a blueprint reads or writes, as a grey tile. */
 export function PostprocessingChannel({ name, detail, missing = false }: PostprocessingChannelProps): ReactElement {
   return (
     <li className="flex min-w-0 flex-col rounded-lg bg-background-secondary-default px-3 py-2">

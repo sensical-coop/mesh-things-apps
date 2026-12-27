@@ -25,15 +25,15 @@ export function IntervalSecondsField({
   const [seconds, setSeconds] = useState(defaultValue);
   return (
     <FormField id={id} label={label} hint={hint} error={error}>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center">
         <div className="min-w-0 flex-1">
           <FormNumber id={id} name={name} min={0} defaultValue={defaultValue ?? undefined} onValueChange={setSeconds} />
         </div>
         <p
-          className="shrink-0 text-caption-1-regular whitespace-nowrap text-text-tertiary tabular-nums"
+          className="shrink-0 text-caption-1-regular whitespace-nowrap text-text-tertiary tabular-nums not-empty:ms-3"
           aria-live="polite"
         >
-          {formatSecondsAsHms(seconds)}
+          {seconds ? formatSecondsAsHms(seconds) : null}
         </p>
       </div>
     </FormField>

@@ -1,4 +1,5 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils";
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
 import { Field, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { RiArrowDownSLine, RiArrowRightSLine } from "@remixicon/react";
@@ -8,12 +9,13 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { deviceTitle } from "@/features/device/model";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
+import { inlineLinkClass } from "@/lib/link-class";
 
 export type SinkMeshDevicesProps = {
   mesh: Mesh;
   /** The whole mesh is sent, so every device shows as included. */
   whole: boolean;
-  picked: ReadonlyMap<string, unknown>;
+  picked: ReadonlySet<string>;
   expanded: boolean;
   onExpandedChange: (expanded: boolean) => void;
   onPick: (device: DeviceRead, checked: boolean) => void;
@@ -37,7 +39,10 @@ export function SinkMeshDevices({
     <>
       <button
         type="button"
-        className="ms-7 inline-flex items-center gap-1 self-start rounded-full text-caption-1-medium text-text-secondary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+        className={cx(
+          "ms-7 inline-flex items-center gap-1 self-start text-caption-1-medium text-text-secondary",
+          inlineLinkClass,
+        )}
         aria-expanded={expanded}
         aria-controls={expanded ? listId : undefined}
         aria-label={formatMessage(

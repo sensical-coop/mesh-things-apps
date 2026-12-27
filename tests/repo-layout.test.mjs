@@ -47,11 +47,9 @@ test("each web route folder pairs route.ts with page.tsx", () => {
 const untestedConsolePages = ["/console/alarms", "/console/operator-requests/$requestId"];
 
 test("every console page is rendered by a web test", () => {
-  const paths = [
-    ...read("apps/web/src/router/router.ts")
-      .split("consoleChild")[0]
-      .matchAll(/:\s*"(\/console\/[^"]+)"/g),
-  ].map((match) => match[1]);
+  const paths = [...read("apps/web/src/router/router.ts").matchAll(/:\s*"(\/console\/[^"]+)"/g)].map(
+    (match) => match[1],
+  );
   const rendered = find(/^apps\/web\/test\/.*\.test\.tsx$/).flatMap((file) =>
     [...read(file).matchAll(/renderApp\(\s*[`"]([^`"?]+)/g)].map((match) => match[1]),
   );

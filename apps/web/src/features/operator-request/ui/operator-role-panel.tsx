@@ -12,14 +12,14 @@ import { FormField } from "@/components/form/form-field";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { authRepository } from "@/features/auth/repository";
+import { canRequestOperator } from "@/features/auth/principal";
+import { useRefreshMe } from "@/features/auth/queries";
 import { useMe } from "@/features/auth/use-me";
-import { canRequestOperator } from "@/features/operator-request/model";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { formActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
 
 /**
@@ -30,6 +30,7 @@ export function OperatorRolePanel(): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const queryClient = useQueryClient();
+  const refreshMe = useRefreshMe();
   const { me, isOperator } = useMe();
   const canRequest = canRequestOperator(me);
   // While pending, check back now and then, so an approval shows up without a reload.
@@ -43,9 +44,9 @@ export function OperatorRolePanel(): ReactElement | null {
   useEffect(() => {
     // Approved: the role changed, so refresh `me` and the Sources tab appears.
     if (approved && !isOperator) {
-      void queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+      void refreshMe();
     }
-  }, [approved, isOperator, queryClient]);
+  }, [approved, isOperator, refreshMe]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...operatorRequestRepository.create(),
@@ -108,7 +109,7 @@ export function OperatorRolePanel(): ReactElement | null {
       </FrameHeader>
       <FramePanel>
         {isOperator ? (
-          <RouterButtonLink to={routes.sources} size="small" variant="secondary">
+          <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
             {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}
           </RouterButtonLink>
         ) : mine.isPending ? (
@@ -183,8 +184,8 @@ export function OperatorRolePanel(): ReactElement | null {
                         }))}
                   </StatusCopy>
                 ) : null}
-                <div className={dialogActionsClass}>
-                  <Button type="submit" size="small" disabled={create.isPending}>
+                <div className={formActionsClass}>
+                  <Button type="submit" size="xs" disabled={create.isPending}>
                     {create.isPending
                       ? formatMessage({
                           id: "feature.operatorRequest.panel.sending",

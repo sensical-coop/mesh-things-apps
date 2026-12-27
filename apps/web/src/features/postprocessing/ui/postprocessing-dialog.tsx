@@ -7,12 +7,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorList } from "@/components/error-list";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { versionOutputFields } from "@/features/blueprint/model";
+import { newestFirst, versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -53,13 +54,9 @@ export function PostprocessingDialog({
     ...blueprintRepository.versions(blueprintId),
     enabled: blueprintId !== "",
   });
-  const newest = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
+  const newest = newestFirst(versions.data ?? []);
   const version = newest.find((row) => row.number === versionNumber) ?? newest[0];
   const channels = bindableChannels(measurements, postprocessing?.id);
-
-  function saved() {
-    onClose();
-  }
 
   function failed(error: unknown) {
     const { fields, status } = readApiError(error);
@@ -90,8 +87,8 @@ export function PostprocessingDialog({
     );
   }
 
-  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: saved, onError: failed });
-  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: saved, onError: failed });
+  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: onClose, onError: failed });
+  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: onClose, onError: failed });
   const pending = attach.isPending || update.isPending;
 
   function bindingValue(slot: string): string {
@@ -310,15 +307,7 @@ export function PostprocessingDialog({
             </FormField>
           ) : null}
         </FieldGroup>
-        {messages.length ? (
-          <ul className="flex flex-col gap-1" role="status">
-            {messages.map((message) => (
-              <li key={message} className="text-body-regular text-text-secondary">
-                {message}
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <ErrorList messages={messages} />
         {blueprints.length === 0 && !postprocessing ? (
           <StatusCopy>
             {formatMessage({
@@ -328,10 +317,10 @@ export function PostprocessingDialog({
           </StatusCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={pending || !version}>
+          <Button type="submit" size="xs" disabled={pending || !version}>
             {pending
               ? formatMessage({ id: "feature.postprocessing.dialog.saving", defaultMessage: "Saving" })
               : postprocessing

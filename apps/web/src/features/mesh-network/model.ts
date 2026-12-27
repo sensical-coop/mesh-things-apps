@@ -56,6 +56,11 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
   return { series, rows };
 }
 
+/** Receptions per bucket with every kind summed. */
+export function receptionPoints(traffic: Array<MeshTraffic>, stepMs: number | null): Array<Point> {
+  return stackedTraffic(traffic, 0, stepMs).rows.map((row) => ({ time: String(row.time), value: row.other ?? 0 }));
+}
+
 /** Signal buckets from the weakest heard to the strongest, the empty `step`s between them as 0. */
 export function fillSignalBuckets(buckets: Array<MeshSignalBucket>, step: number): Array<MeshSignalBucket> {
   const sorted = [...buckets].sort((a, b) => a.bucket - b.bucket);
@@ -86,18 +91,19 @@ export function portnumLabel(name: string): string {
   return name.replace(/_APP$/, "").replaceAll("_", " ").toLowerCase();
 }
 
-/** A node number in the `!aabbccdd` form Meshtastic shows. */
-export function nodeHex(nodeId: number): string {
+function nodeHex(nodeId: number): string {
   return `!${nodeId.toString(16).padStart(8, "0")}`;
 }
 
-/** A node as the mesh's device list names it, or its node ID in hex. */
+export function nodeLabel(device: DeviceRead | undefined, nodeId: number): string {
+  return device ? deviceTitle(device) : nodeHex(nodeId);
+}
+
 export function trafficNodeLabel(
   entry: { node_id: number; device_uuid: string | null },
   devices: Map<string, DeviceRead>,
 ): string {
-  const device = entry.device_uuid ? devices.get(entry.device_uuid) : undefined;
-  return device ? deviceTitle(device) : nodeHex(entry.node_id);
+  return nodeLabel(entry.device_uuid ? devices.get(entry.device_uuid) : undefined, entry.node_id);
 }
 
 /** The links window that matches a stats range; links are only kept by the day. */
@@ -116,10 +122,24 @@ export type LinkPair = {
   /** The best mean SNR among the pair's links, in dB. */
   snr: number;
   samples: number;
-  sources: Array<string>;
+  sources: Array<RfLink["source"]>;
   distanceKm: number | null;
   lastSeen: string;
 };
+
+/** Folds another directional link of the same pair of nodes into `entry`. */
+function absorb(
+  entry: { sources: Array<RfLink["source"]>; distanceKm: number | null; lastSeen: string },
+  link: RfLink,
+): void {
+  if (!entry.sources.includes(link.source)) {
+    entry.sources.push(link.source);
+  }
+  entry.distanceKm ??= link.distance_km;
+  if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) {
+    entry.lastSeen = link.last_seen;
+  }
+}
 
 /** Merges directional links into one entry per pair of nodes, longest first. */
 export function pairLinks(links: Array<RfLink>): Array<LinkPair> {
@@ -127,30 +147,35 @@ export function pairLinks(links: Array<RfLink>): Array<LinkPair> {
   for (const link of links) {
     const [a, b] = link.from_node < link.to_node ? [link.from_node, link.to_node] : [link.to_node, link.from_node];
     const key = `${a}-${b}`;
-    const pair = pairs.get(key);
-    if (!pair) {
-      pairs.set(key, {
-        key,
-        a,
-        b,
-        snr: link.snr_mean,
-        samples: link.samples,
-        sources: [link.source],
-        distanceKm: link.distance_km,
-        lastSeen: link.last_seen,
-      });
-      continue;
-    }
+    const pair = pairs.get(key) ?? {
+      key,
+      a,
+      b,
+      snr: link.snr_mean,
+      samples: 0,
+      sources: [],
+      distanceKm: link.distance_km,
+      lastSeen: link.last_seen,
+    };
     pair.snr = Math.max(pair.snr, link.snr_mean);
     pair.samples += link.samples;
-    if (!pair.sources.includes(link.source)) {
-      pair.sources.push(link.source);
-    }
-    if (Date.parse(link.last_seen) > Date.parse(pair.lastSeen)) {
-      pair.lastSeen = link.last_seen;
-    }
+    absorb(pair, link);
+    pairs.set(key, pair);
   }
   return [...pairs.values()].sort((x, y) => (y.distanceKm ?? -1) - (x.distanceKm ?? -1) || y.samples - x.samples);
+}
+
+/** The item with the greatest known distance, or null when none has one. */
+export function longestLink<T extends { distanceKm: number | null }>(
+  items: Array<T>,
+): (T & { distanceKm: number }) | null {
+  let longest: (T & { distanceKm: number }) | null = null;
+  for (const item of items) {
+    if (item.distanceKm != null && (!longest || item.distanceKm > longest.distanceKm)) {
+      longest = item as T & { distanceKm: number };
+    }
+  }
+  return longest;
 }
 
 export type Neighbour = {
@@ -187,13 +212,7 @@ export function deviceNeighbours(links: Array<RfLink>, node: number): Array<Neig
     } else {
       entry.heardBy = best(entry.heardBy, link.snr_mean);
     }
-    if (!entry.sources.includes(link.source)) {
-      entry.sources.push(link.source);
-    }
-    entry.distanceKm ??= link.distance_km;
-    if (Date.parse(link.last_seen) > Date.parse(entry.lastSeen)) {
-      entry.lastSeen = link.last_seen;
-    }
+    absorb(entry, link);
     byNode.set(other, entry);
   }
   const strongest = (n: Neighbour) => Math.max(n.hears ?? -Infinity, n.heardBy ?? -Infinity);
@@ -249,10 +268,15 @@ export type TracerouteSummary = {
   relays: Array<{ node: number; routes: number }>;
 };
 
+/** The nodes a route went through between its origin and target; a route that got no reply ends where it was last heard. */
+export function tracerouteRelays(t: Pick<Traceroute, "towards" | "target" | "complete">): Array<number> {
+  return t.towards.slice(1, t.complete ? -1 : undefined).filter((node) => node !== t.target);
+}
+
 export function tracerouteSummary(traceroutes: Array<Traceroute>, top = 3): TracerouteSummary {
   const hops = traceroutes
     .filter((t) => t.complete)
-    .map((t) => Math.max(0, t.towards.length - 2))
+    .map((t) => tracerouteRelays(t).length)
     .sort((a, b) => a - b);
   const routes = new Map<number, number>();
   for (const t of traceroutes) {
@@ -287,7 +311,6 @@ export function nodePositions(devices: Array<DeviceRead>): Map<number, [number, 
   return positions;
 }
 
-/** The positioned stretch of a route; nodes without a position are skipped. */
 export function routeCoordinates(
   nodes: Array<number>,
   positions: Map<number, [number, number]>,
@@ -298,7 +321,6 @@ export function routeCoordinates(
   });
 }
 
-/** Devices first registered or discovered within the last `spanMs`. */
 export function newDevices(devices: Array<DeviceRead>, spanMs: number, now: number): number {
   return devices.filter((device) => now - Date.parse(device.discovered_at ?? device.created_at) <= spanMs).length;
 }

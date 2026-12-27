@@ -1,17 +1,18 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
+import { RiDeleteBinLine, RiSettings3Line } from "@remixicon/react";
 import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
-import { DeleteButton } from "@/components/delete-button";
-import { SettingsButton } from "@/components/settings-button";
+import { RowMenu } from "@/components/row-menu";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { canEditBlueprint } from "@/features/blueprint/model";
+import { canEditBlueprint, newestFirst } from "@/features/blueprint/model";
 import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
@@ -29,7 +30,7 @@ export function BlueprintPage(): ReactElement {
   const { formatWhen } = useFormatters();
   const navigate = useNavigate();
   const { blueprintId } = useParams({ from: routes.blueprint });
-  const { me, meId, ownerName } = useOwnerDirectory();
+  const { me, ownerName } = useOwnerDirectory();
   const blueprint = useBlueprintQuery(blueprintId);
   const title =
     blueprint.data?.name ??
@@ -45,8 +46,8 @@ export function BlueprintPage(): ReactElement {
   const [addingVersion, setAddingVersion] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const row = blueprint.data;
-  const editable = row && me ? canEditBlueprint(me, row) : false;
-  const newestFirst = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
+  const editable = row !== undefined && canEditBlueprint(me, row);
+  const newest = newestFirst(versions.data ?? []);
 
   return (
     <>
@@ -59,19 +60,19 @@ export function BlueprintPage(): ReactElement {
         </div>
         {row && editable ? (
           <div className={pageActionClass}>
-            <Button type="button" size="small" onClick={() => setAddingVersion(true)}>
+            <Button type="button" size="xs" onClick={() => setAddingVersion(true)}>
               {formatMessage({ id: "page.blueprint.newVersion", defaultMessage: "New version" })}
             </Button>
-            <SettingsButton
-              size="small"
-              label={formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
-              onClick={() => setEditing(true)}
-            />
-            <DeleteButton
-              size="small"
-              label={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
-              onClick={() => setDeleting(true)}
-            />
+            <RowMenu name={row.name}>
+              <DropdownMenuItem onClick={() => setEditing(true)}>
+                <RiSettings3Line aria-hidden />
+                {formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+                <RiDeleteBinLine aria-hidden />
+                {formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
+              </DropdownMenuItem>
+            </RowMenu>
           </div>
         ) : null}
       </div>
@@ -93,7 +94,7 @@ export function BlueprintPage(): ReactElement {
           {row.description ? `${row.description} ` : ""}
           {row.owner_id === null
             ? formatMessage({ id: "page.blueprint.ownerGone", defaultMessage: "Its owner deleted their account." })
-            : row.owner_id === meId
+            : row.owner_id === me?.id
               ? null
               : formatMessage(
                   { id: "page.blueprint.ownedBy", defaultMessage: "By {owner}." },
@@ -109,7 +110,7 @@ export function BlueprintPage(): ReactElement {
             </FramePanel>
           </Frame>
         ) : null}
-        {newestFirst.map((version, index) => (
+        {newest.map((version, index) => (
           <Frame key={version.number} className="shadow-card">
             <FrameHeader>
               <FrameTitle>

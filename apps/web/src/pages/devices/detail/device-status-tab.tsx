@@ -1,11 +1,11 @@
 import type { DeviceQualityResponse } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { DetailItem } from "@/components/detail-item";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
@@ -16,13 +16,10 @@ import type { DeviceQueryResult } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
-import { StatsSection } from "@/features/mesh-network/ui/stats-section";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import type { NamesByChannel } from "./device-detail";
-import { DeviceStatusKpis } from "./device-status-kpis";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
 
@@ -43,7 +40,6 @@ export function DeviceStatusTab({
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio, formatSecondsAsHms, formatWhen } = useFormatters();
   const measurementName = useMeasurementName();
-  const tableLabels = useDataTableLabels();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const observed = device.data?.protocol_mismatch ? device.data.observed_protocol : null;
   const coordinate = (value: number) => formatNumber(value, { maximumFractionDigits: 5 });
@@ -78,9 +74,6 @@ export function DeviceStatusTab({
   ];
   return (
     <>
-      <StatsSection title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}>
-        <DeviceStatusKpis device={device.data} quality={quality.data} pending={device.isPending || quality.isPending} />
-      </StatsSection>
       <ListFrame
         heading="h2"
         title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
@@ -105,7 +98,6 @@ export function DeviceStatusTab({
             data={quality.data?.channels}
             columns={qualityColumns}
             getRowId={(row) => row.channel}
-            {...tableLabels}
             empty={formatMessage({
               id: "page.devices.detail.quality.noChannels",
               defaultMessage: "No quality channels yet.",

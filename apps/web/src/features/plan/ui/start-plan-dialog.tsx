@@ -62,10 +62,10 @@ export function StartPlanDialog({ request, onClose }: StartPlanDialogProps): Rea
           </StatusCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.plan.start.cancel", defaultMessage: "Not yet" })}
           </Button>
-          <Button type="button" size="small" disabled={start.isPending} onClick={() => start.mutate()}>
+          <Button type="button" size="xs" disabled={start.isPending} onClick={() => start.mutate()}>
             {start.isPending
               ? formatMessage({ id: "feature.plan.start.starting", defaultMessage: "Starting" })
               : formatMessage({ id: "feature.plan.start.confirm", defaultMessage: "Start plan" })}

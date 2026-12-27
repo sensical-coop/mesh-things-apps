@@ -1,15 +1,16 @@
-import type { TermsLocale } from "@mtt/domain/terms/Terms";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { defineMessages, useIntl } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
+import { termsFields } from "@/features/terms/model";
+import type { TermsFields } from "@/features/terms/model";
 import { termsRepository } from "@/features/terms/repository";
 import type { RenewKind, TermsRenewed } from "@/features/terms/repository";
+import { termsSaveError } from "@/features/terms/terms-save-error";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
 
 // A 502 means the terms were saved but what they pause could not be restarted.
-const RESUME_FAILED = defineMessages({
+const RESUME_FAILED: Record<RenewKind, MessageDescriptor> = defineMessages({
   mesh: {
     id: "feature.mesh.renew.resumeFailed",
     defaultMessage: "The mesh's gateways could not be resumed, so the terms were not renewed. Try again.",
@@ -42,14 +43,12 @@ export function RenewTermsDialog<K extends RenewKind>({
   const { formatMessage } = useIntl();
   const renew = useMutation({
     mutationKey: ["terms", "renew", kind],
-    mutationFn: ({ id, data }: { id: string; data: { terms_version: string; terms_locale: TermsLocale } }) =>
-      termsRepository.renew[kind](id, data),
+    mutationFn: ({ id, data }: { id: string; data: TermsFields }) => termsRepository.renew[kind](id, data),
     onSuccess: (renewed) => {
       onRenewed?.(renewed);
       close();
     },
   });
-  const failure = renew.error ? readApiError(renew.error) : null;
 
   function close() {
     renew.reset();
@@ -63,13 +62,7 @@ export function RenewTermsDialog<K extends RenewKind>({
       onClose={close}
       onAccepted={(acceptance) =>
         // No terms on this instance: nothing to renew.
-        !acceptance
-          ? close()
-          : entity &&
-            renew.mutate({
-              id: entity.id,
-              data: { terms_version: acceptance.version, terms_locale: acceptance.locale },
-            })
+        !acceptance ? close() : entity && renew.mutate({ id: entity.id, data: termsFields(acceptance) })
       }
       acceptLabel={
         entity
@@ -77,22 +70,12 @@ export function RenewTermsDialog<K extends RenewKind>({
           : undefined
       }
       pending={renew.isPending}
-      error={
-        failure
-          ? failure.fields.terms_version
-            ? formatMessage({
-                id: "feature.terms.renew.outdated",
-                defaultMessage: "The terms changed while you were reading. Close and open them again.",
-              })
-            : failure.status === 502
-              ? formatMessage(RESUME_FAILED[kind] as MessageDescriptor)
-              : (formLevelMessage(renew.error) ??
-                formatMessage({
-                  id: "feature.terms.renew.error",
-                  defaultMessage: "The terms were not renewed. Try again.",
-                }))
-          : null
-      }
+      error={termsSaveError(
+        renew.error,
+        formatMessage,
+        { id: "feature.terms.renew.error", defaultMessage: "The terms were not renewed. Try again." },
+        RESUME_FAILED[kind],
+      )}
     />
   );
 }

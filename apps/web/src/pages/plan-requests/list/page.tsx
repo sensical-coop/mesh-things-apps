@@ -1,6 +1,5 @@
 import type { PlanRequestAdmin } from "@mtt/contracts";
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiCalendarLine,
@@ -15,6 +14,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
@@ -23,7 +23,6 @@ import type { PlanRequestStatusFilter } from "@/features/plan/model";
 import { usePlanRequestsQuery } from "@/features/plan/queries";
 import { DecidePlanRequestDialog } from "@/features/plan/ui/decide-plan-request-dialog";
 import { PlanRequestStatusLabel } from "@/features/plan/ui/plan-request-status-label";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 
 const col = legacyCreateColumnHelper<PlanRequestAdmin>();
@@ -31,7 +30,6 @@ const col = legacyCreateColumnHelper<PlanRequestAdmin>();
 export function PlanRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const [status, setStatus] = useState<PlanRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = usePlanRequestsQuery({ status });
   const [deciding, setDeciding] = useState<{ request: PlanRequestAdmin; decision: OperatorRequestDecision } | null>(
@@ -161,7 +159,6 @@ export function PlanRequestsPage(): ReactElement {
         {requests.error && !requests.data ? null : (
           <DataTable
             id="plan-requests"
-            {...tableLabels}
             data={requests.data}
             columns={columns}
             getRowId={(row) => row.id}

@@ -3,8 +3,8 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import { readApiError } from "@/lib/api-errors";
@@ -56,7 +56,7 @@ export function RotateSinkCredentialsDialog({
     >
       <div className="flex flex-col gap-5">
         {rotate.error ? (
-          <StatusCopy>
+          <ErrorCopy>
             {readApiError(rotate.error).status === 502
               ? formatMessage({
                   id: "feature.sink.rotate.brokerFailed",
@@ -66,15 +66,15 @@ export function RotateSinkCredentialsDialog({
                   id: "feature.sink.rotate.error",
                   defaultMessage: "No new password was issued. Try again.",
                 })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.sink.rotate.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
-            size="small"
+            size="xs"
             disabled={rotate.isPending}
             onClick={() => sink && rotate.mutate({ sinkId: sink.id })}
           >

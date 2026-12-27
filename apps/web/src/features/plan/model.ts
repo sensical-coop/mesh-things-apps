@@ -1,34 +1,36 @@
 import type { OwnerPlan, PlanRequest } from "@mtt/contracts";
 import { planRequestCreateMonthsMax, planRequestCreateMonthsMin } from "@mtt/contracts";
-import { canDecidePlanRequests as canDecide, canRequestPlan as canRequest } from "@mtt/domain/authz/authz";
 import { OperatorRequestFilter, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { principalOf } from "../auth/principal.ts";
-
-type Me = Parameters<typeof principalOf>[0];
 
 export const PLAN_MONTHS_MIN = planRequestCreateMonthsMin;
 export const PLAN_MONTHS_MAX = planRequestCreateMonthsMax;
 
-export function canRequestPlan(me: Me | undefined): boolean {
-  return me ? canRequest(principalOf(me)) : false;
+export const PLAN_LIMITS = ["meshes", "active_devices", "sources", "sinks"] as const;
+
+/** Whether the account holds more of something than its plan includes, as it can after a plan ends. */
+export function isOverLimit(plan: Pick<OwnerPlan, "limits" | "usage">, kind: (typeof PLAN_LIMITS)[number]): boolean {
+  const limit = plan.limits[kind];
+  return limit !== null && plan.usage[kind] > limit;
 }
 
-export function canDecidePlanRequests(me: Me | undefined): boolean {
-  return me ? canDecide(principalOf(me)) : false;
-}
-
-/** Where a request stands for its owner: the API's status, with an approved one split by whether it started. */
+/** Where a request stands for its owner: the API's status, with an approved one split by whether it started or ended. */
 export const PlanRequestStage = {
   Pending: "pending",
   ReadyToStart: "ready_to_start",
   Started: "started",
+  Ended: "ended",
   Rejected: "rejected",
 } as const;
 
 export type PlanRequestStage = (typeof PlanRequestStage)[keyof typeof PlanRequestStage];
 
-export function planRequestStage(request: Pick<PlanRequest, "status" | "awaiting_start">): PlanRequestStage {
+export function planRequestStage(
+  request: Pick<PlanRequest, "status" | "awaiting_start" | "ended_at">,
+): PlanRequestStage {
   if (request.status === OperatorRequestStatus.Approved) {
+    if (request.ended_at !== null) {
+      return PlanRequestStage.Ended;
+    }
     return request.awaiting_start ? PlanRequestStage.ReadyToStart : PlanRequestStage.Started;
   }
   return request.status === OperatorRequestStatus.Pending ? PlanRequestStage.Pending : PlanRequestStage.Rejected;
@@ -40,7 +42,7 @@ export function canAskForPlan(request: PlanRequest | null | undefined): boolean 
     return true;
   }
   const stage = planRequestStage(request);
-  return stage === PlanRequestStage.Started || stage === PlanRequestStage.Rejected;
+  return stage !== PlanRequestStage.Pending && stage !== PlanRequestStage.ReadyToStart;
 }
 
 /**

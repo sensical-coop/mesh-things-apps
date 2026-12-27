@@ -20,15 +20,15 @@ export type TermsChecklistProps = {
 
 const linkClass = "underline underline-offset-2 text-text-primary";
 
-/** The statements the API served, one checkbox each, and its footnote. */
 export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: TermsChecklistProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <div className="flex flex-col gap-4">
       <FieldGroup>
         {terms.statements.map((statement) => (
-          <Field key={statement.id} orientation="horizontal">
+          <Field key={statement.id} orientation="horizontal" className="items-start">
             <Checkbox
+              className="mt-0.5"
               id={`${idPrefix}-${statement.id}`}
               checked={accepted.has(statement.id)}
               onCheckedChange={(checked) => onToggle(statement.id, checked)}

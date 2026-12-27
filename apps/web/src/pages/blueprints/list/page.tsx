@@ -1,5 +1,4 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
@@ -10,19 +9,21 @@ import {
   RiRouterLine,
   RiUserLine,
 } from "@remixicon/react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
+import { RowLink } from "@/components/row-link";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { orderedSteps } from "@/features/blueprint/model";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
@@ -31,10 +32,9 @@ export function BlueprintsPage(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const algorithmName = useAlgorithmName();
   const navigate = useNavigate();
-  const { meId, ownerName } = useOwnerDirectory();
+  const { me, ownerName } = useOwnerDirectory();
   const blueprints = useBlueprintsQuery();
   const [creating, setCreating] = useState(false);
-  const tableLabels = useDataTableLabels();
 
   const columns = useMemo(
     () => [
@@ -43,13 +43,9 @@ export function BlueprintsPage(): ReactElement {
         size: 220,
         meta: { icon: RiFileList3Line },
         cell: (info) => (
-          <Link
-            to={routes.blueprint}
-            params={{ blueprintId: info.row.original.id }}
-            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <RowLink to={routes.blueprint} params={{ blueprintId: info.row.original.id }}>
             {info.getValue()}
-          </Link>
+          </RowLink>
         ),
       }),
       col.accessor("is_public", {
@@ -62,7 +58,7 @@ export function BlueprintsPage(): ReactElement {
           if (ownerId === null) {
             return formatMessage({ id: "page.blueprints.list.ownerGone", defaultMessage: "Deleted account" });
           }
-          return ownerId === meId
+          return ownerId === me?.id
             ? formatMessage({ id: "page.blueprints.list.ownerYou", defaultMessage: "You" })
             : ownerName(ownerId);
         },
@@ -82,8 +78,7 @@ export function BlueprintsPage(): ReactElement {
       }),
       col.accessor(
         (row) =>
-          [...row.latest_version.steps]
-            .sort((a, b) => a.order - b.order)
+          orderedSteps(row.latest_version.steps)
             .map((step) => algorithmName(step.function_name))
             .join(" → "),
         {
@@ -102,7 +97,7 @@ export function BlueprintsPage(): ReactElement {
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
     ],
-    [algorithmName, formatMessage, formatNumber, meId, ownerName],
+    [algorithmName, formatMessage, formatNumber, me?.id, ownerName],
   );
 
   return (
@@ -114,7 +109,7 @@ export function BlueprintsPage(): ReactElement {
           defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
         })}
         action={
-          <Button type="button" size="small" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
+          <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
             {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
           </Button>
         }
@@ -125,7 +120,6 @@ export function BlueprintsPage(): ReactElement {
         {blueprints.error && !blueprints.data ? null : (
           <DataTable
             id="blueprints"
-            {...tableLabels}
             data={blueprints.data}
             columns={columns}
             getRowId={(row) => row.id}

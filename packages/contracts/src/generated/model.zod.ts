@@ -20,6 +20,43 @@ export const AccountTermsAcceptance = zod.object({
 export type AccountTermsAcceptance = zod.input<typeof AccountTermsAcceptance>;
 export type AccountTermsAcceptanceOutput = zod.output<typeof AccountTermsAcceptance>;
 
+export const Alarm = zod.object({
+  "time": zod.iso.datetime({"offset":true}).describe('When the condition started, or was raised again.'),
+  "node_id": zod.int().nullable(),
+  "device_uuid": zod.uuid().nullable().describe('The node\'s registration. Null when it has none.'),
+  "channel": zod.string().nullable().describe('The channel that alarmed. Null for an alarm on the whole device, such as absence.'),
+  "detector": zod.string(),
+  "value": zod.number().nullable().describe('The reading that raised it, when there is one.'),
+  "message": zod.string(),
+  "source": zod.string().nullable().describe('`stream` or `batch` detection.'),
+  "repeat": zod.boolean().describe('Whether it continues a condition already alarmed.')
+})
+
+export type Alarm = zod.input<typeof Alarm>;
+export type AlarmOutput = zod.output<typeof Alarm>;
+
+export const AlarmListResponse = zod.object({
+  "mesh_id": zod.string(),
+  "node_id": zod.int().nullable(),
+  "start": zod.string(),
+  "stop": zod.string(),
+  "alarms": zod.array(zod.object({
+  "time": zod.iso.datetime({"offset":true}).describe('When the condition started, or was raised again.'),
+  "node_id": zod.int().nullable(),
+  "device_uuid": zod.uuid().nullable().describe('The node\'s registration. Null when it has none.'),
+  "channel": zod.string().nullable().describe('The channel that alarmed. Null for an alarm on the whole device, such as absence.'),
+  "detector": zod.string(),
+  "value": zod.number().nullable().describe('The reading that raised it, when there is one.'),
+  "message": zod.string(),
+  "source": zod.string().nullable().describe('`stream` or `batch` detection.'),
+  "repeat": zod.boolean().describe('Whether it continues a condition already alarmed.')
+})),
+  "next_before": zod.string().nullable().describe('Pass it unchanged as `before` for the next, older page. Null on the last page.')
+})
+
+export type AlarmListResponse = zod.input<typeof AlarmListResponse>;
+export type AlarmListResponseOutput = zod.output<typeof AlarmListResponse>;
+
 export const AlgorithmParam = zod.object({
   "name": zod.string(),
   "calibration": zod.boolean().describe('Set per device rather than on the blueprint step, because it describes one physical sensor.'),
@@ -566,6 +603,16 @@ export const EmailStatus = zod.object({
 export type EmailStatus = zod.input<typeof EmailStatus>;
 export type EmailStatusOutput = zod.output<typeof EmailStatus>;
 
+export const EndedPlan = zod.object({
+  "code": zod.string(),
+  "name": zod.string(),
+  "started_at": zod.iso.datetime({"offset":true}),
+  "ended_at": zod.iso.datetime({"offset":true})
+}).describe('A plan the owner started, which has since ended.')
+
+export type EndedPlan = zod.input<typeof EndedPlan>;
+export type EndedPlanOutput = zod.output<typeof EndedPlan>;
+
 export const FormatEnum = zod.enum(['csv', 'parquet']).describe('* `csv` - csv\n* `parquet` - parquet')
 
 export type FormatEnum = zod.input<typeof FormatEnum>;
@@ -736,6 +783,7 @@ export const Mesh = zod.object({
   "protocol_status": zod.enum(['current', 'supported', 'deprecated', 'sunset']).describe('* `current` - current\n* `supported` - supported\n* `deprecated` - deprecated\n* `sunset` - sunset').describe('Where the mesh\'s protocol version stands: current, supported, deprecated or sunset.\n\n* `current` - current\n* `supported` - supported\n* `deprecated` - deprecated\n* `sunset` - sunset'),
   "protocol_sunset": zod.iso.date().nullable().describe('Date the mesh\'s protocol version stops being offered, or null when none is set.'),
   "device_count": zod.int().describe('Devices registered on the mesh. Rejected registrations count only for the mesh\'s owner and superusers.'),
+  "live_device_count": zod.int().describe('Allowed devices heard within five of their publish intervals, or within 25 minutes when a device has no interval. Rejected registrations never count, although `device_count` includes them for the mesh\'s owner and superusers.'),
   "archived_device_count": zod.int().optional().describe('Devices on the mesh with archiving enabled. Shown only to the mesh\'s owner and superusers.'),
   "created_at": zod.iso.datetime({"offset":true}),
   "updated_at": zod.iso.datetime({"offset":true})
@@ -800,6 +848,7 @@ export const MeshCreate = zod.object({
   "protocol_status": zod.enum(['current', 'supported', 'deprecated', 'sunset']).describe('* `current` - current\n* `supported` - supported\n* `deprecated` - deprecated\n* `sunset` - sunset').describe('Where the mesh\'s protocol version stands: current, supported, deprecated or sunset.\n\n* `current` - current\n* `supported` - supported\n* `deprecated` - deprecated\n* `sunset` - sunset'),
   "protocol_sunset": zod.iso.date().nullable().describe('Date the mesh\'s protocol version stops being offered, or null when none is set.'),
   "device_count": zod.int().describe('Devices registered on the mesh. Rejected registrations count only for the mesh\'s owner and superusers.'),
+  "live_device_count": zod.int().describe('Allowed devices heard within five of their publish intervals, or within 25 minutes when a device has no interval. Rejected registrations never count, although `device_count` includes them for the mesh\'s owner and superusers.'),
   "archived_device_count": zod.int().describe('Devices on the mesh with archiving enabled. Shown only to the mesh\'s owner and superusers.'),
   "created_at": zod.iso.datetime({"offset":true}),
   "updated_at": zod.iso.datetime({"offset":true})
@@ -1053,6 +1102,28 @@ export const MeshUpdate = zod.object({
 
 export type MeshUpdate = zod.input<typeof MeshUpdate>;
 export type MeshUpdateOutput = zod.output<typeof MeshUpdate>;
+
+export const MeshUptimeDay = zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "hours_heard": zod.int().describe('Hours in which a gateway received at least one packet.'),
+  "hours": zod.int().describe('Hours that count: 24, or fewer on the first day and today.')
+})
+
+export type MeshUptimeDay = zod.input<typeof MeshUptimeDay>;
+export type MeshUptimeDayOutput = zod.output<typeof MeshUptimeDay>;
+
+export const MeshUptimeResponse = zod.object({
+  "mesh_id": zod.string(),
+  "generated_at": zod.iso.datetime({"offset":true}),
+  "days": zod.array(zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "hours_heard": zod.int().describe('Hours in which a gateway received at least one packet.'),
+  "hours": zod.int().describe('Hours that count: 24, or fewer on the first day and today.')
+})).describe('Oldest first.')
+})
+
+export type MeshUptimeResponse = zod.input<typeof MeshUptimeResponse>;
+export type MeshUptimeResponseOutput = zod.output<typeof MeshUptimeResponse>;
 
 export const MetricsResponse = zod.object({
   "devices": zod.int(),
@@ -1312,6 +1383,14 @@ export const PlanUsage = zod.object({
 export type PlanUsage = zod.input<typeof PlanUsage>;
 export type PlanUsageOutput = zod.output<typeof PlanUsage>;
 
+export const PlanReadingsDeletion = zod.object({
+  "delete_after": zod.iso.datetime({"offset":true}).describe('When they are deleted, unless a plan that keeps them starts first.'),
+  "data_until": zod.iso.datetime({"offset":true}).describe('Readings older than this are deleted.')
+}).describe('A pending deletion of the readings the account\'s plan no longer keeps.')
+
+export type PlanReadingsDeletion = zod.input<typeof PlanReadingsDeletion>;
+export type PlanReadingsDeletionOutput = zod.output<typeof PlanReadingsDeletion>;
+
 export const PlanLimitHit = zod.object({
   "kind": zod.enum(['meshes', 'active_devices', 'sources', 'sinks']).describe('* `meshes` - Meshes\n* `active_devices` - Active devices\n* `sources` - Sources\n* `sinks` - Sinks').describe('The limit reached.\n\n* `meshes` - Meshes\n* `active_devices` - Active devices\n* `sources` - Sources\n* `sinks` - Sinks'),
   "first_at": zod.iso.datetime({"offset":true}),
@@ -1371,6 +1450,16 @@ export const OwnerPlan = zod.object({
   "granted": zod.boolean().describe('Whether a superuser granted the plan. Without a grant it is Free.'),
   "granted_at": zod.iso.datetime({"offset":true}).nullable().describe('When the plan was granted or started.'),
   "ends_at": zod.iso.datetime({"offset":true}).nullable().describe('When the account returns to Free. Null while the plan has no end.'),
+  "ended_plan": zod.union([zod.object({
+  "code": zod.string(),
+  "name": zod.string(),
+  "started_at": zod.iso.datetime({"offset":true}),
+  "ended_at": zod.iso.datetime({"offset":true})
+}).describe('A plan the owner started, which has since ended.'),zod.null()]).describe('On Free, the last plan the owner started, now ended. Null otherwise.'),
+  "readings_deletion": zod.union([zod.object({
+  "delete_after": zod.iso.datetime({"offset":true}).describe('When they are deleted, unless a plan that keeps them starts first.'),
+  "data_until": zod.iso.datetime({"offset":true}).describe('Readings older than this are deleted.')
+}).describe('A pending deletion of the readings the account\'s plan no longer keeps.'),zod.null()]).describe('Set while a move to a plan that keeps less has readings waiting to be deleted.'),
   "note": zod.string().describe('The superuser\'s note on the grant.'),
   "limit_hits": zod.array(zod.object({
   "kind": zod.enum(['meshes', 'active_devices', 'sources', 'sinks']).describe('* `meshes` - Meshes\n* `active_devices` - Active devices\n* `sources` - Sources\n* `sinks` - Sinks').describe('The limit reached.\n\n* `meshes` - Meshes\n* `active_devices` - Active devices\n* `sources` - Sources\n* `sinks` - Sinks'),
@@ -1482,6 +1571,88 @@ export const OwnerWithApiKey = zod.object({
 export type OwnerWithApiKey = zod.input<typeof OwnerWithApiKey>;
 export type OwnerWithApiKeyOutput = zod.output<typeof OwnerWithApiKey>;
 
+export const PaginatedDeviceReadList = zod.union([zod.array(zod.object({
+  "uuid": zod.uuid(),
+  "node_id": zod.int(),
+  "mesh_id": zod.uuid(),
+  "label": zod.string().nullable(),
+  "is_gateway": zod.boolean(),
+  "is_allowed": zod.boolean(),
+  "admin_keys_b64": zod.array(zod.string()).optional(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
+  "location_overridden": zod.boolean(),
+  "name": zod.string().nullable(),
+  "short_name": zod.string().nullable(),
+  "hardware_type": zod.string().nullable(),
+  "role": zod.string().nullable(),
+  "nodeinfo_overridden": zod.boolean(),
+  "reading_interval_seconds": zod.int().nullable(),
+  "publish_interval_seconds": zod.int().nullable(),
+  "absence_detection_enabled": zod.boolean(),
+  "archive_enabled": zod.boolean().optional(),
+  "archive_enabled_at": zod.iso.datetime({"offset":true}).nullish(),
+  "archive_enabled_by": zod.uuid().nullish(),
+  "last_seen": zod.iso.datetime({"offset":true}).nullable(),
+  "discovered_at": zod.iso.datetime({"offset":true}).nullable(),
+  "protocol": zod.string().describe('Meshtastic protocol version the device\'s packets are decoded with: its mesh\'s.'),
+  "observed_protocol": zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
+  "observed_protocol_at": zod.iso.datetime({"offset":true}).nullable().describe('When the evidence for observed_protocol last arrived.'),
+  "firmware_version": zod.string().nullable().describe('Firmware version from the device\'s last map report. Only a device with its own MQTT uplink sends one, and only with map reporting enabled.'),
+  "firmware_protocol": zod.string().nullable().describe('Protocol version the reported firmware speaks, `unsupported` when it is newer than every supported version, or null while the device has sent no map report.'),
+  "firmware_seen_at": zod.iso.datetime({"offset":true}).nullable().describe('When the last map report arrived.'),
+  "region": zod.string().nullable().describe('LoRa region from the device\'s last map report, for example `EU_868`.'),
+  "modem_preset": zod.string().nullable().describe('Modem preset from the device\'s last map report, for example `LONG_FAST`.'),
+  "protocol_mismatch": zod.boolean().describe('Readings from the device are lost or misread under its mesh\'s protocol version: it sends fields that version does not know, or its firmware speaks a version that reads some values differently.'),
+  "telemetry_variant_ids": zod.array(zod.uuid()).describe('Telemetry variants this device has been seen reporting.'),
+  "created_at": zod.iso.datetime({"offset":true}),
+  "updated_at": zod.iso.datetime({"offset":true})
+}).describe('admin_keys_b64 and the archive fields are shown only to the mesh owner and superusers.\n\n`uuid` is the registration; `node_id` is the Meshtastic node number.\nThe storage column is `device_id`.')),zod.object({
+  "count": zod.int(),
+  "next": zod.url().nullish(),
+  "previous": zod.url().nullish(),
+  "results": zod.array(zod.object({
+  "uuid": zod.uuid(),
+  "node_id": zod.int(),
+  "mesh_id": zod.uuid(),
+  "label": zod.string().nullable(),
+  "is_gateway": zod.boolean(),
+  "is_allowed": zod.boolean(),
+  "admin_keys_b64": zod.array(zod.string()).optional(),
+  "latitude": zod.number().nullable(),
+  "longitude": zod.number().nullable(),
+  "location_overridden": zod.boolean(),
+  "name": zod.string().nullable(),
+  "short_name": zod.string().nullable(),
+  "hardware_type": zod.string().nullable(),
+  "role": zod.string().nullable(),
+  "nodeinfo_overridden": zod.boolean(),
+  "reading_interval_seconds": zod.int().nullable(),
+  "publish_interval_seconds": zod.int().nullable(),
+  "absence_detection_enabled": zod.boolean(),
+  "archive_enabled": zod.boolean().optional(),
+  "archive_enabled_at": zod.iso.datetime({"offset":true}).nullish(),
+  "archive_enabled_by": zod.uuid().nullish(),
+  "last_seen": zod.iso.datetime({"offset":true}).nullable(),
+  "discovered_at": zod.iso.datetime({"offset":true}).nullable(),
+  "protocol": zod.string().describe('Meshtastic protocol version the device\'s packets are decoded with: its mesh\'s.'),
+  "observed_protocol": zod.union([zod.enum(['2.7', '2.8', 'unsupported']).describe('* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),zod.literal(null),zod.null()]).describe('Oldest protocol version that decodes everything the device has sent, `unsupported` when no supported version does, or null while its mesh\'s version has always been enough.\n\n* `2.7` - 2.7\n* `2.8` - 2.8\n* `unsupported` - unsupported'),
+  "observed_protocol_at": zod.iso.datetime({"offset":true}).nullable().describe('When the evidence for observed_protocol last arrived.'),
+  "firmware_version": zod.string().nullable().describe('Firmware version from the device\'s last map report. Only a device with its own MQTT uplink sends one, and only with map reporting enabled.'),
+  "firmware_protocol": zod.string().nullable().describe('Protocol version the reported firmware speaks, `unsupported` when it is newer than every supported version, or null while the device has sent no map report.'),
+  "firmware_seen_at": zod.iso.datetime({"offset":true}).nullable().describe('When the last map report arrived.'),
+  "region": zod.string().nullable().describe('LoRa region from the device\'s last map report, for example `EU_868`.'),
+  "modem_preset": zod.string().nullable().describe('Modem preset from the device\'s last map report, for example `LONG_FAST`.'),
+  "protocol_mismatch": zod.boolean().describe('Readings from the device are lost or misread under its mesh\'s protocol version: it sends fields that version does not know, or its firmware speaks a version that reads some values differently.'),
+  "telemetry_variant_ids": zod.array(zod.uuid()).describe('Telemetry variants this device has been seen reporting.'),
+  "created_at": zod.iso.datetime({"offset":true}),
+  "updated_at": zod.iso.datetime({"offset":true})
+}).describe('admin_keys_b64 and the archive fields are shown only to the mesh owner and superusers.\n\n`uuid` is the registration; `node_id` is the Meshtastic node number.\nThe storage column is `device_id`.'))
+})])
+
+export type PaginatedDeviceReadList = zod.input<typeof PaginatedDeviceReadList>;
+export type PaginatedDeviceReadListOutput = zod.output<typeof PaginatedDeviceReadList>;
+
 export const patchedPlanCodeRegExp = new RegExp('^[-a-zA-Z0-9_]+$');
 export const patchedPlanNameMax = 64;
 
@@ -1570,6 +1741,7 @@ export const PlanRequest = zod.object({
   "decided_at": zod.iso.datetime({"offset":true}).nullable(),
   "awaiting_start": zod.boolean().describe('Approved and not started yet: its owner starts it, and its months count from then.'),
   "started_at": zod.iso.datetime({"offset":true}).nullable(),
+  "ended_at": zod.iso.datetime({"offset":true}).nullable().describe('When the plan it started stopped: its months ran out, it was revoked, or another plan replaced it.'),
   "created_at": zod.iso.datetime({"offset":true})
 }).describe('A plan request as its requester sees it.')
 
@@ -1587,6 +1759,7 @@ export const PlanRequestAdmin = zod.object({
   "decided_at": zod.iso.datetime({"offset":true}).nullable(),
   "awaiting_start": zod.boolean().describe('Approved and not started yet: its owner starts it, and its months count from then.'),
   "started_at": zod.iso.datetime({"offset":true}).nullable(),
+  "ended_at": zod.iso.datetime({"offset":true}).nullable().describe('When the plan it started stopped: its months ran out, it was revoked, or another plan replaced it.'),
   "created_at": zod.iso.datetime({"offset":true}),
   "owner_id": zod.uuid(),
   "owner_name": zod.string(),
@@ -2278,11 +2451,20 @@ export type DataDeletionsListParams = zod.input<typeof DataDeletionsListParams>;
 export type DataDeletionsListParamsOutput = zod.output<typeof DataDeletionsListParams>;
 
 export const DevicesListParams = zod.object({
+  "archive_enabled": zod.boolean().optional(),
   "has_postprocessing": zod.boolean().optional(),
   "is_allowed": zod.boolean().optional(),
   "is_gateway": zod.boolean().optional(),
+  "limit": zod.int().optional(),
   "mesh_id": zod.uuid().optional(),
-  "telemetry_variant": zod.string().optional()
+  "mesh_id__in": zod.array(zod.uuid()).optional(),
+  "mesh_id__not_in": zod.array(zod.uuid()).optional(),
+  "offset": zod.int().optional(),
+  "ordering": zod.array(zod.enum(['-created_at', '-last_seen', '-name', '-node_id', 'created_at', 'last_seen', 'name', 'node_id'])).optional(),
+  "search": zod.string().optional(),
+  "telemetry_variant": zod.array(zod.uuid()).optional(),
+  "telemetry_variant__all": zod.array(zod.uuid()).optional(),
+  "telemetry_variant__none": zod.array(zod.uuid()).optional()
 })
 
 export type DevicesListParams = zod.input<typeof DevicesListParams>;
@@ -2512,7 +2694,9 @@ export type MeshesUpdateBody = zod.input<typeof MeshesUpdateBody>;
 export type MeshesUpdateBodyOutput = zod.output<typeof MeshesUpdateBody>;
 
 export const MeshesDevicesListParams = zod.object({
-  "telemetry_variant": zod.string().optional()
+  "telemetry_variant": zod.array(zod.uuid()).optional(),
+  "telemetry_variant__all": zod.array(zod.uuid()).optional(),
+  "telemetry_variant__none": zod.array(zod.uuid()).optional()
 })
 
 export type MeshesDevicesListParams = zod.input<typeof MeshesDevicesListParams>;
@@ -2654,6 +2838,13 @@ export const OwnersMeChangePasswordCreateBody = zod.object({
 
 export type OwnersMeChangePasswordCreateBody = zod.input<typeof OwnersMeChangePasswordCreateBody>;
 export type OwnersMeChangePasswordCreateBodyOutput = zod.output<typeof OwnersMeChangePasswordCreateBody>;
+
+export const OwnersMeDevicesRetrieveParams = zod.object({
+  "owned": zod.boolean().optional()
+})
+
+export type OwnersMeDevicesRetrieveParams = zod.input<typeof OwnersMeDevicesRetrieveParams>;
+export type OwnersMeDevicesRetrieveParamsOutput = zod.output<typeof OwnersMeDevicesRetrieveParams>;
 
 export const ownersMeOperatorRequestCreateBodyReasonMax = 2000;
 
@@ -2912,6 +3103,22 @@ export const ReadingsDevicesRetrieveParams = zod.object({
 export type ReadingsDevicesRetrieveParams = zod.input<typeof ReadingsDevicesRetrieveParams>;
 export type ReadingsDevicesRetrieveParamsOutput = zod.output<typeof ReadingsDevicesRetrieveParams>;
 
+export const readingsDevicesAlarmsRetrieveParamsLimitDefault = 100;
+export const readingsDevicesAlarmsRetrieveParamsStartDefault = `-24h`;
+export const readingsDevicesAlarmsRetrieveParamsStopDefault = `now()`;
+export const ReadingsDevicesAlarmsRetrieveParams = zod.object({
+  "before": zod.string().optional(),
+  "channel": zod.string().optional(),
+  "detector": zod.string().optional(),
+  "limit": zod.int().default(readingsDevicesAlarmsRetrieveParamsLimitDefault),
+  "repeats": zod.string().optional(),
+  "start": zod.string().default(readingsDevicesAlarmsRetrieveParamsStartDefault),
+  "stop": zod.string().default(readingsDevicesAlarmsRetrieveParamsStopDefault)
+})
+
+export type ReadingsDevicesAlarmsRetrieveParams = zod.input<typeof ReadingsDevicesAlarmsRetrieveParams>;
+export type ReadingsDevicesAlarmsRetrieveParamsOutput = zod.output<typeof ReadingsDevicesAlarmsRetrieveParams>;
+
 export const readingsDevicesLatestRetrieveParamsLookbackDefault = `-30d`;
 export const ReadingsDevicesLatestRetrieveParams = zod.object({
   "lookback": zod.string().default(readingsDevicesLatestRetrieveParamsLookbackDefault),
@@ -2938,6 +3145,22 @@ export const ReadingsDevicesTrafficRetrieveParams = zod.object({
 
 export type ReadingsDevicesTrafficRetrieveParams = zod.input<typeof ReadingsDevicesTrafficRetrieveParams>;
 export type ReadingsDevicesTrafficRetrieveParamsOutput = zod.output<typeof ReadingsDevicesTrafficRetrieveParams>;
+
+export const readingsMeshesAlarmsRetrieveParamsLimitDefault = 100;
+export const readingsMeshesAlarmsRetrieveParamsStartDefault = `-24h`;
+export const readingsMeshesAlarmsRetrieveParamsStopDefault = `now()`;
+export const ReadingsMeshesAlarmsRetrieveParams = zod.object({
+  "before": zod.string().optional(),
+  "channel": zod.string().optional(),
+  "detector": zod.string().optional(),
+  "limit": zod.int().default(readingsMeshesAlarmsRetrieveParamsLimitDefault),
+  "repeats": zod.string().optional(),
+  "start": zod.string().default(readingsMeshesAlarmsRetrieveParamsStartDefault),
+  "stop": zod.string().default(readingsMeshesAlarmsRetrieveParamsStopDefault)
+})
+
+export type ReadingsMeshesAlarmsRetrieveParams = zod.input<typeof ReadingsMeshesAlarmsRetrieveParams>;
+export type ReadingsMeshesAlarmsRetrieveParamsOutput = zod.output<typeof ReadingsMeshesAlarmsRetrieveParams>;
 
 export const readingsMeshesExportsCreateBodyNodeIdsItemMin = 0;
 

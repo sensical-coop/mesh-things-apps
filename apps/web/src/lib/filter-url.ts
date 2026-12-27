@@ -1,4 +1,4 @@
-import { formatListFilterValue } from "@mtt/contracts/list-filter";
+import { formatListFilterValue, setOperators, valuelessOperators } from "@mtt/contracts/list-filter";
 import {
   createFilterQuery,
   createFilterRule,
@@ -6,6 +6,11 @@ import {
 } from "@mtt/ui/vendor/reui/filters/filters-query";
 import type { FilterQuery } from "@mtt/ui/vendor/reui/filters/filters-types";
 import { createParser } from "nuqs";
+
+/** A condition counts when it takes no value or has one. */
+export function hasFilterValue(operator: string, values: ReadonlyArray<unknown>): boolean {
+  return valuelessOperators.has(operator) || values.length > 0;
+}
 
 export type ParsedFilterValue = {
   operator: string;
@@ -29,9 +34,6 @@ export function toWireOperator(operator: string): string {
   }
 }
 
-const NONE_ARITY = new Set(["empty", "not_empty"]);
-const MANY_ARITY = new Set(["is_any_of", "is_none_of", "is_not_any_of", "has_any_of", "has_all_of", "has_none_of"]);
-
 export const parseAsFilterValue = createParser({
   parse(query) {
     if (!query) {
@@ -44,7 +46,7 @@ export const parseAsFilterValue = createParser({
     const operator = query.slice(0, idx);
     const valuesPart = query.slice(idx + 1);
     const values = valuesPart ? valuesPart.split("|").filter((v) => v.length > 0) : [];
-    if (!values.length && !NONE_ARITY.has(operator)) {
+    if (!hasFilterValue(operator, values)) {
       return null;
     }
     return { operator, values };
@@ -53,7 +55,7 @@ export const parseAsFilterValue = createParser({
     if (!value) {
       return "";
     }
-    if (!value.values.length && !NONE_ARITY.has(value.operator)) {
+    if (!hasFilterValue(value.operator, value.values)) {
       return "";
     }
     return formatListFilterValue(value);
@@ -84,7 +86,7 @@ export function queryToUrlPatch(query: FilterQuery, urlKeys: Record<string, stri
       continue;
     }
     const values = condition.values.map(String).filter((v) => v.length > 0);
-    if (!values.length && !NONE_ARITY.has(condition.operator)) {
+    if (!hasFilterValue(condition.operator, values)) {
       continue;
     }
     patch[urlKey] = { operator: condition.operator, values };
@@ -106,9 +108,9 @@ export function urlStateToQuery(
     if (!field) {
       continue;
     }
-    const value = NONE_ARITY.has(parsed.operator)
+    const value = valuelessOperators.has(parsed.operator)
       ? undefined
-      : MANY_ARITY.has(parsed.operator) || parsed.values.length > 1
+      : setOperators.has(toWireOperator(parsed.operator)) || parsed.values.length > 1
         ? parsed.values
         : parsed.values[0];
     rules.push(

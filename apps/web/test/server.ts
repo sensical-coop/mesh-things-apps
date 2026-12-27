@@ -14,9 +14,10 @@ function termsDocument(version: string, request: Request) {
 }
 
 // `apiFetch` asks for the CSRF cookie before the first unsafe request; every page asks who is signed in; the
-// console shell's terms banner reads both terms and the owner's meshes; a superuser's nav counts the plan
-// requests waiting; and a member's profile reads their plan, which limits nobody here. Tests override these and
-// declare the other routes they exercise.
+// console shell's terms banner reads both terms and the owner's meshes, and its bell the devices, downloads,
+// sources and deletions, and a superuser's header the owners, operator and plan requests and devices it counts; the
+// device and mesh lists, the telemetry variants and protocols; and a member's profile reads their plan, which limits
+// nobody here. Tests override these and declare the other routes they exercise.
 export const server = setupServer(
   http.get(`${API}/owners/csrf-cookie`, () => HttpResponse.json({ detail: "CSRF cookie set" })),
   http.get(`${API}/owners/me`, signedOut),
@@ -25,4 +26,13 @@ export const server = setupServer(
   http.get(`${API}/meshes`, () => HttpResponse.json([])),
   http.get(`${API}/plan-requests`, () => HttpResponse.json([])),
   http.get(`${API}/owners/me/plan`, () => HttpResponse.json({ limits_enabled: false })),
+  http.get(`${API}/owners/me/devices`, () => HttpResponse.json({ devices: [] })),
+  http.get(`${API}/readings/exports`, () => HttpResponse.json([])),
+  http.get(`${API}/sources`, () => HttpResponse.json([])),
+  http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
+  http.get(`${API}/owners`, () => HttpResponse.json([])),
+  http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
+  http.get(`${API}/devices`, () => HttpResponse.json([])),
+  http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
+  http.get(`${API}/protocols`, () => HttpResponse.json([])),
 );

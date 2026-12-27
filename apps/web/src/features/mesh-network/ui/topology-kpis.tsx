@@ -3,9 +3,10 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
+import { longestLink } from "../model";
 import type { LinkPair } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 
-/** The mesh's radio topology at a glance: links heard, the longest of them and the area the nodes cover. */
 export function TopologyKpis({
   pairs,
   pending,
@@ -19,11 +20,9 @@ export function TopologyKpis({
   nodeName: (node: number) => string;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const radio = useRadioFormat();
   const blank = pending ? undefined : formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const longest = (pairs ?? []).reduce<LinkPair | null>(
-    (best, pair) => (pair.distanceKm != null && (!best || pair.distanceKm > best.distanceKm!) ? pair : best),
-    null,
-  );
+  const longest = longestLink(pairs ?? []);
 
   return (
     <div className="oa-arrive grid gap-3 @2xl/page:grid-cols-3" role="group">
@@ -45,14 +44,7 @@ export function TopologyKpis({
         className={kpiPlateClass}
         icon={RiRulerLine}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.longest", defaultMessage: "Longest link" })}
-        value={
-          longest
-            ? formatMessage(
-                { id: "page.meshes.detail.topology.kpi.km", defaultMessage: "{km} km" },
-                { km: formatNumber(longest.distanceKm!, { maximumFractionDigits: 1 }) },
-              )
-            : blank
-        }
+        value={longest ? radio.km(longest.distanceKm) : blank}
         hint={longest ? `${nodeName(longest.a)} ↔ ${nodeName(longest.b)}` : undefined}
       />
       <Kpi

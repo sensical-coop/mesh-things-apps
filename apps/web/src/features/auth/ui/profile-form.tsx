@@ -11,8 +11,8 @@ import { FormField } from "@/components/form/form-field";
 import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
+import { formActionsClass } from "@/lib/dialog-actions";
 
 export function ProfileForm({
   me,
@@ -70,15 +70,17 @@ export function ProfileForm({
       </FieldGroup>
       {update.error ? (
         <StatusCopy>
-          {formatMessage({
-            id: "page.profile.error",
-            defaultMessage: "The profile was not saved. Check the fields and try again.",
-          })}
-          {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+          {withReason(
+            formatMessage({
+              id: "page.profile.error",
+              defaultMessage: "The profile was not saved. Check the fields and try again.",
+            }),
+            update.error,
+          )}
         </StatusCopy>
       ) : null}
-      <div className={dialogActionsClass}>
-        <Button type="button" variant="secondary" size="small" onClick={onChangePassword}>
+      <div className={formActionsClass}>
+        <Button type="button" variant="secondary" size="xs" onClick={onChangePassword}>
           {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
         </Button>
         <SaveButton pending={update.isPending} saved={update.isSuccess} savedKey={update.submittedAt} />

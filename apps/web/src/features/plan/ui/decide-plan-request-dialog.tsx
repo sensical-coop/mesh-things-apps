@@ -152,10 +152,10 @@ export function DecidePlanRequestDialog({ request, decision, onClose }: DecidePl
           </StatusCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={close}>
             {formatMessage({ id: "feature.plan.decide.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
+          <Button type="submit" size="xs" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
             {decide.isPending
               ? formatMessage({ id: "feature.plan.decide.saving", defaultMessage: "Saving" })
               : approving

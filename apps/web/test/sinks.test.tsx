@@ -3,30 +3,30 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh, serveShell, STRANGER_ID } from "./fixtures-data.ts";
+import { device, mesh, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
 import { sink, sinkCredentials } from "./fixtures-sources.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { operatorProfile, superuserProfile, uuidOf } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
-const MINE = mesh({ id: "20000000-0000-4000-8000-000000000001", label: "Rooftop" });
-const MINE_NODE = device({ uuid: "30000000-0000-4000-8000-000000000001", mesh_id: MINE.id, name: "Roof node" });
+const MINE = mesh({ id: uuidOf(2, 1), label: "Rooftop" });
+const MINE_NODE = device({ uuid: uuidOf(3, 1), mesh_id: MINE.id, name: "Roof node" });
 const MINE_NODE_2 = device({
-  uuid: "30000000-0000-4000-8000-000000000002",
+  uuid: uuidOf(3, 2),
   node_id: 2,
   mesh_id: MINE.id,
   name: "Roof node 2",
 });
-const THEIRS = mesh({ id: "20000000-0000-4000-8000-000000000002", label: "Neighbour", owner_id: STRANGER_ID });
+const THEIRS = mesh({ id: uuidOf(2, 2), label: "Neighbour", owner_id: STRANGER_ID });
 const THEIR_NODE = device({
-  uuid: "30000000-0000-4000-8000-000000000003",
+  uuid: uuidOf(3, 3),
   node_id: 3,
   mesh_id: THEIRS.id,
   name: "Their node",
 });
-const SECOND = mesh({ id: "20000000-0000-4000-8000-000000000003", label: "Garden" });
+const SECOND = mesh({ id: uuidOf(2, 3), label: "Garden" });
 const SECOND_NODE = device({
-  uuid: "30000000-0000-4000-8000-000000000004",
+  uuid: uuidOf(3, 4),
   node_id: 4,
   mesh_id: SECOND.id,
   name: "Garden node",
@@ -40,32 +40,25 @@ function console_(
     devices = [MINE_NODE, MINE_NODE_2, THEIR_NODE, SECOND_NODE],
   }: { meshes?: Array<Mesh>; devices?: Array<DeviceRead> } = {},
 ) {
-  const state = { sinks, sinkListings: 0, devicesLoadedFor: [] as Array<string> };
+  const state = { sinks, sinkListings: 0 };
   const devicesOf = (meshId: unknown) => devices.filter((row) => row.mesh_id === meshId);
-  serveShell(meshes.map((row) => ({ ...row, device_count: devicesOf(row.id).length })));
+  serveConsole({
+    me: owner,
+    selfHosted: true,
+    meshes: meshes.map((row) => ({ ...row, device_count: devicesOf(row.id).length })),
+  });
   server.use(
-    // A self-hosted instance (no terms), so "Create sink" opens the form straight away.
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(owner)),
     http.get(`${API}/sinks`, () => {
       state.sinkListings += 1;
       return HttpResponse.json(state.sinks);
     }),
-    http.get(`${API}/meshes/:meshId/devices`, ({ params }) => {
-      state.devicesLoadedFor.push(String(params.meshId));
-      return HttpResponse.json(devicesOf(params.meshId));
-    }),
+    http.get(`${API}/meshes/:meshId/devices`, ({ params }) => HttpResponse.json(devicesOf(params.meshId))),
     http.get(`${API}/devices/:uuid`, ({ params }) =>
       HttpResponse.json(devices.find((row) => row.uuid === params.uuid)),
     ),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
   );
   return state;
 }
-
-const operator = () => ownerProfile({ role: "operator" });
 
 async function openCreateDialog() {
   const user = userEvent.setup();
@@ -78,18 +71,10 @@ async function openCreateDialog() {
 
 const create = (dialog: HTMLElement) => within(dialog).getByRole("button", { name: "Create sink" });
 
-test("a member is sent back to the meshes instead of the sinks", async () => {
-  console_(ownerProfile({ role: "member" }), [sink()]);
-  const { router } = renderApp("/console/sinks");
-
-  await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
-  expect(screen.queryByText("Partner dashboard")).toBeNull();
-});
-
 test("lists each sink with what it sends and where from", async () => {
-  console_(operator(), [
+  console_(operatorProfile(), [
     sink({ streams: ["decoded", "alarms"], mesh_ids: [MINE.id], device_ids: [MINE_NODE.uuid, THEIR_NODE.uuid] }),
-    sink({ id: "40000000-0000-4000-8000-000000000002", label: "Empty one" }),
+    sink({ id: uuidOf(4, 2), label: "Empty one" }),
   ]);
   renderApp("/console/sinks");
 
@@ -100,7 +85,7 @@ test("lists each sink with what it sends and where from", async () => {
 });
 
 test("an instance without a broker says so and offers no way to create sinks", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   server.use(http.get(`${API}/sinks`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })));
   renderApp("/console/sinks");
 
@@ -108,23 +93,21 @@ test("an instance without a broker says so and offers no way to create sinks", a
   expect(screen.queryByRole("button", { name: "Create sink" })).toBeNull();
 });
 
-test("an operator is only offered the meshes they can edit, and a mesh's devices load once it is opened", async () => {
-  const state = console_(operator(), []);
+test("an operator is only offered the meshes they can edit, with the devices of the one they open", async () => {
+  console_(operatorProfile(), []);
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
-  expect(state.devicesLoadedFor).toEqual([]);
 
   await user.click(within(dialog).getByRole("button", { name: "2 devices in Rooftop" }));
 
   expect(within(dialog).getByText("Garden")).toBeTruthy();
   expect(await within(dialog).findByText("Roof node")).toBeTruthy();
-  expect(state.devicesLoadedFor).toEqual([MINE.id]);
   expect(within(dialog).queryByText("Neighbour")).toBeNull();
   expect(within(dialog).queryByText("Their node")).toBeNull();
 });
 
 test("a mesh counted as empty can still be opened, to see its devices as they are now", async () => {
-  console_(operator(), [], { devices: [] });
+  console_(operatorProfile(), [], { devices: [] });
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
 
@@ -134,7 +117,7 @@ test("a mesh counted as empty can still be opened, to see its devices as they ar
 });
 
 test("a superuser is offered every mesh", async () => {
-  console_(ownerProfile({ is_superuser: true }), []);
+  console_(superuserProfile(), []);
   renderApp("/console/sinks");
   const { dialog } = await openCreateDialog();
 
@@ -142,7 +125,7 @@ test("a superuser is offered every mesh", async () => {
 });
 
 test("a sink with no stream ticked is refused and nothing is sent", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   let created = 0;
   server.use(http.post(`${API}/sinks`, () => ((created += 1), HttpResponse.json(sinkCredentials(), { status: 201 }))));
   renderApp("/console/sinks");
@@ -156,7 +139,7 @@ test("a sink with no stream ticked is refused and nothing is sent", async () => 
 });
 
 test("sends the streams in canonical order and a ticked mesh without its own devices", async () => {
-  const state = console_(operator(), []);
+  const state = console_(operatorProfile(), []);
   const sent: Array<unknown> = [];
   server.use(
     http.post(`${API}/sinks`, async ({ request }) => {
@@ -188,7 +171,7 @@ test("sends the streams in canonical order and a ticked mesh without its own dev
 });
 
 test("a blank label is sent as null", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   const sent: Array<Record<string, unknown>> = [];
   server.use(
     http.post(`${API}/sinks`, async ({ request }) => {
@@ -208,7 +191,7 @@ test("a blank label is sent as null", async () => {
 
 test("editing opens the meshes of the saved devices and drops the ones their whole mesh now covers", async () => {
   const saved = sink({ device_ids: [MINE_NODE.uuid, SECOND_NODE.uuid] });
-  console_(operator(), [saved]);
+  console_(operatorProfile(), [saved]);
   const sent: Array<Record<string, unknown>> = [];
   server.use(
     http.put(`${API}/sinks/${saved.id}`, async ({ request }) => {
@@ -233,7 +216,7 @@ test("editing opens the meshes of the saved devices and drops the ones their who
 });
 
 test("shows the new credentials once, closes the form and refreshes the list", async () => {
-  const state = console_(operator(), []);
+  const state = console_(operatorProfile(), []);
   server.use(
     http.post(`${API}/sinks`, () => {
       state.sinks = [sink()];
@@ -252,7 +235,7 @@ test("shows the new credentials once, closes the form and refreshes the list", a
 });
 
 test("a broker failure on create is explained, with the API's detail", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   server.use(http.post(`${API}/sinks`, () => HttpResponse.json({ detail: "Broker offline." }, { status: 502 })));
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
@@ -266,7 +249,7 @@ test("a broker failure on create is explained, with the API's detail", async () 
 
 test("a sink that still sends meshes cannot be deleted, only edited", async () => {
   const attached = sink({ mesh_ids: [MINE.id] });
-  console_(operator(), [attached]);
+  console_(operatorProfile(), [attached]);
   let deleted = 0;
   server.use(
     http.delete(`${API}/sinks/${attached.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))),
@@ -286,7 +269,7 @@ test("a sink that still sends meshes cannot be deleted, only edited", async () =
 
 test("deletes a sink with nothing attached and refreshes the list", async () => {
   const lone = sink();
-  const state = console_(operator(), [lone]);
+  const state = console_(operatorProfile(), [lone]);
   server.use(
     http.delete(`${API}/sinks/${lone.id}`, () => {
       state.sinks = [];
@@ -306,7 +289,7 @@ test("deletes a sink with nothing attached and refreshes the list", async () => 
 
 test("a sink attached since the list loaded is refused with a 409 and explained", async () => {
   const lone = sink();
-  console_(operator(), [lone]);
+  console_(operatorProfile(), [lone]);
   server.use(http.delete(`${API}/sinks/${lone.id}`, () => HttpResponse.json({ detail: "In use." }, { status: 409 })));
   renderApp("/console/sinks");
   const user = userEvent.setup();

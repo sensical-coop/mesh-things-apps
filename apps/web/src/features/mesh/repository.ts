@@ -7,6 +7,7 @@ import {
   getMeshesRetrieveQueryOptions,
   getMeshesTraceroutesListQueryOptions,
   getMeshesUpdateMutationOptions,
+  getOwnersMeDevicesRetrieveQueryOptions,
   getProtocolsListQueryOptions,
 } from "@mtt/contracts/api";
 
@@ -17,6 +18,8 @@ export const meshRepository = {
   update: getMeshesUpdateMutationOptions,
   destroy: getMeshesDestroyMutationOptions,
   devices: getMeshesDevicesListQueryOptions,
+  /** The devices of every mesh the caller owns. */
+  ownDevices: () => getOwnersMeDevicesRetrieveQueryOptions({ owned: true }),
   links: getMeshesLinksListQueryOptions,
   traceroutes: getMeshesTraceroutesListQueryOptions,
   protocols: getProtocolsListQueryOptions,

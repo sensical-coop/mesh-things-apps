@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # mesh-things-apps pre-commit
 set -eu
 
