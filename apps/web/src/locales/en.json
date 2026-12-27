@@ -1819,6 +1819,8 @@
   "notFound.page.back": "Back to meshes",
   "notFound.site.description": "Check the link, or start from the home page.",
   "notFound.site.back": "Back to the home page",
+  "console.unreachable.title": "The console couldn't load",
+  "console.unreachable.description": "Check your connection and try again. If it still fails, wait a few minutes: the server may be restarting.",
   "routeError.title": "This page couldn't be shown",
   "routeError.description": "Try again, or go back to your meshes.",
   "routeError.retry": "Try again",
