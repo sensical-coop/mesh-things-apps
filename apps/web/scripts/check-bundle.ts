@@ -10,6 +10,13 @@ type Chunk = { file: string; isEntry?: boolean; imports?: Array<string>; css?: A
 
 const dir = new URL("../.output/public/", import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL(".vite/manifest.json", dir), "utf8")) as Record<string, Chunk>;
+function chunk(key: string): Chunk {
+  const found = manifest[key];
+  if (!found) {
+    throw new Error(`${key} is not in the Vite manifest.`);
+  }
+  return found;
+}
 const kb = (file: string) => brotliCompressSync(readFileSync(new URL(file, dir))).length / 1024;
 
 function closure(key: string, skip: ReadonlySet<string> = new Set(), into = new Set<string>()): Set<string> {
@@ -17,24 +24,24 @@ function closure(key: string, skip: ReadonlySet<string> = new Set(), into = new 
     return into;
   }
   into.add(key);
-  for (const next of manifest[key].imports ?? []) {
+  for (const next of chunk(key).imports ?? []) {
     closure(next, skip, into);
   }
   return into;
 }
 
-const entry = Object.keys(manifest).find((key) => manifest[key].isEntry);
+const entry = Object.keys(manifest).find((key) => chunk(key).isEntry);
 if (!entry) {
   throw new Error("No entry in the Vite manifest; was the build run with build.manifest?");
 }
 const cold = closure(entry);
 const sum = (files: Iterable<string>) => [...files].reduce((total, file) => total + kb(file), 0);
 const rows: Array<[string, number, number]> = [
-  ["cold entry JS", sum([...cold].map((key) => manifest[key].file)), BUDGET_KB.coldJs],
-  ["cold entry CSS", sum(new Set([...cold].flatMap((key) => manifest[key].css ?? []))), BUDGET_KB.coldCss],
+  ["cold entry JS", sum([...cold].map((key) => chunk(key).file)), BUDGET_KB.coldJs],
+  ["cold entry CSS", sum(new Set([...cold].flatMap((key) => chunk(key).css ?? []))), BUDGET_KB.coldCss],
 ];
 for (const key of Object.keys(manifest).filter((key) => /src\/pages\/.+\/page\.tsx$/.test(key))) {
-  const route = [...closure(key, cold)].map((chunk) => manifest[chunk].file);
+  const route = [...closure(key, cold)].map((part) => chunk(part).file);
   rows.push([key.replaceAll(/^src\/pages\/|\/page\.tsx$/g, ""), sum(route), BUDGET_KB.route]);
 }
 
