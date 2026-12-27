@@ -223,6 +223,7 @@ export function DeviceDetailPage(): ReactElement {
           {device.data ? (
             <>
               <StatsRangeBar
+                title={tabLabels.network}
                 description={formatMessage({
                   id: "page.devices.detail.network.scope",
                   defaultMessage:

@@ -133,6 +133,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   return (
     <div className="flex flex-col gap-6">
       <StatsRangeBar
+        title={formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
         description={formatMessage({
           id: "page.meshes.detail.topology.scope",
           defaultMessage: "Links and relays heard in the selected range; traceroutes from the last 30 days.",
