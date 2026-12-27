@@ -27,7 +27,7 @@
     "./responsive-strategy": "./src/vendor/responsive-strategy/responsive-strategy.js"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -51,8 +51,7 @@
     "@mtt/tsconfig": "workspace:^",
     "@types/geojson": "^7946.0.16",
     "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.1.5",
-    "typescript": "^7.1.2"
+    "@types/react-dom": "^19.1.5"
   },
   "peerDependencies": {
     "react": "^19.0.0",

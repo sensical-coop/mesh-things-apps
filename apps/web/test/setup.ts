@@ -22,8 +22,11 @@ globalThis.ResizeObserver = class {
 
 // A request no handler answers fails the test, naming the route the test never declared.
 const unhandled: Array<string> = [];
-server.events.on("request:unhandled", ({ request }) => void unhandled.push(`${request.method} ${request.url}`));
-beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+server.events.on(
+  "request:unhandled",
+  ({ request }: { request: Request }) => void unhandled.push(`${request.method} ${request.url}`),
+);
+beforeAll(() => server.enable());
 afterEach(() => {
   cleanup();
   server.resetHandlers();
@@ -32,4 +35,4 @@ afterEach(() => {
     throw new Error(`No handler for ${unhandled.splice(0).join(", ")}`);
   }
 });
-afterAll(() => server.close());
+afterAll(() => server.disable());

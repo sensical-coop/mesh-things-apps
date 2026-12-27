@@ -1,5 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
+  // Knip turns these on when their package is installed; `bun check` and `bun lint` read the same config files.
+  "typescript": true,
+  "oxlint": true,
   // Components export their prop types by convention, even when only the component uses them.
   "ignoreExportsUsedInFile": { "type": true, "interface": true },
   // `#components`, `#hooks`, `#lib` are the aliases `components.json` gives the shadcn CLI.
@@ -9,10 +12,16 @@
     // Copied whole from the responsive-strategy skill; the apps call part of it.
     "packages/ui/src/vendor/responsive-strategy/responsive-strategy.js": ["exports"],
   },
+  // Modules Bun provides: `bun test` the first, `bun lint` the second.
+  "ignoreDependencies": ["vitest", "oxlint"],
   "workspaces": {
     ".": {
       // Resolves the `browserslist` field in package.json ("baseline widely available").
       "ignoreDependencies": ["browserslist"],
+    },
+    "apps/web": {
+      // `bunfig.toml` names it as the test environment.
+      "ignoreDependencies": ["jsdom"],
     },
     "packages/ui": {
       // The shadcn and BoardUI installers read these to pick Tailwind v4 and the form primitives.

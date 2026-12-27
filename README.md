@@ -107,8 +107,8 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 | `pnpm dev:remote`        | Same, against the staging API (see [Remote API](#remote-api))                          |
 | `pnpm build`             | Build every app and package                                                            |
 | `pnpm typecheck`         | Type-check the workspace                                                               |
-| `pnpm lint`              | Stylelint, oxfmt check, oxlint and dead code (Knip)                                    |
-| `pnpm fmt`               | Format with oxfmt                                                                      |
+| `pnpm lint`              | Stylelint, `bun fmt` check, `bun lint` and dead code (Knip)                            |
+| `pnpm fmt`               | Format with `bun fmt`                                                                  |
 | `pnpm doctor`            | React Doctor on what the branch changed against `origin/main`                          |
 | `pnpm test`              | Run the tests                                                                          |
 | `pnpm openapi:sync`      | Fetch the API schema and regenerate `packages/contracts`                               |

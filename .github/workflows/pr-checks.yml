@@ -23,7 +23,7 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Lint (stylelint, oxfmt, oxlint, knip)
+      - name: Lint (stylelint, bun fmt, bun lint, knip)
         run: pnpm lint
 
       - name: Messages in sync with en.json

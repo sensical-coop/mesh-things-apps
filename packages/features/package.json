@@ -10,7 +10,7 @@
     "./theme/ui/*": "./src/theme/ui/*.tsx"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
     "@mtt/ui": "workspace:*",
@@ -19,8 +19,7 @@
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/react": "^19.3.4",
-    "react-intl": "^12.1.1",
-    "typescript": "^7.1.2"
+    "react-intl": "^12.1.1"
   },
   "peerDependencies": {
     "react": "^19.0.0",

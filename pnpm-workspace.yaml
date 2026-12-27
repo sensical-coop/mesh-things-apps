@@ -2,6 +2,7 @@ packages:
   - "apps/*"
   - "packages/*"
 allowBuilds:
+  bun: true
   esbuild: true
 overrides:
   "zod@<4.6.6": "4.6.6"

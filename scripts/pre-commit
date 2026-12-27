@@ -13,6 +13,6 @@ staged | while IFS= read -r -d '' file; do
   esac
 done
 
-# oxfmt and oxlint read files, not stdin: they judge the working copy of the staged paths.
-staged | xargs -0 -r pnpm exec oxfmt --check --no-error-on-unmatched-pattern
-staged | xargs -0 -r pnpm exec oxlint --no-error-on-unmatched-pattern
+# Bun reads the staged version of each file too. `--no-script`: the built-in tools, not package.json's scripts.
+pnpm exec bun fmt --no-script --check --staged
+pnpm exec bun lint --no-script --staged
