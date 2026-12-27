@@ -3,6 +3,7 @@ import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-c
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
+import { accentColors } from "@/features/mesh-network/chart-colors";
 
 export type HistogramColumn = {
   key: string;
@@ -15,8 +16,6 @@ export type HistogramColumn = {
 
 // Ticks under at most this many columns, so each one keeps its room.
 const MAX_TICKS = 7;
-const ACCENT = "var(--color-accent-500)";
-export const accentColors = { light: [ACCENT], dark: [ACCENT] };
 
 /** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({

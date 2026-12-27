@@ -4,8 +4,8 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
+import { accentColors } from "@/features/mesh-network/chart-colors";
 import type { LinkPair } from "../model";
-import { accentColors } from "./histogram-panel";
 
 const LONGEST_LINKS = 10;
 const ROW_PX = 30;
