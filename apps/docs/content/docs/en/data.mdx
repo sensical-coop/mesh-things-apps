@@ -38,9 +38,9 @@ A channel is named `measurement.field`. `payload_kind` always has the form `name
 | `device`    | `nodeinfo`                                       | Device             | `user_id`; tags for the long name, short name, hardware, and role |
 | `computed`  | `derived`                                        | Blueprint          | Outputs, tagged with `blueprint_id`                               |
 | `computed`  | `quality`                                        | Completeness check | Fill ratio and gap metrics                                        |
-| `computed`  | `alarms`                                         | Detectors          | `message` and an optional `value`                                 |
+| `computed`  | `alarms`                                         | Detectors          | `message`, `severity` and an optional `value`                     |
 
-Telemetry points carry the tags `mesh_id` and `node_id`, and optionally `channel_id` and `gateway_id`. Every point also carries `packet_id` and `timestamp_quality` (`rx_time` or `payload`). Alarm points are tagged with `detector`, `mesh_id`, `node_id`, an optional `channel`, and `source` (`stream` or `batch`).
+Telemetry points carry the tags `mesh_id` and `node_id`, and optionally `channel_id` and `gateway_id`. Every point also carries `packet_id` and `timestamp_quality` (`rx_time` or `payload`). Alarm points are tagged with `detector`, `mesh_id`, `node_id`, an optional `channel`, `source` (`stream` or `batch`), and `rule_id`, the alarm that raised them.
 
 Text messages and routing packets are not stored.
 

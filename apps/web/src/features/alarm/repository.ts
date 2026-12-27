@@ -1,7 +1,10 @@
 import type { ReadingsMeshesAlarmsRetrieveParams } from "@mtt/contracts";
 import {
-  getDetectorsListQueryOptions,
-  getMeshesDetectorsListQueryOptions,
+  getDevicesAlarmRulesCreateMutationOptions,
+  getDevicesAlarmRulesDestroyMutationOptions,
+  getDevicesAlarmRulesListQueryOptions,
+  getDevicesAlarmRulesUpdateMutationOptions,
+  getMeshesAlarmRulesListQueryOptions,
   getReadingsMeshesAlarmsDailyRetrieveQueryOptions,
   getReadingsMeshesAlarmsRetrieveQueryKey,
   readingsMeshesAlarmsRetrieve,
@@ -9,8 +12,11 @@ import {
 import { infiniteQueryOptions } from "@tanstack/react-query";
 
 export const alarmRepository = {
-  detectors: getDetectorsListQueryOptions,
-  onMesh: getMeshesDetectorsListQueryOptions,
+  onMesh: getMeshesAlarmRulesListQueryOptions,
+  onDevice: getDevicesAlarmRulesListQueryOptions,
+  create: getDevicesAlarmRulesCreateMutationOptions,
+  update: getDevicesAlarmRulesUpdateMutationOptions,
+  remove: getDevicesAlarmRulesDestroyMutationOptions,
   days: getReadingsMeshesAlarmsDailyRetrieveQueryOptions,
   /** Newest first, a page at a time. The generated options know no cursor. */
   events: (meshId: string, params: ReadingsMeshesAlarmsRetrieveParams) =>

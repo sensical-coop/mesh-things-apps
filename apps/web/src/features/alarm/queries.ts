@@ -23,7 +23,12 @@ export function useAlarmEventsQuery(
   });
 }
 
-/** The channels of a mesh with a detector on. */
-export function useMeshDetectorsQuery(meshId: string | undefined) {
+/** The alarms set on the devices of a mesh, paused ones included. */
+export function useMeshAlarmRulesQuery(meshId: string | undefined) {
   return useQuery({ ...alarmRepository.onMesh(meshId ?? ""), enabled: Boolean(meshId) });
+}
+
+/** The alarms set on a device and its channels, paused ones included. */
+export function useDeviceAlarmRulesQuery(deviceUuid: string, enabled = true) {
+  return useQuery({ ...alarmRepository.onDevice(deviceUuid), enabled });
 }

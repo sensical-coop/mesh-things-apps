@@ -12,7 +12,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { freezeDate } from "./clock.ts";
-import { MESH_ID, device as deviceFixture, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
+import { MESH_ID, alarmRule, device as deviceFixture, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server, record } from "./server.ts";
@@ -76,10 +76,6 @@ const MEASUREMENT: DeviceMeasurement = {
     updated_at: STAMP,
   },
   produced_by: null,
-  enabled_detectors: null,
-  effective_detectors: ["completeness"],
-  valid_min: null,
-  valid_max: null,
   first_seen: STAMP,
   last_seen: STAMP,
 };
@@ -133,6 +129,7 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
     http.get(`${API}/meshes/${MESH_ID}`, () => HttpResponse.json(mesh)),
     http.get(`${API}/measurements`, () => HttpResponse.json([MEASUREMENT.measurement_type])),
     http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT])),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${DEVICE_ID}/telemetry-variants`, () => HttpResponse.json([VARIANT])),
     http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () => HttpResponse.json(LATEST)),
     http.get(`${API}/readings/devices/${DEVICE_ID}/quality`, () => HttpResponse.json(QUALITY)),
@@ -246,7 +243,6 @@ test("settings send the typed coordinates, taking a comma as the decimal mark", 
   expect(sent[0]).toEqual({
     is_allowed: true,
     is_gateway: false,
-    absence_detection_enabled: false,
     reading_interval_seconds: 300,
     publish_interval_seconds: 300,
     latitude: 41.3851,
@@ -310,122 +306,53 @@ test("a DRF 400 on saving settings is reported in the dialog", async () => {
   expect(await within(dialog).findByText(/The settings were not saved\..* Device is archived\./)).toBeTruthy();
 });
 
-async function openAlarms() {
+test("a channel's alarm is made from its device, already chosen with the channel", async () => {
+  serve(device());
+  const created = record("post", `/devices/${DEVICE_ID}/alarm-rules`, () =>
+    HttpResponse.json(alarmRule(DEVICE_ID, "environment.temperature"), { status: 201 }),
+  );
   const user = userEvent.setup();
+  renderApp(`/console/devices/${DEVICE_ID}`);
   await user.click(await screen.findByRole("tab", { name: "Processing" }));
   await user.click(await screen.findByRole("button", { name: "Alarms for Temperature" }));
-  const dialog = await screen.findByRole("dialog");
-  await within(dialog).findByRole("checkbox", { name: "Range" });
-  return { user, dialog };
-}
+  const dialog = await screen.findByRole("dialog", { name: "New alarm" });
 
-function captureMeasurementUpdates() {
-  const sent = record("put", `/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
-    HttpResponse.json(MEASUREMENT),
-  );
-  return sent;
-}
+  await user.type(await within(dialog).findByRole("textbox", { name: "Below (°C)" }), "-10.5");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
 
-test("an alarm range with only a minimum is refused, sending nothing", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
-
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "10");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  expect(await within(dialog).findByText("Min and max must be set or cleared together.")).toBeTruthy();
-  expect(sent).toEqual([]);
+  await expect
+    .poll(() => created)
+    .toEqual([
+      {
+        channel: "environment.temperature",
+        detector: "range",
+        name: "",
+        severity: "warning",
+        valid_min: -10.5,
+        valid_max: null,
+      },
+    ]);
 });
 
-test("an alarm range with both limits is sent with the chosen detectors", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
-
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "-10");
-  await user.type(within(dialog).getByLabelText("Max"), "45.5");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45.5 });
-});
-
-async function saveRangeWithoutDetector() {
-  const { user, dialog } = await openAlarms();
-  await user.type(within(dialog).getByLabelText("Min"), "-10");
-  await user.type(within(dialog).getByLabelText("Max"), "45");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await within(dialog).findByText(/readings outside it will not raise an alarm/);
-  return { user, dialog };
-}
-
-test("a range without its detector asks first, and can turn the detector on", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
-
-  expect(sent).toEqual([]);
-  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45 });
-});
-
-test("a range without its detector can still be saved as it is, or taken back to the form", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
-
-  await user.click(within(dialog).getByRole("button", { name: "Back" }));
-  expect(within(dialog).getByLabelText("Min")).toBeTruthy();
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await user.click(await within(dialog).findByRole("button", { name: "Save without range alarms" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness"], valid_min: -10, valid_max: 45 });
-});
-
-test("a failed save after turning range alarms on returns to the form with Range ticked", async () => {
+test("settings warn when the device would publish less often than a silence alarm waits", async () => {
   serve(device());
   server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
-      HttpResponse.json({ detail: "Try later." }, { status: 503 }),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () =>
+      HttpResponse.json([
+        alarmRule(DEVICE_ID, null, { duration_seconds: 900 }),
+        alarmRule(DEVICE_ID, null, { duration_seconds: 120, is_enabled: false }),
+      ]),
     ),
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
+  expect(await screen.findByText("Silent for 15 min, Silent for 2 min (paused)")).toBeTruthy();
+  const { user, dialog } = await openSettings();
 
-  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
-
-  expect(await within(dialog).findByText(/The alarm settings were not saved/)).toBeTruthy();
-  expect(within(dialog).getByRole("checkbox", { name: "Range" }).getAttribute("aria-checked")).toBe("true");
-  expect((within(dialog).getByLabelText("Min") as HTMLInputElement).value).toBe("-10");
-});
-
-test("a DRF 400 on saving alarms is shown in the dialog", async () => {
-  serve(device());
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
-      HttpResponse.json({ valid_max: ["valid_max must be above valid_min."] }, { status: 400 }),
-    ),
-  );
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
-
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "50");
-  await user.type(within(dialog).getByLabelText("Max"), "10");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  expect(await within(dialog).findByText("valid_max must be above valid_min.")).toBeTruthy();
-  expect(within(dialog).getByText(/The alarm settings were not saved/)).toBeTruthy();
+  const interval = within(dialog).getByRole("textbox", { name: "Publish interval (s)" });
+  expect(within(dialog).queryByText(/would go off between two normal messages/)).toBeNull();
+  await user.clear(interval);
+  await user.type(interval, "1800");
+  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
 });
 
 test("each dashboard section says beside its title whether it is live, by its own interval", async () => {
@@ -691,7 +618,9 @@ test("a card says its reading is out of the valid range, and the chart dialog sa
   freezeDate("2026-06-01T12:10:00Z");
   serve(device());
   server.use(
-    http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([{ ...MEASUREMENT, valid_max: 20 }])),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () =>
+      HttpResponse.json([alarmRule(DEVICE_ID, "environment.temperature", { valid_max: 20 })]),
+    ),
     http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () =>
       HttpResponse.json({
         ...LATEST,

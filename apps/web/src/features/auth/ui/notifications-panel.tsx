@@ -84,7 +84,8 @@ export function NotificationsPanel(): ReactElement {
                   })}
                   hint={formatMessage({
                     id: "page.profile.alarmCooldownHint",
-                    defaultMessage: "Minimum time between quality-alarm emails. Leave empty to use the server default.",
+                    defaultMessage:
+                      "Minimum time between alarm emails of a device. Critical and silence alarms don't wait. Leave empty to use the server default.",
                   })}
                 >
                   <FormNumber

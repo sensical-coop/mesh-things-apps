@@ -6,7 +6,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
 import { RowMenu } from "@/components/row-menu";
-import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
+import { AlarmRuleDialog } from "@/features/alarm/ui/alarm-rule-dialog";
 import { deviceArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
@@ -35,12 +35,7 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
       </RowMenu>
       <DialogPresence>
         {dialog === "alarms" ? (
-          <AlarmDetectorsDialog
-            onClose={() => setDialog(null)}
-            deviceUuid={device.uuid}
-            channel={channel}
-            label={label}
-          />
+          <AlarmRuleDialog devices={[device]} channel={channel} onClose={() => setDialog(null)} />
         ) : null}
       </DialogPresence>
       <DialogPresence>

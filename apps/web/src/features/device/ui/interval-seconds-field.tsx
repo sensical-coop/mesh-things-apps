@@ -11,6 +11,7 @@ type IntervalSecondsFieldProps = {
   hint: string;
   defaultValue: number | null;
   error?: string;
+  onChange?: (seconds: number | null) => void;
 };
 
 export function IntervalSecondsField({
@@ -20,6 +21,7 @@ export function IntervalSecondsField({
   hint,
   defaultValue,
   error,
+  onChange,
 }: IntervalSecondsFieldProps): ReactElement {
   const { formatSecondsAsHms } = useFormatters();
   const [seconds, setSeconds] = useState(defaultValue);
@@ -27,7 +29,16 @@ export function IntervalSecondsField({
     <FormField id={id} label={label} hint={hint} error={error}>
       <div className="flex items-center">
         <div className="min-w-0 flex-1">
-          <FormNumber id={id} name={name} min={0} defaultValue={defaultValue ?? undefined} onValueChange={setSeconds} />
+          <FormNumber
+            id={id}
+            name={name}
+            min={0}
+            defaultValue={defaultValue ?? undefined}
+            onValueChange={(value) => {
+              setSeconds(value);
+              onChange?.(value);
+            }}
+          />
         </div>
         <p
           className="shrink-0 text-caption-1-regular whitespace-nowrap text-text-tertiary tabular-nums not-empty:ms-3"

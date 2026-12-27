@@ -11,6 +11,8 @@ import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { useDeviceAlarmRulesQuery } from "@/features/alarm/queries";
+import { useRuleCondition } from "@/features/alarm/use-rule-condition";
 import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
 import { DeviceBlockedLabel } from "@/features/device/ui/blocked-label";
@@ -40,6 +42,9 @@ export function DeviceStatusTab({
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio, formatSecondsAsHms, formatWhen } = useFormatters();
   const measurementName = useMeasurementName();
+  const ruleCondition = useRuleCondition();
+  const rules = useDeviceAlarmRulesQuery(device.data?.uuid ?? "", Boolean(device.data));
+  const silences = rules.data?.filter((rule) => rule.detector === "absence");
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const observed = device.data?.protocol_mismatch ? device.data.observed_protocol : null;
   const coordinate = (value: number) => formatNumber(value, { maximumFractionDigits: 5 });
@@ -258,15 +263,27 @@ export function DeviceStatusTab({
                     }
                   />
                 ) : null}
-                {device.data.absence_detection_enabled !== undefined ? (
+                {silences ? (
                   <DetailItem
                     label={formatMessage({
                       id: "page.devices.detail.identity.absence",
-                      defaultMessage: "Absence alarm",
+                      defaultMessage: "Silence alarms",
                     })}
                     value={
-                      device.data.absence_detection_enabled
-                        ? formatMessage({ id: "page.devices.detail.identity.absenceOn", defaultMessage: "On" })
+                      silences.length
+                        ? silences
+                            .map((rule) =>
+                              rule.is_enabled
+                                ? ruleCondition(rule)
+                                : formatMessage(
+                                    {
+                                      id: "page.devices.detail.identity.absencePaused",
+                                      defaultMessage: "{condition} (paused)",
+                                    },
+                                    { condition: ruleCondition(rule) },
+                                  ),
+                            )
+                            .join(", ")
                         : formatMessage({ id: "page.devices.detail.identity.absenceOff", defaultMessage: "Off" })
                     }
                   />
