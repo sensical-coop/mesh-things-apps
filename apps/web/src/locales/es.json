@@ -1989,6 +1989,8 @@
   "feature.plan.panel.start": "Iniciar",
   "feature.plan.panel.submit": "Solicitar plan",
   "feature.plan.panel.throttled": "Demasiadas solicitudes hoy. Inténtalo mañana.",
+  "feature.plan.header.current": "Plan {plan}",
+  "feature.plan.header.upgrade": "Mejorar plan",
   "feature.plan.panel.title": "Plan",
   "feature.plan.panel.usage": "{used} de {limit}",
   "feature.plan.panel.usageUnlimited": "{used} de ilimitado",

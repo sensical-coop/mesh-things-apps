@@ -115,9 +115,11 @@ export function PlanPanel(): ReactElement | null {
   const createStatus = create.error ? readApiError(create.error).status : undefined;
 
   return (
-    <Frame className="shadow-card">
+    <Frame id="plan" className="scroll-mt-20 shadow-card">
       <FrameHeader>
-        <FrameTitle>{formatMessage({ id: "feature.plan.panel.title", defaultMessage: "Plan" })}</FrameTitle>
+        <FrameTitle>
+          <h2>{formatMessage({ id: "feature.plan.panel.title", defaultMessage: "Plan" })}</h2>
+        </FrameTitle>
         <FrameDescription>
           {plan.data.ends_at
             ? formatMessage(

@@ -1989,6 +1989,8 @@
   "feature.plan.panel.start": "Start",
   "feature.plan.panel.submit": "Request plan",
   "feature.plan.panel.throttled": "Too many requests today. Try again tomorrow.",
+  "feature.plan.header.current": "{plan} plan",
+  "feature.plan.header.upgrade": "Upgrade",
   "feature.plan.panel.title": "Plan",
   "feature.plan.panel.usage": "{used} of {limit}",
   "feature.plan.panel.usageUnlimited": "{used} of unlimited",

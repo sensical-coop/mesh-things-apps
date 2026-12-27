@@ -286,3 +286,40 @@ test("the end of a plan counts whole months, kept within a short month", () => {
   expect(planEndFrom(new Date(2026, 0, 31), 1)).toEqual(new Date(2026, 1, 28));
   expect(planEndFrom(new Date(2026, 5, 10, 9), 6)).toEqual(new Date(2026, 11, 10, 9));
 });
+
+const PAID = ownerPlan({
+  plan: MEDIUM,
+  granted: true,
+  limits: { meshes: 3, active_devices: 50, sources: 0, sinks: 2 },
+  usage: { meshes: 1, active_devices: 2, sources: 0, sinks: 0 },
+});
+
+test.each([
+  { state: "on Free", plan: ownerPlan(), request: null, label: "Free plan", upgrade: true },
+  { state: "waiting for an answer", plan: ownerPlan(), request: planRequest(), label: "Free plan", upgrade: false },
+  { state: "with room left", plan: PAID, request: null, label: "Medium plan", upgrade: false },
+  {
+    state: "with a limit used up",
+    plan: { ...PAID, usage: { ...PAID.usage, meshes: 3 } },
+    request: null,
+    label: "Medium plan",
+    upgrade: true,
+  },
+])("the header names the plan and offers a higher one: $state", async ({ plan, request, label, upgrade }) => {
+  serveMember(request, plan);
+  renderApp("/console/profile");
+
+  const header = within(await screen.findByRole("banner"));
+  await header.findByText(label);
+  // The profile's panel has the request by then, so the header does too.
+  await screen.findByText(request ? /^Your request for Medium/ : "Request plan");
+  expect(header.queryByRole("link", { name: "Upgrade" }) !== null).toBe(upgrade);
+});
+
+test("the header says nothing of plans where accounts have no limits", async () => {
+  serveMember(null, ownerPlan({ limits_enabled: false }));
+  renderApp("/console/profile");
+
+  await screen.findByRole("heading", { level: 1 });
+  expect(screen.queryByText("Free plan")).toBeNull();
+});

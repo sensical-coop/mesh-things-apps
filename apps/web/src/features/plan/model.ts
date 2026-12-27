@@ -13,6 +13,17 @@ export function isOverLimit(plan: Pick<OwnerPlan, "limits" | "usage">, kind: (ty
   return limit !== null && plan.usage[kind] > limit;
 }
 
+/** Whether a higher plan would help: the account is on Free, or has used up something its plan includes. */
+export function needsHigherPlan(plan: Pick<OwnerPlan, "granted" | "limits" | "usage">): boolean {
+  return (
+    !plan.granted ||
+    PLAN_LIMITS.some((kind) => {
+      const limit = plan.limits[kind];
+      return limit !== null && plan.usage[kind] > 0 && plan.usage[kind] >= limit;
+    })
+  );
+}
+
 /** Whether the plan leaves room to allow another device. */
 export function hasDeviceRoom({ limits, usage }: Pick<OwnerPlan, "limits" | "usage">): boolean {
   return limits.active_devices === null || usage.active_devices < limits.active_devices;
