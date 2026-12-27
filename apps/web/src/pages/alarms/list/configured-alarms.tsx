@@ -133,7 +133,7 @@ export function ConfiguredAlarms({ devices, watched }: ConfiguredAlarmsProps): R
         title={formatMessage({ id: "page.alarms.list.configured.title", defaultMessage: "Configured alarms" })}
         description={formatMessage({
           id: "page.alarms.list.configured.description",
-          defaultMessage: "The channels and devices of this mesh being watched.",
+          defaultMessage: "The channels and devices being watched.",
         })}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >

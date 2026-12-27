@@ -108,7 +108,7 @@ test("the days picked on the calendar are the ones listed, and none is asked for
 
   const before = asked.length;
   await user.click(within(calendar).getByRole("gridcell", { name: /Apr 20, 2026: 7 alarms$/ }));
-  expect(await screen.findByText(/Of older days only the count remains/)).toBeTruthy();
+  expect(await screen.findByText(/Older days only keep the count/)).toBeTruthy();
   expect(asked).toHaveLength(before);
 
   await user.click(screen.getByRole("button", { name: "Show last 30 days" }));

@@ -93,13 +93,11 @@ export function OperatorRolePanel(): ReactElement | null {
           {isOperator
             ? formatMessage({
                 id: "feature.operatorRequest.panel.operatorDescription",
-                defaultMessage:
-                  "You are currently an operator. An operator can bridge MQTT data into Mesh Things, forward it, and store data on the Parquet S3 archive.",
+                defaultMessage: "As an operator you can add sources, forward data and store it in S3.",
               })
             : formatMessage({
                 id: "feature.operatorRequest.panel.memberDescription",
-                defaultMessage:
-                  "Operators can bridge other MQTT brokers into this platform as sources. A superuser reviews each request.",
+                defaultMessage: "Operators can add other MQTT brokers as sources. A superuser reviews each request.",
               })}
         </FrameDescription>
       </FrameHeader>
@@ -158,8 +156,7 @@ export function OperatorRolePanel(): ReactElement | null {
                     })}
                     hint={formatMessage({
                       id: "feature.operatorRequest.panel.reasonHint",
-                      defaultMessage:
-                        "Which broker and channel you want to bridge, and for which community. This will only be shown to superusers.",
+                      defaultMessage: "Which broker and channel, and for which community. Only superusers see it.",
                     })}
                     error={errors.reason}
                   >

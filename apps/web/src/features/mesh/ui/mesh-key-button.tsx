@@ -28,7 +28,7 @@ export function MeshKeyButton({ psk }: { psk: string }): ReactElement {
         <p className="text-caption-1-regular text-text-tertiary">
           {formatMessage({
             id: "page.meshes.detail.psk.hint",
-            defaultMessage: "The pre-shared key a node needs to join this channel.",
+            defaultMessage: "Nodes need this key to join the channel.",
           })}
         </p>
         <PskReveal value={psk} />

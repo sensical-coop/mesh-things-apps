@@ -146,7 +146,7 @@ export function AlarmDetectorsForm({
               {
                 id: "feature.alarm.detectorsDialog.rangeOffConfirm",
                 defaultMessage:
-                  "The range {min} to {max} is set, but the {range} detector is not ticked, so readings outside it will not raise an alarm.",
+                  "The range {min} to {max} is set, but the {range} detector is off, so it won't raise alarms.",
               },
               { min: rangeOff.valid_min, max: rangeOff.valid_max, range: detectorName("range") },
             )}

@@ -92,8 +92,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
         label={formatMessage({ id: "feature.blueprint.step.key", defaultMessage: "Step name" })}
         hint={formatMessage({
           id: "feature.blueprint.step.keyHint",
-          defaultMessage:
-            "Later steps and device calibrations refer to this step name. Keep it consistent across versions to keep calibrations.",
+          defaultMessage: "Calibrations follow this name: keep it the same across versions.",
         })}
       >
         <Input

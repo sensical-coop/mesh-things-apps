@@ -33,7 +33,7 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
       description={formatMessage(
         {
           id: "feature.sink.deleteDialog.description",
-          defaultMessage: "This revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
+          defaultMessage: "Revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
         },
         { sink: sinkTitle(sink) },
       )}

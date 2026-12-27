@@ -24,8 +24,7 @@ export function BulkRestartDialog({ sources, onFinished, onClose }: BulkRestartD
       )}
       description={formatMessage({
         id: "feature.source.bulkRestart.description",
-        defaultMessage:
-          "This reconnects each source and subscribes to its topic again, one after another. Messages sent during a source's restart, a few seconds at most, may be missed.",
+        defaultMessage: "Reconnects the sources one by one. A few seconds of messages may be lost.",
       })}
       confirmLabel={formatMessage({ id: "feature.source.bulkRestart.confirm", defaultMessage: "Restart" })}
       items={sources}

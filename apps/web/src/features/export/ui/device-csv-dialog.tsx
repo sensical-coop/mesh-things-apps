@@ -64,7 +64,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
       )}
       description={formatMessage({
         id: "feature.export.device.description",
-        defaultMessage: "This device's readings as one zip, with a CSV file per measurement and day.",
+        defaultMessage: "This device's readings in a zip, with a CSV per measurement and day.",
       })}
       onClose={onClose}
     >

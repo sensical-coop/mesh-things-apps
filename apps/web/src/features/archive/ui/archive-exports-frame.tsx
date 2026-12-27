@@ -62,7 +62,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
         <FrameDescription>
           {formatMessage({
             id: "feature.archive.exports.description",
-            defaultMessage: "Each export has a folder per day, with one Parquet file per hour.",
+            defaultMessage: "A folder per day, with one Parquet file per hour.",
           })}
         </FrameDescription>
       </FrameHeader>
@@ -103,7 +103,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
         <ExportHistoryHeading
           description={formatMessage({
             id: "feature.archive.exports.history",
-            defaultMessage: "Expired downloads can be requested again, for the same days or others.",
+            defaultMessage: "Expired downloads can be requested again.",
           })}
         />
         {exports.isPending ? <SkeletonRows rows={2} /> : null}

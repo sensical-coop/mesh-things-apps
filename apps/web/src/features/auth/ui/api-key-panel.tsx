@@ -18,7 +18,7 @@ export function ApiKeyPanel(): ReactElement {
         <FrameDescription>
           {formatMessage({
             id: "feature.auth.apiKey.description",
-            defaultMessage: "Your API key can be used to access the REST API.",
+            defaultMessage: "Use it to access the REST API.",
           })}
         </FrameDescription>
       </FrameHeader>

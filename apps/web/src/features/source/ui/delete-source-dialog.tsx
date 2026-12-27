@@ -52,7 +52,7 @@ export function DeleteSourceDialog({
       description={formatMessage(
         {
           id: "feature.source.deleteDialog.description",
-          defaultMessage: "This stops bridging {source} into this instance. This can't be undone.",
+          defaultMessage: "Data from {source} stops arriving. This can't be undone.",
         },
         { source: sourceTitle(source) },
       )}
@@ -89,7 +89,7 @@ export function DeleteSourceDialog({
               {
                 id: "feature.source.deleteDialog.attached",
                 defaultMessage:
-                  "{count, plural, one {This mesh uses the source.} other {These # meshes use the source.}} Open each one, set its source back to Default broker (or delete it), then delete the source.",
+                  "{count, plural, one {This mesh uses the source. Move it to the default broker, or delete it, first.} other {These # meshes use the source. Move them to the default broker, or delete them, first.}}",
               },
               { count: attachedMeshes.length },
             )}

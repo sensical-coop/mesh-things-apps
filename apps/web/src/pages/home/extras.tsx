@@ -16,7 +16,7 @@ const extras = [
     titleId: "page.home.extras.gateways.title",
     titleDefault: "Choose the data publishers",
     bodyId: "page.home.extras.gateways.body",
-    bodyDefault: "A registered gateway allows data ingestion. Disallow it and that traffic stops being stored.",
+    bodyDefault: "Block a gateway and its traffic stops being stored.",
   },
   {
     id: "channels",
@@ -44,7 +44,7 @@ const extras = [
     titleId: "page.home.extras.position.title",
     titleDefault: "Location as an option",
     bodyId: "page.home.extras.position.body",
-    bodyDefault: "Store location packets directly or choose to keep location private.",
+    bodyDefault: "Store location, or keep it private.",
   },
   {
     id: "blueprints",

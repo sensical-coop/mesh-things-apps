@@ -101,8 +101,7 @@ export function CalibrationDialog({
       )}
       description={formatMessage({
         id: "feature.postprocessing.calibration.description",
-        defaultMessage:
-          "Calibrations for this device. A new calibration applies from its start date; earlier readings keep the one in force when they were taken.",
+        defaultMessage: "A new calibration applies from its start date. Earlier readings keep theirs.",
       })}
       onClose={onClose}
     >
@@ -154,7 +153,7 @@ export function CalibrationDialog({
                 })}
                 hint={formatMessage({
                   id: "feature.postprocessing.calibration.validFromHint",
-                  defaultMessage: "Blank: now. Backfill afterwards to recompute stored readings.",
+                  defaultMessage: "Blank: now. Backfill to update stored readings.",
                 })}
               >
                 <Input id="calibration-valid-from" name="valid_from" type="datetime-local" />

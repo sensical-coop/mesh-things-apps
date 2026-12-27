@@ -121,7 +121,7 @@ export function OperatorRequestsPage(): ReactElement {
         title={formatMessage(CONSOLE_PAGES.operatorRequests.title)}
         description={formatMessage({
           id: "page.operatorRequests.panel.description",
-          defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
+          defaultMessage: "Operators can add other brokers as sources. Approving takes effect at once.",
         })}
         toolbar={
           <SegmentedFilter

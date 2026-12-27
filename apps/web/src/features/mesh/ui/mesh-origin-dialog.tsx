@@ -34,7 +34,7 @@ export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialo
       description={formatMessage({
         id: "feature.mesh.originDialog.description",
         defaultMessage:
-          "The default broker asks you to accept the mesh terms next. A source is already covered by the terms you accepted for it.",
+          "The default broker asks you to accept the mesh terms. A source is covered by the ones you already accepted.",
       })}
       onClose={onClose}
     >
@@ -47,7 +47,7 @@ export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialo
                 <span className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
                     id: "feature.mesh.originDialog.defaultHint",
-                    defaultMessage: "Gateways publish to this instance's own broker.",
+                    defaultMessage: "This instance's own broker.",
                   })}
                 </span>
               </span>

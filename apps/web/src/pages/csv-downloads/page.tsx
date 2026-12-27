@@ -81,7 +81,7 @@ export function CsvDownloadsPage(): ReactElement {
               <StatusCopy>
                 {formatMessage({
                   id: "page.csvDownloads.noMeshes",
-                  defaultMessage: "You can download the readings of meshes you own. You don't own any yet.",
+                  defaultMessage: "You can download readings from your own meshes. You have none yet.",
                 })}
               </StatusCopy>
             ) : null}
@@ -108,7 +108,7 @@ export function CsvDownloadsPage(): ReactElement {
           description={formatMessage(
             {
               id: "page.csvDownloads.history.description",
-              defaultMessage: "What you requested in the last {days} days. Expired files can be requested again.",
+              defaultMessage: "The last {days} days. Expired files can be requested again.",
             },
             { days: EXPORT_HISTORY_DAYS },
           )}

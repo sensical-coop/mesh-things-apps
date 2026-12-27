@@ -25,7 +25,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         title={formatMessage({ id: "page.devices.detail.traffic.title", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.devices.detail.traffic.loading",
-          defaultMessage: "Packets this device sent in this range.",
+          defaultMessage: "Packets sent in this range.",
         })}
       >
         {traffic.isPending ? <SkeletonRows rows={2} /> : null}
@@ -62,7 +62,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
       {
         id: "page.devices.detail.traffic.description",
         defaultMessage:
-          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the mesh's gateways.",
+          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the gateways.",
       },
       { packets: data.packets, receptions: data.receptions },
     ),
@@ -70,7 +70,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
       ? formatMessage(
           {
             id: "page.devices.detail.traffic.partial",
-            defaultMessage: "The dashed end is the {window} still being counted.",
+            defaultMessage: "The dashed end ({window}) is still being counted.",
           },
           { window: data.window },
         )
@@ -91,8 +91,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
             {data.range === "1h"
               ? formatMessage({
                   id: "page.devices.detail.traffic.single",
-                  defaultMessage:
-                    "Packets are counted by the hour, so this range is a single bucket. Pick 24 hours or more to see a trend.",
+                  defaultMessage: "Packets are counted by the hour. Pick 24 hours or more to see a trend.",
                 })
               : formatMessage({
                   id: "page.meshes.detail.network.trafficChart.few",
@@ -105,7 +104,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         title={typesTitle}
         description={formatMessage({
           id: "page.devices.detail.traffic.typesHint",
-          defaultMessage: "Share of the packets it sent, by Meshtastic port.",
+          defaultMessage: "Share of its packets, by Meshtastic port.",
         })}
       >
         <ShareDonut

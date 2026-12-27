@@ -35,7 +35,7 @@ export function BusiestNodesPanel({
           ? formatMessage(
               {
                 id: "page.meshes.detail.network.nodes.description",
-                defaultMessage: "Packets sent, by node. These add up to {share} of the mesh's packets.",
+                defaultMessage: "Packets sent, by node: {share} of the mesh's total.",
               },
               { share: formatRatio(shown / packets) },
             )

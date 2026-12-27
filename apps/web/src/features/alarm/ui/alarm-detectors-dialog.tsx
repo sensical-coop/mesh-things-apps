@@ -24,7 +24,7 @@ export function AlarmDetectorsDialog({
       description={formatMessage({
         id: "feature.alarm.detectorsDialog.independenceNote",
         defaultMessage:
-          "These watch this channel only. To be alerted when the whole device goes silent, turn on absence detection in its settings.",
+          "These watch this channel only. To know when the whole device goes silent, turn on absence detection in its settings.",
       })}
       onClose={onClose}
     >
