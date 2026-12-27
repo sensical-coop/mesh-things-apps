@@ -11,7 +11,7 @@ concurrency:
   group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-# The jobs run in parallel; each one installs from the pnpm cache and stops at its time budget.
+# The jobs run in parallel; each one installs the dependencies and stops at its time budget.
 jobs:
   lint:
     name: Lint
@@ -23,14 +23,14 @@ jobs:
 
       - uses: ./.github/actions/setup
 
-      - name: Lint (stylelint, oxfmt, oxlint, knip)
-        run: pnpm lint
+      - name: Lint (stylelint, bun fmt, bun lint, knip)
+        run: bun run lint
 
       - name: Messages in sync with en.json
-        run: pnpm --filter web check-messages
+        run: bun run --filter web check-messages
 
       - name: Generated client matches docs/openapi.json
-        run: pnpm openapi:generate && git diff --exit-code packages/contracts/src/generated
+        run: bun run openapi:generate && git diff --exit-code packages/contracts/src/generated
 
   test:
     name: Typecheck and test
@@ -42,10 +42,10 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Typecheck
-        run: pnpm typecheck
+        run: bun run typecheck
 
       - name: Test
-        run: pnpm test
+        run: bun run test
 
   build:
     name: Build
@@ -57,10 +57,10 @@ jobs:
       - uses: ./.github/actions/setup
 
       - name: Build
-        run: pnpm build
+        run: bun run build
 
       - name: Bundle budget
-        run: pnpm --filter web check-bundle
+        run: bun run --filter web check-bundle
 
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Boots the built web and docs servers the way the Docker images do, and fails unless each page serves the app
 # shell and its first script. Both apps render on the client, so this proves boot, routing and assets, not content.
-# Run after `pnpm build`.
+# Run after `bun run build`.
 set -euo pipefail
 
 PORT=3100 node apps/web/.output/server/index.mjs &

@@ -6,7 +6,7 @@
 [![PR checks](https://img.shields.io/github/actions/workflow/status/sensical-coop/mesh-things-apps/pr-checks.yml?label=checks&logo=github)](https://github.com/sensical-coop/mesh-things-apps/actions/workflows/pr-checks.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-12.30.1-F69220?logo=pnpm&logoColor=white)
+![Bun](https://img.shields.io/badge/Bun-1.5-14151A?logo=bun&logoColor=white)
 
 </div>
 
@@ -24,7 +24,7 @@ This repository contains the frontend for Mesh Things, a platform for monitoring
 
 Gateways forward the mesh traffic over MQTT. The [mesh-things](https://github.com/sensical-coop/mesh-things) backend decrypts, decodes and stores it. The apps in this repo turn it into a fleet you can manage: meshes, devices, live readings and history, data quality checks, alarms and exports.
 
-It is a pnpm + Turborepo monorepo:
+It is a Bun + Turborepo monorepo:
 
 | Package              | Purpose                                                                        |
 | -------------------- | ------------------------------------------------------------------------------ |
@@ -53,18 +53,18 @@ VITE_API_URL=http://localhost      # or wherever your API is
 Then:
 
 ```bash
-pnpm install
-pnpm dev
+bun install
+bun run dev
 ```
 
-The web app runs on `5173`. `pnpm dev` reads `apps/web/.env` automatically and Vite picks up
+The web app runs on `5173`. `bun run dev` reads `apps/web/.env` automatically and Vite picks up
 `VITE_API_URL` for the browser build. `VITE_API_URL` is baked in at build time, so changing
-it later needs a restart of `pnpm dev` (or a rebuild, for Docker).
+it later needs a restart of `bun run dev` (or a rebuild, for Docker).
 
 ### Remote API
 
 ```bash
-pnpm dev:remote
+bun run dev:remote
 ```
 
 Runs web in Vite mode `remote`, so it also reads its `.env.remote`; docs runs as usual.
@@ -89,7 +89,7 @@ docker compose up -d web          # dev server, hot reload (with COMPOSE_FILE se
 docker compose logs -f web        # wait for "ready"
 ```
 
-It uses the host's `node_modules`, so run `pnpm install` on the host first. Restart it
+It uses the host's `node_modules`, so run `bun install` on the host first. Restart it
 (`docker compose restart web`) only after changing `apps/web/.env` or dependencies.
 Without `COMPOSE_FILE`, the same command builds and runs the production image; add
 `--build` to pick up changes.
@@ -101,18 +101,20 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 
 ## Scripts
 
-| Command                  | What it does                                                                           |
-| ------------------------ | -------------------------------------------------------------------------------------- |
-| `pnpm dev`               | Web app and docs site                                                                  |
-| `pnpm dev:remote`        | Same, against the staging API (see [Remote API](#remote-api))                          |
-| `pnpm build`             | Build every app and package                                                            |
-| `pnpm typecheck`         | Type-check the workspace                                                               |
-| `pnpm lint`              | Stylelint, oxfmt check, oxlint and dead code (Knip)                                    |
-| `pnpm fmt`               | Format with oxfmt                                                                      |
-| `pnpm doctor`            | React Doctor on what the branch changed against `origin/main`                          |
-| `pnpm test`              | Run the tests                                                                          |
-| `pnpm openapi:sync`      | Fetch the API schema and regenerate `packages/contracts`                               |
-| `pnpm shadcn add <item>` | Install a shadcn registry item (`@reui/x`, …) into `packages/ui/src/vendor/<registry>` |
+Scripts need the `run`: `bun test` and `bun build` alone are Bun's own commands.
+
+| Command                     | What it does                                                                           |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| `bun run dev`               | Web app and docs site                                                                  |
+| `bun run dev:remote`        | Same, against the staging API (see [Remote API](#remote-api))                          |
+| `bun run build`             | Build every app and package                                                            |
+| `bun run typecheck`         | Type-check the workspace                                                               |
+| `bun run lint`              | Stylelint, `bun fmt` check, `bun lint` and dead code (Knip)                            |
+| `bun run fmt`               | Format with `bun fmt`                                                                  |
+| `bun run doctor`            | React Doctor on what the branch changed against `origin/main`                          |
+| `bun run test`              | Run the tests                                                                          |
+| `bun run openapi:sync`      | Fetch the API schema and regenerate `packages/contracts`                               |
+| `bun run shadcn add <item>` | Install a shadcn registry item (`@reui/x`, …) into `packages/ui/src/vendor/<registry>` |
 
 ## License
 

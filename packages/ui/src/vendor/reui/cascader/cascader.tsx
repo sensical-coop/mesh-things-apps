@@ -2864,6 +2864,7 @@ function CascaderEmpty({
          live region, which is wanted. `CascaderStatus` is the single one, and
          leaving this one spoke "No results found." on every level swap, which
          renders one deliberately empty frame to reset the highlight. */
+      // oxlint-disable-next-line jsx-a11y/aria-role
       role={undefined}
       aria-live={undefined}
       aria-atomic={undefined}
