@@ -27,7 +27,7 @@ export function DetachPostprocessingDialog({
         {
           id: "feature.postprocessing.detach.description",
           defaultMessage:
-            "{name} will stop running on this device and its channels ({channels}) will be removed, including their alarm settings and calibrations. Stored readings stay accessible.",
+            "{name} stops running here. Its channels ({channels}), alarms and calibrations are removed; stored readings stay.",
         },
         {
           name: postprocessing.blueprint_name,

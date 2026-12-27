@@ -44,8 +44,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       }),
       hint: formatMessage({
         id: "feature.archive.query.modes.queryHint",
-        defaultMessage:
-          "Reads every hour as one dataset without downloading it. Works the same in pandas, pyarrow or any S3 client.",
+        defaultMessage: "Reads every hour without downloading it. Also works in pandas, pyarrow or any S3 client.",
       }),
       command: duckdbCommand(credentials, path),
       commandLabel: formatMessage({ id: "feature.archive.query.modes.queryLabel", defaultMessage: "DuckDB command" }),
@@ -74,7 +73,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         {
           id: "feature.archive.query.modes.mirrorHint",
           defaultMessage:
-            "Copies the dt=…/hour=… folders into {folder}. Run it again later to fetch only new or rewritten hours.",
+            "Copies the dt=…/hour=… folders into {folder}. Run it again to fetch only new or rewritten hours.",
         },
         { folder: name },
       ),
@@ -111,8 +110,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         <FrameDescription>
           {formatMessage({
             id: "feature.archive.connect.description",
-            defaultMessage:
-              "Choose how you want to work with this mesh's archive, then issue credentials to fill them into the command.",
+            defaultMessage: "Choose how to use the archive, then issue credentials to fill in the command.",
           })}
         </FrameDescription>
       </FrameHeader>
@@ -147,13 +145,13 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
                 {
                   id: "feature.archive.connect.expires",
                   defaultMessage:
-                    "Valid until {when}, even if you lose access before then. The secret isn't shown again, so copy the command now.",
+                    "Valid until {when}, even if you lose access. Copy the command now: the secret isn't shown again.",
                 },
                 { when: formatWhen(credentials.expires_at) },
               )
             : formatMessage({
                 id: "feature.archive.connect.hint",
-                defaultMessage: "Credentials last about an hour and can't be revoked. Keep them to yourself.",
+                defaultMessage: "They last about an hour and can't be revoked. Don't share them.",
               })}
         </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}

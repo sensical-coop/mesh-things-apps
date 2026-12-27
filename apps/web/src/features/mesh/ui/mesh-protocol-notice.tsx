@@ -36,7 +36,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
           {
             id: "feature.mesh.protocolNotice.mismatch",
             defaultMessage:
-              "{count, plural, one {# device runs a different firmware version than this mesh, so some of its readings may be lost or misread. Update its firmware or change the mesh's protocol.} other {# devices run a different firmware version than this mesh, so some of their readings may be lost or misread. Update their firmware or change the mesh's protocol.}}",
+              "{count, plural, one {# device runs} other {# devices run}} a different firmware version than the mesh, so some readings may be lost or misread. Update the firmware or change the mesh's protocol.",
           },
           { count: mismatched },
         )}
@@ -58,7 +58,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
               {
                 id: "feature.mesh.protocolNotice.deprecatedUntil",
                 defaultMessage:
-                  "Meshtastic {version} is deprecated and can no longer be chosen after {date}. Move this mesh to a newer protocol once its devices are updated.",
+                  "Meshtastic {version} is deprecated and can't be chosen after {date}. Move to a newer protocol once the devices are updated.",
               },
               {
                 version: mesh.protocol,
@@ -69,7 +69,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
               {
                 id: "feature.mesh.protocolNotice.deprecated",
                 defaultMessage:
-                  "Meshtastic {version} is deprecated. Move this mesh to a newer protocol once its devices are updated.",
+                  "Meshtastic {version} is deprecated. Move to a newer protocol once the devices are updated.",
               },
               { version: mesh.protocol },
             )}
@@ -90,7 +90,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
           {
             id: "feature.mesh.protocolNotice.sunset",
             defaultMessage:
-              "Meshtastic {version} is past its sunset. Its packets are still decoded, but move this mesh to a newer protocol once its devices are updated.",
+              "Meshtastic {version} is retired. Its packets are still decoded, but move to a newer protocol once the devices are updated.",
           },
           { version: mesh.protocol },
         )}

@@ -31,7 +31,7 @@ export function LongestLinksFrame({
       title={title}
       description={formatMessage({
         id: "page.meshes.detail.network.longest.description",
-        defaultMessage: "Straight-line distance between nodes that heard each other directly.",
+        defaultMessage: "In a straight line, between nodes that heard each other directly.",
       })}
     >
       {rows.length ? (

@@ -84,7 +84,7 @@ export function NotificationsPanel(): ReactElement {
                   })}
                   hint={formatMessage({
                     id: "page.profile.alarmCooldownHint",
-                    defaultMessage: "Minimum time between quality-alarm emails. Leave empty to use the server default.",
+                    defaultMessage: "Minimum time between alarm emails. Leave empty for the server default.",
                   })}
                 >
                   <FormNumber
@@ -112,12 +112,11 @@ export function NotificationsPanel(): ReactElement {
                       ? formatMessage({
                           id: "page.profile.statusAlerts.hint",
                           defaultMessage:
-                            "Status alerts are sent once when any of the following happens: a source you created was disconnected, a sink with meshes or devices attached has nobody connected, or a device on a mesh you own runs a newer protocol than the one its mesh declares.",
+                            "Sent once when a source of yours disconnects, a sink in use has nobody connected, or a device runs a newer protocol than its mesh.",
                         })
                       : formatMessage({
                           id: "page.profile.statusAlerts.protocolHint",
-                          defaultMessage:
-                            "Status alerts are sent once when a device on a mesh you own runs a newer protocol than the one its mesh declares.",
+                          defaultMessage: "Sent once when a device runs a newer protocol than its mesh.",
                         })
                   }
                 />
@@ -133,7 +132,7 @@ export function NotificationsPanel(): ReactElement {
                     hint={formatMessage({
                       id: "page.profile.sourceRateAlerts.hint",
                       defaultMessage:
-                        "This alert is sent once a source you created sends more messages per second than normal. Platform administrators are always notified of these events.",
+                        "Sent once when a source of yours sends more messages than normal. Administrators always get it.",
                     })}
                   />
                 ) : null}

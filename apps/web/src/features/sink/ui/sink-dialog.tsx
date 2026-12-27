@@ -110,7 +110,7 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
       label: formatMessage({ id: "feature.sink.dialog.stream.decoded", defaultMessage: "Decoded readings" }),
       hint: formatMessage({
         id: "feature.sink.dialog.stream.decodedHint",
-        defaultMessage: "Every packet as decoded from the mesh: telemetry, positions and node info.",
+        defaultMessage: "Every decoded packet: telemetry, positions and node info.",
       }),
     },
     derived: {
@@ -181,7 +181,7 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
         editing
           ? formatMessage({
               id: "feature.sink.dialog.editDescription",
-              defaultMessage: "Changes apply straight away. The credentials will not change.",
+              defaultMessage: "Changes apply straight away. The credentials stay the same.",
             })
           : formatMessage({
               id: "feature.sink.dialog.createDescription",
@@ -227,7 +227,7 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
                 {formatMessage({
                   id: "feature.sink.dialog.sendFromHint",
                   defaultMessage:
-                    "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
+                    "A mesh sends all its nodes, including ones that join later. You can also select single devices.",
                 })}
               </p>
               {meshes.isPending ? null : eligibleMeshes.length === 0 ? (

@@ -49,7 +49,7 @@ export function RelaysList({
         {formatMessage({
           id: "page.meshes.detail.network.relays.caption",
           defaultMessage:
-            "Last node to pass a packet to a gateway. Only its last byte is known, so it lists the possible nodes; one the gateway also hears directly is the likely match.",
+            "Last node to pass a packet to a gateway. Only its last byte is known, so several may match; one the gateway also hears directly is the likeliest.",
         })}
       </p>
       {sorted.length ? (

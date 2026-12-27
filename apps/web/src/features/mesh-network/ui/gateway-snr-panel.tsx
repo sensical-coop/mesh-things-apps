@@ -49,7 +49,7 @@ export function GatewaySnrPanel({
     formatMessage(
       {
         id: "page.devices.detail.traffic.snrHint",
-        defaultMessage: "Mean per {window} of the packets each gateway heard directly.",
+        defaultMessage: "Mean per {window} of the packets heard directly.",
       },
       { window: traffic.window },
     ),
@@ -57,7 +57,7 @@ export function GatewaySnrPanel({
       ? formatMessage(
           {
             id: "page.devices.detail.traffic.snrTop",
-            defaultMessage: "Shows the {count} gateways that heard it directly the most.",
+            defaultMessage: "Only the {count} gateways that heard it most.",
           },
           { count: series.length },
         )

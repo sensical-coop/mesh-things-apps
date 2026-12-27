@@ -160,8 +160,7 @@ export function DeviceStatusTab({
                           ? [
                               formatMessage({
                                 id: "page.devices.detail.identity.protocolMismatch",
-                                defaultMessage:
-                                  "Some of this device's readings do not decode with its mesh's protocol.",
+                                defaultMessage: "Some of its readings don't decode with the mesh's protocol.",
                               }),
                               observed && device.data.observed_protocol_at
                                 ? formatMessage(
@@ -212,7 +211,7 @@ export function DeviceStatusTab({
                       <HintTooltip
                         hint={formatMessage({
                           id: "page.devices.detail.identity.noFirmwareHint",
-                          defaultMessage: "Only a device with its own MQTT uplink and map reports sends it.",
+                          defaultMessage: "Only devices with their own MQTT uplink and map reports send it.",
                         })}
                       >
                         {formatMessage({

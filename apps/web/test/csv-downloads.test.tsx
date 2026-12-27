@@ -136,7 +136,7 @@ test("says so when the user owns no mesh", async () => {
   serveConsole({ me: ownerProfile(), meshes: [mesh({ owner_id: STRANGER_ID })] });
   renderApp("/console/csv-downloads");
 
-  expect(await screen.findByText(/You don't own any yet/)).toBeTruthy();
+  expect(await screen.findByText(/You have none yet/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Prepare CSV" })).toBeNull();
 });
 

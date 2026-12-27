@@ -60,8 +60,7 @@ export function ProfilePage(): ReactElement {
             <FrameDescription>
               {formatMessage({
                 id: "page.profile.dangerZone.description",
-                defaultMessage:
-                  "Delete your account and all its data, including meshes, devices and readings. This can't be undone.",
+                defaultMessage: "Deletes your account, meshes, devices and readings. This can't be undone.",
               })}
             </FrameDescription>
           </FrameHeader>

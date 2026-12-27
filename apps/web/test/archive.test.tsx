@@ -84,7 +84,7 @@ test("an instance without an archive says so", async () => {
   serve(operatorProfile(), { manifestStatus: 404 });
   renderApp("/console/archive");
 
-  expect(await screen.findByText(/This instance doesn't run the archive/)).toBeTruthy();
+  expect(await screen.findByText(/This instance has no archive/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Export as ZIP" })).toBeNull();
 });
 
