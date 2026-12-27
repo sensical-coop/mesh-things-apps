@@ -95,8 +95,7 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
             label={formatMessage({ id: "feature.device.settingsDialog.allowed", defaultMessage: "Allowed" })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.allowedHint",
-              defaultMessage:
-                "Only allowed devices have their packets decoded and stored. Disallow a device before moving it to another mesh.",
+              defaultMessage: "Only allowed devices are stored. Turn it off before moving the device to another mesh.",
             })}
             defaultChecked={device.is_allowed}
           />
@@ -149,7 +148,7 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
               label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
               hint={formatMessage({
                 id: "feature.device.settingsDialog.latitudeHint",
-                defaultMessage: "-90 to 90. Leave both blank to use the position the node reports.",
+                defaultMessage: "-90 to 90. Leave both blank to use the node's position.",
               })}
               error={fieldErrors.latitude}
             >

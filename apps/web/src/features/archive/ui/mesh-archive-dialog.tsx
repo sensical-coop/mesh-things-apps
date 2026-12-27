@@ -56,7 +56,7 @@ export function MeshArchiveDialog({ mesh, state: listState, onClose }: MeshArchi
         {
           id: "feature.archive.meshDialog.description",
           defaultMessage:
-            "{devices,plural,one{{archived, number} of # device on this mesh are stored in S3. This changes every one of them at once.} other{{archived, number} of # devices on this mesh are stored in S3. This changes every one of them at once.}}",
+            "{archived, number} of {devices, plural, one {# device is} other {# devices are}} stored in S3. This changes them all.",
         },
         { archived: state.archived, devices: state.devices },
       )}
@@ -66,8 +66,7 @@ export function MeshArchiveDialog({ mesh, state: listState, onClose }: MeshArchi
         <p className="text-caption-1-regular text-text-secondary">
           {formatMessage({
             id: "feature.archive.meshDialog.hint",
-            defaultMessage:
-              "Stored devices keep their decoded and derived readings from now on. Turning storage off stops storing new ones, but keeps already stored data.",
+            defaultMessage: "Applies from now on. Turning it off keeps what's already stored.",
           })}
         </p>
         {devices.data ? null : (

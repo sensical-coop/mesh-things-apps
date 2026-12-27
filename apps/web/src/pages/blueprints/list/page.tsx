@@ -107,7 +107,7 @@ export function BlueprintsPage(): ReactElement {
         title={formatMessage(CONSOLE_PAGES.blueprints.title)}
         description={formatMessage({
           id: "page.blueprints.list.panel.description",
-          defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
+          defaultMessage: "Attach one from a device's page.",
         })}
         action={
           <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
@@ -127,7 +127,7 @@ export function BlueprintsPage(): ReactElement {
           getRowId={(row) => row.id}
           empty={formatMessage({
             id: "page.blueprints.list.none",
-            defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
+            defaultMessage: "No blueprints yet. Create one to compute new channels.",
           })}
         />
       </ListFrame>

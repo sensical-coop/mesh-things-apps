@@ -79,7 +79,7 @@ export function AlarmsPage(): ReactElement {
         <StatusCopy>
           {formatMessage({
             id: "page.alarms.list.noMeshes",
-            defaultMessage: "No meshes of yours yet. Alarms are set on the devices of a mesh you own.",
+            defaultMessage: "No meshes yet. Alarms are set on the devices of your own meshes.",
           })}
         </StatusCopy>
       ) : null}

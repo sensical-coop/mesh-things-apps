@@ -60,7 +60,7 @@ export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onCl
       })}
       description={formatMessage({
         id: "page.meshes.detail.registerGatewayDialog.description",
-        defaultMessage: "A registered gateway authorizes its traffic to be decoded.",
+        defaultMessage: "Traffic from a registered gateway is decoded.",
       })}
       onClose={onClose}
     >

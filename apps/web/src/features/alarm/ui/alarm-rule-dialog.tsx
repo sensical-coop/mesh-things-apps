@@ -184,7 +184,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
           ? undefined
           : formatMessage({
               id: "feature.alarm.newDialog.description",
-              defaultMessage: "Watch one channel of a device, or the whole device for silence.",
+              defaultMessage: "Watch a channel, or a whole device for silence.",
             })
       }
       onClose={onClose}
@@ -206,7 +206,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                   allowed.length < devices.length
                     ? formatMessage({
                         id: "feature.alarm.newDialog.blockedHint",
-                        defaultMessage: "Blocked devices are left out: nothing is read from them.",
+                        defaultMessage: "Blocked devices aren't listed.",
                       })
                     : undefined
                 }

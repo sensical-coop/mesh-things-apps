@@ -67,8 +67,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   const description = editing
     ? formatMessage({
         id: "feature.device.location.editHint",
-        defaultMessage:
-          "Click the map or drag the pin. Once saved, the position is set manually and the node's reported position is ignored.",
+        defaultMessage: "Click the map or drag the pin. Saving overrides the position the node reports.",
       })
     : null;
   const badge = device && saved ? <DeviceLocationSourceLabel overridden={device.location_overridden} /> : null;

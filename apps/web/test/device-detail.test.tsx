@@ -197,7 +197,7 @@ test("a device sending fields its mesh's protocol lacks offers the mesh owner a 
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await screen.findByRole("button", { name: "Change mesh protocol" })).toBeTruthy();
 });
 
@@ -205,7 +205,7 @@ test("a device on an older firmware than its mesh is told to update, with no mes
   serve(device({ protocol_mismatch: true, protocol: "2.8", firmware_protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/firmware uses Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
+  expect(await screen.findByText(/This device runs Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
 });
 
@@ -222,7 +222,7 @@ test("a viewer of someone else's public mesh cannot edit the device", async () =
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }), { mesh: OTHERS_MESH });
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await within(screen.getByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();

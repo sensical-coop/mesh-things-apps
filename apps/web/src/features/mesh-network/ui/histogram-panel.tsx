@@ -1,6 +1,6 @@
 import { EChartsBarChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { accentColors } from "@/features/mesh-network/chart-colors";
@@ -20,11 +20,13 @@ const MAX_TICKS = 7;
 export function HistogramPanel({
   title,
   hint,
+  action,
   valueLabel,
   columns,
 }: {
   title: string;
   hint: string;
+  action?: ReactNode;
   /** Names the count in the tooltip. */
   valueLabel: string;
   columns: Array<HistogramColumn>;
@@ -34,7 +36,7 @@ export function HistogramPanel({
   const config = { value: { label: valueLabel, colors: accentColors } } satisfies ChartConfig;
 
   return (
-    <PanelFrame title={title} description={hint}>
+    <PanelFrame title={title} description={hint} action={action}>
       <div className="h-40">
         <ol aria-label={title} className="sr-only">
           {columns.map((column) => (

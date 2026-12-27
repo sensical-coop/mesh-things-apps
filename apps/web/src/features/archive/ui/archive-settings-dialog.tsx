@@ -56,8 +56,7 @@ export function ArchiveSettingsDialog({ device, onClose }: ArchiveSettingsDialog
       )}
       description={formatMessage({
         id: "feature.archive.settingsDialog.description",
-        defaultMessage:
-          "Keep this device's readings in S3 as hourly Parquet files you can download or query from the Archive page.",
+        defaultMessage: "Stores this device's readings in S3 as hourly Parquet files.",
       })}
       onClose={onClose}
     >
@@ -72,8 +71,7 @@ export function ArchiveSettingsDialog({ device, onClose }: ArchiveSettingsDialog
             })}
             hint={formatMessage({
               id: "feature.archive.settingsDialog.enableHint",
-              defaultMessage:
-                "From now on, its decoded and derived readings are stored. Turning it off stops storing new ones, but keeps already stored data.",
+              defaultMessage: "Applies from now on. Turning it off keeps what's already stored.",
             })}
             defaultChecked={device.archive_enabled === true}
           />

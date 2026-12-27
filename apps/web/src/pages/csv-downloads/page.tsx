@@ -20,6 +20,7 @@ import { useRequestExport } from "@/features/export/use-request-export";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useDevicesOfMeshes, useMeshesQuery } from "@/features/mesh/queries";
 import { pageHeadingClass } from "@/lib/page-heading";
+import { scrollToStart } from "@/lib/scroll";
 import { lastDays } from "@/lib/time";
 
 export function CsvDownloadsPage(): ReactElement {
@@ -55,7 +56,7 @@ export function CsvDownloadsPage(): ReactElement {
   function anotherInterval(row: Export) {
     requestedAgain.reset();
     change(anotherIntervalDraft(row));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToStart(formRef.current);
     startRef.current?.focus({ preventScroll: true });
   }
 
@@ -81,7 +82,7 @@ export function CsvDownloadsPage(): ReactElement {
               <StatusCopy>
                 {formatMessage({
                   id: "page.csvDownloads.noMeshes",
-                  defaultMessage: "You can download the readings of meshes you own. You don't own any yet.",
+                  defaultMessage: "You can download readings from your own meshes. You have none yet.",
                 })}
               </StatusCopy>
             ) : null}
@@ -108,7 +109,7 @@ export function CsvDownloadsPage(): ReactElement {
           description={formatMessage(
             {
               id: "page.csvDownloads.history.description",
-              defaultMessage: "What you requested in the last {days} days. Expired files can be requested again.",
+              defaultMessage: "The last {days} days. Expired files can be requested again.",
             },
             { days: EXPORT_HISTORY_DAYS },
           )}

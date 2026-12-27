@@ -30,7 +30,7 @@ export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteB
       description={formatMessage(
         {
           id: "feature.blueprint.deleteDialog.description",
-          defaultMessage: "This deletes {name} and all its versions. This can't be undone.",
+          defaultMessage: "Deletes {name} and all its versions. This can't be undone.",
         },
         { name: blueprint.name },
       )}

@@ -9,13 +9,15 @@ import { useIntl } from "react-intl";
 const SAVED_MS = 2000;
 
 export type SaveButtonProps = {
+  /** Names what it saves ("Save account"), so two forms on a page tell their buttons apart. */
+  label: string;
   pending: boolean;
   saved: boolean;
   /** Changes on every save (e.g. the mutation's `submittedAt`), so each success shows "Saved" again. */
   savedKey: number;
 };
 
-export function SaveButton({ pending, saved, savedKey }: SaveButtonProps): ReactElement {
+export function SaveButton({ label, pending, saved, savedKey }: SaveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [expiredKey, setExpiredKey] = useState<number | null>(null);
   useEffect(() => {
@@ -44,7 +46,7 @@ export function SaveButton({ pending, saved, savedKey }: SaveButtonProps): React
         ? formatMessage({ id: "common.saveButton.saving", defaultMessage: "Saving" })
         : showSaved
           ? formatMessage({ id: "common.saveButton.saved", defaultMessage: "Saved" })
-          : formatMessage({ id: "common.saveButton.save", defaultMessage: "Save changes" })}
+          : label}
     </Button>
   );
 }

@@ -7,6 +7,8 @@ const alertVariants = cva(
     "relative grid w-full grid-cols-[0_1fr] items-center gap-y-0.5 border border-separator-border bg-background-primary-default text-sm text-text-primary has-[>svg]:grid-cols-[auto_1fr] [&>svg]:row-span-2 [&>svg]:size-5 [&>svg]:self-center",
     "has-[>[data-slot=alert-title]+[data-slot=alert-description]]:**:data-[slot=alert-action]:sm:row-end-3",
     "has-[>[data-slot=alert-title]+[data-slot=alert-description]]:items-start",
+    // Stretched to the height of the one beside it, its lines stay together.
+    "content-center",
     "oa-squircle",
     "px-3",
     "py-2",

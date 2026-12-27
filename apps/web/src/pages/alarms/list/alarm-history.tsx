@@ -217,7 +217,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     range === null
       ? formatMessage({
           id: "page.alarms.list.empty.notKept",
-          defaultMessage: "Alarms are kept one by one for 30 days. Of older days only the count remains.",
+          defaultMessage: "Alarms are kept for 30 days. Older days only keep the count.",
         })
       : filters.active && rows.length
         ? formatMessage(
@@ -237,7 +237,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
         title={formatMessage({ id: "page.alarms.list.calendar.title", defaultMessage: "Alarms per day" })}
         description={formatMessage({
           id: "page.alarms.list.calendar.description",
-          defaultMessage: "In UTC days. Pick a day, or two for a range, to list its alarms below.",
+          defaultMessage: "Pick a day, or two for a range. Days are in UTC.",
         })}
       >
         {days.isPending ? <SkeletonBlock className="h-52" /> : null}

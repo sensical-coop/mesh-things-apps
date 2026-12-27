@@ -41,7 +41,7 @@ export function NodeIdField({ id, name, error }: NodeIdFieldProps): ReactElement
       label={formatMessage({ id: "feature.device.nodeIdField.label", defaultMessage: "Node ID" })}
       hint={formatMessage({
         id: "feature.device.nodeIdField.hint",
-        defaultMessage: "The node number as Meshtastic shows it: decimal (2130636288) or hex (!7efeee00).",
+        defaultMessage: "Decimal (2130636288) or hex (!7efeee00).",
       })}
       error={error}
     >

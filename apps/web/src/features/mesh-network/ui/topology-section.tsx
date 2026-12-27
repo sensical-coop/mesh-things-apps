@@ -68,7 +68,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
               <p className={caption}>
                 {formatMessage({
                   id: "page.meshes.detail.network.traceroutes.description",
-                  defaultMessage: "Select one to draw its route on the map or graph.",
+                  defaultMessage: "Select one to draw its route.",
                 })}
               </p>
               <TraceroutePanel
@@ -91,7 +91,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
               <p className={caption}>
                 {formatMessage({
                   id: "page.meshes.detail.network.links.select",
-                  defaultMessage: "Every link heard, longest first. Select one to draw it on the map or graph.",
+                  defaultMessage: "Longest first. Select one to draw it.",
                 })}
               </p>
               <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} limit={limit} />
@@ -140,7 +140,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
         title={formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
         description={formatMessage({
           id: "page.meshes.detail.topology.scope",
-          defaultMessage: "Links and relays heard in the selected range; traceroutes from the last 30 days.",
+          defaultMessage: "Links and relays in this range; traceroutes from the last 30 days.",
         })}
       />
       <div className="flex flex-col gap-6 transition-opacity aria-busy:opacity-60" aria-busy={links.isPlaceholderData}>
@@ -157,7 +157,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
             graph
               ? formatMessage({
                   id: "page.meshes.detail.network.links.graphDescription",
-                  defaultMessage: "Who hears whom, every node heard included; thicker lines have a better SNR.",
+                  defaultMessage: "Who hears whom. Thicker lines have a better SNR.",
                 })
               : formatMessage({
                   id: "page.meshes.detail.network.links.mapDescription",
