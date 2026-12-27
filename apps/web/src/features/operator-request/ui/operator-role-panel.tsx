@@ -9,7 +9,6 @@ import { useEffect, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { canRequestOperator } from "@/features/auth/principal";
@@ -20,12 +19,8 @@ import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/opera
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
-import { routes } from "@/router";
 
-/**
- * The profile's "Operator role" panel: operators get a way to their sources,
- * members ask for the role and follow their request. Staff see nothing.
- */
+/** Members ask for the operator role here and follow their request. Operators and staff see nothing. */
 export function OperatorRolePanel(): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
@@ -53,7 +48,7 @@ export function OperatorRolePanel(): ReactElement | null {
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
-  if (!me || (!isOperator && !canRequest)) {
+  if (!canRequest) {
     return null;
   }
 
@@ -87,26 +82,17 @@ export function OperatorRolePanel(): ReactElement | null {
     <Frame className="shadow-card">
       <FrameHeader>
         <FrameTitle>
-          {formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}
+          <h2>{formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}</h2>
         </FrameTitle>
         <FrameDescription>
-          {isOperator
-            ? formatMessage({
-                id: "feature.operatorRequest.panel.operatorDescription",
-                defaultMessage: "As an operator you can add sources, forward data and store it in S3.",
-              })
-            : formatMessage({
-                id: "feature.operatorRequest.panel.memberDescription",
-                defaultMessage: "Operators can add other MQTT brokers as sources. A superuser reviews each request.",
-              })}
+          {formatMessage({
+            id: "feature.operatorRequest.panel.memberDescription",
+            defaultMessage: "Operators can add other MQTT brokers as sources. A superuser reviews each request.",
+          })}
         </FrameDescription>
       </FrameHeader>
       <FramePanel>
-        {isOperator ? (
-          <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
-            {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}
-          </RouterButtonLink>
-        ) : mine.isPending ? (
+        {mine.isPending ? (
           <SkeletonRows />
         ) : (
           <div className="flex flex-col gap-5">

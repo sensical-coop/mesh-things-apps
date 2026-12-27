@@ -1,11 +1,11 @@
 import type { OwnerRead, OwnerWithApiKey } from "@mtt/contracts";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { ownerProfile } from "./fixtures.ts";
+import { operatorProfile, ownerProfile, staffProfile, superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, record, server, serveSession } from "./server.ts";
+import { API, problem, record, server, serveSession } from "./server.ts";
 
 const CURRENT = "current-passphrase";
 const NEXT = "next-passphrase-1";
@@ -242,4 +242,53 @@ test("a failed deletion keeps the account and the owner in the console", async (
 
   expect(await screen.findByText("The account was not deleted. Try again.")).toBeTruthy();
   expect(router.state.location.pathname).toBe("/console/profile");
+});
+
+test.each([
+  { role: "Member", owner: ownerProfile(), sources: false, asks: true },
+  { role: "Operator", owner: operatorProfile(), sources: true, asks: false },
+  { role: "Staff", owner: staffProfile(), sources: false, asks: false },
+  { role: "Superuser", owner: superuserProfile(), sources: true, asks: false },
+])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
+  serveSession(owner);
+  server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
+  renderApp("/console/profile");
+
+  const account = (await screen.findByRole("heading", { level: 2, name: owner.name })).closest("header")!;
+  expect(within(account).getByText(role)).toBeTruthy();
+  if (asks) {
+    expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
+  }
+  expect(screen.queryByRole("link", { name: "Open sources" }) !== null).toBe(sources);
+  expect(screen.queryByRole("heading", { level: 2, name: "Operator role" }) !== null).toBe(asks);
+});
+
+test.each([
+  { who: "a member", owner: ownerProfile(), rate: {} },
+  { who: "an operator", owner: operatorProfile(), rate: { source_rate_alerts_enabled: true } },
+])("$who saves the notifications with the cooldown in seconds", async ({ owner, rate }) => {
+  serveSession(owner);
+  server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
+  const sent = record("put", "/owners/me", () => HttpResponse.json(owner));
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("checkbox", { name: "Send status alerts" }));
+  await user.type(screen.getByLabelText("Alarm email cooldown (hours)"), "2");
+  await user.click(screen.getByRole("button", { name: "Save notifications" }));
+
+  await expect
+    .poll(() => sent)
+    .toEqual([{ alarm_email_cooldown_seconds: 7200, status_alerts_enabled: false, ...rate }]);
+});
+
+test("account terms that changed since they were accepted ask for the new version", async () => {
+  serveSession(ownerProfile({ role: "operator", terms_accepted_version: "platform-2025-01" }));
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await screen.findByText("Terms changed");
+  await user.click(screen.getByRole("button", { name: "Review and accept" }));
+
+  expect(await screen.findByRole("dialog")).toBeTruthy();
 });
