@@ -42,8 +42,7 @@ export function LandingSteps(): ReactElement {
           }
           description={formatMessage({
             id: "page.home.steps.registerMesh.description",
-            defaultMessage:
-              "Create a mesh, add the PSKs and your gateways, and the rest of the nodes are auto-discovered.",
+            defaultMessage: "Add the PSKs and your gateways. The other nodes are discovered automatically.",
           })}
           panelClass="flex h-44 flex-col justify-center font-mono text-caption-1-regular text-text-secondary"
         >
@@ -75,8 +74,7 @@ export function LandingSteps(): ReactElement {
           }
           description={formatMessage({
             id: "page.home.steps.packetsLand.description",
-            defaultMessage:
-              "Your gateways decode the traffic. Telemetry, position and nodeinfo packets are stored as they arrive.",
+            defaultMessage: "Telemetry, position and nodeinfo packets are stored as they arrive.",
           })}
           panelClass="h-44 overflow-hidden mask-b-from-72% p-0"
         >
@@ -94,7 +92,7 @@ export function LandingSteps(): ReactElement {
           }
           description={formatMessage({
             id: "page.home.steps.readBack.description",
-            defaultMessage: "Access your data in real time, process it, and enable alarms if needed.",
+            defaultMessage: "See your data in real time, process it and set alarms.",
           })}
           panelClass="flex h-44 flex-col justify-center gap-3"
           aria-hidden

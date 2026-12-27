@@ -1,4 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils";
 import { MapArc, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
 import type { MapClusterView } from "@mtt/ui/vendor/mapcn/map";
 import type { FeatureCollection, Point } from "geojson";
@@ -8,8 +9,9 @@ import { useMapColors } from "@/components/map/map-colors";
 import { deviceState, deviceTitle } from "@/features/device/model";
 import { ClusteredDeviceMap } from "@/features/device/ui/clustered-device-map";
 import { DeviceStatePin } from "@/features/device/ui/state-pin";
-import { snrStrength } from "../model";
+import { snrGrade } from "../model";
 import type { LinkPair } from "../model";
+import { SnrLegend } from "./snr-legend";
 
 type LinkNodeProps = { node: number };
 type Anchors = Map<number, [number, number]>;
@@ -21,7 +23,7 @@ const byText = (a: unknown, b: unknown) => {
 };
 
 /**
- * The positioned nodes that heard each other, and those links weighted by SNR. Nearby nodes merge
+ * The positioned nodes that heard each other, and those links coloured by signal. Nearby nodes merge
  * into counted bubbles and their links into one line per pair of places, thicker for more links;
  * links inside a bubble wait until it splits. A selected traceroute draws over it all.
  */
@@ -30,12 +32,15 @@ export function LinksMap({
   positions,
   byNode,
   route,
+  limit,
   className,
 }: {
   pairs: Array<LinkPair>;
   positions: Anchors;
   byNode: ReadonlyMap<number, DeviceRead>;
   route: Array<[number, number]> | null;
+  /** The lowest SNR this mesh decodes, which its links are graded against. */
+  limit: number;
   className: string;
 }): ReactElement {
   const colors = useMapColors();
@@ -103,8 +108,8 @@ export function LinksMap({
           : { id, from, to, links: 1, snr: pair.snr },
       );
     }
-    return [...merged.values()].map(({ snr, ...arc }) => ({ ...arc, strength: snrStrength(snr) }));
-  }, [drawable, positions, view]);
+    return [...merged.values()].map(({ snr, ...arc }) => ({ ...arc, grade: snrGrade(snr, limit) }));
+  }, [drawable, positions, view, limit]);
   // Each hop of the selection bows like its link underneath: same curvature, same endpoint order.
   const routeArcs = useMemo(
     () =>
@@ -124,21 +129,30 @@ export function LinksMap({
       zoom={11}
       onSettle={onSettle}
       stackDevices={stackDevices}
-      className={className}
+      className={cx("@container", className)}
       under={
         <MapArc
           id="mesh-links"
           data={arcs}
           curvature={LINK_CURVATURE}
           paint={{
-            "line-color": colors.accent,
+            "line-color": [
+              "match",
+              ["get", "grade"],
+              "good",
+              colors.signal.good,
+              "fair",
+              colors.signal.fair,
+              colors.signal.weak,
+            ],
             "line-width": ["interpolate", ["linear"], ["get", "links"], 1, 1.5, 12, 6],
-            "line-opacity": ["interpolate", ["linear"], ["get", "strength"], 0, 0.3, 1, 0.9],
+            "line-opacity": 0.85,
           }}
           interactive={false}
         />
       }
     >
+      {arcs.length ? <SnrLegend limit={limit} /> : null}
       {routeArcs.length ? (
         <>
           <MapArc

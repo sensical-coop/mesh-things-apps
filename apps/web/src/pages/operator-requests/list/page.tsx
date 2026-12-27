@@ -92,7 +92,7 @@ export function OperatorRequestsPage(): ReactElement {
         size: 190,
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
-            <div className="flex justify-end gap-2">
+            <div className="inline-flex gap-2">
               <Button
                 type="button"
                 size="xs"
@@ -121,7 +121,7 @@ export function OperatorRequestsPage(): ReactElement {
         title={formatMessage(CONSOLE_PAGES.operatorRequests.title)}
         description={formatMessage({
           id: "page.operatorRequests.panel.description",
-          defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
+          defaultMessage: "Operators can add other brokers as sources. Approving takes effect at once.",
         })}
         toolbar={
           <SegmentedFilter

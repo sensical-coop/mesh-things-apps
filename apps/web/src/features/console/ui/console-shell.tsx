@@ -40,8 +40,7 @@ export function ConsoleShell(): ReactElement {
           title={formatMessage({ id: "console.unreachable.title", defaultMessage: "The console couldn't load" })}
           description={formatMessage({
             id: "console.unreachable.description",
-            defaultMessage:
-              "Check your connection and try again. If it still fails, wait a few minutes: the server may be restarting.",
+            defaultMessage: "Check your connection and try again. The server may be restarting.",
           })}
         >
           <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={() => void me.refetch()}>

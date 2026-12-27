@@ -128,6 +128,31 @@ test("a column resized from the keyboard keeps its width, and its limits, in thi
   expect(col(2)).toBe("");
 });
 
+test("pinned row actions are as wide as their widest cell, and the column before them fills what is left", () => {
+  const buttons: Record<string, number> = { ten: 32, two: 72 };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function measure(this: Element) {
+    return { width: buttons[this.textContent] ?? 0 } as DOMRect;
+  });
+  render(
+    <DataTable
+      id="pinned"
+      data={readings}
+      columns={[
+        ...readingColumns.slice(0, 2),
+        {
+          id: "actions",
+          cell: ({ row }: { row: { id: string } }) => <b>{row.id}</b>,
+          meta: { pinned: true, fit: true },
+        },
+      ]}
+      getRowId={(row) => row.id}
+    />,
+  );
+  expect([col(0), col(1), col(2)]).toEqual(["150px", "", "102px"]);
+  expect(screen.getByRole("columnheader", { name: "Value" }).querySelector(":scope > span[aria-hidden]")).toBeNull();
+  vi.restoreAllMocks();
+});
+
 test("a dragged width is kept once the pointer is released", () => {
   const first = render(readingTable());
   const handle = screen.getByRole("columnheader", { name: "Name" }).querySelector(":scope > span[aria-hidden]")!;

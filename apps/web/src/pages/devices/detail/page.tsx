@@ -223,10 +223,10 @@ export function DeviceDetailPage(): ReactElement {
           {device.data ? (
             <>
               <StatsRangeBar
+                title={tabLabels.network}
                 description={formatMessage({
                   id: "page.devices.detail.network.scope",
-                  defaultMessage:
-                    "What this device sent over the radio, which nodes hear it and where it reported itself.",
+                  defaultMessage: "What it sent, who hears it and where it was.",
                 })}
               />
               <DeviceNetworkKpis device={device.data} />

@@ -157,12 +157,11 @@ export function PostprocessingDialog({
           ? formatMessage({
               id: "feature.postprocessing.dialog.editDescription",
               defaultMessage:
-                "Moving to another version keeps the bindings of inputs it still has, and the calibrations of steps that keep their name and algorithm.",
+                "Keeps the inputs both versions share, and the calibrations of steps with the same name and algorithm.",
             })
           : formatMessage({
               id: "feature.postprocessing.dialog.attachDescription",
-              defaultMessage:
-                'The outputs of this blueprint will appear as channels of this device. Then press "Start" and add calibrations if needed.',
+              defaultMessage: 'Its outputs become channels of this device. Once attached, press "Start".',
             })
       }
       onClose={onClose}
@@ -294,7 +293,7 @@ export function PostprocessingDialog({
               hint={formatMessage({
                 id: "feature.postprocessing.dialog.toleranceHint",
                 defaultMessage:
-                  "Maximum time difference between two inputs in different measurements for them to be combined. Blank: half the device's reading interval, or 30s.",
+                  "Maximum time between two inputs to combine them. Blank: half the device's reading interval, or 30s.",
               })}
               error={fieldErrors.tolerance_seconds}
             >

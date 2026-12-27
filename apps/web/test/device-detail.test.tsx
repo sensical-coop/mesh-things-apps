@@ -200,7 +200,7 @@ test("a device sending fields its mesh's protocol lacks offers the mesh owner a 
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await screen.findByRole("button", { name: "Change mesh protocol" })).toBeTruthy();
 });
 
@@ -208,7 +208,7 @@ test("a device on an older firmware than its mesh is told to update, with no mes
   serve(device({ protocol_mismatch: true, protocol: "2.8", firmware_protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/firmware uses Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
+  expect(await screen.findByText(/This device runs Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
 });
 
@@ -225,7 +225,7 @@ test("a viewer of someone else's public mesh cannot edit the device", async () =
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }), { mesh: OTHERS_MESH });
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await within(screen.getByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
@@ -360,7 +360,7 @@ async function saveRangeWithoutDetector() {
   await user.type(within(dialog).getByLabelText("Min"), "-10");
   await user.type(within(dialog).getByLabelText("Max"), "45");
   await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await within(dialog).findByText(/readings outside it will not raise an alarm/);
+  await within(dialog).findByText(/so it won't raise alarms/);
   return { user, dialog };
 }
 
@@ -645,6 +645,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
   expect(screen.getByText("1.5×")).toBeTruthy();
   expect(await screen.findByText("Heard by 1 node")).toBeTruthy();
   expect(await screen.findByText("Good, with Roof gateway")).toBeTruthy();
+  expect(screen.getByText("No gateway heard this device directly in this range.")).toBeTruthy();
   expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
   // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
   expect(screen.queryByText("Furthest neighbour")).toBeNull();

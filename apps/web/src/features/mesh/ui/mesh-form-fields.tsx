@@ -113,7 +113,7 @@ export function MeshFormFields({ mesh, form, errors, afterKey, source }: MeshFor
           })}
           hint={formatMessage({
             id: "feature.mesh.form.discoverGatewaysHint",
-            defaultMessage: "Gateways already discovered are not removed if you turn this off.",
+            defaultMessage: "Turning it off keeps the gateways already discovered.",
           })}
           defaultChecked={mesh?.discover_gateways ?? false}
           onCheckedChange={form.setDiscover}

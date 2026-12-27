@@ -45,7 +45,7 @@ export function NewAlarmDialog({ devices, onClose }: NewAlarmDialogProps): React
       title={formatMessage({ id: "feature.alarm.newDialog.title", defaultMessage: "New alarm" })}
       description={formatMessage({
         id: "feature.alarm.newDialog.description",
-        defaultMessage: "Watch one channel of a device, or the whole device for silence.",
+        defaultMessage: "Watch a channel, or a whole device for silence.",
       })}
       onClose={onClose}
     >
@@ -57,7 +57,7 @@ export function NewAlarmDialog({ devices, onClose }: NewAlarmDialogProps): React
             allowed.length < devices.length
               ? formatMessage({
                   id: "feature.alarm.newDialog.blockedHint",
-                  defaultMessage: "Blocked devices are left out: nothing is read from them.",
+                  defaultMessage: "Blocked devices aren't listed.",
                 })
               : undefined
           }

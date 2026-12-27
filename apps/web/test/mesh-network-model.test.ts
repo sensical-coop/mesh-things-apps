@@ -10,20 +10,39 @@ import {
   deviceNeighbours,
   expectedPerHour,
   fillHops,
+  gatewaySnr,
   fillSignalBuckets,
   newDevices,
   pairLinks,
   routeCoordinates,
+  snrGrade,
+  snrLimit,
+  snrReach,
   snrStrength,
   portnumLabel,
   receptionPoints,
+  stackedPackets,
   stackedTraffic,
+  statsTimeRange,
   tracerouteSummary,
   trafficSilences,
   trafficNodeLabel,
   weakestHop,
 } from "../src/features/mesh-network/model.ts";
 import { MESH_ID, meshStats } from "./fixtures-data.ts";
+
+test("figures span the range asked for, however little of it has data", () => {
+  const hourly_start = "2026-06-01T10:00:00Z";
+  assert.deepEqual(statsTimeRange({ range: "24h", hourly_start }), [
+    Date.parse(hourly_start),
+    Date.parse("2026-06-02T10:00:00Z"),
+  ]);
+  const generated_at = "2026-06-02T10:40:00Z";
+  assert.deepEqual(statsTimeRange({ range: "24h", hourly_start, generated_at }), [
+    Date.parse("2026-06-01T10:40:00Z"),
+    Date.parse(generated_at),
+  ]);
+});
 
 const kind = (name: string, receptions: number, points: Array<[string, number]>) => ({
   portnum: 1,
@@ -61,6 +80,61 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("stackedPackets fills the buckets a node was silent in with 0, from a first bucket off the grid", () => {
+  const { rows } = stackedPackets(
+    {
+      window: "6h",
+      ports: [
+        kind("POSITION_APP", 1, [["2026-10-01T18:00:00Z", 1]]),
+        kind("TELEMETRY_APP", 9, [["2026-10-01T05:00:00Z", 9]]),
+      ],
+    },
+    5,
+  );
+  assert.deepEqual(rows, [
+    { time: "2026-10-01T05:00:00Z", s0: 9, s1: 0 },
+    { time: "2026-10-01T06:00:00.000Z", s0: 0, s1: 0 },
+    { time: "2026-10-01T12:00:00.000Z", s0: 0, s1: 0 },
+    { time: "2026-10-01T18:00:00Z", s0: 0, s1: 1 },
+  ]);
+});
+
+test("gatewaySnr draws the gateways that heard a node directly the most, with a gap where they heard nothing", () => {
+  const gateway = (gateway_id: number, direct_packets: number, snr: Array<[string, number]>) => ({
+    gateway_id,
+    gateway_uuid: null,
+    packets: 100,
+    direct_packets,
+    snr_mean: null,
+    snr: snr.map(([hour, value]) => ({ time: `2026-10-01T${hour}:00:00Z`, value })),
+  });
+  const { series, rows, omitted } = gatewaySnr(
+    {
+      window: "1h",
+      gateways: [
+        gateway(1, 0, []),
+        gateway(2, 1, [["09", 3]]),
+        gateway(3, 2, [["02", -7.5]]),
+        gateway(4, 5, [
+          ["00", 0],
+          ["02", 6],
+        ]),
+      ],
+    },
+    2,
+  );
+  assert.deepEqual(series, [
+    { key: "g0", node: 4 },
+    { key: "g1", node: 3 },
+  ]);
+  assert.deepEqual(rows, [
+    { time: "2026-10-01T00:00:00.000Z", g0: 0, g1: null },
+    { time: "2026-10-01T01:00:00.000Z", g0: null, g1: null },
+    { time: "2026-10-01T02:00:00.000Z", g0: 6, g1: -7.5 },
+  ]);
+  assert.equal(omitted, 1);
 });
 
 test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {
@@ -267,10 +341,20 @@ test("deviceNeighbours keeps each direction's best SNR per neighbour, strongest 
   ]);
 });
 
-test("snrStrength clamps to the decodable range", () => {
-  assert.equal(snrStrength(-20), 0);
-  assert.equal(snrStrength(-2.5), 0.5);
-  assert.equal(snrStrength(15), 1);
+test("SNR is rated against the lowest the modem preset decodes", () => {
+  const longFast = snrLimit("LONG_FAST");
+  const shortFast = snrLimit("SHORT_FAST");
+  assert.deepEqual([longFast, shortFast, snrLimit(null), snrLimit("NEW_PRESET")], [-17.5, -7.5, -17.5, -17.5]);
+  // The same SNR is a good link on LongFast and barely decodes on ShortFast.
+  assert.deepEqual([snrGrade(-7.5, longFast), snrGrade(-7.5, shortFast)], ["good", "weak"]);
+  assert.deepEqual([snrGrade(-12.5, longFast), snrGrade(-12.6, longFast)], ["fair", "weak"]);
+  assert.deepEqual([snrStrength(-20, longFast), snrStrength(15, longFast)], [0, 1]);
+});
+
+test("an SNR axis keeps the good and weak lines in view", () => {
+  assert.deepEqual(snrReach([4, 6], -17.5), { min: -15, max: 10 });
+  assert.deepEqual(snrReach([-19], -17.5), { min: -20, max: -5 });
+  assert.deepEqual(snrReach([], -10), { min: -10, max: 5 });
 });
 
 function traceroute(overrides: Partial<Traceroute>): Traceroute {

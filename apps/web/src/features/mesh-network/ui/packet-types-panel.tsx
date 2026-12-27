@@ -21,7 +21,7 @@ export function PacketTypesPanel({
       title={title}
       description={formatMessage({
         id: "page.meshes.detail.network.types.description",
-        defaultMessage: "Share of all receptions, by Meshtastic port.",
+        defaultMessage: "Share of receptions, by Meshtastic port.",
       })}
     >
       <ShareDonut

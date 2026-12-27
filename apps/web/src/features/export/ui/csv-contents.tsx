@@ -50,7 +50,7 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
       text: formatMessage(
         {
           id: "feature.export.contents.kept",
-          defaultMessage: "The file is kept for {hours} hours. You can request it again for {days} days.",
+          defaultMessage: "Kept for {hours} hours. You can request it again for {days} days.",
         },
         { hours: EXPORT_FILE_HOURS, days: EXPORT_HISTORY_DAYS },
       ),
@@ -103,7 +103,7 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
         {formatMessage({
           id: "feature.export.contents.description",
           defaultMessage:
-            "A folder for each day with readings (UTC), with a CSV per kind of measurement. Each row is one device at one time. channels.csv gives the name and unit of every column.",
+            "A folder per day (UTC), with a CSV per kind of measurement. channels.csv gives each column's name and unit.",
         })}
       </p>
       <ul className="flex flex-col gap-2 border-t border-separator-border pt-4 text-caption-1-regular text-text-secondary">

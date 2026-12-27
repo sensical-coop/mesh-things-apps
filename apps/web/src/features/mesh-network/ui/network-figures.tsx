@@ -9,7 +9,7 @@ import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { activitySilences, CHANNEL_UTILIZATION, fillHops, fillSignalBuckets, silentHours } from "../model";
+import { activitySilences, CHANNEL_UTILIZATION, fillHops, silentHours, statsTimeRange } from "../model";
 import { useMeshStatFigures } from "../use-mesh-stat-figures";
 import { useSilenceNote } from "../use-silence-note";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
@@ -17,11 +17,8 @@ import { GatewaysFrame } from "./gateways-frame";
 import { HistogramPanel } from "./histogram-panel";
 import type { HistogramColumn } from "./histogram-panel";
 import { PacketTypesPanel } from "./packet-types-panel";
+import { SignalPanel } from "./signal-panel";
 import { TrafficTypesChart } from "./traffic-types-chart";
-
-// The API's signal bucket sizes (`SIGNAL_STEPS` in the backend's mesh_stats).
-const SNR_STEP = 2.5;
-const RSSI_STEP = 10;
 
 export function NetworkFigures({
   stats,
@@ -32,7 +29,7 @@ export function NetworkFigures({
   byUuid: Map<string, DeviceRead>;
   newNodes: number;
 }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { summary } = stats;
   const figures = useMeshStatFigures(summary);
@@ -45,7 +42,7 @@ export function NetworkFigures({
           {
             id: "page.meshes.detail.network.silence.meshSummary",
             defaultMessage:
-              "{hours, plural, one {# hour} other {# hours}} with nothing from this mesh's gateways while the server was receiving from other meshes: check the gateways and their connection.",
+              "{hours, plural, one {# hour} other {# hours}} with nothing from this mesh while others kept arriving: check its gateways and their connection.",
           },
           { hours: silent.mesh },
         )
@@ -55,7 +52,7 @@ export function NetworkFigures({
           {
             id: "page.meshes.detail.network.silence.unknownSummary",
             defaultMessage:
-              "{hours, plural, one {# hour} other {# hours}} with nothing from any mesh: either this mesh or the server was down.",
+              "{hours, plural, one {# hour} other {# hours}} with nothing from any mesh: this one or the server was down.",
           },
           { hours: silent.unknown },
         )
@@ -85,23 +82,6 @@ export function NetworkFigures({
             ),
     value: row.packets,
   }));
-  // A bucket is its lower bound; the tick shows it, the label names the whole step.
-  const signalColumns = (
-    buckets: MeshStatsResponse["signal"]["snr"],
-    step: number,
-    unit: string,
-  ): Array<HistogramColumn> =>
-    fillSignalBuckets(buckets, step).map((row) => ({
-      key: String(row.bucket),
-      tick: formatNumber(row.bucket),
-      label: formatMessage(
-        { id: "page.meshes.detail.network.signal.range", defaultMessage: "{from} to {to} {unit}" },
-        { from: formatNumber(row.bucket), to: formatNumber(row.bucket + step), unit },
-      ),
-      value: row.receptions,
-    }));
-  const signalValue = formatMessage({ id: "page.meshes.detail.network.signal.value", defaultMessage: "Receptions" });
-
   if (summary.receptions === 0) {
     return (
       <StatusCopy>
@@ -176,13 +156,14 @@ export function NetworkFigures({
             description={formatMessage(
               {
                 id: "page.meshes.detail.network.activityChartHint",
-                defaultMessage: "Nodes that sent at least one packet, per {window}",
+                defaultMessage: "Nodes that sent a packet, per {window}.",
               },
               { window: stats.activity_window },
             )}
           >
             <SeriesPlot
               points={stats.activity.nodes}
+              timeRange={statsTimeRange(stats)}
               seriesLabel={formatMessage({
                 id: "page.meshes.detail.network.activityChart",
                 defaultMessage: "Active nodes",
@@ -202,11 +183,12 @@ export function NetworkFigures({
               })}
               description={formatMessage({
                 id: "page.meshes.detail.network.utilizationChartHint",
-                defaultMessage: "Mean Ch. Util across nodes that report it.",
+                defaultMessage: "Mean of the nodes that report it.",
               })}
             >
               <SeriesPlot
                 points={utilization.points}
+                timeRange={statsTimeRange(stats)}
                 seriesLabel={formatMessage({
                   id: "page.meshes.detail.network.utilizationChart",
                   defaultMessage: "Channel utilization (%)",
@@ -233,34 +215,17 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
         description={hourly}
       >
-        <div className="grid gap-3 @4xl/page:grid-cols-3">
+        <div className="grid gap-3 @4xl/page:grid-cols-2">
           <HistogramPanel
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
             hint={formatMessage({
               id: "page.meshes.detail.network.hops.description",
-              defaultMessage: "Hops per packet until a gateway saw it; 0 is direct.",
+              defaultMessage: "Hops to reach a gateway; 0 is direct.",
             })}
             valueLabel={formatMessage({ id: "page.meshes.detail.network.hops.value", defaultMessage: "Packets" })}
             columns={hopColumns}
           />
-          <HistogramPanel
-            title={formatMessage({ id: "page.meshes.detail.network.snr.title", defaultMessage: "SNR" })}
-            hint={formatMessage({
-              id: "page.meshes.detail.network.snr.description",
-              defaultMessage: "Receptions heard over the air (every 2.5 dB).",
-            })}
-            valueLabel={signalValue}
-            columns={signalColumns(stats.signal.snr, SNR_STEP, "dB")}
-          />
-          <HistogramPanel
-            title={formatMessage({ id: "page.meshes.detail.network.rssi.title", defaultMessage: "RSSI" })}
-            hint={formatMessage({
-              id: "page.meshes.detail.network.rssi.description",
-              defaultMessage: "Receptions heard over the air (every 10 dBm).",
-            })}
-            valueLabel={signalValue}
-            columns={signalColumns(stats.signal.rssi, RSSI_STEP, "dBm")}
-          />
+          <SignalPanel signal={stats.signal} />
         </div>
         <GatewaysFrame stats={stats} byUuid={byUuid} />
       </StatsSection>

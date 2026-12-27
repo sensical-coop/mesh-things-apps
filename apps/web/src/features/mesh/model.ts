@@ -84,7 +84,8 @@ export type MeshAttention = {
   longSilent: Array<DeviceRead>;
 };
 
-export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
+/** The modem preset most of the devices that report one are on, or null without a clear majority. */
+export function usualModemPreset(devices: Array<DeviceRead>): string | null {
   const presets = new Map<string, number>();
   for (const { modem_preset: preset } of devices) {
     if (preset) {
@@ -93,7 +94,11 @@ export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAtte
   }
   const ranked = [...presets].sort((a, b) => b[1] - a[1]);
   // A tie has no majority to stray from.
-  const usualPreset = ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
+  return ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
+}
+
+export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
+  const usualPreset = usualModemPreset(devices);
   const silent = devices
     .filter((device) => deviceState(device, now) === "silent")
     .sort((a, b) => deviceHeardAt(b) - deviceHeardAt(a));
@@ -228,7 +233,7 @@ export const MESH_STATUSES: Record<
     title: defineMessage({
       id: "feature.mesh.status.scheduledForDeletionTitle",
       defaultMessage:
-        "Its terms lapsed, so it stopped storing data, and its readings will be deleted unless the terms are renewed.",
+        "Its terms lapsed, so it stores no data. Its readings will be deleted unless the terms are renewed.",
     }),
   },
   sourcePaused: {
@@ -236,7 +241,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
     title: defineMessage({
       id: "feature.mesh.status.sourcePausedTitle",
-      defaultMessage: "Its source's terms lapsed, so nothing is bridged in until the source is renewed.",
+      defaultMessage: "Its source's terms lapsed. Nothing arrives until they're renewed.",
     }),
   },
   sourceDisconnected: {
@@ -244,7 +249,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.sourceDisconnected", defaultMessage: "Source disconnected" }),
     title: defineMessage({
       id: "feature.mesh.status.sourceDisconnectedTitle",
-      defaultMessage: "Its source's bridge can't reach the remote broker, so no traffic arrives for now.",
+      defaultMessage: "Its source can't reach the remote broker, so no traffic arrives.",
     }),
   },
   termsChanged: {
@@ -252,8 +257,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
     title: defineMessage({
       id: "feature.mesh.status.termsChangedTitle",
-      defaultMessage:
-        "The mesh terms changed since they were accepted. Its owner can accept the new version from the mesh page.",
+      defaultMessage: "The mesh terms changed. The owner can accept them from the mesh page.",
     }),
   },
   renewSoon: {
@@ -261,7 +265,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
     title: defineMessage({
       id: "feature.mesh.status.renewSoonTitle",
-      defaultMessage: "Its terms lapse on {when}. Its owner can renew them from the mesh page to keep storing data.",
+      defaultMessage: "Its terms lapse on {when}. The owner can renew them from the mesh page.",
     }),
   },
   termsNotAccepted: {
@@ -269,8 +273,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
     title: defineMessage({
       id: "feature.mesh.status.termsNotAcceptedTitle",
-      defaultMessage:
-        "Still storing data. No terms are on record for this mesh; its owner can accept them from the mesh page.",
+      defaultMessage: "Still storing data, with no terms on record. The owner can accept them from the mesh page.",
     }),
   },
   sourceUnknown: {

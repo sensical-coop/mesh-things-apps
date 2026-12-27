@@ -33,12 +33,11 @@ export function RotateApiKeyDialog({ onClose }: { onClose: () => void }): ReactE
         apiKey
           ? formatMessage({
               id: "feature.auth.rotateKey.shownDescription",
-              defaultMessage: "Copy it now and keep it somewhere safe: it isn't shown again.",
+              defaultMessage: "Copy it now: it isn't shown again.",
             })
           : formatMessage({
               id: "feature.auth.rotateKey.description",
-              defaultMessage:
-                "Any service using your current key will stop working until you update it with the new key.",
+              defaultMessage: "Services using the current key stop working until you give them the new one.",
             })
       }
       onClose={close}

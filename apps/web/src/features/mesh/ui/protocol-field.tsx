@@ -52,7 +52,7 @@ export function ProtocolField({
       label={formatMessage({ id: "feature.mesh.protocolField.label", defaultMessage: "Meshtastic protocol" })}
       hint={formatMessage({
         id: "feature.mesh.protocolField.hint",
-        defaultMessage: "The firmware version for the devices in this mesh.",
+        defaultMessage: "The firmware version of its devices.",
       })}
       error={error}
     >

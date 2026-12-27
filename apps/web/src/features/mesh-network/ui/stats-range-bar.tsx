@@ -5,7 +5,8 @@ import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
 import { useStatsRange } from "../use-stats-range";
 
-export function StatsRangeBar({ description }: { description: string }): ReactElement {
+/** Opens a tab whose figures follow the range picker. */
+export function StatsRangeBar({ title, description }: { title: string; description: string }): ReactElement {
   const { formatMessage } = useIntl();
   const [range, setRange] = useStatsRange();
   const labels: Record<MeshStatsRange, string> = {
@@ -16,7 +17,10 @@ export function StatsRangeBar({ description }: { description: string }): ReactEl
   };
   return (
     <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
-      <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-title-3-semibold text-text-primary">{title}</h2>
+        <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
+      </div>
       <ToolbarSelect
         className="shrink-0"
         label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}

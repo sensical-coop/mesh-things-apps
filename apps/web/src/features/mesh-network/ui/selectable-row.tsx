@@ -24,7 +24,7 @@ export function SelectableRow({
         aria-pressed={active}
         onClick={onClick}
         className={cx(
-          "flex w-full min-w-0 flex-col gap-1.5 rounded-lg border-s-2 border-transparent px-3 py-2.5 text-left outline-hidden transition-colors",
+          "flex min-w-0 flex-1 flex-col gap-1.5 rounded-lg border-s-2 border-transparent px-3 py-2.5 text-left outline-hidden transition-colors",
           "hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           active && "border-route bg-background-secondary-default",
         )}
