@@ -12,6 +12,7 @@ import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { deviceNeighbours, LINK_WINDOWS, nodePositions, pairLinks, routeCoordinates } from "../model";
 import { useDeviceLinksQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
+import { useSnrLimit } from "../use-snr-limit";
 import { useStatsRange } from "../use-stats-range";
 import { LinksMap } from "./links-map";
 import { NeighbourList } from "./neighbour-list";
@@ -28,6 +29,7 @@ export function DeviceLinksFrame({
   onSetLocation?: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
+  const limit = useSnrLimit(device);
   const [range] = useStatsRange();
   const [selected, setSelected] = useState<number | null>(null);
   const links = useDeviceLinksQuery(device, range);
@@ -42,32 +44,11 @@ export function DeviceLinksFrame({
   const mappable = located && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
   const locate = !located && neighbours.length > 0;
   const route = selected == null ? null : routeCoordinates([device.node_id, selected], positions);
-  const description = [
-    formatMessage({
-      id: "page.devices.detail.links.description",
-      defaultMessage: "Nodes this device heard (↓) and nodes that heard it (↑), with the best SNR each way.",
-    }),
-    LINK_WINDOWS[range] !== range
-      ? formatMessage({
-          id: "page.devices.detail.links.daily",
-          defaultMessage: "Links are kept by the day, so this covers the last 24 hours.",
-        })
-      : null,
-    mappable
-      ? formatMessage({
-          id: "page.devices.detail.links.selectHint",
-          defaultMessage: "Select one to draw it on the map.",
-        })
-      : null,
-    locate
-      ? formatMessage({
-          id: "page.devices.detail.links.locate",
-          defaultMessage: "Give this device a location to see its links on a map and how far they reach.",
-        })
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // Links are kept by the day, so a shorter range than that still shows a whole one.
+  const description =
+    LINK_WINDOWS[range] === range
+      ? undefined
+      : formatMessage({ id: "page.devices.detail.links.daily", defaultMessage: "Covers the last 24 hours." });
 
   return (
     <PanelFrame
@@ -93,11 +74,19 @@ export function DeviceLinksFrame({
       {neighbours.length ? (
         <div className={cx("grid grid-cols-1 gap-4", mappable && "@3xl:grid-cols-[minmax(0,1fr)_24rem]")}>
           {mappable ? (
-            <LinksMap pairs={pairs} positions={positions} byNode={byNode} route={route} className="h-128" />
+            <LinksMap
+              pairs={pairs}
+              positions={positions}
+              byNode={byNode}
+              route={route}
+              limit={limit}
+              className="h-128"
+            />
           ) : null}
           <div className={cx("-mx-3.5 min-h-0 overflow-y-auto px-3.5", mappable && "max-h-128")}>
             <NeighbourList
               neighbours={neighbours}
+              limit={limit}
               selected={selected}
               onSelect={(node) => setSelected((current) => (current === node ? null : node))}
               nodeName={nodeName}

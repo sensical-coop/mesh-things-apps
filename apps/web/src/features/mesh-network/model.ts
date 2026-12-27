@@ -372,17 +372,59 @@ export function deviceNeighbours(links: Array<RfLink>, node: number): Array<Neig
   return [...byNode.values()].sort((x, y) => strongest(y) - strongest(x));
 }
 
-/** 0 for a link at the edge of decoding (-15 dB) to 1 for a strong one (+10 dB). */
-export function snrStrength(snr: number): number {
-  return Math.min(1, Math.max(0, (snr + 15) / 25));
+/** The LoRa spreading factor of each Meshtastic modem preset, as the firmware sets it. */
+const SPREADING_FACTOR: Record<string, number> = {
+  VERY_LONG_SLOW: 12,
+  LONG_SLOW: 12,
+  LONG_MODERATE: 11,
+  LONG_FAST: 11,
+  LONG_TURBO: 11,
+  MEDIUM_SLOW: 10,
+  MEDIUM_FAST: 9,
+  MEDIUM_TURBO: 9,
+  SHORT_SLOW: 8,
+  SHORT_FAST: 7,
+  SHORT_TURBO: 7,
+  LITE_SLOW: 10,
+  LITE_FAST: 9,
+  NARROW_SLOW: 8,
+  NARROW_FAST: 7,
+  TINY_SLOW: 8,
+  TINY_FAST: 7,
+};
+
+/**
+ * The lowest SNR in dB a preset still decodes: -7.5 at SF7 and 2.5 less per step, as Semtech gives it.
+ * An unknown preset counts as LongFast, the firmware's default.
+ */
+export function snrLimit(preset: string | null): number {
+  return -7.5 - 2.5 * ((SPREADING_FACTOR[preset ?? ""] ?? SPREADING_FACTOR.LONG_FAST!) - 7);
 }
 
-type SnrGrade = "good" | "fair" | "weak";
+/** The SNR a good link starts at and the one a weak link stays below: 10 dB over the limit is the usual LoRa margin. */
+export function snrBands(limit: number): { good: number; weak: number } {
+  return { good: limit + 10, weak: limit + 5 };
+}
 
-/** A hop's SNR in words: the bottom third of `snrStrength` is weak, the top third good. */
-export function snrGrade(snr: number): SnrGrade {
-  const strength = snrStrength(snr);
-  return strength < 1 / 3 ? "weak" : strength < 2 / 3 ? "fair" : "good";
+/** 0 for a link at the edge of decoding to 1 for a strong one (+10 dB). */
+export function snrStrength(snr: number, limit: number): number {
+  return Math.min(1, Math.max(0, (snr - limit) / (10 - limit)));
+}
+
+export type SnrGrade = "good" | "fair" | "weak";
+
+export function snrGrade(snr: number, limit: number): SnrGrade {
+  const { good, weak } = snrBands(limit);
+  return snr >= good ? "good" : snr < weak ? "weak" : "fair";
+}
+
+/** Where an SNR axis runs, in steps of 5 dB: over the values, with both bands' lines always in view. */
+export function snrReach(values: Array<number>, limit: number): { min: number; max: number } {
+  const { good, weak } = snrBands(limit);
+  return {
+    min: 5 * Math.floor((Math.min(weak, ...values) - 1) / 5),
+    max: 5 * Math.ceil((Math.max(good, ...values) + 1) / 5),
+  };
 }
 
 /** Packets per hour a device owes: one per interval of each variant it reports. Null when an interval is unknown. */

@@ -15,6 +15,9 @@ import {
   newDevices,
   pairLinks,
   routeCoordinates,
+  snrGrade,
+  snrLimit,
+  snrReach,
   snrStrength,
   portnumLabel,
   receptionPoints,
@@ -324,10 +327,20 @@ test("deviceNeighbours keeps each direction's best SNR per neighbour, strongest 
   ]);
 });
 
-test("snrStrength clamps to the decodable range", () => {
-  assert.equal(snrStrength(-20), 0);
-  assert.equal(snrStrength(-2.5), 0.5);
-  assert.equal(snrStrength(15), 1);
+test("SNR is rated against the lowest the modem preset decodes", () => {
+  const longFast = snrLimit("LONG_FAST");
+  const shortFast = snrLimit("SHORT_FAST");
+  assert.deepEqual([longFast, shortFast, snrLimit(null), snrLimit("NEW_PRESET")], [-17.5, -7.5, -17.5, -17.5]);
+  // The same SNR is a good link on LongFast and barely decodes on ShortFast.
+  assert.deepEqual([snrGrade(-7.5, longFast), snrGrade(-7.5, shortFast)], ["good", "weak"]);
+  assert.deepEqual([snrGrade(-12.5, longFast), snrGrade(-12.6, longFast)], ["fair", "weak"]);
+  assert.deepEqual([snrStrength(-20, longFast), snrStrength(15, longFast)], [0, 1]);
+});
+
+test("an SNR axis keeps the good and weak lines in view", () => {
+  assert.deepEqual(snrReach([4, 6], -17.5), { min: -15, max: 10 });
+  assert.deepEqual(snrReach([-19], -17.5), { min: -20, max: -5 });
+  assert.deepEqual(snrReach([], -10), { min: -10, max: 5 });
 });
 
 function traceroute(overrides: Partial<Traceroute>): Traceroute {

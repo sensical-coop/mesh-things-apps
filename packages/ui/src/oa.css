@@ -139,6 +139,7 @@
   /* Solid status fills, in both themes: the status text colours are too dark to fill with in light. */
   --color-status-lime-fill: var(--color-lime-500);
   --color-status-orange-fill: var(--color-orange-400);
+  --color-status-rose-fill: var(--color-rose-500);
 
   /* Table header band: hairlines below and between columns, as inset shadows so they never detach. */
   --shadow-table-head: inset 0 -1px 0 var(--color-separator-border), inset -1px 0 0 var(--color-separator-border);

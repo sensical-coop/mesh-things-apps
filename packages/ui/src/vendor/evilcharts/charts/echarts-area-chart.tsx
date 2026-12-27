@@ -252,6 +252,8 @@ export interface XAxisProps {
 /** Presence shows the x-axis category labels. Renders nothing. */
 const XAxis: FC<XAxisProps> = () => null;
 
+type ReferenceLine = number | { value: number; label: string }; // the label replaces the formatted value
+
 export interface YAxisProps {
   dataKey?: string; // reserved for parity with the Recharts twin
   tickFormatter?: (value: number, index: number) => string; // formats y tick labels
@@ -260,7 +262,7 @@ export interface YAxisProps {
   scale?: boolean; // fits the axis to the data instead of anchoring it at zero
   min?: number; // where the axis starts, over what the data asks for
   max?: number; // where it ends
-  referenceLines?: number[]; // dashed horizontal lines at these values, when the axis reaches them
+  referenceLines?: ReferenceLine[]; // dashed horizontal lines at these values, when the axis reaches them
 }
 
 /** Presence shows the y value axis. Renders nothing. */
@@ -328,7 +330,7 @@ type YAxisSlot = {
   scale: boolean;
   min?: number;
   max?: number;
-  referenceLines?: number[];
+  referenceLines?: ReferenceLine[];
 };
 type TooltipSlot = {
   present: boolean;
@@ -2003,10 +2005,12 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
             position: "insideEndTop",
             color: foreground,
             fontSize: 10,
-            formatter: ({ value }) =>
-              yAxisSlot.tickFormatter ? yAxisSlot.tickFormatter(Number(value), 0) : String(value),
+            formatter: ({ name, value }) =>
+              name || (yAxisSlot.tickFormatter ? yAxisSlot.tickFormatter(Number(value), 0) : String(value)),
           },
-          data: referenceLines.map((value) => ({ yAxis: value })),
+          data: referenceLines.map((line) =>
+            typeof line === "number" ? { yAxis: line } : { yAxis: line.value, name: line.label },
+          ),
         },
       });
     }

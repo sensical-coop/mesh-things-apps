@@ -1,5 +1,6 @@
 import type { RfLink } from "@mtt/contracts";
-import { RiArrowDownLine, RiArrowRightUpLine, RiArrowUpLine } from "@remixicon/react";
+import { cx } from "@mtt/ui/utils";
+import { RiArrowRightUpLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { IconTooltip } from "@/components/icon-tooltip";
@@ -10,19 +11,23 @@ import { routes } from "@/router";
 import type { Neighbour } from "../model";
 import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
+import { SnrLevel } from "./snr-level";
 
 /**
- * A device's neighbours: name and age, then the SNR each way under them; picking one draws the link on the map.
- * A column no neighbour fills (a client that hears nobody, links all from direct receptions) is left out.
+ * A device's neighbours, with one column of signal per direction: the two ways of a link are separate measurements.
+ * Picking one draws the link on the map. A direction no neighbour fills (links all from direct receptions) is left out.
  */
 export function NeighbourList({
   neighbours,
+  limit,
   selected,
   onSelect,
   nodeName,
   deviceUuid,
 }: {
   neighbours: Array<Neighbour>;
+  /** The lowest SNR this mesh decodes, which the signals are graded against. */
+  limit: number;
   selected: number | null;
   onSelect: (node: number) => void;
   nodeName: (node: number) => string;
@@ -39,68 +44,85 @@ export function NeighbourList({
     }),
     direct: formatMessage({ id: "page.devices.detail.links.source.direct", defaultMessage: "Direct reception" }),
   };
-  const hearsLabel = formatMessage({ id: "page.devices.detail.links.hears", defaultMessage: "Heard by this device" });
-  const heardByLabel = formatMessage({ id: "page.devices.detail.links.heardBy", defaultMessage: "Heard this device" });
-  const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const snr = (value: number | null) => (value == null ? dash : radio.snrDb(value));
-  const showHears = neighbours.some((n) => n.hears != null);
-  const showHeardBy = neighbours.some((n) => n.heardBy != null);
-  const showDistance = neighbours.some((n) => n.distanceKm != null);
+  const directions = [
+    {
+      way: "heardBy" as const,
+      label: formatMessage({ id: "page.devices.detail.links.heardBy", defaultMessage: "Hears this device" }),
+    },
+    {
+      way: "hears" as const,
+      label: formatMessage({ id: "page.devices.detail.links.hears", defaultMessage: "This device hears it" }),
+    },
+  ].filter(({ way }) => neighbours.some((n) => n[way] != null));
   const showSources = new Set(neighbours.map((n) => n.sources.join())).size > 1;
+  const both = directions.length > 1;
+  const columns = cx("grid gap-x-4 gap-y-2", both ? "grid-cols-2 @xl:grid-cols-3" : "@xl:grid-cols-2");
 
   const openLabel = (node: number) =>
     formatMessage({ id: "page.devices.detail.links.open", defaultMessage: "Open {name}" }, { name: nodeName(node) });
 
   return (
-    <ul className="oa-arrive flex flex-col gap-1">
-      {neighbours.map((n) => (
-        <SelectableRow
-          key={n.node}
-          active={selected === n.node}
-          onClick={() => onSelect(n.node)}
-          action={
-            deviceUuid(n.node) ? (
-              <IconTooltip label={openLabel(n.node)}>
-                <RouterButtonLink
-                  to={routes.device}
-                  params={{ deviceUuid: deviceUuid(n.node)! }}
-                  search={{ tab: "network" satisfies DeviceTab }}
-                  size="xs"
-                  variant="secondary"
-                  iconOnly
-                  leadingIcon={RiArrowRightUpLine}
-                  aria-label={openLabel(n.node)}
-                />
-              </IconTooltip>
-            ) : null
-          }
-        >
-          <span className="flex items-baseline justify-between gap-3">
-            <span className="min-w-0 truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
-            <RelativeTime iso={n.lastSeen} className="shrink-0 text-caption-1-regular text-text-tertiary" />
-          </span>
-          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-caption-1-regular text-text-secondary tabular-nums">
-            {showHears ? (
-              <span className="flex w-16 shrink-0 items-center gap-0.5" title={hearsLabel}>
-                <RiArrowDownLine className="size-3.5 text-foreground-icon-tertiary" aria-label={hearsLabel} />
-                {snr(n.hears)}
+    <div className="@container flex flex-col gap-1">
+      {/* Each value repeats its direction for a screen reader; pe-9 is the room of the link beside each row. */}
+      <div className="pe-9" aria-hidden>
+        <div className={cx(columns, "pe-3 text-caption-1-medium text-text-tertiary")}>
+          <span className="hidden @xl:block" />
+          {directions.map(({ way, label }) => (
+            <span key={way}>{label}</span>
+          ))}
+        </div>
+      </div>
+      <ul className="oa-arrive flex flex-col gap-1">
+        {neighbours.map((n) => (
+          <SelectableRow
+            key={n.node}
+            active={selected === n.node}
+            onClick={() => onSelect(n.node)}
+            action={
+              deviceUuid(n.node) ? (
+                <IconTooltip label={openLabel(n.node)}>
+                  <RouterButtonLink
+                    to={routes.device}
+                    params={{ deviceUuid: deviceUuid(n.node)! }}
+                    search={{ tab: "network" satisfies DeviceTab }}
+                    size="xs"
+                    variant="secondary"
+                    iconOnly
+                    leadingIcon={RiArrowRightUpLine}
+                    aria-label={openLabel(n.node)}
+                  />
+                </IconTooltip>
+              ) : (
+                <span className="w-8 shrink-0" />
+              )
+            }
+          >
+            <span className={cx(columns, "items-center")}>
+              <span className="col-span-full flex min-w-0 flex-col gap-0.5 @xl:col-span-1">
+                <span className="truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
+                <span className="flex flex-wrap gap-x-1.5 text-caption-1-regular text-text-tertiary tabular-nums">
+                  {n.distanceKm == null ? null : (
+                    <>
+                      <span>{radio.km(n.distanceKm)}</span>
+                      <span aria-hidden>·</span>
+                    </>
+                  )}
+                  {showSources ? (
+                    <>
+                      <span>{n.sources.map((source) => sourceLabel[source]).join(", ")}</span>
+                      <span aria-hidden>·</span>
+                    </>
+                  ) : null}
+                  <RelativeTime iso={n.lastSeen} />
+                </span>
               </span>
-            ) : null}
-            {showHeardBy ? (
-              <span className="flex w-16 shrink-0 items-center gap-0.5" title={heardByLabel}>
-                <RiArrowUpLine className="size-3.5 text-foreground-icon-tertiary" aria-label={heardByLabel} />
-                {snr(n.heardBy)}
-              </span>
-            ) : null}
-            {showDistance ? (
-              <span className="w-14 shrink-0">{n.distanceKm == null ? dash : radio.km(n.distanceKm)}</span>
-            ) : null}
-            {showSources ? (
-              <span className="text-text-tertiary">{n.sources.map((source) => sourceLabel[source]).join(" · ")}</span>
-            ) : null}
-          </span>
-        </SelectableRow>
-      ))}
-    </ul>
+              {directions.map(({ way, label }) => (
+                <SnrLevel key={way} label={label} snr={n[way]} limit={limit} />
+              ))}
+            </span>
+          </SelectableRow>
+        ))}
+      </ul>
+    </div>
   );
 }

@@ -112,7 +112,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         />
       </PanelFrame>
       <div className="@4xl/page:col-span-3">
-        <GatewaySnrPanel traffic={data} />
+        <GatewaySnrPanel device={device} traffic={data} />
       </div>
     </div>
   );

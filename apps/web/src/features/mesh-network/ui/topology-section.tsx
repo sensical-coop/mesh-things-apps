@@ -9,7 +9,8 @@ import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
-import { hullAreaKm2, nodePositions, pairLinks } from "../model";
+import { usualModemPreset } from "@/features/mesh/model";
+import { hullAreaKm2, nodePositions, pairLinks, snrLimit } from "../model";
 import { useMeshLinksQuery, useMeshStatsQuery, useMeshTraceroutesQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
 import { useStatsRange } from "../use-stats-range";
@@ -44,6 +45,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   const positions = useMemo(() => nodePositions(devices), [devices]);
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const nodeName = useNodeName(byNode);
+  const limit = snrLimit(usualModemPreset(devices));
   const { selected, selectedLink, chosen, highlighted, route, pickTrace, pickLink } = useTopologySelection(
     pairs,
     traceroutes.data,
@@ -77,6 +79,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
                 onSelect={pickTrace}
                 route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
                 nodeName={nodeName}
+                snrLimit={limit}
               />
             </div>
           ),
@@ -91,7 +94,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
                   defaultMessage: "Every link heard, longest first. Select one to draw it on the map or graph.",
                 })}
               </p>
-              <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} />
+              <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} limit={limit} />
             </div>
           ) : (
             <StatusCopy>
@@ -124,6 +127,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
       byNode={byNode}
       highlighted={highlighted}
       route={route}
+      limit={limit}
       className={className}
     />
   );
@@ -157,8 +161,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
                 })
               : formatMessage({
                   id: "page.meshes.detail.network.links.mapDescription",
-                  defaultMessage:
-                    "Who hears whom. Bubbles group nearby nodes; thicker lines bundle more links and brighter ones have a better SNR.",
+                  defaultMessage: "Who hears whom. Thicker lines bundle more links.",
                 })
           }
           action={

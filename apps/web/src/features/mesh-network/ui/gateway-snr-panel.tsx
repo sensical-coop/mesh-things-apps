@@ -1,4 +1,4 @@
-import type { NodeTrafficResponse } from "@mtt/contracts";
+import type { DeviceRead, NodeTrafficResponse } from "@mtt/contracts";
 import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import { useMemo } from "react";
@@ -10,12 +10,20 @@ import { StatusCopy } from "@/components/status-copy";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { timeSpanMs } from "@/lib/format";
-import { gatewaySnr } from "../model";
+import { gatewaySnr, snrBands, snrReach } from "../model";
 import { useNodeName } from "../use-node-name";
 import { useRadioFormat } from "../use-radio-format";
+import { useSnrGradeLabels } from "../use-snr-grade-labels";
+import { useSnrLimit } from "../use-snr-limit";
 
-/** How well each gateway hears a node over time, so a link that fades stands out from the rest. */
-export function GatewaySnrPanel({ traffic }: { traffic: NodeTrafficResponse }): ReactElement {
+/** How well each gateway hears a node over time, against what counts as a good and a weak signal on its mesh. */
+export function GatewaySnrPanel({
+  device,
+  traffic,
+}: {
+  device: DeviceRead;
+  traffic: NodeTrafficResponse;
+}): ReactElement {
   const { formatMessage } = useIntl();
   const { formatAxisTime, formatWhen } = useFormatters();
   const radio = useRadioFormat();
@@ -23,6 +31,13 @@ export function GatewaySnrPanel({ traffic }: { traffic: NodeTrafficResponse }): 
   const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
   const nodeName = useNodeName(byNode);
   const { series, rows, omitted } = useMemo(() => gatewaySnr(traffic, TOP_SERIES), [traffic]);
+  const limit = useSnrLimit(device);
+  const bands = snrBands(limit);
+  const labels = useSnrGradeLabels(limit);
+  const reach = snrReach(
+    rows.flatMap((row) => Object.values(row).filter((value) => typeof value === "number")),
+    limit,
+  );
   const title = formatMessage({ id: "page.devices.detail.traffic.snr", defaultMessage: "SNR by gateway" });
   const config: ChartConfig = Object.fromEntries(
     series.map(({ key, node }, index) => {
@@ -34,8 +49,7 @@ export function GatewaySnrPanel({ traffic }: { traffic: NodeTrafficResponse }): 
     formatMessage(
       {
         id: "page.devices.detail.traffic.snrHint",
-        defaultMessage:
-          "Mean SNR per {window} of the packets each gateway heard directly from this device. A gap means it heard none.",
+        defaultMessage: "Mean per {window} of the packets each gateway heard directly.",
       },
       { window: traffic.window },
     ),
@@ -79,7 +93,15 @@ export function GatewaySnrPanel({ traffic }: { traffic: NodeTrafficResponse }): 
         >
           <EChartsAreaChart.Grid />
           <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
-          <EChartsAreaChart.YAxis scale />
+          <EChartsAreaChart.YAxis
+            scale
+            min={reach.min}
+            max={reach.max}
+            referenceLines={[
+              { value: bands.good, label: labels.good },
+              { value: bands.weak, label: labels.weak },
+            ]}
+          />
           <EChartsAreaChart.Tooltip labelFormatter={formatWhen} valueFormatter={radio.snrDb} />
           <EChartsAreaChart.Legend align="right" variant="horizontal-bar" hideable />
           {series.map(({ key }) => (
