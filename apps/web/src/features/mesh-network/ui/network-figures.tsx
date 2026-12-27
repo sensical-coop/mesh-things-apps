@@ -1,5 +1,4 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
@@ -10,8 +9,9 @@ import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { CHANNEL_UTILIZATION, fillHops, fillSignalBuckets } from "../model";
+import { activitySilences, CHANNEL_UTILIZATION, fillHops, fillSignalBuckets, silentHours } from "../model";
 import { useMeshStatFigures } from "../use-mesh-stat-figures";
+import { useSilenceNote } from "../use-silence-note";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
 import { GatewaysFrame } from "./gateways-frame";
 import { HistogramPanel } from "./histogram-panel";
@@ -37,6 +37,32 @@ export function NetworkFigures({
   const { summary } = stats;
   const figures = useMeshStatFigures(summary);
   const utilization = stats.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
+  const silenceNote = useSilenceNote(activitySilences(stats));
+  const silent = silentHours(stats.silences);
+  const silenceSummary = [
+    silent.mesh
+      ? formatMessage(
+          {
+            id: "page.meshes.detail.network.silence.meshSummary",
+            defaultMessage:
+              "{hours, plural, one {# hour} other {# hours}} with nothing from this mesh's gateways while the server was receiving from other meshes: check the gateways and their connection.",
+          },
+          { hours: silent.mesh },
+        )
+      : null,
+    silent.unknown
+      ? formatMessage(
+          {
+            id: "page.meshes.detail.network.silence.unknownSummary",
+            defaultMessage:
+              "{hours, plural, one {# hour} other {# hours}} with nothing from any mesh: either this mesh or the server was down.",
+          },
+          { hours: silent.unknown },
+        )
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
   const hourly = formatMessage(
     { id: "page.meshes.detail.network.hourlyNote", defaultMessage: "Counted per hour, from {start}." },
     { start: formatWhen(stats.hourly_start) },
@@ -82,7 +108,8 @@ export function NetworkFigures({
         {formatMessage({
           id: "page.meshes.detail.network.empty",
           defaultMessage: "No packets heard on this mesh in this range.",
-        })}
+        })}{" "}
+        {silenceSummary}
       </StatusCopy>
     );
   }
@@ -140,9 +167,10 @@ export function NetworkFigures({
       </div>
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}
+        description={silenceSummary}
       >
-        <TrafficTypesChart traffic={stats.traffic} windowMs={parseWindowMs(stats.window)} window={stats.window} />
-        <div className={cx("grid gap-3", utilization && "@4xl/page:grid-cols-2")}>
+        <div className="grid gap-3 @4xl/page:grid-cols-2">
+          <TrafficTypesChart stats={stats} />
           <PanelFrame
             title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
             description={formatMessage(
@@ -160,11 +188,14 @@ export function NetworkFigures({
                 defaultMessage: "Active nodes",
               })}
               windowMs={parseWindowMs(stats.activity_window)}
+              note={silenceNote}
+              className="h-64 w-full"
             />
           </PanelFrame>
           {/* Not drawn when no node reports device metrics; the utilization KPI already says so. */}
           {utilization ? (
             <PanelFrame
+              className="@4xl/page:col-span-2"
               title={formatMessage({
                 id: "page.meshes.detail.network.utilizationChart",
                 defaultMessage: "Channel utilization (%)",

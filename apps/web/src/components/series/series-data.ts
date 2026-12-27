@@ -25,11 +25,11 @@ export function seriesConfig(label: string, color: string): ChartConfig {
   return { value: { label, colors: { light: [color], dark: [color] } } };
 }
 
-/** The tooltip of a series chart: the time, then each value with its unit. */
-export function useSeriesTooltip(unit: string | null | undefined) {
+/** The tooltip of a series chart: the time and what `note` says of it, then each value with its unit. */
+export function useSeriesTooltip(unit: string | null | undefined, note?: (time: string) => string | null) {
   const { formatValue, formatWhen } = useFormatters();
   return {
-    labelFormatter: (value: string) => formatWhen(value),
+    labelFormatter: (value: string) => [formatWhen(value), note?.(value)].filter(Boolean).join(" · "),
     valueFormatter: (value: number) => `${formatValue(value)}${unit ? ` ${unit}` : ""}`,
   };
 }
