@@ -1,4 +1,4 @@
-import type { MeshTraffic } from "@mtt/contracts";
+import type { MeshStatsResponse } from "@mtt/contracts";
 import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import { useMemo } from "react";
@@ -8,24 +8,21 @@ import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "@/components/char
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import { usePortName } from "@/features/mesh-network/use-port-name";
+import { useSilenceNote } from "@/features/mesh-network/use-silence-note";
 import { useFormatters } from "@/hooks/use-formatters";
 import { timeSpanMs } from "@/lib/format";
-import { stackedTraffic } from "../model";
+import { stackedTraffic, trafficSilences } from "../model";
 
 /** Receptions over time, stacked by payload kind, so a peak shows what caused it. */
-export function TrafficTypesChart({
-  traffic,
-  windowMs,
-  window,
-}: {
-  traffic: Array<MeshTraffic>;
-  windowMs: number | null;
-  window: string;
-}): ReactElement {
+export function TrafficTypesChart({ stats }: { stats: MeshStatsResponse }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatAxisTime, formatValue, formatWhen } = useFormatters();
   const portName = usePortName();
-  const { series, rows } = useMemo(() => stackedTraffic(traffic, TOP_SERIES, windowMs), [traffic, windowMs]);
+  const { series, rows, causes } = useMemo(() => {
+    const stacked = stackedTraffic(stats, TOP_SERIES);
+    return { ...stacked, causes: trafficSilences(stacked, stats) };
+  }, [stats]);
+  const silenceNote = useSilenceNote(causes);
   const other = formatMessage({ id: "common.other", defaultMessage: "other" });
   const config: ChartConfig = Object.fromEntries(
     series.map(({ key, name }, index) => {
@@ -47,7 +44,7 @@ export function TrafficTypesChart({
           id: "page.meshes.detail.network.trafficChart.hint",
           defaultMessage: "Per {window}, by packet type.",
         },
-        { window },
+        { window: stats.window },
       )}
     >
       {rows.length < 2 ? (
@@ -72,7 +69,10 @@ export function TrafficTypesChart({
           <EChartsAreaChart.Grid />
           <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
           <EChartsAreaChart.YAxis />
-          <EChartsAreaChart.Tooltip labelFormatter={(value) => formatWhen(value)} valueFormatter={formatValue} />
+          <EChartsAreaChart.Tooltip
+            labelFormatter={(value) => [formatWhen(value), silenceNote(value)].filter(Boolean).join(" · ")}
+            valueFormatter={formatValue}
+          />
           <EChartsAreaChart.Legend align="right" variant="horizontal-bar" hideable />
           {series.map(({ key }) => (
             <EChartsAreaChart.Area key={key} dataKey={key} variant="solid" strokeVariant="solid" strokeWidth={1.5} />
