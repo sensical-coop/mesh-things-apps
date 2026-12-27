@@ -13,11 +13,11 @@ import { DataTable } from "@/components/data-table";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
-import { PanelFrame } from "@/components/panel-frame";
 import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { StatsSection } from "@/components/stats-section";
 import { alarmDetail, eventsRange } from "@/features/alarm/model";
 import type { DaySpan } from "@/features/alarm/model";
 import { useAlarmDaysQuery, useAlarmEventsQuery } from "@/features/alarm/queries";
@@ -196,8 +196,8 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
 
   return (
     <>
-      <PanelFrame
-        title={<h2>{formatMessage({ id: "page.alarms.list.calendar.title", defaultMessage: "Alarms per day" })}</h2>}
+      <StatsSection
+        title={formatMessage({ id: "page.alarms.list.calendar.title", defaultMessage: "Alarms per day" })}
         description={formatMessage({
           id: "page.alarms.list.calendar.description",
           defaultMessage: "In UTC days. Pick a day, or two for a range, to list its alarms below.",
@@ -232,7 +232,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
             }}
           />
         ) : null}
-      </PanelFrame>
+      </StatsSection>
       <ListFrame
         heading="h2"
         title={formatMessage({ id: "page.alarms.list.events.title", defaultMessage: "Alarm events" })}
