@@ -14,8 +14,10 @@ import { RowLink } from "@/components/row-link";
 import { limitsLabel } from "@/components/series/value-limits";
 import { SettingsButton } from "@/components/settings-button";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { StateLabel } from "@/components/state-label";
 import { configuredAlarms } from "@/features/alarm/model";
 import type { ConfiguredAlarm } from "@/features/alarm/model";
+import { AlarmChannelLabel } from "@/features/alarm/ui/alarm-channel-label";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
 import { useAlarmFilterSpecs } from "@/features/alarm/use-alarm-filter-specs";
 import type { AlarmFilterRow } from "@/features/alarm/use-alarm-filter-specs";
@@ -69,13 +71,25 @@ export function ConfiguredAlarms({ devices, watched }: ConfiguredAlarmsProps): R
     }),
     col.accessor("channelName", {
       header: formatMessage({ id: "page.alarms.list.columns.channel", defaultMessage: "Channel" }),
+      size: 220,
       meta: { icon: RiPulseLine },
+      cell: ({ row: { original } }) => (
+        <AlarmChannelLabel channel={original.watched?.measurement_type.channel ?? null} name={original.channelName} />
+      ),
     }),
     col.accessor((row) => row.detectors.map(detectorName).join(", "), {
       id: "detectors",
       header: formatMessage({ id: "page.alarms.list.columns.detectors", defaultMessage: "Detectors" }),
-      size: 260,
+      size: 300,
       meta: { icon: RiAlarmWarningLine },
+      // Grey, unlike in the history: here they are only turned on.
+      cell: ({ row: { original } }) => (
+        <span className="flex flex-wrap gap-1 @max-xl/table:justify-end">
+          {original.detectors.map((detector) => (
+            <StateLabel key={detector}>{detectorName(detector)}</StateLabel>
+          ))}
+        </span>
+      ),
     }),
     col.display({
       id: "range",

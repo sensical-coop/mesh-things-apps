@@ -22,6 +22,7 @@ import { StatsSection } from "@/components/stats-section";
 import { alarmDetail, eventsRange } from "@/features/alarm/model";
 import type { DaySpan } from "@/features/alarm/model";
 import { useAlarmDaysQuery, useAlarmEventsQuery } from "@/features/alarm/queries";
+import { AlarmChannelLabel } from "@/features/alarm/ui/alarm-channel-label";
 import { useAlarmFilterSpecs } from "@/features/alarm/use-alarm-filter-specs";
 import type { AlarmFilterRow } from "@/features/alarm/use-alarm-filter-specs";
 import { deviceTitle } from "@/features/device/model";
@@ -30,7 +31,6 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import { formatDays, formatWhenZoned } from "@/lib/format";
-import { channelIcon } from "@/lib/measurement";
 import { routes } from "@/router";
 
 type EventRow = AlarmFilterRow & { id: string; alarm: Alarm; unit: string };
@@ -152,12 +152,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
       size: 220,
       meta: { icon: RiPulseLine },
       cell: ({ row: { original } }) => (
-        <StateLabel
-          icon={original.alarm.channel ? channelIcon(original.alarm.channel) : RiCpuLine}
-          title={original.channelName}
-        >
-          {original.channelName}
-        </StateLabel>
+        <AlarmChannelLabel channel={original.alarm.channel} name={original.channelName} />
       ),
     }),
     col.accessor((row) => detectorName(row.alarm.detector), {
