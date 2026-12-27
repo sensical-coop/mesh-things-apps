@@ -27,13 +27,14 @@ export type DataTableColumn<T> = any;
 
 /**
  * What a column declares in `meta`: the header icon, `end` for figures and row actions, `pinned` for a last
- * column (the row actions) that stays in view while the others scroll under it, and `card: false` for one the
- * card layout leaves out.
+ * column that stays in view while the others scroll under it, `fit` for a pinned one (the row actions) as wide as
+ * the widest element in its cells (several buttons share one), with `size` until there are rows, and `card: false` for one the card layout leaves out.
  */
 export type DataTableColumnMeta = {
   icon?: RemixiconComponentType;
   align?: "end";
   pinned?: boolean;
+  fit?: boolean;
   card?: false;
 };
 
@@ -89,9 +90,10 @@ export type DataTableProps<T> = {
   selection?: DataTableSelection<T>;
 };
 
-const FADE = "3rem";
 const NUDGE = 8;
 const SELECT_COLUMN = 44;
+/** The last cell's `px-3.5` and `pe-4`. */
+const LAST_CELL_PADDING = 30;
 const LOADING_ROWS = 6;
 /** Uneven, so the bars read as text. */
 const BAR_WIDTHS = ["w-3/4", "w-1/2", "w-2/3", "w-2/5", "w-3/5"];
@@ -168,18 +170,6 @@ function useTableLayout() {
   return { ref, layout };
 }
 
-/** Fades the clipped sides, so a table wider than its panel reads as scrollable. A pinned column stays solid. */
-function fadeMask({ start, end }: { start: boolean; end: boolean }, pinned: number): string | undefined {
-  if (!start && !end) {
-    return undefined;
-  }
-  return `linear-gradient(to right, ${start ? `transparent, black ${FADE}` : "black"}, ${
-    end
-      ? `black calc(100% - ${pinned}px - ${FADE}), transparent calc(100% - ${pinned}px), black calc(100% - ${pinned}px)`
-      : "black"
-  })`;
-}
-
 /** First, last, the current page and its neighbours; `null` is an ellipsis. */
 function pageWindow(pageIndex: number, pageCount: number): Array<number | null> {
   const shown = [...new Set([0, pageIndex - 1, pageIndex, pageIndex + 1, pageCount - 1])]
@@ -246,10 +236,23 @@ export function DataTable<T>({
   const leafColumns = table.getVisibleLeafColumns();
   const last = leafColumns.at(-1);
   const lastColumn = last?.id;
-  // Its width while pinned, which is its declared one: a table that scrolls has no slack to give it.
   const pins = last !== undefined && metaOf(last).pinned === true;
-  const pinned = last && pins && !layout.cards && (layout.start || layout.end) ? last.getSize() : 0;
+  const fits = pins && metaOf(last).fit === true && !layout.cards;
+  const [fitted, setFitted] = useState<number>();
+  // Takes the slack of a wide panel, so the edge being dragged is the only one that moves.
+  const slackColumn = pins ? leafColumns.at(-2)?.id : lastColumn;
+  const widthOf = (column: (typeof leafColumns)[number]) => {
+    if (fits && column.id === lastColumn && fitted !== undefined) {
+      return fitted;
+    }
+    // It can't be resized: a width kept from when it could no longer counts.
+    return column.id === slackColumn ? (column.columnDef.size ?? column.getSize()) : column.getSize();
+  };
+  const pinned = pins && !layout.cards && (layout.start || layout.end) ? widthOf(last) : 0;
   const isPinned = (column: string) => pinned > 0 && column === lastColumn;
+  // The pinned column's edge, drawn only while others are under it.
+  const pinnedEdge =
+    layout.end && "before:absolute before:inset-y-0 before:inset-s-0 before:w-px before:bg-separator-border";
   // Cards have no room for either: they stay as they are without a selection.
   // The column is there while loading, or it would push the others aside when the rows arrive.
   // A page from the server says nothing of the others: with one, whoever passes `selection` decides.
@@ -268,7 +271,7 @@ export function DataTable<T>({
 
   useTableGrid(tableRef, !layout.cards, (header, direction) => {
     const column = leafColumns[selectable ? header - 1 : header];
-    if (!column || column.id === lastColumn) {
+    if (!column || column.id === slackColumn || column.id === lastColumn) {
       return;
     }
     const width = resize(column.id, column.getSize() + direction * NUDGE);
@@ -286,6 +289,20 @@ export function DataTable<T>({
   }, [barShown]);
 
   const rows = table.getRowModel().rows;
+  useLayoutEffect(() => {
+    if (!fits || !rows.length) {
+      return;
+    }
+    const widths = Array.from(
+      tableRef.current?.querySelectorAll("tbody td:last-child > *") ?? [],
+      (content) => content.getBoundingClientRect().width,
+    );
+    const width = Math.ceil(Math.max(0, ...widths)) + LAST_CELL_PADDING;
+    // `rows` is a new array on every render, so setting the same width again would never settle.
+    if (width !== fitted) {
+      setFitted(width);
+    }
+  }, [fits, rows, fitted]);
   const { pageIndex, pageSize } = pagination;
   const pageCount = Math.max(1, table.getPageCount());
 
@@ -297,11 +314,7 @@ export function DataTable<T>({
       <span role="status" className="sr-only">
         {barShown ? labels.selected(selected.length) : ""}
       </span>
-      <div
-        ref={scrollRef}
-        className="overflow-x-auto mask-(--fade-mask)"
-        style={{ "--fade-mask": fadeMask(layout, pinned) }}
-      >
+      <div ref={scrollRef} className="overflow-x-auto">
         <table
           ref={tableRef}
           role={layout.cards ? undefined : "grid"}
@@ -309,18 +322,17 @@ export function DataTable<T>({
           aria-busy={loading || remote?.pending === true}
           className="oa-cards w-full min-w-(--table-min) table-fixed caption-bottom text-start text-body-2-regular tabular-nums"
           style={{
-            "--table-min": `${table.getTotalSize() + (selectable ? SELECT_COLUMN : 0)}px`,
+            "--table-min": `${leafColumns.reduce((sum, column) => sum + widthOf(column), selectable ? SELECT_COLUMN : 0)}px`,
             "--table-pinned": `${pinned}px`,
           }}
         >
           <colgroup>
             {selectable ? <col className="w-(--col)" style={{ "--col": `${SELECT_COLUMN}px` }} /> : null}
-            {/* The last column takes the slack, so the edge being dragged is the only one that moves. */}
             {leafColumns.map((column) =>
-              column.id === lastColumn ? (
+              column.id === slackColumn ? (
                 <col key={column.id} />
               ) : (
-                <col key={column.id} className="w-(--col)" style={{ "--col": `${column.getSize()}px` }} />
+                <col key={column.id} className="w-(--col)" style={{ "--col": `${widthOf(column)}px` }} />
               ),
             )}
           </colgroup>
@@ -368,7 +380,10 @@ export function DataTable<T>({
                     <th
                       key={header.id}
                       data-card={meta.card === false ? "off" : undefined}
-                      className={cx(tableHeadClass, isPinned(column.id) ? "sticky inset-e-0 z-10" : "relative")}
+                      className={cx(
+                        tableHeadClass,
+                        isPinned(column.id) ? cx("sticky inset-e-0 z-10", pinnedEdge) : "relative",
+                      )}
                       aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
                     >
                       {canSort ? (
@@ -396,7 +411,7 @@ export function DataTable<T>({
                       ) : (
                         <span className={labelClass}>{label}</span>
                       )}
-                      {layout.cards || column.id === lastColumn ? null : (
+                      {layout.cards || column.id === slackColumn || column.id === lastColumn ? null : (
                         <span
                           aria-hidden
                           className="absolute inset-y-0 -inset-e-1.5 z-10 w-3 cursor-col-resize touch-none opacity-0 transition-opacity select-none after:absolute after:inset-y-2 after:inset-s-1/2 after:w-0.5 after:-translate-x-1/2 after:rounded-full after:bg-border-focus-ring hover:opacity-100 active:opacity-100"
@@ -477,7 +492,7 @@ export function DataTable<T>({
                       className={cx(
                         "h-(--table-row) overflow-x-clip px-3.5 py-(--table-cell-y) align-middle text-ellipsis whitespace-nowrap first:ps-4 last:pe-4",
                         metaOf(cell.column).align === "end" && "text-end",
-                        isPinned(cell.column.id) && "sticky inset-e-0 z-2 bg-inherit",
+                        isPinned(cell.column.id) && cx("sticky inset-e-0 z-2 bg-inherit", pinnedEdge),
                       )}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
