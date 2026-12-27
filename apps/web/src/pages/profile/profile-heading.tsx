@@ -33,7 +33,7 @@ export function ProfileHeading({ me }: { me: OwnerRead }): ReactElement {
   const role = principalOf(me)?.role;
 
   return (
-    <div className="mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-4">
+    <div className="mx-auto mb-6 flex max-w-3xl flex-wrap items-center justify-between gap-x-8 gap-y-4">
       <div className="flex min-w-0 items-center gap-4">
         <OwnerAvatar name={name} size="lg" />
         <div className="flex min-w-0 flex-col gap-0.5">
