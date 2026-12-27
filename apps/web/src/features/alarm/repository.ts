@@ -4,6 +4,7 @@ import {
   getMeshesDetectorsListQueryOptions,
   getReadingsMeshesAlarmsDailyRetrieveQueryOptions,
   getReadingsMeshesAlarmsRetrieveQueryKey,
+  getReadingsMeshesAlarmsRetrieveQueryOptions,
   readingsMeshesAlarmsRetrieve,
 } from "@mtt/contracts/api";
 import { infiniteQueryOptions } from "@tanstack/react-query";
@@ -12,6 +13,7 @@ export const alarmRepository = {
   detectors: getDetectorsListQueryOptions,
   onMesh: getMeshesDetectorsListQueryOptions,
   days: getReadingsMeshesAlarmsDailyRetrieveQueryOptions,
+  recent: getReadingsMeshesAlarmsRetrieveQueryOptions,
   /** Newest first, a page at a time. The generated options know no cursor. */
   events: (meshId: string, params: ReadingsMeshesAlarmsRetrieveParams) =>
     infiniteQueryOptions({

@@ -12,10 +12,12 @@ import {
   RiUserStarLine,
 } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
+import { useContext } from "react";
 import { useIntl } from "react-intl";
 import { useSuperuserCounts } from "@/features/attention/use-superuser-counts";
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
+import { NewsContext } from "./news";
 import { CONSOLE_PAGES } from "./pages";
 import type { ConsolePage, ConsolePageKey } from "./pages";
 
@@ -59,8 +61,16 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
   const { me } = useMe();
   const { pendingRequests, overdueDeletions } = useSuperuserCounts();
+  const news = useContext(NewsContext);
+  const newCount = (count = 0) => ({
+    count,
+    countLabel: formatMessage({ id: "console.header.newCount", defaultMessage: "{count} new" }, { count }),
+  });
 
   const counts: Partial<Record<ConsolePageKey, Pick<ConsoleNavItem, "count" | "countLabel">>> = {
+    alarms: newCount(news.alarms),
+    csvDownloads: newCount(news.csvDownloads),
+    archive: newCount(news.archive),
     operatorRequests: {
       count: pendingRequests,
       countLabel: formatMessage(

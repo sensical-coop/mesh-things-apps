@@ -1,5 +1,6 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
 import { BackfillStatus } from "@mtt/domain/postprocessing/status";
+import { playSound } from "@mtt/ui/sound";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
@@ -13,9 +14,13 @@ import { Modal } from "@/components/modal";
 import { StateLabel } from "@/components/state-label";
 import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
+import { useArrivals } from "@/hooks/use-arrivals";
 import { useFormatters } from "@/hooks/use-formatters";
 import { errorMessages } from "@/lib/api-errors";
 import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
+
+const isUnderway = ({ status }: { status: BackfillStatus }) =>
+  status === BackfillStatus.Pending || status === BackfillStatus.Running;
 
 export type BackfillDialogProps = {
   deviceUuid: string;
@@ -30,11 +35,15 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
   const { formatWhen } = useFormatters();
   const backfills = useQuery({
     ...postprocessingRepository.backfills(deviceUuid, postprocessing.id),
-    refetchInterval: (query) =>
-      query.state.data?.some((row) => row.status === BackfillStatus.Pending || row.status === BackfillStatus.Running)
-        ? 5000
-        : false,
+    refetchInterval: (query) => (query.state.data?.some(isUnderway) ? 5000 : false),
+    // To tell when it ends, for who left the tab waiting.
+    refetchIntervalInBackground: true,
   });
+  useArrivals(
+    { backfills: backfills.data?.filter((row) => !isUnderway(row)) },
+    (row) => row.id,
+    (ended) => playSound(ended.some((row) => row.status === BackfillStatus.Failed) ? "error" : "success"),
+  );
   const request = useMutation(postprocessingRepository.backfill());
   const statusLabel = {
     [BackfillStatus.Pending]: formatMessage({

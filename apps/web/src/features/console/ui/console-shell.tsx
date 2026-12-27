@@ -1,3 +1,4 @@
+import { useSoundLevel } from "@mtt/ui/hooks/use-sound-level";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Sheet, SheetContent, SheetTitle } from "@mtt/ui/vendor/shadcn/sheet";
 import { RiCloudOffLine, RiRefreshLine } from "@remixicon/react";
@@ -13,8 +14,11 @@ import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { Footer } from "@/footer";
 import { readApiError } from "@/lib/api-errors";
 import { routes } from "@/router";
+import { NewsContext } from "../news";
+import type { News } from "../news";
 import { BreadcrumbLabelContext } from "../use-breadcrumb-label";
 import type { BreadcrumbRecord } from "../use-breadcrumb-label";
+import { ConsoleAlerts } from "./console-alerts";
 import { ConsoleBreadcrumbs } from "./console-breadcrumbs";
 import { ConsoleRail } from "./console-rail";
 import { ConsoleSidebar } from "./console-sidebar";
@@ -24,6 +28,8 @@ export function ConsoleShell(): ReactElement {
   const { me, state } = useSession();
   const [navOpen, setNavOpen] = useState(false);
   const [record, setRecord] = useState<BreadcrumbRecord>();
+  const [news, setNews] = useState<News>({});
+  const sound = useSoundLevel();
 
   if (me.error) {
     // Only a refused session signs the visitor out; a 429, a 5xx or the network going away does not.
@@ -67,21 +73,24 @@ export function ConsoleShell(): ReactElement {
       >
         {formatMessage({ id: "console.nav.skipToContent", defaultMessage: "Skip to content" })}
       </a>
-      <div className="hidden md:block">
-        <ConsoleSidebar />
-      </div>
-      <Sheet open={navOpen} onOpenChange={setNavOpen}>
-        <SheetContent>
-          <SheetTitle className="sr-only">
-            {formatMessage({ id: "console.nav.label", defaultMessage: "Navigation" })}
-          </SheetTitle>
-          <ConsoleRail
-            collapsed={false}
-            onNavigate={() => setNavOpen(false)}
-            className="oa-squircle w-full border border-separator-border p-3"
-          />
-        </SheetContent>
-      </Sheet>
+      {me.isPending || sound === "off" ? null : <ConsoleAlerts setNews={setNews} />}
+      <NewsContext value={news}>
+        <div className="hidden md:block">
+          <ConsoleSidebar />
+        </div>
+        <Sheet open={navOpen} onOpenChange={setNavOpen}>
+          <SheetContent>
+            <SheetTitle className="sr-only">
+              {formatMessage({ id: "console.nav.label", defaultMessage: "Navigation" })}
+            </SheetTitle>
+            <ConsoleRail
+              collapsed={false}
+              onNavigate={() => setNavOpen(false)}
+              className="oa-squircle w-full border border-separator-border p-3"
+            />
+          </SheetContent>
+        </Sheet>
+      </NewsContext>
       {/* The card scrolls on md+; one column sets the width of breadcrumb, page and footer alike. */}
       <div className="flex min-w-0 flex-1 flex-col bg-background-full md:my-2 md:ms-1 md:me-2 md:overflow-hidden md:rounded-xl md:border md:border-separator-border">
         <div
