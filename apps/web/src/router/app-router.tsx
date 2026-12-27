@@ -39,7 +39,7 @@ const rootRoute = createRootRoute({
   component: Outlet,
   // An unknown path outside the console, whose own 404 sits inside its shell.
   notFoundComponent: () => (
-    <main className={cx(pageWidth, "py-24")}>
+    <main className={cx(pageWidth, "flex min-h-svh items-center")}>
       <NotFound kind="site" />
     </main>
   ),
