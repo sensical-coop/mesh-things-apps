@@ -20,7 +20,7 @@ import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { CONSOLE_PAGES } from "@/features/console/pages";
-import { PLAN_REQUEST_STATUSES } from "@/features/plan/model";
+import { PLAN_REQUEST_STATUSES, PlanRequestStage, planRequestStage } from "@/features/plan/model";
 import type { PlanRequestStatusFilter } from "@/features/plan/model";
 import { usePlanRequestsQuery } from "@/features/plan/queries";
 import { DecidePlanRequestDialog } from "@/features/plan/ui/decide-plan-request-dialog";
@@ -105,8 +105,21 @@ export function PlanRequestsPage(): ReactElement {
         id: "actions",
         ...actionsColumn(formatMessage),
         size: 190,
-        cell: ({ row }) =>
-          row.original.status === OperatorRequestStatus.Pending ? (
+        cell: ({ row }) => {
+          const stage = planRequestStage(row.original);
+          if (stage === PlanRequestStage.ReadyToStart) {
+            return (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                onClick={() => setDeciding({ request: row.original, decision: OperatorRequestDecision.Reject })}
+              >
+                {formatMessage({ id: "page.planRequests.withdraw", defaultMessage: "Withdraw approval" })}
+              </Button>
+            );
+          }
+          return stage === PlanRequestStage.Pending ? (
             <div className="flex justify-end gap-2">
               <Button
                 type="button"
@@ -124,7 +137,8 @@ export function PlanRequestsPage(): ReactElement {
                 {formatMessage({ id: "page.planRequests.reject", defaultMessage: "Reject" })}
               </Button>
             </div>
-          ) : null,
+          ) : null;
+        },
       }),
     ],
     [formatMessage, formatWhen],

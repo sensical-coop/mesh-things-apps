@@ -1,5 +1,5 @@
 import type { OwnerPlan, PlanRequest, PlanRequestAdmin, PlanRequestCreate, PlanRequestDecision } from "@mtt/contracts";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
@@ -156,19 +156,28 @@ test("an owner whose plan ended is told so, why they are over the limit, and wha
   expect(screen.getByRole("button", { name: "Request plan" })).toBeTruthy();
 });
 
-test("a superuser approves a request for other months", async () => {
+/** A superuser on the plan requests, with the decisions they send. */
+function serveSuperuser(...requests: Array<PlanRequestAdmin>) {
   const decisions: Array<PlanRequestDecision> = [];
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ is_superuser: true, is_staff: true }))),
-    http.get(`${API}/plan-requests`, () => HttpResponse.json([planRequest()])),
+    http.get(`${API}/plan-requests`, ({ request }) => {
+      const status = new URL(request.url).searchParams.get("status") ?? "pending";
+      return HttpResponse.json(requests.filter((item) => item.status === status));
+    }),
     http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
     http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
     http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.put(`${API}/plan-requests/:id`, async ({ request }) => {
       decisions.push((await request.json()) as PlanRequestDecision);
-      return HttpResponse.json(planRequest({ status: "approved", awaiting_start: true, months: 3 }));
+      return HttpResponse.json(planRequest());
     }),
   );
+  return decisions;
+}
+
+test("a superuser approves a request for other months", async () => {
+  const decisions = serveSuperuser(planRequest());
   renderApp("/console/plan-requests");
   const user = userEvent.setup();
 
@@ -180,6 +189,32 @@ test("a superuser approves a request for other months", async () => {
   await user.click(screen.getByRole("button", { name: "Approve request" }));
 
   await expect.poll(() => decisions).toEqual([{ decision: "approve", note: "", months: 3 }]);
+});
+
+test("a superuser withdraws an approval only while its plan has not started", async () => {
+  const decisions = serveSuperuser(
+    planRequest({ status: "approved", awaiting_start: true }),
+    planRequest({
+      id: "50000000-0000-4000-8000-000000000002",
+      status: "approved",
+      reason: "Already running",
+      started_at: "2026-06-11T09:00:00Z",
+    }),
+  );
+  renderApp("/console/plan-requests");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("tab", { name: "Approved" }));
+  expect(await screen.findByText("Already running")).toBeTruthy();
+  // One button for the two approved requests.
+  await user.click(screen.getByRole("button", { name: "Withdraw approval" }));
+
+  const dialog = await screen.findByRole("dialog");
+  expect(dialog.textContent).toContain("can no longer start the Medium plan");
+  await user.type(within(dialog).getByLabelText("Note to the requester"), "The price changed");
+  await user.click(within(dialog).getByRole("button", { name: "Withdraw approval" }));
+
+  await expect.poll(() => decisions).toEqual([{ decision: "reject", note: "The price changed", months: null }]);
 });
 
 test("the end of a plan counts whole months, kept within a short month", () => {
