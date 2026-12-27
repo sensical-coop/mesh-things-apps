@@ -459,11 +459,11 @@ test("the owner accepts a mesh's new terms from its page, and the notice goes aw
   expect(sent).toEqual([{ terms_version: "mesh-2", terms_locale: "en" }]);
 });
 
-test("a superuser is told who can accept another owner's mesh terms, with no button", async () => {
+test("a superuser is told that only the owner can accept a mesh's terms, with no button", async () => {
   const theirs = mesh({ owner_id: OTHER.id });
   serveNewTerms(superuserProfile(), theirs);
   renderApp(`/console/meshes/${theirs.id}`);
 
-  expect(await screen.findByText(/Only its owner, Ada, can accept the new version\./)).toBeTruthy();
+  expect(await screen.findByText(/Only its owner can accept the new version\./)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Renew terms" })).toBeNull();
 });

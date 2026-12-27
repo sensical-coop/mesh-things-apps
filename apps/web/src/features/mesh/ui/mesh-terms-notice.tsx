@@ -38,20 +38,20 @@ const READER_MESSAGES: Record<Shown, MessageDescriptor> = defineMessages({
   lapsed: {
     id: "feature.mesh.terms.reader.lapsed",
     defaultMessage:
-      "This mesh's terms lapsed, so it stopped storing new data. What it stored will be deleted unless its owner, {owner}, renews them soon.",
+      "This mesh's terms lapsed, so it stopped storing new data. What it stored will be deleted unless its owner renews them soon.",
   },
   expiring: {
     id: "feature.mesh.terms.reader.expiring",
-    defaultMessage: "This mesh's terms lapse on {when}. Only its owner, {owner}, can renew them.",
+    defaultMessage: "This mesh's terms lapse on {when}. Only its owner can renew them.",
   },
   outdated: {
     id: "feature.mesh.terms.reader.outdated",
     defaultMessage:
-      "The mesh terms changed since they were accepted for this mesh. Only its owner, {owner}, can accept the new version.",
+      "The mesh terms changed since they were accepted for this mesh. Only its owner can accept the new version.",
   },
   none: {
     id: "feature.mesh.terms.reader.none",
-    defaultMessage: "No terms have been accepted for this mesh yet. Only its owner, {owner}, can accept them.",
+    defaultMessage: "No terms have been accepted for this mesh yet. Only its owner can accept them.",
   },
 });
 
@@ -60,11 +60,10 @@ export type MeshTermsNoticeProps = {
   standing: TermsStanding;
   /** Only the owner renews; superusers are told who can instead. */
   canRenew: boolean;
-  ownerName: string;
 };
 
 /** On the mesh page when its terms need attention: lapsed, lapsing soon, changed, or never accepted. */
-export function MeshTermsNotice({ mesh, standing, canRenew, ownerName }: MeshTermsNoticeProps): ReactElement | null {
+export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticeProps): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const [open, setOpen] = useState(false);
@@ -73,7 +72,6 @@ export function MeshTermsNotice({ mesh, standing, canRenew, ownerName }: MeshTer
   }
   const message = formatMessage((canRenew ? OWNER_MESSAGES : READER_MESSAGES)[standing], {
     when: mesh.terms_expires_at ? formatWhen(mesh.terms_expires_at) : "",
-    owner: ownerName,
   });
   return (
     <NoticeBar>

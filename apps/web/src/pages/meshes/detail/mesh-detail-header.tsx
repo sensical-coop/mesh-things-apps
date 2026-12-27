@@ -152,13 +152,8 @@ export function MeshDetailHeader({
           </>
         )}
       </DetailHeader>
-      {mesh.data && termsStanding ? (
-        <MeshTermsNotice
-          mesh={mesh.data}
-          standing={termsStanding}
-          canRenew={me !== undefined && mesh.data.owner_id === me.id}
-          ownerName={ownerName(mesh.data.owner_id)}
-        />
+      {mesh.data && me && termsStanding ? (
+        <MeshTermsNotice mesh={mesh.data} standing={termsStanding} canRenew={mesh.data.owner_id === me.id} />
       ) : null}
       {mesh.data ? (
         <MeshProtocolNotice
