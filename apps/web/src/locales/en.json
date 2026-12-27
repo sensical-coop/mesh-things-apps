@@ -2015,5 +2015,10 @@
   "feature.plan.panel.overLimit": "You have more than your plan includes. What you have keeps working, but you can't add more until you're back within the limit or start a higher plan.",
   "feature.plan.panel.readingsDeletion": "Your plan keeps readings for less time. Those from before {until} will be deleted on {date}, unless you start a plan that keeps them before then.",
   "feature.plan.panel.usageOver": "{used}, over the limit of {limit}",
-  "feature.plan.status.ended": "Ended"
+  "feature.plan.status.ended": "Ended",
+  "feature.plan.banner.active": "{blocked,plural,one{Your {plan} plan is active. You have # blocked device, which stays blocked until you allow it.} other{Your {plan} plan is active. You have # blocked devices, which stay blocked until you allow them.}}",
+  "feature.plan.banner.approved": "{blocked,plural,one{Your request for the {plan} plan was approved. Start it from your profile. You have # blocked device: once the plan has started, remember to allow it.} other{Your request for the {plan} plan was approved. Start it from your profile. You have # blocked devices: once the plan has started, remember to allow the ones you want.} =0{Your request for the {plan} plan was approved. Start it from your profile.}}",
+  "feature.plan.banner.dismiss": "Dismiss",
+  "feature.plan.banner.openProfile": "Open profile",
+  "feature.plan.banner.reviewDevices": "Review devices"
 }

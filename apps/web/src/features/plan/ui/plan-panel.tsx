@@ -33,6 +33,7 @@ import {
   planRequestStage,
   requestablePlans,
 } from "@/features/plan/model";
+import { useMyPlanQuery, useMyPlanRequestQuery } from "@/features/plan/queries";
 import { planRepository } from "@/features/plan/repository";
 import { PlanRequestStatusLabel } from "@/features/plan/ui/plan-request-status-label";
 import { StartPlanDialog } from "@/features/plan/ui/start-plan-dialog";
@@ -49,18 +50,11 @@ export function PlanPanel(): ReactElement | null {
   const { formatWhen } = useFormatters();
   const { me } = useMe();
   const canRequest = canRequestPlan(me);
-  const plan = useQuery({ ...planRepository.mine(), enabled: canRequest });
+  const plan = useMyPlanQuery();
   // Nothing else is shown while the instance limits nobody.
   const limited = plan.data?.limits_enabled === true;
   const plans = useQuery({ ...planRepository.list(), enabled: limited });
-  // While waiting on a superuser, check back now and then, so an approval shows up without a reload.
-  const mine = useQuery({
-    ...planRepository.myRequest(),
-    enabled: limited,
-    retry: false,
-    refetchInterval: (query) =>
-      query.state.data && planRequestStage(query.state.data) === PlanRequestStage.Pending ? 30_000 : false,
-  });
+  const mine = useMyPlanRequestQuery();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<string>("");
   const [starting, setStarting] = useState<PlanRequest | null>(null);

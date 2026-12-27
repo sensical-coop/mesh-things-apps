@@ -122,6 +122,71 @@ test("an approved request is started only after confirming it cannot be paused",
   await expect.poll(() => sent.started).toBe(1);
 });
 
+/** `count` blocked devices, answered only to a request for the blocked ones. */
+function serveBlockedDevices(count: number) {
+  server.use(
+    http.get(`${API}/devices`, ({ request }) =>
+      HttpResponse.json({
+        count: new URL(request.url).searchParams.get("is_allowed") === "false" ? count : 0,
+        next: null,
+        previous: null,
+        results: [],
+      }),
+    ),
+  );
+}
+
+test("an approved plan is announced across the console, with the devices still to allow", async () => {
+  serveMember(planRequest({ status: "approved", awaiting_start: true }));
+  serveBlockedDevices(3);
+  renderApp("/console/meshes");
+
+  const notice = await screen.findByText(/Your request for the Medium plan was approved/);
+  expect(notice.textContent).toContain("You have 3 blocked devices");
+  expect(screen.getByRole("link", { name: "Open profile" }).getAttribute("href")).toBe("/console/profile");
+});
+
+test("an active plan reminds of the blocked devices until dismissed", async () => {
+  serveMember(
+    planRequest({ status: "approved", started_at: "2026-06-11T09:00:00Z" }),
+    ownerPlan({
+      plan: MEDIUM,
+      limits: { meshes: 3, active_devices: 50, sources: 1, sinks: 2 },
+      granted: true,
+      granted_at: "2026-06-11T09:00:00Z",
+    }),
+  );
+  serveBlockedDevices(3);
+  const { unmount } = renderApp("/console/meshes");
+
+  expect(await screen.findByText(/Your Medium plan is active\. You have 3 blocked devices/)).toBeTruthy();
+  const link = screen.getByRole("link", { name: "Review devices" });
+  expect(new URL(link.getAttribute("href") ?? "", "http://localhost").searchParams.get("is_allowed")).toBe("is:false");
+  await userEvent.setup().click(screen.getByRole("button", { name: "Dismiss" }));
+  expect(screen.queryByText(/Your Medium plan is active/)).toBeNull();
+
+  unmount();
+  renderApp("/console/profile");
+  expect(await screen.findByText(/on the Medium plan/)).toBeTruthy();
+  expect(screen.queryByText(/Your Medium plan is active/)).toBeNull();
+});
+
+test("no reminder of blocked devices is shown when the plan has no room for them", async () => {
+  serveMember(
+    null,
+    ownerPlan({
+      usage: { meshes: 1, active_devices: 5, sources: 0, sinks: 0 },
+      granted: true,
+      granted_at: "2026-06-11T09:00:00Z",
+    }),
+  );
+  serveBlockedDevices(3);
+  renderApp("/console/profile");
+
+  expect(await screen.findByText("5 of 5")).toBeTruthy();
+  expect(screen.queryByText(/plan is active/)).toBeNull();
+});
+
 test("a pending request waits on a superuser, with nothing to start", async () => {
   serveMember(planRequest());
   renderApp("/console/profile");

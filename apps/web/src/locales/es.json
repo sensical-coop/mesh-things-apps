@@ -2015,5 +2015,10 @@
   "feature.plan.panel.overLimit": "Tienes más de lo que incluye tu plan. Lo que tienes sigue funcionando, pero no puedes añadir más hasta volver a estar dentro del límite o iniciar un plan superior.",
   "feature.plan.panel.readingsDeletion": "Tu plan guarda las lecturas durante menos tiempo. Las anteriores al {until} se borrarán el {date}, salvo que antes inicies un plan que las conserve.",
   "feature.plan.panel.usageOver": "{used}, por encima del límite de {limit}",
-  "feature.plan.status.ended": "Terminada"
+  "feature.plan.status.ended": "Terminada",
+  "feature.plan.banner.active": "Tu plan {plan} está activo. {blocked, plural, one {Tienes # dispositivo bloqueado, que seguirá bloqueado hasta que lo permitas.} other {Tienes # dispositivos bloqueados, que seguirán bloqueados hasta que los permitas.}}",
+  "feature.plan.banner.approved": "Tu solicitud del plan {plan} se ha aprobado. Inícialo desde tu perfil.{blocked, plural, =0 {} one { Tienes # dispositivo bloqueado: cuando el plan esté iniciado, recuerda permitirlo.} other { Tienes # dispositivos bloqueados: cuando el plan esté iniciado, recuerda permitir los que quieras.}}",
+  "feature.plan.banner.dismiss": "Descartar",
+  "feature.plan.banner.openProfile": "Abrir perfil",
+  "feature.plan.banner.reviewDevices": "Revisar dispositivos"
 }

@@ -13,6 +13,11 @@ export function isOverLimit(plan: Pick<OwnerPlan, "limits" | "usage">, kind: (ty
   return limit !== null && plan.usage[kind] > limit;
 }
 
+/** Whether the plan leaves room to allow another device. */
+export function hasDeviceRoom({ limits, usage }: Pick<OwnerPlan, "limits" | "usage">): boolean {
+  return limits.active_devices === null || usage.active_devices < limits.active_devices;
+}
+
 /** Where a request stands for its owner: the API's status, with an approved one split by whether it started or ended. */
 export const PlanRequestStage = {
   Pending: "pending",
