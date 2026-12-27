@@ -10,7 +10,7 @@ import { DocumentationActions } from "@/components/actions";
 import { DocumentationHeader } from "@/components/header";
 import { useDocsTranslations } from "@/hooks/use-docs-translations";
 import { DOCS_BASE } from "@/lib/paths";
-import { docsSource } from "@/lib/source";
+import { docsI18n, docsSource } from "@/lib/source";
 import { webAppUrl } from "@/lib/web-app-url";
 
 export const Route = createFileRoute("/_docs")({
@@ -90,7 +90,7 @@ function DocumentationLayout() {
       components={{ Link: DocsLink }}
       theme={{ enabled: false }}
       search={{ options: { api: `${DOCS_BASE}/api/search` } }}
-      i18n={{ locale, defaultLanguage: "en", hideLocale: "always", translations }}
+      i18n={{ ...docsI18n, locale, translations }}
     >
       <div className="docs-portal">
         <DocsLayout

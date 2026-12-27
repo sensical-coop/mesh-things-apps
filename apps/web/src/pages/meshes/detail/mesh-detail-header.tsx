@@ -12,7 +12,7 @@ import { RowMenu } from "@/components/row-menu";
 import { SkeletonText } from "@/components/skeleton-text";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { lastHeard } from "@/features/device/model";
-import { meshStatus, meshTermsStanding, meshTitle } from "@/features/mesh/model";
+import { meshTermsStanding, meshTitle } from "@/features/mesh/model";
 import type { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { MeshKeyButton } from "@/features/mesh/ui/mesh-key-button";
 import { MeshProtocolLabel } from "@/features/mesh/ui/mesh-protocol-label";
@@ -20,6 +20,7 @@ import { MeshProtocolNotice } from "@/features/mesh/ui/mesh-protocol-notice";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
 import { MeshTermsNotice } from "@/features/mesh/ui/mesh-terms-notice";
+import { useMeshStatus } from "@/features/mesh/use-mesh-status";
 import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
@@ -50,23 +51,15 @@ export function MeshDetailHeader({
   const meshTerms = useMeshTermsQuery(termsEnforced);
   const termsStanding =
     termsEnforced && mesh.data ? meshTermsStanding(mesh.data, meshTerms.data?.version, new Date()) : null;
-  const meshState = mesh.data
-    ? meshStatus(mesh.data, {
-        termsEnforced,
-        currentTermsVersion: meshTerms.data?.version,
-        sourceStatus: mesh.data.source_id
-          ? sources.data?.find((source) => source.id === mesh.data.source_id)?.status
-          : undefined,
-        now: new Date(),
-      })
-    : null;
+  const statusOf = useMeshStatus();
+  const meshState = mesh.data ? statusOf(mesh.data) : null;
   return (
     <>
       <DetailHeader
         title={title}
         badges={
           <>
-            {meshState && meshState.kind !== "hidden" ? <MeshStatusLabel status={meshState} /> : null}
+            {meshState ? <MeshStatusLabel status={meshState} /> : null}
             {mesh.data ? <AccessLabel isPublic={Boolean(mesh.data.is_public)} /> : null}
           </>
         }
@@ -110,7 +103,6 @@ export function MeshDetailHeader({
                 )
               }
             />
-            {/* Without a label the title already is the channel ID. */}
             {!mesh.data || meshTitle(mesh.data) !== mesh.data.channel_id ? (
               <DetailItem
                 label={formatMessage({ id: "page.meshes.detail.channelId", defaultMessage: "Channel ID" })}
@@ -129,7 +121,6 @@ export function MeshDetailHeader({
                 value={<MeshProtocolLabel mesh={mesh.data} />}
               />
             ) : null}
-            {/* Only a bridged mesh says so; the default broker is the norm. */}
             {mesh.data?.source_id ? (
               <DetailItem
                 label={formatMessage({ id: "page.meshes.list.columns.source", defaultMessage: "Source" })}

@@ -16,7 +16,6 @@ import type { TermsFields } from "@/features/terms/model";
 export type TermsRenewed = { mesh: Mesh; source: SourceRead; sink: SinkRead };
 export type RenewKind = keyof TermsRenewed;
 
-/** Accepting the current terms again for one mesh, source or sink, by its id. */
 const renew: { [K in RenewKind]: (id: string, data: TermsFields) => Promise<TermsRenewed[K]> } = {
   mesh: meshesTermsAcceptanceCreate,
   source: sourcesTermsAcceptanceCreate,

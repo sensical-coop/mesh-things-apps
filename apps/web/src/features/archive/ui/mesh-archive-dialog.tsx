@@ -48,7 +48,6 @@ export function MeshArchiveDialog({ mesh, state: listState, onClose }: MeshArchi
 
   return (
     <Modal
-      open
       title={formatMessage(
         { id: "feature.archive.meshDialog.title", defaultMessage: "S3 storage for {mesh}" },
         { mesh: meshTitle(mesh) },

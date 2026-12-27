@@ -2,9 +2,9 @@ import { cx } from "@mtt/ui/utils";
 import { Map, MapArc, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { DeviceDot } from "@/features/device/ui/device-dot";
+import { useKindLabels } from "@/features/device/use-device-labels";
 import { tokenColor } from "@/lib/token-color";
 import { landingHops, landingNodes } from "./mesh";
 import { useInView } from "./use-in-view";
@@ -15,7 +15,7 @@ const OPEN_FREE_MAP = {
 } as const;
 
 export function LandingGlobe({ className }: { className?: string }): ReactElement {
-  const { formatMessage } = useIntl();
+  const kind = useKindLabels();
   const arcs = useMemo(() => {
     const byId = Object.fromEntries(landingNodes.map((node) => [node.id, node]));
     const color = tokenColor("--oa-primary", "#ff495f");
@@ -85,15 +85,11 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
         <ul className="flex items-center gap-3">
           <li className="flex items-center gap-1.5">
             <DeviceDot isGateway />
-            <span className="text-caption-1-medium text-text-primary">
-              {formatMessage({ id: "feature.device.kindBadge.gateway", defaultMessage: "Gateway" })}
-            </span>
+            <span className="text-caption-1-medium text-text-primary">{kind.gateway}</span>
           </li>
           <li className="flex items-center gap-1.5">
             <DeviceDot isGateway={false} />
-            <span className="text-caption-1-medium text-text-primary">
-              {formatMessage({ id: "feature.device.kindBadge.node", defaultMessage: "Node" })}
-            </span>
+            <span className="text-caption-1-medium text-text-primary">{kind.node}</span>
           </li>
         </ul>
         <p className="text-caption-1-regular text-text-tertiary">Map © OpenStreetMap</p>

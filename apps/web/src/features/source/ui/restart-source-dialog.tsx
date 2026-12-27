@@ -1,17 +1,14 @@
 import type { SourceRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
-import { Modal } from "@/components/modal";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { sourceTitle } from "@/features/source/model";
 import { sourceRepository } from "@/features/source/repository";
 import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RestartSourceDialogProps = {
-  source: Pick<SourceRead, "id" | "label" | "server" | "topic"> | null;
+  source: Pick<SourceRead, "id" | "label" | "server" | "topic">;
   onClose: () => void;
   onRestarted: (source: SourceRead) => void;
 };
@@ -23,69 +20,45 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
     ...sourceRepository.restart(),
     onSuccess: (restarted) => {
       onRestarted(restarted);
-      close();
+      onClose();
     },
   });
   const status = restart.error ? readApiError(restart.error).status : undefined;
 
-  function close() {
-    restart.reset();
-    onClose();
-  }
-
   return (
-    <Modal
-      open={source !== null}
+    <ConfirmDialog
       title={formatMessage({ id: "feature.source.restartDialog.title", defaultMessage: "Restart source" })}
-      description={
-        source
-          ? formatMessage(
-              {
-                id: "feature.source.restartDialog.description",
-                defaultMessage:
-                  "This reconnects {source} and subscribes to its topic again. Use it when the source shows connected but its meshes have stopped receiving data. Messages sent during the restart, a few seconds at most, may be missed.",
-              },
-              { source: sourceTitle(source) },
-            )
-          : ""
-      }
-      onClose={close}
-    >
-      <div className="flex flex-col gap-5">
-        {restart.error ? (
-          <ErrorCopy>
-            {status === 409
+      description={formatMessage(
+        {
+          id: "feature.source.restartDialog.description",
+          defaultMessage:
+            "This reconnects {source} and subscribes to its topic again. Use it when the source shows connected but its meshes have stopped receiving data. Messages sent during the restart, a few seconds at most, may be missed.",
+        },
+        { source: sourceTitle(source) },
+      )}
+      confirmLabel={formatMessage({ id: "feature.source.restartDialog.confirm", defaultMessage: "Restart source" })}
+      pendingLabel={formatMessage({ id: "feature.source.restartDialog.restarting", defaultMessage: "Restarting" })}
+      pending={restart.isPending}
+      error={
+        restart.error
+          ? status === 409
+            ? formatMessage({
+                id: "feature.source.restartDialog.paused",
+                defaultMessage: "This source is paused. Renew its terms to start it again.",
+              })
+            : status === 502
               ? formatMessage({
-                  id: "feature.source.restartDialog.paused",
-                  defaultMessage: "This source is paused. Renew its terms to start it again.",
+                  id: "feature.source.restartDialog.bridgeFailed",
+                  defaultMessage: "The broker could not restart the bridge. Try again in a minute.",
                 })
-              : status === 502
-                ? formatMessage({
-                    id: "feature.source.restartDialog.bridgeFailed",
-                    defaultMessage: "The broker could not restart the bridge. Try again in a minute.",
-                  })
-                : formatMessage({
-                    id: "feature.source.restartDialog.error",
-                    defaultMessage: "The source was not restarted. Try again.",
-                  })}
-          </ErrorCopy>
-        ) : null}
-        <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
-            {formatMessage({ id: "feature.source.restartDialog.cancel", defaultMessage: "Cancel" })}
-          </Button>
-          <Button
-            type="button"
-            size="xs"
-            disabled={restart.isPending}
-            onClick={() => source && restart.mutate({ sourceId: source.id })}
-          >
-            {restart.isPending
-              ? formatMessage({ id: "feature.source.restartDialog.restarting", defaultMessage: "Restarting" })
-              : formatMessage({ id: "feature.source.restartDialog.confirm", defaultMessage: "Restart source" })}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+              : formatMessage({
+                  id: "feature.source.restartDialog.error",
+                  defaultMessage: "The source was not restarted. Try again.",
+                })
+          : null
+      }
+      onConfirm={() => restart.mutate({ sourceId: source.id })}
+      onClose={onClose}
+    />
   );
 }

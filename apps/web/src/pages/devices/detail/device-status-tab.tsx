@@ -13,7 +13,7 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
-import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
+import { DeviceBlockedLabel } from "@/features/device/ui/blocked-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
@@ -110,7 +110,7 @@ export function DeviceStatusTab({
           <FrameHeader>
             <FrameTitle className="flex items-center gap-2">
               {formatMessage({ id: "page.devices.detail.identity.title", defaultMessage: "Identity" })}
-              {device.data ? <DeviceAllowedLabel allowed={device.data.is_allowed} /> : null}
+              {device.data && !device.data.is_allowed ? <DeviceBlockedLabel /> : null}
             </FrameTitle>
             {device.error ? (
               <FrameDescription>

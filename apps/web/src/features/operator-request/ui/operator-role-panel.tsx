@@ -4,7 +4,7 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -29,7 +29,6 @@ import { routes } from "@/router";
 export function OperatorRolePanel(): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const queryClient = useQueryClient();
   const refreshMe = useRefreshMe();
   const { me, isOperator } = useMe();
   const canRequest = canRequestOperator(me);
@@ -50,10 +49,7 @@ export function OperatorRolePanel(): ReactElement | null {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...operatorRequestRepository.create(),
-    onSuccess: async () => {
-      setErrors({});
-      await queryClient.invalidateQueries({ queryKey: operatorRequestRepository.mineKey() });
-    },
+    onSuccess: () => setErrors({}),
     onError: (error) => setErrors(readApiError(error).fields),
   });
 

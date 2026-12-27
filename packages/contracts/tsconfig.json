@@ -1,13 +1,8 @@
 {
   "extends": "@mtt/tsconfig/base.json",
   "compilerOptions": {
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "types": ["node"],
-    "noEmit": true,
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true
+    "types": ["node"]
   },
   "include": ["src", "orval.config.ts"]
 }

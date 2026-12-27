@@ -21,11 +21,11 @@ export type OperatorRequestDeciding = {
 };
 
 export type DecideOperatorRequestDialogProps = {
-  deciding: OperatorRequestDeciding | null;
+  deciding: OperatorRequestDeciding;
   onClose: () => void;
 };
 
-function DecideBody({ deciding, onClose }: { deciding: OperatorRequestDeciding; onClose: () => void }): ReactElement {
+export function DecideOperatorRequestDialog({ deciding, onClose }: DecideOperatorRequestDialogProps): ReactElement {
   const { request, decision } = deciding;
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -50,80 +50,7 @@ function DecideBody({ deciding, onClose }: { deciding: OperatorRequestDeciding; 
   }
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-      <blockquote className="border-l-2 border-separator-border pl-3 text-body-regular text-text-secondary">
-        {request.reason}
-      </blockquote>
-      <FieldGroup>
-        <FormField
-          id="operator-request-note"
-          label={formatMessage({
-            id: "feature.operatorRequest.decide.note",
-            defaultMessage: "Note to the requester",
-          })}
-          hint={formatMessage({
-            id: "feature.operatorRequest.decide.noteHint",
-            defaultMessage: "Optional. Included in the email.",
-          })}
-          error={errors.note}
-        >
-          <Textarea id="operator-request-note" name="note" maxLength={2000} />
-        </FormField>
-      </FieldGroup>
-      {decide.error ? (
-        <ErrorCopy>
-          {conflict
-            ? formatMessage({
-                id: "feature.operatorRequest.decide.conflict",
-                defaultMessage: "Someone already decided this request. Close and refresh the list.",
-              })
-            : withReason(
-                formatMessage({
-                  id: "feature.operatorRequest.decide.error",
-                  defaultMessage: "The decision was not saved. Try again.",
-                }),
-                decide.error,
-              )}
-        </ErrorCopy>
-      ) : null}
-      <div className={dialogActionsClass}>
-        <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-          {formatMessage({ id: "feature.operatorRequest.decide.cancel", defaultMessage: "Cancel" })}
-        </Button>
-        <Button type="submit" size="xs" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
-          {decide.isPending
-            ? formatMessage({ id: "feature.operatorRequest.decide.saving", defaultMessage: "Saving" })
-            : approving
-              ? formatMessage({
-                  id: "feature.operatorRequest.decide.approve",
-                  defaultMessage: "Approve and make operator",
-                })
-              : formatMessage({ id: "feature.operatorRequest.decide.reject", defaultMessage: "Reject request" })}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-/** The modal stays mounted while it fades; its body, with the note and errors, goes with it. */
-export function DecideOperatorRequestDialog({
-  deciding,
-  onClose,
-}: DecideOperatorRequestDialogProps): ReactElement | null {
-  const { formatMessage } = useIntl();
-  // Keep the last decision on screen while the modal fades out.
-  const [shown, setShown] = useState(deciding);
-  if (deciding && deciding !== shown) {
-    setShown(deciding);
-  }
-  if (!shown) {
-    return null;
-  }
-  const { request, decision } = shown;
-  const approving = decision === OperatorRequestDecision.Approve;
-  return (
     <Modal
-      open={deciding !== null}
       title={
         approving
           ? formatMessage({
@@ -154,7 +81,58 @@ export function DecideOperatorRequestDialog({
       }
       onClose={onClose}
     >
-      <DecideBody deciding={shown} onClose={onClose} />
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <blockquote className="border-l-2 border-separator-border pl-3 text-body-regular text-text-secondary">
+          {request.reason}
+        </blockquote>
+        <FieldGroup>
+          <FormField
+            id="operator-request-note"
+            label={formatMessage({
+              id: "feature.operatorRequest.decide.note",
+              defaultMessage: "Note to the requester",
+            })}
+            hint={formatMessage({
+              id: "feature.operatorRequest.decide.noteHint",
+              defaultMessage: "Optional. Included in the email.",
+            })}
+            error={errors.note}
+          >
+            <Textarea id="operator-request-note" name="note" maxLength={2000} />
+          </FormField>
+        </FieldGroup>
+        {decide.error ? (
+          <ErrorCopy>
+            {conflict
+              ? formatMessage({
+                  id: "feature.operatorRequest.decide.conflict",
+                  defaultMessage: "Someone already decided this request. Close and refresh the list.",
+                })
+              : withReason(
+                  formatMessage({
+                    id: "feature.operatorRequest.decide.error",
+                    defaultMessage: "The decision was not saved. Try again.",
+                  }),
+                  decide.error,
+                )}
+          </ErrorCopy>
+        ) : null}
+        <div className={dialogActionsClass}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
+            {formatMessage({ id: "feature.operatorRequest.decide.cancel", defaultMessage: "Cancel" })}
+          </Button>
+          <Button type="submit" size="xs" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>
+            {decide.isPending
+              ? formatMessage({ id: "feature.operatorRequest.decide.saving", defaultMessage: "Saving" })
+              : approving
+                ? formatMessage({
+                    id: "feature.operatorRequest.decide.approve",
+                    defaultMessage: "Approve and make operator",
+                  })
+                : formatMessage({ id: "feature.operatorRequest.decide.reject", defaultMessage: "Reject request" })}
+          </Button>
+        </div>
+      </form>
     </Modal>
   );
 }

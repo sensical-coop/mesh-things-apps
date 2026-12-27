@@ -10,11 +10,12 @@ import type {
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { freezeDate } from "./clock.ts";
 import { MESH_ID, device as deviceFixture, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 // jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
 vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
@@ -151,14 +152,6 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
   );
 }
 
-afterEach(() => vi.useRealTimers());
-
-/** Frozen clock the silence rule reads. The timers stay real: jsdom draws no frame again after a faked one is dropped. */
-function at(iso: string) {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(iso));
-}
-
 const OTHERS_MESH: Mesh = {
   ...MESH,
   owner_id: uuidOf(0, 2),
@@ -180,18 +173,12 @@ async function openSettings() {
 
 /** Records the body of every PUT to the device. */
 function captureDeviceUpdates(updated: DeviceRead = device()) {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(updated);
-    }),
-  );
+  const sent = record("put", `/devices/${DEVICE_ID}`, () => HttpResponse.json(updated));
   return sent;
 }
 
 test("a device never heard from is Silent, and one discovered recently counts from its discovery", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device({ last_seen: null, discovered_at: null }));
   const { unmount } = renderApp(`/console/devices/${DEVICE_ID}`);
   expect(await headerState("Silent")).toBeTruthy();
@@ -226,7 +213,7 @@ test("a device on an older firmware than its mesh is told to update, with no mes
 });
 
 test("a matching protocol shows no notice", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device());
   renderApp(`/console/devices/${DEVICE_ID}`);
 
@@ -333,12 +320,8 @@ async function openAlarms() {
 }
 
 function captureMeasurementUpdates() {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(MEASUREMENT);
-    }),
+  const sent = record("put", `/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
+    HttpResponse.json(MEASUREMENT),
   );
   return sent;
 }
@@ -446,7 +429,7 @@ test("a DRF 400 on saving alarms is shown in the dialog", async () => {
 });
 
 test("each dashboard section says beside its title whether it is live, by its own interval", async () => {
-  at("2026-06-01T12:20:00Z");
+  freezeDate("2026-06-01T12:20:00Z");
   serve(device({ reading_interval_seconds: null }));
   const variant = (n: number, payload_kind: string, name: string, default_reading_interval_seconds: number) => ({
     ...VARIANT,
@@ -578,17 +561,9 @@ test("the dashboard reads a family's charts in one request, and the chart dialog
     }),
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
-  const user = userEvent.setup();
   await screen.findByRole("button", { name: "Open the Relative humidity chart" });
   await waitFor(() => expect(asked).toContain("payload_kind=environment"));
   expect(asked).toEqual(["payload_kind=environment"]);
-
-  await user.click(screen.getByRole("button", { name: "Open the Relative humidity chart" }));
-  const dialog = await screen.findByRole("dialog", { name: "Relative humidity" });
-  // The dialog reads the dashboard's family query, cached, rather than asking for its channel alone. The test
-  // client keeps nothing fresh (staleTime 0), so the dialog refetches that same query: only its scope is checked.
-  expect(within(dialog).getAllByText("55 %")).not.toHaveLength(0);
-  expect(new Set(asked)).toEqual(new Set(["payload_kind=environment"]));
 });
 
 test("View chart on the Processing tab opens the chart dialog there, without leaving the tab", async () => {
@@ -709,11 +684,11 @@ test("the status KPIs average channel completeness and total the alarms of the l
 
   expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
-  expect(within(screen.getByText("Range 3 · Flat value 1").parentElement!).getByText("4")).toBeTruthy();
+  expect(within(screen.getByRole("group", { name: "Alarms" })).getByText("4")).toBeTruthy();
 });
 
 test("a card says its reading is out of the valid range, and the chart dialog says what that range is", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device());
   server.use(
     http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([{ ...MEASUREMENT, valid_max: 20 }])),

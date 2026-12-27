@@ -15,7 +15,6 @@ export type ArchiveDayRowProps = {
   day: ArchiveDay;
   expanded: boolean;
   onToggle: () => void;
-  /** Request this day as a Parquet export. */
   onExport: () => void;
   exporting: boolean;
 };

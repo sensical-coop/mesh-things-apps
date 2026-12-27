@@ -22,7 +22,6 @@ export function DaysStrip({ uptime }: { uptime: MeshUptimeResponse }): ReactElem
 
   return (
     <div className="flex flex-col gap-1">
-      {/* The line below sums it up in words. */}
       <div aria-hidden className="flex h-10 gap-px @md/page:gap-0.5">
         {bars.map(({ at, day }) => (
           <Tooltip key={at}>

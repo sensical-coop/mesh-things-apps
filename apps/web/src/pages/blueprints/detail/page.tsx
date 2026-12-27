@@ -7,6 +7,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { DialogPresence } from "@/components/dialog-presence";
 import { RowMenu } from "@/components/row-menu";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SkeletonText } from "@/components/skeleton-text";
@@ -18,7 +19,7 @@ import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-detail
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { DeleteBlueprintDialog } from "@/features/blueprint/ui/delete-blueprint-dialog";
 import { VersionSummary } from "@/features/blueprint/ui/version-summary";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
 import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
@@ -141,13 +142,21 @@ export function BlueprintPage(): ReactElement {
           </Frame>
         ))}
       </div>
-      <BlueprintDetailsDialog blueprint={editing && row ? row : null} onClose={() => setEditing(false)} />
-      {addingVersion && row ? <BlueprintDialog blueprint={row} onClose={() => setAddingVersion(false)} /> : null}
-      <DeleteBlueprintDialog
-        blueprint={deleting && row ? row : null}
-        onClose={() => setDeleting(false)}
-        onDeleted={() => navigate({ to: routes.blueprints })}
-      />
+      <DialogPresence>
+        {editing && row ? <BlueprintDetailsDialog blueprint={row} onClose={() => setEditing(false)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {addingVersion && row ? <BlueprintDialog blueprint={row} onClose={() => setAddingVersion(false)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {deleting && row ? (
+          <DeleteBlueprintDialog
+            blueprint={row}
+            onClose={() => setDeleting(false)}
+            onDeleted={() => navigate({ to: routes.blueprints })}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

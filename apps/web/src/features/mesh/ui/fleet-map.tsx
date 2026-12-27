@@ -4,9 +4,9 @@ import type { MapClusterView } from "@mtt/ui/vendor/mapcn/map";
 import type { FeatureCollection, Point } from "geojson";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { DeviceStatePin } from "@/components/map/state-pin";
-import { deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
+import { deviceLastSeen, deviceState, deviceTitle } from "@/features/device/model";
 import { ClusteredDeviceMap } from "@/features/device/ui/clustered-device-map";
+import { DeviceStatePin } from "@/features/device/ui/state-pin";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useRelative } from "@/hooks/use-relative";
 
@@ -21,7 +21,7 @@ function FleetPin({ device, now }: { device: DeviceRead; now: number | undefined
       label={`${deviceTitle(device)} · ${heard}`}
       deviceUuid={device.uuid}
       gateway={device.is_gateway}
-      live={isDeviceLive(device, now)}
+      state={deviceState(device, now)}
     />
   );
 }

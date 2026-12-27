@@ -11,11 +11,10 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DataTable } from "@/components/data-table";
 import { trafficNodeLabel } from "../model";
-import { TrafficNodeLink } from "./traffic-node-link";
+import { NodeLink } from "./node-link";
 
 const col = legacyCreateColumnHelper<MeshGatewayTraffic>();
 
-/** Each gateway's receptions, its share of the mesh's, and the signal it hears. */
 export function GatewaysTable({
   gateways,
   byUuid,
@@ -42,7 +41,11 @@ export function GatewaysTable({
       header: formatMessage({ id: "page.meshes.detail.network.gateways.columns.gateway", defaultMessage: "Gateway" }),
       size: 180,
       meta: { icon: RiRouterLine },
-      cell: (info) => <TrafficNodeLink node={info.row.original} byUuid={byUuid} />,
+      cell: (info) => (
+        <NodeLink deviceUuid={info.row.original.device_uuid} className="tabular-nums">
+          {trafficNodeLabel(info.row.original, byUuid)}
+        </NodeLink>
+      ),
     }),
     col.accessor("receptions", {
       header: formatMessage({

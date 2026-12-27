@@ -2,11 +2,11 @@ import type { DeviceTelemetryVariant, LatestReading, MeasurementTypeRead } from 
 import { isSilent } from "@mtt/domain/shared/silence";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ValueLimits } from "@/components/series/value-limits";
+import { variantTitle } from "@/features/device/model";
 import { asNumber } from "@/lib/format";
 
 export type NamesByChannel = Map<string, MeasurementTypeRead>;
 
-/** The window of the quality KPIs: the last 24 hours. */
 export const QUALITY_START = "-24h";
 
 /** What every part of the page shows for one channel. */
@@ -59,9 +59,7 @@ export function groupChannels(
           ? row.telemetry_variant.payload_kind === DERIVED_PAYLOAD_KIND
           : row.telemetry_variant.id === variantId,
       );
-      const title = view.computed
-        ? copy.computed
-        : (variant?.telemetry_variant.name ?? variant?.telemetry_variant.payload_kind ?? copy.other);
+      const title = view.computed ? copy.computed : variant ? variantTitle(variant.telemetry_variant) : copy.other;
       group = { key, title, variant, channels: [] };
       groups.set(key, group);
     }
@@ -74,7 +72,6 @@ export function groupChannels(
   ];
 }
 
-/** What is wrong with a channel's latest reading. */
 export type ReadingStatus = "none" | "stale" | "outOfRange";
 
 /**

@@ -1,6 +1,7 @@
 import { AlgorithmMode, algorithmNamed } from "../algorithm/Algorithm.ts";
 import type { AlgorithmSpec } from "../algorithm/Algorithm.ts";
 import type { BlueprintInput, BlueprintStep } from "./Blueprint.ts";
+import { orderedSteps } from "./Blueprint.ts";
 import { NAME_PATTERN, parseRef, STEP_PREFIX } from "./refs.ts";
 
 /** What the registry refuses in a version, one problem per offending name. The API stays the judge. */
@@ -40,7 +41,7 @@ export function versionProblems(
   const produced = new Set<string>();
   const fields = new Set<string>();
   const usedSlots = new Set<string>();
-  for (const step of [...steps].sort((a, b) => a.order - b.order)) {
+  for (const step of orderedSteps(steps)) {
     const { key } = step;
     if (!NAME_PATTERN.test(key)) {
       found.push({ kind: "stepKey", key });

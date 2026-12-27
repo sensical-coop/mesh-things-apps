@@ -11,6 +11,8 @@ export type RequestExportState = {
   created: Export | undefined;
   /** Why the last request was refused, in the user's language where we know the reason. */
   error: string | undefined;
+  /** What to tell while the owner's other download is still being built: the API takes one at a time. */
+  busyMessage: string;
   /** Clears the refusal. `created` stays until the next request. */
   reset: () => void;
 };
@@ -20,14 +22,14 @@ export function useRequestExport(): RequestExportState {
   const mutation = useMutation(exportRepository.create());
 
   const refusal = mutation.error ? readApiError(mutation.error) : undefined;
-  const busy = refusal?.status === 429;
+  const busyMessage = formatMessage({
+    id: "feature.export.error.busy",
+    defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
+  });
   let error: string | undefined;
   if (refusal) {
-    if (busy) {
-      error = formatMessage({
-        id: "feature.export.error.busy",
-        defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
-      });
+    if (refusal.status === 429) {
+      error = busyMessage;
     } else if (refusal.status === 404 && refusal.detail === "Not found") {
       error = formatMessage({
         id: "feature.export.error.unavailable",
@@ -49,6 +51,7 @@ export function useRequestExport(): RequestExportState {
     pending: mutation.isPending,
     created: mutation.data,
     error,
+    busyMessage,
     reset: () => {
       if (mutation.isError) {
         mutation.reset();

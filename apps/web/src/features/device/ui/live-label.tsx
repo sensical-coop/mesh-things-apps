@@ -1,13 +1,14 @@
 import type { ReactElement } from "react";
 import { StatusBadge } from "@/components/status-badge";
-import { useLiveLabels } from "../use-device-labels";
+import type { DeviceState } from "../model";
+import { useStateLabels } from "../use-device-labels";
+import { DeviceBlockedLabel } from "./blocked-label";
 
-/** Live or Silent, already judged: a table row reads the same as the filter that shows it. */
-export function LiveLabel({ live }: { live: boolean }): ReactElement {
-  const labels = useLiveLabels();
-  return live ? (
-    <StatusBadge tone="success">{labels.live}</StatusBadge>
-  ) : (
-    <StatusBadge tone="error">{labels.silent}</StatusBadge>
-  );
+/** Live, Silent or Blocked, already judged: a table row reads the same as the filter that shows it. */
+export function LiveLabel({ state }: { state: DeviceState }): ReactElement {
+  const labels = useStateLabels();
+  if (state === "blocked") {
+    return <DeviceBlockedLabel />;
+  }
+  return <StatusBadge tone={state === "live" ? "success" : "error"}>{labels[state]}</StatusBadge>;
 }

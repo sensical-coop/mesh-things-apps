@@ -4,6 +4,7 @@ import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import type { Fleet } from "@/features/attention/model";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { deviceState } from "@/features/device/model";
 import type { DeviceState } from "@/features/device/model";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -31,7 +32,7 @@ export function FleetKpis({ fleets }: { fleets: Array<Fleet> }): ReactElement {
       <Kpi
         className={kpiPlateClass}
         icon={RiNodeTree}
-        label={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
+        label={formatMessage(CONSOLE_PAGES.meshes.title)}
         value={formatNumber(fleets.length)}
         hint={formatMessage(
           {

@@ -1,6 +1,5 @@
 import { useIntl } from "react-intl";
 
-/** SNR, distances and hop counts as the network pages write them. */
 export function useRadioFormat() {
   const { formatMessage, formatNumber } = useIntl();
   const decimal = (value: number) => formatNumber(value, { maximumFractionDigits: 1 });

@@ -5,9 +5,9 @@ import type { FeatureCollection, Point } from "geojson";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useMapColors } from "@/components/map/map-colors";
-import { DeviceStatePin } from "@/components/map/state-pin";
-import { deviceTitle, isDeviceLive } from "@/features/device/model";
+import { deviceState, deviceTitle } from "@/features/device/model";
 import { ClusteredDeviceMap } from "@/features/device/ui/clustered-device-map";
+import { DeviceStatePin } from "@/features/device/ui/state-pin";
 import { snrStrength } from "../model";
 import type { LinkPair } from "../model";
 
@@ -28,19 +28,17 @@ const byText = (a: unknown, b: unknown) => {
 export function LinksMap({
   pairs,
   positions,
-  devices,
+  byNode,
   route,
   className,
 }: {
   pairs: Array<LinkPair>;
   positions: Anchors;
-  devices: Array<DeviceRead>;
+  byNode: ReadonlyMap<number, DeviceRead>;
   route: Array<[number, number]> | null;
   className: string;
 }): ReactElement {
-  // Links take the accent; a selected traceroute stands out in cyan over a light casing.
   const colors = useMapColors();
-  const byNode = useMemo(() => new Map(devices.map((device) => [device.node_id, device])), [devices]);
   const drawable = useMemo(
     () => pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)),
     [pairs, positions],
@@ -170,7 +168,7 @@ export function LinksMap({
                     label={deviceTitle(device)}
                     deviceUuid={device.uuid}
                     gateway={device.is_gateway}
-                    live={isDeviceLive(device)}
+                    state={deviceState(device)}
                   />
                 </MarkerContent>
               </MapMarker>,

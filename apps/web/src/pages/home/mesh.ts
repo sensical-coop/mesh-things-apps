@@ -1,11 +1,11 @@
-export type LandingNode = {
+type LandingNode = {
   id: string;
   lng: number;
   lat: number;
   gateway: boolean;
 };
 
-export type LandingHop = {
+type LandingHop = {
   id: string;
   from: string;
   to: string;

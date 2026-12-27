@@ -1,5 +1,4 @@
 import type { Mesh } from "@mtt/contracts";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiDeleteBinLine,
@@ -13,13 +12,14 @@ import {
   RiUserLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowLink } from "@/components/row-link";
 import { RowMenu } from "@/components/row-menu";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -28,14 +28,13 @@ import type { MeshArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { MeshArchiveDialog } from "@/features/archive/ui/mesh-archive-dialog";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import {
   MESH_STATUSES,
   MESH_STATUS_KINDS,
-  MESH_STATUS_RANK,
   canEditMesh,
   meshSourceItems,
   meshSourceText,
-  meshStatus,
   meshTitle,
   sourceSelectValue,
 } from "@/features/mesh/model";
@@ -45,9 +44,8 @@ import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
+import { useMeshStatus } from "@/features/mesh/use-mesh-status";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useMeshTermsQuery } from "@/features/terms/queries";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
 import { routes } from "@/router";
@@ -61,64 +59,47 @@ export function MeshesPage(): ReactElement {
   const meshes = useMeshesQuery();
   const { me, isSuperuser, isOperator, ownerLabel } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
-  const enforced = useTermsEnforced();
-  const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<Mesh | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<Mesh | null>(null);
   const [meshToArchive, setMeshToArchive] = useState<{ mesh: Mesh; state: MeshArchiveState } | null>(null);
   const rows = useMemo(() => meshes.data ?? [], [meshes.data]);
-  // Public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== me?.id);
-  // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
-  const sourceStatusById = useMemo(
-    () => new Map((sources.data ?? []).map((source) => [source.id, source.status])),
-    [sources.data],
-  );
-  const statusOf = useCallback(
-    (row: Mesh) =>
-      meshStatus(row, {
-        // Display only: terms count once confirmed, so a lite instance never flashes terms states.
-        termsEnforced: enforced === true,
-        currentTermsVersion: meshTerms.data?.version,
-        sourceStatus: row.source_id ? sourceStatusById.get(row.source_id) : undefined,
-        now: new Date(),
-      }),
-    [enforced, meshTerms.data?.version, sourceStatusById],
-  );
+  const statusOf = useMeshStatus();
   const sourceRows = useMemo(() => sources.data ?? [], [sources.data]);
 
   const ownerIds = useMemo(() => [...new Set(rows.map((row) => row.owner_id))], [rows]);
-  const specs = useMemo<Array<FilterSpec>>(
+  const specs = useMemo<Array<FilterSpec<Mesh>>>(
     () => [
       {
         key: "label",
-        urlKey: "label",
         label: formatMessage({ id: "page.meshes.list.filters.label", defaultMessage: "Label" }),
         type: "text",
+        read: meshTitle,
       },
       {
         key: "channel_id",
-        urlKey: "channel_id",
         label: formatMessage({ id: "page.meshes.list.filters.channelId", defaultMessage: "Channel ID" }),
         type: "text",
+        read: (row) => row.channel_id,
       },
       ...(showSource
         ? [
             {
               key: "source",
-              urlKey: "source",
               label: formatMessage({ id: "page.meshes.list.filters.source", defaultMessage: "Source" }),
               type: "select" as const,
+              read: (row: Mesh) => sourceSelectValue(row.source_id),
               options: meshSourceItems(sourceRows, formatMessage),
             },
           ]
         : []),
       {
         key: "status",
-        urlKey: "status",
         label: formatMessage({ id: "page.meshes.list.filters.status", defaultMessage: "Status" }),
         type: "select",
+        // A mesh whose status the API hides is none of them.
+        read: (row) => statusOf(row)?.kind ?? "",
         options: MESH_STATUS_KINDS.map((kind) => ({
           value: kind,
           label: formatMessage(MESH_STATUSES[kind].label),
@@ -126,9 +107,9 @@ export function MeshesPage(): ReactElement {
       },
       {
         key: "access",
-        urlKey: "access",
         label: formatMessage({ id: "page.meshes.list.filters.access", defaultMessage: "Access" }),
         type: "select",
+        read: (row) => (row.is_public ? "public" : "private"),
         options: [
           {
             value: "public",
@@ -142,9 +123,9 @@ export function MeshesPage(): ReactElement {
       },
       {
         key: "devices",
-        urlKey: "devices",
         label: formatMessage({ id: "page.meshes.list.filters.devices", defaultMessage: "Devices" }),
         type: "select",
+        read: (row) => String(row.device_count > 0),
         options: [
           {
             value: "true",
@@ -160,9 +141,9 @@ export function MeshesPage(): ReactElement {
         ? [
             {
               key: "owner",
-              urlKey: "owner",
               label: formatMessage({ id: "page.meshes.list.filters.owner", defaultMessage: "Owner" }),
               type: "select" as const,
+              read: (row: Mesh) => row.owner_id,
               options: ownerIds.map((ownerId) => ({
                 value: ownerId,
                 label: ownerLabel(ownerId),
@@ -171,31 +152,10 @@ export function MeshesPage(): ReactElement {
           ]
         : []),
     ],
-    [formatMessage, showSource, showOwner, sourceRows, ownerIds, ownerLabel],
+    [formatMessage, showSource, showOwner, sourceRows, ownerIds, ownerLabel, statusOf],
   );
   const filters = useSmartFilters({ specs });
-  const shownRows = rows.filter((row) =>
-    matchesListQuery((field) => {
-      switch (field) {
-        case "label":
-          return meshTitle(row);
-        case "channel_id":
-          return row.channel_id;
-        case "source":
-          return sourceSelectValue(row.source_id);
-        case "status":
-          return statusOf(row).kind;
-        case "access":
-          return row.is_public ? "public" : "private";
-        case "devices":
-          return String(row.device_count > 0);
-        case "owner":
-          return row.owner_id;
-        default:
-          return undefined;
-      }
-    }, filters.queryString),
-  );
+  const shownRows = rows.filter(filters.matches);
 
   const columns = useMemo(
     () => [
@@ -232,14 +192,21 @@ export function MeshesPage(): ReactElement {
             }),
           ]
         : []),
-      col.accessor((row) => MESH_STATUS_RANK[statusOf(row).kind], {
-        id: "status",
-        // Ranked most urgent first, so the first click lists what needs attention on top.
-        header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
-        size: 220,
-        meta: { icon: RiPulseLine },
-        cell: (info) => <MeshStatusLabel status={statusOf(info.row.original)} />,
-      }),
+      col.accessor(
+        (row) => {
+          const status = statusOf(row);
+          // A mesh whose status the API hides sorts last.
+          return status ? MESH_STATUS_KINDS.indexOf(status.kind) : MESH_STATUS_KINDS.length;
+        },
+        {
+          id: "status",
+          // Ranked most urgent first, so the first click lists what needs attention on top.
+          header: formatMessage({ id: "page.meshes.list.columns.status", defaultMessage: "Status" }),
+          size: 220,
+          meta: { icon: RiPulseLine },
+          cell: (info) => <MeshStatusLabel status={statusOf(info.row.original)} />,
+        },
+      ),
       col.accessor("device_count", {
         id: "devices",
         header: formatMessage({ id: "page.meshes.list.columns.devices", defaultMessage: "Devices" }),
@@ -259,14 +226,7 @@ export function MeshesPage(): ReactElement {
         : []),
       col.display({
         id: "open",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        size: 80,
-        meta: { align: "end", pinned: true },
-        enableSorting: false,
+        ...actionsColumn(formatMessage),
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
           // Only where the API sent the archive count, which it does for the owner and superusers.
@@ -306,39 +266,39 @@ export function MeshesPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
+        title={formatMessage(CONSOLE_PAGES.meshes.title)}
         action={<CreateMeshFlow />}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >
-        <LoadError query={meshes} className="px-5 py-4">
-          {formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
-        </LoadError>
-        {meshes.error && !meshes.data ? null : (
-          <DataTable
-            id="meshes"
-            data={meshes.data && shownRows}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              filters.active
-                ? formatMessage({
-                    id: "page.meshes.list.empty.filtered",
-                    defaultMessage: "No meshes match these filters.",
-                  })
-                : formatMessage({
-                    id: "page.meshes.list.empty.default",
-                    defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
-                  })
-            }
-          />
-        )}
+        <DataTable
+          id="meshes"
+          query={meshes}
+          loadError={formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
+          data={meshes.data && shownRows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={
+            filters.active
+              ? formatMessage({
+                  id: "page.meshes.list.empty.filtered",
+                  defaultMessage: "No meshes match these filters.",
+                })
+              : formatMessage({
+                  id: "page.meshes.list.empty.default",
+                  defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
+                })
+          }
+        />
       </ListFrame>
-      {meshToEdit ? (
-        <EditMeshDialog key={meshToEdit.id} mesh={meshToEdit} open onClose={() => setMeshToEdit(null)} />
-      ) : null}
-      {meshToArchive ? <MeshArchiveDialog {...meshToArchive} onClose={() => setMeshToArchive(null)} /> : null}
-      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
-      <DeleteMeshDialog key={meshToDelete?.id ?? "none"} mesh={meshToDelete} onClose={() => setMeshToDelete(null)} />
+      <DialogPresence>
+        {meshToEdit ? <EditMeshDialog mesh={meshToEdit} onClose={() => setMeshToEdit(null)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {meshToArchive ? <MeshArchiveDialog {...meshToArchive} onClose={() => setMeshToArchive(null)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {meshToDelete ? <DeleteMeshDialog mesh={meshToDelete} onClose={() => setMeshToDelete(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

@@ -9,7 +9,6 @@ import { sourceTitle } from "@/features/source/model";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshOriginDialogProps = {
-  open: boolean;
   sources: ReadonlyArray<Pick<SourceRead, "id" | "label" | "server" | "topic">>;
   onClose: () => void;
   /** Null for the default broker, which asks for the mesh terms next; a source id skips them. */
@@ -24,11 +23,10 @@ const optionClass =
  * A mesh on a source is covered by that source's terms, so only the default broker
  * leads to the mesh terms.
  */
-export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOriginDialogProps): ReactElement {
+export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <Modal
-      open={open}
       title={formatMessage({
         id: "feature.mesh.originDialog.title",
         defaultMessage: "Where does this mesh's traffic come from?",

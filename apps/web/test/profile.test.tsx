@@ -5,16 +5,15 @@ import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server, signedOut } from "./server.ts";
+import { API, record, server, serveSession } from "./server.ts";
 
 const CURRENT = "current-passphrase";
 const NEXT = "next-passphrase-1";
 
 /** An operator on the profile page (members would also be offered the operator-request panel). */
 function signedInOperator(owner: OwnerRead = ownerProfile({ role: "operator" })) {
-  let session: OwnerRead | null = owner;
-  server.use(http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())));
-  return { endSession: () => (session = null) };
+  const session = serveSession(owner);
+  return { endSession: session.end };
 }
 
 async function openChangePassword(user: ReturnType<typeof userEvent.setup>) {
@@ -32,13 +31,7 @@ const dialogSubmit = () => screen.getAllByRole("button", { name: "Change passwor
 
 test("changing the password sends the current and new one and closes the dialog", async () => {
   signedInOperator();
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "changed" });
-    }),
-  );
+  const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
   renderApp("/console/profile");
   const user = userEvent.setup();
 
@@ -52,13 +45,7 @@ test("changing the password sends the current and new one and closes the dialog"
 
 test("a new password equal to the current one is refused before any request", async () => {
   signedInOperator();
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "changed" });
-    }),
-  );
+  const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
   renderApp("/console/profile");
   const user = userEvent.setup();
 
@@ -72,13 +59,7 @@ test("a new password equal to the current one is refused before any request", as
 
 test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
   signedInOperator();
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "changed" });
-    }),
-  );
+  const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
   renderApp("/console/profile");
   const user = userEvent.setup();
 
@@ -92,13 +73,7 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
 
 test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
   signedInOperator();
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/me/change-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "changed" });
-    }),
-  );
+  const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
   renderApp("/console/profile");
   const user = userEvent.setup();
 
@@ -184,13 +159,7 @@ test("a failed rotation says the current key still works", async () => {
 
 test("saving the profile sends the edited name and email", async () => {
   signedInOperator();
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/owners/me`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(ownerProfile({ role: "operator", name: "Olu B" }));
-    }),
-  );
+  const sent = record("put", "/owners/me", () => HttpResponse.json(ownerProfile({ role: "operator", name: "Olu B" })));
   renderApp("/console/profile");
   const user = userEvent.setup();
 

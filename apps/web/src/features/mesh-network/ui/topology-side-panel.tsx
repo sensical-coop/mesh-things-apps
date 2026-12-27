@@ -6,7 +6,6 @@ import { isOneOf } from "@/lib/is-one-of";
 const TOPOLOGY_PANELS = ["traceroutes", "longest", "relays"] as const;
 export type TopologyPanel = (typeof TOPOLOGY_PANELS)[number];
 
-/** The lists that explain the links map, one at a time beside it. */
 export function TopologySidePanel({
   value,
   onValueChange,

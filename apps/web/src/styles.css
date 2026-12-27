@@ -37,7 +37,6 @@
   --spacing-safe-top: env(safe-area-inset-top);
   --spacing-safe-bottom: env(safe-area-inset-bottom);
   --spacing-footer: max(2rem, env(safe-area-inset-bottom));
-  --spacing-footer-sm: max(2.5rem, env(safe-area-inset-bottom));
 }
 
 @theme inline {

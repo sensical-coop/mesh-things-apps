@@ -2,18 +2,14 @@ import type { Export, ExportRequest } from "@mtt/contracts";
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { beforeEach, expect, test } from "vitest";
+import { freezeDate } from "./clock.ts";
 import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
-beforeEach(() => {
-  // The form opens on the last 7 days up to today (UTC).
-  vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
-});
-afterEach(() => vi.useRealTimers());
+beforeEach(() => freezeDate("2026-06-15T12:00:00Z"));
 
 /** The export a request creates; from then on the list has it first. */
 const NEW_ID = "30000000-0000-4000-8000-0000000000ff";
@@ -130,7 +126,9 @@ test("lists only own meshes in the form", async () => {
   renderApp("/console/csv-downloads");
   await submit();
 
-  expect(screen.queryByText("Theirs")).toBeNull();
+  await userEvent.setup().click(screen.getByRole("combobox", { name: "Mesh" }));
+
+  expect((await screen.findAllByRole("option")).map((option) => option.textContent)).toEqual(["Garden"]);
 });
 
 test("says so when the user owns no mesh", async () => {
@@ -252,7 +250,7 @@ test("the contents of a single day show one folder, and those of an invalid rang
 test("a request is confirmed rather than refused, through later edits, until it's ready", async () => {
   serve();
   const preparing = "Preparing your download. We'll email you when it's ready.";
-  renderApp("/console/csv-downloads");
+  const { client } = renderApp("/console/csv-downloads");
   const user = userEvent.setup();
 
   await user.click(await submit());
@@ -262,9 +260,10 @@ test("a request is confirmed rather than refused, through later edits, until it'
   expect(screen.queryByText(/You already have a download/)).toBeNull();
 
   server.use(http.get(`${API}/readings/exports`, () => HttpResponse.json([exportRow({ id: NEW_ID })])));
-  expect(await screen.findByText("Your download is ready, in the history below.", {}, { timeout: 5000 })).toBeTruthy();
+  await client.refetchQueries({ type: "active" });
+  expect(await screen.findByText("Your download is ready, in the history below.")).toBeTruthy();
   expect(((await submit()) as HTMLButtonElement).disabled).toBe(false);
-}, 10_000);
+});
 
 test("shows how many days of a running download are built", async () => {
   serve([exportRow({ status: "running", url: null, size: null, days_done: 1 })]);

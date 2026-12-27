@@ -1,5 +1,5 @@
 /** What a failed request says, read from the body the client throws (see `apiFetch`). */
-export type ApiError = {
+type ApiError = {
   status: number | undefined;
   detail: string | undefined;
   /** DRF's `{ field: ["message", ...] }`, first message per field. */

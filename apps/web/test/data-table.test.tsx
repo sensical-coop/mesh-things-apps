@@ -2,7 +2,7 @@ import { fireEvent, render as renderBare, screen, within } from "@testing-librar
 import userEvent from "@testing-library/user-event";
 import type { ReactElement } from "react";
 import { IntlProvider } from "react-intl";
-import { expect, onTestFinished, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import { DataTable } from "@/components/data-table";
 import en from "@/locales/en.json";
 
@@ -129,9 +129,6 @@ test("a column resized from the keyboard keeps its width, and its limits, in thi
 });
 
 test("a dragged width is kept once the pointer is released", () => {
-  // jsdom has no pointer capture; the handle asks for it.
-  HTMLElement.prototype.setPointerCapture = () => {};
-  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture"));
   const first = render(readingTable());
   const handle = screen.getByRole("columnheader", { name: "Name" }).querySelector(":scope > span[aria-hidden]")!;
   fireEvent.pointerDown(handle, { button: 0, clientX: 100 });
@@ -145,8 +142,6 @@ test("a dragged width is kept once the pointer is released", () => {
 });
 
 test("Escape gives up a drag, and a double click restores the declared width", async () => {
-  HTMLElement.prototype.setPointerCapture = () => {};
-  onTestFinished(() => void Reflect.deleteProperty(HTMLElement.prototype, "setPointerCapture"));
   const user = userEvent.setup();
   render(readingTable());
   const handle = screen.getByRole("columnheader", { name: "Name" }).querySelector(":scope > span[aria-hidden]")!;

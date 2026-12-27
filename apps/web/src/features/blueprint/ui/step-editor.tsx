@@ -1,5 +1,5 @@
 import type { Algorithm } from "@mtt/contracts";
-import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
+import { algorithmNamed, calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { RiArrowDownLine, RiArrowUpLine, RiDeleteBinLine } from "@remixicon/react";
@@ -28,7 +28,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
   if (!step) {
     throw new Error(`No step ${index}`);
   }
-  const algorithm = algorithms.find((candidate) => candidate.name === step.functionName);
+  const algorithm = algorithmNamed(algorithms, step.functionName);
   const choices = refChoices(draft, index).map((choice) => ({
     value: choice.value,
     label: choice.slot

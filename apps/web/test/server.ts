@@ -1,3 +1,4 @@
+import type { OwnerRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 
@@ -8,14 +9,16 @@ export const API = "http://api.test";
 export const signedOut = () =>
   HttpResponse.json({ detail: "Authentication credentials were not provided." }, { status: 401 });
 
+/** A failed answer in DRF's shape. */
+export const problem = (status: number, detail = "Unavailable") => HttpResponse.json({ detail }, { status });
+
 function termsDocument(version: string, request: Request) {
   const locale = new URL(request.url).searchParams.get("locale") ?? "en";
   return HttpResponse.json({ version, locale, title: "Terms", description: "", statements: [], footnote: "" });
 }
 
-// `apiFetch` asks for the CSRF cookie before the first unsafe request; every page asks who is signed in; the
-// console shell's terms banner reads both terms and the owner's meshes, and its bell the devices, downloads,
-// sources and deletions, and a superuser's header the owners, operator requests and devices it counts; the device and mesh lists, the telemetry variants and protocols. Tests override these and declare the other routes they exercise.
+// `apiFetch` asks for the CSRF cookie before the first unsafe request, and every page asks who is signed in.
+// Tests override these and declare the other routes they exercise.
 export const server = setupServer(
   http.get(`${API}/owners/csrf-cookie`, () => HttpResponse.json({ detail: "CSRF cookie set" })),
   http.get(`${API}/owners/me`, signedOut),
@@ -32,3 +35,30 @@ export const server = setupServer(
   http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
   http.get(`${API}/protocols`, () => HttpResponse.json([])),
 );
+
+/** Records the JSON body of every `method` request to `path` (`null` when it has none) and answers with `answer`. */
+export function record(
+  method: "post" | "put" | "patch" | "delete",
+  path: string,
+  answer: () => Response = () => HttpResponse.json({}),
+) {
+  const sent: Array<unknown> = [];
+  server.use(
+    http[method](`${API}${path}`, async ({ request }) => {
+      const text = await request.text();
+      sent.push(text ? JSON.parse(text) : null);
+      return answer();
+    }),
+  );
+  return sent;
+}
+
+/** `/owners/me` answers `initial` until `start(owner)`, and the signed-out answer again after `end()`. */
+export function serveSession(initial: OwnerRead | null = null) {
+  let session = initial;
+  server.use(http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())));
+  return {
+    start: (owner: OwnerRead) => void (session = owner),
+    end: () => void (session = null),
+  };
+}

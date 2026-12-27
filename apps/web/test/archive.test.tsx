@@ -46,6 +46,11 @@ function serve(
   return sent;
 }
 
+async function meshOptions() {
+  await userEvent.setup().click(screen.getByRole("combobox", { name: "Mesh" }));
+  return (await screen.findAllByRole("option")).map((option) => option.textContent);
+}
+
 test("an operator requests a Parquet zip of everything stored", async () => {
   const sent = serve(operatorProfile());
   renderApp("/console/archive");
@@ -88,8 +93,7 @@ test("an operator is never offered another owner's mesh", async () => {
   renderApp("/console/archive");
 
   await screen.findByRole("button", { name: "Export as ZIP" });
-  expect(screen.getByRole("combobox", { name: "Mesh" }).textContent).toContain("Garden");
-  expect(screen.queryByText("Theirs")).toBeNull();
+  expect(await meshOptions()).toEqual(["Garden"]);
 });
 
 test("a superuser with no archive of their own opens another owner's mesh that archives", async () => {
@@ -98,6 +102,7 @@ test("a superuser with no archive of their own opens another owner's mesh that a
 
   await screen.findByRole("button", { name: "Export as ZIP" });
   expect(screen.getByRole("combobox", { name: "Mesh" }).textContent).toContain("Theirs");
+  expect(await meshOptions()).toEqual(["Garden", "Theirs"]);
 });
 
 test("an operator without a mesh is told there is nothing to archive", async () => {

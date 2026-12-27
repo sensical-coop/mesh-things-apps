@@ -3,7 +3,6 @@ import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import type { IntlShape } from "react-intl";
@@ -42,7 +41,6 @@ export function LoginForm(): ReactElement {
   const refreshMe = useRefreshMe();
   const navigate = useNavigate();
   const { accountDeleted } = useSearch({ from: routes.login });
-  const [error, setError] = useState<string | null>(null);
   const login = useMutation({
     ...authRepository.login(),
     // An unverified owner is signed in too, and only has the verify-pending page.
@@ -52,20 +50,10 @@ export function LoginForm(): ReactElement {
     },
   });
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    setError(null);
-    try {
-      await login.mutateAsync({
-        data: {
-          email: String(form.get("email") ?? ""),
-          password: String(form.get("password") ?? ""),
-        },
-      });
-    } catch (error_) {
-      setError(loginErrorMessage(readApiError(error_).status, formatMessage));
-    }
+    login.mutate({ data: { email: String(form.get("email") ?? ""), password: String(form.get("password") ?? "") } });
   }
 
   return (
@@ -78,7 +66,7 @@ export function LoginForm(): ReactElement {
           })}
         </StatusCopy>
       ) : null}
-      <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormField id="login-email" label={formatMessage({ id: "page.login.form.email", defaultMessage: "Email" })}>
             <Input id="login-email" name="email" type="email" required autoComplete="username" />
@@ -93,7 +81,9 @@ export function LoginForm(): ReactElement {
         <AuthLink to={routes.forgotPassword} className="self-end text-caption-1-regular text-text-secondary">
           {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
         </AuthLink>
-        {error ? <StatusCopy>{error}</StatusCopy> : null}
+        {login.error ? (
+          <StatusCopy>{loginErrorMessage(readApiError(login.error).status, formatMessage)}</StatusCopy>
+        ) : null}
         <Button type="submit" size="xs" disabled={login.isPending} className="mt-1">
           {login.isPending
             ? formatMessage({ id: "page.login.form.signingIn", defaultMessage: "Signing in" })

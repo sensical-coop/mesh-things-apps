@@ -7,7 +7,7 @@ import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { issueErrors, readApiError } from "@/lib/api-errors";
 
 /** A source's or a sink's own words for what can go wrong saving it. */
-export type GrantFormCopy = {
+type GrantFormCopy = {
   termsRequired: MessageDescriptor;
   termsChanged: MessageDescriptor;
   /** A 502 on create: the bridge or broker could not be set up. Takes `{detail}`. */

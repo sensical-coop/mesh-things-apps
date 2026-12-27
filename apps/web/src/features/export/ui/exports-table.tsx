@@ -19,7 +19,8 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
 import { TableCard } from "@/components/table-card";
-import { hasActiveExport } from "@/features/export/model";
+import { hasActiveExport, offersOf } from "@/features/export/model";
+import { useExportsQuery } from "@/features/export/queries";
 import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -56,7 +57,7 @@ export function ExportsTable({
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const anyActive = hasActiveExport(rows);
+  const anyActive = hasActiveExport(useExportsQuery().data);
 
   function devicesLabel(row: Export): string {
     if (!row.node_ids?.length) {
@@ -131,96 +132,101 @@ export function ExportsTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className="border-t border-separator-border text-text-primary">
-              {meshTitles ? <td className={cx(cellClass, "min-w-32")}>{meshTitles.get(row.mesh_id) ?? dash}</td> : null}
-              <td
-                className={cx(cellClass, "max-w-[16rem] truncate")}
-                title={devicesLabel(row)}
-                data-label={columns.devices}
-              >
-                {devicesLabel(row)}
-              </td>
-              <td className={cx(cellClass, "whitespace-nowrap tabular-nums")} data-label={columns.days}>
-                {formatDays(row.start, row.stop, locale)}
-              </td>
-              <td className={cx(cellClass, "text-text-secondary")} data-label={columns.requested}>
-                <RelativeTime iso={row.created_at} />
-              </td>
-              <td className={cellClass} data-label={columns.status}>
-                <div className="flex min-w-28 flex-col items-start gap-1">
-                  <ExportStatusLabel status={row.status} />
-                  {row.status === ExportStatus.Running ? <ExportProgress row={row} /> : null}
-                  {row.status === ExportStatus.Failed && row.error ? (
-                    <span className="text-caption-1-regular text-text-secondary">{row.error}</span>
-                  ) : null}
-                </div>
-              </td>
-              <td
-                className={cx(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}
-                data-label={columns.size}
-              >
-                {row.size != null ? formatBytes(row.size, locale) : dash}
-              </td>
-              <td
-                className={cx(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}
-                data-label={columns.available}
-              >
-                {row.status === ExportStatus.Ready ? formatWhen(row.expires_at) : dash}
-              </td>
-              {/* Labelled, though with nothing: on a phone two buttons leave the title no room, so they go below. */}
-              <td
-                className={cx(cellClass, pinnedClass, "bg-background-primary-default text-end")}
-                data-label=""
-                data-card={isActive(row.status) ? "off" : undefined}
-              >
-                <div className="flex flex-wrap justify-end gap-1.5 @xl/table:ms-auto @xl/table:w-max">
-                  {row.status === ExportStatus.Ready && row.url ? (
-                    <ButtonLink href={row.url} size="xs" leadingIcon={RiDownloadLine}>
-                      {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
-                    </ButtonLink>
-                  ) : null}
-                  {row.status === ExportStatus.Expired || row.status === ExportStatus.Failed ? (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="secondary"
-                      className="shrink-0"
-                      leadingIcon={RiRefreshLine}
-                      disabled={requesting || anyActive}
-                      title={
-                        anyActive
-                          ? formatMessage({
-                              id: "feature.export.table.waitHint",
-                              defaultMessage: "Available once the download being prepared is ready.",
-                            })
-                          : undefined
-                      }
-                      onClick={() => onRequestAgain(row)}
-                    >
-                      {formatMessage({ id: "feature.export.table.requestAgain", defaultMessage: "Request again" })}
-                    </Button>
-                  ) : null}
-                  {!isActive(row.status) ? (
-                    <Button
-                      type="button"
-                      size="xs"
-                      variant="secondary"
-                      className="shrink-0"
-                      leadingIcon={RiCalendarScheduleLine}
-                      aria-label={formatMessage({
-                        id: "feature.export.table.anotherInterval",
-                        defaultMessage: "Request other days for the same devices",
-                      })}
-                      onClick={() => onAnotherInterval(row)}
-                    >
-                      {formatMessage({ id: "feature.export.table.otherDays", defaultMessage: "Other days" })}
-                    </Button>
-                  ) : null}
-                </div>
-              </td>
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const offers = offersOf(row);
+            return (
+              <tr key={row.id} className="border-t border-separator-border text-text-primary">
+                {meshTitles ? (
+                  <td className={cx(cellClass, "min-w-32")}>{meshTitles.get(row.mesh_id) ?? dash}</td>
+                ) : null}
+                <td
+                  className={cx(cellClass, "max-w-[16rem] truncate")}
+                  title={devicesLabel(row)}
+                  data-label={columns.devices}
+                >
+                  {devicesLabel(row)}
+                </td>
+                <td className={cx(cellClass, "whitespace-nowrap tabular-nums")} data-label={columns.days}>
+                  {formatDays(row.start, row.stop, locale)}
+                </td>
+                <td className={cx(cellClass, "text-text-secondary")} data-label={columns.requested}>
+                  <RelativeTime iso={row.created_at} />
+                </td>
+                <td className={cellClass} data-label={columns.status}>
+                  <div className="flex min-w-28 flex-col items-start gap-1">
+                    <ExportStatusLabel status={row.status} />
+                    {offers.progress ? <ExportProgress row={row} /> : null}
+                    {offers.error && row.error ? (
+                      <span className="text-caption-1-regular text-text-secondary">{row.error}</span>
+                    ) : null}
+                  </div>
+                </td>
+                <td
+                  className={cx(cellClass, "text-end whitespace-nowrap text-text-secondary tabular-nums")}
+                  data-label={columns.size}
+                >
+                  {row.size != null ? formatBytes(row.size, locale) : dash}
+                </td>
+                <td
+                  className={cx(cellClass, "whitespace-nowrap text-text-secondary tabular-nums")}
+                  data-label={columns.available}
+                >
+                  {row.status === ExportStatus.Ready ? formatWhen(row.expires_at) : dash}
+                </td>
+                {/* Labelled, though with nothing: on a phone two buttons leave the title no room, so they go below. */}
+                <td
+                  className={cx(cellClass, pinnedClass, "bg-background-primary-default text-end")}
+                  data-label=""
+                  data-card={isActive(row.status) ? "off" : undefined}
+                >
+                  <div className="flex flex-wrap justify-end gap-1.5 @xl/table:ms-auto @xl/table:w-max">
+                    {offers.download && row.url ? (
+                      <ButtonLink href={row.url} size="xs" leadingIcon={RiDownloadLine}>
+                        {formatMessage({ id: "feature.export.table.download", defaultMessage: "Download" })}
+                      </ButtonLink>
+                    ) : null}
+                    {offers.requestAgain ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="secondary"
+                        className="shrink-0"
+                        leadingIcon={RiRefreshLine}
+                        disabled={requesting || anyActive}
+                        title={
+                          anyActive
+                            ? formatMessage({
+                                id: "feature.export.table.waitHint",
+                                defaultMessage: "Available once the download being prepared is ready.",
+                              })
+                            : undefined
+                        }
+                        onClick={() => onRequestAgain(row)}
+                      >
+                        {formatMessage({ id: "feature.export.table.requestAgain", defaultMessage: "Request again" })}
+                      </Button>
+                    ) : null}
+                    {offers.anotherInterval ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="secondary"
+                        className="shrink-0"
+                        leadingIcon={RiCalendarScheduleLine}
+                        aria-label={formatMessage({
+                          id: "feature.export.table.anotherInterval",
+                          defaultMessage: "Request other days for the same devices",
+                        })}
+                        onClick={() => onAnotherInterval(row)}
+                      >
+                        {formatMessage({ id: "feature.export.table.otherDays", defaultMessage: "Other days" })}
+                      </Button>
+                    ) : null}
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </TableCard>

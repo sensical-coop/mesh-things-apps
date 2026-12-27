@@ -3,6 +3,7 @@ import { RiAddLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { useMe } from "@/features/auth/use-me";
 import { CreateMeshDialog } from "@/features/mesh/ui/create-mesh-dialog";
 import type { CreateMeshStart } from "@/features/mesh/ui/create-mesh-dialog";
@@ -38,29 +39,37 @@ export function CreateMeshFlow(): ReactElement {
       <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={begin}>
         {formatMessage({ id: "page.meshes.list.createMesh", defaultMessage: "Create mesh" })}
       </Button>
-      <MeshOriginDialog
-        open={step === "origin"}
-        sources={sources.data ?? []}
-        onClose={() => setStep(null)}
-        onChoose={(sourceId) => {
-          if (sourceId === null) {
-            setStep("terms");
-          } else {
-            setStep(null);
-            setStart({ sourceId, termsAcceptance: null });
-          }
-        }}
-      />
-      <TermsDialog
-        open={step === "terms"}
-        kind="mesh"
-        onClose={() => setStep(null)}
-        onAccepted={(acceptance) => {
-          setStep(null);
-          setStart({ sourceId: null, termsAcceptance: acceptance });
-        }}
-      />
-      <CreateMeshDialog start={start} onClose={() => setStart(null)} />
+      <DialogPresence>
+        {step === "origin" ? (
+          <MeshOriginDialog
+            sources={sources.data ?? []}
+            onClose={() => setStep(null)}
+            onChoose={(sourceId) => {
+              if (sourceId === null) {
+                setStep("terms");
+              } else {
+                setStep(null);
+                setStart({ sourceId, termsAcceptance: null });
+              }
+            }}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {step === "terms" ? (
+          <TermsDialog
+            kind="mesh"
+            onClose={() => setStep(null)}
+            onAccepted={(acceptance) => {
+              setStep(null);
+              setStart({ sourceId: null, termsAcceptance: acceptance });
+            }}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {start ? <CreateMeshDialog start={start} onClose={() => setStart(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

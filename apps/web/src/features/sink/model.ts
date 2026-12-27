@@ -1,5 +1,4 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { streamsError } from "@mtt/domain/sink/Sink";
 import { shellQuote } from "@/lib/shell";
 
 export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
@@ -8,7 +7,7 @@ export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
 
 /** Mirrors the API: a sink must send at least one stream. */
 export function sinkStreamsError(streams: ReadonlyArray<string>): string | undefined {
-  return streamsError(streams) ? "Choose at least one stream." : undefined;
+  return streams.length === 0 ? "Choose at least one stream." : undefined;
 }
 
 /**

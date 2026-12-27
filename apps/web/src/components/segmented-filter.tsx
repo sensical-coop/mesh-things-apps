@@ -7,7 +7,6 @@ export type SegmentedFilterProps<T extends string> = {
   label: string;
   options: ReadonlyArray<T>;
   optionLabels: Record<T, string>;
-  /** How many rows each option shows. */
   counts?: Record<T, number>;
   value: T;
   onChange: (value: T) => void;

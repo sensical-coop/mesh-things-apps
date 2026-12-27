@@ -2,7 +2,7 @@ import type { ReactElement, ReactNode } from "react";
 import { LandingFooter } from "@/components/landing-footer";
 import { SiteHeader } from "@/components/site-header";
 
-export type LegalTocEntry = { href: string; label: string; children?: ReadonlyArray<{ href: string; label: string }> };
+type LegalTocEntry = { href: string; label: string; children?: ReadonlyArray<{ href: string; label: string }> };
 
 const tocLinkClass = "text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary";
 const tocHeadingClass = "text-body-regular text-accent-600 underline underline-offset-2";

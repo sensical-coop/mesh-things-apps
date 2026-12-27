@@ -17,7 +17,6 @@ export type HistogramColumn = {
 // Ticks under at most this many columns, so each one keeps its room.
 const MAX_TICKS = 7;
 
-/** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({
   title,
   hint,

@@ -1,24 +1,24 @@
-import { createFilterQuery, createFilterRule } from "@mtt/ui/vendor/reui/filters/filters-query";
 import { RiArrowUpDownLine, RiDashboardLine, RiRouterLine, RiShareLine } from "@remixicon/react";
 import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { PageTab } from "@/components/page-tab";
 import { PageTabs } from "@/components/page-tabs";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { useMe } from "@/features/auth/use-me";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
 import { RegisterDeviceDialog } from "@/features/device/ui/register-device-dialog";
 import { StatsTabSkeleton } from "@/features/mesh-network/ui/stats-tab-skeleton";
-import { MESH_DEVICES_ANCHOR } from "@/features/mesh/devices-link";
+import { MESH_DEVICES_ANCHOR, MESH_TABS, problemFilter } from "@/features/mesh/devices-link";
 import { canEditMesh, meshAttention, meshTitle } from "@/features/mesh/model";
 import type { MeshProblem } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { isNotFoundError } from "@/lib/not-found";
 import { changeTab } from "@/lib/page-transition";
 import { routes } from "@/router";
@@ -27,7 +27,6 @@ import { MeshDevicesTab } from "./mesh-devices-tab";
 import { MeshOverviewTab } from "./mesh-overview-tab";
 import { useMeshDeviceView } from "./use-mesh-device-view";
 
-// Their charts and graph load when the tab is opened, not with the page.
 const MeshTrafficTab = lazy(() =>
   import("@/features/mesh-network/ui/traffic-tab").then(({ MeshTrafficTab }) => ({ default: MeshTrafficTab })),
 );
@@ -35,7 +34,6 @@ const TopologySection = lazy(() =>
   import("@/features/mesh-network/ui/topology-section").then(({ TopologySection }) => ({ default: TopologySection })),
 );
 
-const MESH_TABS = ["overview", "devices", "traffic", "topology"] as const;
 const TAB_ICONS = {
   overview: RiDashboardLine,
   devices: RiRouterLine,
@@ -71,23 +69,14 @@ export function MeshDetailPage(): ReactElement {
   const view = useMeshDeviceView(devices.data, attention, now);
   const hasDevices = devices.isPending || !!devices.data?.length;
 
-  const { onChange: setFilters } = view.filters;
-  const { setRadio } = view;
   // The table mounts with its tab, so it is focused once that has opened.
   const focusDevices = useRef(false);
-  const showInTable = useCallback(
-    (problem: MeshProblem) => {
-      void setRadio("all");
-      setFilters(
-        createFilterQuery([
-          createFilterRule({ id: "url-problem", path: ["problem"], operator: "has_any_of", value: [problem] }),
-        ]),
-      );
-      focusDevices.current = true;
-      changeTab(MESH_TABS, tab, "devices", () => void setTab("devices"));
-    },
-    [setFilters, setRadio, setTab, tab],
-  );
+  const showInTable = (problem: MeshProblem) => {
+    void view.setRadio("all");
+    view.filters.show([problemFilter(problem)]);
+    focusDevices.current = true;
+    changeTab(MESH_TABS, tab, "devices", () => void setTab("devices"));
+  };
   useEffect(() => {
     const table = focusDevices.current ? document.getElementById(MESH_DEVICES_ANCHOR) : null;
     focusDevices.current = false;
@@ -169,17 +158,25 @@ export function MeshDetailPage(): ReactElement {
           </Suspense>
         </PageTab>
       </PageTabs>
-      {mesh.data && canEdit ? (
-        <RegisterDeviceDialog meshId={mesh.data.id} open={registerOpen} onClose={() => setRegisterOpen(false)} />
-      ) : null}
-      {mesh.data && canEdit ? (
-        <EditMeshDialog key={mesh.data.id} mesh={mesh.data} open={editOpen} onClose={() => setEditOpen(false)} />
-      ) : null}
-      <DeleteMeshDialog
-        mesh={deleteOpen ? (mesh.data ?? null) : null}
-        onClose={() => setDeleteOpen(false)}
-        onDeleted={() => navigate({ to: routes.meshes })}
-      />
+      <DialogPresence>
+        {registerOpen && mesh.data && canEdit ? (
+          <RegisterDeviceDialog meshId={mesh.data.id} onClose={() => setRegisterOpen(false)} />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {editOpen && mesh.data && canEdit ? (
+          <EditMeshDialog mesh={mesh.data} onClose={() => setEditOpen(false)} />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {deleteOpen && mesh.data ? (
+          <DeleteMeshDialog
+            mesh={mesh.data}
+            onClose={() => setDeleteOpen(false)}
+            onDeleted={() => navigate({ to: routes.meshes })}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

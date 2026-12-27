@@ -26,7 +26,7 @@ export function TrafficTypesChart({
   const { formatAxisTime, formatValue, formatWhen } = useFormatters();
   const portName = usePortName();
   const { series, rows } = useMemo(() => stackedTraffic(traffic, TOP_SERIES, windowMs), [traffic, windowMs]);
-  const other = formatMessage({ id: "page.meshes.detail.network.trafficChart.other", defaultMessage: "other" });
+  const other = formatMessage({ id: "common.other", defaultMessage: "other" });
   const config: ChartConfig = Object.fromEntries(
     series.map(({ key, name }, index) => {
       const color = name === null ? OTHER_SERIES_COLOR : (SERIES_COLORS[index] ?? OTHER_SERIES_COLOR);

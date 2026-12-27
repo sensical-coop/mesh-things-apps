@@ -1,5 +1,6 @@
 import type { DeviceMeasurement, MeasurementTypeRead, TelemetryVariantRead } from "@mtt/contracts";
 import { isChartableMeasurement } from "../../lib/measurement.ts";
+import { variantTitle } from "../device/model.ts";
 
 export type AlarmMeasurement = Pick<DeviceMeasurement, "id" | "telemetry_variant_id" | "effective_detectors"> & {
   measurement_type: Pick<MeasurementTypeRead, "channel" | "origin" | "display_name">;
@@ -7,13 +8,11 @@ export type AlarmMeasurement = Pick<DeviceMeasurement, "id" | "telemetry_variant
 export type AlarmChannel = { key: string; channel: string; label: string; detectors: Array<string> };
 export type AlarmVariantGroup = { key: string; title: string | undefined; channels: Array<AlarmChannel> };
 
-/**
- * A device's chartable channels grouped by the telemetry variant that reports them, in
- * the order the API lists them. `title` is undefined for a variant missing from the catalog.
- */
+/** Groups keep the order the API lists the variants in; `title` is undefined for a variant missing from the catalog. */
 export function alarmVariantGroups(
   measurements: ReadonlyArray<AlarmMeasurement>,
   variants: ReadonlyArray<Pick<TelemetryVariantRead, "id" | "name" | "payload_kind">>,
+  measurementName: (channel: string, displayName?: string | null) => string,
 ): Array<AlarmVariantGroup> {
   const variantById = new Map(variants.map((variant) => [variant.id, variant]));
   const groups = new Map<string, AlarmVariantGroup>();
@@ -24,10 +23,10 @@ export function alarmVariantGroups(
     let group = groups.get(row.telemetry_variant_id);
     if (!group) {
       const variant = variantById.get(row.telemetry_variant_id);
-      group = { key: row.telemetry_variant_id, title: variant?.name ?? variant?.payload_kind, channels: [] };
+      group = { key: row.telemetry_variant_id, title: variant && variantTitle(variant), channels: [] };
       groups.set(row.telemetry_variant_id, group);
     }
-    const label = row.measurement_type.display_name ?? row.measurement_type.channel;
+    const label = measurementName(row.measurement_type.channel, row.measurement_type.display_name);
     group.channels.push({
       key: row.id,
       channel: row.measurement_type.channel,

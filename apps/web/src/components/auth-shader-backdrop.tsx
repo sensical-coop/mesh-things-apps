@@ -121,10 +121,7 @@ function accentColor(): [number, number, number] {
   return [0xff / 255, 0x49 / 255, 0x5f / 255];
 }
 
-/**
- * Boots WebGL on the canvas and starts the loop.
- * Returns a teardown, or `null` if the context could not be had yet.
- */
+/** Returns a teardown, or `null` if the context could not be had yet. */
 function init(canvas: HTMLCanvasElement): (() => void) | null {
   const gl = canvas.getContext("webgl", {
     alpha: true,

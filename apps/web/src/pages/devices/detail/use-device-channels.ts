@@ -11,10 +11,8 @@ import type { ChannelGroup, ChannelView, NamesByChannel } from "./device-detail"
 
 export type DeviceChannels = {
   names: NamesByChannel;
-  /** Every chartable channel, grouped by variant. */
   groups: Array<ChannelGroup>;
   byChannel: Map<string, ChannelView>;
-  /** The latest readings are loading. */
   pending: boolean;
   /** When the latest readings arrived. */
   readAt: number;

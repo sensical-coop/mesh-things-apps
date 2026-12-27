@@ -20,9 +20,9 @@ import {
 } from "@remixicon/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
@@ -30,9 +30,9 @@ import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessing-channel";
 import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages } from "@/lib/api-errors";
 import { inlineLinkClass } from "@/lib/link-class";
-import { channelShortName } from "@/lib/measurement";
 import { routes } from "@/router";
 
 export type PostprocessingItemProps = {
@@ -62,19 +62,14 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
   const actionsLabel = formatMessage(
     { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
     { name: postprocessing.blueprint_name },
   );
   const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
-  const [refused, setRefused] = useState<Array<string>>([]);
-  const toggle = useMutation({
-    ...postprocessingRepository.update(),
-    onSuccess: () => {
-      setRefused([]);
-    },
-    onError: (error) => setRefused(errorMessages(error)),
-  });
+  const toggle = useMutation(postprocessingRepository.update());
+  const refused = toggle.error ? errorMessages(toggle.error) : [];
   const byId = new Map(measurements.map((row) => [row.id, row]));
   const calibrates = version.data ? calibratedSteps(version.data, algorithms).length > 0 : false;
   const slots = version.data?.inputs.map((input) => input.slot) ?? Object.keys(postprocessing.input_bindings);
@@ -175,7 +170,7 @@ export function PostprocessingItem({
                   key={slot}
                   name={
                     row
-                      ? (row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel))
+                      ? measurementName(row.measurement_type.channel, row.measurement_type.display_name)
                       : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
                   }
                   detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}
@@ -230,12 +225,16 @@ export function PostprocessingItem({
           ) : null}
         </p>
       ) : null}
-      <StartRefusedDialog
-        reasons={refused}
-        blueprintName={postprocessing.blueprint_name}
-        onCalibrate={calibrates ? onCalibrate : undefined}
-        onClose={() => setRefused([])}
-      />
+      <DialogPresence>
+        {refused.length ? (
+          <StartRefusedDialog
+            reasons={refused}
+            blueprintName={postprocessing.blueprint_name}
+            onCalibrate={calibrates ? onCalibrate : undefined}
+            onClose={toggle.reset}
+          />
+        ) : null}
+      </DialogPresence>
     </li>
   );
 }

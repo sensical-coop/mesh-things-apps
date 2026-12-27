@@ -3,7 +3,7 @@ import { viewport } from "@mtt/ui/responsive-strategy";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createQueryClient } from "@/lib/query-client";
-import { router } from "@/router/app-router";
+import { createAppRouter } from "@/router/app-router";
 import { Layout } from "./layout";
 import "./styles.css";
 
@@ -18,6 +18,6 @@ initDensity();
 
 createRoot(root).render(
   <StrictMode>
-    <Layout router={router} queryClient={createQueryClient()} />
+    <Layout router={createAppRouter()} queryClient={createQueryClient()} />
   </StrictMode>,
 );
