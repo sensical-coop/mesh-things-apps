@@ -6,7 +6,8 @@ import { landingGlobeNodes } from "./mesh";
 
 const coral: [number, number, number] = [255 / 255, 73 / 255, 95 / 255];
 const inkLight: [number, number, number] = [0.96, 0.96, 0.96];
-const inkDark: [number, number, number] = [0.13, 0.13, 0.14];
+/** #242930, the dark theme's plate. */
+const inkDark: [number, number, number] = [0.14, 0.16, 0.19];
 const glowLight: [number, number, number] = [1, 1, 1];
 
 export function LandingCobe(): ReactElement {
@@ -37,11 +38,10 @@ export function LandingCobe(): ReactElement {
   }, [dark]);
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-[42%] bottom-0 overflow-hidden" aria-hidden>
-      <div className="absolute bottom-0 left-1/2 aspect-square w-[min(120vw,52rem)] origin-bottom -translate-x-1/2 translate-y-[28%]">
+    <div className="pointer-events-none relative min-h-64 flex-1 overflow-hidden" aria-hidden>
+      <div className="absolute top-0 left-1/2 aspect-square w-[min(120vw,52rem)] -translate-x-1/2 -translate-y-10">
         <Globe className="relative inset-auto size-full max-w-none" config={config} />
       </div>
-      <div className="absolute inset-x-0 top-0 h-24 bg-linear-to-b from-background-full to-transparent" />
     </div>
   );
 }

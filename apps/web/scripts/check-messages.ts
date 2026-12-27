@@ -2,25 +2,16 @@
  * Checks every message id/defaultMessage against src/locales/en.json
  */
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 type Extracted = Record<string, { defaultMessage: string }>;
 
-function readStdin(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const chunks: Array<Buffer> = [];
-    process.stdin.on("data", (chunk) => chunks.push(chunk));
-    process.stdin.on("end", () => resolve(Buffer.concat(chunks).toString("utf8")));
-    process.stdin.on("error", reject);
-  });
-}
+function main() {
+  const extracted = JSON.parse(readFileSync(0, "utf8")) as Extracted;
 
-async function main() {
-  const input = await readStdin();
-  const extracted = JSON.parse(input) as Extracted;
-
-  const enPath = fileURLToPath(new URL("../src/locales/en.json", import.meta.url));
-  const en = JSON.parse(readFileSync(enPath, "utf8")) as Record<string, string>;
+  const en = JSON.parse(readFileSync(new URL("../src/locales/en.json", import.meta.url), "utf8")) as Record<
+    string,
+    string
+  >;
 
   const missing: Array<string> = [];
   const mismatched: Array<string> = [];
@@ -55,4 +46,4 @@ async function main() {
   process.exitCode = 1;
 }
 
-await main();
+main();

@@ -6,26 +6,33 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { Modal } from "@/components/modal";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { alarmRepository } from "@/features/alarm/repository";
+import { readingInterval } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { useDetectorName } from "@/hooks/use-detector-name";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { useFormatters } from "@/hooks/use-formatters";
+import { readApiError, withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
+type MeasurementAlarms = {
+  enabled_detectors: Array<DetectorEnum>;
+  valid_min: number | null;
+  valid_max: number | null;
+};
+
 export function AlarmDetectorsDialog({
-  open,
   onClose,
   deviceUuid,
   channel,
   label,
 }: {
-  open: boolean;
   onClose: () => void;
   deviceUuid: string;
   channel: string;
@@ -33,30 +40,43 @@ export function AlarmDetectorsDialog({
 }): ReactElement {
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
+  const { formatSecondsAsHms } = useFormatters();
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  // Bounds without the range detector are kept but never alarm, so that save is confirmed first.
+  const [rangeOff, setRangeOff] = useState<MeasurementAlarms | null>(null);
+  // What a failed save sent, so the form comes back with it, a Range turned on from the confirmation included.
+  const [unsaved, setUnsaved] = useState<MeasurementAlarms | null>(null);
 
   const updateMeasurement = useMutation(deviceRepository.measurementUpdate());
 
-  const device = useQuery({ ...deviceRepository.retrieve(deviceUuid), enabled: open });
-  const measurements = useQuery({ ...deviceRepository.measurements(deviceUuid), enabled: open });
+  const device = useQuery({ ...deviceRepository.retrieve(deviceUuid) });
+  const measurements = useQuery({ ...deviceRepository.measurements(deviceUuid) });
   const row = measurements.data?.find((m) => m.measurement_type.channel === channel);
-  const variants = useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), enabled: open });
+  const variants = useQuery({ ...deviceRepository.telemetryVariants(deviceUuid) });
   const variant = variants.data?.find((v) => v.telemetry_variant.id === row?.telemetry_variant_id);
-  const detectorsQuery = useQuery({ ...alarmRepository.detectors(), enabled: open });
+  const detectorsQuery = useQuery({ ...alarmRepository.detectors() });
   const measurementDetectors = (detectorsQuery.data ?? []).filter((d) => d.scope === "measurement");
 
   const loading = measurements.isPending || detectorsQuery.isPending || device.isPending;
   const effective = new Set(row?.effective_detectors ?? []);
-  const readingInterval =
-    device.data?.reading_interval_seconds ?? variant?.telemetry_variant.default_reading_interval_seconds ?? null;
+  const interval = readingInterval(device.data, variant?.telemetry_variant);
+  const intervalHint =
+    interval === null
+      ? formatMessage({
+          id: "feature.alarm.detectorsDialog.noReadingInterval",
+          defaultMessage: "No reading interval configured yet.",
+        })
+      : formatMessage(
+          {
+            id: "feature.alarm.detectorsDialog.readingIntervalHint",
+            defaultMessage: "Uses this device's reading interval: {interval}.",
+          },
+          { interval: formatSecondsAsHms(interval) },
+        );
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    // A double submit would send the same update twice.
-    if (!row || updateMeasurement.isPending) {
-      return;
-    }
     const form = new FormData(event.currentTarget);
     const enabledDetectors = measurementDetectors.flatMap((d) => {
       const name = DetectorEnum.safeParse(d.name);
@@ -67,57 +87,63 @@ export function AlarmDetectorsDialog({
     const validMin = min === "" ? null : Number(min);
     const validMax = max === "" ? null : Number(max);
     if (!validRangeIsPair(validMin, validMax)) {
-      setError(
-        formatMessage({
+      setError(null);
+      setFieldErrors({
+        [validMin === null ? "valid_min" : "valid_max"]: formatMessage({
           id: "feature.alarm.detectorsDialog.rangePairError",
           defaultMessage: "Min and max must be set or cleared together.",
         }),
-      );
+      });
       return;
     }
     setError(null);
     setFieldErrors({});
+    const data = { enabled_detectors: enabledDetectors, valid_min: validMin, valid_max: validMax };
+    if (validMin !== null && !enabledDetectors.includes("range")) {
+      setRangeOff(data);
+      return;
+    }
+    await save(data);
+  }
+
+  async function save(data: MeasurementAlarms) {
+    if (!row || updateMeasurement.isPending) {
+      return;
+    }
+    setRangeOff(null);
     try {
-      await updateMeasurement.mutateAsync({
-        deviceUuid,
-        measurementId: row.id,
-        data: {
-          enabled_detectors: enabledDetectors,
-          valid_min: validMin,
-          valid_max: validMax,
-        },
-      });
+      await updateMeasurement.mutateAsync({ deviceUuid, measurementId: row.id, data });
       onClose();
     } catch (error_) {
-      const { fields } = readApiError(error_);
-      setFieldErrors(fields);
-      const extra = fields.enabled_detectors ?? formLevelMessage(error_);
+      setUnsaved(data);
+      setFieldErrors(readApiError(error_).fields);
       setError(
-        formatMessage({
-          id: "feature.alarm.detectorsDialog.error",
-          defaultMessage: "The alarm settings were not saved. Try again.",
-        }) + (extra ? ` ${extra}` : ""),
+        withReason(
+          formatMessage({
+            id: "feature.alarm.detectorsDialog.error",
+            defaultMessage: "The alarm settings were not saved. Try again.",
+          }),
+          error_,
+          "enabled_detectors",
+        ),
       );
     }
   }
 
   return (
     <Modal
-      open={open}
       title={formatMessage(
         { id: "feature.alarm.detectorsDialog.title", defaultMessage: "Alarms for {label}" },
         { label },
       )}
+      description={formatMessage({
+        id: "feature.alarm.detectorsDialog.independenceNote",
+        defaultMessage:
+          "These watch this channel only. To be alerted when the whole device goes silent, turn on absence detection in its settings.",
+      })}
       onClose={onClose}
     >
-      <p className="mb-4 text-caption-1-regular text-text-tertiary">
-        {formatMessage({
-          id: "feature.alarm.detectorsDialog.independenceNote",
-          defaultMessage:
-            'These run regardless of the device\'s own "Enable absence detection" setting, which only covers the device being silent.',
-        })}
-      </p>
-      {loading ? <SkeletonRows rows={3} /> : null}
+      {loading ? <SkeletonFields /> : null}
       {!loading && !row ? (
         <StatusCopy>
           {formatMessage({
@@ -126,21 +152,77 @@ export function AlarmDetectorsDialog({
           })}
         </StatusCopy>
       ) : null}
+      {!loading && row && rangeOff ? (
+        <div className="flex flex-col gap-5">
+          <StatusCopy>
+            {formatMessage(
+              {
+                id: "feature.alarm.detectorsDialog.rangeOffConfirm",
+                defaultMessage:
+                  "The range {min} to {max} is set, but the {range} detector is not ticked, so readings outside it will not raise an alarm.",
+              },
+              { min: rangeOff.valid_min, max: rangeOff.valid_max, range: detectorName("range") },
+            )}
+          </StatusCopy>
+          <div className={dialogActionsClass}>
+            <Button type="button" variant="secondary" size="xs" onClick={() => setRangeOff(null)}>
+              {formatMessage({ id: "feature.alarm.detectorsDialog.rangeOffBack", defaultMessage: "Back" })}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="xs"
+              disabled={updateMeasurement.isPending}
+              onClick={() => void save(rangeOff)}
+            >
+              {formatMessage({
+                id: "feature.alarm.detectorsDialog.rangeOffSave",
+                defaultMessage: "Save without range alarms",
+              })}
+            </Button>
+            <Button
+              type="button"
+              size="xs"
+              disabled={updateMeasurement.isPending}
+              onClick={() => void save({ ...rangeOff, enabled_detectors: [...rangeOff.enabled_detectors, "range"] })}
+            >
+              {formatMessage({
+                id: "feature.alarm.detectorsDialog.rangeOffEnable",
+                defaultMessage: "Turn on range alarms and save",
+              })}
+            </Button>
+          </div>
+        </div>
+      ) : null}
       {!loading && row ? (
-        <form key={row.id} className="flex flex-col gap-5" onSubmit={(event) => void onSubmit(event)}>
+        // Hidden rather than unmounted while confirming, so Back keeps what was typed.
+        <form
+          key={`${row.id}:${JSON.stringify(unsaved)}`}
+          hidden={rangeOff !== null}
+          className={rangeOff ? "hidden" : "flex flex-col gap-5"}
+          onSubmit={(event) => void onSubmit(event)}
+        >
           <FieldGroup>
             {measurementDetectors.map((detector) => {
               return (
-                <div key={detector.name} className="flex flex-col gap-2">
+                <div key={detector.name} className="flex flex-col gap-3">
                   <FormCheckbox
                     id={`detector-${detector.name}`}
                     name={`detector-${detector.name}`}
                     label={detectorName(detector.name)}
-                    defaultChecked={effective.has(detector.name)}
+                    defaultChecked={
+                      unsaved
+                        ? unsaved.enabled_detectors.some((d) => d === detector.name)
+                        : effective.has(detector.name)
+                    }
+                    hint={
+                      detector.name === "completeness"
+                        ? `${detector.description} ${intervalHint}`
+                        : detector.description
+                    }
                   />
-                  <p className="pl-7 text-caption-1-regular text-text-secondary">{detector.description}</p>
                   {detector.name === "range" ? (
-                    <div className="ml-7 flex flex-wrap items-end gap-3">
+                    <div className="ms-6 grid gap-3 sm:grid-cols-2">
                       <FormField
                         id="detector-valid-min"
                         label={formatMessage({
@@ -153,7 +235,7 @@ export function AlarmDetectorsDialog({
                           id="detector-valid-min"
                           name="valid_min"
                           step="any"
-                          defaultValue={row.valid_min ?? undefined}
+                          defaultValue={(unsaved ? unsaved.valid_min : row.valid_min) ?? undefined}
                         />
                       </FormField>
                       <FormField
@@ -168,37 +250,21 @@ export function AlarmDetectorsDialog({
                           id="detector-valid-max"
                           name="valid_max"
                           step="any"
-                          defaultValue={row.valid_max ?? undefined}
+                          defaultValue={(unsaved ? unsaved.valid_max : row.valid_max) ?? undefined}
                         />
                       </FormField>
                     </div>
-                  ) : null}
-                  {detector.name === "completeness" ? (
-                    <p className="pl-7 text-caption-1-regular text-text-tertiary">
-                      {readingInterval != null
-                        ? formatMessage(
-                            {
-                              id: "feature.alarm.detectorsDialog.readingIntervalHint",
-                              defaultMessage: "Uses this device's reading interval: {seconds}s.",
-                            },
-                            { seconds: readingInterval },
-                          )
-                        : formatMessage({
-                            id: "feature.alarm.detectorsDialog.noReadingInterval",
-                            defaultMessage: "No reading interval configured yet.",
-                          })}
-                    </p>
                   ) : null}
                 </div>
               );
             })}
           </FieldGroup>
-          {error ? <StatusCopy>{error}</StatusCopy> : null}
+          {error ? <ErrorCopy>{error}</ErrorCopy> : null}
           <div className={dialogActionsClass}>
-            <Button type="button" variant="secondary" size="small" onClick={onClose}>
+            <Button type="button" variant="secondary" size="xs" onClick={onClose}>
               {formatMessage({ id: "feature.alarm.detectorsDialog.cancel", defaultMessage: "Cancel" })}
             </Button>
-            <Button type="submit" size="small" disabled={updateMeasurement.isPending}>
+            <Button type="submit" size="xs" disabled={updateMeasurement.isPending}>
               {updateMeasurement.isPending
                 ? formatMessage({ id: "feature.alarm.detectorsDialog.saving", defaultMessage: "Saving" })
                 : formatMessage({ id: "feature.alarm.detectorsDialog.save", defaultMessage: "Save alarms" })}

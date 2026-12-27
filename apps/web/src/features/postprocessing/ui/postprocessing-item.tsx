@@ -1,5 +1,6 @@
 import type { Algorithm, DeviceMeasurement, DevicePostprocessing } from "@mtt/contracts";
 import { formatUnit } from "@mtt/domain/measurement/unit";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   DropdownMenu,
@@ -19,17 +20,19 @@ import {
 } from "@remixicon/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { PostprocessingChannel } from "@/features/postprocessing/ui/postprocessing-channel";
-import { PostprocessingStateChip } from "@/features/postprocessing/ui/postprocessing-state-chip";
+import { PostprocessingStateLabel } from "@/features/postprocessing/ui/postprocessing-state-label";
 import { StartRefusedDialog } from "@/features/postprocessing/ui/start-refused-dialog";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages } from "@/lib/api-errors";
-import { channelShortName } from "@/lib/measurement";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
 export type PostprocessingItemProps = {
@@ -46,7 +49,6 @@ export type PostprocessingItemProps = {
   onDetach: () => void;
 };
 
-/** One blueprint running (or waiting to) on a device: what it reads, what it writes, what's missing. */
 export function PostprocessingItem({
   deviceUuid,
   postprocessing,
@@ -60,15 +62,14 @@ export function PostprocessingItem({
   onDetach,
 }: PostprocessingItemProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
+  const actionsLabel = formatMessage(
+    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
+    { name: postprocessing.blueprint_name },
+  );
   const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
-  const [refused, setRefused] = useState<Array<string>>([]);
-  const toggle = useMutation({
-    ...postprocessingRepository.update(),
-    onSuccess: () => {
-      setRefused([]);
-    },
-    onError: (error) => setRefused(errorMessages(error)),
-  });
+  const toggle = useMutation(postprocessingRepository.update());
+  const refused = toggle.error ? errorMessages(toggle.error) : [];
   const byId = new Map(measurements.map((row) => [row.id, row]));
   const calibrates = version.data ? calibratedSteps(version.data, algorithms).length > 0 : false;
   const slots = version.data?.inputs.map((input) => input.slot) ?? Object.keys(postprocessing.input_bindings);
@@ -81,14 +82,14 @@ export function PostprocessingItem({
           <Link
             to={routes.blueprint}
             params={{ blueprintId: postprocessing.blueprint_id }}
-            className="min-w-0 rounded-full text-body-medium wrap-break-word text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className={cx("min-w-0 text-body-medium wrap-break-word text-text-primary", inlineLinkClass)}
           >
             {postprocessing.blueprint_name}
           </Link>
           <span className="text-caption-1-regular text-text-tertiary tabular-nums">
             v{postprocessing.blueprint_version}
           </span>
-          <PostprocessingStateChip postprocessing={postprocessing} />
+          <PostprocessingStateLabel postprocessing={postprocessing} />
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {canEdit ? (
@@ -111,21 +112,20 @@ export function PostprocessingItem({
             </Button>
           ) : null}
           <DropdownMenu>
-            <DropdownMenuTrigger
-              render={
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="secondary"
-                  iconOnly
-                  leadingIcon={RiMoreLine}
-                  aria-label={formatMessage(
-                    { id: "feature.postprocessing.item.actions", defaultMessage: "Actions for {name}" },
-                    { name: postprocessing.blueprint_name },
-                  )}
-                />
-              }
-            />
+            <IconTooltip label={actionsLabel}>
+              <DropdownMenuTrigger
+                render={
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="secondary"
+                    iconOnly
+                    leadingIcon={RiMoreLine}
+                    aria-label={actionsLabel}
+                  />
+                }
+              />
+            </IconTooltip>
             <DropdownMenuContent align="end" className="w-auto min-w-48">
               {canEdit ? (
                 <DropdownMenuItem onClick={onWire}>
@@ -156,7 +156,7 @@ export function PostprocessingItem({
           </DropdownMenu>
         </div>
       </div>
-      <div className="grid items-start gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="grid items-start gap-3 @lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-caption-1-medium text-text-secondary">
             {formatMessage({ id: "feature.postprocessing.item.reads", defaultMessage: "Inputs" })}
@@ -170,7 +170,7 @@ export function PostprocessingItem({
                   key={slot}
                   name={
                     row
-                      ? (row.measurement_type.display_name ?? channelShortName(row.measurement_type.channel))
+                      ? measurementName(row.measurement_type.channel, row.measurement_type.display_name)
                       : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
                   }
                   detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}
@@ -180,7 +180,7 @@ export function PostprocessingItem({
             })}
           </ul>
         </div>
-        <RiArrowRightLine aria-hidden className="mt-7 hidden size-4 text-text-tertiary sm:block" />
+        <RiArrowRightLine aria-hidden className="mt-7 hidden size-4 text-text-tertiary @lg:block" />
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-caption-1-medium text-text-secondary">
             {formatMessage({ id: "feature.postprocessing.item.writes", defaultMessage: "Outputs" })}
@@ -225,12 +225,16 @@ export function PostprocessingItem({
           ) : null}
         </p>
       ) : null}
-      <StartRefusedDialog
-        reasons={refused}
-        blueprintName={postprocessing.blueprint_name}
-        onCalibrate={calibrates ? onCalibrate : undefined}
-        onClose={() => setRefused([])}
-      />
+      <DialogPresence>
+        {refused.length ? (
+          <StartRefusedDialog
+            reasons={refused}
+            blueprintName={postprocessing.blueprint_name}
+            onCalibrate={calibrates ? onCalibrate : undefined}
+            onClose={toggle.reset}
+          />
+        ) : null}
+      </DialogPresence>
     </li>
   );
 }

@@ -1,6 +1,5 @@
 import type { Algorithm } from "@mtt/contracts";
-import { calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
-import { formatUnit } from "@mtt/domain/measurement/unit";
+import { algorithmNamed, calibrationParams, configParams } from "@mtt/domain/algorithm/Algorithm";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { RiArrowDownLine, RiArrowUpLine, RiDeleteBinLine } from "@remixicon/react";
@@ -10,6 +9,7 @@ import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { refChoices } from "@/features/blueprint/model";
 import type { BlueprintDraft, StepDraft } from "@/features/blueprint/model";
+import { ParamField } from "@/features/blueprint/ui/param-field";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type StepEditorProps = {
@@ -21,7 +21,6 @@ export type StepEditorProps = {
   onRemove: () => void;
 };
 
-/** One step: its key, what feeds each algorithm input, its configuration, and the derived fields it writes. */
 export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemove }: StepEditorProps): ReactElement {
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
@@ -29,7 +28,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
   if (!step) {
     throw new Error(`No step ${index}`);
   }
-  const algorithm = algorithms.find((candidate) => candidate.name === step.functionName);
+  const algorithm = algorithmNamed(algorithms, step.functionName);
   const choices = refChoices(draft, index).map((choice) => ({
     value: choice.value,
     label: choice.slot
@@ -136,30 +135,15 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
           </legend>
           <div className="grid gap-3 sm:grid-cols-2">
             {configParams(algorithm).map((param) => (
-              <FormField
+              <ParamField
                 key={param.name}
                 id={`${id}-param-${param.name}`}
-                label={param.unit ? `${param.name} (${formatUnit(param.unit)})` : param.name}
-                hint={param.doc || undefined}
-              >
-                <Input
-                  id={`${id}-param-${param.name}`}
-                  value={step.params[param.name] ?? ""}
-                  autoComplete="off"
-                  inputMode="decimal"
-                  placeholder={
-                    param.required
-                      ? formatMessage({ id: "feature.blueprint.step.paramRequired", defaultMessage: "Required" })
-                      : formatMessage(
-                          { id: "feature.blueprint.step.paramDefault", defaultMessage: "Default {value}" },
-                          { value: JSON.stringify(param.default) },
-                        )
-                  }
-                  onChange={(event) =>
-                    onChange({ ...step, params: { ...step.params, [param.name]: event.target.value } })
-                  }
-                />
-              </FormField>
+                param={param}
+                value={step.params[param.name] ?? ""}
+                onChange={(event) =>
+                  onChange({ ...step, params: { ...step.params, [param.name]: event.target.value } })
+                }
+              />
             ))}
           </div>
         </fieldset>

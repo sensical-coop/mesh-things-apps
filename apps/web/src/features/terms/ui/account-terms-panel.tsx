@@ -5,10 +5,11 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DetailItem } from "@/components/detail-item";
+import { DialogPresence } from "@/components/dialog-presence";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
-import { TermsStandingChip } from "@/features/terms/ui/terms-standing-chip";
+import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 
 /** Profile: the account terms accepted at signup. Mesh and source terms live on each mesh and source. */
@@ -41,13 +42,13 @@ export function AccountTermsPanel(): ReactElement | null {
         <FrameHeader>
           <FrameTitle className="flex items-center gap-2">
             {formatMessage({ id: "feature.terms.panel.title", defaultMessage: "Terms" })}
-            <TermsStandingChip standing={standing} />
+            <TermsStandingLabel standing={standing} />
           </FrameTitle>
         </FrameHeader>
         <FramePanel>
           <div className="flex flex-col gap-4">
             {accepted ? (
-              <dl className="grid gap-3 sm:grid-cols-3">
+              <dl className="grid gap-3 @xl:grid-cols-3">
                 <DetailItem
                   label={formatMessage({ id: "feature.terms.account.document", defaultMessage: "Document" })}
                   value={formatMessage({
@@ -68,7 +69,7 @@ export function AccountTermsPanel(): ReactElement | null {
             {notice ? <StatusCopy>{notice}</StatusCopy> : null}
             {standing === TermsStanding.Ok ? null : (
               <div>
-                <Button type="button" size="small" onClick={() => setOpen(true)}>
+                <Button type="button" size="xs" onClick={() => setOpen(true)}>
                   {formatMessage({ id: "feature.terms.account.review", defaultMessage: "Review and accept" })}
                 </Button>
               </div>
@@ -76,7 +77,7 @@ export function AccountTermsPanel(): ReactElement | null {
           </div>
         </FramePanel>
       </Frame>
-      <AcceptAccountTermsDialog open={open} onClose={() => setOpen(false)} />
+      <DialogPresence>{open ? <AcceptAccountTermsDialog onClose={() => setOpen(false)} /> : null}</DialogPresence>
     </>
   );
 }

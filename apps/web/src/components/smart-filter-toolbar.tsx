@@ -1,24 +1,15 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Filters } from "@mtt/ui/vendor/reui/filters/filters";
 import { resolveFilterLabels } from "@mtt/ui/vendor/reui/filters/filters-i18n";
-import type { FilterOperatorLabels } from "@mtt/ui/vendor/reui/filters/filters-operators";
-import type { FilterLabels } from "@mtt/ui/vendor/reui/filters/filters-types";
 import { RiFilter3Line } from "@remixicon/react";
 import type { ReactNode } from "react";
 import type { SmartFilters } from "@/hooks/use-smart-filters";
+import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
 
-export function SmartFilterToolbar({
-  filters,
-  labels: labelsProp,
-  operatorLabels,
-}: {
-  filters: SmartFilters;
-  labels?: Partial<FilterLabels>;
-  operatorLabels?: FilterOperatorLabels;
-}): ReactNode {
-  const labels = resolveFilterLabels(labelsProp);
+export function SmartFilterToolbar({ filters }: { filters: SmartFilters }): ReactNode {
+  const labels = resolveFilterLabels(useTranslatedFilterLabels());
   return (
-    <div className="flex flex-wrap items-start gap-2">
+    <div className="flex min-w-0 flex-wrap items-start gap-2">
       <Filters
         fields={filters.fields}
         query={filters.query}
@@ -26,7 +17,6 @@ export function SmartFilterToolbar({
         size="default"
         showClear
         labels={labels}
-        operatorLabels={operatorLabels}
         trigger={
           <Button type="button" variant="secondary" size="xs" leadingIcon={RiFilter3Line}>
             {labels.addFilter}

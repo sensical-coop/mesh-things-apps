@@ -73,6 +73,21 @@
   }
 }
 
+/* The icon over the table of contents starts with its entries' text, not with the box around them. */
+.docs-portal [id="toc-title"] {
+  padding-inline-start: 0.5rem;
+}
+
+/* On phones the same table of contents is a bar: its icons keep the article's text lines. */
+.docs-portal header[role="none"] > button {
+  padding-inline: 1.5rem 1.375rem;
+}
+
+/* Table text on the line of the cards and lists around it. */
+.docs-portal .prose :is(th, td) {
+  padding-inline: 1rem;
+}
+
 /* Variables the diagram SVGs read; see src/lib/remark-diagrams.ts. */
 .docs-diagram {
   --diagram-bg: var(--color-background-secondary-default);

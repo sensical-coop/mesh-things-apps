@@ -1,21 +1,33 @@
 import { EXPORT_MAX_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
 import { RangeProblem } from "@mtt/domain/export/status";
+import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
-import type { ReactElement } from "react";
+import { RiCheckLine } from "@remixicon/react";
+import type { ReactElement, Ref } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { utcToday } from "@/lib/time";
+import type { ExportRange } from "@/features/export/model";
+import { lastDays, utcToday } from "@/lib/time";
 
-export type ExportRange = { start: string; stop: string };
+const PRESET_DAYS = [7, 30, 90, 365];
 
 export type ExportRangeFieldsProps = {
   idPrefix: string;
   value: ExportRange;
   onChange: (value: ExportRange) => void;
+  /** Offers the last week, month, quarter and year in one press. */
+  presets?: boolean;
+  /** The first day's input, for a caller that moves focus there. */
+  startRef?: Ref<HTMLInputElement>;
 };
 
-/** First and last day of a download, UTC, both included, with the day count and the limit. */
-export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFieldsProps): ReactElement {
+export function ExportRangeFields({
+  idPrefix,
+  value,
+  onChange,
+  presets,
+  startRef,
+}: ExportRangeFieldsProps): ReactElement {
   const { formatMessage } = useIntl();
   const problem = rangeProblem(value.start, value.stop);
   const today = utcToday();
@@ -26,7 +38,7 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
         ? formatMessage(
             {
               id: "feature.export.range.tooLong",
-              defaultMessage: "{count} days selected. A download covers at most {max} days.",
+              defaultMessage: "{count, number} days selected. A download covers at most {max} days.",
             },
             { count: daysInRange(value.start, value.stop), max: EXPORT_MAX_DAYS },
           )
@@ -41,6 +53,33 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
           : undefined;
   return (
     <div className="flex flex-col gap-1.5">
+      {presets ? (
+        <div role="group" aria-labelledby={`${idPrefix}-days`} className="mb-1.5 flex flex-wrap gap-1.5">
+          <span id={`${idPrefix}-days`} className="w-full text-caption-1-medium text-text-secondary">
+            {formatMessage({ id: "feature.export.range.presets", defaultMessage: "Days (UTC)" })}
+          </span>
+          {PRESET_DAYS.map((days) => {
+            const range = lastDays(days);
+            const pressed = range.start === value.start && range.stop === value.stop;
+            return (
+              <Button
+                key={days}
+                type="button"
+                size="xs"
+                variant="secondary"
+                aria-pressed={pressed}
+                leadingIcon={pressed ? RiCheckLine : undefined}
+                onClick={() => onChange(range)}
+              >
+                {formatMessage(
+                  { id: "feature.export.range.lastDays", defaultMessage: "Last {days, number} days" },
+                  { days },
+                )}
+              </Button>
+            );
+          })}
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-2">
         <FormField
           id={`${idPrefix}-start`}
@@ -48,6 +87,7 @@ export function ExportRangeFields({ idPrefix, value, onChange }: ExportRangeFiel
         >
           <Input
             id={`${idPrefix}-start`}
+            ref={startRef}
             type="date"
             required
             max={today}

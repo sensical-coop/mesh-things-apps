@@ -1,8 +1,9 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCheckLine, RiFileCopyLine } from "@remixicon/react";
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { IconTooltip } from "@/components/icon-tooltip";
+import { useCopy } from "@/hooks/use-copy";
 
 export type CodeBlockProps = {
   code: string;
@@ -10,18 +11,13 @@ export type CodeBlockProps = {
   label: string;
 };
 
-/** Monospaced, scrollable, with a copy button that says when it copied. */
 export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
   const { formatMessage } = useIntl();
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
 
-  useEffect(() => {
-    if (!copied) {
-      return;
-    }
-    const timer = setTimeout(() => setCopied(false), 2000);
-    return () => clearTimeout(timer);
-  }, [copied]);
+  const action = copied
+    ? formatMessage({ id: "common.codeBlock.copied", defaultMessage: "Copied" })
+    : formatMessage({ id: "common.codeBlock.copy", defaultMessage: "Copy {label}" }, { label });
 
   return (
     <div className="oa-squircle-inset relative bg-background-secondary-default">
@@ -34,22 +30,18 @@ export function CodeBlock({ code, label }: CodeBlockProps): ReactElement {
       >
         <code>{code}</code>
       </pre>
-      <Button
-        type="button"
-        size="xs"
-        variant="secondary"
-        iconOnly
-        leadingIcon={copied ? RiCheckLine : RiFileCopyLine}
-        className="absolute inset-e-3 top-3"
-        aria-label={
-          copied
-            ? formatMessage({ id: "common.codeBlock.copied", defaultMessage: "Copied" })
-            : formatMessage({ id: "common.codeBlock.copy", defaultMessage: "Copy {label}" }, { label })
-        }
-        onClick={() => {
-          void navigator.clipboard.writeText(code).then(() => setCopied(true));
-        }}
-      />
+      <IconTooltip label={action}>
+        <Button
+          type="button"
+          size="xs"
+          variant="secondary"
+          iconOnly
+          leadingIcon={copied ? RiCheckLine : RiFileCopyLine}
+          className="absolute inset-e-3 top-3"
+          aria-label={action}
+          onClick={() => copy(code)}
+        />
+      </IconTooltip>
     </div>
   );
 }

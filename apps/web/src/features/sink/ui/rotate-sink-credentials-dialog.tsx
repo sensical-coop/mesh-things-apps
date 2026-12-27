@@ -1,17 +1,14 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
+import { ConfirmDialog } from "@/components/confirm-dialog";
 import { sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
 import { readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RotateSinkCredentialsDialogProps = {
-  sink: Pick<SinkRead, "id" | "label"> | null;
+  sink: Pick<SinkRead, "id" | "label">;
   onClose: () => void;
   onRotated: (credentials: SinkCredentials) => void;
 };
@@ -25,65 +22,38 @@ export function RotateSinkCredentialsDialog({
   const { formatMessage } = useIntl();
   const rotate = useMutation({
     ...sinkRepository.rotateCredentials(),
-    onSuccess: (credentials) => {
-      rotate.reset();
-      onRotated(credentials);
-    },
+    onSuccess: onRotated,
   });
 
-  function close() {
-    rotate.reset();
-    onClose();
-  }
-
   return (
-    <Modal
-      open={sink !== null}
+    <ConfirmDialog
       title={formatMessage({ id: "feature.sink.rotate.title", defaultMessage: "Issue a new password" })}
-      description={
-        sink
-          ? formatMessage(
-              {
-                id: "feature.sink.rotate.description",
-                defaultMessage:
-                  "The current password of {sink} stops working and its consumers are disconnected until they use the new one.",
-              },
-              { sink: sinkTitle(sink) },
-            )
-          : ""
+      description={formatMessage(
+        {
+          id: "feature.sink.rotate.description",
+          defaultMessage:
+            "The current password of {sink} stops working and its consumers are disconnected until they use the new one.",
+        },
+        { sink: sinkTitle(sink) },
+      )}
+      confirmLabel={formatMessage({ id: "feature.sink.rotate.confirm", defaultMessage: "Issue new password" })}
+      pendingLabel={formatMessage({ id: "feature.sink.rotate.issuing", defaultMessage: "Issuing" })}
+      pending={rotate.isPending}
+      error={
+        rotate.error
+          ? readApiError(rotate.error).status === 502
+            ? formatMessage({
+                id: "feature.sink.rotate.brokerFailed",
+                defaultMessage: "The broker could not be told, so the old password still works. Try again.",
+              })
+            : formatMessage({
+                id: "feature.sink.rotate.error",
+                defaultMessage: "No new password was issued. Try again.",
+              })
+          : null
       }
-      onClose={close}
-    >
-      <div className="flex flex-col gap-5">
-        {rotate.error ? (
-          <StatusCopy>
-            {readApiError(rotate.error).status === 502
-              ? formatMessage({
-                  id: "feature.sink.rotate.brokerFailed",
-                  defaultMessage: "The broker could not be told, so the old password still works. Try again.",
-                })
-              : formatMessage({
-                  id: "feature.sink.rotate.error",
-                  defaultMessage: "No new password was issued. Try again.",
-                })}
-          </StatusCopy>
-        ) : null}
-        <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={close}>
-            {formatMessage({ id: "feature.sink.rotate.cancel", defaultMessage: "Cancel" })}
-          </Button>
-          <Button
-            type="button"
-            size="small"
-            disabled={rotate.isPending}
-            onClick={() => sink && rotate.mutate({ sinkId: sink.id })}
-          >
-            {rotate.isPending
-              ? formatMessage({ id: "feature.sink.rotate.issuing", defaultMessage: "Issuing" })
-              : formatMessage({ id: "feature.sink.rotate.confirm", defaultMessage: "Issue new password" })}
-          </Button>
-        </div>
-      </div>
-    </Modal>
+      onConfirm={() => rotate.mutate({ sinkId: sink.id })}
+      onClose={onClose}
+    />
   );
 }

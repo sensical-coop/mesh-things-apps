@@ -1,4 +1,5 @@
 import {
+  devicesUpdate,
   getDevicesCreateMutationOptions,
   getDevicesListQueryOptions,
   getDevicesMeasurementsListQueryOptions,
@@ -14,6 +15,8 @@ export const deviceRepository = {
   retrieve: getDevicesRetrieveQueryOptions,
   create: getDevicesCreateMutationOptions,
   update: getDevicesUpdateMutationOptions,
+  /** One device of a bulk run, outside a mutation of its own. */
+  setAllowed: (deviceUuid: string, allowed: boolean) => devicesUpdate(deviceUuid, { is_allowed: allowed }),
   measurements: getDevicesMeasurementsListQueryOptions,
   measurementUpdate: getDevicesMeasurementsUpdateMutationOptions,
   telemetryVariants: getDevicesTelemetryVariantsListQueryOptions,

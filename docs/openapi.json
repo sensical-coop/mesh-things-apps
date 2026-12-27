@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Mesh Things API",
-    "version": "0.8.2"
+    "version": "0.9.10"
   },
   "paths": {
     "/algorithms": {
@@ -88,6 +88,46 @@
         }
       }
     },
+    "/data-deletions/{deletion_id}/run": {
+      "post": {
+        "operationId": "data_deletions_run",
+        "description": "Delete the readings of a scheduled deletion within a minute, without waiting for `delete_after`. Superusers only.\n\nUse it when a mesh's data has to go before its grace period ends, for\nexample at its owner's request, after deleting the mesh. Only a pending\ndeletion can be run. Its `delete_after` becomes now, and the instance's\nlifecycle worker deletes the readings from the time-series store and the\narchive within about a minute; follow its `status` in the deletion list.\nIf that fails, the deletion stays pending, with the error in\n`last_error`, and is tried again a minute later.\n\nReadings still on their way to storage when the deletion runs can arrive\nafter it. Every done deletion is repeated once a day for a week, so these\nare removed within a day.\n\nThe archive is deleted by hour, so for a mesh moved off its source, the\nreadings of the hour the move happened in go too, including any stored\nafter it.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "deletion_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "data-deletions"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataDeletion"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/detectors": {
       "get": {
         "operationId": "detectors_list",
@@ -123,15 +163,23 @@
     "/devices": {
       "get": {
         "operationId": "devices_list",
-        "description": "List the devices the caller may read, or every device for a superuser.\n\nAlongside devices on their own meshes, this includes those on public\nmeshes. Rejected registrations are shown only to the mesh's owner.\n\nArgs:\n    mesh_id: Restrict to devices on one mesh.\n    is_gateway: Restrict to gateways, or to plain nodes when false.\n    is_allowed: Restrict to allowed registrations, or to rejected ones\n        when false.\n    has_postprocessing: Restrict to devices with a postprocessing\n        attached, or to those without one when false.\n    telemetry_variant: Restrict by reported telemetry variants, as\n        `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and\n        variant ids separated by `|`. Bare ids mean `has_any_of`.",
+        "description": "List the devices the caller may read, or every device for a superuser.\n\nAlongside devices on their own meshes, this includes those on public\nmeshes. Rejected registrations are shown only to the mesh's owner.\n\nWithout `limit` the response is the whole list. With it, the response is\none page: `results`, the total `count` after the filters, and the `next`\nand `previous` page links. `limit` is capped at 500, and a `limit` that is\nnot a positive integer is ignored, returning the whole list.",
         "parameters": [
+          {
+            "in": "query",
+            "name": "archive_enabled",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "`true` for archived devices. Matches only devices on the caller's own meshes, unless the caller is a superuser."
+          },
           {
             "in": "query",
             "name": "has_postprocessing",
             "schema": {
               "type": "boolean"
             },
-            "description": "Restrict to devices with a postprocessing attached, or to those without one when false."
+            "description": "`true` for devices with a postprocessing attached, `false` for those without."
           },
           {
             "in": "query",
@@ -139,7 +187,7 @@
             "schema": {
               "type": "boolean"
             },
-            "description": "Restrict to allowed registrations, or to rejected ones when false."
+            "description": "`true` for allowed registrations, `false` for rejected ones."
           },
           {
             "in": "query",
@@ -147,7 +195,16 @@
             "schema": {
               "type": "boolean"
             },
-            "description": "Restrict to gateways, or to plain nodes when false."
+            "description": "`true` for gateways, `false` for plain nodes."
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Number of results to return per page.",
+            "schema": {
+              "type": "integer"
+            }
           },
           {
             "in": "query",
@@ -156,15 +213,117 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Restrict to devices on one mesh."
+            "description": "Devices on this mesh."
+          },
+          {
+            "in": "query",
+            "name": "mesh_id__in",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "mesh_id__not_in",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "description": "The initial index from which to return the results.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ordering",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "-created_at",
+                  "-last_seen",
+                  "-name",
+                  "-node_id",
+                  "created_at",
+                  "last_seen",
+                  "name",
+                  "node_id"
+                ]
+              }
+            },
+            "description": "`name` (the name, else the label, ignoring case), `last_seen` (else when it was discovered), `node_id` or `created_at`, comma-separated, `-` for descending. Devices without a value come last either way. Defaults to `name`.\n\n* `name` - Name\n* `-name` - Name (descending)\n* `last_seen` - Last seen\n* `-last_seen` - Last seen (descending)\n* `node_id` - Node id\n* `-node_id` - Node id (descending)\n* `created_at` - Created at\n* `-created_at` - Created at (descending)",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "search",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Text in the name, label or short name, or the node number as decimal or `!hex`."
           },
           {
             "in": "query",
             "name": "telemetry_variant",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             },
-            "description": "Restrict by the telemetry variants a device has reported. `has_any_of` matches devices that reported at least one of them, `has_all_of` those that reported every one, and `has_none_of` those that reported none. Bare ids mean `has_any_of`."
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "telemetry_variant__all",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "telemetry_variant__none",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
           }
         ],
         "tags": [
@@ -183,10 +342,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/DeviceRead"
-                  }
+                  "$ref": "#/components/schemas/PaginatedDeviceReadList"
                 }
               }
             },
@@ -1376,7 +1532,7 @@
     "/meshes": {
       "get": {
         "operationId": "meshes_list",
-        "description": "List the meshes the caller may read, or every mesh for a superuser.\n\nAlongside their own, this includes public meshes. Without credentials,\nonly public meshes are listed. The pre-shared key, the source and the\nterms status are included only for meshes the caller owns.\n\nArgs:\n    owned: Restrict to meshes the caller owns. Defaults to false.\n    source_id: Restrict to meshes bridged from one source. Matches\n        only meshes the caller owns, or any mesh for a superuser.",
+        "description": "List the meshes the caller may read, or every mesh for a superuser.\n\nAlongside their own, this includes public meshes. Without credentials,\nonly public meshes are listed. The pre-shared key, the source, the\nterms status and the count of archived devices are included only for\nmeshes the caller owns, or every mesh for a superuser.\n\nArgs:\n    owned: Restrict to meshes the caller owns. Defaults to false.\n    source_id: Restrict to meshes bridged from one source. Matches\n        only meshes the caller owns, or any mesh for a superuser.",
         "parameters": [
           {
             "in": "query",
@@ -1474,7 +1630,7 @@
     "/meshes/{mesh_id}": {
       "get": {
         "operationId": "meshes_retrieve",
-        "description": "Return one mesh.\n\nA public mesh is readable without credentials. The pre-shared key, the\nsource and the terms status are included only for the mesh's owner.",
+        "description": "Return one mesh.\n\nA public mesh is readable without credentials. The pre-shared key, the\nsource, the terms status and the count of archived devices are included\nonly for the mesh's owner and superusers.",
         "parameters": [
           {
             "in": "path",
@@ -1602,7 +1758,7 @@
     "/meshes/{mesh_id}/devices": {
       "get": {
         "operationId": "meshes_devices_list",
-        "description": "List every device registered on this mesh, gateways and nodes alike.\n\nA public mesh's devices are readable without credentials. Rejected\nregistrations and admin keys are shown only to the mesh's owner.\n\nArgs:\n    telemetry_variant: Restrict by reported telemetry variants, as\n        `has_any_of`, `has_all_of` or `has_none_of` followed by `:` and\n        variant ids separated by `|`. Bare ids mean `has_any_of`.",
+        "description": "List every device registered on this mesh, gateways and nodes alike.\n\nA public mesh's devices are readable without credentials. Rejected\nregistrations and admin keys are shown only to the mesh's owner. The\nlist is always complete, for maps that need every device at once.",
         "parameters": [
           {
             "in": "path",
@@ -1617,9 +1773,43 @@
             "in": "query",
             "name": "telemetry_variant",
             "schema": {
-              "type": "string"
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
             },
-            "description": "Restrict by the telemetry variants a device has reported. `has_any_of` matches devices that reported at least one of them, `has_all_of` those that reported every one, and `has_none_of` those that reported none. Bare ids mean `has_any_of`."
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "telemetry_variant__all",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
+          },
+          {
+            "in": "query",
+            "name": "telemetry_variant__none",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Multiple values may be separated by commas.",
+            "explode": false,
+            "style": "form"
           }
         ],
         "tags": [
@@ -1654,7 +1844,7 @@
     "/meshes/{mesh_id}/links": {
       "get": {
         "operationId": "meshes_links_list",
-        "description": "List the radio links heard on this mesh, longest first.\n\nA link is one node heard by another, as one source reports it:\n`traceroute` hops, `neighborinfo` reports, or `direct` receptions by a\ngateway with no hop in between. Each is directional, since the SNR is\nmeasured by the receiving node, so a pair heard both ways has two links.\nDirect links are added once an hour. Links not heard for 30 days are\ndeleted. A public mesh's links are readable without credentials.\n\nArgs:\n    since: Maximum time since a link was last heard, one of `24h`, `7d`\n        or `30d`. Defaults to `7d`.\n    node_id: Only links to or from this node.",
+        "description": "List the radio links heard on this mesh, longest first.\n\nA link is one node heard by another, as one source reports it:\n`traceroute` hops, `neighborinfo` reports, or `direct` receptions by a\ngateway with no hop in between. Each is directional, since the SNR is\nmeasured by the receiving node, so a pair heard both ways has two links.\nDirect links are added once an hour. Links not heard for 30 days are\ndeleted. Each end carries the registered device's name and position,\nso the links can be labelled and mapped without listing the mesh's\ndevices. A public mesh's links are readable without credentials.\n\nArgs:\n    since: Maximum time since a link was last heard, one of `24h`, `7d`\n        or `30d`. Defaults to `7d`.\n    node_id: Only links to or from this node.",
         "parameters": [
           {
             "in": "path",
@@ -2294,7 +2484,7 @@
     "/owners/login": {
       "post": {
         "operationId": "owners_login_create",
-        "description": "Sign in with email and password, returning the owner profile and a session cookie.\n\nAn owner whose email is not verified yet is signed in too, with `is_active`\nfalse in the profile, and can only reach its own account until it verifies.\nAttempts are limited per email and source address; once the limit is\nreached even the correct password is refused with `429` for about a minute.",
+        "description": "Sign in with email and password, returning the owner's record and a session cookie.\n\nAn owner whose email is not verified yet is signed in too, with `is_active`\nfalse in the record, and can only reach its own account until it verifies.\nAttempts are limited per email and source address; once the limit is\nreached even the correct password is refused with `429` for about a minute.",
         "tags": [
           "owners"
         ],
@@ -2332,7 +2522,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnerProfile"
+                  "$ref": "#/components/schemas/OwnerRead"
                 }
               }
             },
@@ -2368,7 +2558,7 @@
     "/owners/me": {
       "get": {
         "operationId": "owners_me_retrieve",
-        "description": "Return the authenticated owner's own record, including their devices.",
+        "description": "Return the authenticated owner's own record.",
         "tags": [
           "owners"
         ],
@@ -2385,7 +2575,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/OwnerProfile"
+                  "$ref": "#/components/schemas/OwnerRead"
                 }
               }
             },
@@ -2512,7 +2702,17 @@
     "/owners/me/devices": {
       "get": {
         "operationId": "owners_me_devices_retrieve",
-        "description": "List the devices the authenticated owner may access.",
+        "description": "List the devices the authenticated owner may access, across all their meshes.\n\nArgs:\n    owned: Restrict to devices on meshes the caller owns. Defaults to false,\n        which adds those on public meshes, or every device for a superuser.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "owned",
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Restrict to devices on meshes the caller owns, excluding public ones."
+          }
+        ],
         "tags": [
           "owners"
         ],
@@ -3691,6 +3891,106 @@
         }
       }
     },
+    "/readings/devices/{device_uuid}/alarms": {
+      "get": {
+        "operationId": "readings_devices_alarms_retrieve",
+        "description": "List the alarms raised on one device, newest first, addressed by its registration ID.\n\nEach alarm is the moment a detector found a condition, or raised it again\nwhile it held, not when it cleared. Alarms are kept one by one for 30 days.\nA device on a public mesh is readable without credentials.\n\nArgs:\n    start: Start of the range, as a relative duration such as `-24h`, a date\n        such as `2026-09-01`, or a timestamp. Defaults to `-24h`.\n    stop: End of the range, in the same forms as `start`, or `now()`.\n        Defaults to `now()`.\n    detector: Only alarms from this detector, for example `absence`.\n    channel: Only alarms on this channel, for example\n        `environment_metrics.temperature`.\n    repeats: `false` leaves out the re-raises of a condition already\n        alarmed. Defaults to `true`.\n    before: Only alarms raised before this time. Pass the previous page's\n        `next_before` to read further back.\n    limit: Number of alarms to return, up to 500. Defaults to 100.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms raised before this time, or the previous page's `next_before` for the next page."
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms on this channel, for example `environment_metrics.temperature`."
+          },
+          {
+            "in": "query",
+            "name": "detector",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms from this detector, for example `range` or `absence`."
+          },
+          {
+            "in": "path",
+            "name": "device_uuid",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 100
+            },
+            "description": "Number of alarms to return, up to 500."
+          },
+          {
+            "in": "query",
+            "name": "repeats",
+            "schema": {
+              "type": "string"
+            },
+            "description": "`true` (the default) or `false` to leave out the re-raises of a condition already alarmed."
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "type": "string",
+              "default": "-24h"
+            },
+            "description": "Start of the range, as a relative duration such as `-24h`, a date such as `2026-09-01`, or a timestamp such as `2026-09-01T13:45:00Z`."
+          },
+          {
+            "in": "query",
+            "name": "stop",
+            "schema": {
+              "type": "string",
+              "default": "now()"
+            },
+            "description": "End of the range, in the same forms as `start`, or `now()`."
+          }
+        ],
+        "tags": [
+          "readings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmListResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
     "/readings/devices/{device_uuid}/latest": {
       "get": {
         "operationId": "readings_devices_latest_retrieve",
@@ -3810,7 +4110,7 @@
     "/readings/devices/{device_uuid}/traffic": {
       "get": {
         "operationId": "readings_devices_traffic_retrieve",
-        "description": "A device's packets over a fixed range, addressed by its registration ID.",
+        "description": "Return how much a node transmitted over a fixed range, and of which kinds of packet.\n\nCounts every packet the mesh's gateways heard from the node, including ones\nthat could not be decrypted (`portnum` null). Kept per hour, so the range\nstarts at `hourly_start`, the whole hour on or before its start. Each kind\nof packet carries its own series per `window` alongside the total, so a\nchart can be stacked by kind.\n\n`gateways` lists the gateways that heard the node over the air, most\npackets first: how many of its packets each heard, how many of those with\nno hop in between, and the mean SNR of those direct receptions, overall\nand per `window`. A packet that does not report its hop count, as sent by\nolder firmware, is counted but never as direct. Receptions forwarded\nthrough MQTT are not counted. The instance records the gateway figures\nfrom the hour it started offering them, so a range reaching further back\nshows them for part of it only. A device on a public mesh is readable\nwithout credentials.\n\nArgs:\n    range: Period to cover, ending now. One of `1h`, `24h`, `7d` or `30d`.\n        Defaults to `24h`.",
         "parameters": [
           {
             "in": "path",
@@ -3887,6 +4187,106 @@
                   "items": {
                     "$ref": "#/components/schemas/Export"
                   }
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/readings/meshes/{mesh_id}/alarms": {
+      "get": {
+        "operationId": "readings_meshes_alarms_retrieve",
+        "description": "List the alarms raised on a mesh, newest first.\n\nEach alarm is the moment a detector found a condition, or raised it again\nwhile it held, not when it cleared, so this shows what fired rather than\nwhat is active now. Alarms are kept one by one for 30 days, and older ones\nare not listed. A public mesh's alarms are readable without credentials,\nlike its readings.\n\nArgs:\n    start: Start of the range, as a relative duration such as `-24h`, a date\n        such as `2026-09-01`, or a timestamp. Defaults to `-24h`.\n    stop: End of the range, in the same forms as `start`, or `now()`.\n        Defaults to `now()`.\n    detector: Only alarms from this detector, for example `range`.\n    channel: Only alarms on this channel, for example\n        `environment_metrics.temperature`.\n    repeats: `false` leaves out the re-raises of a condition already\n        alarmed, so a condition that holds for hours is one alarm. Defaults\n        to `true`.\n    before: Only alarms raised before this time. Pass the previous page's\n        `next_before` to read further back.\n    limit: Number of alarms to return, up to 500. Defaults to 100.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms raised before this time, or the previous page's `next_before` for the next page."
+          },
+          {
+            "in": "query",
+            "name": "channel",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms on this channel, for example `environment_metrics.temperature`."
+          },
+          {
+            "in": "query",
+            "name": "detector",
+            "schema": {
+              "type": "string"
+            },
+            "description": "Only alarms from this detector, for example `range` or `absence`."
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "default": 100
+            },
+            "description": "Number of alarms to return, up to 500."
+          },
+          {
+            "in": "path",
+            "name": "mesh_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          },
+          {
+            "in": "query",
+            "name": "repeats",
+            "schema": {
+              "type": "string"
+            },
+            "description": "`true` (the default) or `false` to leave out the re-raises of a condition already alarmed."
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "schema": {
+              "type": "string",
+              "default": "-24h"
+            },
+            "description": "Start of the range, as a relative duration such as `-24h`, a date such as `2026-09-01`, or a timestamp such as `2026-09-01T13:45:00Z`."
+          },
+          {
+            "in": "query",
+            "name": "stop",
+            "schema": {
+              "type": "string",
+              "default": "now()"
+            },
+            "description": "End of the range, in the same forms as `start`, or `now()`."
+          }
+        ],
+        "tags": [
+          "readings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlarmListResponse"
                 }
               }
             },
@@ -4307,7 +4707,7 @@
     "/readings/meshes/{mesh_id}/nodes/{node_id}/traffic": {
       "get": {
         "operationId": "readings_meshes_nodes_traffic_retrieve",
-        "description": "Return how much a node transmitted over a fixed range, and of which kinds of packet.\n\nCounts every packet the mesh's gateways heard from the node, including ones\nthat could not be decrypted (`portnum` null). Kept per hour, so the range\nstarts at `hourly_start`, the whole hour on or before its start. A device on\na public mesh is readable without credentials.\n\nArgs:\n    range: Period to cover, ending now. One of `1h`, `24h`, `7d` or `30d`.\n        Defaults to `24h`.",
+        "description": "Return how much a node transmitted over a fixed range, and of which kinds of packet.\n\nCounts every packet the mesh's gateways heard from the node, including ones\nthat could not be decrypted (`portnum` null). Kept per hour, so the range\nstarts at `hourly_start`, the whole hour on or before its start. Each kind\nof packet carries its own series per `window` alongside the total, so a\nchart can be stacked by kind.\n\n`gateways` lists the gateways that heard the node over the air, most\npackets first: how many of its packets each heard, how many of those with\nno hop in between, and the mean SNR of those direct receptions, overall\nand per `window`. A packet that does not report its hop count, as sent by\nolder firmware, is counted but never as direct. Receptions forwarded\nthrough MQTT are not counted. The instance records the gateway figures\nfrom the hour it started offering them, so a range reaching further back\nshows them for part of it only. A device on a public mesh is readable\nwithout credentials.\n\nArgs:\n    range: Period to cover, ending now. One of `1h`, `24h`, `7d` or `30d`.\n        Defaults to `24h`.",
         "parameters": [
           {
             "in": "path",
@@ -4416,6 +4816,47 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MeshStatsResponse"
+                }
+              }
+            },
+            "description": ""
+          }
+        }
+      }
+    },
+    "/readings/meshes/{mesh_id}/uptime": {
+      "get": {
+        "operationId": "readings_meshes_uptime_retrieve",
+        "description": "Return how many hours of each of the last 90 days a mesh was heard.\n\nAn hour counts as heard when at least one of the mesh's gateways received a\npacket in it. Days are UTC. The figures start at the first hour heard within\nthe 90 days, and earlier days are left out: there is no telling a mesh that\nwas silent then from one that did not exist or whose history is no longer\nkept. The current hour counts only once it has been heard. A mesh not heard\nat all has no days.\n\nResults are computed at most once a minute per mesh. A public mesh is\nreadable without credentials.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "mesh_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true
+          }
+        ],
+        "tags": [
+          "readings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {
+            "cookieAuth": []
+          },
+          {}
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeshUptimeResponse"
                 }
               }
             },
@@ -5523,6 +5964,100 @@
             "description": "Locale the terms were shown in.\n\n* `en` - en\n* `es` - es"
           }
         }
+      },
+      "Alarm": {
+        "type": "object",
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the condition started, or was raised again."
+          },
+          "node_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "device_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The node's registration. Null when it has none."
+          },
+          "channel": {
+            "type": "string",
+            "nullable": true,
+            "description": "The channel that alarmed. Null for an alarm on the whole device, such as absence."
+          },
+          "detector": {
+            "type": "string"
+          },
+          "value": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "The reading that raised it, when there is one."
+          },
+          "message": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "nullable": true,
+            "description": "`stream` or `batch` detection."
+          },
+          "repeat": {
+            "type": "boolean",
+            "description": "Whether it continues a condition already alarmed."
+          }
+        },
+        "required": [
+          "channel",
+          "detector",
+          "device_uuid",
+          "message",
+          "node_id",
+          "repeat",
+          "source",
+          "time",
+          "value"
+        ]
+      },
+      "AlarmListResponse": {
+        "type": "object",
+        "properties": {
+          "mesh_id": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "integer",
+            "nullable": true
+          },
+          "start": {
+            "type": "string"
+          },
+          "stop": {
+            "type": "string"
+          },
+          "alarms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Alarm"
+            }
+          },
+          "next_before": {
+            "type": "string",
+            "nullable": true,
+            "description": "Pass it unchanged as `before` for the next, older page. Null on the last page."
+          }
+        },
+        "required": [
+          "alarms",
+          "mesh_id",
+          "next_before",
+          "node_id",
+          "start",
+          "stop"
+        ]
       },
       "Algorithm": {
         "type": "object",
@@ -7366,6 +7901,21 @@
             "nullable": true,
             "description": "Date the mesh's protocol version stops being offered, or null when none is set."
           },
+          "device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Devices registered on the mesh. Rejected registrations count only for the mesh's owner and superusers."
+          },
+          "live_device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Allowed devices heard within five of their publish intervals, or within 25 minutes when a device has no interval. Rejected registrations never count, although `device_count` includes them for the mesh's owner and superusers."
+          },
+          "archived_device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Devices on the mesh with archiving enabled. Shown only to the mesh's owner and superusers."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -7380,7 +7930,9 @@
         "required": [
           "channel_id",
           "created_at",
+          "device_count",
           "id",
+          "live_device_count",
           "owner_id",
           "protocol_status",
           "protocol_sunset",
@@ -7539,6 +8091,21 @@
             "nullable": true,
             "description": "Date the mesh's protocol version stops being offered, or null when none is set."
           },
+          "device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Devices registered on the mesh. Rejected registrations count only for the mesh's owner and superusers."
+          },
+          "live_device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Allowed devices heard within five of their publish intervals, or within 25 minutes when a device has no interval. Rejected registrations never count, although `device_count` includes them for the mesh's owner and superusers."
+          },
+          "archived_device_count": {
+            "type": "integer",
+            "readOnly": true,
+            "description": "Devices on the mesh with archiving enabled. Shown only to the mesh's owner and superusers."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -7551,9 +8118,12 @@
           }
         },
         "required": [
+          "archived_device_count",
           "channel_id",
           "created_at",
+          "device_count",
           "id",
+          "live_device_count",
           "owner_id",
           "paused_at",
           "protocol_status",
@@ -8052,6 +8622,53 @@
           }
         }
       },
+      "MeshUptimeDay": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "UTC day."
+          },
+          "hours_heard": {
+            "type": "integer",
+            "description": "Hours in which a gateway received at least one packet."
+          },
+          "hours": {
+            "type": "integer",
+            "description": "Hours that count: 24, or fewer on the first day and today."
+          }
+        },
+        "required": [
+          "date",
+          "hours",
+          "hours_heard"
+        ]
+      },
+      "MeshUptimeResponse": {
+        "type": "object",
+        "properties": {
+          "mesh_id": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MeshUptimeDay"
+            },
+            "description": "Oldest first."
+          }
+        },
+        "required": [
+          "days",
+          "generated_at",
+          "mesh_id"
+        ]
+      },
       "MetricsResponse": {
         "type": "object",
         "properties": {
@@ -8075,6 +8692,50 @@
           "owners"
         ]
       },
+      "NodeGateway": {
+        "type": "object",
+        "properties": {
+          "gateway_id": {
+            "type": "integer",
+            "description": "Node number of the gateway."
+          },
+          "gateway_uuid": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "The gateway's registration. Null when it is not registered on the mesh, or is rejected."
+          },
+          "packets": {
+            "type": "integer",
+            "description": "The node's packets this gateway heard over the air, each counted once."
+          },
+          "direct_packets": {
+            "type": "integer",
+            "description": "Of those, the packets it heard with no hop in between."
+          },
+          "snr_mean": {
+            "type": "number",
+            "format": "double",
+            "nullable": true,
+            "description": "Mean SNR in dB of the direct receptions. Null when there are none."
+          },
+          "snr": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "description": "Mean SNR in dB of the direct receptions per `window`."
+          }
+        },
+        "required": [
+          "direct_packets",
+          "gateway_id",
+          "gateway_uuid",
+          "packets",
+          "snr",
+          "snr_mean"
+        ]
+      },
       "NodePort": {
         "type": "object",
         "properties": {
@@ -8087,11 +8748,19 @@
           },
           "packets": {
             "type": "integer"
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "description": "Packets of this kind sent per `window`."
           }
         },
         "required": [
           "name",
           "packets",
+          "points",
           "portnum"
         ]
       },
@@ -8132,9 +8801,17 @@
               "$ref": "#/components/schemas/Point"
             },
             "description": "Packets sent per `window`."
+          },
+          "gateways": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodeGateway"
+            },
+            "description": "Gateways that heard the node over the air, most packets first."
           }
         },
         "required": [
+          "gateways",
           "hourly_start",
           "mesh_id",
           "node_id",
@@ -8407,123 +9084,6 @@
         "required": [
           "email",
           "password"
-        ]
-      },
-      "OwnerProfile": {
-        "type": "object",
-        "description": "An owner's own record together with the devices they may access.",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string",
-            "readOnly": true
-          },
-          "email": {
-            "type": "string",
-            "format": "email",
-            "readOnly": true
-          },
-          "is_superuser": {
-            "type": "boolean",
-            "readOnly": true,
-            "title": "Superuser status",
-            "description": "Designates that this user has all permissions without explicitly assigning them."
-          },
-          "is_staff": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "role": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/RoleEnum"
-              }
-            ],
-            "readOnly": true
-          },
-          "is_active": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "email_verified_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true,
-            "nullable": true
-          },
-          "email_verification_sent_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true,
-            "nullable": true
-          },
-          "last_login": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true,
-            "nullable": true
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "readOnly": true
-          },
-          "alarm_email_cooldown_seconds": {
-            "type": "integer",
-            "readOnly": true,
-            "nullable": true
-          },
-          "status_alerts_enabled": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "source_rate_alerts_enabled": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "terms_accepted_version": {
-            "type": "string",
-            "nullable": true,
-            "description": "Version of the account terms last accepted. Null if never accepted. They never lapse.",
-            "readOnly": true
-          },
-          "terms_accepted_at": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true,
-            "description": "When the account terms were last accepted. Null if never accepted.",
-            "readOnly": true
-          },
-          "devices": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DeviceRead"
-            },
-            "readOnly": true
-          }
-        },
-        "required": [
-          "alarm_email_cooldown_seconds",
-          "created_at",
-          "devices",
-          "email",
-          "email_verification_sent_at",
-          "email_verified_at",
-          "id",
-          "is_active",
-          "is_staff",
-          "is_superuser",
-          "last_login",
-          "name",
-          "role",
-          "source_rate_alerts_enabled",
-          "status_alerts_enabled",
-          "terms_accepted_at",
-          "terms_accepted_version"
         ]
       },
       "OwnerPublic": {
@@ -8841,6 +9401,47 @@
           "status_alerts_enabled",
           "terms_accepted_at",
           "terms_accepted_version"
+        ]
+      },
+      "PaginatedDeviceReadList": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DeviceRead"
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "count",
+              "results"
+            ],
+            "properties": {
+              "count": {
+                "type": "integer",
+                "example": 123
+              },
+              "next": {
+                "type": "string",
+                "nullable": true,
+                "format": "uri",
+                "example": "http://api.example.org/accounts/?offset=400&limit=100"
+              },
+              "previous": {
+                "type": "string",
+                "nullable": true,
+                "format": "uri",
+                "example": "http://api.example.org/accounts/?offset=200&limit=100"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DeviceRead"
+                }
+              }
+            }
+          }
         ]
       },
       "Point": {
@@ -9203,15 +9804,23 @@
             "type": "integer",
             "description": "The node that heard it and measured the SNR."
           },
-          "from_device_uuid": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
+          "from_device": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RfLinkEnd"
+              }
+            ],
+            "nullable": true,
+            "description": "The device that transmitted. Null when the node is not registered on the mesh, or is a rejected registration and the caller is not the mesh's owner."
           },
-          "to_device_uuid": {
-            "type": "string",
-            "format": "uuid",
-            "nullable": true
+          "to_device": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RfLinkEnd"
+              }
+            ],
+            "nullable": true,
+            "description": "The device that heard it. Null when the node is not registered on the mesh, or is a rejected registration and the caller is not the mesh's owner."
           },
           "source": {
             "allOf": [
@@ -9252,15 +9861,55 @@
         "required": [
           "distance_km",
           "first_seen",
-          "from_device_uuid",
+          "from_device",
           "from_node",
           "last_seen",
           "last_snr",
           "samples",
           "snr_mean",
           "source",
-          "to_device_uuid",
+          "to_device",
           "to_node"
+        ]
+      },
+      "RfLinkEnd": {
+        "type": "object",
+        "description": "The registered device at one end of a link.",
+        "properties": {
+          "uuid": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "short_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "longitude": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        },
+        "required": [
+          "label",
+          "latitude",
+          "longitude",
+          "name",
+          "short_name",
+          "uuid"
         ]
       },
       "RfLinkSourceEnum": {

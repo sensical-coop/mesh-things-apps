@@ -4,34 +4,38 @@ import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
+import { useFormatters } from "@/hooks/use-formatters";
 import { tracerouteSummary } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 
-const PANEL = "bg-background-secondary-default";
-
-/** How the loaded traceroutes fared: how many got an answer, how long they run and who carries them. */
 export function TracerouteKpis({
   traceroutes,
+  pending,
   nodeName,
 }: {
-  /** Undefined while they load. */
+  /** Undefined until they load. */
   traceroutes: Array<Traceroute> | undefined;
+  pending: boolean;
   nodeName: (node: number) => string;
 }): ReactElement {
-  const { formatMessage, formatNumber, formatList } = useIntl();
-  const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
+  const { formatMessage, formatList } = useIntl();
+  const { formatRatio } = useFormatters();
+  const radio = useRadioFormat();
+  const blank = pending ? undefined : formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const summary = useMemo(() => (traceroutes ? tracerouteSummary(traceroutes) : null), [traceroutes]);
   const [busiest, ...next] = summary?.relays ?? [];
 
   return (
-    <div className="oa-arrive grid gap-3 sm:grid-cols-3" role="group">
+    <div className="oa-arrive grid gap-3 @2xl/page:grid-cols-3" role="group">
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiCheckDoubleLine}
         label={formatMessage({
           id: "page.meshes.detail.topology.kpi.answered",
           defaultMessage: "Traceroutes answered",
         })}
-        value={summary?.total ? formatNumber(summary.complete / summary.total, { style: "percent" }) : dash}
+        value={summary?.total ? formatRatio(summary.complete / summary.total) : blank}
         hint={
           summary?.total
             ? formatMessage(
@@ -45,30 +49,20 @@ export function TracerouteKpis({
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiRouteLine}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.typical", defaultMessage: "Typical route" })}
-        value={
-          summary?.medianHops != null
-            ? formatMessage(
-                {
-                  id: "page.meshes.detail.network.traceroutes.hops",
-                  defaultMessage: "{count, plural, =0 {Direct} one {# hop} other {# hops}}",
-                },
-                { count: summary.medianHops },
-              )
-            : dash
-        }
+        value={summary?.medianHops != null ? radio.hops(summary.medianHops) : blank}
         hint={formatMessage({
           id: "page.meshes.detail.topology.kpi.typicalHint",
           defaultMessage: "Median of the answered ones",
         })}
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiNodeTree}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.busiestRelay", defaultMessage: "Busiest relay" })}
-        value={busiest ? nodeName(busiest.node) : dash}
+        value={busiest ? nodeName(busiest.node) : blank}
         hint={
           busiest && summary
             ? [

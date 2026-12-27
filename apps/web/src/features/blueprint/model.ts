@@ -1,17 +1,42 @@
 import type { Algorithm, BlueprintVersion, PostprocessingBlueprint, PostprocessingStep } from "@mtt/contracts";
 import { canWriteBlueprint } from "@mtt/domain/authz/authz";
-import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
+import { orderedSteps, versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
 import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { versionProblems } from "@mtt/domain/blueprint/validateVersion";
 import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
+import type { IntlShape } from "react-intl";
+import { readApiError } from "../../lib/api-errors.ts";
+import type { Caller } from "../auth/principal.ts";
 import { principalOf } from "../auth/principal.ts";
 
-/** Whether the caller may edit a blueprint and add versions to it. */
 export function canEditBlueprint(
-  me: Parameters<typeof principalOf>[0],
-  blueprint: Pick<PostprocessingBlueprint, "owner_id" | "is_public">,
+  me: Caller | undefined,
+  blueprint: Pick<PostprocessingBlueprint, "owner_id">,
 ): boolean {
-  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id, isPublic: blueprint.is_public });
+  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id });
+}
+
+export function newestFirst<V extends { number: number }>(versions: ReadonlyArray<V>): Array<V> {
+  return [...versions].sort((a, b) => b.number - a.number);
+}
+
+export function blueprintMeta(form: FormData): { name: string; description: string | null; is_public: boolean } {
+  return {
+    name: String(form.get("name") ?? "").trim(),
+    description: String(form.get("description") ?? "").trim() || null,
+    is_public: form.get("is_public") === "on",
+  };
+}
+
+/** Why a save refused the name: the owner already has one so named, or the API's own message. */
+export function nameFieldError(error: unknown, formatMessage: IntlShape["formatMessage"]): string | undefined {
+  const { status, fields } = readApiError(error);
+  return status === 409
+    ? formatMessage({
+        id: "feature.blueprint.dialog.nameTaken",
+        defaultMessage: "You already have a blueprint with this name.",
+      })
+    : fields.name;
 }
 
 /** A step's `inputs` / `outputs`: `{ name: string }`, which the schema leaves untyped. */
@@ -32,15 +57,14 @@ export function valueMap(value: unknown): Record<string, unknown> {
   return { ...value };
 }
 
-/** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): Array<string> {
   return outputFieldsOf({
     steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })),
   });
 }
 
-/** One slot of a version being edited. `id` only keys the row in the form. */
-export type SlotDraft = { id: string; slot: string; defaultChannel: string };
+/** `id` only keys the row in the form. */
+type SlotDraft = { id: string; slot: string; defaultChannel: string };
 
 /** One step being edited. Params hold the text typed; see `parseParam`. */
 export type StepDraft = {
@@ -64,7 +88,6 @@ export function emptyDraft(): BlueprintDraft {
   return { slots: [], steps: [], notes: "" };
 }
 
-/** A version as an editable draft, to start the next one from. */
 export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "steps">): BlueprintDraft {
   return {
     slots: version.inputs.map((input) => ({
@@ -72,18 +95,16 @@ export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "ste
       slot: input.slot,
       defaultChannel: input.default_channel ?? "",
     })),
-    steps: [...version.steps]
-      .sort((a, b) => a.order - b.order)
-      .map((step) => ({
-        id: draftId(),
-        key: step.key,
-        functionName: step.function_name,
-        inputs: stringMap(step.inputs),
-        params: Object.fromEntries(
-          Object.entries(valueMap(step.params)).map(([name, value]) => [name, formatParam(value)]),
-        ),
-        outputs: stringMap(step.outputs),
-      })),
+    steps: orderedSteps(version.steps).map((step) => ({
+      id: draftId(),
+      key: step.key,
+      functionName: step.function_name,
+      inputs: stringMap(step.inputs),
+      params: Object.fromEntries(
+        Object.entries(valueMap(step.params)).map(([name, value]) => [name, formatParam(value)]),
+      ),
+      outputs: stringMap(step.outputs),
+    })),
     notes: "",
   };
 }
@@ -121,6 +142,12 @@ export function refChoices(
 
 export function formatParam(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+export function paramsText(params: unknown): string {
+  return Object.entries(valueMap(params))
+    .map(([name, value]) => `${name}=${formatParam(value)}`)
+    .join("  ");
 }
 
 /** Typed param text as a value: JSON when it parses (numbers, lists), otherwise the text itself. */

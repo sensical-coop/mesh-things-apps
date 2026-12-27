@@ -1,25 +1,16 @@
 import type { Point } from "@mtt/contracts";
 import { EChartsAreaChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
-import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-area-chart";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { fillTimeGaps } from "@/components/series/fill-gaps";
+import { drawable, seriesConfig, seriesRows, useSeriesTooltip } from "@/components/series/series-data";
+import { axisReach } from "@/components/series/value-limits";
+import type { ValueLimits } from "@/components/series/value-limits";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
-import { asNumber, timeSpanMs } from "@/lib/format";
+import { timeSpanMs } from "@/lib/format";
 
 // A computed channel takes the purple of its "Computed" chip; the token follows the theme.
 const COMPUTED_COLOR = "var(--color-status-purple-text)";
-
-function seriesConfig(label: string, computed: boolean): ChartConfig {
-  const color = computed ? COMPUTED_COLOR : "var(--oa-primary)";
-  return {
-    value: {
-      label,
-      colors: { light: [color], dark: [color] },
-    },
-  };
-}
 
 export function SeriesPlot({
   points,
@@ -31,6 +22,7 @@ export function SeriesPlot({
   legend = true,
   fitY = false,
   partialLast = false,
+  limits,
   onZoom,
 }: {
   points: Array<Point>;
@@ -46,19 +38,16 @@ export function SeriesPlot({
   fitY?: boolean;
   /** The last bucket is still filling: draw its segment dashed so a dip there doesn't read as a drop. */
   partialLast?: boolean;
+  /** The valid range: each end is a dashed line, once the axis reaches it. */
+  limits?: ValueLimits;
   /** A drag across the plot picks the times it spans. */
   onZoom?: (from: string, to: string) => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatAxisTime, formatValue, formatWhen } = useFormatters();
-  // Keep null-valued buckets (missing data within the aggregation window) instead
-  // of dropping them, and reinsert buckets the API omitted entirely: the chart's
-  // x-axis spaces points by array index, so either one collapses real time gaps
-  // down to zero width.
-  const raw = points.map((p) => ({ time: p.time, value: asNumber(p.value) }));
-  const data = fillTimeGaps(raw, windowMs ?? null);
-  const numericCount = data.reduce((n, row) => n + (row.value === null ? 0 : 1), 0);
-  if (numericCount < 2) {
+  const { formatAxisTime } = useFormatters();
+  const tooltip = useSeriesTooltip(unit);
+  const data = seriesRows(points, windowMs);
+  if (!drawable(data)) {
     return (
       <StatusCopy>
         {formatMessage({
@@ -68,26 +57,36 @@ export function SeriesPlot({
       </StatusCopy>
     );
   }
+  const reach = limits
+    ? axisReach(
+        data.flatMap((row) => (row.value === null ? [] : [row.value])),
+        limits,
+      )
+    : {};
 
   return (
     <EChartsAreaChart
       data={data}
-      config={seriesConfig(seriesLabel, computed)}
+      config={seriesConfig(seriesLabel, computed ? COMPUTED_COLOR : "var(--oa-primary)")}
       xDataKey="time"
+      label={seriesLabel}
       className={className}
       curveType="monotone"
       animation={false}
+      timeAxis
       onRangeSelect={
         onZoom ? ({ startIndex, endIndex }) => onZoom(data[startIndex]!.time, data[endIndex]!.time) : undefined
       }
     >
       <EChartsAreaChart.Grid />
       <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(data))} />
-      <EChartsAreaChart.YAxis scale={fitY} />
-      <EChartsAreaChart.Tooltip
-        labelFormatter={(value) => formatWhen(value)}
-        valueFormatter={(value) => `${formatValue(value)}${unit ? ` ${unit}` : ""}`}
+      <EChartsAreaChart.YAxis
+        scale={fitY}
+        min={reach.min}
+        max={reach.max}
+        referenceLines={limits ? [limits.min, limits.max].filter((limit) => limit !== null) : undefined}
       />
+      <EChartsAreaChart.Tooltip {...tooltip} />
       {legend ? <EChartsAreaChart.Legend align="right" variant="horizontal-bar" /> : null}
       <EChartsAreaChart.Area
         enableBufferLine={partialLast}

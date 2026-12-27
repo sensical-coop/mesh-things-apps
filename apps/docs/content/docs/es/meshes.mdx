@@ -36,7 +36,7 @@ La consola muestra las mallas del propietario en `/console/meshes`. La página d
 
 ## Origen del tráfico
 
-`source` es nulo cuando los paquetes llegan al broker propio de la instancia. Un operador puede asignar la malla a una de sus [fuentes](/sources). Retirar una malla de una fuente, o eliminar la malla, programa la eliminación de sus lecturas almacenadas tras un periodo de gracia.
+`source` es nulo cuando los paquetes llegan al broker propio de la instancia. Un operador puede asignar la malla a una de sus [fuentes](/sources). Retirar una malla de una fuente, o eliminar la malla, programa la eliminación de sus lecturas almacenadas, alarmas y estadísticas de tráfico tras un periodo de gracia.
 
 En el broker por defecto se aplican las condiciones de malla, y el propietario actúa como responsable del tratamiento de ese tráfico. En una fuente se aplican las condiciones de la fuente, y el formulario de la malla no vuelve a solicitar su aceptación. Cuando las condiciones caducan:
 
@@ -58,6 +58,10 @@ Un dispositivo registrado de este modo tiene `discovered_at` informado, y puede 
 La página de la malla muestra la versión junto a su nombre. Te avisa cuando la versión está obsoleta o retirada, y cuando algunos dispositivos de la malla envían paquetes o usan un firmware que su versión decodifica de otra manera. Esos dispositivos tienen `protocol_mismatch` activado, y parte de sus lecturas se pierden o se leen mal hasta que actualices su firmware o cambies el protocolo de la malla. Un dispositivo de otra versión no se marca cuando todas sus lecturas se decodifican igual. Una versión retirada ya no se puede elegir, pero una malla que ya la usa sigue decodificándose.
 
 Cambiar el protocolo afecta a los paquetes que llegan después. Las lecturas ya guardadas se quedan como están.
+
+## Número de dispositivos
+
+Cada malla que devuelve la API incluye `device_count`, los dispositivos registrados en ella, de modo que un cliente no necesita cargar la lista de dispositivos para contarlos. Los registros rechazados solo cuentan para el propietario de la malla y los superusuarios. El propietario y los superusuarios también reciben `archived_device_count`, los dispositivos con el archivo activado.
 
 ## Mallas públicas
 

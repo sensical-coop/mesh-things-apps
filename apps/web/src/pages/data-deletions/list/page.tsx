@@ -1,13 +1,15 @@
 import type { DataDeletion } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { cx } from "@mtt/ui/utils";
 import {
   RiCalendarLine,
   RiCheckboxCircleLine,
   RiDatabase2Line,
+  RiErrorWarningLine,
   RiInformationLine,
+  RiLoginBoxLine,
   RiNodeTree,
+  RiTimeLine,
   RiUserLine,
 } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
@@ -15,28 +17,32 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
-import { SkeletonRows } from "@/components/skeleton-rows";
+import { SegmentedFilter } from "@/components/segmented-filter";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
 import type { DataDeletionStatusFilter } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { DataDeletionStatusChip } from "@/features/data-deletion/ui/data-deletion-status-chip";
+import { DataDeletionStatusLabel } from "@/features/data-deletion/ui/data-deletion-status-label";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<DataDeletion>();
+
+/** Failures only matter while the deletion is still to be done. */
+const failedAttempts = (row: DataDeletion) => (row.status === DataDeletionStatus.Pending ? row.attempts : 0);
 
 /** Superusers: whose stored readings are due for deletion, why, and whether it worked. */
 export function DataDeletionsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const { ownerName } = useOwnerDirectory();
   const [status, setStatus] = useState<DataDeletionStatusFilter>(DataDeletionStatus.Pending);
   const deletions = useDataDeletionsQuery({ status });
@@ -47,15 +53,9 @@ export function DataDeletionsPage(): ReactElement {
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
   const statusLabels: Record<DataDeletionStatusFilter, string> = {
-    [DataDeletionStatus.Pending]: formatMessage({
-      id: "page.dataDeletions.filter.pending",
-      defaultMessage: "Scheduled",
-    }),
-    [DataDeletionStatus.Done]: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
-    [DataDeletionStatus.Cancelled]: formatMessage({
-      id: "page.dataDeletions.filter.cancelled",
-      defaultMessage: "Cancelled",
-    }),
+    pending: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
+    done: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
+    cancelled: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
     all: formatMessage({ id: "page.dataDeletions.filter.all", defaultMessage: "All" }),
   };
   const reasonLabels = useMemo<Record<DataDeletion["reason"], string>>(
@@ -70,66 +70,95 @@ export function DataDeletionsPage(): ReactElement {
     [formatMessage],
   );
 
+  const shown = useMemo(() => {
+    const rows = deletions.data ?? [];
+    return {
+      source: rows.some((row) => row.source_id),
+      finished: rows.some((row) => row.completed_at),
+      failures: rows.some((row) => failedAttempts(row) > 0),
+    };
+  }, [deletions.data]);
+
   const columns = useMemo(
     () => [
-      col.accessor("mesh_id", {
-        header: formatMessage({ id: "page.dataDeletions.columns.mesh", defaultMessage: "Mesh" }),
-        meta: { icon: RiNodeTree },
-        cell: (info) => {
-          const mesh = meshById.get(info.getValue());
-          return mesh ? (
-            <Link
-              to={routes.mesh}
-              params={{ meshId: mesh.id }}
-              className="rounded-full text-text-primary outline-hidden hover:text-accent-600 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-            >
-              {meshTitle(mesh)}
-            </Link>
-          ) : (
-            <span className="flex flex-col">
-              <span className="text-text-secondary">
-                {formatMessage({ id: "page.dataDeletions.deletedMesh", defaultMessage: "Deleted mesh" })}
-              </span>
-              <span className="font-mono text-caption-1-regular text-text-tertiary">{info.getValue().slice(0, 8)}</span>
-            </span>
-          );
+      col.accessor(
+        (row) => {
+          const mesh = meshById.get(row.mesh_id);
+          return mesh ? meshTitle(mesh) : "";
         },
-      }),
+        {
+          id: "mesh_id",
+          header: formatMessage({ id: "page.dataDeletions.columns.mesh", defaultMessage: "Mesh" }),
+          size: 180,
+          meta: { icon: RiNodeTree },
+          cell: (info) => {
+            const { mesh_id: meshId } = info.row.original;
+            const mesh = meshById.get(meshId);
+            return mesh ? (
+              <Link to={routes.mesh} params={{ meshId: mesh.id }} className={cx("text-text-primary", inlineLinkClass)}>
+                {info.getValue()}
+              </Link>
+            ) : (
+              <span className="flex flex-col">
+                <span className="text-text-secondary">
+                  {formatMessage({ id: "page.dataDeletions.deletedMesh", defaultMessage: "Deleted mesh" })}
+                </span>
+                <span className="font-mono text-caption-1-regular text-text-tertiary">{meshId.slice(0, 8)}</span>
+              </span>
+            );
+          },
+        },
+      ),
       col.accessor("reason", {
         header: formatMessage({ id: "page.dataDeletions.columns.reason", defaultMessage: "Why" }),
+        size: 180,
         meta: { icon: RiInformationLine },
-        cell: (info) => {
-          const source = info.row.original.source_id ? sourceById.get(info.row.original.source_id) : undefined;
-          return (
-            <span className="flex flex-col">
-              <span className="text-text-primary">{reasonLabels[info.getValue()]}</span>
-              {info.row.original.source_id ? (
-                <span className="text-caption-1-regular text-text-tertiary">
-                  {source
-                    ? sourceTitle(source)
-                    : formatMessage({ id: "page.dataDeletions.deletedSource", defaultMessage: "Deleted source" })}
-                </span>
-              ) : null}
-            </span>
-          );
-        },
+        cell: (info) => <span className="text-text-primary">{reasonLabels[info.getValue()]}</span>,
       }),
+      ...(shown.source
+        ? [
+            col.accessor(
+              ({ source_id: sourceId }) => {
+                const source = sourceId ? sourceById.get(sourceId) : undefined;
+                if (source) {
+                  return sourceTitle(source);
+                }
+                return sourceId
+                  ? formatMessage({ id: "page.dataDeletions.deletedSource", defaultMessage: "Deleted source" })
+                  : "";
+              },
+              {
+                id: "source",
+                header: formatMessage({ id: "page.dataDeletions.columns.source", defaultMessage: "Source" }),
+                meta: { icon: RiLoginBoxLine },
+                cell: (info) =>
+                  info.getValue() ? <span className="text-text-secondary">{info.getValue()}</span> : null,
+              },
+            ),
+          ]
+        : []),
       col.accessor("requested_at", {
         header: formatMessage({ id: "page.dataDeletions.columns.requested", defaultMessage: "Requested" }),
-        meta: { icon: RiUserLine },
-        cell: (info) => (
-          <span className="flex flex-col">
-            <span className="text-text-secondary">{formatWhen(info.getValue())}</span>
-            <span className="text-caption-1-regular text-text-tertiary">
-              {info.row.original.requested_by_id
-                ? ownerName(info.row.original.requested_by_id)
-                : formatMessage({ id: "page.dataDeletions.bySystem", defaultMessage: "Automatic" })}
-            </span>
-          </span>
-        ),
+        size: 180,
+        meta: { icon: RiTimeLine },
+        cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
+      col.accessor(
+        (row) =>
+          row.requested_by_id
+            ? ownerName(row.requested_by_id)
+            : formatMessage({ id: "page.dataDeletions.bySystem", defaultMessage: "Automatic" }),
+        {
+          id: "requested_by",
+          header: formatMessage({ id: "page.dataDeletions.columns.requestedBy", defaultMessage: "Requested by" }),
+          size: 160,
+          meta: { icon: RiUserLine },
+          cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
+        },
+      ),
       col.accessor("delete_after", {
-        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deleted from" }),
+        header: formatMessage({ id: "page.dataDeletions.columns.deleteAfter", defaultMessage: "Deletion date" }),
+        size: 180,
         meta: { icon: RiCalendarLine },
         cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
@@ -150,84 +179,82 @@ export function DataDeletionsPage(): ReactElement {
       col.accessor("status", {
         header: formatMessage({ id: "page.dataDeletions.columns.status", defaultMessage: "Status" }),
         meta: { icon: RiCheckboxCircleLine },
-        cell: (info) => {
-          const row = info.row.original;
-          return (
-            <span className="flex flex-col items-start gap-1">
-              <DataDeletionStatusChip status={row.status} overdue={isDeletionOverdue(row, Date.now())} />
-              {row.completed_at ? (
-                <span className="text-caption-1-regular text-text-tertiary">{formatWhen(row.completed_at)}</span>
-              ) : null}
-              {row.attempts > 0 && row.status === DataDeletionStatus.Pending ? (
-                <span className="max-w-xs text-caption-1-regular text-text-tertiary">
-                  {formatMessage(
-                    {
-                      id: "page.dataDeletions.attempts",
-                      defaultMessage: "{count, plural, one {# failed attempt} other {# failed attempts}}",
-                    },
-                    { count: row.attempts },
-                  )}
-                  {row.last_error ? `: ${row.last_error}` : ""}
-                </span>
-              ) : null}
-            </span>
-          );
-        },
+        cell: (info) => (
+          <DataDeletionStatusLabel
+            status={info.getValue()}
+            overdue={isDeletionOverdue(info.row.original, Date.now())}
+          />
+        ),
       }),
+      ...(shown.finished
+        ? [
+            col.accessor("completed_at", {
+              header: formatMessage({ id: "page.dataDeletions.columns.finished", defaultMessage: "Finished" }),
+              size: 180,
+              meta: { icon: RiTimeLine },
+              cell: (info) =>
+                info.getValue() ? <span className="text-text-secondary">{formatWhen(info.getValue())}</span> : null,
+            }),
+          ]
+        : []),
+      ...(shown.failures
+        ? [
+            col.accessor(failedAttempts, {
+              id: "failures",
+              header: formatMessage({ id: "page.dataDeletions.columns.failures", defaultMessage: "Failures" }),
+              size: 240,
+              meta: { icon: RiErrorWarningLine },
+              cell: ({ row: { original }, getValue }) =>
+                getValue() ? (
+                  <span className="text-text-secondary">
+                    {formatMessage(
+                      {
+                        id: "page.dataDeletions.attempts",
+                        defaultMessage: "{count, plural, one {# failed attempt} other {# failed attempts}}",
+                      },
+                      { count: getValue() },
+                    )}
+                    {original.last_error ? `: ${original.last_error}` : ""}
+                  </span>
+                ) : null,
+            }),
+          ]
+        : []),
     ],
-    [formatMessage, formatWhen, meshById, sourceById, ownerName, reasonLabels],
+    [formatMessage, formatWhen, meshById, sourceById, ownerName, reasonLabels, shown],
   );
 
   return (
-    <>
-      <ListFrame
-        title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
-        description={
-          deletions.error
-            ? formatMessage({
-                id: "page.dataDeletions.panel.error",
-                defaultMessage: "Deletions didn't load. Check your connection to the API and try again.",
-              })
-            : formatMessage({
-                id: "page.dataDeletions.panel.description",
-                defaultMessage:
-                  "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
-              })
+    <ListFrame
+      title={formatMessage(CONSOLE_PAGES.dataDeletions.title)}
+      description={formatMessage({
+        id: "page.dataDeletions.panel.description",
+        defaultMessage:
+          "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
+      })}
+      toolbar={
+        <SegmentedFilter
+          label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
+          options={DATA_DELETION_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
+      }
+    >
+      <DataTable
+        id="data-deletions"
+        query={deletions}
+        loadError={formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+        data={deletions.data}
+        columns={columns}
+        getRowId={(row) => row.id}
+        empty={
+          status === DataDeletionStatus.Pending
+            ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
+            : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
         }
-      >
-        <div
-          className="flex flex-wrap gap-2 p-4"
-          role="group"
-          aria-label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
-        >
-          {DATA_DELETION_STATUSES.map((value) => (
-            <Button
-              key={value}
-              type="button"
-              size="xs"
-              variant={status === value ? "primary" : "secondary"}
-              aria-pressed={status === value}
-              onClick={() => setStatus(value)}
-            >
-              {statusLabels[value]}
-            </Button>
-          ))}
-        </div>
-        {deletions.isPending ? <SkeletonRows /> : null}
-        {deletions.error || deletions.isPending ? null : (
-          <DataTable
-            {...tableLabels}
-            data={deletions.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === DataDeletionStatus.Pending
-                ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
-                : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
-            }
-          />
-        )}
-      </ListFrame>
-    </>
+      />
+    </ListFrame>
   );
 }

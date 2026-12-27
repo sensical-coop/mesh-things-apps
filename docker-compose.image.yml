@@ -1,0 +1,6 @@
+# Runs web from a published image instead of building it, as staging does. Enable it with
+# COMPOSE_FILE in .env; WEB_IMAGE names the image, and scripts/deploy-staging-web.sh sets it.
+services:
+  web:
+    build: !reset null
+    image: ${WEB_IMAGE:?set WEB_IMAGE to the web image to run}

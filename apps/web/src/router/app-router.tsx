@@ -1,11 +1,13 @@
+import { cx } from "@mtt/ui/utils";
 import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
-import { createRootRoute, createRoute, createRouter, Outlet, redirect } from "@tanstack/react-router";
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
 import type { ReactNode } from "react";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
-import { Shell } from "@/layout";
+import { focusPage, markNavigation, pageTransition } from "@/lib/page-transition";
+import { pageWidth } from "@/lib/site";
 import { alarmListPage } from "@/pages/alarms/list/route";
 import { archivePage } from "@/pages/archive/route";
 import { blueprintDetailPage } from "@/pages/blueprints/detail/route";
@@ -22,6 +24,7 @@ import { meshDetailPage } from "@/pages/meshes/detail/route";
 import { meshListPage } from "@/pages/meshes/list/route";
 import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
 import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
+import { overviewPage } from "@/pages/overview/route";
 import { profilePage } from "@/pages/profile/route";
 import { authResetPasswordPage } from "@/pages/reset-password/route";
 import { authSignupPage } from "@/pages/signup/route";
@@ -34,52 +37,19 @@ import { routes } from "./router.ts";
 
 const rootRoute = createRootRoute({
   component: Outlet,
+  // An unknown path outside the console, whose own 404 sits inside its shell.
+  notFoundComponent: () => (
+    <main className={cx(pageWidth, "py-24")}>
+      <NotFound kind="site" />
+    </main>
+  ),
 });
 
-const landingRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...landingHomePage,
-});
-
-const loginRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authLoginPage,
-});
-
-const signupRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authSignupPage,
-});
-
-const forgotPasswordRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authForgotPasswordPage,
-});
-
-const resetPasswordRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authResetPasswordPage,
-});
-
-const verifyPendingRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authVerifyPendingPage,
-});
-
-const verifyEmailRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...authVerifyEmailPage,
-});
-
-const termsRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...legalTermsPage,
-});
-
-const dpaRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  ...legalDpaPage,
-});
+/**
+ * The console's chrome in its own chunk, fetched with the first console page (or when a console link is hovered):
+ * public pages paint without the rail or the API client.
+ */
+const Shell = lazyRouteComponent(() => import("@/features/console/ui/console-shell"), "ConsoleShell");
 
 const consoleRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -89,129 +59,54 @@ const consoleRoute = createRoute({
   notFoundComponent: () => <NotFound />,
 });
 
-const consoleIndexRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  path: routes.consoleChild.index,
-  beforeLoad: () => {
-    throw redirect({ to: routes.meshes });
-  },
-});
+// Declared apart from the tree: written inside `addChildren`, their types widen to `any`, and with them every link and param.
+const publicRoutes = [
+  createRoute({ getParentRoute: () => rootRoute, ...landingHomePage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authLoginPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authSignupPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authForgotPasswordPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authResetPasswordPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authVerifyPendingPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...authVerifyEmailPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...legalTermsPage }),
+  createRoute({ getParentRoute: () => rootRoute, ...legalDpaPage }),
+] as const;
 
-const meshesRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...meshListPage,
-});
+const consoleRoutes = [
+  createRoute({ getParentRoute: () => consoleRoute, ...overviewPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...meshListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...meshDetailPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...deviceListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...deviceDetailPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...alarmListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...blueprintListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...blueprintDetailPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...sourceListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...sinkListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...archivePage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...csvDownloadsPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...operatorRequestListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...operatorRequestDetailPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...dataDeletionListPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...profilePage }),
+] as const;
 
-const meshDetailRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...meshDetailPage,
-});
-
-const devicesRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...deviceListPage,
-});
-
-const deviceDetailRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...deviceDetailPage,
-});
-
-const alarmsRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...alarmListPage,
-});
-
-const blueprintsRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...blueprintListPage,
-});
-
-const blueprintRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...blueprintDetailPage,
-});
-
-const sourcesRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...sourceListPage,
-});
-
-const sinksRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...sinkListPage,
-});
-
-const archiveRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...archivePage,
-});
-
-const csvDownloadsRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...csvDownloadsPage,
-});
-
-const operatorRequestsRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...operatorRequestListPage,
-});
-
-const operatorRequestRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...operatorRequestDetailPage,
-});
-
-const dataDeletionsRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...dataDeletionListPage,
-});
-
-const profileRoute = createRoute({
-  getParentRoute: () => consoleRoute,
-  ...profilePage,
-});
-
-const routeTree = rootRoute.addChildren([
-  landingRoute,
-  loginRoute,
-  signupRoute,
-  forgotPasswordRoute,
-  resetPasswordRoute,
-  verifyPendingRoute,
-  verifyEmailRoute,
-  termsRoute,
-  dpaRoute,
-  consoleRoute.addChildren([
-    consoleIndexRoute,
-    meshesRoute,
-    meshDetailRoute,
-    devicesRoute,
-    deviceDetailRoute,
-    alarmsRoute,
-    blueprintsRoute,
-    blueprintRoute,
-    sourcesRoute,
-    sinksRoute,
-    archiveRoute,
-    csvDownloadsRoute,
-    operatorRequestsRoute,
-    operatorRequestRoute,
-    dataDeletionsRoute,
-    profileRoute,
-  ]),
-]);
+const routeTree = rootRoute.addChildren([...publicRoutes, consoleRoute.addChildren(consoleRoutes)]);
 
 /** The app's router; tests pass a memory history. */
 export function createAppRouter(history?: RouterHistory) {
-  return createRouter({
+  const appRouter = createRouter({
     routeTree,
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
+    scrollRestoration: true,
+    defaultViewTransition: pageTransition,
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
     // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
     defaultPreload: "intent",
+    // Long enough that a pointer crossing a list does not fetch every row.
+    defaultPreloadDelay: 100,
     // A page whose chunk is still downloading after `defaultPendingMs` (1 s) shows a spinner, not a blank outlet.
     defaultPendingComponent: () => <Spinner className="mx-auto my-24 block size-5 text-foreground-icon-tertiary" />,
     // A page that throws while rendering (bad data from a node, say) fails on its
@@ -221,12 +116,13 @@ export function createAppRouter(history?: RouterHistory) {
       return <NuqsAdapter>{children}</NuqsAdapter>;
     },
   });
+  appRouter.subscribe("onBeforeNavigate", markNavigation);
+  appRouter.subscribe("onRendered", focusPage);
+  return appRouter;
 }
-
-export const router = createAppRouter();
 
 declare module "@tanstack/react-router" {
   interface Register {
-    router: typeof router;
+    router: ReturnType<typeof createAppRouter>;
   }
 }

@@ -2,6 +2,7 @@ import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
 import { LandingCobe } from "./cobe";
 import { LandingReveal } from "./reveal";
@@ -10,8 +11,8 @@ import { richTextValues } from "./rich-text";
 export function LandingHero(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section className="relative -mt-16 min-h-dvh overflow-hidden sm:-mt-20">
-      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-44">
+    <section className="relative -mt-14 flex min-h-dvh flex-col overflow-hidden sm:-mt-16">
+      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-40">
         <LandingReveal delayMs={80}>
           <h1 className="text-display-3-medium text-balance text-text-primary sm:text-display-2-medium">
             <FormattedMessage
@@ -33,7 +34,7 @@ export function LandingHero(): ReactElement {
             <RouterButtonLink to={routes.login} size="medium">
               {formatMessage({ id: "page.home.hero.signIn", defaultMessage: "Sign in" })}
             </RouterButtonLink>
-            <ButtonLink href="#proof" variant="secondary" size="medium">
+            <ButtonLink href={`#${LANDING_SECTIONS.proof}`} variant="secondary" size="medium">
               {formatMessage({ id: "page.home.hero.howItWorks", defaultMessage: "How it works" })}
             </ButtonLink>
           </div>

@@ -7,27 +7,18 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function DeviceSettingsDialog({
-  device,
-  open,
-  onClose,
-}: {
-  device: DeviceRead;
-  open: boolean;
-  onClose: () => void;
-}): ReactElement {
+export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
-  const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const update = useMutation({
     ...deviceRepository.update(),
@@ -49,21 +40,18 @@ export function DeviceSettingsDialog({
       ...(lon.ok ? {} : { longitude: invalid }),
     };
     if (!lat.ok || !lon.ok) {
-      setError(null);
       setFieldErrors(coordinateErrors);
       return;
     }
     if ((lat.value === null) !== (lon.value === null)) {
-      setFieldErrors({});
-      setError(
-        formatMessage({
+      setFieldErrors({
+        [lat.value === null ? "latitude" : "longitude"]: formatMessage({
           id: "feature.device.settingsDialog.latLonError",
           defaultMessage: "Latitude and longitude must be provided together.",
         }),
-      );
+      });
       return;
     }
-    setError(null);
     setFieldErrors({});
     update.mutate({
       deviceUuid: device.uuid,
@@ -81,7 +69,6 @@ export function DeviceSettingsDialog({
 
   return (
     <Modal
-      open={open}
       title={formatMessage(
         { id: "feature.device.settingsDialog.title", defaultMessage: "Edit {name}" },
         { name: deviceTitle(device) },
@@ -92,7 +79,7 @@ export function DeviceSettingsDialog({
       })}
       onClose={onClose}
     >
-      <form key={`${device.uuid}-${open}`} className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormCheckbox
             id="device-allowed"
@@ -127,89 +114,91 @@ export function DeviceSettingsDialog({
             })}
             defaultChecked={device.absence_detection_enabled}
           />
-          <IntervalSecondsField
-            id="device-reading"
-            name="reading_interval_seconds"
-            label={formatMessage({
-              id: "feature.device.settingsDialog.readingInterval",
-              defaultMessage: "Reading interval (s)",
-            })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.readingIntervalHint",
-              defaultMessage: "Used to spot gaps in a channel's history.",
-            })}
-            defaultValue={device.reading_interval_seconds}
-            error={fieldErrors.reading_interval_seconds}
-          />
-          <IntervalSecondsField
-            id="device-publish"
-            name="publish_interval_seconds"
-            label={formatMessage({
-              id: "feature.device.settingsDialog.publishInterval",
-              defaultMessage: "Publish interval (s)",
-            })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.publishIntervalHint",
-              defaultMessage: "Absence detection fires after several missed intervals.",
-            })}
-            defaultValue={device.publish_interval_seconds}
-            error={fieldErrors.publish_interval_seconds}
-          />
-          <FormField
-            id="device-lat"
-            label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.latitudeHint",
-              defaultMessage:
-                "Decimal degrees, -90 to 90. Overrides the position the node reports. Leave both blank to use it.",
-            })}
-            error={fieldErrors.latitude}
-          >
-            <Input
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+            <IntervalSecondsField
+              id="device-reading"
+              name="reading_interval_seconds"
+              label={formatMessage({
+                id: "feature.device.settingsDialog.readingInterval",
+                defaultMessage: "Reading interval (s)",
+              })}
+              hint={formatMessage({
+                id: "feature.device.settingsDialog.readingIntervalHint",
+                defaultMessage: "Used to spot gaps in a channel's history.",
+              })}
+              defaultValue={device.reading_interval_seconds}
+              error={fieldErrors.reading_interval_seconds}
+            />
+            <IntervalSecondsField
+              id="device-publish"
+              name="publish_interval_seconds"
+              label={formatMessage({
+                id: "feature.device.settingsDialog.publishInterval",
+                defaultMessage: "Publish interval (s)",
+              })}
+              hint={formatMessage({
+                id: "feature.device.settingsDialog.publishIntervalHint",
+                defaultMessage: "Absence detection fires after several missed intervals.",
+              })}
+              defaultValue={device.publish_interval_seconds}
+              error={fieldErrors.publish_interval_seconds}
+            />
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
+            <FormField
               id="device-lat"
-              name="latitude"
-              inputMode="decimal"
-              autoComplete="off"
-              className="tabular-nums"
-              aria-invalid={fieldErrors.latitude ? true : undefined}
-              defaultValue={device.latitude ?? ""}
-            />
-          </FormField>
-          <FormField
-            id="device-lon"
-            label={formatMessage({ id: "feature.device.settingsDialog.longitude", defaultMessage: "Longitude" })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.longitudeHint",
-              defaultMessage: "Decimal degrees, -180 to 180.",
-            })}
-            error={fieldErrors.longitude}
-          >
-            <Input
+              label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
+              hint={formatMessage({
+                id: "feature.device.settingsDialog.latitudeHint",
+                defaultMessage: "-90 to 90. Leave both blank to use the position the node reports.",
+              })}
+              error={fieldErrors.latitude}
+            >
+              <Input
+                id="device-lat"
+                name="latitude"
+                inputMode="decimal"
+                autoComplete="off"
+                className="tabular-nums"
+                defaultValue={device.latitude ?? ""}
+              />
+            </FormField>
+            <FormField
               id="device-lon"
-              name="longitude"
-              inputMode="decimal"
-              autoComplete="off"
-              className="tabular-nums"
-              aria-invalid={fieldErrors.longitude ? true : undefined}
-              defaultValue={device.longitude ?? ""}
-            />
-          </FormField>
+              label={formatMessage({ id: "feature.device.settingsDialog.longitude", defaultMessage: "Longitude" })}
+              hint={formatMessage({
+                id: "feature.device.settingsDialog.longitudeHint",
+                defaultMessage: "-180 to 180.",
+              })}
+              error={fieldErrors.longitude}
+            >
+              <Input
+                id="device-lon"
+                name="longitude"
+                inputMode="decimal"
+                autoComplete="off"
+                className="tabular-nums"
+                defaultValue={device.longitude ?? ""}
+              />
+            </FormField>
+          </div>
         </FieldGroup>
-        {error || update.error ? (
-          <StatusCopy>
-            {error ??
+        {update.error ? (
+          <ErrorCopy>
+            {withReason(
               formatMessage({
                 id: "feature.device.settingsDialog.updateFailed",
-                defaultMessage: "Update failed.",
-              })}
-            {!error && formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
-          </StatusCopy>
+                defaultMessage: "The settings were not saved. Check the fields and try again.",
+              }),
+              update.error,
+            )}
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.device.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={update.isPending}>
+          <Button type="submit" size="xs" disabled={update.isPending}>
             {update.isPending
               ? formatMessage({ id: "feature.device.settingsDialog.saving", defaultMessage: "Saving" })
               : formatMessage({ id: "feature.device.settingsDialog.save", defaultMessage: "Save settings" })}

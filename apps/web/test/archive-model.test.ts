@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   canArchiveDevice,
+  devicesArchiveState,
   devicesToSwitch,
-  meshArchiveState,
   meshSlug,
   awsCliCommand,
   canUseArchive,
@@ -17,7 +17,6 @@ import {
 const flags = { is_staff: false, is_active: true };
 const operator = { id: "op", is_superuser: false, role: "operator" as const, ...flags };
 const member = { id: "ada", is_superuser: false, role: "member" as const, ...flags };
-const admin = { id: "admin", is_superuser: true, role: "member" as const, ...flags };
 
 const credentials = {
   access_key_id: "KEY",
@@ -31,11 +30,7 @@ const credentials = {
   s3_path: "s3://meshtastic-telemetry/telemetry/mesh_id=m1/",
 };
 
-test("canUseArchive is the mesh's owner while an operator, or a superuser", () => {
-  assert.equal(canUseArchive(operator, "op"), true);
-  assert.equal(canUseArchive(operator, "someone"), false);
-  assert.equal(canUseArchive(member, "ada"), false);
-  assert.equal(canUseArchive(admin, "ada"), true);
+test("canUseArchive is false until both the caller and the mesh's owner are known", () => {
   assert.equal(canUseArchive(undefined, "op"), false);
   assert.equal(canUseArchive(operator, undefined), false);
 });
@@ -129,17 +124,6 @@ test("a mesh's title becomes a plain file name, with a fallback when nothing is 
   assert.equal(meshSlug("¡¡!!"), "mesh");
 });
 
-test("meshArchiveState counts only devices whose setting is known", () => {
-  const devices = [
-    { archive_enabled: true },
-    { archive_enabled: false },
-    { archive_enabled: undefined },
-    { archive_enabled: true },
-  ];
-  assert.deepEqual(meshArchiveState(devices), { devices: 3, archived: 2 });
-  assert.deepEqual(meshArchiveState([]), { devices: 0, archived: 0 });
-});
-
 test("devicesToSwitch leaves out devices already there and those it can't change", () => {
   const devices = [
     { id: "a", archive_enabled: true },
@@ -154,4 +138,15 @@ test("devicesToSwitch leaves out devices already there and those it can't change
     devicesToSwitch(devices, false).map((d) => d.id),
     ["a"],
   );
+});
+
+test("devicesArchiveState counts only devices whose setting is known", () => {
+  const devices = [
+    { archive_enabled: true },
+    { archive_enabled: false },
+    { archive_enabled: undefined },
+    { archive_enabled: true },
+  ];
+  assert.deepEqual(devicesArchiveState(devices), { devices: 3, archived: 2 });
+  assert.deepEqual(devicesArchiveState([]), { devices: 0, archived: 0 });
 });

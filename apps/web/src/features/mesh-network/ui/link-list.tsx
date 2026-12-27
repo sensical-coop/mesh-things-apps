@@ -1,26 +1,24 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
+import { RelativeTime } from "@/components/relative-time";
 import { snrStrength } from "../model";
 import type { LinkPair } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
 
-/** Every heard pair, longest first; picking one draws it on the map. */
 export function LinkList({
   pairs,
   selected,
   onSelect,
   nodeName,
-  snr,
 }: {
   pairs: Array<LinkPair>;
   selected: string | null;
   onSelect: (key: string) => void;
   nodeName: (node: number) => string;
-  snr: (value: number) => string;
 }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
+  const { formatMessage } = useIntl();
+  const radio = useRadioFormat();
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {pairs.map((pair) => (
@@ -30,12 +28,7 @@ export function LinkList({
               {nodeName(pair.a)} ↔ {nodeName(pair.b)}
             </span>
             <span className="shrink-0 text-body-2-medium text-text-primary tabular-nums">
-              {pair.distanceKm == null
-                ? "—"
-                : formatMessage(
-                    { id: "page.meshes.detail.topology.kpi.km", defaultMessage: "{km} km" },
-                    { km: formatNumber(pair.distanceKm, { maximumFractionDigits: 1 }) },
-                  )}
+              {pair.distanceKm == null ? "—" : radio.km(pair.distanceKm)}
             </span>
           </span>
           <span className="flex items-center gap-2 text-caption-1-regular text-text-tertiary tabular-nums">
@@ -48,13 +41,11 @@ export function LinkList({
             <span>
               {formatMessage(
                 { id: "page.meshes.detail.network.links.snr", defaultMessage: "SNR {snr} dB" },
-                { snr: snr(pair.snr) },
+                { snr: radio.decimal(pair.snr) },
               )}
             </span>
             <span aria-hidden>·</span>
-            <time dateTime={pair.lastSeen} title={formatWhen(pair.lastSeen)} className="truncate">
-              {toRelative(pair.lastSeen) ?? formatWhen(pair.lastSeen)}
-            </time>
+            <RelativeTime iso={pair.lastSeen} className="truncate" />
           </span>
         </SelectableRow>
       ))}

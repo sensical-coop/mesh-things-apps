@@ -3,25 +3,26 @@ import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { CodeBlock } from "@/components/code-block";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-/** Issues a new API key and shows it once. The previous key stops working straight away. */
-export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+/** The previous key stops working straight away. */
+export function RotateApiKeyDialog({ onClose }: { onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
-  const rotate = useMutation({ ...authRepository.rotateKey() });
+  const rotate = useMutation(authRepository.rotateKey());
   const apiKey = rotate.data?.api_key;
 
+  // The new key exists only in this dialog, so it can't be dismissed before it arrives.
   function close() {
-    rotate.reset();
-    onClose();
+    if (!rotate.isPending) {
+      onClose();
+    }
   }
 
   return (
     <Modal
-      open={open}
       size={apiKey ? "wide" : "default"}
       title={
         apiKey
@@ -49,7 +50,7 @@ export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: 
             label={formatMessage({ id: "feature.auth.rotateKey.keyLabel", defaultMessage: "the API key" })}
           />
           <div className={dialogActionsClass}>
-            <Button type="button" size="small" onClick={close}>
+            <Button type="button" size="xs" onClick={close}>
               {formatMessage({ id: "feature.auth.rotateKey.done", defaultMessage: "I've saved it" })}
             </Button>
           </div>
@@ -57,18 +58,18 @@ export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: 
       ) : (
         <div className="flex flex-col gap-5">
           {rotate.error ? (
-            <StatusCopy>
+            <ErrorCopy>
               {formatMessage({
                 id: "feature.auth.rotateKey.error",
                 defaultMessage: "No new key was generated. The current one still works. Try again.",
               })}
-            </StatusCopy>
+            </ErrorCopy>
           ) : null}
           <div className={dialogActionsClass}>
-            <Button type="button" variant="secondary" size="small" onClick={close}>
+            <Button type="button" variant="secondary" size="xs" onClick={close} disabled={rotate.isPending}>
               {formatMessage({ id: "feature.auth.rotateKey.cancel", defaultMessage: "Cancel" })}
             </Button>
-            <Button type="button" size="small" disabled={rotate.isPending} onClick={() => rotate.mutate()}>
+            <Button type="button" size="xs" disabled={rotate.isPending} onClick={() => rotate.mutate()}>
               {rotate.isPending
                 ? formatMessage({ id: "feature.auth.rotateKey.generating", defaultMessage: "Generating" })
                 : formatMessage({ id: "feature.auth.rotateKey.confirm", defaultMessage: "Generate new key" })}

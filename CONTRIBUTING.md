@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with the Mesh Things apps. This guide covers how changes reach `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
+Thank you for helping with the Mesh Things apps. This guide covers how changes reach `develop`, staging and `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
 
 ## Contributor License Agreement
 
@@ -8,7 +8,9 @@ Before your first pull request can be merged, you sign the [Contributor License 
 
 ## Branches
 
-Each pull request has its own branch, created from `main` with `git switch -c` in this checkout. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
+Each pull request has its own branch, created from `develop` with `git switch -c` in this checkout, and opened against `develop`. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
+
+`develop` is the default branch. Every merge into it deploys the web app to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
 
 ## Commits
 
@@ -16,7 +18,7 @@ Write each commit message as one line in the imperative, saying what the change 
 
 ## Before opening a pull request
 
-The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later:
+The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later. If you get pnpm from Corepack, it must be Corepack 0.34.5 or later (`npm install -g corepack@latest`): older versions cannot start pnpm 12.
 
 ```sh
 pnpm install
@@ -81,6 +83,20 @@ Then a short check in the browser, if the change is visible there.
 
 ## Deploying
 
+### Staging
+
+A merge into `develop` runs the Deploy staging workflow. It builds the web image with the `staging` environment's variables, scans it with Trivy, publishes it to `ghcr.io/sensical-coop/mesh-things-apps-web` tagged with the commit, and deploys it with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs the image, checks that the site answers, and goes back to the previous image if it does not.
+
+To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before CI deploys cannot be deployed this way. If a deploy fails its site check, the script goes back to the last release that passed it. The first CI deploy has no such release yet. If it fails, go back to building on the server: remove `docker-compose.image.yml` from `COMPOSE_FILE` in `.env`, then run `git checkout main && docker compose build web && docker compose up -d web`.
+
+The docs app is still built on the server, in the checkout, which sits at the deployed commit. Take the deploy lock, so a web deploy does not move the checkout halfway:
+
+```
+flock ~/.deploy-staging-web.lock sh -c 'docker compose build docs && docker compose up -d docs'
+```
+
+### Production
+
 The server builds its own images. Run the commands from the deploy comment in the repository checkout.
 
 The Caddyfile is mounted into the container, so a plain `up -d` does not pick up an edit to it. Recreating the container does.
@@ -90,7 +106,7 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | `apps/web` or `packages/contracts`                                                               | `web`                                                  |
 | `apps/docs`                                                                                      | `docs`                                                 |
 | `packages/ui`, `packages/features` or `packages/tsconfig`, which both apps build from            | `web` and `docs`                                       |
-| `docker/Dockerfile` or `docker/Dockerfile.docs`                                                  | the image built from it                                |
+| `docker/Dockerfile`                                                                              | `web` and `docs`                                       |
 | The root workspace files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`) | `web` and `docs`                                       |
 | `docker/Caddyfile`                                                                               | nothing: `docker compose up -d --force-recreate caddy` |
 | `SITE_ADDRESS` in `.env`                                                                         | nothing: `docker compose up -d caddy`                  |

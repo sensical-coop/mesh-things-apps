@@ -11,11 +11,11 @@ import {
   fillHops,
   fillSignalBuckets,
   newDevices,
-  nodeHex,
   pairLinks,
   routeCoordinates,
   snrStrength,
   portnumLabel,
+  receptionPoints,
   stackedTraffic,
   tracerouteSummary,
   trafficNodeLabel,
@@ -49,6 +49,25 @@ test("stackedTraffic keeps the busiest kinds, sums the rest and fills skipped bu
     { time: "2026-10-01T01:00:00.000Z", s0: 0, other: 0 },
     { time: "2026-10-01T02:00:00Z", s0: 4, other: 2 },
   ]);
+});
+
+test("receptionPoints sums every kind of several meshes by bucket and fills skipped ones with 0", () => {
+  const garden = [
+    kind("TELEMETRY_APP", 5, [["2026-10-01T00:00:00Z", 5]]),
+    kind("POSITION_APP", 1, [["2026-10-01T00:00:00Z", 1]]),
+  ];
+  const roof = [
+    kind("TELEMETRY_APP", 5, [
+      ["2026-10-01T00:00:00Z", 3],
+      ["2026-10-01T02:00:00Z", 2],
+    ]),
+  ];
+  assert.deepEqual(receptionPoints([...garden, ...roof], 3_600_000), [
+    { time: "2026-10-01T00:00:00Z", value: 9 },
+    { time: "2026-10-01T01:00:00.000Z", value: 0 },
+    { time: "2026-10-01T02:00:00Z", value: 2 },
+  ]);
+  assert.deepEqual(receptionPoints([], 3_600_000), []);
 });
 
 test("fillSignalBuckets runs from the weakest to the strongest bucket with no gaps", () => {
@@ -103,8 +122,8 @@ const link = (from_node: number, to_node: number, overrides: Record<string, unkn
   ({
     from_node,
     to_node,
-    from_device_uuid: null,
-    to_device_uuid: null,
+    from_device: null,
+    to_device: null,
     source: "traceroute",
     samples: 1,
     snr_mean: 2,
@@ -234,10 +253,6 @@ test("newDevices counts discovery, or registration when not discovered", () => {
   assert.equal(newDevices(devices, 86_400_000, now), 2);
 });
 
-test("nodeHex pads to eight digits", () => {
-  assert.equal(nodeHex(0xab_cd), "!0000abcd");
-});
-
 test("hullAreaKm2 measures the hull, ignoring points inside it", () => {
   // About 1.11 km by 1.11 km at the equator, with one point in the middle.
   const square: Array<[number, number]> = [
@@ -287,18 +302,6 @@ test("positionTrack pairs latitude and longitude by time, oldest first", () => {
   ]);
 });
 
-test("linkGraph lists every node once", () => {
-  const graph = linkGraph([
-    { key: "1-2", a: 1, b: 2, snr: 3, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
-    { key: "2-3", a: 2, b: 3, snr: 1, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
-  ]);
-  assert.deepEqual(
-    graph.nodes.map((n) => n.node),
-    [1, 2, 3],
-  );
-  assert.equal(graph.edges.length, 2);
-});
-
 test("linkGraph marks a route's hops and adds those no link covers", () => {
   const graph = linkGraph(
     [
@@ -306,6 +309,10 @@ test("linkGraph marks a route's hops and adds those no link covers", () => {
       { key: "2-3", a: 2, b: 3, snr: 1, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
     ],
     [3, 2, 9],
+  );
+  assert.deepEqual(
+    graph.nodes.map((n) => n.node),
+    [1, 2, 3, 9],
   );
   assert.deepEqual(
     graph.nodes.filter((n) => n.onRoute).map((n) => n.node),

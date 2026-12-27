@@ -4,14 +4,13 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
+import { accentColors } from "@/features/mesh-network/chart-colors";
 import type { LinkPair } from "../model";
 
 const LONGEST_LINKS = 10;
 const ROW_PX = 30;
 const MAX_LABEL = 28;
-const ACCENT = "var(--color-accent-500)";
 
-/** The furthest direct links as horizontal bars, longest on top. */
 export function LongestLinksFrame({
   pairs,
   nodeName,
@@ -24,17 +23,17 @@ export function LongestLinksFrame({
   const config = {
     km: {
       label: formatMessage({ id: "page.meshes.detail.network.longest.distance", defaultMessage: "Distance (km)" }),
-      colors: { light: [ACCENT], dark: [ACCENT] },
+      colors: accentColors,
     },
   } satisfies ChartConfig;
   // pairLinks sorts longest first, and the chart draws its first row on top.
   const rows = pairs
-    .filter((pair) => pair.distanceKm != null)
+    .flatMap((pair) => (pair.distanceKm == null ? [] : [{ pair, km: pair.distanceKm }]))
     .slice(0, LONGEST_LINKS)
-    .map((pair) => ({
+    .map(({ pair, km }) => ({
       key: pair.key,
       label: `${nodeName(pair.a)} ↔ ${nodeName(pair.b)}`,
-      km: Math.round(pair.distanceKm! * 10) / 10,
+      km: Math.round(km * 10) / 10,
     }));
 
   return (
@@ -52,7 +51,14 @@ export function LongestLinksFrame({
               <li key={row.key}>{`${row.label}: ${formatNumber(row.km)} km`}</li>
             ))}
           </ol>
-          <EChartsBarChart data={rows} config={config} xDataKey="label" layout="horizontal" className="size-full">
+          <EChartsBarChart
+            data={rows}
+            config={config}
+            xDataKey="label"
+            label={title}
+            layout="horizontal"
+            className="size-full"
+          >
             <EChartsBarChart.YAxis
               dataKey="label"
               tickFormatter={(value) => (value.length > MAX_LABEL ? `${value.slice(0, MAX_LABEL - 1)}…` : value)}

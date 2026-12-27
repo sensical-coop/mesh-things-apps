@@ -1,26 +1,24 @@
 import type { DeviceRead, MeshStatsResponse } from "@mtt/contracts";
 import { cx } from "@mtt/ui/utils";
-import { RiBroadcastLine, RiNodeTree, RiPulseLine, RiStackLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
+import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { fillHops, fillSignalBuckets } from "../model";
+import { CHANNEL_UTILIZATION, fillHops, fillSignalBuckets } from "../model";
+import { useMeshStatFigures } from "../use-mesh-stat-figures";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
 import { GatewaysFrame } from "./gateways-frame";
 import { HistogramPanel } from "./histogram-panel";
 import type { HistogramColumn } from "./histogram-panel";
 import { PacketTypesPanel } from "./packet-types-panel";
-import { StatsSection } from "./stats-section";
 import { TrafficTypesChart } from "./traffic-types-chart";
 
-const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
-// Panels float on the white console card, like the KPIs above them.
-const PANEL = "bg-background-secondary-default";
 // The API's signal bucket sizes (`SIGNAL_STEPS` in the backend's mesh_stats).
 const SNR_STEP = 2.5;
 const RSSI_STEP = 10;
@@ -29,19 +27,15 @@ export function NetworkFigures({
   stats,
   byUuid,
   newNodes,
-  formatNumber,
 }: {
   stats: MeshStatsResponse;
   byUuid: Map<string, DeviceRead>;
   newNodes: number;
-  formatNumber: ReturnType<typeof useIntl>["formatNumber"];
 }): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const { formatWhen } = useFormatters();
   const { summary } = stats;
-  const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  const percent = (value: number | null | undefined) =>
-    value == null ? dash : formatNumber(value / 100, { style: "percent", maximumFractionDigits: 1 });
+  const figures = useMeshStatFigures(summary);
   const utilization = stats.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
   const hourly = formatMessage(
     { id: "page.meshes.detail.network.hourlyNote", defaultMessage: "Counted per hour, from {start}." },
@@ -95,51 +89,32 @@ export function NetworkFigures({
 
   return (
     <>
-      <div className="oa-arrive grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group">
+      <div className="oa-arrive grid gap-3 @md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" role="group">
         <Kpi
-          className={PANEL}
-          icon={RiStackLine}
-          label={formatMessage({ id: "page.meshes.detail.network.kpi.packets", defaultMessage: "Packets" })}
-          value={formatNumber(summary.packets)}
+          className={kpiPlateClass}
+          {...figures.packets}
           hint={formatMessage(
             {
               id: "page.meshes.detail.network.kpi.receptionsDecoded",
-              defaultMessage: "{count} receptions, {decoded} decoded",
+              defaultMessage: "{count, plural, one {# reception} other {# receptions}}, {decoded} decoded",
             },
             {
-              count: formatNumber(summary.receptions),
-              decoded:
-                summary.packets > summary.rejected_packets
-                  ? formatNumber(summary.decoded_packets / (summary.packets - summary.rejected_packets), {
-                      style: "percent",
-                      maximumFractionDigits: 0,
-                    })
-                  : dash,
+              count: summary.receptions,
+              decoded: figures.decoded,
             },
           )}
         />
         <Kpi
-          className={PANEL}
-          icon={RiBroadcastLine}
-          label={formatMessage({
-            id: "page.meshes.detail.network.kpi.perPacket",
-            defaultMessage: "Receptions per packet",
-          })}
-          value={
-            summary.receptions_per_packet == null
-              ? dash
-              : formatNumber(summary.receptions_per_packet, { maximumFractionDigits: 2 })
-          }
+          className={kpiPlateClass}
+          {...figures.perPacket}
           hint={formatMessage({
             id: "page.meshes.detail.network.kpi.perPacketHint",
             defaultMessage: "Gateways that heard each packet",
           })}
         />
         <Kpi
-          className={PANEL}
-          icon={RiNodeTree}
-          label={formatMessage({ id: "page.meshes.detail.network.kpi.activeNodes", defaultMessage: "Active nodes" })}
-          value={formatNumber(summary.active_nodes)}
+          className={kpiPlateClass}
+          {...figures.activeNodes}
           hint={[
             formatMessage(
               {
@@ -152,41 +127,22 @@ export function NetworkFigures({
               ? formatMessage(
                   {
                     id: "page.meshes.detail.network.kpi.rejectedHint",
-                    defaultMessage: "{count} packets from rejected nodes",
+                    defaultMessage: "{count, plural, one {# packet} other {# packets}} from rejected nodes",
                   },
-                  { count: formatNumber(summary.rejected_packets) },
+                  { count: summary.rejected_packets },
                 )
               : null,
           ]
             .filter(Boolean)
             .join(" · ")}
         />
-        <Kpi
-          className={PANEL}
-          icon={RiPulseLine}
-          label={formatMessage({
-            id: "page.meshes.detail.network.kpi.utilization",
-            defaultMessage: "Channel utilization",
-          })}
-          value={percent(summary.channel_utilization_mean)}
-          hint={
-            summary.channel_utilization_peak == null
-              ? formatMessage({
-                  id: "page.meshes.detail.network.kpi.utilizationNone",
-                  defaultMessage: "No node reports device metrics",
-                })
-              : formatMessage(
-                  { id: "page.meshes.detail.network.kpi.utilizationPeak", defaultMessage: "Peak {value}" },
-                  { value: percent(summary.channel_utilization_peak) },
-                )
-          }
-        />
+        <Kpi className={kpiPlateClass} {...figures.utilization} />
       </div>
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.network.section.activity", defaultMessage: "Activity" })}
       >
         <TrafficTypesChart traffic={stats.traffic} windowMs={parseWindowMs(stats.window)} window={stats.window} />
-        <div className={cx("grid gap-3", utilization && "lg:grid-cols-2")}>
+        <div className={cx("grid gap-3", utilization && "@4xl/page:grid-cols-2")}>
           <PanelFrame
             title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
             description={formatMessage(
@@ -237,7 +193,7 @@ export function NetworkFigures({
         })}
         description={hourly}
       >
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-3 @4xl/page:grid-cols-2">
           <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
           <BusiestNodesPanel nodes={stats.nodes} packets={summary.packets} byUuid={byUuid} />
         </div>
@@ -246,7 +202,7 @@ export function NetworkFigures({
         title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
         description={hourly}
       >
-        <div className="grid gap-3 lg:grid-cols-3">
+        <div className="grid gap-3 @4xl/page:grid-cols-3">
           <HistogramPanel
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
             hint={formatMessage({

@@ -1,0 +1,36 @@
+import { cx } from "@mtt/ui/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/tooltip";
+import { Link } from "@tanstack/react-router";
+import type { ReactElement } from "react";
+import type { DeviceState } from "@/features/device/model";
+import { DeviceStateMark } from "@/features/device/ui/state-mark";
+import { routes } from "@/router";
+
+export function DeviceStatePin({
+  label,
+  deviceUuid,
+  gateway,
+  state,
+}: {
+  label: string;
+  deviceUuid: string;
+  gateway: boolean;
+  state: DeviceState;
+}): ReactElement {
+  return (
+    <Tooltip>
+      <TooltipTrigger
+        aria-label={label}
+        className="relative flex size-5 cursor-pointer items-center justify-center rounded-md bg-transparent p-0 outline-hidden transition-transform hover:scale-125 focus-visible:ring-2 focus-visible:ring-border-focus-ring motion-reduce:transition-none"
+        render={<Link to={routes.device} params={{ deviceUuid }} />}
+      >
+        <DeviceStateMark
+          state={state}
+          square={gateway}
+          className={cx("shadow-card ring-2 ring-background-primary-default", gateway ? "size-3.5" : "size-3")}
+        />
+      </TooltipTrigger>
+      <TooltipContent sideOffset={8}>{label}</TooltipContent>
+    </Tooltip>
+  );
+}

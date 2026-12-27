@@ -1,43 +1,25 @@
-export type DeviceChartRange =
-  | { kind: "preset"; label: string; start: string; spanMs: number }
-  | { kind: "custom"; label: string; start: string; stop: string; spanMs: number };
+import { DAY_MS } from "@mtt/domain/shared/duration";
+import { parseWindowMs } from "@/lib/time";
+
+/** A preset is named by its `start`; its label is looked up from `CHART_RANGE_PRESETS`. */
+type CustomChartRange = { kind: "custom"; label: string; start: string; stop: string; spanMs: number };
+
+export type DeviceChartRange = { kind: "preset"; start: string; spanMs: number } | CustomChartRange;
 
 export const CHART_RANGE_PRESETS = [
-  {
-    label: "Last hour",
-    messageId: "page.devices.detail.chartRange.last1h",
-    start: "-1h",
-    spanMs: 3_600_000,
-  },
-  {
-    label: "Last 6 hours",
-    messageId: "page.devices.detail.chartRange.last6h",
-    start: "-6h",
-    spanMs: 6 * 3_600_000,
-  },
-  {
-    label: "Last 24 hours",
-    messageId: "page.devices.detail.chartRange.last24h",
-    start: "-24h",
-    spanMs: 86_400_000,
-  },
-  {
-    label: "Last 7 days",
-    messageId: "page.devices.detail.chartRange.last7d",
-    start: "-7d",
-    spanMs: 7 * 86_400_000,
-  },
-  {
-    label: "Last 30 days",
-    messageId: "page.devices.detail.chartRange.last30d",
-    start: "-30d",
-    spanMs: 30 * 86_400_000,
-  },
+  { label: "Last hour", messageId: "page.devices.detail.chartRange.last1h", start: "-1h" },
+  { label: "Last 6 hours", messageId: "page.devices.detail.chartRange.last6h", start: "-6h" },
+  { label: "Last 24 hours", messageId: "page.devices.detail.chartRange.last24h", start: "-24h" },
+  { label: "Last 7 days", messageId: "page.devices.detail.chartRange.last7d", start: "-7d" },
+  { label: "Last 30 days", messageId: "page.devices.detail.chartRange.last30d", start: "-30d" },
 ] as const;
 
+export function presetRange(start: string): DeviceChartRange {
+  return { kind: "preset", start, spanMs: parseWindowMs(start.slice(1))! };
+}
+
 export function defaultChartRange(): DeviceChartRange {
-  const preset = CHART_RANGE_PRESETS[2];
-  return { kind: "preset", label: preset.label, start: preset.start, spanMs: preset.spanMs };
+  return presetRange("-24h");
 }
 
 export function chartRangeQuery(range: DeviceChartRange): {
@@ -50,45 +32,25 @@ export function chartRangeQuery(range: DeviceChartRange): {
   return { start: range.start, stop: range.stop };
 }
 
-// The resolution picker's starting point for a span, about 60–170 buckets: "1m" up to an hour,
-// "5m" up to 6 hours, "1h" up to 2 days, "6h" up to 14, else "1d". The user may then widen or narrow it.
-export function windowForSpanMs(spanMs: number): string {
-  if (spanMs <= 3_600_000) {
-    return "1m";
-  }
-  if (spanMs <= 6 * 3_600_000) {
-    return "5m";
-  }
-  const days = spanMs / 86_400_000;
-  if (days <= 2) {
-    return "1h";
-  }
-  if (days <= 14) {
-    return "6h";
-  }
-  return "1d";
-}
-
 export function formatCustomRangeLabel(start: Date, end: Date, locale?: string): string {
-  const sameDay = start.toDateString() === end.toDateString();
-  const sameYear = start.getFullYear() === end.getFullYear();
-  const startFmt = new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    year: sameYear ? undefined : "numeric",
-  });
-  const endFmt = new Intl.DateTimeFormat(locale, {
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  if (sameDay) {
-    return endFmt.format(start);
-  }
-  return `${startFmt.format(start)} – ${endFmt.format(end)}`;
+  return new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).formatRange(start, end);
 }
 
-function customRangeFromDates(from: Date, to: Date, locale?: string): DeviceChartRange {
+/** Calendar days from first to last, both included. */
+export function countDays(first: Date, last: Date): number {
+  const day = (date: Date) => Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / DAY_MS;
+  return day(last) - day(first) + 1;
+}
+
+/** The zone the picked days are counted in, with its offset on that day: `GMT+1 · Madrid`. */
+export function localZoneLabel(at: Date, locale?: string): string {
+  const format = new Intl.DateTimeFormat(locale, { timeZoneName: "shortOffset" });
+  const offset = format.formatToParts(at).find((part) => part.type === "timeZoneName")?.value ?? "";
+  const [, ...place] = format.resolvedOptions().timeZone.split("/");
+  return place.length ? `${offset} · ${place.at(-1)!.replaceAll("_", " ")}` : offset;
+}
+
+function customRangeFromDates(from: Date, to: Date, locale?: string): CustomChartRange {
   const start = from.getTime() <= to.getTime() ? from : to;
   const end = from.getTime() <= to.getTime() ? to : from;
   return {

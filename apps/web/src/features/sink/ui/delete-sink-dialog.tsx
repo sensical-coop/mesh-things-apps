@@ -3,6 +3,7 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { sinkTitle } from "@/features/sink/model";
@@ -11,7 +12,7 @@ import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DeleteSinkDialogProps = {
-  sink: Pick<SinkRead, "id" | "label" | "mesh_ids" | "device_ids"> | null;
+  sink: Pick<SinkRead, "id" | "label" | "mesh_ids" | "device_ids">;
   onClose: () => void;
   /** The API refuses to delete a sink with meshes or devices attached: edit it to detach them. */
   onEdit: () => void;
@@ -21,29 +22,21 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
   const { formatMessage } = useIntl();
   const destroy = useMutation({
     ...sinkRepository.destroy(),
-    onSuccess: () => {
-      onClose();
-    },
+    onSuccess: onClose,
   });
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
-  const attached = sink ? sink.mesh_ids.length + sink.device_ids.length : 0;
+  const attached = sink.mesh_ids.length + sink.device_ids.length;
 
   return (
     <Modal
-      open={sink !== null}
       title={formatMessage({ id: "feature.sink.deleteDialog.title", defaultMessage: "Delete sink" })}
-      description={
-        sink
-          ? formatMessage(
-              {
-                id: "feature.sink.deleteDialog.description",
-                defaultMessage:
-                  "This revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
-              },
-              { sink: sinkTitle(sink) },
-            )
-          : ""
-      }
+      description={formatMessage(
+        {
+          id: "feature.sink.deleteDialog.description",
+          defaultMessage: "This revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
+        },
+        { sink: sinkTitle(sink) },
+      )}
       onClose={onClose}
     >
       <div className="flex flex-col gap-5">
@@ -56,7 +49,7 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
           </StatusCopy>
         ) : null}
         {destroy.error && status !== 409 ? (
-          <StatusCopy>
+          <ErrorCopy>
             {status === 502
               ? formatMessage({
                   id: "feature.sink.deleteDialog.brokerFailed",
@@ -66,23 +59,23 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
                   id: "feature.sink.deleteDialog.error",
                   defaultMessage: "The sink was not deleted. Try again.",
                 })}
-          </StatusCopy>
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.sink.deleteDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           {attached > 0 ? (
-            <Button type="button" size="small" onClick={onEdit}>
+            <Button type="button" size="xs" onClick={onEdit}>
               {formatMessage({ id: "feature.sink.deleteDialog.edit", defaultMessage: "Edit sink" })}
             </Button>
           ) : (
             <Button
               type="button"
               variant="danger"
-              size="small"
+              size="xs"
               disabled={destroy.isPending}
-              onClick={() => sink && destroy.mutate({ sinkId: sink.id })}
+              onClick={() => destroy.mutate({ sinkId: sink.id })}
             >
               {destroy.isPending
                 ? formatMessage({ id: "feature.sink.deleteDialog.deleting", defaultMessage: "Deleting" })

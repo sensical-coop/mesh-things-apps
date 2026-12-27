@@ -819,8 +819,11 @@
     display: none;
   }
 
-  &:hover:not(:disabled, [aria-disabled="true"])::before {
-    opacity: 1;
+  /* A tap leaves :hover stuck on touch screens. */
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"])::before {
+      opacity: 1;
+    }
   }
 
   &:active:not(:disabled, [aria-disabled="true"]) {
@@ -859,8 +862,11 @@
     display: none;
   }
 
-  &:hover:not(:disabled, [aria-disabled="true"])::before {
-    opacity: 1;
+  /* A tap leaves :hover stuck on touch screens. */
+  @media (hover: hover) {
+    &:hover:not(:disabled, [aria-disabled="true"])::before {
+      opacity: 1;
+    }
   }
 
   &:active:not(:disabled, [aria-disabled="true"]) {

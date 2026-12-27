@@ -15,7 +15,6 @@ export const ExportFormat = {
 
 export type ExportFormat = (typeof ExportFormat)[keyof typeof ExportFormat];
 
-/** What is wrong with a requested range. */
 export const RangeProblem = {
   Missing: "missing",
   Reversed: "reversed",

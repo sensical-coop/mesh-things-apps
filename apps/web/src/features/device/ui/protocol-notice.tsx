@@ -54,7 +54,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
       title={formatMessage({ id: "feature.device.protocolNotice.title", defaultMessage: "Protocol mismatch" })}
       action={
         onChangeMesh && mismatch.kind === "ahead" ? (
-          <Button type="button" size="small" onClick={onChangeMesh}>
+          <Button type="button" size="2xs" variant="tonal" onClick={onChangeMesh}>
             {formatMessage({ id: "feature.device.protocolNotice.changeMesh", defaultMessage: "Change mesh protocol" })}
           </Button>
         ) : undefined

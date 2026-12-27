@@ -1,11 +1,11 @@
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
+import { LANDING_SECTIONS } from "@/lib/site";
+import { LandingCard } from "./card";
 import { LandingGlobe } from "./globe";
 import { LandingPacketFeed } from "./packet-feed";
-import { LandingReveal } from "./reveal";
 import { richTextValues } from "./rich-text";
+import { LandingSection } from "./section";
 
 const privacy = [
   {
@@ -14,7 +14,6 @@ const privacy = [
     labelDefault: "Raspberry Pi",
     valueId: "page.home.proof.privacy.page.value",
     valueDefault: "Lite version",
-    color: "lime",
   },
   {
     id: "console",
@@ -22,7 +21,6 @@ const privacy = [
     labelDefault: "Cloud solutions",
     valueId: "page.home.proof.privacy.console.value",
     valueDefault: "All features enabled",
-    color: "cyan",
   },
   {
     id: "radio",
@@ -30,7 +28,6 @@ const privacy = [
     labelDefault: "Radio",
     valueId: "page.home.proof.privacy.radio.value",
     valueDefault: "Meshtastic compatible",
-    color: "soft",
   },
   {
     id: "packets",
@@ -38,97 +35,65 @@ const privacy = [
     labelDefault: "Packets",
     valueId: "page.home.proof.privacy.packets.value",
     valueDefault: "Telemetry packets of all types",
-    color: "soft",
   },
 ] as const;
 
-export function LandingProof({ className }: { className?: string }): ReactElement {
+export function LandingProof(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <LandingReveal className={className}>
-      <section id="proof" className="scroll-mt-24">
-        <LandingReveal>
-          <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
-            <FormattedMessage
-              id="page.home.proof.heading"
-              defaultMessage="Live data in two clicks, <secondary>deploy as you need.</secondary>"
-              values={richTextValues}
-            />
-          </h2>
-        </LandingReveal>
-        <LandingReveal className="mt-12 sm:mt-16">
-          <ul className="grid gap-4 sm:gap-6 lg:grid-cols-3">
-            <li>
-              <Frame className="h-full shadow-card">
-                <FrameHeader>
-                  <FrameTitle>
-                    {formatMessage({ id: "page.home.proof.packets.title", defaultMessage: "Data packets" })}
-                  </FrameTitle>
-                  <FrameDescription>
-                    {formatMessage({
-                      id: "page.home.proof.packets.description",
-                      defaultMessage: "Get data from your nodes in real time.",
-                    })}
-                  </FrameDescription>
-                </FrameHeader>
-                <FramePanel className="h-52 overflow-hidden mask-b-from-72% p-0">
-                  <LandingPacketFeed />
-                </FramePanel>
-              </Frame>
-            </li>
-            <li>
-              <Frame className="h-full shadow-card">
-                <FrameHeader>
-                  <FrameTitle>
-                    {formatMessage({ id: "page.home.proof.globe.title", defaultMessage: "Visualize your mesh" })}
-                  </FrameTitle>
-                  <FrameDescription>
-                    {formatMessage({
-                      id: "page.home.proof.globe.description",
-                      defaultMessage: "Map your nodes automatically.",
-                    })}
-                  </FrameDescription>
-                </FrameHeader>
-                <FramePanel className="h-52 overflow-hidden p-0">
-                  <LandingGlobe />
-                </FramePanel>
-              </Frame>
-            </li>
-            <li>
-              <Frame className="h-full shadow-card">
-                <FrameHeader>
-                  <FrameTitle>
-                    {formatMessage({
-                      id: "page.home.proof.lora.title",
-                      defaultMessage: "Deploy locally or on the cloud",
-                    })}
-                  </FrameTitle>
-                  <FrameDescription>
-                    {formatMessage({
-                      id: "page.home.proof.lora.description",
-                      defaultMessage: "Deploy on a Raspberry Pi, with forwarding options.",
-                    })}
-                  </FrameDescription>
-                </FrameHeader>
-                <FramePanel className="flex h-52 flex-col justify-center p-0">
-                  <ul className="flex flex-col" aria-hidden>
-                    {privacy.map((row) => (
-                      <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
-                        <span className="text-body-medium text-text-primary">
-                          {formatMessage({ id: row.labelId, defaultMessage: row.labelDefault })}
-                        </span>
-                        <Chip variant="caption" color={row.color} className="rounded-full">
-                          {formatMessage({ id: row.valueId, defaultMessage: row.valueDefault })}
-                        </Chip>
-                      </li>
-                    ))}
-                  </ul>
-                </FramePanel>
-              </Frame>
-            </li>
+    <LandingSection
+      id={LANDING_SECTIONS.proof}
+      heading={
+        <FormattedMessage
+          id="page.home.proof.heading"
+          defaultMessage="Live data in two clicks, <secondary>deploy as you need.</secondary>"
+          values={richTextValues}
+        />
+      }
+    >
+      <ul className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <LandingCard
+          title={formatMessage({ id: "page.home.proof.packets.title", defaultMessage: "Data packets" })}
+          description={formatMessage({
+            id: "page.home.proof.packets.description",
+            defaultMessage: "Get data from your nodes in real time.",
+          })}
+          panelClass="h-52 overflow-hidden mask-b-from-72% p-0"
+        >
+          <LandingPacketFeed />
+        </LandingCard>
+        <LandingCard
+          title={formatMessage({ id: "page.home.proof.globe.title", defaultMessage: "Visualize your mesh" })}
+          description={formatMessage({
+            id: "page.home.proof.globe.description",
+            defaultMessage: "Map your nodes automatically.",
+          })}
+          panelClass="h-52 overflow-hidden p-0"
+        >
+          <LandingGlobe />
+        </LandingCard>
+        <LandingCard
+          title={formatMessage({ id: "page.home.proof.lora.title", defaultMessage: "Deploy locally or on the cloud" })}
+          description={formatMessage({
+            id: "page.home.proof.lora.description",
+            defaultMessage: "Deploy on a Raspberry Pi, with forwarding options.",
+          })}
+          panelClass="flex h-52 flex-col justify-center p-0"
+        >
+          <ul className="flex flex-col" aria-hidden>
+            {privacy.map((row) => (
+              <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
+                <span className="text-body-medium text-text-primary">
+                  {formatMessage({ id: row.labelId, defaultMessage: row.labelDefault })}
+                </span>
+                <span className="shrink-0 text-body-regular text-text-secondary">
+                  {formatMessage({ id: row.valueId, defaultMessage: row.valueDefault })}
+                </span>
+              </li>
+            ))}
           </ul>
-        </LandingReveal>
-      </section>
-    </LandingReveal>
+        </LandingCard>
+      </ul>
+    </LandingSection>
   );
 }

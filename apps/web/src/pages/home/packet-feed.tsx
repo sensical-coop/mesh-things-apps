@@ -1,5 +1,4 @@
 import { cx } from "@mtt/ui/utils";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 
 const packets = [
@@ -21,9 +20,7 @@ export function LandingPacketFeed(): ReactElement {
               className={cx("size-1.5 shrink-0 rounded-full", packet.gateway ? "bg-accent-500" : "bg-text-tertiary")}
             />
             <span className="truncate text-body-medium text-text-primary">{packet.node}</span>
-            <Chip variant="caption" color="soft" className="hidden rounded-full sm:inline-flex">
-              {packet.kind}
-            </Chip>
+            <span className="hidden text-caption-1-regular text-text-tertiary sm:inline">{packet.kind}</span>
           </span>
           <span
             className={cx(

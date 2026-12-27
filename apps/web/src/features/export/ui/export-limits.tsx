@@ -2,7 +2,6 @@ import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, EXPORT_MAX_DAYS } from "@mtt/do
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-/** The limits every download form states up front, so a refusal is never a surprise. */
 export function ExportLimits(): ReactElement {
   const { formatMessage } = useIntl();
   const items = [
@@ -28,7 +27,7 @@ export function ExportLimits(): ReactElement {
   ];
   return (
     <section
-      className="oa-squircle-inset flex gap-3 bg-background-secondary-default p-4"
+      className="oa-squircle-inset flex gap-3 bg-background-secondary-default px-5 py-4"
       aria-label={formatMessage({ id: "feature.export.limits.title", defaultMessage: "Download limits" })}
     >
       <ul className="flex min-w-0 flex-col gap-1 text-caption-1-regular text-text-secondary">

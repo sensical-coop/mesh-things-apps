@@ -1,5 +1,5 @@
 import { OwnerUpdate } from "@mtt/contracts";
-import type { OwnerProfile } from "@mtt/contracts";
+import type { OwnerRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
@@ -8,17 +8,17 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { SaveButton } from "@/features/auth/ui/save-button";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
+import { formActionsClass } from "@/lib/dialog-actions";
 
 export function ProfileForm({
   me,
   onChangePassword,
 }: {
-  me: OwnerProfile | undefined;
+  me: OwnerRead | undefined;
   onChangePassword: () => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
@@ -48,7 +48,7 @@ export function ProfileForm({
 
   return (
     <form className="flex flex-col gap-5" onSubmit={onSubmit}>
-      <FieldGroup className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+      <FieldGroup className="grid gap-x-8 gap-y-5 @xl:grid-cols-2">
         <FormField
           id="profile-name"
           label={formatMessage({ id: "page.profile.name", defaultMessage: "Name" })}
@@ -70,15 +70,17 @@ export function ProfileForm({
       </FieldGroup>
       {update.error ? (
         <StatusCopy>
-          {formatMessage({
-            id: "page.profile.error",
-            defaultMessage: "The profile was not saved. Check the fields and try again.",
-          })}
-          {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+          {withReason(
+            formatMessage({
+              id: "page.profile.error",
+              defaultMessage: "The profile was not saved. Check the fields and try again.",
+            }),
+            update.error,
+          )}
         </StatusCopy>
       ) : null}
-      <div className={dialogActionsClass}>
-        <Button type="button" variant="secondary" size="small" onClick={onChangePassword}>
+      <div className={formActionsClass}>
+        <Button type="button" variant="secondary" size="xs" onClick={onChangePassword}>
           {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
         </Button>
         <SaveButton pending={update.isPending} saved={update.isSuccess} savedKey={update.submittedAt} />

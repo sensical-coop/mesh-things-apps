@@ -1,4 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { HOUR_MS } from "@mtt/domain/shared/duration";
 import {
   RiBroadcastLine,
   RiCheckDoubleLine,
@@ -7,42 +8,39 @@ import {
   RiSignalTowerLine,
   RiStackLine,
 } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
-import { deviceTitle } from "@/features/device/model";
+import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
-import { meshRepository } from "@/features/mesh/repository";
-import { readingsRepository } from "@/features/readings/repository";
-import { deviceNeighbours, expectedPerHour, LINK_WINDOWS, nodeHex, snrGrade } from "../model";
-import { useStatsRange } from "./stats-range-bar";
+import { useFormatters } from "@/hooks/use-formatters";
+import { deviceNeighbours, expectedPerHour, longestLink, snrGrade } from "../model";
+import { useDeviceLinksQuery, useDeviceTrafficQuery } from "../queries";
+import { useNodeName } from "../use-node-name";
+import { useRadioFormat } from "../use-radio-format";
+import { useStatsRange } from "../use-stats-range";
 
-const PANEL = "bg-background-secondary-default";
-const HOUR_MS = 3_600_000;
-
-/** A device's range on the radio at a glance: what it sent, how many gateways hear it, its best and furthest link. */
 export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
+  const { formatRatio } = useFormatters();
+  const radio = useRadioFormat();
   const [range] = useStatsRange();
   // Same queries as the frames below, so React Query serves them once.
-  const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range }));
-  const links = useQuery(
-    meshRepository.links(device.mesh_id, { since: LINK_WINDOWS[range], node_id: String(device.node_id) }),
-  );
+  const traffic = useDeviceTrafficQuery(device, range);
+  const links = useDeviceLinksQuery(device, range);
   const meshDevices = useMeshDevicesQuery(device.mesh_id);
   const variants = useDeviceTelemetryVariantsQuery(device.uuid);
   const neighbours = useMemo(() => deviceNeighbours(links.data ?? [], device.node_id), [links.data, device.node_id]);
-  const nodeName = (node: number) => {
-    const known = meshDevices.data?.find((d) => d.node_id === node);
-    return known ? deviceTitle(known) : nodeHex(node);
-  };
+  const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
+  const nodeName = useNodeName(byNode);
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
+  const noTraffic = traffic.isPending ? undefined : dash;
+  const noLinks = links.isPending ? undefined : dash;
   const sent = traffic.data?.packets ? traffic.data : null;
   // Hourly stats start at a whole hour, so the figures span from there, not from exactly `range` ago.
-  const hours = sent ? Math.max(1, (Date.now() - Date.parse(sent.hourly_start)) / HOUR_MS) : 1;
+  const hours = sent ? Math.max(1, (traffic.dataUpdatedAt - Date.parse(sent.hourly_start)) / HOUR_MS) : 1;
   // Each reported variant is one telemetry packet per publish interval, or per its default when the device sets none.
   const owed = expectedPerHour(
     (variants.data ?? [])
@@ -53,10 +51,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
   const delivered = sent && owed ? telemetry / hours : null;
   const strongest = neighbours[0];
   const bestSnr = strongest ? Math.max(strongest.hears ?? -Infinity, strongest.heardBy ?? -Infinity) : null;
-  const furthest = neighbours.reduce<(typeof neighbours)[number] | null>(
-    (best, n) => (n.distanceKm != null && (!best || n.distanceKm > best.distanceKm!) ? n : best),
-    null,
-  );
+  const furthest = longestLink(neighbours);
   const heardBy = neighbours.filter((n) => n.heardBy != null).length;
   const hears = neighbours.filter((n) => n.hears != null).length;
   const reach = [
@@ -83,27 +78,27 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
   return (
     <div className="oa-arrive grid grid-cols-[repeat(auto-fit,minmax(13rem,1fr))] gap-3" role="group">
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiStackLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.packets", defaultMessage: "Packets sent" })}
-        value={traffic.data ? formatNumber(traffic.data.packets) : dash}
+        value={traffic.data ? formatNumber(traffic.data.packets) : noTraffic}
         hint={
           sent
             ? formatMessage(
                 { id: "page.devices.detail.network.kpi.packetsHint", defaultMessage: "{rate} per hour" },
-                { rate: formatNumber(sent.packets / hours, { maximumFractionDigits: 1 }) },
+                { rate: radio.decimal(sent.packets / hours) },
               )
             : undefined
         }
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiBroadcastLine}
         label={formatMessage({
           id: "page.devices.detail.network.kpi.redundancy",
           defaultMessage: "Gateways per packet",
         })}
-        value={sent ? `${formatNumber(sent.receptions / sent.packets, { maximumFractionDigits: 1 })}×` : dash}
+        value={sent ? `${radio.decimal(sent.receptions / sent.packets)}×` : noTraffic}
         hint={
           sent
             ? formatMessage(
@@ -118,41 +113,34 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       />
       {delivered != null && owed ? (
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiCheckDoubleLine}
           label={formatMessage({
             id: "page.devices.detail.network.kpi.delivery",
             defaultMessage: "Telemetry delivered",
           })}
-          value={formatNumber(Math.min(1, delivered / owed), { style: "percent" })}
+          value={formatRatio(Math.min(1, delivered / owed))}
           hint={formatMessage(
             { id: "page.devices.detail.network.kpi.deliveryHint", defaultMessage: "{got} of {owed} expected per hour" },
             {
-              got: formatNumber(delivered, { maximumFractionDigits: 1 }),
-              owed: formatNumber(owed, { maximumFractionDigits: 1 }),
+              got: radio.decimal(delivered),
+              owed: radio.decimal(owed),
             },
           )}
         />
       ) : null}
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiShareLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.neighbours", defaultMessage: "Neighbours" })}
-        value={links.data ? formatNumber(neighbours.length) : dash}
+        value={links.data ? formatNumber(neighbours.length) : noLinks}
         hint={reach.length ? reach.join(" · ") : undefined}
       />
       <Kpi
-        className={PANEL}
+        className={kpiPlateClass}
         icon={RiSignalTowerLine}
         label={formatMessage({ id: "page.devices.detail.network.kpi.best", defaultMessage: "Best link" })}
-        value={
-          bestSnr != null
-            ? formatMessage(
-                { id: "page.devices.detail.links.snrValue", defaultMessage: "{snr} dB" },
-                { snr: formatNumber(bestSnr, { maximumFractionDigits: 1 }) },
-              )
-            : dash
-        }
+        value={bestSnr != null ? radio.snrDb(bestSnr) : noLinks}
         hint={
           strongest && bestSnr != null
             ? formatMessage(
@@ -167,16 +155,13 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       />
       {furthest ? (
         <Kpi
-          className={PANEL}
+          className={kpiPlateClass}
           icon={RiRulerLine}
           label={formatMessage({
             id: "page.devices.detail.network.kpi.furthest",
             defaultMessage: "Furthest neighbour",
           })}
-          value={formatMessage(
-            { id: "page.meshes.detail.topology.kpi.km", defaultMessage: "{km} km" },
-            { km: formatNumber(furthest.distanceKm!, { maximumFractionDigits: 1 }) },
-          )}
+          value={radio.km(furthest.distanceKm)}
           hint={nodeName(furthest.node)}
         />
       ) : null}

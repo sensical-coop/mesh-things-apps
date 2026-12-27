@@ -3,7 +3,7 @@ name: React Doctor
 on:
   # Reports only the issues a pull request introduces against its merge base, and fails on new errors.
   pull_request:
-    branches: [main]
+    branches: [develop, main]
   # Records the score on main; never fails over existing issues.
   push:
     branches: [main]
@@ -28,18 +28,8 @@ jobs:
           # The changed scope needs the merge base, or it reports every issue in the touched files.
           fetch-depth: 0
 
-      - name: Enable corepack
-        run: corepack enable
-
-      - name: Setup Node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-          cache: pnpm
-
       # The action runs the react-doctor installed from the lockfile, the same one `pnpm doctor` runs.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      - uses: ./.github/actions/setup
 
       - name: React Doctor
         uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0

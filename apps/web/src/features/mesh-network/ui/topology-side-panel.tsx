@@ -1,11 +1,11 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@mtt/ui/vendor/shadcn/tabs";
 import type { ReactElement, ReactNode } from "react";
+import { isOneOf } from "@/lib/is-one-of";
 
 const TOPOLOGY_PANELS = ["traceroutes", "longest", "relays"] as const;
 export type TopologyPanel = (typeof TOPOLOGY_PANELS)[number];
 
-/** The lists that explain the links map, one at a time beside it. */
 export function TopologySidePanel({
   value,
   onValueChange,
@@ -22,8 +22,8 @@ export function TopologySidePanel({
       className={cx("flex min-h-0 min-w-0 flex-col gap-3", className)}
       value={value}
       onValueChange={(next) => {
-        if ((TOPOLOGY_PANELS as ReadonlyArray<string>).includes(next as string)) {
-          onValueChange(next as TopologyPanel);
+        if (isOneOf(TOPOLOGY_PANELS, next)) {
+          onValueChange(next);
         }
       }}
     >
@@ -35,7 +35,7 @@ export function TopologySidePanel({
         ))}
       </TabsList>
       {TOPOLOGY_PANELS.map((panel) => (
-        <TabsContent key={panel} value={panel} className="min-h-0 flex-1 overflow-y-auto pe-1">
+        <TabsContent key={panel} value={panel} className="-mx-3.5 min-h-0 flex-1 overflow-y-auto px-3.5">
           {panels[panel].content}
         </TabsContent>
       ))}

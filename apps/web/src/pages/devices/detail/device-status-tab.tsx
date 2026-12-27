@@ -1,35 +1,31 @@
 import type { DeviceQualityResponse } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
-import { DataTable } from "@mtt/ui/components/data-table";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiCheckboxCircleLine, RiHashtag, RiPulseLine, RiTimeLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import type { IntlShape } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { DetailItem } from "@/components/detail-item";
-import { Flag } from "@/components/flag";
 import { HintTooltip } from "@/components/hint-tooltip";
 import { ListFrame } from "@/components/list-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import type { DeviceQueryResult } from "@/features/device/queries";
-import { DeviceAllowedBadge } from "@/features/device/ui/allowed-badge";
+import { DeviceBlockedLabel } from "@/features/device/ui/blocked-label";
 import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
+import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import type { NamesByChannel } from "./device-detail";
-import { DeviceStatusKpis } from "./device-status-kpis";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
 
 const col = legacyCreateColumnHelper<QualityChannel>();
 
-/** Who the device is and where, then how complete each of its channels was over the last 24 hours. */
+/** How the device did over the last 24 hours, channel by channel, then who it is and where. */
 export function DeviceStatusTab({
   device,
   quality,
@@ -44,14 +40,15 @@ export function DeviceStatusTab({
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio, formatSecondsAsHms, formatWhen } = useFormatters();
   const measurementName = useMeasurementName();
-  const tableLabels = useDataTableLabels();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const observed = device.data?.protocol_mismatch ? device.data.observed_protocol : null;
   const coordinate = (value: number) => formatNumber(value, { maximumFractionDigits: 5 });
+  const samples = (value: number | null) => (value == null ? dash : formatNumber(value));
   const qualityColumns = [
     col.accessor((row) => measurementName(row.channel, names.get(row.channel)?.display_name), {
       id: "channel",
       header: formatMessage({ id: "page.devices.detail.quality.columns.channel", defaultMessage: "Channel" }),
+      size: 200,
       meta: { icon: RiHashtag },
     }),
     col.accessor("completeness_ratio", {
@@ -65,46 +62,69 @@ export function DeviceStatusTab({
       meta: { icon: RiPulseLine, align: "end" },
       cell: (info) => (
         <span className="text-text-secondary tabular-nums">
-          {info.row.original.observed ?? dash} / {info.row.original.expected ?? dash}
+          {samples(info.row.original.observed)} / {samples(info.row.original.expected)}
         </span>
       ),
     }),
     col.accessor("largest_gap_seconds", {
       header: formatMessage({ id: "page.devices.detail.quality.columns.largestGap", defaultMessage: "Largest gap" }),
       meta: { icon: RiTimeLine, align: "end" },
-      cell: (info) => (
-        <span className="text-text-secondary tabular-nums">{formatGapShort(info.getValue(), formatMessage)}</span>
-      ),
+      cell: (info) => <span className="text-text-secondary tabular-nums">{formatSecondsAsHms(info.getValue())}</span>,
     }),
   ];
   return (
     <>
-      <DeviceStatusKpis device={device.data} quality={quality.data} />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <ListFrame
+        heading="h2"
+        title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
+        description={formatMessage({
+          id: "page.devices.detail.quality.descriptionByChannel",
+          defaultMessage: "Last 24 hours",
+        })}
+      >
+        {quality.error ? (
+          <div className="p-4">
+            <StatusCopy>
+              {formatMessage({
+                id: "page.devices.detail.quality.error",
+                defaultMessage: "Quality didn't load. Try again shortly.",
+              })}
+            </StatusCopy>
+          </div>
+        ) : null}
+        {quality.data || quality.isPending ? (
+          <DataTable
+            id="device-quality"
+            data={quality.data?.channels}
+            columns={qualityColumns}
+            getRowId={(row) => row.channel}
+            empty={formatMessage({
+              id: "page.devices.detail.quality.noChannels",
+              defaultMessage: "No quality channels yet.",
+            })}
+          />
+        ) : null}
+      </ListFrame>
+      <div className="grid gap-6 @4xl/page:grid-cols-2">
         <Frame className="shadow-card">
           <FrameHeader>
             <FrameTitle className="flex items-center gap-2">
               {formatMessage({ id: "page.devices.detail.identity.title", defaultMessage: "Identity" })}
-              {device.data ? <DeviceAllowedBadge allowed={device.data.is_allowed} /> : null}
+              {device.data && !device.data.is_allowed ? <DeviceBlockedLabel /> : null}
             </FrameTitle>
-            {device.isPending || device.error ? (
+            {device.error ? (
               <FrameDescription>
-                {device.isPending
-                  ? formatMessage({
-                      id: "page.devices.detail.identity.loading",
-                      defaultMessage: "Loading this registration.",
-                    })
-                  : formatMessage({
-                      id: "page.devices.detail.identity.error",
-                      defaultMessage: "This device is not in the inventory.",
-                    })}
+                {formatMessage({
+                  id: "page.devices.detail.identity.error",
+                  defaultMessage: "This device is not in the inventory.",
+                })}
               </FrameDescription>
             ) : null}
           </FrameHeader>
           <FramePanel className="flex-1">
             {device.isPending ? <SkeletonRows rows={4} /> : null}
             {device.data ? (
-              <dl className="oa-arrive grid gap-3 sm:grid-cols-2">
+              <dl className="oa-arrive grid gap-3 @sm:grid-cols-2">
                 <DetailItem
                   label={formatMessage({ id: "page.devices.detail.identity.nodeId", defaultMessage: "Node ID" })}
                   value={
@@ -162,19 +182,13 @@ export function DeviceStatusTab({
                             })
                       }
                     >
-                      <Flag
-                        on={!device.data.protocol_mismatch}
-                        yes={formatMessage(
+                      <span className="inline-flex flex-wrap items-center gap-2">
+                        {formatMessage(
                           { id: "page.devices.detail.identity.protocolValue", defaultMessage: "Meshtastic {version}" },
                           { version: device.data.protocol },
                         )}
-                        no={formatMessage(
-                          { id: "page.devices.detail.identity.protocolValue", defaultMessage: "Meshtastic {version}" },
-                          { version: device.data.protocol },
-                        )}
-                        onColor="lime"
-                        offColor="rose"
-                      />
+                        <DeviceProtocolBadge device={device.data} />
+                      </span>
                     </HintTooltip>
                   }
                 />
@@ -192,9 +206,7 @@ export function DeviceStatusTab({
                             : undefined
                         }
                       >
-                        <Chip variant="subtle" color="neutral" className="font-mono">
-                          {device.data.firmware_version}
-                        </Chip>
+                        <span className="font-mono">{device.data.firmware_version}</span>
                       </HintTooltip>
                     ) : (
                       <HintTooltip
@@ -299,58 +311,6 @@ export function DeviceStatusTab({
         </Frame>
         <DeviceLocationFrame device={device.data} pending={device.isPending} canEdit={canEdit} />
       </div>
-      <ListFrame
-        heading="h2"
-        title={formatMessage({ id: "page.devices.detail.quality.title", defaultMessage: "Quality" })}
-        description={formatMessage({
-          id: "page.devices.detail.quality.descriptionByChannel",
-          defaultMessage: "Last 24 hours",
-        })}
-      >
-        {quality.isPending ? (
-          <div className="p-4">
-            <SkeletonRows rows={3} />
-          </div>
-        ) : null}
-        {quality.error ? (
-          <div className="p-4">
-            <StatusCopy>
-              {formatMessage({
-                id: "page.devices.detail.quality.error",
-                defaultMessage: "Quality didn't load. Try again shortly.",
-              })}
-            </StatusCopy>
-          </div>
-        ) : null}
-        {quality.data ? (
-          <DataTable
-            data={quality.data.channels}
-            columns={qualityColumns}
-            getRowId={(row) => row.channel}
-            {...tableLabels}
-            empty={formatMessage({
-              id: "page.devices.detail.quality.noChannels",
-              defaultMessage: "No quality channels yet.",
-            })}
-          />
-        ) : null}
-      </ListFrame>
     </>
-  );
-}
-
-function formatGapShort(seconds: number | null, formatMessage: IntlShape["formatMessage"]): string {
-  if (seconds == null || !Number.isFinite(seconds)) {
-    return formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
-  }
-  if (seconds < 60) {
-    return formatMessage(
-      { id: "page.devices.detail.quality.gapSeconds", defaultMessage: "{count}s" },
-      { count: Math.round(seconds) },
-    );
-  }
-  return formatMessage(
-    { id: "page.devices.detail.quality.gapMinutes", defaultMessage: "{count} min" },
-    { count: Math.round(seconds / 60) },
   );
 }

@@ -1,5 +1,5 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { streamsError } from "@mtt/domain/sink/Sink";
+import { shellQuote } from "@/lib/shell";
 
 export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
   return sink.label?.trim() || `Sink ${sink.id.slice(0, 8)}`;
@@ -7,15 +7,7 @@ export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
 
 /** Mirrors the API: a sink must send at least one stream. */
 export function sinkStreamsError(streams: ReadonlyArray<string>): string | undefined {
-  return streamsError(streams) ? "Choose at least one stream." : undefined;
-}
-
-/** Each mesh with its devices, in the meshes' order; devices keep the order they came in. */
-export function devicesByMesh<M extends { id: string }, D extends { mesh_id: string }>(
-  meshes: ReadonlyArray<M>,
-  devices: ReadonlyArray<D>,
-): Array<{ mesh: M; devices: Array<D> }> {
-  return meshes.map((mesh) => ({ mesh, devices: devices.filter((device) => device.mesh_id === mesh.id) }));
+  return streams.length === 0 ? "Choose at least one stream." : undefined;
 }
 
 /**
@@ -40,11 +32,6 @@ function brokerHostPort(broker: string): { host: string; port: string } {
     return { host: broker, port: "8883" };
   }
   return { host: broker.slice(0, at), port: broker.slice(at + 1) };
-}
-
-/** Single quotes for a POSIX shell, so a password with `$` or `!` survives pasting. */
-function shellQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 /**

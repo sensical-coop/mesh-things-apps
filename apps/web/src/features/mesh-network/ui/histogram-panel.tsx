@@ -3,6 +3,7 @@ import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-c
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
+import { accentColors } from "@/features/mesh-network/chart-colors";
 
 export type HistogramColumn = {
   key: string;
@@ -15,9 +16,7 @@ export type HistogramColumn = {
 
 // Ticks under at most this many columns, so each one keeps its room.
 const MAX_TICKS = 7;
-const ACCENT = "var(--color-accent-500)";
 
-/** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({
   title,
   hint,
@@ -32,7 +31,7 @@ export function HistogramPanel({
 }): ReactElement {
   const { formatNumber } = useIntl();
   const tickEvery = Math.ceil(columns.length / MAX_TICKS);
-  const config = { value: { label: valueLabel, colors: { light: [ACCENT], dark: [ACCENT] } } } satisfies ChartConfig;
+  const config = { value: { label: valueLabel, colors: accentColors } } satisfies ChartConfig;
 
   return (
     <PanelFrame title={title} description={hint}>
@@ -42,7 +41,7 @@ export function HistogramPanel({
             <li key={column.key}>{`${column.label}: ${formatNumber(column.value)}`}</li>
           ))}
         </ol>
-        <EChartsBarChart data={columns} config={config} xDataKey="label" className="size-full">
+        <EChartsBarChart data={columns} config={config} xDataKey="label" label={title} className="size-full">
           <EChartsBarChart.XAxis
             dataKey="label"
             tickFormatter={(_, index) => (index % tickEvery === 0 ? (columns[index]?.tick ?? "") : "")}

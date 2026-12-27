@@ -6,14 +6,16 @@
 :root {
   --ink: #1b1c1f;
   --oa-stage: #f6f6f6;
+  --table-row: 40px;
+  --table-cell-y: 4px;
 
   /*
-   * sensical.es CTAs: rgb(255, 73, 95), the brand coral: logo, charts, focus ring, dots and tints (3:1 is
-   * enough there). Text needs 4.5:1, so fills under white text use --oa-primary-fill (4.53:1) and coral text
-   * uses --oa-primary-text (4.5:1 on the coral tints). Mixes use a darker coral, not OA's indigo.
+   * --oa-primary is the coral of the Sensical logo, rgb(255, 73, 95), in both themes: every primary fill, charts,
+   * focus ring, dots and tints. Its white label is 3.26:1, under AA for text: a brand decision, which
+   * tests/contrast.test.mjs allows for that pair only. Coral text is --oa-primary-text (4.5:1 on the coral tints).
    */
   --oa-primary: #ff495f;
-  --oa-primary-fill: #e22848;
+  --oa-primary-hover: color-mix(in oklch, var(--oa-primary) 92%, black);
   --oa-primary-text: #d1083b;
   --oa-primary-deep: #b81f38;
   --oa-ring: #ff495f;
@@ -47,6 +49,10 @@
   /* Accent status chip: the coral as a tint, like the other status pairs. */
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 16%, transparent);
   --color-status-accent-text: var(--color-accent-600);
+
+  /* What is wrong wears the brand's coral too, in place of BoardUI's crimson: never a second red. */
+  --color-status-rose-background: var(--color-status-accent-background);
+  --color-status-rose-text: var(--color-status-accent-text);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 8%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 12%, transparent);
@@ -65,17 +71,13 @@
   --shadow-resting: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-floating: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
 
-  /* Never lighter than --oa-primary-fill, so the white label keeps 4.5:1 in every state. */
-  --gradient-button-primary-default: linear-gradient(
-    180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 90%, black) 0%,
-    var(--oa-primary-fill) 100%
-  );
-  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-fill) 0%, var(--oa-primary-fill) 100%);
+  /* Only darker than the logo's coral, so the white label never loses contrast. */
+  --gradient-button-primary-default: linear-gradient(180deg, var(--oa-primary) 0%, var(--oa-primary) 100%);
+  --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-hover) 0%, var(--oa-primary-hover) 100%);
   --gradient-button-primary-active: linear-gradient(
     180deg,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 0%,
-    color-mix(in oklch, var(--oa-primary-fill) 85%, black) 100%
+    color-mix(in oklch, var(--oa-primary) 85%, black) 0%,
+    color-mix(in oklch, var(--oa-primary) 85%, black) 100%
   );
 
   /* BoardUI starts at red-500 (3.81:1 under white) and lightens on hover; these start at red-600. */
@@ -84,44 +86,45 @@
   --gradient-button-danger-active: linear-gradient(180deg, var(--color-red-700) 0%, var(--color-red-800) 100%);
 }
 
+/* The one dark theme: landing, console and docs. Cool greys, all on hue 260. */
 .dark {
-  --ink: #ededed;
-  --oa-stage: #191919;
-  --oa-primary: #ff6b7c;
-  --oa-primary-deep: #ff495f;
-  --oa-secondary: #2e2e2e;
-  --oa-muted-foreground: #969696;
+  --ink: oklch(95.5% 0.006 260deg); /* #eef0f4 */
+  --oa-stage: oklch(23.8% 0.014 260deg); /* #1b1f26 */
+  --oa-secondary: oklch(33.5% 0.016 260deg); /* #32373f */
+  --oa-muted-foreground: oklch(76.5% 0.014 260deg); /* #adb3bc: 6.96:1 on #242930 */
   --color-text-primary: var(--ink);
   --color-text-secondary: var(--oa-muted-foreground);
   --color-text-tertiary: color-mix(in oklch, var(--ink) 54%, transparent);
   --color-foreground-icon-primary: var(--ink);
   --color-foreground-icon-secondary: var(--oa-muted-foreground);
-  --color-background-full: #191919;
-  --color-background-primary-default: #212121;
-  --color-background-inner-default: #212121;
+  --color-background-full: var(--oa-stage);
+  --color-background-primary-default: oklch(27.8% 0.015 260deg); /* #242930 */
+  --color-background-inner-default: var(--color-background-primary-default);
   --color-background-primary-hover: color-mix(in oklch, var(--ink) 5%, transparent);
-  --color-background-secondary-default: #191919;
+  --color-background-secondary-default: var(--oa-stage);
   --color-background-secondary-hover: color-mix(in oklch, var(--ink) 7%, var(--oa-stage));
-  --color-background-tertiary-default: #2e2e2e;
+  --color-background-tertiary-default: var(--oa-secondary);
   --color-separator-border: color-mix(in oklch, var(--ink) 14%, transparent);
   --color-separator-border-strong: color-mix(in oklch, var(--ink) 16%, transparent);
   --color-border-button-default: color-mix(in oklch, var(--ink) 14%, transparent);
   --color-border-focus-ring: var(--oa-ring);
   --color-accent-500: var(--oa-primary);
 
-  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and labels on a coral fill turn dark. */
-  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 80%, white);
+  /* On dark surfaces coral text is a lighter coral (4.5:1 on the tints), and what sits on that lighter coral turns dark. */
+  --oa-primary-text: color-mix(in oklch, var(--oa-primary) 75%, white);
   --oa-on-primary: var(--oa-stage);
   --color-accent-600: var(--oa-primary-text);
   --color-status-accent-background: color-mix(in oklch, var(--oa-primary) 22%, transparent);
   --color-status-accent-text: var(--oa-primary-text);
+  --color-status-rose-background: var(--color-status-accent-background);
+  --color-status-rose-text: var(--color-status-accent-text);
   --color-chart-1: var(--oa-primary);
   --color-button-ghost-foreground: var(--oa-primary-text);
   --color-button-ghost-background: color-mix(in oklch, var(--oa-primary) 12%, transparent);
   --color-button-ghost-hover: color-mix(in oklch, var(--oa-primary) 18%, transparent);
   --color-button-ghost-active: color-mix(in oklch, var(--oa-primary) 24%, transparent);
-  --color-segmented-control-background: #2e2e2e;
-  --color-segmented-control-selected-background: #212121;
+  --color-segmented-control-background: var(--oa-secondary);
+  --color-segmented-control-selected-background: var(--color-background-primary-default);
 }
 
 @theme inline {
@@ -132,6 +135,10 @@
 
   /* A selected traceroute: cyan, so it stands apart from the coral links on the map and in the lists. */
   --color-route: var(--color-cyan-500);
+
+  /* Solid status fills, in both themes: the status text colours are too dark to fill with in light. */
+  --color-status-lime-fill: var(--color-lime-500);
+  --color-status-orange-fill: var(--color-orange-400);
 
   /* Table header band: hairlines below and between columns, as inset shadows so they never detach. */
   --shadow-table-head: inset 0 -1px 0 var(--color-separator-border), inset -1px 0 0 var(--color-separator-border);
@@ -147,9 +154,9 @@
   /* Legend swatches (chart series, map pins): a 10px square, barely rounded. */
   --radius-swatch: 3px;
 
-  /* shadcn paints `primary` as a fill and as text, so it takes the shade that passes as both. */
-  --color-primary: var(--oa-primary-text);
-  --color-primary-foreground: var(--oa-on-primary);
+  /* shadcn paints `primary` as a fill; coral text in the vendored kits is `text-accent-600`. */
+  --color-primary: var(--oa-primary);
+  --color-primary-foreground: var(--color-text-white);
   --color-secondary: var(--oa-secondary);
   --color-secondary-foreground: var(--ink);
   --color-ring: var(--oa-ring);
@@ -220,6 +227,168 @@
   }
 }
 
+/* Table rows, for every table at once: the density control sets the attribute. */
+:root[data-density="compact"] {
+  --table-row: 32px;
+  --table-cell-y: 0px;
+}
+
+:root[data-density="comfortable"] {
+  --table-row: 48px;
+}
+
+/* The keyboard moves by cell. The margins clear the sticky breadcrumbs and the bulk bar. */
+.oa-cards :is(th, td) {
+  scroll-margin-block: 64px 80px;
+}
+
+/* Nor stop under the pinned column. */
+.oa-cards :is(th, td):not(:last-child) {
+  scroll-margin-inline-end: var(--table-pinned);
+}
+
+.oa-cards :is(th, td):focus-visible,
+.oa-cards th:has(> button:focus-visible) {
+  outline: 2px solid var(--color-border-focus-ring);
+  outline-offset: -2px;
+}
+
+/* A row's own link stretches over the whole row; its other controls and its tooltips stay above it. */
+.oa-cards tbody tr {
+  position: relative;
+}
+
+.oa-row-link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.oa-cards tbody :is(a, button, [title], [role="checkbox"]):not(.oa-row-link) {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * A table whose frame has less room than its columns need reads as a list of records, on the frame's
+ * own text line and a hairline apart. The first cell titles the record, the rest read "label … value", and a cell without `data-label` (the actions) sits
+ * beside the title. The wrapper is the `table` container. Sortable headers stay as a strip above.
+ */
+@container table (width < 36rem) {
+  .oa-cards {
+    display: block;
+    min-width: 0;
+  }
+
+  /* Declared widths and truncation are for columns. */
+  .oa-cards colgroup {
+    display: none;
+  }
+
+  .oa-cards td .truncate {
+    overflow: visible;
+    white-space: normal;
+  }
+
+  .oa-cards thead {
+    display: block;
+  }
+
+  .oa-cards thead tr {
+    display: flex;
+    position: relative;
+    overflow-x: auto;
+  }
+
+  .oa-cards th {
+    display: flex;
+    flex: none;
+    align-items: center;
+  }
+
+  /* Not a sort button: only screen readers need it. */
+  .oa-cards th:not(:has(button)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .oa-cards tbody {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oa-cards tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    border-top: 0;
+    padding: 8px 16px;
+  }
+
+  .oa-cards tbody tr + tr:not(:has(> td[colspan])) {
+    border-top: 1px solid var(--color-separator-border);
+  }
+
+  .oa-cards td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 2px 12px;
+    width: auto;
+    max-width: none;
+    height: auto;
+    min-height: 32px;
+    padding: 4px 0;
+    overflow: visible;
+    overflow-wrap: anywhere;
+    text-align: end;
+    white-space: normal;
+  }
+
+  .oa-cards td:not(:first-child),
+  .oa-cards td:only-child {
+    grid-column: 1 / -1;
+  }
+
+  /* A long chip truncates instead of pushing its label out of the card. */
+  .oa-cards td > * {
+    min-width: 0;
+  }
+
+  .oa-cards td[data-label]:not(:first-child)::before {
+    flex: none;
+    margin-inline-end: auto;
+    color: var(--color-text-secondary);
+    content: attr(data-label);
+  }
+
+  .oa-cards td:first-child {
+    justify-content: flex-start;
+    font-weight: 500;
+    text-align: start;
+  }
+
+  .oa-cards td:empty,
+  .oa-cards :is(th, td)[data-card="off"] {
+    display: none;
+  }
+
+  .oa-cards td:last-child:not([data-label], [colspan], :first-child) {
+    grid-area: 1 / 2;
+  }
+
+  /* An empty state or an expanded row, not a record. */
+  .oa-cards td[colspan] {
+    justify-content: center;
+    font-weight: 400;
+  }
+}
+
 @keyframes oa-skeleton {
   to {
     background-position: -200% 0;
@@ -243,6 +412,7 @@
   filter: blur(0);
 }
 
+/* Loading bars, all in step. They wait 150 ms, so a quick answer shows none. */
 .oa-skeleton-bar {
   border-radius: 4px;
   background-image: linear-gradient(
@@ -252,11 +422,9 @@
     color-mix(in oklch, var(--ink) 15%, transparent) 100%
   );
   background-size: 200% 100%;
-  animation: oa-skeleton 2s linear infinite;
-}
-
-.oa-skeleton-bar:nth-child(even) {
-  animation-delay: -1s;
+  animation:
+    oa-skeleton 2s linear infinite,
+    oa-dialog-fade-in 0.2s ease-out 0.15s backwards;
 }
 
 @keyframes oa-dialog-in {

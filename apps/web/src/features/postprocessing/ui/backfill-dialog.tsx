@@ -1,21 +1,21 @@
 import type { DevicePostprocessing } from "@mtt/contracts";
 import { BackfillStatus } from "@mtt/domain/postprocessing/status";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorList } from "@/components/error-list";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { StateLabel } from "@/components/state-label";
 import { localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useFormatters } from "@/hooks/use-formatters";
 import { errorMessages } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 
 export type BackfillDialogProps = {
   deviceUuid: string;
@@ -24,33 +24,18 @@ export type BackfillDialogProps = {
   onClose: () => void;
 };
 
-const STATUS_COLOR = {
-  [BackfillStatus.Pending]: "neutral",
-  [BackfillStatus.Running]: "blue",
-  [BackfillStatus.Done]: "lime",
-  [BackfillStatus.Failed]: "rose",
-} as const;
-
 /** Recompute stored history: a new postprocessing or a corrected calibration only affects live readings. */
 export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }: BackfillDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const backfills = useQuery({
     ...postprocessingRepository.backfills(deviceUuid, postprocessing.id),
-    // Keep an eye on the worker while something is queued or running.
     refetchInterval: (query) =>
       query.state.data?.some((row) => row.status === BackfillStatus.Pending || row.status === BackfillStatus.Running)
         ? 5000
         : false,
   });
-  const [messages, setMessages] = useState<Array<string>>([]);
-  const request = useMutation({
-    ...postprocessingRepository.backfill(),
-    onSuccess: () => {
-      setMessages([]);
-    },
-    onError: (error) => setMessages(errorMessages(error)),
-  });
+  const request = useMutation(postprocessingRepository.backfill());
   const statusLabel = {
     [BackfillStatus.Pending]: formatMessage({
       id: "feature.postprocessing.backfill.pending",
@@ -84,7 +69,6 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
 
   return (
     <Modal
-      open
       title={formatMessage(
         { id: "feature.postprocessing.backfill.title", defaultMessage: "Recompute history of {name}" },
         { name: postprocessing.blueprint_name },
@@ -127,18 +111,12 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
                 })}
               />
             </FieldGroup>
-            {messages.length ? (
-              <ul className="flex flex-col gap-1" role="status">
-                {messages.map((message) => (
-                  <li key={message} className="text-body-regular text-text-secondary">
-                    {message}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <div className={dialogActionsClass}>
-              <Button type="submit" size="small" disabled={request.isPending}>
-                {formatMessage({ id: "feature.postprocessing.backfill.request", defaultMessage: "Recompute" })}
+            <ErrorList messages={request.error ? errorMessages(request.error) : []} />
+            <div className={formActionsClass}>
+              <Button type="submit" size="xs" disabled={request.isPending}>
+                {request.isPending
+                  ? formatMessage({ id: "feature.postprocessing.backfill.requesting", defaultMessage: "Requesting" })
+                  : formatMessage({ id: "feature.postprocessing.backfill.request", defaultMessage: "Recompute" })}
               </Button>
             </div>
           </form>
@@ -152,9 +130,9 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
               {backfills.data.map((row) => (
                 <li key={row.id} className="flex min-w-0 flex-col gap-0.5">
                   <div className="flex min-w-0 flex-wrap items-center gap-2 text-body-regular text-text-primary">
-                    <Chip variant="caption" color={STATUS_COLOR[row.status]} className="rounded-full">
+                    <StateLabel tone={row.status === BackfillStatus.Failed ? "error" : undefined}>
                       {statusLabel[row.status]}
-                    </Chip>
+                    </StateLabel>
                     <span className="min-w-0 wrap-break-word">
                       {formatWhen(row.start)} → {row.stop ? formatWhen(row.stop) : "—"}
                     </span>
@@ -179,8 +157,8 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
           )}
         </section>
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
-            {formatMessage({ id: "feature.postprocessing.calibration.close", defaultMessage: "Close" })}
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
+            {formatMessage({ id: "feature.postprocessing.backfill.close", defaultMessage: "Close" })}
           </Button>
         </div>
       </div>

@@ -1,5 +1,5 @@
 /** What a failed request says, read from the body the client throws (see `apiFetch`). */
-export type ApiError = {
+type ApiError = {
   status: number | undefined;
   detail: string | undefined;
   /** DRF's `{ field: ["message", ...] }`, first message per field. */
@@ -43,16 +43,26 @@ export function formLevelMessage(error: unknown): string | undefined {
   return fields.non_field_errors ?? detail;
 }
 
-/** Every message in an error body, however DRF nested it (`{steps: [{function_name: [...]}]}`, or a bare list). */
-export function errorMessages(error: unknown): Array<string> {
+/** Every message in an error body, however DRF nested it (`{steps: [{function_name: [...]}]}`, or a bare list); `fields` keeps only those top-level fields, in that order. */
+export function errorMessages(error: unknown, fields?: ReadonlyArray<string>): Array<string> {
   if (typeof error === "string") {
     return [error];
   }
   if (Array.isArray(error)) {
-    return error.flatMap(errorMessages);
+    return error.flatMap((entry) => errorMessages(entry));
   }
   if (typeof error !== "object" || error === null) {
     return [];
   }
-  return Object.entries(error).flatMap(([key, value]) => (key === "status" ? [] : errorMessages(value)));
+  const entries = Object.entries(error);
+  if (fields) {
+    return fields.flatMap((field) => entries.flatMap(([key, value]) => (key === field ? errorMessages(value) : [])));
+  }
+  return entries.flatMap(([key, value]) => (key === "status" ? [] : errorMessages(value)));
+}
+
+/** A form's general failure message, with the API's own reason after it when it gave one: that of `field`, if named, first. */
+export function withReason(message: string, error: unknown, field?: string): string {
+  const reason = (field && readApiError(error).fields[field]) ?? formLevelMessage(error);
+  return reason ? `${message} ${reason}` : message;
 }

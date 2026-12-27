@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createFromSource } from "fumadocs-core/search/server";
+import { docsPath } from "@/lib/paths";
 import { docsSource } from "@/lib/source";
 
 const search = createFromSource(docsSource, {
   buildIndex(page) {
     // Search navigates by public href, which carries the `/docs` base.
-    const url = page.url === "/" ? "/docs" : `/docs${page.url}`;
+    const url = docsPath(page.url);
     return {
       title: page.data.title,
       description: page.data.description,

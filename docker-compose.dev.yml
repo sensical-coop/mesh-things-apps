@@ -35,9 +35,10 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     environment:
       HOME: /tmp
+      VITE_WEB_URL: http://localhost:5174
     volumes:
       - .:/app
-    command: ["node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5175", "--strictPort"]
+    command: ["node_modules/.bin/vite", "--host", "0.0.0.0"]
     ports: !override
       - "127.0.0.1:5175:5175"
     mem_limit: 2g

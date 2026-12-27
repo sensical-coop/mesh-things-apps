@@ -1,30 +1,24 @@
 import { cx } from "@mtt/ui/utils";
 import { Map, MapArc, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo } from "react";
 import type { ReactElement } from "react";
-import { useIntl } from "react-intl";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { DeviceDot } from "@/features/device/ui/device-dot";
+import { useKindLabels } from "@/features/device/use-device-labels";
+import { tokenColor } from "@/lib/token-color";
 import { landingHops, landingNodes } from "./mesh";
+import { useInView } from "./use-in-view";
 
 const OPEN_FREE_MAP = {
   light: "https://tiles.openfreemap.org/styles/positron",
   dark: "https://tiles.openfreemap.org/styles/dark",
 } as const;
 
-function cssToken(name: string, fallback: string): string {
-  if (typeof document === "undefined") {
-    return fallback;
-  }
-  const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return value || fallback;
-}
-
 export function LandingGlobe({ className }: { className?: string }): ReactElement {
-  const { formatMessage } = useIntl();
+  const kind = useKindLabels();
   const arcs = useMemo(() => {
     const byId = Object.fromEntries(landingNodes.map((node) => [node.id, node]));
-    const color = cssToken("--oa-primary", "#ff495f");
+    const color = tokenColor("--oa-primary", "#ff495f");
     return landingHops.flatMap((hop) => {
       const from = byId[hop.from];
       const to = byId[hop.to];
@@ -39,26 +33,7 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
 
   // Below the fold: MapLibre and its tiles (~2 MB) wait until the section nears the viewport, so they don't
   // compete with the hero's first paint.
-  const ref = useRef<HTMLDivElement>(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) {
-          return;
-        }
-        setNear(true);
-        observer.disconnect();
-      },
-      { rootMargin: "200px 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [ref, near] = useInView<HTMLDivElement>("200px 0px");
 
   return (
     <div
@@ -110,15 +85,11 @@ export function LandingGlobe({ className }: { className?: string }): ReactElemen
         <ul className="flex items-center gap-3">
           <li className="flex items-center gap-1.5">
             <DeviceDot isGateway />
-            <span className="text-caption-1-medium text-text-primary">
-              {formatMessage({ id: "feature.device.kindBadge.gateway", defaultMessage: "Gateway" })}
-            </span>
+            <span className="text-caption-1-medium text-text-primary">{kind.gateway}</span>
           </li>
           <li className="flex items-center gap-1.5">
             <DeviceDot isGateway={false} />
-            <span className="text-caption-1-medium text-text-primary">
-              {formatMessage({ id: "feature.device.kindBadge.node", defaultMessage: "Node" })}
-            </span>
+            <span className="text-caption-1-medium text-text-primary">{kind.node}</span>
           </li>
         </ul>
         <p className="text-caption-1-regular text-text-tertiary">Map © OpenStreetMap</p>

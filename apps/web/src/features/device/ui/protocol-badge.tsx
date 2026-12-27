@@ -1,7 +1,7 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { StateLabel } from "@/components/state-label";
 
 export type DeviceProtocolBadgeProps = {
   device: Pick<DeviceRead, "protocol_mismatch">;
@@ -13,8 +13,8 @@ export function DeviceProtocolBadge({ device }: DeviceProtocolBadgeProps): React
     return null;
   }
   return (
-    <Chip variant="caption" color="rose" className="rounded-full">
+    <StateLabel tone="error">
       {formatMessage({ id: "feature.device.protocolBadge.mismatch", defaultMessage: "Protocol mismatch" })}
-    </Chip>
+    </StateLabel>
   );
 }

@@ -4,6 +4,7 @@ import {
   getSourcesListQueryOptions,
   getSourcesRestartCreateMutationOptions,
   getSourcesUpdateMutationOptions,
+  sourcesRestartCreate,
 } from "@mtt/contracts/api";
 
 export const sourceRepository = {
@@ -12,4 +13,6 @@ export const sourceRepository = {
   update: getSourcesUpdateMutationOptions,
   destroy: getSourcesDestroyMutationOptions,
   restart: getSourcesRestartCreateMutationOptions,
+  /** One source of a bulk run, outside a mutation of its own. */
+  restartOne: (sourceId: string) => sourcesRestartCreate(sourceId),
 };

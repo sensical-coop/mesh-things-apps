@@ -1,0 +1,39 @@
+import type { ReactElement, ReactNode } from "react";
+import { DeviceStateMark } from "@/features/device/ui/state-mark";
+import { useKindLabels, useStateLabels } from "@/features/device/use-device-labels";
+
+/**
+ * The strip over a map's top edge: the legend, and `controls` on its right or under it when both don't fit.
+ * Shape says the kind of device; fill and colour its state, and a live one pulses.
+ */
+export function DeviceMapLegend({ controls }: { controls?: ReactNode }): ReactElement {
+  const kind = useKindLabels();
+  const states = useStateLabels();
+  const item = "flex items-center gap-1.5 text-caption-1-medium text-text-primary";
+  return (
+    <div className="pointer-events-none absolute inset-x-4 top-4 z-10 flex flex-wrap items-start justify-between gap-2">
+      <div className="oa-squircle flex min-h-8 flex-wrap items-center gap-x-3 gap-y-1 bg-background-primary-default/90 px-3 py-1.5 shadow-card backdrop-blur-sm">
+        <ul className="flex items-center gap-3">
+          <li className={item}>
+            <span className="size-2.5 rounded-swatch ring-1 ring-text-primary/50 ring-inset" aria-hidden />
+            {kind.gateway}
+          </li>
+          <li className={item}>
+            <span className="size-2.5 rounded-full ring-1 ring-text-primary/50 ring-inset" aria-hidden />
+            {kind.node}
+          </li>
+        </ul>
+        <span className="h-3 w-px bg-separator-border" aria-hidden />
+        <ul className="flex items-center gap-3">
+          {(["live", "silent", "blocked"] as const).map((state) => (
+            <li key={state} className={item}>
+              <DeviceStateMark state={state} className="size-2.5" />
+              {states[state]}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {controls ? <div className="pointer-events-auto">{controls}</div> : null}
+    </div>
+  );
+}

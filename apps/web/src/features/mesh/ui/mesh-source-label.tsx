@@ -1,8 +1,7 @@
 import type { Mesh, SourceRead } from "@mtt/contracts";
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { sourceTitle } from "@/features/source/model";
+import { meshSourceText } from "@/features/mesh/model";
 
 export type MeshSourceLabelProps = {
   mesh: Pick<Mesh, "source_id">;
@@ -16,22 +15,10 @@ export type MeshSourceLabelProps = {
  */
 export function MeshSourceLabel({ mesh, sources }: MeshSourceLabelProps): ReactElement {
   const { formatMessage } = useIntl();
-  if (mesh.source_id === undefined) {
-    return <span className="text-text-tertiary">—</span>;
-  }
-  if (mesh.source_id === null) {
-    return (
-      <span className="text-text-secondary">
-        {formatMessage({ id: "feature.mesh.sourceLabel.default", defaultMessage: "Default broker" })}
-      </span>
-    );
-  }
-  const source = sources.find((candidate) => candidate.id === mesh.source_id);
-  return (
-    <Chip variant="caption" color="purple" className="rounded-full">
-      {source
-        ? sourceTitle(source)
-        : formatMessage({ id: "feature.mesh.sourceLabel.custom", defaultMessage: "Custom source" })}
-    </Chip>
+  const text = meshSourceText(mesh, sources, formatMessage);
+  return text === "" ? (
+    <span className="text-text-tertiary">—</span>
+  ) : (
+    <span className="text-text-secondary">{text}</span>
   );
 }

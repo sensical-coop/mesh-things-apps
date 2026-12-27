@@ -2,7 +2,6 @@
   "$schema": "https://react.doctor/schema/config.json",
   "ignore": {
     "files": [
-      // Build output.
       "**/.output/**",
       // Registry code installed by BoardUI, shadcn, ReUI, EvilCharts, mapcn and Magic UI: kept close to upstream.
       "**/src/vendor/**",
@@ -16,7 +15,7 @@
     ],
     "overrides": [
       {
-        // AGENTS.md: layout.tsx is the one file that exports two components (Layout and Shell).
+        // layout.tsx is the one file that exports two components (Layout and Shell).
         "files": ["**/src/layout.tsx"],
         "rules": ["react-doctor/only-export-components"],
       },

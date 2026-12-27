@@ -41,8 +41,11 @@ const featuresPackage = {
 // Classes are joined with the tailwind-merge-aware `cx`, which knows the composite text utilities.
 const classJoin = {
   group: ["clsx", "classnames", "tailwind-merge"],
-  message: "Join classes with `cx` from @mtt/ui/utils/cx.",
+  message: "Join classes with `cx` from @mtt/ui/utils.",
 };
+
+// What every app and features file may not import; the repository files are the one place that calls the API.
+const everywhere = [apiClient, classJoin];
 
 // no-restricted-syntax options do not merge either: each block below lists every selector its files take.
 const noBarrels = { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." };
@@ -311,10 +314,11 @@ export default defineConfig({
         ...presetOff,
         ...shadcnOff,
         ...a11yStrict,
-        // The house squircle classes (oa.css) that dialog and frame were restyled with; Tailwind does not register them.
+        // The house squircle classes (oa.css) that dialog and frame were restyled with, and responsive-strategy.css's
+        // safe-area padding; Tailwind does not register them.
         "better-tailwindcss/no-unknown-classes": [
           "error",
-          { entryPoint: "apps/web/src/styles.css", ignore: ["^oa-(squircle|squircle-inset)$"] },
+          { entryPoint: "apps/web/src/styles.css", ignore: ["^oa-(squircle|squircle-inset)$", "^rs-safe$"] },
         ],
       },
     },
@@ -361,17 +365,17 @@ export default defineConfig({
     {
       files: ["apps/web/src/**/*.{ts,tsx}"],
       excludeFiles: ["apps/web/src/features/*/repository.ts"],
-      rules: restrictImports([apiClient, permissionsInFeatures, classJoin]),
+      rules: restrictImports([...everywhere, permissionsInFeatures]),
     },
     {
       files: ["apps/web/src/features/**/*.{ts,tsx}"],
       excludeFiles: ["apps/web/src/features/*/repository.ts"],
-      rules: restrictImports([apiClient, featuresBelowPages, classJoin]),
+      rules: restrictImports([...everywhere, featuresBelowPages]),
     },
-    { files: ["apps/web/src/features/*/repository.ts"], rules: restrictImports([featuresBelowPages, classJoin]) },
+    { files: ["apps/web/src/features/*/repository.ts"], rules: restrictImports([classJoin, featuresBelowPages]) },
     {
       files: ["apps/web/src/pages/**/*.{ts,tsx}"],
-      rules: restrictImports([apiClient, pagesComposeFeatures, permissionsInFeatures, classJoin]),
+      rules: restrictImports([...everywhere, pagesComposeFeatures, permissionsInFeatures]),
     },
     {
       files: ["packages/domain/src/**/*.ts"],
@@ -384,9 +388,7 @@ export default defineConfig({
     { files: ["packages/contracts/src/**/*.ts"], rules: restrictImports([onlyItself("contracts")]) },
     {
       files: ["packages/features/src/**/*.{ts,tsx}"],
-      excludeFiles: ["packages/features/src/*/repository.ts"],
-      rules: restrictImports([apiClient, featuresPackage, classJoin]),
+      rules: restrictImports([...everywhere, featuresPackage]),
     },
-    { files: ["packages/features/src/*/repository.ts"], rules: restrictImports([featuresPackage, classJoin]) },
   ],
 });

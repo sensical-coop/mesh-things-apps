@@ -1,10 +1,11 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArchiveFill, RiArchiveLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
+import { IconTooltip } from "@/components/icon-tooltip";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 import { deviceTitle } from "@/features/device/model";
 
@@ -12,7 +13,6 @@ export type ArchiveButtonProps = {
   device: DeviceRead;
 };
 
-/** Opens the device's archive setting. Filled, in the accent, while the device is archived. */
 export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
@@ -28,18 +28,20 @@ export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
       );
   return (
     <>
-      <Button
-        type="button"
-        size="xs"
-        variant="secondary"
-        iconOnly
-        leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
-        className={cx(archived && "text-accent-600")}
-        aria-label={label}
-        title={label}
-        onClick={() => setOpen(true)}
-      />
-      {open ? <ArchiveSettingsDialog device={device} open onClose={() => setOpen(false)} /> : null}
+      <IconTooltip label={label}>
+        <Button
+          type="button"
+          size="xs"
+          variant="secondary"
+          iconOnly
+          leadingIcon={archived ? RiArchiveFill : RiArchiveLine}
+          aria-label={label}
+          onClick={() => setOpen(true)}
+        />
+      </IconTooltip>
+      <DialogPresence>
+        {open ? <ArchiveSettingsDialog device={device} onClose={() => setOpen(false)} /> : null}
+      </DialogPresence>
     </>
   );
 }

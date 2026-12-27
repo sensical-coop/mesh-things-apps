@@ -47,16 +47,18 @@ function proxyRemoteApi(): Plugin {
   return {
     name: "proxy-remote-api",
     configureServer(server) {
-      const target = loadEnv(server.config.mode, server.config.envDir || process.cwd(), "").API_PROXY_TARGET;
+      const env = loadEnv(server.config.mode, server.config.envDir || process.cwd(), "");
+      const target = env.API_PROXY_TARGET;
       if (!target) {
         return;
       }
       const { origin, host, hostname, port, protocol } = new URL(target);
+      const webOrigin = env.API_PROXY_ORIGIN || origin;
       const send = protocol === "https:" ? httpsRequest : request;
       // connect strips the /remote-api mount from req.url
       server.middlewares.use("/remote-api", (req, res, next) => {
-        // Django's CSRF check compares Origin with the API host.
-        const headers = { ...req.headers, host, origin, referer: `${origin}/` };
+        // Django's CSRF check trusts the deployed web's origin. The API's own only passes if it knows it is behind TLS.
+        const headers = { ...req.headers, host, origin: webOrigin, referer: `${webOrigin}/` };
         // A path, never a URL: `new URL("//evil.example/x", origin)` would leave the target host.
         const options = { protocol, hostname, port, path: req.url, method: req.method, headers };
         const upstream = send(options, (response) => {
@@ -92,7 +94,7 @@ export default defineConfig({
   optimizeDeps: {
     include: ["cobe"],
   },
-  // scripts/check-bundle.mjs reads it to measure what a cold visit downloads.
+  // scripts/check-bundle.ts reads it to measure what a cold visit downloads.
   build: { manifest: true },
   // MapLibre starts its worker as a module worker, from the app's own bundle.
   worker: { format: "es" },

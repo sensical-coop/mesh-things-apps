@@ -1,20 +1,23 @@
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import { Link, notFound, useParams } from "@tanstack/react-router";
+import { notFound, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
 import { useOperatorRequestQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
-import { OperatorRequestStatusChip } from "@/features/operator-request/ui/operator-request-status-chip";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import type { OperatorRequestDeciding } from "@/features/operator-request/ui/decide-operator-request-dialog";
+import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
 /** The page the "operator role requested" email links to. Superusers only. */
@@ -24,41 +27,42 @@ export function OperatorRequestPage(): ReactElement {
   const { ownerName } = useOwnerDirectory();
   const { requestId } = useParams({ from: routes.operatorRequest });
   const request = useOperatorRequestQuery(requestId);
-  useBreadcrumbLabel(request.data?.owner_name);
+  const title =
+    request.data?.owner_name ??
+    (request.isPending
+      ? undefined
+      : formatMessage({ id: "page.operatorRequest.fallbackTitle", defaultMessage: "Operator request" }));
+  useBreadcrumbLabel(title);
   if (isNotFoundError(request.error)) {
     throw notFound();
   }
-  const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
+  const [deciding, setDeciding] = useState<OperatorRequestDeciding | null>(null);
 
   const row = request.data;
   return (
     <>
       <div className={pageHeadingClass}>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-caption-1-regular text-text-secondary">
-            <Link to={routes.operatorRequests} className="hover:text-text-primary">
-              {formatMessage({ id: "page.operatorRequest.breadcrumb", defaultMessage: "Operator requests" })}
-            </Link>
-          </p>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
-              {row?.owner_name ??
-                formatMessage({ id: "page.operatorRequest.fallbackTitle", defaultMessage: "Operator request" })}
-            </h1>
-            {row ? <OperatorRequestStatusChip status={row.status} /> : null}
-          </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
+            {title ?? <SkeletonText className="w-48" />}
+          </h1>
+          {row ? <OperatorRequestStatusLabel status={row.status} /> : null}
         </div>
         {row?.status === OperatorRequestStatus.Pending ? (
-          <div className="flex gap-2">
+          <div className={pageActionClass}>
             <Button
               type="button"
-              size="small"
+              size="xs"
               variant="secondary"
-              onClick={() => setDecision(OperatorRequestDecision.Reject)}
+              onClick={() => setDeciding({ request: row, decision: OperatorRequestDecision.Reject })}
             >
               {formatMessage({ id: "page.operatorRequest.reject", defaultMessage: "Reject" })}
             </Button>
-            <Button type="button" size="small" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
+            <Button
+              type="button"
+              size="xs"
+              onClick={() => setDeciding({ request: row, decision: OperatorRequestDecision.Approve })}
+            >
               {formatMessage({ id: "page.operatorRequest.approve", defaultMessage: "Approve" })}
             </Button>
           </div>
@@ -123,11 +127,9 @@ export function OperatorRequestPage(): ReactElement {
           ) : null}
         </FramePanel>
       </Frame>
-      <DecideOperatorRequestDialog
-        request={decision && row ? row : null}
-        decision={decision ?? OperatorRequestDecision.Approve}
-        onClose={() => setDecision(null)}
-      />
+      <DialogPresence>
+        {deciding ? <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

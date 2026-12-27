@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement, ReactNode } from "react";
 
@@ -14,7 +14,8 @@ export function PanelFrame({
 }: {
   /** Anchor for links that scroll to the plate. */
   id?: string;
-  title: ReactNode;
+  /** Left out when a section heading above the plate already names it: the plate is then only its content. */
+  title?: ReactNode;
   description?: ReactNode;
   /** Controls on the right of the title row, e.g. a view toggle or full screen. */
   action?: ReactNode;
@@ -25,18 +26,18 @@ export function PanelFrame({
 }): ReactElement {
   return (
     <Frame id={id} className={cx("min-w-0 shadow-card", className)}>
-      <FrameHeader>
-        {/* Title and action share one centre line; a description runs under the title. */}
-        <div className="grid gap-x-3 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-          <FrameTitle>{title}</FrameTitle>
-          {description ? <FrameDescription className="sm:col-start-1">{description}</FrameDescription> : null}
-          {action ? (
-            <div className="mt-2 flex shrink-0 flex-wrap gap-2 sm:col-start-2 sm:row-start-1 sm:mt-0 sm:justify-end">
-              {action}
+      {title ? (
+        <FrameHeader>
+          {/* Title and description are one block, so a taller action can't push them apart. */}
+          <div className="grid gap-3 @sm:grid-cols-[minmax(0,1fr)_auto] @sm:items-center">
+            <div className="min-w-0">
+              <FrameTitle>{title}</FrameTitle>
+              {description ? <FrameDescription>{description}</FrameDescription> : null}
             </div>
-          ) : null}
-        </div>
-      </FrameHeader>
+            {action ? <div className="flex shrink-0 flex-wrap gap-2 @sm:justify-end">{action}</div> : null}
+          </div>
+        </FrameHeader>
+      ) : null}
       <FramePanel className={flush ? "flex min-h-0 flex-1 flex-col p-0" : undefined}>{children}</FramePanel>
     </Frame>
   );

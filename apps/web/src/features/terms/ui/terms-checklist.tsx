@@ -1,11 +1,11 @@
 import type { Terms } from "@mtt/contracts";
 import type { TermsKind } from "@mtt/domain/terms/Terms";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
+import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { splitLinks } from "@/lib/text-links";
+import { FormCheckbox } from "@/components/form/form-checkbox";
+import { splitLinks } from "@/features/terms/text-links";
 import { routes } from "@/router";
 
 export type TermsChecklistProps = {
@@ -18,23 +18,21 @@ export type TermsChecklistProps = {
   idPrefix: string;
 };
 
-const linkClass = "underline underline-offset-2 text-accent-600";
+const linkClass = "underline underline-offset-2 text-text-primary";
 
-/** The statements the API served, one checkbox each, and its footnote. */
 export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: TermsChecklistProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <div className="flex flex-col gap-4">
       <FieldGroup>
         {terms.statements.map((statement) => (
-          <Field key={statement.id} orientation="horizontal">
-            <Checkbox
-              id={`${idPrefix}-${statement.id}`}
-              checked={accepted.has(statement.id)}
-              onCheckedChange={(checked) => onToggle(statement.id, checked)}
-            />
-            <FieldLabel htmlFor={`${idPrefix}-${statement.id}`} className="text-body-regular text-text-primary">
-              {/* One inline run: the label is a flex row, and bare text beside a link would split into columns. */}
+          <FormCheckbox
+            key={statement.id}
+            id={`${idPrefix}-${statement.id}`}
+            checked={accepted.has(statement.id)}
+            onCheckedChange={(checked) => onToggle(statement.id, checked)}
+            label={
+              // One inline run: the label is a flex row, and bare text beside a link would split into columns.
               <span>
                 {splitLinks(statement.text).map((segment, index) =>
                   segment.href ? (
@@ -53,8 +51,8 @@ export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: Te
                   ),
                 )}
               </span>
-            </FieldLabel>
-          </Field>
+            }
+          />
         ))}
       </FieldGroup>
       <p className="text-caption-1-regular text-text-tertiary">

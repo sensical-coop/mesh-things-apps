@@ -1,5 +1,4 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ShareDonut } from "@/components/charts/share-donut";
@@ -7,17 +6,16 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { usePortName } from "@/features/mesh-network/use-port-name";
-import { readingsRepository } from "@/features/readings/repository";
 import { parseWindowMs } from "@/lib/time";
-import { useStatsRange } from "./stats-range-bar";
+import { useDeviceTrafficQuery } from "../queries";
+import { usePortName } from "../use-port-name";
+import { useStatsRange } from "../use-stats-range";
 
-/** What a device transmitted over the range: packets over time beside their kinds. */
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();
   const portName = usePortName();
   const [range] = useStatsRange();
-  const traffic = useQuery(readingsRepository.deviceTraffic(device.uuid, { range }));
+  const traffic = useDeviceTrafficQuery(device, range);
   const data = traffic.data;
 
   if (!data || data.packets === 0) {
@@ -79,8 +77,11 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     .filter(Boolean)
     .join(" ");
   return (
-    <div className="grid gap-3 lg:grid-cols-3">
-      <PanelFrame className="lg:col-span-2" title={chartTitle} description={description}>
+    <div
+      className="grid gap-3 transition-opacity aria-busy:opacity-60 @4xl/page:grid-cols-3"
+      aria-busy={traffic.isPlaceholderData}
+    >
+      <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
           <SeriesPlot
             points={data.points}

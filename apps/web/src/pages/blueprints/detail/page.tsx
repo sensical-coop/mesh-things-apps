@@ -1,25 +1,28 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import { RiDeleteBinLine } from "@remixicon/react";
-import { Link, notFound, useNavigate, useParams } from "@tanstack/react-router";
+import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
+import { RiDeleteBinLine, RiSettings3Line } from "@remixicon/react";
+import { notFound, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { SettingsButton } from "@/components/settings-button";
+import { AccessLabel } from "@/components/access-label";
+import { DialogPresence } from "@/components/dialog-presence";
+import { RowMenu } from "@/components/row-menu";
 import { SkeletonRows } from "@/components/skeleton-rows";
+import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { canEditBlueprint } from "@/features/blueprint/model";
+import { canEditBlueprint, newestFirst } from "@/features/blueprint/model";
 import { useBlueprintQuery, useBlueprintVersionsQuery } from "@/features/blueprint/queries";
-import { BlueprintAccessChip } from "@/features/blueprint/ui/blueprint-access-chip";
 import { BlueprintDetailsDialog } from "@/features/blueprint/ui/blueprint-details-dialog";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { DeleteBlueprintDialog } from "@/features/blueprint/ui/delete-blueprint-dialog";
 import { VersionSummary } from "@/features/blueprint/ui/version-summary";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
-import { pageHeadingClass } from "@/lib/page-heading";
+import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
 import { routes } from "@/router";
 
 /** One blueprint and its versions, newest first. Versions are immutable: changing steps adds one. */
@@ -28,9 +31,14 @@ export function BlueprintPage(): ReactElement {
   const { formatWhen } = useFormatters();
   const navigate = useNavigate();
   const { blueprintId } = useParams({ from: routes.blueprint });
-  const { me, meId, ownerName } = useOwnerDirectory();
+  const { me, ownerName } = useOwnerDirectory();
   const blueprint = useBlueprintQuery(blueprintId);
-  useBreadcrumbLabel(blueprint.data?.name);
+  const title =
+    blueprint.data?.name ??
+    (blueprint.isPending
+      ? undefined
+      : formatMessage({ id: "page.blueprint.fallbackTitle", defaultMessage: "Blueprint" }));
+  useBreadcrumbLabel(title);
   if (isNotFoundError(blueprint.error)) {
     throw notFound();
   }
@@ -39,45 +47,33 @@ export function BlueprintPage(): ReactElement {
   const [addingVersion, setAddingVersion] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const row = blueprint.data;
-  const editable = row && me ? canEditBlueprint(me, row) : false;
-  const newestFirst = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
+  const editable = row !== undefined && canEditBlueprint(me, row);
+  const newest = newestFirst(versions.data ?? []);
 
   return (
     <>
       <div className={pageHeadingClass}>
-        <div className="flex min-w-0 flex-col gap-1">
-          <p className="text-caption-1-regular text-text-secondary">
-            <Link to={routes.blueprints} className="hover:text-text-primary">
-              {formatMessage({ id: "page.blueprint.breadcrumb", defaultMessage: "Blueprints" })}
-            </Link>
-          </p>
-          <div className="flex min-w-0 flex-wrap items-center gap-2">
-            <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
-              {row?.name ?? formatMessage({ id: "page.blueprint.fallbackTitle", defaultMessage: "Blueprint" })}
-            </h1>
-            {row ? <BlueprintAccessChip blueprint={row} /> : null}
-          </div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 text-title-2-semibold wrap-break-word text-text-primary">
+            {title ?? <SkeletonText className="w-48" />}
+          </h1>
+          {row ? <AccessLabel isPublic={row.is_public} /> : null}
         </div>
         {row && editable ? (
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" size="small" onClick={() => setAddingVersion(true)}>
+          <div className={pageActionClass}>
+            <Button type="button" size="xs" onClick={() => setAddingVersion(true)}>
               {formatMessage({ id: "page.blueprint.newVersion", defaultMessage: "New version" })}
             </Button>
-            <SettingsButton
-              size="small"
-              label={formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
-              onClick={() => setEditing(true)}
-            />
-            <Button
-              type="button"
-              size="small"
-              variant="danger"
-              iconOnly
-              leadingIcon={RiDeleteBinLine}
-              aria-label={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
-              title={formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
-              onClick={() => setDeleting(true)}
-            />
+            <RowMenu name={row.name}>
+              <DropdownMenuItem onClick={() => setEditing(true)}>
+                <RiSettings3Line aria-hidden />
+                {formatMessage({ id: "page.blueprint.edit", defaultMessage: "Edit blueprint" })}
+              </DropdownMenuItem>
+              <DropdownMenuItem variant="destructive" onClick={() => setDeleting(true)}>
+                <RiDeleteBinLine aria-hidden />
+                {formatMessage({ id: "page.blueprint.delete", defaultMessage: "Delete blueprint" })}
+              </DropdownMenuItem>
+            </RowMenu>
           </div>
         ) : null}
       </div>
@@ -89,12 +85,17 @@ export function BlueprintPage(): ReactElement {
           })}
         </StatusCopy>
       ) : null}
+      {blueprint.isPending ? (
+        <p className="mb-6 max-w-prose text-body-regular">
+          <SkeletonText className="w-2/3" />
+        </p>
+      ) : null}
       {row ? (
         <p className="mb-6 max-w-prose text-body-regular text-text-secondary">
           {row.description ? `${row.description} ` : ""}
           {row.owner_id === null
             ? formatMessage({ id: "page.blueprint.ownerGone", defaultMessage: "Its owner deleted their account." })
-            : row.owner_id === meId
+            : row.owner_id === me?.id
               ? null
               : formatMessage(
                   { id: "page.blueprint.ownedBy", defaultMessage: "By {owner}." },
@@ -110,7 +111,7 @@ export function BlueprintPage(): ReactElement {
             </FramePanel>
           </Frame>
         ) : null}
-        {newestFirst.map((version, index) => (
+        {newest.map((version, index) => (
           <Frame key={version.number} className="shadow-card">
             <FrameHeader>
               <FrameTitle>
@@ -141,13 +142,21 @@ export function BlueprintPage(): ReactElement {
           </Frame>
         ))}
       </div>
-      <BlueprintDetailsDialog blueprint={editing && row ? row : null} onClose={() => setEditing(false)} />
-      {addingVersion && row ? <BlueprintDialog blueprint={row} onClose={() => setAddingVersion(false)} /> : null}
-      <DeleteBlueprintDialog
-        blueprint={deleting && row ? row : null}
-        onClose={() => setDeleting(false)}
-        onDeleted={() => navigate({ to: routes.blueprints })}
-      />
+      <DialogPresence>
+        {editing && row ? <BlueprintDetailsDialog blueprint={row} onClose={() => setEditing(false)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {addingVersion && row ? <BlueprintDialog blueprint={row} onClose={() => setAddingVersion(false)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {deleting && row ? (
+          <DeleteBlueprintDialog
+            blueprint={row}
+            onClose={() => setDeleting(false)}
+            onDeleted={() => navigate({ to: routes.blueprints })}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

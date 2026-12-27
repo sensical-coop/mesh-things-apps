@@ -43,15 +43,10 @@ test("each web route folder pairs route.ts with page.tsx", () => {
   assert.deepEqual(unpaired, []);
 });
 
-// Pages that predate this check. Remove a path once a test renders it; never add one.
-const untestedConsolePages = ["/console/devices", "/console/alarms", "/console/operator-requests/$requestId"];
-
 test("every console page is rendered by a web test", () => {
-  const paths = [
-    ...read("apps/web/src/router/router.ts")
-      .split("consoleChild")[0]
-      .matchAll(/:\s*"(\/console\/[^"]+)"/g),
-  ].map((match) => match[1]);
+  const paths = [...read("apps/web/src/router/router.ts").matchAll(/:\s*"(\/console\/[^"]+)"/g)].map(
+    (match) => match[1],
+  );
   const rendered = find(/^apps\/web\/test\/.*\.test\.tsx$/).flatMap((file) =>
     [...read(file).matchAll(/renderApp\(\s*[`"]([^`"?]+)/g)].map((match) => match[1]),
   );
@@ -59,7 +54,7 @@ test("every console page is rendered by a web test", () => {
     const pattern = new RegExp(`^${path.replaceAll(/\$\w+/g, "[^/]+")}$`);
     return !rendered.some((url) => pattern.test(url));
   });
-  assert.deepEqual(untested, untestedConsolePages);
+  assert.deepEqual(untested, []);
 });
 
 for (const app of ["web", "docs"]) {

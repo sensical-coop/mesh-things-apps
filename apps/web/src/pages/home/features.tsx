@@ -1,10 +1,10 @@
-import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
+import { LANDING_SECTIONS } from "@/lib/site";
+import { LandingCard } from "./card";
 import { LandingPacketFeed } from "./packet-feed";
-import { LandingReveal } from "./reveal";
 import { richTextValues } from "./rich-text";
+import { LandingSection } from "./section";
 
 const gateways = [
   {
@@ -13,7 +13,6 @@ const gateways = [
     nameDefault: "Barcelona gateway",
     stateId: "page.home.features.gateways.allowed",
     stateDefault: "Allowed",
-    color: "lime",
   },
   {
     id: "madrid",
@@ -21,7 +20,6 @@ const gateways = [
     nameDefault: "Madrid gateway",
     stateId: "page.home.features.gateways.allowed",
     stateDefault: "Allowed",
-    color: "lime",
   },
   {
     id: "valencia",
@@ -29,7 +27,6 @@ const gateways = [
     nameDefault: "Valencia node",
     stateId: "page.home.features.gateways.node",
     stateDefault: "Node",
-    color: "soft",
   },
   {
     id: "fieldKit",
@@ -37,7 +34,6 @@ const gateways = [
     nameDefault: "Field kit",
     stateId: "page.home.features.gateways.blocked",
     stateDefault: "Blocked",
-    color: "rose",
   },
 ] as const;
 
@@ -46,100 +42,74 @@ const bars = [40, 55, 48, 62, 70, 64, 80, 72, 68, 74, 90, 84] as const;
 export function LandingFeatures(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section id="features" className="scroll-mt-24">
-      <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
-          <FormattedMessage
-            id="page.home.features.heading"
-            defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
-            values={richTextValues}
-          />
-        </h2>
-      </LandingReveal>
-      <LandingReveal className="mt-12 sm:mt-16">
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          <li>
-            <Frame className="h-full shadow-card">
-              <FrameHeader>
-                <FrameTitle>
-                  {formatMessage({ id: "page.home.features.inventory.title", defaultMessage: "Real-time inventory" })}
-                </FrameTitle>
-                <FrameDescription>
-                  {formatMessage({
-                    id: "page.home.features.inventory.description",
-                    defaultMessage: "Verify that your devices are working properly.",
-                  })}
-                </FrameDescription>
-              </FrameHeader>
-              <FramePanel className="h-44 overflow-hidden mask-b-from-72% p-0">
-                <LandingPacketFeed />
-              </FramePanel>
-            </Frame>
-          </li>
-          <li>
-            <Frame className="h-full shadow-card">
-              <FrameHeader>
-                <FrameTitle>
-                  {formatMessage({ id: "page.home.features.gateways.title", defaultMessage: "Control your data" })}
-                </FrameTitle>
-                <FrameDescription>
-                  {formatMessage({
-                    id: "page.home.features.gateways.description",
-                    defaultMessage: "Add uplinks and control what gets stored.",
-                  })}
-                </FrameDescription>
-              </FrameHeader>
-              <FramePanel className="flex h-44 flex-col justify-center p-0">
-                <ul className="flex flex-col" aria-hidden>
-                  {gateways.map((row) => (
-                    <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
-                      <span className="min-w-0 truncate text-body-medium text-text-primary">
-                        {formatMessage({ id: row.nameId, defaultMessage: row.nameDefault })}
-                      </span>
-                      <Chip variant="caption" color={row.color} className="rounded-full">
-                        {formatMessage({ id: row.stateId, defaultMessage: row.stateDefault })}
-                      </Chip>
-                    </li>
-                  ))}
-                </ul>
-              </FramePanel>
-            </Frame>
-          </li>
-          <li>
-            <Frame className="h-full shadow-card">
-              <FrameHeader>
-                <FrameTitle>
-                  {formatMessage({ id: "page.home.features.channels.title", defaultMessage: "Channels and charts" })}
-                </FrameTitle>
-                <FrameDescription>
-                  {formatMessage({
-                    id: "page.home.features.channels.description",
-                    defaultMessage: "Charts per channel, at resolutions from 1 minute to 1 day.",
-                  })}
-                </FrameDescription>
-              </FrameHeader>
-              <FramePanel className="flex h-44 flex-col justify-end gap-3">
-                <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
-                <p className="text-caption-1-regular text-text-tertiary">
-                  {formatMessage({
-                    id: "page.home.features.channels.sample",
-                    defaultMessage: "temperature · last 24 hours · avg",
-                  })}
-                </p>
-                <div className="flex h-16 items-end gap-1" aria-hidden>
-                  {bars.map((h, i) => (
-                    <span
-                      key={`${h}-${i}`}
-                      className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
-                      style={{ "--fill": `${h}%` }}
-                    />
-                  ))}
-                </div>
-              </FramePanel>
-            </Frame>
-          </li>
-        </ul>
-      </LandingReveal>
-    </section>
+    <LandingSection
+      id={LANDING_SECTIONS.features}
+      heading={
+        <FormattedMessage
+          id="page.home.features.heading"
+          defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
+          values={richTextValues}
+        />
+      }
+    >
+      <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        <LandingCard
+          title={formatMessage({ id: "page.home.features.inventory.title", defaultMessage: "Real-time inventory" })}
+          description={formatMessage({
+            id: "page.home.features.inventory.description",
+            defaultMessage: "Verify that your devices are working properly.",
+          })}
+          panelClass="h-44 overflow-hidden mask-b-from-72% p-0"
+        >
+          <LandingPacketFeed />
+        </LandingCard>
+        <LandingCard
+          title={formatMessage({ id: "page.home.features.gateways.title", defaultMessage: "Control your data" })}
+          description={formatMessage({
+            id: "page.home.features.gateways.description",
+            defaultMessage: "Add uplinks and control what gets stored.",
+          })}
+          panelClass="flex h-44 flex-col justify-center p-0"
+        >
+          <ul className="flex flex-col" aria-hidden>
+            {gateways.map((row) => (
+              <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
+                <span className="min-w-0 truncate text-body-medium text-text-primary">
+                  {formatMessage({ id: row.nameId, defaultMessage: row.nameDefault })}
+                </span>
+                <span className="shrink-0 text-body-regular text-text-secondary">
+                  {formatMessage({ id: row.stateId, defaultMessage: row.stateDefault })}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </LandingCard>
+        <LandingCard
+          title={formatMessage({ id: "page.home.features.channels.title", defaultMessage: "Channels and charts" })}
+          description={formatMessage({
+            id: "page.home.features.channels.description",
+            defaultMessage: "Charts per channel, at resolutions from 1 minute to 1 day.",
+          })}
+          panelClass="flex h-44 flex-col justify-end gap-3"
+        >
+          <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
+          <p className="text-caption-1-regular text-text-tertiary">
+            {formatMessage({
+              id: "page.home.features.channels.sample",
+              defaultMessage: "temperature · last 24 hours · avg",
+            })}
+          </p>
+          <div className="flex h-16 items-end gap-1" aria-hidden>
+            {bars.map((h, i) => (
+              <span
+                key={`${h}-${i}`}
+                className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
+                style={{ "--fill": `${h}%` }}
+              />
+            ))}
+          </div>
+        </LandingCard>
+      </ul>
+    </LandingSection>
   );
 }

@@ -6,30 +6,20 @@ import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { deviceRepository } from "@/features/device/repository";
 import { NodeIdField } from "@/features/device/ui/node-id-field";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function RegisterDeviceDialog({
-  meshId,
-  open,
-  onClose,
-}: {
-  meshId: string;
-  open: boolean;
-  onClose: () => void;
-}): ReactElement {
+export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...deviceRepository.create(),
-    onSuccess: () => {
-      onClose();
-    },
+    onSuccess: onClose,
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
@@ -64,7 +54,6 @@ export function RegisterDeviceDialog({
 
   return (
     <Modal
-      open={open}
       title={formatMessage({
         id: "page.meshes.detail.registerGatewayDialog.title",
         defaultMessage: "Register gateway",
@@ -87,19 +76,21 @@ export function RegisterDeviceDialog({
           <NodeIdField id="device-node" name="node_id" error={errors.node_id} />
         </FieldGroup>
         {create.error ? (
-          <StatusCopy>
-            {formatMessage({
-              id: "page.meshes.detail.registerGatewayDialog.error",
-              defaultMessage: "Registration failed. Check node ID and try again.",
-            })}
-            {formLevelMessage(create.error) ? ` ${formLevelMessage(create.error)}` : ""}
-          </StatusCopy>
+          <ErrorCopy>
+            {withReason(
+              formatMessage({
+                id: "page.meshes.detail.registerGatewayDialog.error",
+                defaultMessage: "Registration failed. Check node ID and try again.",
+              }),
+              create.error,
+            )}
+          </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="small" onClick={onClose}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "page.meshes.detail.registerGatewayDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="small" disabled={create.isPending}>
+          <Button type="submit" size="xs" disabled={create.isPending}>
             {create.isPending
               ? formatMessage({
                   id: "page.meshes.detail.registerGatewayDialog.registering",

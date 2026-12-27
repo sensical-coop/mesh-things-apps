@@ -6,7 +6,7 @@
 [![PR checks](https://img.shields.io/github/actions/workflow/status/sensical-coop/mesh-things-apps/pr-checks.yml?label=checks&logo=github)](https://github.com/sensical-coop/mesh-things-apps/actions/workflows/pr-checks.yml)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 ![Node](https://img.shields.io/badge/node-%3E%3D22-339933?logo=node.js&logoColor=white)
-![pnpm](https://img.shields.io/badge/pnpm-10.6.1-F69220?logo=pnpm&logoColor=white)
+![pnpm](https://img.shields.io/badge/pnpm-12.30.1-F69220?logo=pnpm&logoColor=white)
 
 </div>
 
@@ -67,10 +67,11 @@ it later needs a restart of `pnpm dev` (or a rebuild, for Docker).
 pnpm dev:remote
 ```
 
-Runs web and docs in Vite mode `remote`, so each app also reads its `.env.remote`.
-`apps/web/.env.remote` points the web app at https://api.sensical.es through a
-`/remote-api` proxy on the dev server: the deployed API neither allows `localhost` in CORS
-nor sends its cookies to it. Personal overrides go in `.env.remote.local` (gitignored).
+Runs web in Vite mode `remote`, so it also reads its `.env.remote`; docs runs as usual.
+`apps/web/.env.remote` points the web app at the staging API (`API_PROXY_TARGET`) through a
+`/remote-api` proxy on the dev server: the staging API neither allows `localhost` in CORS
+nor sends its cookies to it. The proxy sends `API_PROXY_ORIGIN`, a web origin that API trusts:
+change both when pointing at another API. Personal overrides go in `.env.remote.local` (gitignored).
 
 ### Running via Docker locally
 
@@ -103,7 +104,7 @@ else) locally. `web` itself only publishes to `127.0.0.1`, on the port set in
 | Command                  | What it does                                                                           |
 | ------------------------ | -------------------------------------------------------------------------------------- |
 | `pnpm dev`               | Web app and docs site                                                                  |
-| `pnpm dev:remote`        | Same, against the deployed API (see [Remote API](#remote-api))                         |
+| `pnpm dev:remote`        | Same, against the staging API (see [Remote API](#remote-api))                          |
 | `pnpm build`             | Build every app and package                                                            |
 | `pnpm typecheck`         | Type-check the workspace                                                               |
 | `pnpm lint`              | Stylelint, oxfmt check, oxlint and dead code (Knip)                                    |

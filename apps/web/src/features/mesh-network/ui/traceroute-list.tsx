@@ -1,9 +1,10 @@
 import type { Traceroute } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useFormatters } from "@/hooks/use-formatters";
-import { snrGrade, weakestHop } from "../model";
+import { RelativeTime } from "@/components/relative-time";
+import { snrGrade, tracerouteRelays, weakestHop } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 import { RouteStrip } from "./route-strip";
 import { SelectableRow } from "./selectable-row";
 
@@ -15,20 +16,18 @@ export function TracerouteList({
   selected,
   onSelect,
   nodeName,
-  snr,
 }: {
   traceroutes: Array<Traceroute>;
   selected: number | null;
   onSelect: (id: number) => void;
   nodeName: (node: number) => string;
-  snr: (value: number) => string;
 }): ReactElement {
-  const { formatMessage, formatNumber, formatList } = useIntl();
-  const { formatWhen, toRelative } = useFormatters();
+  const { formatMessage, formatList } = useIntl();
+  const radio = useRadioFormat();
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {traceroutes.map((t) => {
-        const relays = t.towards.slice(1, t.complete ? -1 : undefined).filter((node) => node !== t.target);
+        const relays = tracerouteRelays(t);
         const active = selected === t.id;
         const weakest = weakestHop(t);
         const shown = relays.slice(0, NAMED_RELAYS).map(nodeName);
@@ -53,16 +52,7 @@ export function TracerouteList({
             )
           : null;
         const route = t.complete
-          ? [
-              formatMessage(
-                {
-                  id: "page.meshes.detail.network.traceroutes.hops",
-                  defaultMessage: "{count, plural, =0 {Direct} one {# hop} other {# hops}}",
-                },
-                { count: relays.length },
-              ),
-              via,
-            ]
+          ? [radio.hops(relays.length), via]
           : [
               formatMessage({ id: "page.meshes.detail.network.traceroutes.noReply", defaultMessage: "No reply heard" }),
               relays.length
@@ -81,13 +71,7 @@ export function TracerouteList({
               <span className="min-w-0 truncate text-body-2-medium text-text-primary">
                 {nodeName(t.origin)} → {nodeName(t.target)}
               </span>
-              <time
-                dateTime={t.heard_at}
-                title={formatWhen(t.heard_at)}
-                className="shrink-0 text-caption-1-regular text-text-tertiary tabular-nums"
-              >
-                {toRelative(t.heard_at) ?? formatWhen(t.heard_at)}
-              </time>
+              <RelativeTime iso={t.heard_at} className="shrink-0 text-caption-1-regular text-text-tertiary" />
             </span>
             <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <RouteStrip
@@ -98,23 +82,13 @@ export function TracerouteList({
                 nodeName={nodeName}
               />
               <span className="text-caption-1-regular text-text-secondary">
-                {[
-                  ...route,
-                  t.distance_km != null
-                    ? formatMessage(
-                        { id: "page.meshes.detail.network.traceroutes.distance", defaultMessage: "{km} km" },
-                        { km: formatNumber(t.distance_km, { maximumFractionDigits: 1 }) },
-                      )
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {[...route, t.distance_km != null ? radio.km(t.distance_km) : null].filter(Boolean).join(" · ")}
               </span>
             </span>
             {weakest ? (
               <span
                 className="text-caption-1-regular text-text-tertiary"
-                title={t.snr_towards.map((value) => (value == null ? "–" : snr(value))).join(" / ")}
+                title={t.snr_towards.map((value) => (value == null ? "–" : radio.decimal(value))).join(" / ")}
               >
                 {formatMessage(
                   {
@@ -124,7 +98,7 @@ export function TracerouteList({
                   {
                     from: nodeName(weakest.from),
                     to: nodeName(weakest.to),
-                    snr: snr(weakest.snr),
+                    snr: radio.decimal(weakest.snr),
                     quality: formatMessage(
                       {
                         id: "page.meshes.detail.network.traceroutes.grade",

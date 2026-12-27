@@ -1,15 +1,11 @@
-import type { ArchiveCredentials, ArchivePartition, DeviceRead } from "@mtt/contracts";
+import type { ArchiveCredentials, ArchivePartition, DeviceRead, Mesh } from "@mtt/contracts";
 import { canReadArchive } from "@mtt/domain/authz/authz";
+import { shellQuote } from "@/lib/shell";
+import type { Caller } from "../auth/principal.ts";
 import { principalOf } from "../auth/principal.ts";
 
-type Me = Parameters<typeof principalOf>[0];
-
-/** Unknown while `me` loads. */
-export function canUseArchive(me: Me | undefined, meshOwnerId: string | undefined): boolean {
-  if (!me || !meshOwnerId) {
-    return false;
-  }
-  return canReadArchive(principalOf(me), { ownerId: meshOwnerId });
+export function canUseArchive(me: Caller | undefined, meshOwnerId: string | undefined): boolean {
+  return meshOwnerId !== undefined && canReadArchive(principalOf(me), { ownerId: meshOwnerId });
 }
 
 /**
@@ -18,20 +14,34 @@ export function canUseArchive(me: Me | undefined, meshOwnerId: string | undefine
  */
 export function canArchiveDevice(
   device: Pick<DeviceRead, "archive_enabled">,
-  me: Me | undefined,
+  me: Caller | undefined,
   meshOwnerId: string | undefined,
 ): boolean {
   return device.archive_enabled !== undefined && canUseArchive(me, meshOwnerId);
 }
 
 export type MeshArchiveState = {
-  /** Devices whose setting the API sent, so it can be changed from here. */
   devices: number;
   archived: number;
 };
 
-/** How many of a mesh's devices are stored, out of those whose setting is known. */
-export function meshArchiveState(devices: ReadonlyArray<Pick<DeviceRead, "archive_enabled">>): MeshArchiveState {
+/**
+ * How many of a mesh's devices are stored. Null where the API leaves the count out,
+ * which it does for everyone but the mesh's owner and superusers.
+ */
+export function meshArchiveState(mesh: Pick<Mesh, "device_count" | "archived_device_count">): MeshArchiveState | null {
+  return mesh.archived_device_count === undefined
+    ? null
+    : { devices: mesh.device_count, archived: mesh.archived_device_count };
+}
+
+/** A device counts as a mesh of one. */
+export function deviceArchiveState(device: Pick<DeviceRead, "archive_enabled">): MeshArchiveState {
+  return { devices: 1, archived: device.archive_enabled ? 1 : 0 };
+}
+
+/** The same counts from loaded devices, out of those whose setting the API sent. */
+export function devicesArchiveState(devices: ReadonlyArray<Pick<DeviceRead, "archive_enabled">>): MeshArchiveState {
   const known = devices.filter((device) => device.archive_enabled !== undefined);
   return { devices: known.length, archived: known.filter((device) => device.archive_enabled === true).length };
 }
@@ -52,8 +62,12 @@ export type ArchiveSummary = {
   last: string | null;
 };
 
+export function hourLabel(hour: number): string {
+  return `${String(hour).padStart(2, "0")}:00`;
+}
+
 export function partitionLabel(partition: Pick<ArchivePartition, "dt" | "hour">): string {
-  return `${partition.dt} ${String(partition.hour).padStart(2, "0")}:00`;
+  return `${partition.dt} ${hourLabel(partition.hour)}`;
 }
 
 /** The manifest lists partitions oldest first. */
@@ -81,8 +95,14 @@ function sqlString(value: string): string {
   return `'${value.replaceAll("'", "''")}'`;
 }
 
-function shellString(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
+/** The four values both commands need, as angle-bracket placeholders before the credentials are issued. */
+function credentialFields(credentials: ArchiveCredentials | null) {
+  return {
+    access_key_id: credentials?.access_key_id ?? "<access_key_id>",
+    secret_access_key: credentials?.secret_access_key ?? "<secret_access_key>",
+    session_token: credentials?.session_token ?? "<session_token>",
+    region: credentials?.region ?? "<region>",
+  };
 }
 
 export type ArchiveDay = {
@@ -115,12 +135,13 @@ export function groupByDay(partitions: ReadonlyArray<ArchivePartition>): Array<A
 
 /** The S3 settings DuckDB needs, from what the credentials route returns. */
 function duckdbSecret(credentials: ArchiveCredentials | null): string {
+  const { access_key_id, secret_access_key, session_token, region } = credentialFields(credentials);
   const lines = [
     "TYPE s3",
-    `KEY_ID ${sqlString(credentials?.access_key_id ?? "<access_key_id>")}`,
-    `SECRET ${sqlString(credentials?.secret_access_key ?? "<secret_access_key>")}`,
-    `SESSION_TOKEN ${sqlString(credentials?.session_token ?? "<session_token>")}`,
-    `REGION ${sqlString(credentials?.region ?? "<region>")}`,
+    `KEY_ID ${sqlString(access_key_id)}`,
+    `SECRET ${sqlString(secret_access_key)}`,
+    `SESSION_TOKEN ${sqlString(session_token)}`,
+    `REGION ${sqlString(region)}`,
   ];
   // Null on AWS, where DuckDB finds the endpoint itself; anything else is path-style.
   if (credentials === null || credentials.endpoint) {
@@ -170,17 +191,18 @@ export function duckdbExportCommand(credentials: ArchiveCredentials | null, pref
 
 /** Every hourly file as stored, with the same `dt=/hour=` folders; run again, it fetches only what changed. */
 export function awsCliCommand(credentials: ArchiveCredentials | null, prefix: string, folder: string): string {
+  const { access_key_id, secret_access_key, session_token, region } = credentialFields(credentials);
   const env = [
-    `AWS_ACCESS_KEY_ID=${shellString(credentials?.access_key_id ?? "<access_key_id>")}`,
-    `AWS_SECRET_ACCESS_KEY=${shellString(credentials?.secret_access_key ?? "<secret_access_key>")}`,
-    `AWS_SESSION_TOKEN=${shellString(credentials?.session_token ?? "<session_token>")}`,
-    `AWS_DEFAULT_REGION=${shellString(credentials?.region ?? "<region>")}`,
+    `AWS_ACCESS_KEY_ID=${shellQuote(access_key_id)}`,
+    `AWS_SECRET_ACCESS_KEY=${shellQuote(secret_access_key)}`,
+    `AWS_SESSION_TOKEN=${shellQuote(session_token)}`,
+    `AWS_DEFAULT_REGION=${shellQuote(region)}`,
   ];
   const endpoint = credentials === null ? "<endpoint>" : credentials.endpoint;
-  const copy = `aws s3 sync ${shellString(s3Root(credentials, prefix))} ${shellString(folder)}`;
+  const copy = `aws s3 sync ${shellQuote(s3Root(credentials, prefix))} ${shellQuote(folder)}`;
   return [
     `export ${env.join(" \\\n  ")}`,
-    endpoint ? `${copy} \\\n  --endpoint-url ${shellString(endpoint)}` : copy,
+    endpoint ? `${copy} \\\n  --endpoint-url ${shellQuote(endpoint)}` : copy,
   ].join("\n");
 }
 

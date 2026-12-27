@@ -1,6 +1,9 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
+// Workers inherit it: dates and day counts must not depend on the machine running them.
+process.env.TZ = "Europe/Madrid";
+
 // Not vite.config.ts: Nitro and the dev proxies have no place in a test run.
 export default defineConfig({
   plugins: [react()],
