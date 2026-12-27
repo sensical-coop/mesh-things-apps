@@ -1,4 +1,3 @@
-import { Avatar, AvatarFallback } from "@mtt/ui/vendor/shadcn/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,6 +9,7 @@ import { RiLogoutBoxRLine, RiUserLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { OwnerAvatar } from "@/features/auth/ui/owner-avatar";
 import { useLogout } from "@/features/auth/use-logout";
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
@@ -18,11 +18,6 @@ import { SidebarLabel } from "./sidebar-label";
 
 const itemClass =
   "gap-2 px-2 py-1.5 text-body-medium hover:bg-dropdown-item-hover-background focus:bg-dropdown-item-hover-background data-highlighted:bg-dropdown-item-hover-background";
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")).toUpperCase() || "?";
-}
 
 export function ConsoleProfileMenu({ onNavigate }: { onNavigate?: () => void }): ReactElement {
   const { formatMessage } = useIntl();
@@ -41,11 +36,7 @@ export function ConsoleProfileMenu({ onNavigate }: { onNavigate?: () => void }):
           />
         }
       >
-        <Avatar className="size-8">
-          <AvatarFallback className="bg-background-tertiary-default text-caption-1-medium text-text-primary">
-            {me ? initials(name) : null}
-          </AvatarFallback>
-        </Avatar>
+        <OwnerAvatar name={name} />
         <SidebarLabel>
           <span className="truncate text-caption-1-medium text-text-primary">{name}</span>
         </SidebarLabel>
