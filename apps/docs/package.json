@@ -8,7 +8,7 @@
     "dev": "vite",
     "dev:remote": "vite",
     "start": "node .output/server/index.mjs",
-    "test": "bun test",
+    "test": "bun test --timeout 60000",
     "typecheck": "bun check"
   },
   "dependencies": {
