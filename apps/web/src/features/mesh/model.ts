@@ -84,7 +84,8 @@ export type MeshAttention = {
   longSilent: Array<DeviceRead>;
 };
 
-export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
+/** The modem preset most of the devices that report one are on, or null without a clear majority. */
+export function usualModemPreset(devices: Array<DeviceRead>): string | null {
   const presets = new Map<string, number>();
   for (const { modem_preset: preset } of devices) {
     if (preset) {
@@ -93,7 +94,11 @@ export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAtte
   }
   const ranked = [...presets].sort((a, b) => b[1] - a[1]);
   // A tie has no majority to stray from.
-  const usualPreset = ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
+  return ranked[0] && ranked[0][1] !== ranked[1]?.[1] ? ranked[0][0] : null;
+}
+
+export function meshAttention(devices: Array<DeviceRead>, now: number): MeshAttention {
+  const usualPreset = usualModemPreset(devices);
   const silent = devices
     .filter((device) => deviceState(device, now) === "silent")
     .sort((a, b) => deviceHeardAt(b) - deviceHeardAt(a));

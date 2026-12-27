@@ -4,4 +4,5 @@ export const TOP_SERIES = 5;
 export const SERIES_COLORS = ["chart-1", "chart-4", "chart-3", "chart-5", "chart-2"].map(
   (token) => `var(--color-${token})`,
 );
-export const OTHER_SERIES_COLOR = "var(--color-chart-neutral)";
+/** Not `chart-neutral`, which is too close to the background in the dark theme to see. */
+export const OTHER_SERIES_COLOR = "var(--color-neutral-500)";

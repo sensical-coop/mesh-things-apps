@@ -1,5 +1,6 @@
 import { DAY_MS } from "@mtt/domain/shared/duration";
 import { parseWindowMs } from "@/lib/time";
+import type { TimeRange } from "@/lib/time";
 
 /** A preset is named by its `start`; its label is looked up from `CHART_RANGE_PRESETS`. */
 type CustomChartRange = { kind: "custom"; label: string; start: string; stop: string; spanMs: number };
@@ -30,6 +31,13 @@ export function chartRangeQuery(range: DeviceChartRange): {
     return { start: range.start };
   }
   return { start: range.start, stop: range.stop };
+}
+
+/** What a chart of the range spans when its data arrived at `now`; days still to come are left out. */
+export function chartTimeRange(range: DeviceChartRange, now: number): TimeRange {
+  return range.kind === "preset"
+    ? [now - range.spanMs, now]
+    : [Date.parse(range.start), Math.min(Date.parse(range.stop), now)];
 }
 
 export function formatCustomRangeLabel(start: Date, end: Date, locale?: string): string {

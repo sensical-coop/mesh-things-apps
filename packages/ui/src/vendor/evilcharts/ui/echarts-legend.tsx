@@ -104,11 +104,15 @@ export function LegendOverlay({
   onHide,
   style,
 }: LegendOverlayProps) {
+  // `safe` keeps the first series reachable when the legend is wider than the chart and scrolls.
   const legendJustify =
-    align === "left" ? "justify-start" : align === "center" ? "justify-center" : "justify-end";
+    align === "left" ? "justify-start" : align === "center" ? "justify-center-safe" : "justify-end-safe";
 
   return (
-    <div style={style} className={`flex items-center gap-4 select-none ${legendJustify}`}>
+    <div
+      style={style}
+      className={`-m-2 flex scrollbar-none items-center gap-4 overflow-x-auto p-2 whitespace-nowrap select-none ${legendJustify}`}
+    >
       {seriesKeys.map((key) => {
         const item = config[key];
         const colorsCount = item ? getColorsCount(item) : 1;

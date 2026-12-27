@@ -645,6 +645,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
   expect(screen.getByText("1.5×")).toBeTruthy();
   expect(await screen.findByText("Heard by 1 node")).toBeTruthy();
   expect(await screen.findByText("Good, with Roof gateway")).toBeTruthy();
+  expect(screen.getByText("No gateway heard this device directly in this range.")).toBeTruthy();
   expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
   // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
   expect(screen.queryByText("Furthest neighbour")).toBeNull();

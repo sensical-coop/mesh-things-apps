@@ -60,20 +60,20 @@ export function toRelative(iso: string, locale?: string): string | null {
   return unit ? rtf.format(-elapsed[`${unit}s`], unit) : rtf.format(0, "second");
 }
 
-/** An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it. */
+/**
+ * An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it.
+ * Past a day, midnight is the day itself, so it goes without its time.
+ */
 export function formatAxisTime(iso: string, spanMs: number, locale?: string): string {
+  const zoned = toZoned(iso);
+  const midnight = zoned?.hour === 0 && zoned.minute === 0;
   const opts: Intl.DateTimeFormatOptions =
     spanMs <= DAY_MS
       ? { timeStyle: "short" }
-      : spanMs <= 31 * DAY_MS
+      : spanMs <= 31 * DAY_MS && !midnight
         ? { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
         : { month: "short", day: "numeric" };
-  return toZoned(iso)?.toLocaleString(locale, opts) ?? iso;
-}
-
-/** From the first to the last time of a chart's rows, for {@link formatAxisTime}. */
-export function timeSpanMs(rows: ReadonlyArray<{ time?: string | number }>): number {
-  return rows.length ? Date.parse(String(rows.at(-1)!.time)) - Date.parse(String(rows[0]!.time)) : 0;
+  return zoned?.toLocaleString(locale, opts) ?? iso;
 }
 
 export function formatValue(value: unknown, locale: string | undefined, labels: FormatLabels): string {
