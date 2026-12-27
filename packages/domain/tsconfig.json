@@ -1,7 +1,7 @@
 {
   "extends": "@mtt/tsconfig/base.json",
   "compilerOptions": {
-    "types": ["node"]
+    "types": ["node", "bun-types/vitest"]
   },
   "include": ["src", "tests"]
 }

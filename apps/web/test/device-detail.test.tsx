@@ -18,12 +18,12 @@ import { renderApp } from "./render.tsx";
 import { API, server, record } from "./server.ts";
 
 // jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
   const part = () => null;
   const parts = { Grid: part, XAxis: part, YAxis: part, Tooltip: part, Legend: part, Area: part, ActiveDot: part };
   return { EChartsAreaChart: Object.assign(() => null, parts) };
 });
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
   const part = () => null;
   return { EChartsPieChart: Object.assign(() => null, { Tooltip: part, Pie: part }) };
 });

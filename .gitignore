@@ -5,6 +5,7 @@ dist/
 .turbo/
 .tmp/
 *.local
+lefthook-local.yml
 .DS_Store
 .env
 /dpa/
