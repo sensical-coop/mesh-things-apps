@@ -4,7 +4,7 @@ import { RelativeTime } from "@/components/relative-time";
 import type { LinkPair } from "../model";
 import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
-import { SnrMeter } from "./snr-level";
+import { SnrMeter } from "./snr-meter";
 
 export function LinkList({
   pairs,

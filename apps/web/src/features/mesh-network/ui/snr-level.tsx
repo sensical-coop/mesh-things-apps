@@ -1,31 +1,10 @@
 import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { snrGrade, snrStrength } from "../model";
-import { SNR_FILL, SNR_TONE } from "../snr-tone";
+import { snrGrade } from "../model";
+import { SNR_TONE } from "../snr-tone";
 import { useRadioFormat } from "../use-radio-format";
-
-/** A bar from the edge of decoding to a strong signal, in the colour of its grade; an empty track with no SNR. */
-export function SnrMeter({
-  snr,
-  limit,
-  className,
-}: {
-  snr: number | null;
-  limit: number;
-  className?: string;
-}): ReactElement {
-  return (
-    <span className={cx("block overflow-hidden rounded-full bg-separator-border", className)} aria-hidden>
-      {snr == null ? null : (
-        <span
-          className={cx("block h-full w-(--fill) min-w-1 rounded-full", SNR_FILL[snrGrade(snr, limit)])}
-          style={{ "--fill": `${Math.round(snrStrength(snr, limit) * 100)}%` }}
-        />
-      )}
-    </span>
-  );
-}
+import { SnrMeter } from "./snr-meter";
 
 /** One direction of a link: how good its signal is in a word, in dB and as a bar. `label` says which direction. */
 export function SnrLevel({ label, snr, limit }: { label: string; snr: number | null; limit: number }): ReactElement {
