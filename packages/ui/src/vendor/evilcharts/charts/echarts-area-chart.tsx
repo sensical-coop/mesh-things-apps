@@ -58,6 +58,7 @@ import { useKeyboardReadout } from "@mtt/ui/vendor/evilcharts/ui/echarts-readout
 import { restingTicks } from "@mtt/ui/vendor/evilcharts/ui/echarts-axis-labels";
 import {
   nearestIndex,
+  dayTicks,
   sameData,
   travelDuration,
   viewAt,
@@ -183,7 +184,8 @@ export interface EChartsAreaChartProps<TData extends Record<string, unknown>> {
   xDataKey?: keyof TData & string; // x category key — falls back to the <XAxis> dataKey / first free column
   // Not upstream: `xDataKey` holds ISO times, drawn to scale, and a change of data moves from what is on screen
   // instead of redrawing. Not for use with <Brush>, hover highlight, hover reveal or clickable areas, which read x as an index.
-  timeAxis?: boolean;
+  // A [start, end] in epoch ms draws that whole span, widened to any data outside it, instead of only what has data.
+  timeAxis?: boolean | readonly [number, number];
   // Not upstream: names the plot for assistive technology and makes it a tab stop whose arrow keys walk its points.
   label?: string;
   className?: string; // extra classes for the chart container
@@ -815,6 +817,7 @@ type OptionBuildContext = {
   brushRange: BrushRange; // zoom window carried through rebuilds
   getHoveredKey: () => string | null; // read per tooltip render — hover never repushes the option
   times: number[] | null; // Not upstream: the instant of each row on a time axis (null = categories)
+  timeRange: [number, number]; // Not upstream: what the time axis spans at rest
   view: TimeView | null; // Not upstream: the frame being drawn while the data moves (null = at rest)
   shown: Record<string, number>; // Not upstream: how much of each series shows, 0 hidden to 1
 };
@@ -950,7 +953,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
 
   // Not upstream: the instants of the rows, to scale. Mid-move both scales are pinned to the frame's, and so are the
   // ticks, each as visible as the frame says.
-  const { times, view, rendererSize } = ctx;
+  const { times, timeRange, view, rendererSize } = ctx;
   if (!times?.length || isLoading) return { xAxis, yAxis };
   const timeAxis = { ...xAxis, type: "time", data: undefined, boundaryGap: undefined };
   if (view) {
@@ -984,7 +987,7 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
       yAxis: pinned(yAxis, view.y, view.yTicks) as YAxisOption,
     };
   }
-  const [start, end] = [times[0]!, times.at(-1)!];
+  const [start, end] = timeRange;
   // A time tick can fall anywhere, and a label past the edge would shrink the plot, so one without room for its half
   // (about 2.5px a character) is left out.
   const formatTick = (value: number, index: number) => {
@@ -993,13 +996,21 @@ function buildMainAxes(ctx: OptionBuildContext): { xAxis: XAxisOption; yAxis: YA
     const room = Math.min((value - start) * pixels + TIME_LABEL_GUTTER.left, (end - value) * pixels + TIME_LABEL_GUTTER.right);
     return room < text.length * 2.5 ? "" : text;
   };
+  const days = dayTicks(timeRange, rendererSize.width / 100);
+  const customValues = days.length ? days : undefined;
   return {
     xAxis: {
       ...timeAxis,
       min: start,
       max: end,
       splitNumber: Math.max(2, Math.round(rendererSize.width / 140)),
-      axisLabel: { ...xAxis.axisLabel, hideOverlap: true, formatter: xTickFormatter ? formatTick : undefined },
+      axisTick: { ...xAxis.axisTick, customValues },
+      axisLabel: {
+        ...xAxis.axisLabel,
+        customValues,
+        hideOverlap: true,
+        formatter: xTickFormatter ? formatTick : undefined,
+      },
     } as XAxisOption,
     yAxis,
   };
@@ -1638,6 +1649,7 @@ type LiveState = {
   categories: string[]; // x labels of the last build, for the brush label pills
   dataLength: number; // row count, for the datazoom index math
   times: number[]; // Not upstream: the instant of each row at rest; empty without a time axis
+  timeRange: [number, number]; // Not upstream: what its time axis spans
   motion: TimeMotion | null; // Not upstream: the move between the last two sets of data
   motionFrame: number; // Not upstream: its pending animation frame
   plottedTops: Record<string, number[]>; // per-series plotted line value per index, for pointer hit-testing
@@ -1723,6 +1735,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     loadingRows: null,
     categories: [],
     times: [],
+    timeRange: [0, 0],
     motion: null,
     motionFrame: 0,
     dataLength: 0,
@@ -1918,6 +1931,10 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     });
   }, [live]);
 
+  // The range as numbers: a new array with the same ends is the same axis.
+  const onTimeAxis = timeAxis !== false;
+  const [timeStart, timeEnd] = typeof timeAxis === "boolean" ? [] : timeAxis;
+
   // ── Option builder ─────────────────────────────────────────────────────────
   // Thin orchestrator over the pure builders above: snapshot the imperative
   // surface (refs, renderer size) into an OptionBuildContext, then assemble.
@@ -1928,8 +1945,14 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
 
     const categories = data.map((row) => String(row[xCategoryKey]));
     live.categories = categories;
-    const times = timeAxis && !isLoading ? categories.map((category) => Date.parse(category)) : null;
-    if (!view) live.times = times ?? [];
+    const times = onTimeAxis && !isLoading ? categories.map((category) => Date.parse(category)) : null;
+    if (!view) {
+      live.times = times ?? [];
+      live.timeRange = [
+        Math.min(timeStart ?? Infinity, live.times[0] ?? Infinity),
+        Math.max(timeEnd ?? -Infinity, live.times.at(-1) ?? -Infinity),
+      ];
+    }
 
     // buildAreaSeries fills this with each area's full per-datum points (with the
     // multi-color dot itemStyle) so the reveal hover handler slices real data.
@@ -1967,6 +1990,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       getHoveredKey: () => live.hoveredKey,
       revealSink,
       times: view?.times ?? times,
+      timeRange: live.timeRange,
       view,
       shown: view?.shown ?? shown,
     };
@@ -2069,7 +2093,9 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
     legendSlot,
     isLoading,
     loadingData,
-    timeAxis,
+    onTimeAxis,
+    timeStart,
+    timeEnd,
     showBrush,
     brushHeight,
     enableHoverHighlight,
@@ -2454,7 +2480,7 @@ export function EChartsAreaChart<TData extends Record<string, unknown>>({
       const to: TimeView = {
         rows: drawnData,
         times,
-        x: [times[0]!, times.at(-1)!],
+        x: live.timeRange,
         // @ts-expect-error getModel is private in the ECharts typings but public at runtime.
         y: chart.getModel().getComponent("yAxis", 0).axis.scale.getExtent(),
         xTicks: restingTicks(chart, "xAxis"),

@@ -7,13 +7,14 @@ import { axisReach } from "@/components/series/value-limits";
 import type { ValueLimits } from "@/components/series/value-limits";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
-import { timeSpanMs } from "@/lib/format";
+import type { TimeRange } from "@/lib/time";
 
 // A computed channel takes the purple of its "Computed" chip; the token follows the theme.
 const COMPUTED_COLOR = "var(--color-status-purple-text)";
 
 export function SeriesPlot({
   points,
+  timeRange,
   seriesLabel,
   windowMs,
   unit,
@@ -26,6 +27,8 @@ export function SeriesPlot({
   note,
 }: {
   points: Array<Point>;
+  /** What the time axis spans, however little of it has data. */
+  timeRange: TimeRange;
   seriesLabel: string;
   windowMs?: number | null;
   /** Shown after each value in the tooltip. */
@@ -73,13 +76,16 @@ export function SeriesPlot({
       className={className}
       curveType="monotone"
       animation={false}
-      timeAxis
+      timeAxis={timeRange}
       onRangeSelect={
         onZoom ? ({ startIndex, endIndex }) => onZoom(data[startIndex]!.time, data[endIndex]!.time) : undefined
       }
     >
       <EChartsAreaChart.Grid />
-      <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(data))} />
+      <EChartsAreaChart.XAxis
+        dataKey="time"
+        tickFormatter={(value) => formatAxisTime(value, timeRange[1] - timeRange[0])}
+      />
       <EChartsAreaChart.YAxis
         scale={fitY}
         min={reach.min}

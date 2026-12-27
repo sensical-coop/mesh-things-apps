@@ -18,6 +18,8 @@ test("an x-axis tick names the day once the chart spans more than one", () => {
   assert.doesNotMatch(formatAxisTime(iso, 24 * hour, "en-US"), /Nov/);
   assert.match(formatAxisTime(iso, 25 * hour, "en-US"), /Nov 1[45].*\d:\d\d/);
   assert.match(formatAxisTime(iso, 90 * 24 * hour, "en-US"), /^Nov 1[45]$/);
+  // Midnight on a chart of days is the day itself.
+  assert.equal(formatAxisTime(new Date(2026, 10, 15).toISOString(), 30 * 24 * hour, "en-US"), "Nov 15");
 });
 
 // Intl joins with no-break and thin spaces; compare the words.

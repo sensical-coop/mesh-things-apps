@@ -44,6 +44,19 @@ function indexBefore(times: number[], time: number): number {
   return low;
 }
 
+/**
+ * Local midnights, evenly spaced, back from the last one in the range; none while `room` holds one for every day.
+ * ECharts restarts its count each month, which bunches the ticks around the 1st.
+ */
+export function dayTicks([start, end]: Range, room: number): number[] {
+  const step = Math.ceil((end - start) / 86_400_000 / Math.max(room, 1));
+  const day = new Date(end);
+  day.setHours(0, 0, 0, 0);
+  const ticks: number[] = [];
+  for (; step > 1 && day.getTime() >= start; day.setDate(day.getDate() - step)) ticks.unshift(day.getTime());
+  return ticks;
+}
+
 /** The row nearest to an instant. */
 export function nearestIndex(times: number[], time: number): number {
   const before = indexBefore(times, time);
@@ -144,10 +157,11 @@ export function viewAt({ from, to, startedAt, duration }: TimeMotion, now: numbe
   };
 }
 
-/** Whether two views draw the same data, however many times React rebuilt the rows. */
+/** Whether two views draw the same data over the same time, however many times React rebuilt the rows. */
 export function sameData(a: TimeView, b: TimeView, keys: string[]): boolean {
   return (
     a.times.length === b.times.length &&
+    a.x.every((edge, i) => edge === b.x[i]) &&
     keys.every((key) => a.shown[key] === b.shown[key]) &&
     a.times.every(
       (time, i) => time === b.times[i] && keys.every((key) => numeric(a.rows[i]![key]) === numeric(b.rows[i]![key])),

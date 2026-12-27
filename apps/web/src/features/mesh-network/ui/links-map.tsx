@@ -1,4 +1,5 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { cx } from "@mtt/ui/utils";
 import { MapArc, MapMarker, MarkerContent } from "@mtt/ui/vendor/mapcn/map";
 import type { MapClusterView } from "@mtt/ui/vendor/mapcn/map";
 import type { FeatureCollection, Point } from "geojson";
@@ -128,7 +129,7 @@ export function LinksMap({
       zoom={11}
       onSettle={onSettle}
       stackDevices={stackDevices}
-      className={className}
+      className={cx("@container", className)}
       under={
         <MapArc
           id="mesh-links"

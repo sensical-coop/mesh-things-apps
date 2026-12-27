@@ -1,4 +1,4 @@
-import { nearestIndex, sameData, viewAt } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
+import { dayTicks, nearestIndex, sameData, viewAt } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
 import type { Tick, TimeView } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
 import { describe, expect, it } from "vitest";
 import { keepWhileLoading } from "@/lib/keep-while-loading";
@@ -106,6 +106,16 @@ describe("viewAt", () => {
 it("tells rebuilt rows from new data", () => {
   expect(sameData(day, view(lineAt(day) as Array<[number, number]>, [0, 99]), ["v"])).toBe(true);
   expect(sameData(day, week, ["v"])).toBe(false);
+  expect(sameData(day, { ...day, x: [0, 80] }, ["v"])).toBe(false);
+});
+
+it("spaces day ticks evenly across a month's end, and leaves shorter spans to ECharts", () => {
+  const at = (month: number, date: number, hour = 0) => new Date(2026, month, date, hour).getTime();
+  expect(dayTicks([at(10, 27, 18), at(11, 27, 18)], 8)).toEqual([
+    at(10, 29),
+    ...[3, 7, 11, 15, 19, 23, 27].map((date) => at(11, date)),
+  ]);
+  expect(dayTicks([at(11, 20), at(11, 27)], 8)).toEqual([]);
 });
 
 it("finds the row nearest to an instant, clamped to the ends", () => {

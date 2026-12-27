@@ -6,11 +6,10 @@ import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { stackedPackets } from "../model";
+import { stackedPackets, statsTimeRange } from "../model";
 import { useDeviceTrafficQuery } from "../queries";
 import { usePortName } from "../use-port-name";
 import { useStatsRange } from "../use-stats-range";
-import { GatewaySnrPanel } from "./gateway-snr-panel";
 import { TrafficPlot } from "./traffic-plot";
 
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
@@ -86,14 +85,19 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     >
       <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
-          <TrafficPlot {...stacked} label={chartTitle} partialLast />
+          <TrafficPlot {...stacked} timeRange={statsTimeRange(data)} label={chartTitle} partialLast />
         ) : (
           <StatusCopy>
-            {formatMessage({
-              id: "page.devices.detail.traffic.single",
-              defaultMessage:
-                "Packets are counted by the hour, so this range is a single bucket. Pick 24 hours or more to see a trend.",
-            })}
+            {data.range === "1h"
+              ? formatMessage({
+                  id: "page.devices.detail.traffic.single",
+                  defaultMessage:
+                    "Packets are counted by the hour, so this range is a single bucket. Pick 24 hours or more to see a trend.",
+                })
+              : formatMessage({
+                  id: "page.meshes.detail.network.trafficChart.few",
+                  defaultMessage: "Too few points in this range to draw a chart.",
+                })}
           </StatusCopy>
         )}
       </PanelFrame>
@@ -111,9 +115,6 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
           total={data.packets}
         />
       </PanelFrame>
-      <div className="@4xl/page:col-span-3">
-        <GatewaySnrPanel device={device} traffic={data} />
-      </div>
     </div>
   );
 }

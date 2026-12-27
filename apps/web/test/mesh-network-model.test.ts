@@ -23,12 +23,26 @@ import {
   receptionPoints,
   stackedPackets,
   stackedTraffic,
+  statsTimeRange,
   tracerouteSummary,
   trafficSilences,
   trafficNodeLabel,
   weakestHop,
 } from "../src/features/mesh-network/model.ts";
 import { MESH_ID, meshStats } from "./fixtures-data.ts";
+
+test("figures span the range asked for, however little of it has data", () => {
+  const hourly_start = "2026-06-01T10:00:00Z";
+  assert.deepEqual(statsTimeRange({ range: "24h", hourly_start }), [
+    Date.parse(hourly_start),
+    Date.parse("2026-06-02T10:00:00Z"),
+  ]);
+  const generated_at = "2026-06-02T10:40:00Z";
+  assert.deepEqual(statsTimeRange({ range: "24h", hourly_start, generated_at }), [
+    Date.parse("2026-06-01T10:40:00Z"),
+    Date.parse(generated_at),
+  ]);
+});
 
 const kind = (name: string, receptions: number, points: Array<[string, number]>) => ({
   portnum: 1,

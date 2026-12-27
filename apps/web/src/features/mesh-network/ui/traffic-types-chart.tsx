@@ -6,7 +6,7 @@ import { TOP_SERIES } from "@/components/charts/series-colors";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import { useSilenceNote } from "@/features/mesh-network/use-silence-note";
-import { stackedTraffic, trafficSilences } from "../model";
+import { stackedTraffic, statsTimeRange, trafficSilences } from "../model";
 import { TrafficPlot } from "./traffic-plot";
 
 /** Receptions over time, stacked by payload kind, so a peak shows what caused it. */
@@ -42,7 +42,7 @@ export function TrafficTypesChart({ stats }: { stats: MeshStatsResponse }): Reac
           })}
         </StatusCopy>
       ) : (
-        <TrafficPlot series={series} rows={rows} label={title} note={silenceNote} />
+        <TrafficPlot series={series} rows={rows} timeRange={statsTimeRange(stats)} label={title} note={silenceNote} />
       )}
     </PanelFrame>
   );

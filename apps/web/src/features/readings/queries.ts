@@ -34,6 +34,8 @@ type ChannelSeries = {
   points: Array<Point> | undefined;
   /** The bucket of `points`, which is not yet the one asked for while they are stale. */
   windowMs: number | null;
+  /** When `points` arrived, in epoch ms: the now a relative range ends at. */
+  loadedAt: number;
   isPending: boolean;
   /** The points are the previous range's, kept on screen while the new one loads. */
   isStale: boolean;
@@ -65,11 +67,13 @@ export function useReadingsSeriesQueries(
     })),
   });
   // useQueries starts an observer per key, so its placeholderData never sees the previous range's data.
-  const [held, setHeld] = useState(new Map<string, { data: ReadingsResponse; window: string | undefined }>());
+  const [held, setHeld] = useState(
+    new Map<string, { data: ReadingsResponse; window: string | undefined; loadedAt: number }>(),
+  );
   const heldKey = (key: string) => `${deviceUuid}/${key}`;
   const loaded = keys.flatMap((key, i) => {
     const data = results[i]?.data;
-    return data ? [[heldKey(key), { data, window: params.window }] as const] : [];
+    return data ? [[heldKey(key), { data, window: params.window, loadedAt: results[i]!.dataUpdatedAt }] as const] : [];
   });
   if (loaded.some(([key, { data }]) => held.get(key)?.data !== data)) {
     setHeld(new Map([...held, ...loaded]));
@@ -82,6 +86,7 @@ export function useReadingsSeriesQueries(
     return {
       points: (result?.data ?? stale?.data)?.series.find((s) => s.channel === channel)?.points,
       windowMs: parseWindowMs((stale ? stale.window : params.window) ?? ""),
+      loadedAt: stale?.loadedAt ?? result?.dataUpdatedAt ?? 0,
       isPending: Boolean(result?.isPending) && !stale,
       isStale: Boolean(stale),
       error: result?.error ?? null,

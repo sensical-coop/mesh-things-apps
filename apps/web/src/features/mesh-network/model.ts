@@ -13,6 +13,7 @@ import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
 import { deviceTitle, devicePosition } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
+import type { TimeRange } from "@/lib/time";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
@@ -24,6 +25,15 @@ export const RANGE_MS: Record<MeshStatsRange, number> = {
 };
 
 export const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
+
+/** The whole range the figures were asked for: a node's hourly ones start it, a mesh's end it as they are generated. */
+export function statsTimeRange(
+  stats: Pick<NodeTrafficResponse, "hourly_start" | "range"> & { generated_at?: string },
+): TimeRange {
+  const spanMs = parseWindowMs(stats.range) ?? 0;
+  const start = stats.generated_at ? Date.parse(stats.generated_at) - spanMs : Date.parse(stats.hourly_start);
+  return [start, start + spanMs];
+}
 
 /** The rows of a stacked traffic chart: one column per series key, 0 where a kind was not heard. */
 export type StackedTraffic = {

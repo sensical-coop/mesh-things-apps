@@ -4,7 +4,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { OTHER_SERIES_COLOR, SERIES_COLORS } from "@/components/charts/series-colors";
 import { useFormatters } from "@/hooks/use-formatters";
-import { timeSpanMs } from "@/lib/format";
+import type { TimeRange } from "@/lib/time";
 import type { StackedTraffic } from "../model";
 import { usePortName } from "../use-port-name";
 
@@ -12,10 +12,13 @@ import { usePortName } from "../use-port-name";
 export function TrafficPlot({
   series,
   rows,
+  timeRange,
   label,
   note,
   partialLast = false,
 }: StackedTraffic & {
+  /** What the time axis spans, however little of it has data. */
+  timeRange: TimeRange;
   label: string;
   /** Said after the time in the tooltip. */
   note?: (time: string) => string | null;
@@ -42,10 +45,13 @@ export function TrafficPlot({
       className="h-64 w-full"
       curveType="monotone"
       animation={false}
-      timeAxis
+      timeAxis={timeRange}
     >
       <EChartsAreaChart.Grid />
-      <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
+      <EChartsAreaChart.XAxis
+        dataKey="time"
+        tickFormatter={(value) => formatAxisTime(value, timeRange[1] - timeRange[0])}
+      />
       <EChartsAreaChart.YAxis />
       <EChartsAreaChart.Tooltip
         labelFormatter={(value) => [formatWhen(value), note?.(value)].filter(Boolean).join(" · ")}

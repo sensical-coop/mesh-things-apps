@@ -12,7 +12,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
 import { asNumber } from "@/lib/format";
-import { chartRangeQuery, zoomInRange, zoomOutRange } from "./chart-range";
+import { chartRangeQuery, chartTimeRange, zoomInRange, zoomOutRange } from "./chart-range";
 import type { DeviceChartRange } from "./chart-range";
 import { DeviceChartRangePicker } from "./chart-range-picker";
 import { CHART_AGG_OPTIONS, zoomResolution } from "./chart-resolution";
@@ -166,6 +166,7 @@ export function ChannelDetail({
           <div className="transition-opacity aria-busy:opacity-60" aria-busy={series.isStale}>
             <SeriesPlot
               points={points}
+              timeRange={chartTimeRange(range, series.loadedAt)}
               seriesLabel={label}
               windowMs={series.windowMs}
               unit={unit}

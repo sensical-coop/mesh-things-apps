@@ -9,8 +9,7 @@ import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { useFormatters } from "@/hooks/use-formatters";
-import { timeSpanMs } from "@/lib/format";
-import { gatewaySnr, snrBands, snrReach } from "../model";
+import { gatewaySnr, snrBands, snrReach, statsTimeRange } from "../model";
 import { useNodeName } from "../use-node-name";
 import { useRadioFormat } from "../use-radio-format";
 import { useSnrGradeLabels } from "../use-snr-grade-labels";
@@ -31,6 +30,7 @@ export function GatewaySnrPanel({
   const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
   const nodeName = useNodeName(byNode);
   const { series, rows, omitted } = useMemo(() => gatewaySnr(traffic, TOP_SERIES), [traffic]);
+  const timeRange = statsTimeRange(traffic);
   const limit = useSnrLimit(device);
   const bands = snrBands(limit);
   const labels = useSnrGradeLabels(limit);
@@ -86,13 +86,16 @@ export function GatewaySnrPanel({
           config={config}
           xDataKey="time"
           label={title}
-          className="h-64 w-full"
+          className="h-64 w-full @4xl/page:h-full @4xl/page:min-h-64"
           curveType="monotone"
           animation={false}
-          timeAxis
+          timeAxis={timeRange}
         >
           <EChartsAreaChart.Grid />
-          <EChartsAreaChart.XAxis dataKey="time" tickFormatter={(value) => formatAxisTime(value, timeSpanMs(rows))} />
+          <EChartsAreaChart.XAxis
+            dataKey="time"
+            tickFormatter={(value) => formatAxisTime(value, timeRange[1] - timeRange[0])}
+          />
           <EChartsAreaChart.YAxis
             scale
             min={reach.min}
