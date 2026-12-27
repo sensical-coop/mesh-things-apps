@@ -67,15 +67,17 @@ export function NeighbourList({
 
   return (
     <div className="@container flex flex-col gap-1">
-      {/* Each value repeats its direction for a screen reader; pe-9 is the room of the link beside each row. */}
-      <div className="pe-9" aria-hidden>
-        <div className={cx(columns, "pe-3 text-caption-1-medium text-text-tertiary")}>
-          {both ? <span className="hidden @lg:block" /> : null}
-          {directions.map(({ way, label }) => (
-            <span key={way}>{label}</span>
-          ))}
+      {/* Tells two directions apart; each value repeats its own for a screen reader. pe-9 is the room of the row's link. */}
+      {both ? (
+        <div className="pe-9" aria-hidden>
+          <div className={cx(columns, "pe-3 text-caption-1-medium text-text-tertiary")}>
+            <span className="hidden @lg:block" />
+            {directions.map(({ way, label }) => (
+              <span key={way}>{label}</span>
+            ))}
+          </div>
         </div>
-      </div>
+      ) : null}
       <ul
         className={cx(
           "oa-arrive grid gap-x-8",
