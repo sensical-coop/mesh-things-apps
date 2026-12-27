@@ -110,7 +110,7 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
         <ExportHistoryHeading
           description={formatMessage({
             id: "feature.archive.exports.history",
-            defaultMessage: "Expired downloads can be requested again. Use the calendar icon for other date ranges.",
+            defaultMessage: "Expired downloads can be requested again, for the same days or others.",
           })}
         />
         {exports.isPending ? <SkeletonRows rows={2} /> : null}

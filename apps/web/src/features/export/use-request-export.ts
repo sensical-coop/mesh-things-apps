@@ -11,6 +11,7 @@ export type RequestExportState = {
   created: Export | undefined;
   /** Why the last request was refused, in the user's language where we know the reason. */
   error: string | undefined;
+  /** Clears the refusal. `created` stays until the next request. */
   reset: () => void;
 };
 
@@ -49,6 +50,10 @@ export function useRequestExport(): RequestExportState {
     pending: mutation.isPending,
     created: mutation.data,
     error,
-    reset: mutation.reset,
+    reset: () => {
+      if (mutation.isError) {
+        mutation.reset();
+      }
+    },
   };
 }

@@ -11,7 +11,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import { MESH_ID, device as deviceFixture, mesh } from "./fixtures-data.ts";
+import { MESH_ID, device as deviceFixture, exportRow, mesh } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -771,4 +771,23 @@ test("a card says its reading is out of the valid range, and the chart dialog sa
     .click(screen.getByRole("button", { name: "Open the Temperature chart" }));
   const dialog = await screen.findByRole("dialog", { name: "Temperature" });
   expect(await within(dialog).findByText("≤ 20 °C")).toBeTruthy();
+});
+
+test("the CSV dialog offers quick ranges and says once how far this device's download is", async () => {
+  const row = exportRow({ status: "running", url: null, size: null, days_done: 1, node_ids: [123_456] });
+  serve(device());
+  server.use(
+    http.get(`${API}/readings/exports`, () => HttpResponse.json([row])),
+    http.get(`${API}/readings/meshes/${MESH_ID}/exports`, () => HttpResponse.json([row])),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Download CSV" }));
+  const dialog = within(await screen.findByRole("dialog"));
+
+  expect(await dialog.findByRole("progressbar", { name: "1 of 3 days" })).toBeTruthy();
+  expect(dialog.getAllByText(/1 of 3 days/)).toHaveLength(1);
+  await user.click(dialog.getByRole("button", { name: "Last 30 days" }));
+  expect(dialog.getByText("30 days (UTC), up to 366.")).toBeTruthy();
 });

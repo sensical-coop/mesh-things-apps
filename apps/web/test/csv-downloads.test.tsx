@@ -1,5 +1,5 @@
 import type { Export, ExportRequest } from "@mtt/contracts";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
@@ -15,9 +15,13 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
+/** The export a request creates; from then on the list has it first. */
+const NEW_ID = "30000000-0000-4000-8000-0000000000ff";
+
 /** The page's routes; returns the bodies POSTed to the mesh's exports. */
 function serve(exports: Array<Export> = [], post?: () => Response) {
   const sent: Array<ExportRequest> = [];
+  const listed = [...exports];
   serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
   server.use(
     http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
@@ -27,10 +31,15 @@ function serve(exports: Array<Export> = [], post?: () => Response) {
         device({ uuid: "20000000-0000-4000-8000-000000000002", node_id: 102, name: "Cellar sensor" }),
       ]),
     ),
-    http.get(`${API}/readings/exports`, () => HttpResponse.json(exports)),
+    http.get(`${API}/readings/exports`, () => HttpResponse.json(listed)),
     http.post(`${API}/readings/meshes/${MESH_ID}/exports`, async ({ request }) => {
       sent.push((await request.json()) as ExportRequest);
-      return post?.() ?? HttpResponse.json(exportRow({ status: "queued", url: null }), { status: 201 });
+      if (post) {
+        return post();
+      }
+      const row = exportRow({ id: NEW_ID, status: "queued", url: null, size: null, days_done: 0 });
+      listed.unshift(row);
+      return HttpResponse.json(row, { status: 201 });
     }),
   );
   return sent;
@@ -213,4 +222,86 @@ test("while any download is being prepared, Prepare CSV is blocked and says why"
   expect(prepare.disabled).toBe(true);
   await userEvent.setup().click(prepare);
   expect(sent).toEqual([]);
+});
+
+test("a quick range sets both days, is the pressed one, and the contents follow it", async () => {
+  const sent = serve();
+  renderApp("/console/csv-downloads");
+  const user = userEvent.setup();
+  await submit();
+  const contents = within(screen.getByRole("region", { name: "What you'll get" }));
+  expect(screen.getByRole("button", { name: "Last 7 days" }).getAttribute("aria-pressed")).toBe("true");
+  expect(contents.getByText("5 more days")).toBeTruthy();
+
+  await user.click(screen.getByRole("button", { name: "Last 30 days" }));
+
+  expect(screen.getByRole("button", { name: "Last 30 days" }).getAttribute("aria-pressed")).toBe("true");
+  expect(screen.getByRole("button", { name: "Last 7 days" }).getAttribute("aria-pressed")).toBe("false");
+  expect(contents.getByText("2026-05-17/")).toBeTruthy();
+  expect(contents.getByText("28 more days")).toBeTruthy();
+  expect(contents.getByText("2026-06-15/")).toBeTruthy();
+  await user.click(await submit());
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-05-17", stop: "2026-06-15" }]);
+});
+
+test("the contents of a single day show one folder, and those of an invalid range none in particular", async () => {
+  serve();
+  renderApp("/console/csv-downloads");
+  await submit();
+  const contents = within(screen.getByRole("region", { name: "What you'll get" }));
+
+  setDay("First day", "2026-06-15");
+  expect(contents.getAllByText("2026-06-15/")).toHaveLength(1);
+  expect(contents.queryByText(/more day/)).toBeNull();
+
+  setDay("Last day", "2026-06-01");
+  expect(contents.getByText("YYYY-MM-DD/")).toBeTruthy();
+});
+
+test("a request is confirmed rather than refused, through later edits, until it's ready", async () => {
+  serve();
+  const preparing = "Preparing your download. We'll email you when it's ready.";
+  renderApp("/console/csv-downloads");
+  const user = userEvent.setup();
+
+  await user.click(await submit());
+  expect(await screen.findByText(preparing)).toBeTruthy();
+  await user.click(screen.getByRole("button", { name: "Last 90 days" }));
+  expect(screen.getByText(preparing)).toBeTruthy();
+  expect(screen.queryByText(/You already have a download/)).toBeNull();
+
+  server.use(http.get(`${API}/readings/exports`, () => HttpResponse.json([exportRow({ id: NEW_ID })])));
+  expect(await screen.findByText("Your download is ready, in the history below.", {}, { timeout: 5000 })).toBeTruthy();
+  expect(((await submit()) as HTMLButtonElement).disabled).toBe(false);
+}, 10_000);
+
+test("shows how many days of a running download are built", async () => {
+  serve([exportRow({ status: "running", url: null, size: null, days_done: 1 })]);
+  renderApp("/console/csv-downloads");
+
+  // One by the form, one in the history.
+  const bars = await screen.findAllByRole("progressbar", { name: "1 of 3 days" });
+  expect(bars.map((bar) => bar.getAttribute("aria-valuenow"))).toEqual(["1", "1"]);
+});
+
+test("a queued download has no bar yet", async () => {
+  serve([exportRow({ status: "queued", url: null, size: null, days_done: 0 })]);
+  renderApp("/console/csv-downloads");
+
+  expect(await screen.findByText("Queued")).toBeTruthy();
+  expect(screen.queryByRole("progressbar")).toBeNull();
+});
+
+test("other days keeps a node that has left the mesh in sight and in the count", async () => {
+  const sent = serve([exportRow({ node_ids: [102, 999] })]);
+  renderApp("/console/csv-downloads");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Request other days for the same devices" }));
+
+  expect(await screen.findByText("2 of 3 chosen")).toBeTruthy();
+  await user.click(screen.getByRole("checkbox", { name: "Node 999" }));
+  expect(screen.getByText("1 of 3 chosen")).toBeTruthy();
+  await user.click(await submit());
+  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2026-05-29", stop: "2026-05-31", node_ids: [102] }]);
 });
