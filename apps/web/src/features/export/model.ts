@@ -10,9 +10,13 @@ export function requestOf(row: Pick<Export, "format" | "start" | "stop" | "node_
   return body;
 }
 
-/** Poll every few seconds while anything is building; stop once nothing is. */
+/** The API builds one download per owner at a time, so while any is building another can't be asked for. */
+export function hasActiveExport(rows: ReadonlyArray<Pick<Export, "status">> | undefined): boolean {
+  return rows?.some((row) => isActive(row.status)) ?? false;
+}
+
 export function pollInterval(rows: ReadonlyArray<Pick<Export, "status">> | undefined): number | false {
-  return rows?.some((row) => isActive(row.status)) ? 3000 : false;
+  return hasActiveExport(rows) ? 3000 : false;
 }
 
 /** 0 to 1, for the progress bar of a running export. */

@@ -4,13 +4,13 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { isOneOf } from "@/lib/is-one-of";
 import { GatewayPairsTable } from "./gateway-pairs-table";
 import { GatewaysTable } from "./gateways-table";
 
 const VIEWS = ["receptions", "overlap"] as const;
 type View = (typeof VIEWS)[number];
 
-/** The gateways in one plate: each one's receptions, or the packets pairs of them both heard. */
 export function GatewaysFrame({
   stats,
   byUuid,
@@ -26,8 +26,8 @@ export function GatewaysFrame({
       className="gap-0"
       value={view}
       onValueChange={(value) => {
-        if ((VIEWS as ReadonlyArray<string>).includes(value as string)) {
-          setView(value as View);
+        if (isOneOf(VIEWS, value)) {
+          setView(value);
         }
       }}
     >

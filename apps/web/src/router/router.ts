@@ -25,25 +25,12 @@ export const routes = Object.freeze({
   operatorRequest: "/console/operator-requests/$requestId",
   dataDeletions: "/console/data-deletions",
   profile: "/console/profile",
-  consoleChild: Object.freeze({
-    index: "/",
-    meshes: "meshes",
-    mesh: "meshes/$meshId",
-    devices: "devices",
-    device: "devices/$deviceUuid",
-    alarms: "alarms",
-    blueprints: "blueprints",
-    blueprint: "blueprints/$blueprintId",
-    sources: "sources",
-    sinks: "sinks",
-    archive: "archive",
-    csvDownloads: "csv-downloads",
-    operatorRequests: "operator-requests",
-    operatorRequest: "operator-requests/$requestId",
-    dataDeletions: "data-deletions",
-    profile: "profile",
-  }),
 } as const);
+
+/** A console page's path as its route declares it: relative to `routes.console`. */
+export function consolePath<Path extends string>(route: `/console/${Path}`): Path {
+  return route.slice(`${routes.console}/`.length) as Path;
+}
 
 export function href(path: string, params: Record<string, string>): string {
   return path.replaceAll(/\$([A-Za-z0-9_]+)/g, (_, name: string) => params[name] ?? `$${name}`);

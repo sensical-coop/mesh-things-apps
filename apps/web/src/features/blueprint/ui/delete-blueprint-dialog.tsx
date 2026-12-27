@@ -6,7 +6,7 @@ import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
 import { Modal } from "@/components/modal";
 import { blueprintRepository } from "@/features/blueprint/repository";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { readApiError, withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DeleteBlueprintDialogProps = {
@@ -27,7 +27,6 @@ export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteB
   });
   const inUse = destroy.error ? readApiError(destroy.error).status === 409 : false;
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     destroy.reset();
     onClose();
@@ -58,7 +57,13 @@ export function DeleteBlueprintDialog({ blueprint, onClose, onDeleted }: DeleteB
                   id: "feature.blueprint.deleteDialog.inUse",
                   defaultMessage: "Devices still run a version of this blueprint. Detach it from them first.",
                 })
-              : `${formatMessage({ id: "feature.blueprint.deleteDialog.failed", defaultMessage: "The blueprint was not deleted." })} ${formLevelMessage(destroy.error) ?? ""}`}
+              : withReason(
+                  formatMessage({
+                    id: "feature.blueprint.deleteDialog.failed",
+                    defaultMessage: "The blueprint was not deleted.",
+                  }),
+                  destroy.error,
+                )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>

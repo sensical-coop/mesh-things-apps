@@ -79,6 +79,11 @@ export function getLocale(): Locale {
   return currentLocale;
 }
 
+/** The language the switcher buttons change to: the next one, wrapping around. */
+export function nextLocale(locale: Locale): Locale {
+  return SUPPORTED_LOCALES[(SUPPORTED_LOCALES.indexOf(locale) + 1) % SUPPORTED_LOCALES.length] ?? locale;
+}
+
 export function setLocale(locale: Locale): void {
   currentLocale = locale;
   applyLocale(locale);

@@ -477,6 +477,9 @@ importers:
       '@mtt/ui':
         specifier: workspace:*
         version: link:../ui
+      '@remixicon/react':
+        specifier: ^4.9.0
+        version: 4.9.0(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1

@@ -5,16 +5,18 @@ import { expect, it } from "vitest";
 
 // What each slot shows while it rolls: the glyph coming in, then the one leaving.
 const slots = (container: HTMLElement) =>
-  [...container.querySelectorAll<HTMLElement>("[aria-hidden] > .relative")].map((slot) =>
+  [...(container.querySelector("[aria-hidden]")?.children ?? [])].map((slot) =>
     slot.textContent.replace("\u200B", "·"),
   );
 
 it("rolls only the digits that change, lined up on the decimal point", () => {
   const { container, rerender } = render(<RollingNumber text="99.5 °C" />);
-  expect(container.innerHTML).toBe("99.5 °C");
+  expect(container.textContent).toBe("99.5 °C");
+  expect(container.querySelector("[aria-hidden]")).toBeNull();
   rerender(<RollingNumber text="101.5 °C" />);
-  expect(slots(container)).toEqual(["1", "09", "19", ".", "5"]);
-  expect(container.querySelector(".sr-only")?.textContent).toBe("101.5 °C");
+  expect(slots(container)).toEqual(["1", "09", "19", ".", "5", " °C"]);
+  // Assistive technology reads the figure once, as it stands.
+  expect(screen.getByText("101.5 °C").closest("[aria-hidden]")).toBeNull();
 });
 
 it.each([
@@ -24,7 +26,8 @@ it.each([
 ])("swaps at once with %s", (_, before, after) => {
   const { container, rerender } = render(<RollingNumber text={before} />);
   rerender(<RollingNumber text={after} />);
-  expect(container.innerHTML).toBe(after);
+  expect(container.textContent).toBe(after);
+  expect(container.querySelector("[aria-hidden]")).toBeNull();
 });
 
 function Stack({ names }: { names: Array<string> }) {

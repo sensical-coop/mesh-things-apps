@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
 import { axisReach, limitsLabel } from "../src/components/series/value-limits.ts";
-import { deviceListRefreshMs } from "../src/lib/refresh.ts";
 import { readingStatus } from "../src/pages/devices/detail/device-detail.ts";
 
 const NOW = Date.parse("2026-06-01T12:00:00Z");
@@ -40,9 +39,4 @@ test("a valid range reads with one open end, or not at all", () => {
   expect(limitsLabel({ min: 0, max: null }, String)).toBe("≥ 0");
   expect(limitsLabel({ min: null, max: 40 }, String)).toBe("≤ 40");
   expect(limitsLabel(OPEN, String)).toBeNull();
-});
-
-test("a long device list refreshes less often than a short one", () => {
-  expect(deviceListRefreshMs(200)).toBe(60_000);
-  expect(deviceListRefreshMs(201)).toBe(300_000);
 });

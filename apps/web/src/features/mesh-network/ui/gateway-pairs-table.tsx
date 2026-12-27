@@ -1,10 +1,9 @@
 import type { DeviceRead, MeshGatewayPair } from "@mtt/contracts";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { RiPercentLine, RiRouterLine, RiSignalTowerLine, RiStackLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { DataTable } from "@/components/data-table";
 import { useFormatters } from "@/hooks/use-formatters";
 import { trafficNodeLabel } from "../model";
 import { TrafficNodeLink } from "./traffic-node-link";
@@ -24,7 +23,6 @@ export function GatewayPairsTable({
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const shareOf = (row: MeshGatewayPair, gateway: number) => {
     const total = receptions.get(gateway);
@@ -110,7 +108,6 @@ export function GatewayPairsTable({
       data={pairs}
       columns={columns}
       getRowId={(row) => `${row.gateway_a}-${row.gateway_b}`}
-      {...tableLabels}
       empty={formatMessage({
         id: "page.meshes.detail.network.overlap.none",
         defaultMessage: "No packet was heard by more than one gateway in this range.",

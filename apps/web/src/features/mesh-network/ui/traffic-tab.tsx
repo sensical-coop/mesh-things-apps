@@ -10,9 +10,8 @@ import { useMeshStatsQuery } from "../queries";
 import { NetworkFigures } from "./network-figures";
 import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
 
-/** A mesh's traffic: totals, charts and how packets and gateways break down. */
 export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const [range] = useStatsRange();
   // react-query pauses the interval while the tab is hidden; the tab unmounts this when it is not selected.
   const stats = useMeshStatsQuery(meshId, range);
@@ -45,7 +44,6 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
             stats={stats.data}
             byUuid={byUuid}
             newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
-            formatNumber={formatNumber}
           />
         </div>
       ) : null}

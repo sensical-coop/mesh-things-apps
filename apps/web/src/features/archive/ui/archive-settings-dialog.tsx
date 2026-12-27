@@ -1,49 +1,42 @@
 import type { DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
-import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { Modal } from "@/components/modal";
+import { archiveRepository } from "@/features/archive/repository";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { deviceTitle } from "@/features/device/model";
-import { deviceRepository } from "@/features/device/repository";
 import { useFormatters } from "@/hooks/use-formatters";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type ArchiveSettingsDialogProps = {
   device: DeviceRead;
-  open: boolean;
   onClose: () => void;
 };
 
 /** Whether one device's readings go to the Parquet archive. The API has no other archive setting. */
-export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettingsDialogProps): ReactElement {
+export function ArchiveSettingsDialog({ device, onClose }: ArchiveSettingsDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
   const { ownerName } = useOwnerDirectory();
-  const [error, setError] = useState<string | null>(null);
   const update = useMutation({
-    ...deviceRepository.update(),
+    mutationFn: (enabled: boolean) => archiveRepository.setDeviceArchive(device.uuid, enabled),
     onSuccess: onClose,
-    onError: (failure) => {
-      const reason = readApiError(failure).fields.archive_enabled ?? formLevelMessage(failure);
-      setError(
+  });
+  const error = update.error
+    ? withReason(
         formatMessage({
           id: "feature.archive.settingsDialog.error",
           defaultMessage: "The S3 storage setting was not saved.",
-        }) + (reason ? ` ${reason}` : ""),
-      );
-    },
-  });
-
-  function close() {
-    setError(null);
-    onClose();
-  }
+        }),
+        update.error,
+        "archive_enabled",
+      )
+    : null;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -52,13 +45,12 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
       onClose();
       return;
     }
-    setError(null);
-    update.mutate({ deviceUuid: device.uuid, data: { archive_enabled: enabled } });
+    update.mutate(enabled);
   }
 
   return (
     <Modal
-      open={open}
+      open
       title={formatMessage(
         { id: "feature.archive.settingsDialog.title", defaultMessage: "S3 storage for {device}" },
         { device: deviceTitle(device) },
@@ -68,7 +60,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
         defaultMessage:
           "Keep this device's readings in S3 as hourly Parquet files you can download or query from the Archive page.",
       })}
-      onClose={close}
+      onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <div className="flex flex-col gap-2">
@@ -105,7 +97,7 @@ export function ArchiveSettingsDialog({ device, open, onClose }: ArchiveSettings
         </div>
         {error ? <ErrorCopy>{error}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.archive.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button type="submit" size="xs" disabled={update.isPending}>

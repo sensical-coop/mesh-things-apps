@@ -8,7 +8,6 @@ import { devicePosition } from "@/features/device/model";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 
-/** Where the devices are: every mesh on one map, or the one picked. */
 export function MeshesMap({ fleets }: { fleets: Array<Fleet> }): ReactElement {
   const { formatMessage } = useIntl();
   const [picked, setPicked] = useState("");

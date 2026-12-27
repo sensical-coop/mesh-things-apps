@@ -7,7 +7,7 @@ describe("sink", () => {
   });
 
   it("needs at least one stream", () => {
-    expect(streamsError([])).not.toBeNull();
+    expect(streamsError([])).toBe("This list may not be empty.");
     expect(streamsError(["decoded"])).toBeNull();
   });
 });

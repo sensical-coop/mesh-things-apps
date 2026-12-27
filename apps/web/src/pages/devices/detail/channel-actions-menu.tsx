@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RowMenu } from "@/components/row-menu";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
+import { deviceArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 
@@ -29,21 +30,17 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
           <RiBellLine aria-hidden />
           {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
         </DropdownMenuItem>
-        <ArchiveMenuItem
-          state={{ devices: 1, archived: device.archive_enabled ? 1 : 0 }}
-          onClick={() => setDialog("archive")}
-        />
+        <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setDialog("archive")} />
       </RowMenu>
       {dialog === "alarms" ? (
         <AlarmDetectorsDialog
-          open
           onClose={() => setDialog(null)}
           deviceUuid={device.uuid}
           channel={channel}
           label={label}
         />
       ) : null}
-      {dialog === "archive" ? <ArchiveSettingsDialog device={device} open onClose={() => setDialog(null)} /> : null}
+      {dialog === "archive" ? <ArchiveSettingsDialog device={device} onClose={() => setDialog(null)} /> : null}
     </>
   );
 }

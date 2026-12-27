@@ -1,44 +1,30 @@
-import type { DataTableProps } from "@mtt/ui/components/data-table";
+import type { DataTableLabels } from "@mtt/ui/components/data-table";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 
-type DataTableLabels = Pick<
-  DataTableProps<unknown>,
-  | "previousPageLabel"
-  | "nextPageLabel"
-  | "pageRangeLabel"
-  | "paginationLabel"
-  | "selectAllLabel"
-  | "clearSelectionLabel"
-  | "selectedLabel"
-  | "sortedLabel"
-  | "resizedLabel"
->;
-
-/** The copy every `DataTable` takes, spread onto it. */
 export function useDataTableLabels(): DataTableLabels {
   const { formatMessage } = useIntl();
   return useMemo(
     () => ({
-      previousPageLabel: formatMessage({ id: "common.dataTable.previousPage", defaultMessage: "Previous page" }),
-      nextPageLabel: formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" }),
-      pageRangeLabel: (range) =>
+      previousPage: formatMessage({ id: "common.dataTable.previousPage", defaultMessage: "Previous page" }),
+      nextPage: formatMessage({ id: "common.dataTable.nextPage", defaultMessage: "Next page" }),
+      pageRange: (range) =>
         formatMessage(
           { id: "common.dataTable.range", defaultMessage: "{start, number} – {end, number} of {total, number}" },
           range,
         ),
-      paginationLabel: formatMessage({ id: "common.dataTable.pagination", defaultMessage: "Pagination" }),
-      selectAllLabel: formatMessage({
+      pagination: formatMessage({ id: "common.dataTable.pagination", defaultMessage: "Pagination" }),
+      selectAll: formatMessage({
         id: "common.dataTable.selectAll",
         defaultMessage: "Select all rows on this page",
       }),
-      clearSelectionLabel: formatMessage({ id: "common.dataTable.clearSelection", defaultMessage: "Clear selection" }),
-      selectedLabel: (count) =>
+      clearSelection: formatMessage({ id: "common.dataTable.clearSelection", defaultMessage: "Clear selection" }),
+      selected: (count) =>
         formatMessage(
           { id: "common.dataTable.selected", defaultMessage: "{count, plural, one {# selected} other {# selected}}" },
           { count },
         ),
-      sortedLabel: (sort) =>
+      sorted: (sort) =>
         formatMessage(
           {
             id: "common.dataTable.sorted",
@@ -47,7 +33,7 @@ export function useDataTableLabels(): DataTableLabels {
           },
           sort,
         ),
-      resizedLabel: (resized) =>
+      resized: (resized) =>
         formatMessage(
           { id: "common.dataTable.resized", defaultMessage: "{column}: {width, number} pixels wide" },
           resized,

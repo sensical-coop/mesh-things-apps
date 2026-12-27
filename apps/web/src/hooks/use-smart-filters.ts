@@ -5,19 +5,18 @@ import { useQueryStates } from "nuqs";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   filterUrlPatchEquals,
+  hasFilterValue,
   parseAsFilterValue,
   queryToUrlPatch,
   toWireOperator,
   urlStateToQuery,
 } from "@/lib/filter-url";
 
-const NONE_ARITY = new Set(["empty", "not_empty"]);
-
 function isActiveCondition(operator: string, values: Array<unknown>): boolean {
-  if (NONE_ARITY.has(operator)) {
-    return true;
-  }
-  return values.some((v) => v !== "" && v != null && String(v).trim() !== "");
+  return hasFilterValue(
+    operator,
+    values.filter((v) => v !== "" && v != null && String(v).trim() !== ""),
+  );
 }
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {

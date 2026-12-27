@@ -15,7 +15,6 @@ export type RequestExportState = {
   reset: () => void;
 };
 
-/** Ask for an export, with the refusal in the user's language. */
 export function useRequestExport(): RequestExportState {
   const { formatMessage } = useIntl();
   const mutation = useMutation(exportRepository.create());

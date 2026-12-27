@@ -50,8 +50,3 @@ export function useDeviceMeasurementsQuery(deviceUuid: string, enabled = true) {
 export function useDeviceTelemetryVariantsQuery(deviceUuid: string) {
   return useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), refetchInterval: REFRESH_MS });
 }
-
-/** Every telemetry variant any device has reported. One request names them all, where per-device lists would cost one each. */
-export function useVariantCatalogQuery(enabled: boolean) {
-  return useQuery({ ...deviceRepository.variantCatalog(), enabled, retry: false });
-}

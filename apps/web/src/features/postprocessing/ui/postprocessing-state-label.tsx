@@ -7,7 +7,6 @@ export type PostprocessingStateLabelProps = {
   postprocessing: Pick<DevicePostprocessing, "is_enabled" | "problems">;
 };
 
-/** Running, stopped, or stopped because something is missing. */
 export function PostprocessingStateLabel({ postprocessing }: PostprocessingStateLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   if (postprocessing.is_enabled) {

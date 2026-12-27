@@ -1,8 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { LandingFooter } from "@/components/landing-footer";
-import { SiteHeader } from "@/components/site-header";
+import { LegalDocument } from "@/components/legal-document";
+import { LegalSection } from "@/components/legal-section";
 import { routes } from "@/router";
 
 const termsOfUse = [
@@ -221,127 +221,81 @@ const privacyPolicy = [
 
 export function TermsPage(): ReactElement {
   const { formatMessage } = useIntl();
+  const heading = (section: (typeof termsOfUse)[number] | (typeof privacyPolicy)[number]) =>
+    formatMessage({ id: section.headingId, defaultMessage: section.headingDefault });
+  const touHeading = formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" });
+  const privacyHeading = formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" });
+  const dpaHeading = formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" });
 
   return (
-    <div className="flex min-h-svh flex-col bg-background-full">
-      <SiteHeader />
-      <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-10 px-4 py-12 sm:px-6 sm:pt-16 sm:pb-20">
-        <div className="flex flex-col gap-2">
-          <h1 className="text-title-1-medium text-text-primary">
-            {formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
-          </h1>
-          <p className="text-body-regular text-text-secondary">
-            {formatMessage({ id: "page.terms.lastUpdated", defaultMessage: "Last updated 2026-10-01." })}
-          </p>
-        </div>
-
-        <nav aria-label={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}>
-          <p className="text-caption-1-caps text-text-tertiary uppercase">
-            {formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
-          </p>
-          <ol className="mt-3 flex flex-col gap-1">
-            <li>
-              <a href="#terms-of-use" className="text-body-regular text-accent-600 underline underline-offset-2">
-                {formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" })}
-              </a>
-              <ol className="mt-1 ml-5 flex flex-col gap-1">
-                {termsOfUse.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary"
-                    >
-                      {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </li>
-            <li className="mt-2">
-              <a href="#privacy-policy" className="text-body-regular text-accent-600 underline underline-offset-2">
-                {formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" })}
-              </a>
-              <ol className="mt-1 ml-5 flex flex-col gap-1">
-                {privacyPolicy.map((section) => (
-                  <li key={section.id}>
-                    <a
-                      href={`#${section.id}`}
-                      className="text-caption-1-regular text-text-tertiary underline underline-offset-2 hover:text-text-secondary"
-                    >
-                      {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
-                    </a>
-                  </li>
-                ))}
-              </ol>
-            </li>
-            <li className="mt-2">
-              <a href="#data-processing" className="text-body-regular text-accent-600 underline underline-offset-2">
-                {formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" })}
-              </a>
-            </li>
-          </ol>
-        </nav>
-
-        <div className="flex flex-col gap-6">
-          <h2 id="terms-of-use" className="text-title-2-medium text-text-primary">
-            {formatMessage({ id: "page.terms.tou.heading", defaultMessage: "Terms of Use" })}
-          </h2>
-          {termsOfUse.map((section) => (
-            <section key={section.id} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
-              <h3 className="text-title-3-medium text-text-primary">
-                {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
-              </h3>
-              <p className="text-body-regular text-text-secondary">
-                {formatMessage({ id: section.bodyId, defaultMessage: section.bodyDefault })}
-              </p>
-            </section>
-          ))}
-        </div>
-
-        <div className="flex flex-col gap-6">
-          <div className="flex flex-col gap-2">
-            <h2 id="privacy-policy" className="scroll-mt-20 text-title-2-medium text-text-primary">
-              {formatMessage({ id: "page.terms.privacy.heading", defaultMessage: "Privacy Policy" })}
-            </h2>
+    <LegalDocument
+      title={formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
+      intro={[formatMessage({ id: "page.terms.lastUpdated", defaultMessage: "Last updated 2026-10-01." })]}
+      tocLabel={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
+      toc={[
+        {
+          href: "#terms-of-use",
+          label: touHeading,
+          children: termsOfUse.map((section) => ({ href: `#${section.id}`, label: heading(section) })),
+        },
+        {
+          href: "#privacy-policy",
+          label: privacyHeading,
+          children: privacyPolicy.map((section) => ({ href: `#${section.id}`, label: heading(section) })),
+        },
+        { href: "#data-processing", label: dpaHeading },
+      ]}
+    >
+      <div className="flex flex-col gap-6">
+        <h2 id="terms-of-use" className="text-title-2-medium text-text-primary">
+          {touHeading}
+        </h2>
+        {termsOfUse.map((section) => (
+          <LegalSection key={section.id} id={section.id} heading={heading(section)}>
             <p className="text-body-regular text-text-secondary">
-              {formatMessage({
-                id: "page.terms.privacy.intro",
-                defaultMessage:
-                  "This Privacy Policy explains what personal data Mesh Things collects about you and why. Read it together with the Terms of Use above.",
-              })}
+              {formatMessage({ id: section.bodyId, defaultMessage: section.bodyDefault })}
             </p>
-          </div>
-          {privacyPolicy.map((section) => (
-            <section key={section.id} id={section.id} className="flex scroll-mt-20 flex-col gap-2">
-              <h3 className="text-title-3-medium text-text-primary">
-                {formatMessage({ id: section.headingId, defaultMessage: section.headingDefault })}
-              </h3>
-              <p className="text-body-regular text-text-secondary">
-                {formatMessage({ id: section.bodyId, defaultMessage: section.bodyDefault })}
-              </p>
-            </section>
-          ))}
-        </div>
+          </LegalSection>
+        ))}
+      </div>
 
-        <section id="data-processing" className="flex scroll-mt-20 flex-col gap-2">
-          <h2 className="text-title-2-medium text-text-primary">
-            {formatMessage({ id: "page.terms.dpa.heading", defaultMessage: "Data Processing Agreement" })}
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2">
+          <h2 id="privacy-policy" className="scroll-mt-20 text-title-2-medium text-text-primary">
+            {privacyHeading}
           </h2>
           <p className="text-body-regular text-text-secondary">
             {formatMessage({
-              id: "page.terms.dpa.body",
+              id: "page.terms.privacy.intro",
               defaultMessage:
-                "For the mesh, source and sink data you bring into the Platform, you are the controller and Sensical processes it only on your behalf. The Data Processing Agreement sets out how, under Article 28 GDPR, together with its annexes on the processing, the security measures and the sub-processors. It forms part of these Terms, and you accept it when you accept a mesh's, a source's or a sink's terms.",
+                "This Privacy Policy explains what personal data Mesh Things collects about you and why. Read it together with the Terms of Use above.",
             })}
           </p>
-          <p>
-            <Link to={routes.dpa} className="text-body-regular text-accent-600 underline underline-offset-2">
-              {formatMessage({ id: "page.terms.dpa.link", defaultMessage: "Read the Data Processing Agreement" })}
-            </Link>
-          </p>
-        </section>
-      </main>
-      <LandingFooter />
-    </div>
+        </div>
+        {privacyPolicy.map((section) => (
+          <LegalSection key={section.id} id={section.id} heading={heading(section)}>
+            <p className="text-body-regular text-text-secondary">
+              {formatMessage({ id: section.bodyId, defaultMessage: section.bodyDefault })}
+            </p>
+          </LegalSection>
+        ))}
+      </div>
+
+      <section id="data-processing" className="flex scroll-mt-20 flex-col gap-2">
+        <h2 className="text-title-2-medium text-text-primary">{dpaHeading}</h2>
+        <p className="text-body-regular text-text-secondary">
+          {formatMessage({
+            id: "page.terms.dpa.body",
+            defaultMessage:
+              "For the mesh, source and sink data you bring into the Platform, you are the controller and Sensical processes it only on your behalf. The Data Processing Agreement sets out how, under Article 28 GDPR, together with its annexes on the processing, the security measures and the sub-processors. It forms part of these Terms, and you accept it when you accept a mesh's, a source's or a sink's terms.",
+          })}
+        </p>
+        <p>
+          <Link to={routes.dpa} className="text-body-regular text-accent-600 underline underline-offset-2">
+            {formatMessage({ id: "page.terms.dpa.link", defaultMessage: "Read the Data Processing Agreement" })}
+          </Link>
+        </p>
+      </section>
+    </LegalDocument>
   );
 }

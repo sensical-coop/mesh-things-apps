@@ -23,7 +23,6 @@ const NAMES = defineMessages({
   WAYPOINT_APP: { id: "port.WAYPOINT_APP", defaultMessage: "Waypoint" },
 });
 
-/** A Meshtastic port (`TELEMETRY_APP`) as the reader's language names it. */
 export function usePortName(): (name: string) => string {
   const { formatMessage } = useIntl();
   return (name) => {

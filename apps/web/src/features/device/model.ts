@@ -1,6 +1,7 @@
-import type { DeviceRead } from "@mtt/contracts";
+import type { DeviceRead, TelemetryVariantRead } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { isSilent } from "@mtt/domain/shared/silence";
+import { isOneOf } from "@/lib/is-one-of";
 
 export type LngLat = { lng: number; lat: number };
 
@@ -28,34 +29,15 @@ export type DeviceRoleLabels = Record<(typeof KNOWN_DEVICE_ROLES)[number], strin
   node: string;
 };
 
-const EN_DEVICE_ROLE_LABELS: DeviceRoleLabels = {
-  client: "Client",
-  client_mute: "Client mute",
-  client_hidden: "Client hidden",
-  router: "Router",
-  router_client: "Router client",
-  router_late: "Router late",
-  repeater: "Repeater",
-  tracker: "Tracker",
-  sensor: "Sensor",
-  tak: "TAK",
-  tak_tracker: "TAK tracker",
-  lost_and_found: "Lost and found",
-  gateway: "Gateway",
-  node: "Node",
-};
-
-export function deviceRoleLabel(
-  device: Pick<DeviceRead, "role" | "is_gateway">,
-  labels: DeviceRoleLabels = EN_DEVICE_ROLE_LABELS,
-): string {
+/** Sentence-cases a role the mesh sent that `labels` doesn't name. */
+export function deviceRoleLabel(device: Pick<DeviceRead, "role" | "is_gateway">, labels: DeviceRoleLabels): string {
   const role = device.role?.trim();
   if (!role) {
     return device.is_gateway ? labels.gateway : labels.node;
   }
   const key = role.toLowerCase();
-  if (KNOWN_DEVICE_ROLES.includes(key as (typeof KNOWN_DEVICE_ROLES)[number])) {
-    return labels[key as (typeof KNOWN_DEVICE_ROLES)[number]];
+  if (isOneOf(KNOWN_DEVICE_ROLES, key)) {
+    return labels[key];
   }
   const words = role.replaceAll("_", " ").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
@@ -88,6 +70,16 @@ export function isDeviceLive(device: Heard, now = Date.now()): boolean {
   return !isSilent(deviceLastSeen(device), device.publish_interval_seconds, now);
 }
 
+export type DeviceState = "live" | "silent" | "blocked";
+
+/** Blocked devices are silent on purpose, so they count on neither side. */
+export function deviceState(device: Heard & Pick<DeviceRead, "is_allowed">, now: number): DeviceState {
+  if (!device.is_allowed) {
+    return "blocked";
+  }
+  return isDeviceLive(device, now) ? "live" : "silent";
+}
+
 /** The silent ones first, then the live; each from the most recently heard, so a fresh silence tops the list. */
 export function silentFirst<T extends Heard>(devices: Array<T>, now: number): Array<T> {
   return devices
@@ -111,4 +103,12 @@ export function devicePosition(device: Pick<DeviceRead, "latitude" | "longitude"
     return null;
   }
   return [longitude, latitude];
+}
+
+/** How often a device reads a variant: its own setting, else the variant's default. */
+export function readingInterval(
+  device: Pick<DeviceRead, "reading_interval_seconds"> | undefined,
+  variant: Pick<TelemetryVariantRead, "default_reading_interval_seconds"> | undefined,
+): number | null {
+  return device?.reading_interval_seconds ?? variant?.default_reading_interval_seconds ?? null;
 }

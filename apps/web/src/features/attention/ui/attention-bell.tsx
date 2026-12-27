@@ -1,5 +1,4 @@
-import { ExportFormat } from "@mtt/domain/export/status";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@mtt/ui/vendor/shadcn/popover";
 import { RiNotification3Line } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
@@ -10,50 +9,21 @@ import { LoadError } from "@/components/load-error";
 import { RelativeTime } from "@/components/relative-time";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { deviceTitle } from "@/features/device/model";
-import { MESH_PROBLEMS } from "@/features/mesh/model";
-import { routes } from "@/router";
-import { hasTime, ISSUE_ICONS, ISSUE_TEXT, useIssueLabels } from "../issue-look";
+import { hasTime, ISSUE_KINDS, issueTarget, SEVERITY_LOOK } from "../issue-look";
 import { isMeshIssue, isUrgent } from "../model";
-import type { Issue } from "../model";
+import type { MeshIssue } from "../model";
 import { useAttention } from "../use-attention";
 
 const NAMED_DEVICES = 2;
 
-/** Where the issue is dealt with; a mesh's opens on its devices, filtered as the URL keys of that tab say. */
-function target(issue: Issue) {
-  const { kind, format, meshId, devices } = issue;
-  if (isMeshIssue(issue)) {
-    const filter =
-      kind === "noneLive"
-        ? { tab: "devices", radio: "silent" }
-        : (MESH_PROBLEMS as ReadonlyArray<string>).includes(kind)
-          ? { tab: "devices", problem: `has_any_of:${kind}` }
-          : {};
-    return {
-      to: routes.mesh,
-      params: { meshId: meshId! },
-      search: filter,
-      hash: devices.length ? "mesh-devices" : undefined,
-    };
-  }
-  if (kind === "exportFailed") {
-    return format === ExportFormat.Parquet
-      ? { to: routes.archive, search: { mesh: meshId } }
-      : { to: routes.csvDownloads };
-  }
-  return { to: kind === "deletionSoon" || kind === "deletionOverdue" ? routes.dataDeletions : routes.sources };
-}
-
-/** Everything that wants the caller's attention, behind a bell that counts it. */
 export function AttentionBell(): ReactElement {
   const { formatMessage, formatList } = useIntl();
-  const labels = useIssueLabels();
   const [open, setOpen] = useState(false);
   const { issues, pending, meshes, devices, sources, deletions, exports } = useAttention(open);
   const urgent = issues.filter(isUrgent).length;
   const failed = [meshes, devices, sources, deletions, exports].some((query) => query.isError);
   const title = formatMessage({ id: "feature.attention.bell.title", defaultMessage: "Notices" });
-  const names = (devices: Issue["devices"]) =>
+  const names = (devices: MeshIssue["devices"]) =>
     formatList([
       ...devices.slice(0, NAMED_DEVICES).map(deviceTitle),
       ...(devices.length > NAMED_DEVICES
@@ -121,20 +91,23 @@ export function AttentionBell(): ReactElement {
         {issues.length ? (
           <ul>
             {issues.map((issue) => {
-              const Icon = ISSUE_ICONS[issue.kind];
+              const { icon: Icon } = ISSUE_KINDS[issue.kind];
+              const { text } = SEVERITY_LOOK[issue.severity];
               return (
                 <li key={issue.id}>
                   <Link
-                    {...target(issue)}
+                    {...issueTarget(issue)}
                     onClick={() => setOpen(false)}
                     className="flex gap-2.5 rounded-lg p-2 outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset"
                   >
-                    <span className={cx("flex h-5 items-center", ISSUE_TEXT[issue.severity])}>
+                    <span className={cx("flex h-5 items-center", text)}>
                       <Icon className="size-4 shrink-0" aria-hidden />
                     </span>
                     <span className="flex min-w-0 flex-1 flex-col">
                       <span className="flex items-baseline justify-between gap-3">
-                        <span className={cx("text-body-medium", ISSUE_TEXT[issue.severity])}>{labels[issue.kind]}</span>
+                        <span className={cx("text-body-medium", text)}>
+                          {formatMessage(ISSUE_KINDS[issue.kind].label)}
+                        </span>
                         {hasTime(issue) ? (
                           <span className="shrink-0 text-caption-1-regular text-text-secondary">
                             <RelativeTime iso={issue.at} />
@@ -143,7 +116,7 @@ export function AttentionBell(): ReactElement {
                       </span>
                       <span className="text-body-2-regular wrap-anywhere text-text-secondary">
                         {/* With none live it is all of them. */}
-                        {issue.devices.length && issue.kind !== "noneLive"
+                        {isMeshIssue(issue) && issue.kind !== "noneLive" && issue.devices.length
                           ? `${issue.where} · ${names(issue.devices)}`
                           : issue.where}
                       </span>

@@ -11,6 +11,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useOperatorRequestQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
+import type { OperatorRequestDeciding } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -34,7 +35,7 @@ export function OperatorRequestPage(): ReactElement {
   if (isNotFoundError(request.error)) {
     throw notFound();
   }
-  const [decision, setDecision] = useState<OperatorRequestDecision | null>(null);
+  const [deciding, setDeciding] = useState<OperatorRequestDeciding | null>(null);
 
   const row = request.data;
   return (
@@ -52,11 +53,15 @@ export function OperatorRequestPage(): ReactElement {
               type="button"
               size="xs"
               variant="secondary"
-              onClick={() => setDecision(OperatorRequestDecision.Reject)}
+              onClick={() => setDeciding({ request: row, decision: OperatorRequestDecision.Reject })}
             >
               {formatMessage({ id: "page.operatorRequest.reject", defaultMessage: "Reject" })}
             </Button>
-            <Button type="button" size="xs" onClick={() => setDecision(OperatorRequestDecision.Approve)}>
+            <Button
+              type="button"
+              size="xs"
+              onClick={() => setDeciding({ request: row, decision: OperatorRequestDecision.Approve })}
+            >
               {formatMessage({ id: "page.operatorRequest.approve", defaultMessage: "Approve" })}
             </Button>
           </div>
@@ -121,11 +126,7 @@ export function OperatorRequestPage(): ReactElement {
           ) : null}
         </FramePanel>
       </Frame>
-      <DecideOperatorRequestDialog
-        request={decision && row ? row : null}
-        decision={decision ?? OperatorRequestDecision.Approve}
-        onClose={() => setDecision(null)}
-      />
+      <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} />
     </>
   );
 }

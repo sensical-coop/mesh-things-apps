@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
 import { meshTitle } from "@/features/mesh/model";
+import { NoticeBar } from "@/features/terms/ui/notice-bar";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { useFormatters } from "@/hooks/use-formatters";
 
@@ -47,7 +48,7 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
     }),
   }[standing];
   return (
-    <div className="oa-squircle mb-6 flex flex-wrap items-center justify-between gap-3 bg-background-secondary-default px-5 py-3 shadow-card">
+    <NoticeBar>
       <StatusCopy className="text-text-primary">{message}</StatusCopy>
       {canRenew ? (
         <Button type="button" size="xs" onClick={() => setOpen(true)}>
@@ -59,6 +60,6 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
         entity={open ? { id: mesh.id, name: meshTitle(mesh) } : null}
         onClose={() => setOpen(false)}
       />
-    </div>
+    </NoticeBar>
   );
 }

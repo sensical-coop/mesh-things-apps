@@ -1,22 +1,19 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement, ReactNode } from "react";
 import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
 import { RefreshedHint } from "./refreshed-hint";
 import { SkeletonText } from "./skeleton-text";
 
 export type DetailHeaderProps = {
-  /** Undefined while the record loads. */
   title: string | undefined;
   /** Its state, role and access; three at most in the normal case. */
   badges?: ReactNode;
-  /** When the page's figures last arrived. */
   refreshedAt: number;
   actions?: ReactNode;
   /** What tells this record apart, as `DetailItem`s, the most useful first. */
   children?: ReactNode;
 };
 
-/** Top of a record's page: its name and state across from what can be done to it, then its key facts and how fresh they are. */
 export function DetailHeader({ title, badges, refreshedAt, actions, children }: DetailHeaderProps): ReactElement {
   return (
     <header className="mb-6 flex min-w-0 flex-col gap-4">

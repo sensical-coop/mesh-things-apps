@@ -1,5 +1,6 @@
 import type { SourceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { useMutation } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -9,7 +10,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
-import { useDeleteSource } from "@/features/source/use-delete-source";
+import { sourceRepository } from "@/features/source/repository";
 import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 import { routes } from "@/router";
@@ -24,7 +25,7 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
   // The API refuses to delete a source that meshes use, so list them up front.
   const attached = useMeshesQuery({ source_id: source?.id ?? "" }, source !== null);
   const attachedMeshes = attached.data ?? [];
-  const destroy = useDeleteSource();
+  const destroy = useMutation(sourceRepository.destroy());
   const remove = (sourceId: string) =>
     destroy.mutate(
       { sourceId },
@@ -41,7 +42,6 @@ export function DeleteSourceDialog({ source, onClose }: DeleteSourceDialogProps)
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
   const blocked = attached.isPending || attachedMeshes.length > 0;
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     destroy.reset();
     onClose();

@@ -7,13 +7,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
+import { ErrorList } from "@/components/error-list";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { versionOutputFields } from "@/features/blueprint/model";
+import { newestFirst, versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
@@ -54,13 +54,9 @@ export function PostprocessingDialog({
     ...blueprintRepository.versions(blueprintId),
     enabled: blueprintId !== "",
   });
-  const newest = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
+  const newest = newestFirst(versions.data ?? []);
   const version = newest.find((row) => row.number === versionNumber) ?? newest[0];
   const channels = bindableChannels(measurements, postprocessing?.id);
-
-  function saved() {
-    onClose();
-  }
 
   function failed(error: unknown) {
     const { fields, status } = readApiError(error);
@@ -91,8 +87,8 @@ export function PostprocessingDialog({
     );
   }
 
-  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: saved, onError: failed });
-  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: saved, onError: failed });
+  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: onClose, onError: failed });
+  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: onClose, onError: failed });
   const pending = attach.isPending || update.isPending;
 
   function bindingValue(slot: string): string {
@@ -311,13 +307,7 @@ export function PostprocessingDialog({
             </FormField>
           ) : null}
         </FieldGroup>
-        {messages.length ? (
-          <ErrorCopy>
-            {messages.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </ErrorCopy>
-        ) : null}
+        <ErrorList messages={messages} />
         {blueprints.length === 0 && !postprocessing ? (
           <StatusCopy>
             {formatMessage({

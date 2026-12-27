@@ -6,6 +6,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RowMenu } from "@/components/row-menu";
 import { SettingsButton } from "@/components/settings-button";
+import { deviceArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 import { deviceTitle } from "../model";
@@ -39,12 +40,9 @@ export function DeviceRowActions({
             {settings}
           </DropdownMenuItem>
         ) : null}
-        <ArchiveMenuItem
-          state={{ devices: 1, archived: device.archive_enabled ? 1 : 0 }}
-          onClick={() => setArchiveOpen(true)}
-        />
+        <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setArchiveOpen(true)} />
       </RowMenu>
-      {archiveOpen ? <ArchiveSettingsDialog device={device} open onClose={() => setArchiveOpen(false)} /> : null}
+      {archiveOpen ? <ArchiveSettingsDialog device={device} onClose={() => setArchiveOpen(false)} /> : null}
     </>
   );
 }

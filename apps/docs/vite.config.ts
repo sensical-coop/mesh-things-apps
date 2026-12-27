@@ -4,12 +4,13 @@ import react from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
+import { DOCS_BASE } from "./src/lib/paths.ts";
 
 // `base` is both the asset prefix and the TanStack router basepath.
 // File routes stay root-relative (`/overview` → `/docs/overview`) so the prefix is applied once.
 // Nitro otherwise publishes the client build at `/assets`, which on this host belongs to apps/web.
 export default defineConfig({
-  base: "/docs/",
+  base: `${DOCS_BASE}/`,
   // Pages reached through the web dev server's /docs still open their reload socket here,
   // since that server only forwards plain HTTP.
   server: { port: 5175, strictPort: true, hmr: { clientPort: 5175 } },
@@ -17,5 +18,5 @@ export default defineConfig({
     alias: { "@": `${import.meta.dirname}/src` },
     dedupe: ["react", "react-dom", "@tanstack/react-router"],
   },
-  plugins: [fumadocsMdx(), tailwindcss(), tanstackStart(), react(), nitro({ baseURL: "/docs" })],
+  plugins: [fumadocsMdx(), tailwindcss(), tanstackStart(), react(), nitro({ baseURL: DOCS_BASE })],
 });

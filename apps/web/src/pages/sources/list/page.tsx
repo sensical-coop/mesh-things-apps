@@ -1,18 +1,14 @@
 import type { SourceRead } from "@mtt/contracts";
-import { TermsStanding } from "@mtt/domain/terms/status";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
   RiDeleteBinLine,
-  RiFileTextLine,
   RiHashtag,
   RiLinkM,
   RiLock2Line,
   RiNodeTree,
   RiPulseLine,
-  RiRefreshLine,
   RiRestartLine,
   RiServerLine,
   RiSettings3Line,
@@ -21,6 +17,7 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { RowMenu } from "@/components/row-menu";
@@ -31,18 +28,15 @@ import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
 import { BulkRestartDialog } from "@/features/source/ui/bulk-restart-dialog";
+import { DeleteSourceDialog } from "@/features/source/ui/delete-source-dialog";
 import { RestartSourceDialog } from "@/features/source/ui/restart-source-dialog";
 import { SourceDialog } from "@/features/source/ui/source-dialog";
 import { SourceStatusLabel } from "@/features/source/ui/source-status-label";
-import { grantTermsStanding } from "@/features/terms/model";
-import type { TermsAcceptance } from "@/features/terms/model";
-import { useSourceTermsQuery } from "@/features/terms/queries";
+import { useSourceStatus } from "@/features/source/use-source-status";
+import { grantTermsColumns } from "@/features/terms/ui/grant-terms-columns";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
-import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
-import { DeleteSourceDialog } from "./delete-source-dialog";
+import { useGrantTerms } from "@/features/terms/use-grant-terms";
 
 type SourceRow = SourceRead & { meshes: number };
 
@@ -50,19 +44,9 @@ const col = legacyCreateColumnHelper<SourceRow>();
 
 export function SourcesPage(): ReactElement {
   const { formatDate, formatMessage, formatNumber } = useIntl();
-  const { meId } = useMe();
-  // A self-hosted instance asks for no terms: no terms step, column or renewals.
-  const enforced = useTermsEnforced();
-  const termsEnforced = enforced !== false;
-  // The current version, to tell a source accepted under older terms.
-  const currentTerms = useSourceTermsQuery(enforced === true);
+  const { me } = useMe();
   const sources = useSourcesQuery();
   const meshes = useMeshesQuery();
-  const tableLabels = useDataTableLabels();
-  const [termsOpen, setTermsOpen] = useState(false);
-  // Accepted anew for every source added, and dropped when the add dialog closes.
-  const [addOpen, setAddOpen] = useState(false);
-  const [termsAcceptance, setTermsAcceptance] = useState<TermsAcceptance | null>(null);
   const [sourceToRenew, setSourceToRenew] = useState<SourceRow | null>(null);
   const [saved, setSaved] = useState<{ source: SourceRead; action: "created" | "updated" | "restarted" } | null>(null);
   const [sourceToEdit, setSourceToEdit] = useState<SourceRow | null>(null);
@@ -83,10 +67,10 @@ export function SourcesPage(): ReactElement {
     return (sources.data ?? []).map((source) => ({ ...source, meshes: counts.get(source.id) ?? 0 }));
   }, [sources.data, meshes.data]);
 
-  // TLS and terms in order are the norm, so their columns are there only when a source lacks them.
+  const grant = useGrantTerms("source", rows);
+  const savedStatus = useSourceStatus(saved?.source.status ?? "");
+  // TLS in order is the norm, so its column is there only when a source lacks it.
   const showEncryption = rows.some((row) => row.ssl === false);
-  const termsVersion = currentTerms.data?.version;
-  const showRenewal = termsEnforced && rows.some((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok);
   const columns = useMemo(
     () => [
       col.accessor((row) => sourceTitle(row), {
@@ -134,51 +118,15 @@ export function SourcesPage(): ReactElement {
         meta: { icon: RiPulseLine },
         cell: (info) => <SourceStatusLabel status={info.getValue()} />,
       }),
-      ...(termsEnforced
-        ? [
-            col.accessor("terms_expires_at", {
-              id: "terms",
-              header: formatMessage({ id: "page.sources.list.columns.terms", defaultMessage: "Terms" }),
-              size: 160,
-              meta: { icon: RiFileTextLine },
-              cell: (info) => {
-                const until = info.getValue();
-                return (
-                  <span className="text-text-secondary">
-                    {until
-                      ? formatMessage(
-                          { id: "page.sources.list.terms.until", defaultMessage: "Until {when}" },
-                          { when: formatDate(until, { dateStyle: "medium" }) },
-                        )
-                      : formatMessage({ id: "page.sources.list.terms.noLimit", defaultMessage: "No time limit" })}
-                  </span>
-                );
-              },
-            }),
-          ]
-        : []),
-      ...(showRenewal
-        ? [
-            col.accessor((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok, {
-              id: "renewal",
-              header: formatMessage({ id: "page.sources.list.columns.renewal", defaultMessage: "Renewal" }),
-              size: 220,
-              meta: { icon: RiRefreshLine },
-              cell: ({ row: { original: row }, getValue }) =>
-                getValue() ? (
-                  <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
-                    <TermsStandingLabel standing={grantTermsStanding(row, termsVersion)} />
-                    {/* Only the operator who created a source accepts its terms. */}
-                    {row.created_by_id === meId ? (
-                      <Button type="button" size="xs" variant="secondary" onClick={() => setSourceToRenew(row)}>
-                        {formatMessage({ id: "page.sources.list.renew", defaultMessage: "Renew" })}
-                      </Button>
-                    ) : null}
-                  </span>
-                ) : null,
-            }),
-          ]
-        : []),
+      ...grantTermsColumns<SourceRow>({
+        enforced: grant.enforced,
+        showRenewal: grant.showRenewal,
+        version: grant.version,
+        meId: me?.id,
+        onRenew: setSourceToRenew,
+        formatMessage,
+        formatDate,
+      }),
       col.accessor("meshes", {
         header: formatMessage({ id: "page.sources.list.columns.meshes", defaultMessage: "Meshes" }),
         size: 120,
@@ -216,7 +164,7 @@ export function SourcesPage(): ReactElement {
         ),
       }),
     ],
-    [formatDate, formatMessage, formatNumber, meId, showRenewal, termsVersion, showEncryption, termsEnforced],
+    [formatDate, formatMessage, formatNumber, me?.id, grant.showRenewal, grant.version, showEncryption, grant.enforced],
   );
 
   return (
@@ -224,12 +172,7 @@ export function SourcesPage(): ReactElement {
       <ListFrame
         title={formatMessage({ id: "page.sources.list.title", defaultMessage: "Sources" })}
         action={
-          <Button
-            type="button"
-            size="xs"
-            leadingIcon={RiAddLine}
-            onClick={() => (termsEnforced ? setTermsOpen(true) : setAddOpen(true))}
-          >
+          <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={grant.startCreate}>
             {formatMessage({ id: "page.sources.list.addSource", defaultMessage: "Add source" })}
           </Button>
         }
@@ -244,7 +187,7 @@ export function SourcesPage(): ReactElement {
                       defaultMessage:
                         "{source} was added. Bridge status: {status}. Attach it to a mesh from the mesh's edit dialog.",
                     },
-                    { source: sourceTitle(saved.source), status: saved.source.status },
+                    { source: sourceTitle(saved.source), status: savedStatus.label },
                   )
                 : formatMessage(
                     saved.action === "restarted"
@@ -256,7 +199,7 @@ export function SourcesPage(): ReactElement {
                           id: "page.sources.list.updated",
                           defaultMessage: "{source} was saved. Bridge status: {status}.",
                         },
-                    { source: sourceTitle(saved.source), status: saved.source.status },
+                    { source: sourceTitle(saved.source), status: savedStatus.label },
                   )}
             </StatusCopy>
           </div>
@@ -267,7 +210,6 @@ export function SourcesPage(): ReactElement {
         {sources.error && !sources.data ? null : (
           <DataTable
             id="sources"
-            {...tableLabels}
             data={sources.data && rows}
             columns={columns}
             getRowId={(row) => row.id}
@@ -298,25 +240,8 @@ export function SourcesPage(): ReactElement {
           />
         )}
       </ListFrame>
-      <TermsDialog
-        open={termsOpen}
-        kind="source"
-        onClose={() => setTermsOpen(false)}
-        onAccepted={(acceptance) => {
-          setTermsOpen(false);
-          setTermsAcceptance(acceptance);
-          setAddOpen(true);
-        }}
-      />
-      <SourceDialog
-        open={addOpen}
-        termsAcceptance={termsAcceptance}
-        onClose={() => {
-          setAddOpen(false);
-          setTermsAcceptance(null);
-        }}
-        onSaved={(source) => setSaved({ source, action: "created" })}
-      />
+      <TermsDialog {...grant.termsDialog} />
+      <SourceDialog {...grant.createDialog} onSaved={(source) => setSaved({ source, action: "created" })} />
       {sourceToEdit ? (
         <SourceDialog
           open
@@ -343,6 +268,7 @@ export function SourcesPage(): ReactElement {
           onClose={() => setBulkRestart(null)}
         />
       ) : null}
+      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
       <DeleteSourceDialog
         key={sourceToDelete?.id ?? "none"}
         source={sourceToDelete}

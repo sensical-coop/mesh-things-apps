@@ -18,7 +18,6 @@ export type ConsoleBreadcrumbsProps = {
   onOpenNav: () => void;
 };
 
-/** The bar atop the console card: the menu button below `md`, then brand / section (or the record's own trail) / record, and the bell. */
 export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadcrumbsProps): ReactElement {
   const { formatMessage } = useIntl();
   const pathname = useRouterState({ select: (state) => state.location.pathname });

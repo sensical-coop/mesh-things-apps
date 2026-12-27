@@ -3,7 +3,7 @@ import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/use-me";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
-import { dataDeletionRepository } from "@/features/data-deletion/repository";
+import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 
 /**
@@ -16,10 +16,7 @@ export function useSuperuserCounts(): { pendingRequests: number; overdueDeletion
     ...operatorRequestRepository.list({ status: OperatorRequestStatus.Pending }),
     enabled: isSuperuser,
   });
-  const deletions = useQuery({
-    ...dataDeletionRepository.list({ status: DataDeletionStatus.Pending }),
-    enabled: isSuperuser,
-  });
+  const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
   const now = Date.now();
   return {
     pendingRequests: requests.data?.length ?? 0,

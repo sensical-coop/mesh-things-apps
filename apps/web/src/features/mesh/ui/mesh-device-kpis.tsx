@@ -7,7 +7,7 @@ import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { deviceLastSeen, isDeviceLive } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
 import type { MeshAttention } from "../model";
-import { useMeshProblemLabels } from "../use-mesh-problem-labels";
+import { useMeshProblemLabels } from "../problem-look";
 
 export type MeshDeviceKpisProps = {
   /** `undefined` while they load. */

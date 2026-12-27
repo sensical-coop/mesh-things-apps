@@ -23,7 +23,6 @@ function initials(name: string): string {
   return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")).toUpperCase() || "?";
 }
 
-/** The account at the foot of the rail: an avatar that opens Profile and Sign out. */
 export function ConsoleProfileMenu({ onNavigate }: { onNavigate?: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();

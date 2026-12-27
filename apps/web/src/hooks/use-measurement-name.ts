@@ -1,6 +1,7 @@
 import { defineMessages, useIntl } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
 import { humanize } from "@/lib/format";
+import { channelShortName } from "@/lib/measurement";
 
 // One name per Meshtastic Telemetry field (and blueprint output), shared by every variant that carries it.
 const NAMES = defineMessages({
@@ -126,7 +127,7 @@ export function useMeasurementName(): (channel: string, displayName?: string | n
   const say = (message: MessageDescriptor, values: Record<string, string | number | undefined>) =>
     formatMessage(message, values);
   return (channel, displayName) => {
-    const field = channel.slice(channel.lastIndexOf(".") + 1);
+    const field = channelShortName(channel);
     if (Object.hasOwn(NAMES, field)) {
       return formatMessage(NAMES[field as keyof typeof NAMES]);
     }

@@ -1,5 +1,5 @@
 import type { DeviceRead, MeshRelay, RfLink } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { RiCheckLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";

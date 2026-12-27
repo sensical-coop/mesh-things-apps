@@ -1,8 +1,7 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement, ReactNode } from "react";
 import { SkeletonText } from "@/components/skeleton-text";
 
-/** The Traffic or Topology tab while its code downloads: the range bar, then the figures passed as children. */
 export function StatsTabSkeleton({ className, children }: { className: string; children: ReactNode }): ReactElement {
   return (
     <div className={cx("flex flex-col", className)} aria-hidden>

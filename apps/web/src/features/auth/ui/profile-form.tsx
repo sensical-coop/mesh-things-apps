@@ -11,7 +11,7 @@ import { FormField } from "@/components/form/form-field";
 import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
 
 export function ProfileForm({
@@ -70,11 +70,13 @@ export function ProfileForm({
       </FieldGroup>
       {update.error ? (
         <StatusCopy>
-          {formatMessage({
-            id: "page.profile.error",
-            defaultMessage: "The profile was not saved. Check the fields and try again.",
-          })}
-          {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+          {withReason(
+            formatMessage({
+              id: "page.profile.error",
+              defaultMessage: "The profile was not saved. Check the fields and try again.",
+            }),
+            update.error,
+          )}
         </StatusCopy>
       ) : null}
       <div className={formActionsClass}>

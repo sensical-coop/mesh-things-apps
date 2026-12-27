@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 
 /** Holds the place of a chart or a map: give it their height. */

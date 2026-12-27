@@ -29,7 +29,6 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
   const attached = sink ? sink.mesh_ids.length + sink.device_ids.length : 0;
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     destroy.reset();
     onClose();

@@ -14,7 +14,6 @@ export type ConsoleNavProps = {
   onNavigate?: () => void;
 };
 
-/** The rail's page links: a caption per section, an icon and a title per page. */
 export function ConsoleNav({ sections, collapsed, onNavigate }: ConsoleNavProps): ReactElement {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { formatMessage } = useIntl();

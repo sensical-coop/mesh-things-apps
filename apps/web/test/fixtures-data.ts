@@ -1,10 +1,24 @@
-import type { DeviceRead, Export, Mesh, MeshStatsResponse, OperatorRequestAdmin } from "@mtt/contracts";
+import type { OwnerRead, DeviceRead, Export, Mesh, MeshStatsResponse, OperatorRequestAdmin } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { API, server } from "./server.ts";
 
-/** Overrides the default `/meshes` answer with these meshes. */
-export function serveShell(meshes: Array<Mesh> = []) {
-  server.use(http.get(`${API}/meshes`, () => HttpResponse.json(meshes)));
+/** Signs `me` in over `meshes`; `selfHosted` is an instance with no terms, where dialogs open without asking to accept them. */
+export function serveConsole({
+  me,
+  meshes = [],
+  selfHosted = false,
+}: {
+  me: OwnerRead;
+  meshes?: Array<Mesh>;
+  selfHosted?: boolean;
+}) {
+  server.use(
+    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
+    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
+    ...(selfHosted
+      ? [http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 }))]
+      : []),
+  );
 }
 
 export const MESH_ID = "10000000-0000-4000-8000-000000000001";

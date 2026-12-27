@@ -16,7 +16,6 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 export type MeshArchiveDialogProps = {
   mesh: Pick<Mesh, "id" | "label" | "channel_id">;
   state: MeshArchiveState;
-  open: boolean;
   onClose: () => void;
 };
 
@@ -24,7 +23,7 @@ export type MeshArchiveDialogProps = {
  * Switches S3 storage on or off for every device of a mesh at once. The API has no
  * mesh-wide setting, so it loads the mesh's devices and saves each one that has to change.
  */
-export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: MeshArchiveDialogProps): ReactElement {
+export function MeshArchiveDialog({ mesh, state: listState, onClose }: MeshArchiveDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const devices = useMeshDevicesQuery(mesh.id);
   // The list's counts stand in until the devices load, which are what the actions switch.
@@ -44,16 +43,12 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
       }
     },
   });
-  const close = () => {
-    apply.reset();
-    onClose();
-  };
   const saving = formatMessage({ id: "feature.archive.settingsDialog.saving", defaultMessage: "Saving" });
   const busy = apply.isPending || !devices.data;
 
   return (
     <Modal
-      open={open}
+      open
       title={formatMessage(
         { id: "feature.archive.meshDialog.title", defaultMessage: "S3 storage for {mesh}" },
         { mesh: meshTitle(mesh) },
@@ -66,7 +61,7 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
         },
         { archived: state.archived, devices: state.devices },
       )}
-      onClose={close}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         <p className="text-caption-1-regular text-text-secondary">
@@ -97,7 +92,7 @@ export function MeshArchiveDialog({ mesh, state: listState, open, onClose }: Mes
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.archive.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           {state.archived > 0 ? (

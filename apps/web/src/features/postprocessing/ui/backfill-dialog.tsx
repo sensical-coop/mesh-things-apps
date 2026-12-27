@@ -7,7 +7,7 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
+import { ErrorList } from "@/components/error-list";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
@@ -121,13 +121,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
                 })}
               />
             </FieldGroup>
-            {messages.length ? (
-              <ErrorCopy>
-                {messages.map((message) => (
-                  <p key={message}>{message}</p>
-                ))}
-              </ErrorCopy>
-            ) : null}
+            <ErrorList messages={messages} />
             <div className={formActionsClass}>
               <Button type="submit" size="xs" disabled={request.isPending}>
                 {request.isPending

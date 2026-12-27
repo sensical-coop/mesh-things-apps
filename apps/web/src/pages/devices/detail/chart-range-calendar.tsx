@@ -33,7 +33,7 @@ export function ChartRangeCalendar({
   return (
     <Calendar
       mode="range"
-      // A pick on a finished range starts a new one; it used to stretch or shrink the old.
+      // A pick on a finished range starts a new one.
       resetOnSelect
       selected={selected}
       onSelect={onSelect}

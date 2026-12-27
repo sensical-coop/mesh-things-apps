@@ -6,7 +6,6 @@ import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 
 export type BulkAllowDialogProps = {
-  /** Allow the devices, or block them. */
   allow: boolean;
   devices: Array<DeviceRead>;
   onFinished: (failed: Array<DeviceRead>) => void;

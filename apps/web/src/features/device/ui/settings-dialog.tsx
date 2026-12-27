@@ -14,7 +14,7 @@ import { Modal } from "@/components/modal";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function DeviceSettingsDialog({
@@ -75,7 +75,6 @@ export function DeviceSettingsDialog({
     });
   }
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     setFieldErrors({});
     update.reset();
@@ -201,11 +200,13 @@ export function DeviceSettingsDialog({
         </FieldGroup>
         {update.error ? (
           <ErrorCopy>
-            {formatMessage({
-              id: "feature.device.settingsDialog.updateFailed",
-              defaultMessage: "The settings were not saved. Check the fields and try again.",
-            })}
-            {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+            {withReason(
+              formatMessage({
+                id: "feature.device.settingsDialog.updateFailed",
+                defaultMessage: "The settings were not saved. Check the fields and try again.",
+              }),
+              update.error,
+            )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>

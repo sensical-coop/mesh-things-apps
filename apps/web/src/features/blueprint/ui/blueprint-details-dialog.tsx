@@ -1,18 +1,15 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
-import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
-import { FormCheckbox } from "@/components/form/form-checkbox";
-import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { blueprintMeta, nameFieldError } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { BlueprintMetaFields } from "@/features/blueprint/ui/blueprint-meta-fields";
+import { withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type BlueprintDetailsDialogProps = {
@@ -29,17 +26,7 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
     onSuccess: () => {
       onClose();
     },
-    onError: (error) => {
-      const { status, fields } = readApiError(error);
-      setNameError(
-        status === 409
-          ? formatMessage({
-              id: "feature.blueprint.dialog.nameTaken",
-              defaultMessage: "You already have a blueprint with this name.",
-            })
-          : fields.name,
-      );
-    },
+    onError: (error) => setNameError(nameFieldError(error, formatMessage)),
   });
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -49,17 +36,9 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
     }
     const form = new FormData(event.currentTarget);
     setNameError(undefined);
-    update.mutate({
-      blueprintId: blueprint.id,
-      data: {
-        name: String(form.get("name") ?? "").trim(),
-        description: String(form.get("description") ?? "").trim() || null,
-        is_public: form.get("is_public") === "on",
-      },
-    });
+    update.mutate({ blueprintId: blueprint.id, data: blueprintMeta(form) });
   }
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     setNameError(undefined);
     update.reset();
@@ -78,37 +57,16 @@ export function BlueprintDetailsDialog({ blueprint, onClose }: BlueprintDetailsD
     >
       {blueprint ? (
         <form key={blueprint.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
-          <FieldGroup>
-            <FormField
-              id="blueprint-edit-name"
-              label={formatMessage({ id: "feature.blueprint.dialog.name", defaultMessage: "Name" })}
-              error={nameError}
-            >
-              <Input id="blueprint-edit-name" name="name" required autoComplete="off" defaultValue={blueprint.name} />
-            </FormField>
-            <FormField
-              id="blueprint-edit-description"
-              label={formatMessage({ id: "feature.blueprint.dialog.description", defaultMessage: "Description" })}
-            >
-              <Textarea id="blueprint-edit-description" name="description" defaultValue={blueprint.description ?? ""} />
-            </FormField>
-            <FormCheckbox
-              id="blueprint-edit-public"
-              name="is_public"
-              defaultChecked={blueprint.is_public}
-              label={formatMessage({
-                id: "feature.blueprint.dialog.public",
-                defaultMessage: "Public: anyone can attach this blueprint to their devices",
-              })}
-            />
-          </FieldGroup>
+          <BlueprintMetaFields idPrefix="blueprint-edit" blueprint={blueprint} nameError={nameError} />
           {update.error && !nameError ? (
             <ErrorCopy>
-              {formatMessage({
-                id: "feature.blueprint.detailsDialog.failed",
-                defaultMessage: "The blueprint was not saved.",
-              })}
-              {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+              {withReason(
+                formatMessage({
+                  id: "feature.blueprint.detailsDialog.failed",
+                  defaultMessage: "The blueprint was not saved.",
+                }),
+                update.error,
+              )}
             </ErrorCopy>
           ) : null}
           <div className={dialogActionsClass}>

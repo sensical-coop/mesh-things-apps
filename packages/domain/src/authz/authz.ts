@@ -17,8 +17,8 @@ export function roleFromFlags(flags: { isSuperuser: boolean; isStaff: boolean; r
   return flags.role === "operator" ? "operator" : "owner";
 }
 
-export function canWriteMesh(actor: Principal, mesh: Owned): boolean {
-  if (!actor.isActive) {
+export function canWriteMesh(actor: Principal | undefined, mesh: Owned): boolean {
+  if (!actor?.isActive) {
     return false;
   }
   return actor.role === "superuser" || mesh.ownerId === actor.id;
@@ -28,39 +28,42 @@ export function canWriteMesh(actor: Principal, mesh: Owned): boolean {
 export type Shareable = { ownerId: string | null; isPublic: boolean };
 
 /** Its owner; a blueprint whose owner was deleted is left to superusers. */
-export function canWriteBlueprint(actor: Principal, blueprint: Shareable): boolean {
-  if (!actor.isActive) {
+export function canWriteBlueprint(actor: Principal | undefined, blueprint: Shareable): boolean {
+  if (!actor?.isActive) {
     return false;
   }
   return actor.role === "superuser" || (blueprint.ownerId !== null && blueprint.ownerId === actor.id);
 }
 
-export function canAttachBlueprint(actor: Principal, blueprint: Shareable, meshOwnerId: string): boolean {
+export function canAttachBlueprint(actor: Principal | undefined, blueprint: Shareable, meshOwnerId: string): boolean {
+  if (!actor) {
+    return false;
+  }
   return actor.role === "superuser" || blueprint.isPublic || blueprint.ownerId === meshOwnerId;
 }
 
 /** Sources and sinks open connections from shared infrastructure: operators and superusers only. */
-export function canManageSources(actor: Principal): boolean {
-  return actor.isActive && (actor.role === "operator" || actor.role === "superuser");
+export function canManageSources(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && (actor.role === "operator" || actor.role === "superuser");
 }
 
 /** The archive itself: superusers, or the mesh's owner while an operator. */
-export function canReadArchive(actor: Principal, mesh: Owned): boolean {
-  if (!actor.isActive) {
+export function canReadArchive(actor: Principal | undefined, mesh: Owned): boolean {
+  if (!actor?.isActive) {
     return false;
   }
   return actor.role === "superuser" || (actor.role === "operator" && mesh.ownerId === actor.id);
 }
 
 /** Only a plain owner asks for the operator role; operators and superusers already have it. */
-export function canRequestOperator(actor: Principal): boolean {
-  return actor.isActive && actor.role === "owner";
+export function canRequestOperator(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && actor.role === "owner";
 }
 
-export function canDecideOperatorRequests(actor: Principal): boolean {
-  return actor.isActive && actor.role === "superuser";
+export function canDecideOperatorRequests(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && actor.role === "superuser";
 }
 
-export function canSeeDataDeletions(actor: Principal): boolean {
-  return actor.isActive && actor.role === "superuser";
+export function canSeeDataDeletions(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && actor.role === "superuser";
 }

@@ -7,8 +7,8 @@ import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { useFormatters } from "@/hooks/use-formatters";
 import { tracerouteSummary } from "../model";
+import { useRadioFormat } from "../use-radio-format";
 
-/** How the loaded traceroutes fared: how many got an answer, how long they run and who carries them. */
 export function TracerouteKpis({
   traceroutes,
   pending,
@@ -21,6 +21,7 @@ export function TracerouteKpis({
 }): ReactElement {
   const { formatMessage, formatList } = useIntl();
   const { formatRatio } = useFormatters();
+  const radio = useRadioFormat();
   const blank = pending ? undefined : formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const summary = useMemo(() => (traceroutes ? tracerouteSummary(traceroutes) : null), [traceroutes]);
   const [busiest, ...next] = summary?.relays ?? [];
@@ -51,17 +52,7 @@ export function TracerouteKpis({
         className={kpiPlateClass}
         icon={RiRouteLine}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.typical", defaultMessage: "Typical route" })}
-        value={
-          summary?.medianHops != null
-            ? formatMessage(
-                {
-                  id: "page.meshes.detail.network.traceroutes.hops",
-                  defaultMessage: "{count, plural, =0 {Direct} one {# hop} other {# hops}}",
-                },
-                { count: summary.medianHops },
-              )
-            : blank
-        }
+        value={summary?.medianHops != null ? radio.hops(summary.medianHops) : blank}
         hint={formatMessage({
           id: "page.meshes.detail.topology.kpi.typicalHint",
           defaultMessage: "Median of the answered ones",

@@ -3,13 +3,11 @@ import { RollingNumber } from "@mtt/ui/components/rolling-number";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
 import { RiArrowGoBackLine, RiZoomOutLine } from "@remixicon/react";
-import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ComputedLabel } from "@/components/computed-label";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { limitsLabel } from "@/components/series/value-limits";
-import type { ValueLimits } from "@/components/series/value-limits";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
@@ -21,8 +19,8 @@ import { DeviceChartRangePicker } from "./chart-range-picker";
 import { CHART_AGG_OPTIONS, zoomResolution } from "./chart-resolution";
 import type { ChartAgg } from "./chart-resolution";
 import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
-import { useChartControls } from "./use-chart-controls";
-import type { ChartControls } from "./use-chart-controls";
+import type { ChannelView } from "./device-detail";
+import { DEFAULT_CHART_CONTROLS, useChartControls } from "./use-chart-controls";
 
 /**
  * A dashboard card opened in a dialog: the channel's chart large, with its own range, bucket and aggregate,
@@ -30,37 +28,20 @@ import type { ChartControls } from "./use-chart-controls";
  */
 export function ChannelDetail({
   deviceUuid,
-  channel,
-  payloadKind,
-  label,
-  value,
-  hint,
-  unit,
-  limits,
-  icon: Icon,
-  computed,
-  seed,
+  view,
   onClose,
 }: {
   deviceUuid: string;
-  channel: string;
-  /** The channel's family, read whole like the dashboard reads it, so the dialog opens on its cached series. */
-  payloadKind?: string;
-  label: string;
-  value: string;
-  hint?: string;
-  unit?: string | null;
-  /** The channel's valid range, drawn on the chart. */
-  limits: ValueLimits;
-  icon: RemixiconComponentType;
-  computed: boolean;
-  seed: Pick<ChartControls, "range" | "resolution" | "agg">;
+  view: ChannelView;
   onClose: () => void;
 }): ReactElement {
+  const { channel, payloadKind, label, unit, limits, icon: Icon, computed, reading } = view;
   const { formatMessage } = useIntl();
-  const { formatValue } = useFormatters();
+  const { formatValue, formatWhen } = useFormatters();
+  const value = view.value ?? formatValue(null);
+  const hint = reading ? formatWhen(reading.time) : undefined;
   const [locale] = useLocale();
-  const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls(seed);
+  const { range, setRange, resolution, setResolution, agg, setAgg } = useChartControls();
   const rangeQuery = chartRangeQuery(range);
   const series = useReadingsSeriesQueries(
     deviceUuid,
@@ -109,15 +90,15 @@ export function ChannelDetail({
           </DialogHeader>
 
           <div className="-my-0.5 flex flex-wrap items-center gap-2 sm:justify-end">
-            {range !== seed.range ? (
+            {range !== DEFAULT_CHART_CONTROLS.range ? (
               <Button
                 type="button"
                 size="xs"
                 variant="secondary"
                 leadingIcon={RiArrowGoBackLine}
                 onClick={() => {
-                  setRange(seed.range);
-                  setResolution(seed.resolution);
+                  setRange(DEFAULT_CHART_CONTROLS.range);
+                  setResolution(DEFAULT_CHART_CONTROLS.resolution);
                 }}
               >
                 {formatMessage({

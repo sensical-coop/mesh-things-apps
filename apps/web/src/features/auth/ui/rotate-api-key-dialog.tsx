@@ -8,10 +8,10 @@ import { Modal } from "@/components/modal";
 import { authRepository } from "@/features/auth/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-/** Issues a new API key and shows it once. The previous key stops working straight away. */
+/** The previous key stops working straight away. */
 export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
-  const rotate = useMutation({ ...authRepository.rotateKey() });
+  const rotate = useMutation(authRepository.rotateKey());
   const apiKey = rotate.data?.api_key;
 
   function close() {

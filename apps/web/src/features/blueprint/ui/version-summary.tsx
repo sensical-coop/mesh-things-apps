@@ -2,18 +2,17 @@ import type { BlueprintVersion } from "@mtt/contracts";
 import { DERIVED_PREFIX, parseRef } from "@mtt/domain/blueprint/refs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { formatParam, stringMap, valueMap } from "@/features/blueprint/model";
+import { formatParam, orderedSteps, stringMap, valueMap } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type VersionSummaryProps = {
   version: Pick<BlueprintVersion, "inputs" | "steps">;
 };
 
-/** What a version reads, and each step in order with what it reads and writes. */
 export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
-  const steps = [...version.steps].sort((a, b) => a.order - b.order);
+  const steps = orderedSteps(version.steps);
 
   function refText(ref: string): string {
     const parsed = parseRef(ref);

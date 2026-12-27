@@ -1,8 +1,7 @@
 import { RollingNumber } from "@mtt/ui/components/rolling-number";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
-import { kpiIconFor } from "@/components/kpi/kpi-icon";
 import { kpiShellClass } from "@/components/kpi/kpi-shell";
 import { SkeletonText } from "@/components/skeleton-text";
 
@@ -12,7 +11,7 @@ export type KpiProps = {
   value: string | undefined;
   hint?: ReactNode;
   className?: string;
-  icon?: RemixiconComponentType;
+  icon: RemixiconComponentType;
   action?: ReactNode;
   /** What is wrong with the figure, right under it. */
   status?: ReactNode;
@@ -27,7 +26,7 @@ export function Kpi({
   value,
   hint,
   className,
-  icon: Icon = kpiIconFor(label),
+  icon: Icon,
   action,
   status,
   badge,

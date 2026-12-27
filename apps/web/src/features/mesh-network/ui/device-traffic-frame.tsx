@@ -1,5 +1,4 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ShareDonut } from "@/components/charts/share-donut";
@@ -7,19 +6,16 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { usePortName } from "@/features/mesh-network/use-port-name";
-import { readingsRepository } from "@/features/readings/repository";
-import { keepWhileLoading } from "@/lib/keep-while-loading";
 import { parseWindowMs } from "@/lib/time";
+import { useDeviceTrafficQuery } from "../queries";
+import { usePortName } from "../use-port-name";
 import { useStatsRange } from "./stats-range-bar";
 
-/** What a device transmitted over the range: packets over time beside their kinds. */
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();
   const portName = usePortName();
   const [range] = useStatsRange();
-  const query = readingsRepository.deviceTraffic(device.uuid, { range });
-  const traffic = useQuery({ ...query, placeholderData: keepWhileLoading(query.queryKey) });
+  const traffic = useDeviceTrafficQuery(device, range);
   const data = traffic.data;
 
   if (!data || data.packets === 0) {

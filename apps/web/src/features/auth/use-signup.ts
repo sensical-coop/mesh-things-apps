@@ -4,7 +4,6 @@ import { useRefreshMe } from "@/features/auth/queries";
 import { authRepository } from "@/features/auth/repository";
 import { routes } from "@/router";
 
-/** Creates the account and moves on to the verify-email page. */
 export function useSignup() {
   const refreshMe = useRefreshMe();
   const navigate = useNavigate();

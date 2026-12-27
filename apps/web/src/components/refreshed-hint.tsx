@@ -2,7 +2,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useClock, useRelative } from "@/hooks/use-relative";
 
-/** When the figures on a page that refreshes itself last arrived. `at` is a query's `dataUpdatedAt`, 0 before the first. */
+/** `at` is a query's `dataUpdatedAt`, 0 before the first. */
 export function RefreshedHint({ at }: { at: number }): ReactElement | null {
   const { formatMessage } = useIntl();
   const fresh = useClock(() => Date.now() - at < 60_000);

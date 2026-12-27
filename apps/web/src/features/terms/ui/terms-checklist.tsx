@@ -20,7 +20,6 @@ export type TermsChecklistProps = {
 
 const linkClass = "underline underline-offset-2 text-text-primary";
 
-/** The statements the API served, one checkbox each, and its footnote. */
 export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: TermsChecklistProps): ReactElement {
   const { formatMessage } = useIntl();
   return (

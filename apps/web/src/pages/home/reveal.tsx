@@ -1,6 +1,6 @@
 import { cx } from "@mtt/ui/utils";
-import { useEffect, useRef } from "react";
 import type { ReactElement, ReactNode } from "react";
+import { useInView } from "./use-in-view";
 
 export function LandingReveal({
   children,
@@ -11,29 +11,15 @@ export function LandingReveal({
   delayMs?: number;
   className?: string;
 }): ReactElement {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) {
-      return;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) {
-          return;
-        }
-        el.setAttribute("data-inview", "");
-        observer.disconnect();
-      },
-      { rootMargin: "0px 0px -10% 0px" },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const [ref, inView] = useInView<HTMLDivElement>("0px 0px -10% 0px");
 
   return (
-    <div ref={ref} className={cx("oa-reveal delay-(--delay)", className)} style={{ "--delay": `${delayMs}ms` }}>
+    <div
+      ref={ref}
+      data-inview={inView ? "" : undefined}
+      className={cx("oa-reveal delay-(--delay)", className)}
+      style={{ "--delay": `${delayMs}ms` }}
+    >
       {children}
     </div>
   );

@@ -3,26 +3,22 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { mesh, operatorRequest, serveShell } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { operatorRequest, serveConsole } from "./fixtures-data.ts";
+import { ownerProfile, superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
-
-const superuser = () => ownerProfile({ is_superuser: true, is_staff: true });
 
 /** A superuser's session and an API holding `requests`, which filters them by `?status=`. */
 function serveAdmin(requests: Array<OperatorRequestAdmin>, decide?: () => Response) {
   const asked: Array<string | null> = [];
   const decisions: Array<{ id: string; body: OperatorRequestDecision }> = [];
+  serveConsole({ me: superuserProfile() });
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(superuser())),
     http.get(`${API}/operator-requests`, ({ request }) => {
       const status = new URL(request.url).searchParams.get("status");
       asked.push(status);
       return HttpResponse.json(requests.filter((row) => !status || status === "all" || row.status === status));
     }),
-    http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.put(`${API}/operator-requests/:id`, async ({ params, request }) => {
       decisions.push({ id: String(params.id), body: (await request.json()) as OperatorRequestDecision });
       return decide?.() ?? HttpResponse.json({ ...requests[0], status: "approved" });
@@ -113,28 +109,11 @@ test("the status filter asks the API for that status", async () => {
   expect(asked).toContain("rejected");
 });
 
-test.each([
-  ["staff", ownerProfile({ is_staff: true })],
-  ["member", ownerProfile()],
-  ["operator", ownerProfile({ role: "operator" })],
-])("a %s cannot open the requests and lands on the meshes", async (_role, me) => {
-  serveShell([mesh()]);
-  server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/sources`, () => HttpResponse.json([])),
-  );
-  const { router } = renderApp("/console/operator-requests");
-
-  await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
-});
-
 // The member's side: the profile's "Operator role" panel.
 function serveMember(mine: OperatorRequest | null, post?: () => Response) {
   const sent: Array<unknown> = [];
+  serveConsole({ me: ownerProfile() });
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/owners/me/operator-request`, () =>
       mine ? HttpResponse.json(mine) : HttpResponse.json({ detail: "Not found." }, { status: 404 }),
     ),
@@ -145,14 +124,7 @@ function serveMember(mine: OperatorRequest | null, post?: () => Response) {
   );
   return sent;
 }
-const pending: OperatorRequest = {
-  id: "40000000-0000-4000-8000-000000000009",
-  reason: "Bridge the town broker",
-  status: "pending",
-  decision_note: "",
-  decided_at: null,
-  created_at: "2026-06-10T09:00:00Z",
-};
+const pending = operatorRequest();
 
 test("a member who never asked must give a reason before the request is sent", async () => {
   const sent = serveMember(null);

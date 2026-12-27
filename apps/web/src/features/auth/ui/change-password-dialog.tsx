@@ -9,11 +9,11 @@ import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { passwordProblem } from "@/features/auth/password-rules";
 import { authRepository } from "@/features/auth/repository";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-/** Confirms the current password and sets a new one, opened from the profile's Account panel. */
 export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -37,7 +37,8 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     const form = new FormData(event.currentTarget);
     const currentPassword = String(form.get("current_password") ?? "");
     const newPassword = String(form.get("new_password") ?? "");
-    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+    const problem = passwordProblem(newPassword, String(form.get("confirm_password") ?? ""));
+    if (problem === "tooShort") {
       setErrors({
         new_password: formatMessage(
           { id: "page.profile.password.tooShort", defaultMessage: "Use at least {min} characters." },
@@ -55,7 +56,7 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
       });
       return;
     }
-    if (newPassword !== String(form.get("confirm_password") ?? "")) {
+    if (problem === "mismatch") {
       setErrors({
         confirm_password: formatMessage({
           id: "page.profile.password.mismatch",
@@ -120,11 +121,13 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
         </FieldGroup>
         {change.error ? (
           <ErrorCopy>
-            {formatMessage({
-              id: "page.profile.password.error",
-              defaultMessage: "The password was not changed. Check the fields and try again.",
-            })}
-            {formLevelMessage(change.error) ? ` ${formLevelMessage(change.error)}` : ""}
+            {withReason(
+              formatMessage({
+                id: "page.profile.password.error",
+                defaultMessage: "The password was not changed. Check the fields and try again.",
+              }),
+              change.error,
+            )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>

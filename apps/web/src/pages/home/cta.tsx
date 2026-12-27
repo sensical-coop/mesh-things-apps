@@ -1,7 +1,7 @@
 import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { SITE } from "@/lib/site";
+import { CONTACT_URL } from "@/lib/site";
 import { LandingReveal } from "./reveal";
 
 export function LandingCta(): ReactElement {
@@ -18,7 +18,7 @@ export function LandingCta(): ReactElement {
           </h2>
         </LandingReveal>
         <LandingReveal className="mt-8">
-          <ButtonLink href={`${SITE}/contact`} size="medium">
+          <ButtonLink href={CONTACT_URL} size="medium">
             {formatMessage({ id: "page.home.cta.contactUs", defaultMessage: "Contact us" })}
           </ButtonLink>
         </LandingReveal>

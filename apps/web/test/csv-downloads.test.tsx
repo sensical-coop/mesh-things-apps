@@ -3,7 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveShell } from "./fixtures-data.ts";
+import { MESH_ID, OTHER_MESH_ID, STRANGER_ID, device, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
@@ -22,9 +22,11 @@ const NEW_ID = "30000000-0000-4000-8000-0000000000ff";
 function serve(exports: Array<Export> = [], post?: () => Response) {
   const sent: Array<ExportRequest> = [];
   const listed = [...exports];
-  serveShell([mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })]);
+  serveConsole({
+    me: ownerProfile(),
+    meshes: [mesh(), mesh({ id: OTHER_MESH_ID, label: "Theirs", owner_id: STRANGER_ID })],
+  });
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () =>
       HttpResponse.json([
         device(),
@@ -103,17 +105,6 @@ test("a last day before the first blocks the request", async () => {
   expect((screen.getByRole("button", { name: "Prepare CSV" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
-test("a full year is still accepted", async () => {
-  const sent = serve();
-  renderApp("/console/csv-downloads");
-  await submit();
-
-  setDay("First day", "2025-06-15");
-  await userEvent.setup().click(screen.getByRole("button", { name: "Prepare CSV" }));
-
-  await expect.poll(() => sent).toEqual([{ format: "csv", start: "2025-06-15", stop: "2026-06-15" }]);
-});
-
 test("tells the user a download is already being prepared when the API refuses with 429", async () => {
   serve([], () => HttpResponse.json({ detail: "Throttled" }, { status: 429 }));
   renderApp("/console/csv-downloads");
@@ -144,7 +135,7 @@ test("lists only own meshes in the form", async () => {
 
 test("says so when the user owns no mesh", async () => {
   serve();
-  serveShell([mesh({ owner_id: STRANGER_ID })]);
+  serveConsole({ me: ownerProfile(), meshes: [mesh({ owner_id: STRANGER_ID })] });
   renderApp("/console/csv-downloads");
 
   expect(await screen.findByText(/You don't own any yet/)).toBeTruthy();

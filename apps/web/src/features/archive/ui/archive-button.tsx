@@ -12,7 +12,6 @@ export type ArchiveButtonProps = {
   device: DeviceRead;
 };
 
-/** Opens the device's archive setting. Filled while the device is archived. */
 export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
   const { formatMessage } = useIntl();
   const [open, setOpen] = useState(false);
@@ -39,7 +38,7 @@ export function ArchiveButton({ device }: ArchiveButtonProps): ReactElement {
           onClick={() => setOpen(true)}
         />
       </IconTooltip>
-      {open ? <ArchiveSettingsDialog device={device} open onClose={() => setOpen(false)} /> : null}
+      {open ? <ArchiveSettingsDialog device={device} onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

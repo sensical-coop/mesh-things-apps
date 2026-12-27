@@ -3,7 +3,6 @@ import { isActive, rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat, ExportStatus } from "@mtt/domain/export/status";
 import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiDownloadLine, RiRefreshLine } from "@remixicon/react";
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -12,9 +11,8 @@ import { Modal } from "@/components/modal";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
-import { pollInterval, requestOf } from "@/features/export/model";
-import { useExportsQuery } from "@/features/export/queries";
-import { exportRepository } from "@/features/export/repository";
+import { hasActiveExport, requestOf } from "@/features/export/model";
+import { useExportsQuery, useMeshExportsQuery } from "@/features/export/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
@@ -36,18 +34,14 @@ function isThisDevice(row: Export, device: DeviceRead): boolean {
   return row.format === ExportFormat.Csv && row.node_ids?.length === 1 && row.node_ids[0] === device.node_id;
 }
 
-/** Ask for one device's readings as CSV over some days, and follow that download until it's ready. */
 export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): ReactElement {
   const { formatMessage, locale } = useIntl();
   const { formatWhen } = useFormatters();
   const [range, setRange] = useState<ExportRange>(() => lastDays(7));
-  const exports = useQuery({
-    ...exportRepository.meshList(device.mesh_id),
-    refetchInterval: (query) => pollInterval(query.state.data),
-  });
+  const exports = useMeshExportsQuery(device.mesh_id);
   const requested = useRequestExport();
   // The API builds one download per owner at a time, of any mesh.
-  const busy = useExportsQuery().data?.some((row) => isActive(row.status)) ?? false;
+  const busy = hasActiveExport(useExportsQuery().data);
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
 

@@ -9,6 +9,7 @@ import { useIntl } from "react-intl";
 import { DocumentationActions } from "@/components/actions";
 import { DocumentationHeader } from "@/components/header";
 import { useDocsTranslations } from "@/hooks/use-docs-translations";
+import { DOCS_BASE } from "@/lib/paths";
 import { docsSource } from "@/lib/source";
 import { webAppUrl } from "@/lib/web-app-url";
 
@@ -88,7 +89,7 @@ function DocumentationLayout() {
     <RootProvider
       components={{ Link: DocsLink }}
       theme={{ enabled: false }}
-      search={{ options: { api: "/docs/api/search" } }}
+      search={{ options: { api: `${DOCS_BASE}/api/search` } }}
       i18n={{ locale, defaultLanguage: "en", hideLocale: "always", translations }}
     >
       <div className="docs-portal">
@@ -97,7 +98,7 @@ function DocumentationLayout() {
           nav={{
             title: (props) => (
               <a href={webAppUrl} {...props} className={cx("inline-flex items-center gap-2", props.className)}>
-                <BrandMark className="h-3" base={import.meta.env.BASE_URL} />
+                <BrandMark base={import.meta.env.BASE_URL} />
                 <span>{formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}</span>
               </a>
             ),

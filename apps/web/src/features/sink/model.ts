@@ -1,5 +1,6 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
 import { streamsError } from "@mtt/domain/sink/Sink";
+import { shellQuote } from "@/lib/shell";
 
 export function sinkTitle(sink: Pick<SinkRead, "id" | "label">): string {
   return sink.label?.trim() || `Sink ${sink.id.slice(0, 8)}`;
@@ -32,11 +33,6 @@ function brokerHostPort(broker: string): { host: string; port: string } {
     return { host: broker, port: "8883" };
   }
   return { host: broker.slice(0, at), port: broker.slice(at + 1) };
-}
-
-/** Single quotes for a POSIX shell, so a password with `$` or `!` survives pasting. */
-function shellQuote(value: string): string {
-  return `'${value.replaceAll("'", `'\\''`)}'`;
 }
 
 /**

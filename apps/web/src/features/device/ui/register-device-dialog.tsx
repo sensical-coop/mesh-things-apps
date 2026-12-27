@@ -11,7 +11,7 @@ import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { deviceRepository } from "@/features/device/repository";
 import { NodeIdField } from "@/features/device/ui/node-id-field";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function RegisterDeviceDialog({
@@ -62,7 +62,6 @@ export function RegisterDeviceDialog({
     create.mutate({ data: parsed.data });
   }
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     setErrors({});
     create.reset();
@@ -95,11 +94,13 @@ export function RegisterDeviceDialog({
         </FieldGroup>
         {create.error ? (
           <ErrorCopy>
-            {formatMessage({
-              id: "page.meshes.detail.registerGatewayDialog.error",
-              defaultMessage: "Registration failed. Check node ID and try again.",
-            })}
-            {formLevelMessage(create.error) ? ` ${formLevelMessage(create.error)}` : ""}
+            {withReason(
+              formatMessage({
+                id: "page.meshes.detail.registerGatewayDialog.error",
+                defaultMessage: "Registration failed. Check node ID and try again.",
+              }),
+              create.error,
+            )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>

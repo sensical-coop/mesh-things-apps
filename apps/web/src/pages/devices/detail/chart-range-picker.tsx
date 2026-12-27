@@ -1,6 +1,6 @@
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { useIsMobile } from "@mtt/ui/hooks/use-mobile";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@mtt/ui/vendor/shadcn/popover";
 import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
@@ -16,6 +16,7 @@ import {
   customRangeSelection,
   formatCustomRangeLabel,
   localZoneLabel,
+  presetRange,
 } from "./chart-range";
 import type { DeviceChartRange } from "./chart-range";
 import { RangeRow } from "./range-row";
@@ -50,13 +51,8 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
     setOpen(next);
   }
 
-  function applyPreset(preset: (typeof CHART_RANGE_PRESETS)[number]) {
-    onChange({
-      kind: "preset",
-      label: preset.label,
-      start: preset.start,
-      spanMs: preset.spanMs,
-    });
+  function applyPreset(start: string) {
+    onChange(presetRange(start));
     setOpen(false);
   }
 
@@ -68,11 +64,11 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
     setOpen(false);
   }
 
-  const presetMatch =
-    value.kind === "preset" ? CHART_RANGE_PRESETS.find((preset) => preset.start === value.start) : undefined;
-  const displayLabel = presetMatch
-    ? formatMessage({ id: presetMatch.messageId, defaultMessage: presetMatch.label })
-    : value.label;
+  const preset = CHART_RANGE_PRESETS.find(({ start }) => value.kind === "preset" && start === value.start);
+  const displayLabel =
+    value.kind === "custom"
+      ? value.label
+      : preset && formatMessage({ id: preset.messageId, defaultMessage: preset.label });
 
   const first = draft?.from;
   const last = draft?.to ?? reach ?? first;
@@ -125,7 +121,7 @@ export function DeviceChartRangePicker({ value, onChange }: DeviceChartRangePick
               <RangeRow
                 key={preset.start}
                 selected={value.kind === "preset" && value.start === preset.start}
-                onClick={() => applyPreset(preset)}
+                onClick={() => applyPreset(preset.start)}
               >
                 {formatMessage({ id: preset.messageId, defaultMessage: preset.label })}
               </RangeRow>

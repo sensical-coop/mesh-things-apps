@@ -40,3 +40,10 @@ test("errorMessages flattens DRF's nested and bare-list bodies", () => {
   assert.deepEqual(errorMessages({ steps: [{}, { function_name: ["bad input"] }], status: 400 }), ["bad input"]);
   assert.deepEqual(errorMessages({ non_field_errors: ["cycle"], status: 400 }), ["cycle"]);
 });
+
+test("errorMessages with fields keeps only those fields, in order", () => {
+  assert.deepEqual(
+    errorMessages({ email: ["a", "b"], name: ["c"], password: ["d"], status: 400 }, ["password", "email"]),
+    ["d", "a", "b"],
+  );
+});

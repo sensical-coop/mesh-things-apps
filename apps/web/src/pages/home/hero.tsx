@@ -2,6 +2,7 @@ import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
 import { LandingCobe } from "./cobe";
 import { LandingReveal } from "./reveal";
@@ -33,7 +34,7 @@ export function LandingHero(): ReactElement {
             <RouterButtonLink to={routes.login} size="medium">
               {formatMessage({ id: "page.home.hero.signIn", defaultMessage: "Sign in" })}
             </RouterButtonLink>
-            <ButtonLink href="#proof" variant="secondary" size="medium">
+            <ButtonLink href={`#${LANDING_SECTIONS.proof}`} variant="secondary" size="medium">
               {formatMessage({ id: "page.home.hero.howItWorks", defaultMessage: "How it works" })}
             </ButtonLink>
           </div>

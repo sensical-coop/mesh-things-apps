@@ -27,7 +27,6 @@ export function DeleteAccountDialog({
     },
   });
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
   function close() {
     destroy.reset();
     onClose();
