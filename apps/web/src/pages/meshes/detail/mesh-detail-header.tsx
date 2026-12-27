@@ -157,6 +157,7 @@ export function MeshDetailHeader({
           mesh={mesh.data}
           standing={termsStanding}
           canRenew={me !== undefined && mesh.data.owner_id === me.id}
+          ownerName={ownerName(mesh.data.owner_id)}
         />
       ) : null}
       {mesh.data ? (

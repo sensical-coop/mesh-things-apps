@@ -252,7 +252,8 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.termsChanged", defaultMessage: "Terms changed" }),
     title: defineMessage({
       id: "feature.mesh.status.termsChangedTitle",
-      defaultMessage: "The mesh terms changed since they were accepted. Accept the new version from the mesh page.",
+      defaultMessage:
+        "The mesh terms changed since they were accepted. Its owner can accept the new version from the mesh page.",
     }),
   },
   renewSoon: {
@@ -260,7 +261,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.renewSoon", defaultMessage: "Renew soon" }),
     title: defineMessage({
       id: "feature.mesh.status.renewSoonTitle",
-      defaultMessage: "Its terms lapse on {when}. Renew them from the mesh page to keep storing data.",
+      defaultMessage: "Its terms lapse on {when}. Its owner can renew them from the mesh page to keep storing data.",
     }),
   },
   termsNotAccepted: {
@@ -268,7 +269,8 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
     title: defineMessage({
       id: "feature.mesh.status.termsNotAcceptedTitle",
-      defaultMessage: "Still storing data. No terms are on record for this mesh; accept them from the mesh page.",
+      defaultMessage:
+        "Still storing data. No terms are on record for this mesh; its owner can accept them from the mesh page.",
     }),
   },
   sourceUnknown: {
