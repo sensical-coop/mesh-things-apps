@@ -3,11 +3,12 @@ import { RiSideBarLine } from "@remixicon/react";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { BreadcrumbTrail } from "@/components/breadcrumb-trail";
 import { AttentionBell } from "@/features/attention/ui/attention-bell";
-import type { BreadcrumbRecord, Crumb } from "@/hooks/use-breadcrumb-label";
-import { isOnPage, useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
+import { CONSOLE_PAGES } from "../pages";
+import type { BreadcrumbRecord, Crumb } from "../use-breadcrumb-label";
+import { isOnPage, useConsoleNav } from "../use-console-nav";
+import { BreadcrumbTrail } from "./breadcrumb-trail";
 
 export type ConsoleBreadcrumbsProps = {
   /** The record a detail page shows, set by `useBreadcrumbLabel`. */
@@ -23,7 +24,7 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const pages = [
     ...useConsoleNav().flatMap((section) => section.items),
-    { to: routes.profile, title: formatMessage({ id: "console.header.profile", defaultMessage: "Profile" }) },
+    { to: CONSOLE_PAGES.profile.to, title: formatMessage(CONSOLE_PAGES.profile.title) },
   ];
   const section = pages.find((page) => isOnPage(page.to, pathname));
   const own = record?.path === pathname ? record : undefined;

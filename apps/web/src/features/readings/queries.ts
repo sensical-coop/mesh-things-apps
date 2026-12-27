@@ -28,9 +28,9 @@ export function useReadingsQualityQuery(deviceUuid: string, params?: ReadingsDev
 }
 
 /** A charted channel and, when the catalog knows it, the payload kind it belongs to. */
-export type SeriesChannel = { channel: string; payloadKind?: string };
+type SeriesChannel = { channel: string; payloadKind?: string };
 
-export type ChannelSeries = {
+type ChannelSeries = {
   points: Array<Point> | undefined;
   /** The bucket of `points`, which is not yet the one asked for while they are stale. */
   windowMs: number | null;

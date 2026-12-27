@@ -1,17 +1,16 @@
 import { OwnerUpdate } from "@mtt/contracts";
 import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
-import { Field, FieldContent, FieldDescription, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
-import { SaveButton } from "@/components/form/save-button";
 import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
+import { SaveButton } from "@/features/auth/ui/save-button";
 import { useMe } from "@/features/auth/use-me";
 import { readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
@@ -38,13 +37,7 @@ export function NotificationsPanel(): ReactElement {
       setError(null);
     },
     onError: (failure) => {
-      const fields = readApiError(failure).fields;
-      setError(
-        fields.alarm_email_cooldown_seconds ??
-          fields.status_alerts_enabled ??
-          fields.source_rate_alerts_enabled ??
-          null,
-      );
+      setError(Object.values(readApiError(failure).fields)[0] ?? null);
     },
   });
 
@@ -77,7 +70,7 @@ export function NotificationsPanel(): ReactElement {
         {!me ? (
           <SkeletonFields fields={2} />
         ) : (
-          <form key={me.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
+          <form className="flex flex-col gap-5" onSubmit={onSubmit}>
             <div className="grid gap-x-8 gap-y-6 @xl:grid-cols-2">
               <section className="flex flex-col gap-3">
                 <h3 className={sectionTitleClass}>
@@ -109,54 +102,40 @@ export function NotificationsPanel(): ReactElement {
                 <h3 className={sectionTitleClass}>
                   {formatMessage({ id: "page.profile.statusAlerts.title", defaultMessage: "Status alerts" })}
                 </h3>
-                <Field orientation="horizontal">
-                  <Checkbox
-                    id="profile-status-alerts"
-                    name="status_alerts_enabled"
-                    defaultChecked={me.status_alerts_enabled}
-                  />
-                  <FieldContent>
-                    <FieldLabel htmlFor="profile-status-alerts" className="text-body-regular text-text-primary">
-                      {formatMessage({ id: "page.profile.statusAlerts.label", defaultMessage: "Send status alerts" })}
-                    </FieldLabel>
-                    <FieldDescription className="text-caption-1-regular text-text-tertiary">
-                      {isOperator
-                        ? formatMessage({
-                            id: "page.profile.statusAlerts.hint",
-                            defaultMessage:
-                              "Status alerts are sent once when any of the following happens: a source you created was disconnected, a sink with meshes or devices attached has nobody connected, or a device on a mesh you own runs a newer protocol than the one its mesh declares.",
-                          })
-                        : formatMessage({
-                            id: "page.profile.statusAlerts.protocolHint",
-                            defaultMessage:
-                              "Status alerts are sent once when a device on a mesh you own runs a newer protocol than the one its mesh declares.",
-                          })}
-                    </FieldDescription>
-                  </FieldContent>
-                </Field>
-                {isOperator ? (
-                  <Field orientation="horizontal">
-                    <Checkbox
-                      id="profile-source-rate-alerts"
-                      name="source_rate_alerts_enabled"
-                      defaultChecked={me.source_rate_alerts_enabled}
-                    />
-                    <FieldContent>
-                      <FieldLabel htmlFor="profile-source-rate-alerts" className="text-body-regular text-text-primary">
-                        {formatMessage({
-                          id: "page.profile.sourceRateAlerts.label",
-                          defaultMessage: "Email me when a source is unusually busy",
-                        })}
-                      </FieldLabel>
-                      <FieldDescription className="text-caption-1-regular text-text-tertiary">
-                        {formatMessage({
-                          id: "page.profile.sourceRateAlerts.hint",
+                <FormCheckbox
+                  id="profile-status-alerts"
+                  name="status_alerts_enabled"
+                  defaultChecked={me.status_alerts_enabled}
+                  label={formatMessage({ id: "page.profile.statusAlerts.label", defaultMessage: "Send status alerts" })}
+                  hint={
+                    isOperator
+                      ? formatMessage({
+                          id: "page.profile.statusAlerts.hint",
                           defaultMessage:
-                            "This alert is sent once a source you created sends more messages per second than normal. Platform administrators are always notified of these events.",
-                        })}
-                      </FieldDescription>
-                    </FieldContent>
-                  </Field>
+                            "Status alerts are sent once when any of the following happens: a source you created was disconnected, a sink with meshes or devices attached has nobody connected, or a device on a mesh you own runs a newer protocol than the one its mesh declares.",
+                        })
+                      : formatMessage({
+                          id: "page.profile.statusAlerts.protocolHint",
+                          defaultMessage:
+                            "Status alerts are sent once when a device on a mesh you own runs a newer protocol than the one its mesh declares.",
+                        })
+                  }
+                />
+                {isOperator ? (
+                  <FormCheckbox
+                    id="profile-source-rate-alerts"
+                    name="source_rate_alerts_enabled"
+                    defaultChecked={me.source_rate_alerts_enabled}
+                    label={formatMessage({
+                      id: "page.profile.sourceRateAlerts.label",
+                      defaultMessage: "Email me when a source is unusually busy",
+                    })}
+                    hint={formatMessage({
+                      id: "page.profile.sourceRateAlerts.hint",
+                      defaultMessage:
+                        "This alert is sent once a source you created sends more messages per second than normal. Platform administrators are always notified of these events.",
+                    })}
+                  />
                 ) : null}
               </section>
             </div>

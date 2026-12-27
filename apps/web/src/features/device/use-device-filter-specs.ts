@@ -6,29 +6,13 @@ import { deviceTitle } from "./model";
 import { useKindLabels } from "./use-device-labels";
 import { useVariantCatalog } from "./use-variant-catalog";
 
-/** What each shared filter key reads off a device, for `matchesListQuery`. */
-export function deviceFilterField(device: DeviceRead, field: string): string | Array<string> | undefined {
-  switch (field) {
-    case "label":
-      return deviceTitle(device);
-    case "is_gateway":
-      return String(device.is_gateway);
-    case "is_allowed":
-      return String(device.is_allowed);
-    case "telemetry_variant":
-      return device.telemetry_variant_ids;
-    default:
-      return undefined;
-  }
-}
-
 /** The filters both device tables share, under the URL keys that make a filtered link read the same on each. */
 export function useDeviceFilterSpecs(): {
-  label: FilterSpec;
-  is_gateway: FilterSpec;
-  is_allowed: FilterSpec;
+  label: FilterSpec<DeviceRead>;
+  is_gateway: FilterSpec<DeviceRead>;
+  is_allowed: FilterSpec<DeviceRead>;
   /** Empty until the catalog names a variant, and for visitors. */
-  telemetry_variant: Array<FilterSpec>;
+  telemetry_variant: Array<FilterSpec<DeviceRead>>;
 } {
   const { formatMessage } = useIntl();
   const kind = useKindLabels();
@@ -37,15 +21,15 @@ export function useDeviceFilterSpecs(): {
     () => ({
       label: {
         key: "label",
-        urlKey: "label",
         label: formatMessage({ id: "page.devices.list.filters.label", defaultMessage: "Label" }),
         type: "text",
+        read: deviceTitle,
       },
       is_gateway: {
         key: "is_gateway",
-        urlKey: "is_gateway",
         label: formatMessage({ id: "page.devices.list.filters.role", defaultMessage: "Role" }),
         type: "select",
+        read: (device) => String(device.is_gateway),
         options: [
           { value: "true", label: kind.gateway },
           { value: "false", label: kind.node },
@@ -53,9 +37,9 @@ export function useDeviceFilterSpecs(): {
       },
       is_allowed: {
         key: "is_allowed",
-        urlKey: "is_allowed",
         label: formatMessage({ id: "page.devices.list.filters.allowed", defaultMessage: "Allowed" }),
         type: "select",
+        read: (device) => String(device.is_allowed),
         options: [
           {
             value: "true",
@@ -74,6 +58,7 @@ export function useDeviceFilterSpecs(): {
               urlKey: "telemetry",
               label: formatMessage({ id: "page.devices.list.filters.telemetry", defaultMessage: "Telemetry" }),
               type: "multiselect",
+              read: (device) => device.telemetry_variant_ids,
               options,
             },
           ]

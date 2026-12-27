@@ -20,7 +20,6 @@ export type BulkDialogProps<T> = {
   items: ReadonlyArray<T>;
   itemLabel: (item: T) => string;
   send: (item: T) => Promise<unknown>;
-  /** After each run, with the items that failed. */
   onFinished: (failed: Array<T>) => void;
   onClose: () => void;
 };
@@ -76,7 +75,6 @@ export function BulkDialog<T>({
 
   return (
     <Modal
-      open
       title={title}
       description={description}
       onClose={() => {

@@ -24,31 +24,16 @@ import { routes } from "@/router";
 export type CreateMeshStart = { sourceId: string | null; termsAcceptance: TermsAcceptance | null };
 
 export type CreateMeshDialogProps = {
-  /** Open while set. */
-  start: CreateMeshStart | null;
+  start: CreateMeshStart;
   onClose: () => void;
 };
 
 export function CreateMeshDialog({ start, onClose }: CreateMeshDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  return (
-    <Modal
-      open={start !== null}
-      title={formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}
-      onClose={onClose}
-    >
-      <CreateMeshForm start={start} onClose={onClose} />
-    </Modal>
-  );
-}
-
-// The modal unmounts its content when closed, so each opening starts from an empty form.
-function CreateMeshForm({ start, onClose }: CreateMeshDialogProps): ReactElement {
-  const { formatMessage } = useIntl();
   const navigate = useNavigate();
   const { isOperator } = useMe();
   const termsEnforced = useTermsEnforced() !== false;
-  const termsAcceptance = start?.termsAcceptance ?? null;
+  const { termsAcceptance } = start;
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Only operators have sources to offer; everyone else's meshes use the default broker.
   const sources = useSourcesQuery(isOperator);
@@ -99,7 +84,10 @@ function CreateMeshForm({ start, onClose }: CreateMeshDialogProps): ReactElement
   }
 
   return (
-    <>
+    <Modal
+      title={formatMessage({ id: "page.meshes.list.createDialog.title", defaultMessage: "Create mesh" })}
+      onClose={onClose}
+    >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <MeshFormFields
           form={form}
@@ -108,7 +96,7 @@ function CreateMeshForm({ start, onClose }: CreateMeshDialogProps): ReactElement
             isOperator
               ? {
                   items: meshSourceItems(sources.data ?? [], formatMessage),
-                  defaultValue: sourceSelectValue(start?.sourceId),
+                  defaultValue: sourceSelectValue(start.sourceId),
                   hint: formatMessage({
                     id: "page.meshes.list.createDialog.sourceHint",
                     defaultMessage: "Leave on the default broker unless this mesh is bridged from another broker.",
@@ -146,6 +134,6 @@ function CreateMeshForm({ start, onClose }: CreateMeshDialogProps): ReactElement
         </div>
       </form>
       {terms.dialog}
-    </>
+    </Modal>
   );
 }

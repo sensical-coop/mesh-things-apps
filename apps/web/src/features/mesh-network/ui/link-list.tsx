@@ -6,7 +6,6 @@ import type { LinkPair } from "../model";
 import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
 
-/** Every heard pair, longest first; picking one draws it on the map. */
 export function LinkList({
   pairs,
   selected,

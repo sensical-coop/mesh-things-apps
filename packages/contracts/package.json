@@ -6,8 +6,7 @@
   "exports": {
     ".": "./src/generated/model.zod.ts",
     "./api": "./src/generated/api.ts",
-    "./runtime": "./src/api-runtime.ts",
-    "./list-filter": "./src/list-filter.ts"
+    "./runtime": "./src/api-runtime.ts"
   },
   "scripts": {
     "openapi:generate": "orval",

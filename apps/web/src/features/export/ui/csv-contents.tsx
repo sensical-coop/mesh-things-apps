@@ -10,7 +10,7 @@ import {
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import type { ExportRange } from "@/features/export/ui/export-range-fields";
+import type { ExportRange } from "@/features/export/model";
 
 function Entry({
   icon: Icon,

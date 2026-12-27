@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -44,11 +45,6 @@ export function PostprocessingsPanel({
   const [open, setOpen] = useState<Open>(null);
   const latestById = new Map((blueprints.data ?? []).map((row) => [row.id, row.latest_version.number]));
   const attachable = attachableBlueprints(me, blueprints.data ?? [], meshOwnerId);
-  const calibrating = open?.kind === "calibrate" ? open.postprocessing : null;
-  const calibratingVersion = useQuery({
-    ...blueprintRepository.version(calibrating?.blueprint_id ?? "", calibrating?.blueprint_version ?? 0),
-    enabled: calibrating !== null,
-  });
   const rows = attached.data ?? [];
   // A viewer of a public mesh sees what runs, but only an editor can add to an empty list.
   if (!canEdit && attached.data && rows.length === 0) {
@@ -116,38 +112,46 @@ export function PostprocessingsPanel({
           </ul>
         ) : null}
       </PanelFrame>
-      {open?.kind === "attach" || open?.kind === "wire" ? (
-        <PostprocessingDialog
-          deviceUuid={deviceUuid}
-          measurements={measurements}
-          blueprints={attachable}
-          postprocessing={open.kind === "wire" ? open.postprocessing : undefined}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
-      {calibrating && calibratingVersion.data && algorithms.data ? (
-        <CalibrationDialog
-          deviceUuid={deviceUuid}
-          postprocessing={calibrating}
-          version={calibratingVersion.data}
-          algorithms={algorithms.data}
-          canEdit={canEdit}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
-      {open?.kind === "backfill" ? (
-        <BackfillDialog
-          deviceUuid={deviceUuid}
-          postprocessing={open.postprocessing}
-          canEdit={canEdit}
-          onClose={() => setOpen(null)}
-        />
-      ) : null}
-      <DetachPostprocessingDialog
-        deviceUuid={deviceUuid}
-        postprocessing={open?.kind === "detach" ? open.postprocessing : null}
-        onClose={() => setOpen(null)}
-      />
+      <DialogPresence>
+        {open?.kind === "attach" || open?.kind === "wire" ? (
+          <PostprocessingDialog
+            deviceUuid={deviceUuid}
+            measurements={measurements}
+            blueprints={attachable}
+            postprocessing={open.kind === "wire" ? open.postprocessing : undefined}
+            onClose={() => setOpen(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {open?.kind === "calibrate" ? (
+          <CalibrationDialog
+            deviceUuid={deviceUuid}
+            postprocessing={open.postprocessing}
+            canEdit={canEdit}
+            onClose={() => setOpen(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {open?.kind === "backfill" ? (
+          <BackfillDialog
+            deviceUuid={deviceUuid}
+            postprocessing={open.postprocessing}
+            canEdit={canEdit}
+            onClose={() => setOpen(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {open?.kind === "detach" ? (
+          <DetachPostprocessingDialog
+            deviceUuid={deviceUuid}
+            postprocessing={open.postprocessing}
+            onClose={() => setOpen(null)}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server, signedOut } from "./server.ts";
+import { API, record, server, serveSession } from "./server.ts";
 
 async function signIn(email: string, password: string) {
   const user = userEvent.setup();
@@ -16,17 +16,11 @@ async function signIn(email: string, password: string) {
 
 /** The API's login: answers `owner` and, from then on, the session is theirs. */
 function acceptLogin(owner: OwnerRead) {
-  const sent: Array<unknown> = [];
-  let session: OwnerRead | null = null;
-  server.use(
-    http.post(`${API}/owners/login`, async ({ request }) => {
-      sent.push(await request.json());
-      session = owner;
-      return HttpResponse.json(owner);
-    }),
-    http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
-  );
-  return sent;
+  const session = serveSession();
+  return record("post", "/owners/login", () => {
+    session.start(owner);
+    return HttpResponse.json(owner);
+  });
 }
 
 test("rejected credentials keep the visitor on the form with an explanation", async () => {

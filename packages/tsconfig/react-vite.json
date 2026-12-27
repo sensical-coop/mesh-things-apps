@@ -3,9 +3,6 @@
   "extends": "./base.json",
   "compilerOptions": {
     "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "types": ["vite/client"]
+    "lib": ["ES2022", "DOM", "DOM.Iterable"]
   }
 }

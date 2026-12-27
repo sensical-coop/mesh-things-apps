@@ -17,15 +17,7 @@ import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-fiel
 import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function DeviceSettingsDialog({
-  device,
-  open,
-  onClose,
-}: {
-  device: DeviceRead;
-  open: boolean;
-  onClose: () => void;
-}): ReactElement {
+export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const update = useMutation({
@@ -75,15 +67,8 @@ export function DeviceSettingsDialog({
     });
   }
 
-  function close() {
-    setFieldErrors({});
-    update.reset();
-    onClose();
-  }
-
   return (
     <Modal
-      open={open}
       title={formatMessage(
         { id: "feature.device.settingsDialog.title", defaultMessage: "Edit {name}" },
         { name: deviceTitle(device) },
@@ -92,9 +77,9 @@ export function DeviceSettingsDialog({
         id: "feature.device.settingsDialog.description",
         defaultMessage: "Blueprints are attached from the Postprocessing panel.",
       })}
-      onClose={close}
+      onClose={onClose}
     >
-      <form key={`${device.uuid}-${open}`} className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormCheckbox
             id="device-allowed"
@@ -210,7 +195,7 @@ export function DeviceSettingsDialog({
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.device.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button type="submit" size="xs" disabled={update.isPending}>

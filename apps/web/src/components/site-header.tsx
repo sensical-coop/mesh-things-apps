@@ -1,11 +1,13 @@
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
+import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { siteLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
 export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
@@ -36,10 +38,7 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
           {nav}
         </div>
         <div className="relative z-10 flex items-center gap-2">
-          <a
-            href={routes.docs}
-            className="rounded-full p-2 text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <a href={routes.docs} className={cx("p-2", siteLinkClass)}>
             {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
           </a>
           <LanguageSwitcher />

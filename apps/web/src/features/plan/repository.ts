@@ -2,9 +2,7 @@ import {
   getOwnersMePlanRequestCreateMutationOptions,
   getOwnersMePlanRequestRetrieveQueryKey,
   getOwnersMePlanRequestStartCreateMutationOptions,
-  getOwnersMePlanRetrieveQueryKey,
   getOwnersMePlanRetrieveQueryOptions,
-  getPlanRequestsListQueryKey,
   getPlanRequestsListQueryOptions,
   getPlanRequestsUpdateMutationOptions,
   getPlansListQueryOptions,
@@ -16,17 +14,14 @@ import { readApiError } from "@/lib/api-errors";
 export const planRepository = {
   /** The caller's plan, its limits and what the account uses. */
   mine: getOwnersMePlanRetrieveQueryOptions,
-  mineKey: getOwnersMePlanRetrieveQueryKey,
   /** Every plan open to requests, for the request form. */
   list: getPlansListQueryOptions,
   /** The caller's latest request, or `null` when they never asked. */
   myRequest: myPlanRequestQuery,
-  myRequestKey: getOwnersMePlanRequestRetrieveQueryKey,
   request: getOwnersMePlanRequestCreateMutationOptions,
   start: getOwnersMePlanRequestStartCreateMutationOptions,
   /** Superusers only. */
   requests: getPlanRequestsListQueryOptions,
-  requestsKey: getPlanRequestsListQueryKey,
   decide: getPlanRequestsUpdateMutationOptions,
 };
 

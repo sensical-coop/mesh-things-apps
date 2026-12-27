@@ -12,12 +12,10 @@ import { linkGraph, nodeLabel, snrStrength } from "../model";
 import type { LinkPair } from "../model";
 import { LinksMap } from "./links-map";
 
-/** The links as a map, or as a graph of every node heard, with a note instead when there is nothing to draw. */
 export function LinksView({
   graph,
   pairs,
   positions,
-  devices,
   byNode,
   highlighted,
   route,
@@ -26,9 +24,7 @@ export function LinksView({
   graph: boolean;
   pairs: Array<LinkPair>;
   positions: Map<number, [number, number]>;
-  devices: Array<DeviceRead>;
   byNode: Map<number, DeviceRead>;
-  /** The nodes of the selected route or link. */
   highlighted: Array<number>;
   route: Array<[number, number]> | null;
   className: string;
@@ -96,5 +92,5 @@ export function LinksView({
       </div>
     );
   }
-  return <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className={className} />;
+  return <LinksMap pairs={pairs} positions={positions} byNode={byNode} route={route} className={className} />;
 }

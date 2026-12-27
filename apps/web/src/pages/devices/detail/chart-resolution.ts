@@ -1,3 +1,4 @@
+import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
 import { parseWindowMs } from "@/lib/time";
 
 // Mirrors the real backend's readings aggregation (meshtastic-things:
@@ -45,4 +46,22 @@ export function availableResolutions(spanMs: number): Array<ResolutionOption> {
 export function zoomResolution(spanMs: number): string | undefined {
   const options = availableResolutions(spanMs);
   return (options.find((option) => spanMs / bucketMs(option) <= 300) ?? options.at(-1))?.value;
+}
+
+// The resolution picker's starting point for a span: "1m" up to an hour, "5m" up to 6 hours,
+// "1h" up to 2 days, "6h" up to 14, else "1d". The user may then widen or narrow it.
+export function windowForSpanMs(spanMs: number): string {
+  if (spanMs <= HOUR_MS) {
+    return "1m";
+  }
+  if (spanMs <= 6 * HOUR_MS) {
+    return "5m";
+  }
+  if (spanMs <= 2 * DAY_MS) {
+    return "1h";
+  }
+  if (spanMs <= 14 * DAY_MS) {
+    return "6h";
+  }
+  return "1d";
 }

@@ -1,20 +1,19 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { PAGE_SIZE, useTableView } from "@mtt/ui/hooks/use-table-view";
-import { createFilterOperators } from "@mtt/ui/vendor/reui/filters/filters-operators";
-import type { FilterOperator } from "@mtt/ui/vendor/reui/filters/filters-types";
+import { lastPageOf, useTableView } from "@mtt/ui/hooks/use-table-view";
 import { RiNodeTree, RiPulseLine, RiUserLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RefreshedHint } from "@/components/refreshed-hint";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { deviceListParams } from "@/features/device/list-params";
-import { isDeviceLive } from "@/features/device/model";
+import { CONSOLE_PAGES } from "@/features/console/pages";
+import { DEVICE_LIST_OPERATORS, deviceListParams } from "@/features/device/list-params";
+import { deviceState } from "@/features/device/model";
 import { useDevicesPageQuery } from "@/features/device/queries";
 import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
@@ -26,7 +25,6 @@ import { useMeshesQuery } from "@/features/mesh/queries";
 import { useClock } from "@/hooks/use-relative";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 
 type DeviceRow = DeviceRead & { meshLabel: string; ownerId: string };
 
@@ -35,12 +33,11 @@ const col = legacyCreateColumnHelper<DeviceRow>();
 const ownerOfRow = (row: DeviceRow): string => row.ownerId;
 
 function LiveCell({ device }: { device: DeviceRead }): ReactElement {
-  return <LiveLabel live={useClock(() => isDeviceLive(device))} />;
+  return <LiveLabel state={useClock(() => deviceState(device))} />;
 }
 
 export function DevicesPage(): ReactElement {
   const { formatMessage } = useIntl();
-  const filterOperatorLabels = useTranslatedFilterOperatorLabels();
   const [settingsDevice, setSettingsDevice] = useState<DeviceRow | null>(null);
   const { me, isOperator, isSuperuser, ownerLabel } = useOwnerDirectory();
   const meshes = useMeshesQuery();
@@ -49,38 +46,22 @@ export function DevicesPage(): ReactElement {
     [meshes.data],
   );
   const deviceSpecs = useDeviceFilterSpecs();
-  const bulkAllow = useBulkAllow<DeviceRow>((row) => canEditMesh({ owner_id: row.ownerId }, me));
-  // Only what the API can filter by.
-  const operators = useMemo(() => {
-    const all = createFilterOperators(filterOperatorLabels);
-    const pick = (from: Array<FilterOperator>, ...values: Array<string>) =>
-      from.filter((operator) => values.includes(operator.value));
-    return {
-      text: pick(all.text, "contains"),
-      mesh: pick(all.select, "is", "is_not", "is_any_of", "is_none_of"),
-      boolean: pick(all.select, "is", "is_not"),
-      telemetry: pick(all.multiselect, "has_any_of", "has_all_of", "has_none_of"),
-    };
-  }, [filterOperatorLabels]);
+  const bulkAllow = useBulkAllow<DeviceRow>(ownerOfRow);
   const specs = useMemo<Array<FilterSpec>>(
     () => [
-      { ...deviceSpecs.label, operators: operators.text },
+      deviceSpecs.label,
       {
         key: "mesh_id",
-        urlKey: "mesh_id",
         label: formatMessage({ id: "page.devices.list.filters.mesh", defaultMessage: "Mesh" }),
         type: "select",
-        operators: operators.mesh,
         options: meshOptions,
       },
-      { ...deviceSpecs.is_gateway, operators: operators.boolean },
-      { ...deviceSpecs.is_allowed, operators: operators.boolean },
+      deviceSpecs.is_gateway,
+      deviceSpecs.is_allowed,
       {
         key: "has_postprocessing",
-        urlKey: "has_postprocessing",
         label: formatMessage({ id: "page.devices.list.filters.blueprint", defaultMessage: "Blueprint" }),
         type: "select",
-        operators: operators.boolean,
         options: [
           {
             value: "true",
@@ -98,7 +79,7 @@ export function DevicesPage(): ReactElement {
           },
         ],
       },
-      ...deviceSpecs.telemetry_variant.map((spec) => ({ ...spec, operators: operators.telemetry })),
+      ...deviceSpecs.telemetry_variant,
       // Only the owner (or a superuser) sees a device's setting, and only operators store devices.
       ...(isOperator
         ? [
@@ -107,9 +88,11 @@ export function DevicesPage(): ReactElement {
               urlKey: "s3",
               label: formatMessage({ id: "page.devices.list.filters.s3", defaultMessage: "S3 storage" }),
               type: "select" as const,
-              operators: operators.boolean,
               options: [
-                { value: "true", label: formatMessage({ id: "page.devices.list.filters.s3On", defaultMessage: "On" }) },
+                {
+                  value: "true",
+                  label: formatMessage({ id: "page.devices.list.filters.s3On", defaultMessage: "On" }),
+                },
                 {
                   value: "false",
                   label: formatMessage({ id: "page.devices.list.filters.s3Off", defaultMessage: "Off" }),
@@ -119,14 +102,14 @@ export function DevicesPage(): ReactElement {
           ]
         : []),
     ],
-    [meshOptions, deviceSpecs, operators, formatMessage, isOperator],
+    [meshOptions, deviceSpecs, formatMessage, isOperator],
   );
-  const filters = useSmartFilters({ specs });
-  const view = useTableView(filters.queryString);
-  const devices = useDevicesPageQuery(deviceListParams(filters.queryString, view));
+  const filters = useSmartFilters({ specs, operators: DEVICE_LIST_OPERATORS });
+  const view = useTableView(filters.appliedKey);
+  const devices = useDevicesPageQuery(deviceListParams(filters.applied, view));
   const total = devices.data?.count ?? 0;
   // Devices can go while the last page is open: ask for the one that is last now.
-  const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+  const lastPage = lastPageOf(total);
   if (devices.data && view.pageIndex > lastPage) {
     view.setPageIndex(lastPage);
   }
@@ -176,48 +159,46 @@ export function DevicesPage(): ReactElement {
         cell: ({ row }) => <LiveCell device={row.original} />,
       }),
       shared.lastSeen,
-      ...(managesSome ? [shared.access] : []),
       shared.actions("open"),
     ],
-    [formatMessage, ownerLabel, managesSome, showOwner, shared],
+    [formatMessage, ownerLabel, showOwner, shared],
   );
 
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.devices.list.title", defaultMessage: "Devices" })}
+        title={formatMessage(CONSOLE_PAGES.devices.title)}
         action={<RefreshedHint at={devices.dataUpdatedAt} />}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >
-        <LoadError query={devices} className="px-5 py-4">
-          {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
-        </LoadError>
-        {devices.error && !devices.data ? null : (
-          <DataTable
-            id="devices"
-            data={loading ? undefined : rows}
-            columns={columns}
-            getRowId={(row) => row.uuid}
-            remote={{ view, total, pending: devices.isPlaceholderData }}
-            selection={managesSome ? bulkAllow.selection : undefined}
-            empty={
-              filters.queryString
-                ? formatMessage({
-                    id: "page.devices.list.empty.filtered",
-                    defaultMessage: "No devices match these filters.",
-                  })
-                : formatMessage({
-                    id: "page.devices.list.empty.default",
-                    defaultMessage: "No devices yet. Register a device in a mesh.",
-                  })
-            }
-          />
-        )}
+        <DataTable
+          id="devices"
+          query={devices}
+          loadError={formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+          data={loading ? undefined : rows}
+          columns={columns}
+          getRowId={(row) => row.uuid}
+          remote={{ view, total, pending: devices.isPlaceholderData }}
+          selection={managesSome ? bulkAllow.selection : undefined}
+          empty={
+            filters.applied.length
+              ? formatMessage({
+                  id: "page.devices.list.empty.filtered",
+                  defaultMessage: "No devices match these filters.",
+                })
+              : formatMessage({
+                  id: "page.devices.list.empty.default",
+                  defaultMessage: "No devices yet. Register a device in a mesh.",
+                })
+          }
+        />
       </ListFrame>
       {bulkAllow.dialog}
-      {settingsDevice ? (
-        <DeviceSettingsDialog device={settingsDevice} open onClose={() => setSettingsDevice(null)} />
-      ) : null}
+      <DialogPresence>
+        {settingsDevice ? (
+          <DeviceSettingsDialog device={settingsDevice} onClose={() => setSettingsDevice(null)} />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

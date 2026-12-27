@@ -16,7 +16,7 @@ import { meshRepository } from "@/features/mesh/repository";
 import { ProtocolField } from "@/features/mesh/ui/protocol-field";
 
 /** What the form starts from when editing a mesh; none when creating one. */
-export type MeshFormMesh = Pick<Mesh, "label" | "channel_id" | "discover_gateways" | "protocol" | "psk_b64">;
+type MeshFormMesh = Pick<Mesh, "label" | "channel_id" | "discover_gateways" | "protocol" | "psk_b64">;
 
 /** The form's picks that the submit needs, and whether the caller may save them. */
 export function useMeshFormState(mesh: MeshFormMesh | undefined, isOperator: boolean) {

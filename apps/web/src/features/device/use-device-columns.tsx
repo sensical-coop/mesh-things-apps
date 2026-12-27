@@ -1,8 +1,9 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { RiCodeSSlashLine, RiCpuLine, RiLock2Line, RiRouterLine, RiTimeLine } from "@remixicon/react";
+import { RiCodeSSlashLine, RiCpuLine, RiRouterLine, RiTimeLine } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { RelativeTime } from "@/components/relative-time";
 import { RowLink } from "@/components/row-link";
 import { canArchiveDevice } from "@/features/archive/model";
@@ -10,7 +11,6 @@ import { useMe } from "@/features/auth/use-me";
 import { canEditMesh } from "@/features/mesh/model";
 import { routes } from "@/router";
 import { deviceLastSeen, deviceTitle } from "./model";
-import { DeviceAllowedLabel } from "./ui/allowed-label";
 import { DeviceRowActions } from "./ui/device-row-actions";
 import { DeviceFirmwareCell } from "./ui/firmware-cell";
 import { DeviceKindLabel } from "./ui/kind-label";
@@ -72,33 +72,11 @@ export function useDeviceColumns<T extends DeviceRead>({
           </span>
         ),
       }),
-      access: col.accessor((row) => row.is_allowed, {
-        id: "is_allowed",
-        enableSorting: sortable,
-        header: formatMessage({ id: "page.devices.list.columns.access", defaultMessage: "Access" }),
-        size: 130,
-        meta: { icon: RiLock2Line },
-        cell: (info) =>
-          info.getValue() ? (
-            <span className="text-text-secondary">
-              {formatMessage({ id: "page.devices.list.filters.allowedTrue", defaultMessage: "Allowed" })}
-            </span>
-          ) : (
-            <DeviceAllowedLabel allowed={false} />
-          ),
-      }),
       /** `id` stays what each table has always called it: its column state is stored under it. */
       actions: (id: string) =>
         col.display({
           id,
-          enableSorting: false,
-          size: 80,
-          meta: { align: "end", pinned: true },
-          header: () => (
-            <span className="sr-only">
-              {formatMessage({ id: "page.devices.list.columns.actions", defaultMessage: "Actions" })}
-            </span>
-          ),
+          ...actionsColumn(formatMessage),
           cell: ({ row }) => {
             const ownerId = ownerOf(row.original);
             return (

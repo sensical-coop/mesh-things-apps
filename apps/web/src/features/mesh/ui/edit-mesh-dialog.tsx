@@ -36,32 +36,13 @@ export type EditMeshDialogProps = {
     | "terms_accepted_version"
     | "terms_expires_at"
   >;
-  open: boolean;
   onClose: () => void;
 };
 
-export function EditMeshDialog({ mesh, open, onClose }: EditMeshDialogProps): ReactElement {
-  const { formatMessage } = useIntl();
-  return (
-    <Modal
-      open={open}
-      title={formatMessage(
-        { id: "feature.mesh.editDialog.title", defaultMessage: "Edit {mesh}" },
-        { mesh: meshTitle(mesh) },
-      )}
-      onClose={onClose}
-    >
-      <EditMeshForm mesh={mesh} onClose={onClose} />
-    </Modal>
-  );
-}
-
-// The modal unmounts its content when closed, so each opening starts from the mesh as saved now.
-function EditMeshForm({ mesh, onClose }: Omit<EditMeshDialogProps, "open">): ReactElement {
+export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const { isOperator, me } = useMe();
-  // The API shows and accepts a source only from the mesh's owner, and only
-  // operators have sources to pick; `/sources` lists just the caller's own.
+  // The API shows and accepts a source only from the mesh's owner, and `/sources` lists just the caller's own.
   const canPickSource = isOperator && mesh.owner_id === me?.id;
   const sources = useSourcesQuery(canPickSource);
   const currentSource = mesh.source_id ?? null;
@@ -139,31 +120,35 @@ function EditMeshForm({ mesh, onClose }: Omit<EditMeshDialogProps, "open">): Rea
   }
 
   return (
-    <>
+    <Modal
+      title={formatMessage(
+        { id: "feature.mesh.editDialog.title", defaultMessage: "Edit {mesh}" },
+        { mesh: meshTitle(mesh) },
+      )}
+      onClose={onClose}
+    >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <MeshFormFields
           mesh={mesh}
           form={form}
           errors={errors}
           afterKey={
-            <div className="flex flex-col gap-1">
-              <FormCheckbox
-                id="mesh-edit-public"
-                name="is_public"
-                label={formatMessage({
-                  id: "feature.mesh.editDialog.public",
-                  defaultMessage: "Make this mesh public",
-                })}
-                hint={`${formatMessage({
-                  id: "feature.mesh.editDialog.publicHint",
-                  defaultMessage: "Public meshes have public devices and readings.",
-                })} ${formatMessage({
-                  id: "feature.mesh.editDialog.publicNote",
-                  defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
-                })}`}
-                defaultChecked={mesh.is_public ?? false}
-              />
-            </div>
+            <FormCheckbox
+              id="mesh-edit-public"
+              name="is_public"
+              label={formatMessage({
+                id: "feature.mesh.editDialog.public",
+                defaultMessage: "Make this mesh public",
+              })}
+              hint={`${formatMessage({
+                id: "feature.mesh.editDialog.publicHint",
+                defaultMessage: "Public meshes have public devices and readings.",
+              })} ${formatMessage({
+                id: "feature.mesh.editDialog.publicNote",
+                defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
+              })}`}
+              defaultChecked={mesh.is_public ?? false}
+            />
           }
           source={
             canPickSource
@@ -210,6 +195,6 @@ function EditMeshForm({ mesh, onClose }: Omit<EditMeshDialogProps, "open">): Rea
         </div>
       </form>
       {terms.dialog}
-    </>
+    </Modal>
   );
 }

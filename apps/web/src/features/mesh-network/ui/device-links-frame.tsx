@@ -12,9 +12,9 @@ import { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { deviceNeighbours, LINK_WINDOWS, nodePositions, pairLinks, routeCoordinates } from "../model";
 import { useDeviceLinksQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
+import { useStatsRange } from "../use-stats-range";
 import { LinksMap } from "./links-map";
 import { NeighbourList } from "./neighbour-list";
-import { useStatsRange } from "./stats-range-bar";
 
 /**
  * Nodes this device hears and nodes that hear it over the range, on a map beside the list.
@@ -37,7 +37,7 @@ export function DeviceLinksFrame({
   const positions = useMemo(() => nodePositions(devices), [devices]);
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const neighbours = useMemo(() => deviceNeighbours(links.data ?? [], device.node_id), [links.data, device.node_id]);
-  const nodeName = useNodeName(devices);
+  const nodeName = useNodeName(byNode);
   const located = positions.has(device.node_id);
   const mappable = located && pairs.some((pair) => positions.has(pair.a) && positions.has(pair.b));
   const locate = !located && neighbours.length > 0;
@@ -93,7 +93,7 @@ export function DeviceLinksFrame({
       {neighbours.length ? (
         <div className={cx("grid grid-cols-1 gap-4", mappable && "@3xl:grid-cols-[minmax(0,1fr)_24rem]")}>
           {mappable ? (
-            <LinksMap pairs={pairs} positions={positions} devices={devices} route={route} className="h-128" />
+            <LinksMap pairs={pairs} positions={positions} byNode={byNode} route={route} className="h-128" />
           ) : null}
           <div className={cx("-mx-3.5 min-h-0 overflow-y-auto px-3.5", mappable && "max-h-128")}>
             <NeighbourList

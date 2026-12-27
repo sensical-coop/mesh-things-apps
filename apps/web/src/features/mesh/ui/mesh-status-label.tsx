@@ -6,14 +6,14 @@ import type { MeshStatus } from "@/features/mesh/model";
 import { useFormatters } from "@/hooks/use-formatters";
 
 export type MeshStatusLabelProps = {
-  status: MeshStatus;
+  status: MeshStatus | null;
 };
 
 /** Green when it's storing data, grey when that can't be told or only the terms are missing, a warning when something needs doing soon, an error when it has stopped. */
 export function MeshStatusLabel({ status }: MeshStatusLabelProps): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  if (status.kind === "hidden") {
+  if (!status) {
     return <span className="text-text-tertiary">—</span>;
   }
   const { tone, label, title } = MESH_STATUSES[status.kind];

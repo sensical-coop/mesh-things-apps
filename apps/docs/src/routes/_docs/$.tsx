@@ -8,8 +8,7 @@ import { DocumentationNotFound } from "@/components/not-found";
 import { docsSource } from "@/lib/source";
 
 function docsPage(splat: string | undefined, locale?: Locale) {
-  const slugs = splat?.split("/").filter(Boolean) ?? [];
-  return docsSource.getPage(slugs, locale) ?? docsSource.getPage(slugs);
+  return docsSource.getPage(splat?.split("/").filter(Boolean) ?? [], locale);
 }
 
 export const Route = createFileRoute("/_docs/$")({

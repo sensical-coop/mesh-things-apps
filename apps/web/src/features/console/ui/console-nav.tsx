@@ -2,11 +2,11 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { IconTooltip } from "@/components/icon-tooltip";
-import { NavCount } from "@/components/nav-count";
-import { SidebarLabel } from "@/components/sidebar-label";
-import { isOnPage } from "@/hooks/use-console-nav";
-import type { ConsoleNavSection } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
+import { isOnPage } from "../use-console-nav";
+import type { ConsoleNavSection } from "../use-console-nav";
+import { NavCount } from "./nav-count";
+import { SidebarLabel } from "./sidebar-label";
 
 export type ConsoleNavProps = {
   sections: Array<ConsoleNavSection>;

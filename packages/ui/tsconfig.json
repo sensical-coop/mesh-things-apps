@@ -1,13 +1,5 @@
 {
-  "extends": "@mtt/tsconfig/base.json",
-  "compilerOptions": {
-    "jsx": "react-jsx",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "noEmit": true,
-    "rootDir": "src",
-    "skipLibCheck": true
-  },
+  "extends": "@mtt/tsconfig/react-vite.json",
+  "compilerOptions": { "rootDir": "src" },
   "include": ["src"]
 }

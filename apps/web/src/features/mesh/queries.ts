@@ -3,21 +3,18 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import { deviceListRefreshMs, SLOW_REFRESH_MS } from "@/lib/refresh";
 import { meshRepository } from "./repository";
 
-// Stands in for a mesh id that isn't known yet; the query stays disabled until it is.
-const NIL_MESH = "00000000-0000-4000-8000-000000000000";
-
 export function useMeshesQuery(params?: MeshesListParams, enabled = true) {
   return useQuery({ ...meshRepository.list(params), enabled });
 }
 
 export function useMeshQuery(meshId: string | undefined) {
-  return useQuery({ ...meshRepository.retrieve(meshId ?? NIL_MESH), enabled: Boolean(meshId) });
+  return useQuery({ ...meshRepository.retrieve(meshId ?? ""), enabled: Boolean(meshId) });
 }
 
 /** `refresh` keeps the list current while it is open; a form that only picks from it doesn't need that. */
 export function useMeshDevicesQuery(meshId: string | undefined, { refresh = false }: { refresh?: boolean } = {}) {
   return useQuery({
-    ...meshRepository.devices(meshId ?? NIL_MESH),
+    ...meshRepository.devices(meshId ?? ""),
     enabled: Boolean(meshId),
     refetchInterval: (query) => refresh && deviceListRefreshMs(query.state.data?.length ?? 0),
   });

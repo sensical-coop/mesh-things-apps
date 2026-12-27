@@ -67,7 +67,7 @@ it later needs a restart of `pnpm dev` (or a rebuild, for Docker).
 pnpm dev:remote
 ```
 
-Runs web and docs in Vite mode `remote`, so each app also reads its `.env.remote`.
+Runs web in Vite mode `remote`, so it also reads its `.env.remote`; docs runs as usual.
 `apps/web/.env.remote` points the web app at the staging API (`API_PROXY_TARGET`) through a
 `/remote-api` proxy on the dev server: the staging API neither allows `localhost` in CORS
 nor sends its cookies to it. The proxy sends `API_PROXY_ORIGIN`, a web origin that API trusts:

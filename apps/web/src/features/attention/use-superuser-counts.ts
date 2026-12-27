@@ -1,10 +1,10 @@
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { operatorRequestRepository } from "@/features/operator-request/repository";
+import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import { usePlanRequestsQuery } from "@/features/plan/queries";
 
 /**
@@ -16,13 +16,19 @@ export function useSuperuserCounts(): {
   pendingPlanRequests: number;
   overdueDeletions: number;
 } {
-  const { isSuperuser } = useMe();
-  const requests = useQuery({
-    ...operatorRequestRepository.list({ status: OperatorRequestStatus.Pending }),
-    enabled: isSuperuser,
-  });
-  const planRequests = usePlanRequestsQuery({ status: OperatorRequestStatus.Pending }, isSuperuser);
-  const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
+  const { me } = useMe();
+  const requests = useOperatorRequestsQuery(
+    { status: OperatorRequestStatus.Pending },
+    CONSOLE_PAGES.operatorRequests.allow(me),
+  );
+  const planRequests = usePlanRequestsQuery(
+    { status: OperatorRequestStatus.Pending },
+    CONSOLE_PAGES.planRequests.allow(me),
+  );
+  const deletions = useDataDeletionsQuery(
+    { status: DataDeletionStatus.Pending },
+    CONSOLE_PAGES.dataDeletions.allow(me),
+  );
   const now = Date.now();
   return {
     pendingRequests: requests.data?.length ?? 0,

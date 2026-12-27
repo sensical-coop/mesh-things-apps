@@ -20,9 +20,8 @@ import { deviceNeighbours, expectedPerHour, longestLink, snrGrade } from "../mod
 import { useDeviceLinksQuery, useDeviceTrafficQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
 import { useRadioFormat } from "../use-radio-format";
-import { useStatsRange } from "./stats-range-bar";
+import { useStatsRange } from "../use-stats-range";
 
-/** A device's range on the radio at a glance: what it sent, how many gateways hear it, its best and furthest link. */
 export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
@@ -34,7 +33,8 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
   const meshDevices = useMeshDevicesQuery(device.mesh_id);
   const variants = useDeviceTelemetryVariantsQuery(device.uuid);
   const neighbours = useMemo(() => deviceNeighbours(links.data ?? [], device.node_id), [links.data, device.node_id]);
-  const nodeName = useNodeName(meshDevices.data);
+  const byNode = useMemo(() => new Map((meshDevices.data ?? []).map((d) => [d.node_id, d])), [meshDevices.data]);
+  const nodeName = useNodeName(byNode);
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const noTraffic = traffic.isPending ? undefined : dash;
   const noLinks = links.isPending ? undefined : dash;

@@ -3,6 +3,7 @@ import { RiBellLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
 
@@ -31,9 +32,16 @@ export function AlarmBellButton({
           onClick={() => setOpen(true)}
         />
       </IconTooltip>
-      {open ? (
-        <AlarmDetectorsDialog onClose={() => setOpen(false)} deviceUuid={deviceUuid} channel={channel} label={label} />
-      ) : null}
+      <DialogPresence>
+        {open ? (
+          <AlarmDetectorsDialog
+            onClose={() => setOpen(false)}
+            deviceUuid={deviceUuid}
+            channel={channel}
+            label={label}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

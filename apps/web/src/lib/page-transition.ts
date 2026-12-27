@@ -2,7 +2,7 @@ import type { ParsedLocation } from "@tanstack/react-router";
 import { flushSync } from "react-dom";
 import { consolePath, routes } from "@/router";
 
-export type PageMove = "forward" | "back" | "fade";
+type PageMove = "forward" | "back" | "fade";
 
 /** Later than this after the click, a slide would answer nothing: the page fades in instead. */
 const LATE_MS = 100;
@@ -85,7 +85,6 @@ export function focusPage({ fromLocation, toLocation, pathChanged }: LocationCha
   target.focus({ preventScroll: true });
 }
 
-/** Changes a page's tab with its panel sliding towards the tab picked. */
 export function changeTab<T extends string>(tabs: ReadonlyArray<T>, from: T, to: T, change: () => void): void {
   const panel = document.querySelector("[data-page-tab]:not([hidden])");
   const scroller = panel?.closest("[data-page]");

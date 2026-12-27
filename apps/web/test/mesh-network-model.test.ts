@@ -302,18 +302,6 @@ test("positionTrack pairs latitude and longitude by time, oldest first", () => {
   ]);
 });
 
-test("linkGraph lists every node once", () => {
-  const graph = linkGraph([
-    { key: "1-2", a: 1, b: 2, snr: 3, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
-    { key: "2-3", a: 2, b: 3, snr: 1, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
-  ]);
-  assert.deepEqual(
-    graph.nodes.map((n) => n.node),
-    [1, 2, 3],
-  );
-  assert.equal(graph.edges.length, 2);
-});
-
 test("linkGraph marks a route's hops and adds those no link covers", () => {
   const graph = linkGraph(
     [
@@ -321,6 +309,10 @@ test("linkGraph marks a route's hops and adds those no link covers", () => {
       { key: "2-3", a: 2, b: 3, snr: 1, samples: 1, sources: [], distanceKm: null, lastSeen: "" },
     ],
     [3, 2, 9],
+  );
+  assert.deepEqual(
+    graph.nodes.map((n) => n.node),
+    [1, 2, 3, 9],
   );
   assert.deepEqual(
     graph.nodes.filter((n) => n.onRoute).map((n) => n.node),

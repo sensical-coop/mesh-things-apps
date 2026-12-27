@@ -13,10 +13,11 @@ import {
   SelectValue,
 } from "@mtt/ui/vendor/shadcn/select";
 import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { FormField } from "@/components/form/form-field";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -37,7 +38,7 @@ import { PlanRequestStatusLabel } from "@/features/plan/ui/plan-request-status-l
 import { StartPlanDialog } from "@/features/plan/ui/start-plan-dialog";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { formActionsClass } from "@/lib/dialog-actions";
 
 /**
  * The profile's "Plan" panel: the account's plan and what it uses, a request for another plan
@@ -46,7 +47,6 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 export function PlanPanel(): ReactElement | null {
   const { formatMessage, formatDate } = useIntl();
   const { formatWhen } = useFormatters();
-  const queryClient = useQueryClient();
   const { me } = useMe();
   const canRequest = canRequestPlan(me);
   const plan = useQuery({ ...planRepository.mine(), enabled: canRequest });
@@ -66,10 +66,7 @@ export function PlanPanel(): ReactElement | null {
   const [starting, setStarting] = useState<PlanRequest | null>(null);
   const create = useMutation({
     ...planRepository.request(),
-    onSuccess: async () => {
-      setErrors({});
-      await queryClient.invalidateQueries({ queryKey: planRepository.myRequestKey() });
-    },
+    onSuccess: () => setErrors({}),
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
@@ -321,7 +318,7 @@ export function PlanPanel(): ReactElement | null {
                       }))}
                 </StatusCopy>
               ) : null}
-              <div className={dialogActionsClass}>
+              <div className={formActionsClass}>
                 <Button type="submit" size="xs" disabled={create.isPending}>
                   {create.isPending
                     ? formatMessage({ id: "feature.plan.panel.sending", defaultMessage: "Sending request" })
@@ -332,7 +329,9 @@ export function PlanPanel(): ReactElement | null {
           ) : null}
         </div>
       </FramePanel>
-      <StartPlanDialog request={starting} onClose={() => setStarting(null)} />
+      <DialogPresence>
+        {starting ? <StartPlanDialog request={starting} onClose={() => setStarting(null)} /> : null}
+      </DialogPresence>
     </Frame>
   );
 }

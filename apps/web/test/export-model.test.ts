@@ -25,4 +25,5 @@ test("polling runs only while something is being prepared", () => {
 test("progressOf stays within 0 and 1", () => {
   assert.equal(progressOf({ days_done: 3, days_total: 4 }), 0.75);
   assert.equal(progressOf({ days_done: 0, days_total: 0 }), 0);
+  assert.equal(progressOf({ days_done: 5, days_total: 4 }), 1);
 });

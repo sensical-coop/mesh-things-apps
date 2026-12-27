@@ -5,7 +5,8 @@ import { useIntl } from "react-intl";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { RelativeTime } from "@/components/relative-time";
 import { RouterButtonLink } from "@/components/router-button-link";
-import { routes } from "@/router/router";
+import type { DeviceTab } from "@/features/device/model";
+import { routes } from "@/router";
 import type { Neighbour } from "../model";
 import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
@@ -63,7 +64,7 @@ export function NeighbourList({
                 <RouterButtonLink
                   to={routes.device}
                   params={{ deviceUuid: deviceUuid(n.node)! }}
-                  search={{ tab: "network" }}
+                  search={{ tab: "network" satisfies DeviceTab }}
                   size="xs"
                   variant="secondary"
                   iconOnly

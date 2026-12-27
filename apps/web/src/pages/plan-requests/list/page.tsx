@@ -14,14 +14,17 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { PLAN_REQUEST_STATUSES } from "@/features/plan/model";
 import type { PlanRequestStatusFilter } from "@/features/plan/model";
 import { usePlanRequestsQuery } from "@/features/plan/queries";
 import { DecidePlanRequestDialog } from "@/features/plan/ui/decide-plan-request-dialog";
+import type { PlanRequestDeciding } from "@/features/plan/ui/decide-plan-request-dialog";
 import { PlanRequestStatusLabel } from "@/features/plan/ui/plan-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 
@@ -32,9 +35,7 @@ export function PlanRequestsPage(): ReactElement {
   const { formatWhen } = useFormatters();
   const [status, setStatus] = useState<PlanRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = usePlanRequestsQuery({ status });
-  const [deciding, setDeciding] = useState<{ request: PlanRequestAdmin; decision: OperatorRequestDecision } | null>(
-    null,
-  );
+  const [deciding, setDeciding] = useState<PlanRequestDeciding | null>(null);
   const statusLabels: Record<PlanRequestStatusFilter, string> = {
     [OperatorRequestStatus.Pending]: formatMessage({
       id: "page.planRequests.filter.pending",
@@ -102,14 +103,8 @@ export function PlanRequestsPage(): ReactElement {
       }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.planRequests.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
+        ...actionsColumn(formatMessage),
         size: 190,
-        meta: { align: "end", pinned: true },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
             <div className="flex justify-end gap-2">
@@ -138,7 +133,7 @@ export function PlanRequestsPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.planRequests.title", defaultMessage: "Plan requests" })}
+        title={formatMessage(CONSOLE_PAGES.planRequests.title)}
         description={formatMessage({
           id: "page.planRequests.panel.description",
           defaultMessage:
@@ -154,28 +149,23 @@ export function PlanRequestsPage(): ReactElement {
           />
         }
       >
-        <LoadError query={requests} className="px-5 py-4">
-          {formatMessage({ id: "page.planRequests.panel.error", defaultMessage: "Requests didn't load." })}
-        </LoadError>
-        {requests.error && !requests.data ? null : (
-          <DataTable
-            id="plan-requests"
-            data={requests.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === OperatorRequestStatus.Pending
-                ? formatMessage({ id: "page.planRequests.empty.pending", defaultMessage: "No requests waiting." })
-                : formatMessage({ id: "page.planRequests.empty.other", defaultMessage: "No requests here." })
-            }
-          />
-        )}
+        <DataTable
+          id="plan-requests"
+          query={requests}
+          loadError={formatMessage({ id: "page.planRequests.panel.error", defaultMessage: "Requests didn't load." })}
+          data={requests.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={
+            status === OperatorRequestStatus.Pending
+              ? formatMessage({ id: "page.planRequests.empty.pending", defaultMessage: "No requests waiting." })
+              : formatMessage({ id: "page.planRequests.empty.other", defaultMessage: "No requests here." })
+          }
+        />
       </ListFrame>
-      <DecidePlanRequestDialog
-        request={deciding?.request ?? null}
-        decision={deciding?.decision ?? OperatorRequestDecision.Approve}
-        onClose={() => setDeciding(null)}
-      />
+      <DialogPresence>
+        {deciding ? <DecidePlanRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

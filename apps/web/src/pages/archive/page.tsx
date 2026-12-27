@@ -13,6 +13,7 @@ import { ArchiveFilesFrame } from "@/features/archive/ui/archive-files-frame";
 import { ArchiveMeshSummary } from "@/features/archive/ui/archive-mesh-summary";
 import { useArchiveCredentials } from "@/features/archive/use-archive-credentials";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { meshTitle } from "@/features/mesh/model";
@@ -34,7 +35,6 @@ export function ArchivePage(): ReactElement {
     (mesh) => canUseArchive(me, mesh.owner_id) && (mesh.owner_id === me?.id || archivedCount(mesh) > 0),
   );
 
-  // The one asked for, else the first that archives something, else the first.
   const current =
     archivable.find((mesh) => mesh.id === selected) ??
     archivable.find((mesh) => archivedCount(mesh) > 0) ??
@@ -50,7 +50,7 @@ export function ArchivePage(): ReactElement {
       <div className={pageHeadingClass}>
         <div className="flex min-w-0 flex-col gap-1">
           <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-            {formatMessage({ id: "page.archive.title", defaultMessage: "Archive" })}
+            {formatMessage(CONSOLE_PAGES.archive.title)}
           </h1>
           <p className="max-w-2xl text-body-regular text-text-secondary">
             {formatMessage({

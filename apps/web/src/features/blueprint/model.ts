@@ -1,6 +1,6 @@
 import type { Algorithm, BlueprintVersion, PostprocessingBlueprint, PostprocessingStep } from "@mtt/contracts";
 import { canWriteBlueprint } from "@mtt/domain/authz/authz";
-import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
+import { orderedSteps, versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
 import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { versionProblems } from "@mtt/domain/blueprint/validateVersion";
 import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
@@ -9,23 +9,17 @@ import { readApiError } from "../../lib/api-errors.ts";
 import type { Caller } from "../auth/principal.ts";
 import { principalOf } from "../auth/principal.ts";
 
-/** Whether the caller may edit a blueprint and add versions to it. */
 export function canEditBlueprint(
   me: Caller | undefined,
-  blueprint: Pick<PostprocessingBlueprint, "owner_id" | "is_public">,
+  blueprint: Pick<PostprocessingBlueprint, "owner_id">,
 ): boolean {
-  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id, isPublic: blueprint.is_public });
-}
-
-export function orderedSteps<S extends { order: number }>(steps: ReadonlyArray<S>): Array<S> {
-  return [...steps].sort((a, b) => a.order - b.order);
+  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id });
 }
 
 export function newestFirst<V extends { number: number }>(versions: ReadonlyArray<V>): Array<V> {
   return [...versions].sort((a, b) => b.number - a.number);
 }
 
-/** The fields of a blueprint's own form: name, description and visibility. */
 export function blueprintMeta(form: FormData): { name: string; description: string | null; is_public: boolean } {
   return {
     name: String(form.get("name") ?? "").trim(),
@@ -63,15 +57,14 @@ export function valueMap(value: unknown): Record<string, unknown> {
   return { ...value };
 }
 
-/** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): Array<string> {
   return outputFieldsOf({
     steps: version.steps.map((step) => ({ order: step.order, outputs: stringMap(step.outputs) })),
   });
 }
 
-/** One slot of a version being edited. `id` only keys the row in the form. */
-export type SlotDraft = { id: string; slot: string; defaultChannel: string };
+/** `id` only keys the row in the form. */
+type SlotDraft = { id: string; slot: string; defaultChannel: string };
 
 /** One step being edited. Params hold the text typed; see `parseParam`. */
 export type StepDraft = {
@@ -95,7 +88,6 @@ export function emptyDraft(): BlueprintDraft {
   return { slots: [], steps: [], notes: "" };
 }
 
-/** A version as an editable draft, to start the next one from. */
 export function draftFromVersion(version: Pick<BlueprintVersion, "inputs" | "steps">): BlueprintDraft {
   return {
     slots: version.inputs.map((input) => ({
@@ -150,6 +142,12 @@ export function refChoices(
 
 export function formatParam(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+export function paramsText(params: unknown): string {
+  return Object.entries(valueMap(params))
+    .map(([name, value]) => `${name}=${formatParam(value)}`)
+    .join("  ");
 }
 
 /** Typed param text as a value: JSON when it parses (numbers, lists), otherwise the text itself. */

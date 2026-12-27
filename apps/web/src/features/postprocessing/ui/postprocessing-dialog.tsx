@@ -17,11 +17,11 @@ import { newestFirst, versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 const AUTO = "__auto__";
-/** Fields this form shows errors under. */
 const FIELDS = ["blueprint_id", "blueprint_version", "output_prefix", "tolerance_seconds"];
 const UNBOUND = "__none__";
 
@@ -35,7 +35,7 @@ export type PostprocessingDialogProps = {
   onClose: () => void;
 };
 
-/** Mount only while open. Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
+/** Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
 export function PostprocessingDialog({
   deviceUuid,
   measurements,
@@ -44,6 +44,7 @@ export function PostprocessingDialog({
   onClose,
 }: PostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
   const [blueprintId, setBlueprintId] = useState(postprocessing?.blueprint_id ?? "");
   const [versionNumber, setVersionNumber] = useState<number | null>(postprocessing?.blueprint_version ?? null);
   const [bindings, setBindings] = useState<Record<string, string>>(() => ({ ...postprocessing?.input_bindings }));
@@ -143,7 +144,6 @@ export function PostprocessingDialog({
 
   return (
     <Modal
-      open
       title={
         postprocessing
           ? formatMessage(
@@ -254,7 +254,7 @@ export function PostprocessingDialog({
                     value: UNBOUND,
                     label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }),
                   },
-                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row) })),
+                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row, measurementName) })),
                 ]}
                 onValueChange={(value) =>
                   setBindings((current) => ({ ...current, [input.slot]: value === UNBOUND ? "" : value }))

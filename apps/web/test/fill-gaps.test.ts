@@ -41,9 +41,7 @@ test("fillTimeGaps is a no-op with too few points to infer a natural cadence", (
 });
 
 test("fillTimeGaps does not pad gaps when the requested resolution is finer than the device's real cadence", () => {
-  // Real device reports every 10 minutes; the user asked for a 1-minute
-  // resolution. Every normal gap is "large" relative to that request, but
-  // it must not be treated as missing data — the series' own cadence wins.
+  // The series' own cadence wins: a normal 10-minute gap is not missing data at a 1-minute resolution.
   const points = [
     { time: "2024-06-01T00:00:00.000Z", value: 1 },
     { time: "2024-06-01T00:10:00.000Z", value: 2 },

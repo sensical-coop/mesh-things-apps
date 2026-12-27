@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   deviceLastSeen,
+  deviceState,
   devicePosition,
   deviceRoleLabel,
   deviceTitle,
@@ -100,5 +101,24 @@ test("lastHeard takes the latest instant whatever its offset, and a discovery wh
       { last_seen: null, discovered_at: "2026-01-02T11:00:00Z" },
     ]),
     "2026-01-02T11:00:00Z",
+  );
+});
+
+test("deviceState keeps a blocked device out of live and silent, and silentFirst puts it last", () => {
+  const now = Date.parse("2026-01-02T12:00:00Z");
+  const seen = (name: string, last_seen: string | null, is_allowed = true) => ({
+    ...device,
+    name,
+    last_seen,
+    is_allowed,
+    discovered_at: null,
+  });
+  const blocked = seen("blocked", "2026-01-02T11:59:00Z", false);
+  assert.equal(deviceState(blocked, now), "blocked");
+  assert.equal(deviceState(seen("live", "2026-01-02T11:59:00Z"), now), "live");
+  assert.equal(deviceState(seen("never", null), now), "silent");
+  assert.deepEqual(
+    silentFirst([blocked, seen("live", "2026-01-02T11:59:00Z"), seen("never", null)], now).map((row) => row.name),
+    ["never", "live", "blocked"],
   );
 });

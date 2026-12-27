@@ -5,11 +5,9 @@ import { RiFilter3Line } from "@remixicon/react";
 import type { ReactNode } from "react";
 import type { SmartFilters } from "@/hooks/use-smart-filters";
 import { useTranslatedFilterLabels } from "@/hooks/use-translated-filter-labels";
-import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
 
 export function SmartFilterToolbar({ filters }: { filters: SmartFilters }): ReactNode {
   const labels = resolveFilterLabels(useTranslatedFilterLabels());
-  const operatorLabels = useTranslatedFilterOperatorLabels();
   return (
     <div className="flex min-w-0 flex-wrap items-start gap-2">
       <Filters
@@ -19,7 +17,6 @@ export function SmartFilterToolbar({ filters }: { filters: SmartFilters }): Reac
         size="default"
         showClear
         labels={labels}
-        operatorLabels={operatorLabels}
         trigger={
           <Button type="button" variant="secondary" size="xs" leadingIcon={RiFilter3Line}>
             {labels.addFilter}

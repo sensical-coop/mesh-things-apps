@@ -28,7 +28,7 @@ export function canWriteMesh(actor: Principal | undefined, mesh: Owned): boolean
 export type Shareable = { ownerId: string | null; isPublic: boolean };
 
 /** Its owner; a blueprint whose owner was deleted is left to superusers. */
-export function canWriteBlueprint(actor: Principal | undefined, blueprint: Shareable): boolean {
+export function canWriteBlueprint(actor: Principal | undefined, blueprint: Pick<Shareable, "ownerId">): boolean {
   if (!actor?.isActive) {
     return false;
   }

@@ -2,20 +2,20 @@ import { cx } from "@mtt/ui/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/tooltip";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { DeviceStateMark } from "@/components/map/state-mark";
+import type { DeviceState } from "@/features/device/model";
+import { DeviceStateMark } from "@/features/device/ui/state-mark";
 import { routes } from "@/router";
 
-/** A device on a map: a rounded square for a gateway, a dot for a node, marked live or silent. */
 export function DeviceStatePin({
   label,
   deviceUuid,
   gateway,
-  live,
+  state,
 }: {
   label: string;
   deviceUuid: string;
   gateway: boolean;
-  live: boolean;
+  state: DeviceState;
 }): ReactElement {
   return (
     <Tooltip>
@@ -25,7 +25,7 @@ export function DeviceStatePin({
         render={<Link to={routes.device} params={{ deviceUuid }} />}
       >
         <DeviceStateMark
-          live={live}
+          state={state}
           square={gateway}
           className={cx("shadow-card ring-2 ring-background-primary-default", gateway ? "size-3.5" : "size-3")}
         />

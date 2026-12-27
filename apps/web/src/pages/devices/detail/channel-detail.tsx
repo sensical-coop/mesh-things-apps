@@ -5,7 +5,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { RiArrowGoBackLine, RiZoomOutLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ComputedLabel } from "@/components/computed-label";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { limitsLabel } from "@/components/series/value-limits";
 import { SkeletonBlock } from "@/components/skeleton-block";
@@ -19,6 +18,7 @@ import { DeviceChartRangePicker } from "./chart-range-picker";
 import { CHART_AGG_OPTIONS, zoomResolution } from "./chart-resolution";
 import type { ChartAgg } from "./chart-resolution";
 import { DeviceChartResolutionPicker } from "./chart-resolution-picker";
+import { ComputedLabel } from "./computed-label";
 import type { ChannelView } from "./device-detail";
 import { DEFAULT_CHART_CONTROLS, useChartControls } from "./use-chart-controls";
 

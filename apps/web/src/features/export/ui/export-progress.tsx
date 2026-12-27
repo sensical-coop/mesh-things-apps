@@ -3,7 +3,6 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { progressOf } from "@/features/export/model";
 
-/** How many of its days a running export has built, as a figure and a bar. */
 export function ExportProgress({ row }: { row: Pick<Export, "days_done" | "days_total"> }): ReactElement {
   const { formatMessage } = useIntl();
   const text = formatMessage(

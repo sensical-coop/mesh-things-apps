@@ -54,7 +54,6 @@ describe("viewAt", () => {
     expect(middle.get(0)).toBe(100);
     expect(middle.get(60)).toBeGreaterThan(10);
     expect(middle.get(60)).toBeLessThan(50);
-    // Halfway between 60 and 80 the new line passes 70.
     expect(middle.get(70)).toBeGreaterThan(20);
     expect(middle.get(70)).toBeLessThan(70);
   });

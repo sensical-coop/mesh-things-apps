@@ -36,11 +36,10 @@ function InvalidLinkPanel(): ReactElement {
 function NewPasswordForm({ token }: { token: string }): ReactElement {
   const { formatMessage } = useIntl();
   const [error, setError] = useState<string | null>(null);
-  const [expired, setExpired] = useState(false);
-  const [succeeded, setSucceeded] = useState(false);
   const resetPassword = useMutation(authRepository.resetPassword());
+  const expired = resetPassword.error !== null && readApiError(resetPassword.error).fields.token !== undefined;
 
-  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const newPassword = String(form.get("new_password") ?? "");
@@ -63,27 +62,22 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
       return;
     }
 
-    try {
-      await resetPassword.mutateAsync({ data: { token, new_password: newPassword } });
-      setSucceeded(true);
-    } catch (error_) {
-      if (readApiError(error_).fields.token !== undefined) {
-        setExpired(true);
-        return;
-      }
-      const messages = errorMessages(error_, ["new_password"]);
-      setError(
-        messages.length > 0
-          ? messages.join(" ")
-          : formatMessage({
-              id: "page.resetPassword.form.error.generic",
-              defaultMessage: "Something went wrong. Check the details and try again.",
-            }),
-      );
-    }
+    resetPassword.mutate({ data: { token, new_password: newPassword } });
   }
 
-  if (succeeded) {
+  const apiMessages = resetPassword.error ? errorMessages(resetPassword.error, ["new_password"]) : [];
+  const message =
+    error ??
+    (resetPassword.error
+      ? apiMessages.length > 0
+        ? apiMessages.join(" ")
+        : formatMessage({
+            id: "page.resetPassword.form.error.generic",
+            defaultMessage: "Something went wrong. Check the details and try again.",
+          })
+      : null);
+
+  if (resetPassword.isSuccess) {
     return (
       <AuthMessagePanel
         title={formatMessage({ id: "page.resetPassword.success.title", defaultMessage: "Password updated" })}
@@ -102,7 +96,7 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
 
   return (
     <AuthCard title={formatMessage({ id: "page.resetPassword.form.title", defaultMessage: "Set a new password" })}>
-      <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormField
             id="reset-password-new"
@@ -134,7 +128,7 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
             />
           </FormField>
         </FieldGroup>
-        {error ? <StatusCopy>{error}</StatusCopy> : null}
+        {message ? <StatusCopy>{message}</StatusCopy> : null}
         <Button type="submit" size="xs" disabled={resetPassword.isPending} className="mt-1">
           {resetPassword.isPending
             ? formatMessage({ id: "page.resetPassword.form.submitting", defaultMessage: "Resetting" })

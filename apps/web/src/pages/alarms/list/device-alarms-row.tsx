@@ -16,6 +16,7 @@ import { deviceTitle } from "@/features/device/model";
 import { useDeviceMeasurementsQuery } from "@/features/device/queries";
 import { DeviceKindLabel } from "@/features/device/ui/kind-label";
 import { useDetectorName } from "@/hooks/use-detector-name";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
@@ -33,8 +34,12 @@ export type DeviceAlarmsRowProps = {
 export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: DeviceAlarmsRowProps): ReactElement {
   const { formatMessage } = useIntl();
   const detectorName = useDetectorName();
+  const measurementName = useMeasurementName();
   const measurements = useDeviceMeasurementsQuery(device.uuid, expanded);
-  const groups = useMemo(() => alarmVariantGroups(measurements.data ?? [], variants), [measurements.data, variants]);
+  const groups = useMemo(
+    () => alarmVariantGroups(measurements.data ?? [], variants, measurementName),
+    [measurements.data, variants, measurementName],
+  );
   const channelsId = `alarm-channels-${device.uuid}`;
 
   return (
@@ -113,7 +118,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                       <th className={cx(tableHeadClass, "text-end")}>
                         <span className="inline-flex w-full items-center justify-end gap-1.5">
                           <RiAlarmWarningLine aria-hidden className="size-3.5 shrink-0" />
-                          {formatMessage({ id: "page.alarms.list.columns.actions", defaultMessage: "Actions" })}
+                          {formatMessage({ id: "common.table.actions", defaultMessage: "Actions" })}
                         </span>
                       </th>
                     </tr>

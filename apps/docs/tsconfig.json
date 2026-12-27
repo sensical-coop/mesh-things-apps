@@ -1,10 +1,5 @@
 {
   "extends": "@mtt/tsconfig/react-vite.json",
-  "compilerOptions": {
-    "paths": { "@/*": ["./src/*"] },
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true,
-    "noEmit": true
-  },
+  "compilerOptions": { "paths": { "@/*": ["./src/*"] }, "types": ["vite/client"] },
   "include": ["src", "test", "vite.config.ts", "source.config.ts"]
 }

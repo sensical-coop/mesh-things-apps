@@ -1,14 +1,13 @@
 import type { DeviceRead, Mesh } from "@mtt/contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { http, HttpResponse } from "msw";
+import { http } from "msw";
 import { expect, test } from "vitest";
 import { device, devicesPage, mesh, OTHER_MESH_ID, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
 import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, problem, server } from "./server.ts";
 
-const unavailable = () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 });
 const node = (n: number, overrides: Partial<DeviceRead> = {}) =>
   device({
     uuid: uuidOf(2, n),
@@ -116,21 +115,19 @@ test("negating a filter that has no opposite leaves it as it was", async () => {
   expect(asked.at(-1)?.search).toBe("roof");
 });
 
-test("a page of someone else's devices keeps the columns of the others", async () => {
+test("a page of someone else's devices keeps the owner and the row selection", async () => {
   const stranger = mesh({ id: OTHER_MESH_ID, owner_id: STRANGER_ID, is_public: true });
   servePages(() => [node(1, { mesh_id: OTHER_MESH_ID })], [mesh(), stranger]);
   renderApp("/console/devices");
 
   expect(await screen.findByText("Node 1")).toBeTruthy();
-  for (const name of ["Owner", "Access"]) {
-    expect(await screen.findByRole("columnheader", { name })).toBeTruthy();
-  }
+  expect(await screen.findByRole("columnheader", { name: "Owner" })).toBeTruthy();
   expect(screen.getByRole("checkbox", { name: "Select Node 1" }).getAttribute("aria-disabled")).toBe("true");
 });
 
 test("a list that failed says so and loads on Try again", async () => {
   let down = true;
-  serve((request) => (down ? unavailable() : devicesPage([node(1)], request)));
+  serve((request) => (down ? problem(503) : devicesPage([node(1)], request)));
   renderApp("/console/devices");
 
   expect((await screen.findByRole("alert")).textContent).toBe("Devices didn't load.");
@@ -144,7 +141,7 @@ test("a list that failed says so and loads on Try again", async () => {
 
 test("a refresh that fails keeps the rows on screen", async () => {
   let down = false;
-  serve((request) => (down ? unavailable() : devicesPage([node(1)], request)));
+  serve((request) => (down ? problem(503) : devicesPage([node(1)], request)));
   const { client } = renderApp("/console/devices");
   expect(await screen.findByText("Node 1")).toBeTruthy();
 

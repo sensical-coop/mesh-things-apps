@@ -6,13 +6,12 @@ import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
 import { SkeletonBlock } from "@/components/skeleton-block";
-import { isDeviceLive } from "@/features/device/model";
+import { deviceState } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
-import { newDevices, receptionPoints } from "../model";
+import { CHANNEL_UTILIZATION, newDevices, RANGE_MS, receptionPoints } from "../model";
 import { useMeshStatsQuery } from "../queries";
-import { CHANNEL_UTILIZATION, useMeshStatFigures } from "../use-mesh-stat-figures";
+import { useMeshStatFigures } from "../use-mesh-stat-figures";
 
-/** How the mesh did over the last day: who spoke, how much, how busy the channel was and how well gateways cover it. */
 export function MeshOverviewKpis({
   meshId,
   devices,
@@ -33,7 +32,8 @@ export function MeshOverviewKpis({
   const noChart = stats.isPending ? <SkeletonBlock className="h-10" /> : null;
   const data = stats.data;
   const list = devices ?? [];
-  const gateways = list.filter((device) => device.is_gateway);
+  // A blocked gateway is silent on purpose: it is neither live nor down.
+  const gateways = list.filter((device) => device.is_gateway && device.is_allowed);
   const utilization = data?.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
   const receptionsLabel = formatMessage({
     id: "page.meshes.detail.network.signal.value",
@@ -59,7 +59,7 @@ export function MeshOverviewKpis({
                   id: "page.meshes.detail.overview.activeHint",
                   defaultMessage: "of {total, number} registered, {fresh, plural, =0 {none new} other {# new}}",
                 },
-                { total: list.length, fresh: newDevices(list, parseWindowMs("24h")!, Date.parse(data.generated_at)) },
+                { total: list.length, fresh: newDevices(list, RANGE_MS["24h"], Date.parse(data.generated_at)) },
               )
             : undefined
         }
@@ -126,7 +126,10 @@ export function MeshOverviewKpis({
                   id: "page.meshes.detail.overview.gatewaysLive",
                   defaultMessage: "{live, number} of {total, plural, one {# gateway} other {# gateways}} live",
                 },
-                { live: gateways.filter((device) => isDeviceLive(device, now)).length, total: gateways.length },
+                {
+                  live: gateways.filter((device) => deviceState(device, now) === "live").length,
+                  total: gateways.length,
+                },
               )
             : undefined
         }

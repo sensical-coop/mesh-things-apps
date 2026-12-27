@@ -12,7 +12,6 @@ import { readApiError } from "@/lib/api-errors";
 export const operatorRequestRepository = {
   /** The caller's latest request, or `null` when they never asked. */
   mine: myOperatorRequestQuery,
-  mineKey: getOwnersMeOperatorRequestRetrieveQueryKey,
   create: getOwnersMeOperatorRequestCreateMutationOptions,
   /** Superusers only. */
   list: getOperatorRequestsListQueryOptions,
@@ -29,8 +28,7 @@ function myOperatorRequestQuery() {
     queryKey: getOwnersMeOperatorRequestRetrieveQueryKey(),
     queryFn: async ({ signal }) => {
       try {
-        const data = await ownersMeOperatorRequestRetrieve({ signal });
-        return data;
+        return await ownersMeOperatorRequestRetrieve({ signal });
       } catch (error) {
         if (readApiError(error).status === 404) {
           return null;
