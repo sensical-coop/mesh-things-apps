@@ -55,22 +55,33 @@ export function NeighbourList({
     },
   ].filter(({ way }) => neighbours.some((n) => n[way] != null));
   const showSources = new Set(neighbours.map((n) => n.sources.join())).size > 1;
-  const columns = cx("grid gap-x-4 gap-y-2", directions.length > 1 && "grid-cols-2");
+  const both = directions.length > 1;
+  // The signal sits beside the name; with two of them, only where both fit.
+  const columns = cx(
+    "grid gap-x-4 gap-y-2",
+    both ? "grid-cols-2 @lg:grid-cols-[minmax(0,1fr)_7.5rem_7.5rem]" : "grid-cols-[minmax(0,1fr)_6rem]",
+  );
 
   const openLabel = (node: number) =>
     formatMessage({ id: "page.devices.detail.links.open", defaultMessage: "Open {name}" }, { name: nodeName(node) });
 
   return (
-    <div className="flex flex-col gap-1">
+    <div className="@container flex flex-col gap-1">
       {/* Each value repeats its direction for a screen reader; pe-9 is the room of the link beside each row. */}
       <div className="pe-9" aria-hidden>
         <div className={cx(columns, "pe-3 text-caption-1-medium text-text-tertiary")}>
+          {both ? <span className="hidden @lg:block" /> : null}
           {directions.map(({ way, label }) => (
             <span key={way}>{label}</span>
           ))}
         </div>
       </div>
-      <ul className="oa-arrive flex flex-col gap-1">
+      <ul
+        className={cx(
+          "oa-arrive grid gap-x-8",
+          both ? "gap-y-1 @lg:gap-y-0" : "grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))]",
+        )}
+      >
         {neighbours.map((n) => (
           <SelectableRow
             key={n.node}
@@ -96,7 +107,7 @@ export function NeighbourList({
             }
           >
             <span className={cx(columns, "items-center")}>
-              <span className="col-span-full flex min-w-0 flex-col gap-0.5">
+              <span className={cx("flex min-w-0 flex-col gap-0.5", both && "col-span-full @lg:col-span-1")}>
                 <span className="truncate text-body-2-medium text-text-primary">{nodeName(n.node)}</span>
                 <span className="flex flex-wrap gap-x-1.5 text-caption-1-regular text-text-tertiary tabular-nums">
                   {n.distanceKm == null ? null : (

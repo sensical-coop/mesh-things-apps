@@ -34,7 +34,7 @@ export function SnrLevel({ label, snr, limit }: { label: string; snr: number | n
           </>
         )}
       </span>
-      <SnrMeter snr={snr} limit={limit} className="h-1.5 w-full" />
+      <SnrMeter snr={snr} limit={limit} className="h-1 w-full" />
     </span>
   );
 }
