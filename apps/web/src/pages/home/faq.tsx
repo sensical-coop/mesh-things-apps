@@ -57,7 +57,7 @@ export function LandingFaq(): ReactElement {
             <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-1 text-left text-body-medium text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
               {formatMessage({ id: item.qId, defaultMessage: item.qDefault })}
               <RiArrowDownSLine
-                className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180"
+                className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180 motion-reduce:transition-none"
                 aria-hidden
               />
             </summary>

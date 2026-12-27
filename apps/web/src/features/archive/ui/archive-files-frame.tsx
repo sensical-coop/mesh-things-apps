@@ -23,6 +23,7 @@ import { groupByDay, summarizeArchive } from "@/features/archive/model";
 import { ArchiveDayRow } from "@/features/archive/ui/archive-day-row";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { formatBytes } from "@/lib/format";
+import { scrollToStart } from "@/lib/scroll";
 
 export type ArchiveFilesFrameProps = {
   meshId: string;
@@ -180,9 +181,7 @@ export function ArchiveFilesFrame({
                           exporting={requested.pending}
                           onExport={() => {
                             requested.request(meshId, { format: ExportFormat.Parquet, start: day.dt, stop: day.dt });
-                            document
-                              .getElementById("archive-exports")
-                              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            scrollToStart(document.getElementById("archive-exports"));
                           }}
                         />
                       ))}
