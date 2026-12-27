@@ -5,6 +5,7 @@ import { RiForbidLine, RiShieldCheckLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { deviceTitle } from "@/features/device/model";
 import { BulkAllowDialog } from "@/features/device/ui/bulk-allow-dialog";
 
@@ -13,7 +14,7 @@ type Run = { allow: boolean; devices: Array<DeviceRead>; setSelected: (ids: Arra
 /** Allowing and blocking several devices of a table: its `selection`, and the dialog to render beside it. */
 export function useBulkAllow<T extends DeviceRead>(
   canSelect: (device: T) => boolean,
-): { selection: DataTableSelection<T>; dialog: ReactElement | null } {
+): { selection: DataTableSelection<T>; dialog: ReactElement } {
   const { formatMessage } = useIntl();
   const [run, setRun] = useState<Run | null>(null);
 
@@ -55,13 +56,17 @@ export function useBulkAllow<T extends DeviceRead>(
       },
     },
     // Not among the bar's buttons: a refresh that empties the bar would unmount it halfway.
-    dialog: run ? (
-      <BulkAllowDialog
-        allow={run.allow}
-        devices={run.devices}
-        onFinished={(failed) => run.setSelected(failed.map((device) => device.uuid))}
-        onClose={() => setRun(null)}
-      />
-    ) : null,
+    dialog: (
+      <DialogPresence>
+        {run ? (
+          <BulkAllowDialog
+            allow={run.allow}
+            devices={run.devices}
+            onFinished={(failed) => run.setSelected(failed.map((device) => device.uuid))}
+            onClose={() => setRun(null)}
+          />
+        ) : null}
+      </DialogPresence>
+    ),
   };
 }

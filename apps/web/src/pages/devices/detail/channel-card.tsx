@@ -4,12 +4,12 @@ import { RiErrorWarningLine, RiWifiOffLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { ComputedLabel } from "@/components/computed-label";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { useClock, useRelative } from "@/hooks/use-relative";
+import { ComputedLabel } from "./computed-label";
 import type { ReadingStatus } from "./device-detail";
 
 /**

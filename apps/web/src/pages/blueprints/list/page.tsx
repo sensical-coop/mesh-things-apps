@@ -1,4 +1,5 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
+import { orderedSteps } from "@mtt/domain/blueprint/Blueprint";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
@@ -16,11 +17,10 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowLink } from "@/components/row-link";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
-import { orderedSteps } from "@/features/blueprint/model";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
@@ -114,28 +114,30 @@ export function BlueprintsPage(): ReactElement {
           </Button>
         }
       >
-        <LoadError query={blueprints} className="px-5 py-4">
-          {formatMessage({ id: "page.blueprints.list.panel.error", defaultMessage: "Blueprints didn't load." })}
-        </LoadError>
-        {blueprints.error && !blueprints.data ? null : (
-          <DataTable
-            id="blueprints"
-            data={blueprints.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={formatMessage({
-              id: "page.blueprints.list.none",
-              defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
-            })}
-          />
-        )}
-      </ListFrame>
-      {creating ? (
-        <BlueprintDialog
-          onClose={() => setCreating(false)}
-          onSaved={(blueprintId) => void navigate({ to: routes.blueprint, params: { blueprintId } })}
+        <DataTable
+          id="blueprints"
+          query={blueprints}
+          loadError={formatMessage({
+            id: "page.blueprints.list.panel.error",
+            defaultMessage: "Blueprints didn't load.",
+          })}
+          data={blueprints.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={formatMessage({
+            id: "page.blueprints.list.none",
+            defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
+          })}
         />
-      ) : null}
+      </ListFrame>
+      <DialogPresence>
+        {creating ? (
+          <BlueprintDialog
+            onClose={() => setCreating(false)}
+            onSaved={(blueprintId) => void navigate({ to: routes.blueprint, params: { blueprintId } })}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

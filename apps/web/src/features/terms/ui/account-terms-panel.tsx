@@ -5,6 +5,7 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DetailItem } from "@/components/detail-item";
+import { DialogPresence } from "@/components/dialog-presence";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { AcceptAccountTermsDialog } from "@/features/terms/ui/accept-account-terms-dialog";
@@ -76,7 +77,7 @@ export function AccountTermsPanel(): ReactElement | null {
           </div>
         </FramePanel>
       </Frame>
-      <AcceptAccountTermsDialog open={open} onClose={() => setOpen(false)} />
+      <DialogPresence>{open ? <AcceptAccountTermsDialog onClose={() => setOpen(false)} /> : null}</DialogPresence>
     </>
   );
 }

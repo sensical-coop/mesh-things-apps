@@ -8,9 +8,9 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
+import { SaveButton } from "@/features/auth/ui/save-button";
 import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
 

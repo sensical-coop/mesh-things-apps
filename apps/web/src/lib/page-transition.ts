@@ -2,7 +2,7 @@ import type { ParsedLocation } from "@tanstack/react-router";
 import { flushSync } from "react-dom";
 import { consolePath, routes } from "@/router";
 
-export type PageMove = "forward" | "back" | "fade";
+type PageMove = "forward" | "back" | "fade";
 
 /** Later than this after the click, a slide would answer nothing: the page fades in instead. */
 const LATE_MS = 100;

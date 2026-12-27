@@ -1,4 +1,3 @@
-import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { parseAsString, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
@@ -16,6 +15,7 @@ import { useMeshDevicesQuery, useMeshesQuery } from "@/features/mesh/queries";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { matchesFilters } from "@/lib/list-filter";
 import { MeshAlarmsList } from "./mesh-alarms-list";
 
 // One mesh at a time, its devices collapsed until opened: listing every device's channels
@@ -44,7 +44,7 @@ export function AlarmsPage(): ReactElement {
   );
   const filters = useSmartFilters({ specs });
   const shownDevices = (devices.data ?? []).filter((device) =>
-    matchesListQuery((field) => deviceFilterField(device, field), filters.queryString),
+    matchesFilters((field) => deviceFilterField(device, field), filters.applied),
   );
 
   const meshesLoading = meshes.isPending || !me;
@@ -104,7 +104,7 @@ export function AlarmsPage(): ReactElement {
               ) : null}
               {devices.data && shownDevices.length ? (
                 <MeshAlarmsList
-                  key={`${current.id}?${filters.queryString}`}
+                  key={`${current.id}?${filters.appliedKey}`}
                   devices={shownDevices}
                   variants={variants ?? []}
                 />

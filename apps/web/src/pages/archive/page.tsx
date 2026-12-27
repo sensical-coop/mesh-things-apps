@@ -34,7 +34,6 @@ export function ArchivePage(): ReactElement {
     (mesh) => canUseArchive(me, mesh.owner_id) && (mesh.owner_id === me?.id || archivedCount(mesh) > 0),
   );
 
-  // The one asked for, else the first that archives something, else the first.
   const current =
     archivable.find((mesh) => mesh.id === selected) ??
     archivable.find((mesh) => archivedCount(mesh) > 0) ??

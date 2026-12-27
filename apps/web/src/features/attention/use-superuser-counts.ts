@@ -1,10 +1,9 @@
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import { OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { useQuery } from "@tanstack/react-query";
 import { useMe } from "@/features/auth/use-me";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
-import { operatorRequestRepository } from "@/features/operator-request/repository";
+import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 
 /**
  * What waits on a superuser, for the console nav: operator requests to decide, and
@@ -12,10 +11,7 @@ import { operatorRequestRepository } from "@/features/operator-request/repositor
  */
 export function useSuperuserCounts(): { pendingRequests: number; overdueDeletions: number } {
   const { isSuperuser } = useMe();
-  const requests = useQuery({
-    ...operatorRequestRepository.list({ status: OperatorRequestStatus.Pending }),
-    enabled: isSuperuser,
-  });
+  const requests = useOperatorRequestsQuery({ status: OperatorRequestStatus.Pending }, isSuperuser);
   const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
   const now = Date.now();
   return {

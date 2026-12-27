@@ -4,6 +4,7 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { StatusCopy } from "@/components/status-copy";
 import { meshTitle } from "@/features/mesh/model";
 import { NoticeBar } from "@/features/terms/ui/notice-bar";
@@ -55,11 +56,15 @@ export function MeshTermsNotice({ mesh, standing, canRenew }: MeshTermsNoticePro
           {formatMessage({ id: "feature.mesh.terms.renew", defaultMessage: "Renew terms" })}
         </Button>
       ) : null}
-      <RenewTermsDialog
-        kind="mesh"
-        entity={open ? { id: mesh.id, name: meshTitle(mesh) } : null}
-        onClose={() => setOpen(false)}
-      />
+      <DialogPresence>
+        {open ? (
+          <RenewTermsDialog
+            kind="mesh"
+            entity={{ id: mesh.id, name: meshTitle(mesh) }}
+            onClose={() => setOpen(false)}
+          />
+        ) : null}
+      </DialogPresence>
     </NoticeBar>
   );
 }

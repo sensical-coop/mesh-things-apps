@@ -1,10 +1,10 @@
 import { useState } from "react";
-import { defaultChartRange, windowForSpanMs } from "./chart-range";
+import { defaultChartRange } from "./chart-range";
 import type { DeviceChartRange } from "./chart-range";
-import { availableResolutions } from "./chart-resolution";
+import { availableResolutions, windowForSpanMs } from "./chart-resolution";
 import type { ChartAgg } from "./chart-resolution";
 
-export type ChartControls = {
+type ChartControls = {
   range: DeviceChartRange;
   setRange: (range: DeviceChartRange) => void;
   resolution: string;

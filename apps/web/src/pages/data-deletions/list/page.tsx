@@ -19,7 +19,6 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
@@ -70,7 +69,6 @@ export function DataDeletionsPage(): ReactElement {
     [formatMessage],
   );
 
-  // Columns most rows would leave empty are there only when one fills them.
   const shown = useMemo(() => {
     const rows = deletions.data ?? [];
     return {
@@ -226,41 +224,36 @@ export function DataDeletionsPage(): ReactElement {
   );
 
   return (
-    <>
-      <ListFrame
-        title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
-        description={formatMessage({
-          id: "page.dataDeletions.panel.description",
-          defaultMessage:
-            "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
-        })}
-        toolbar={
-          <SegmentedFilter
-            label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
-            options={DATA_DELETION_STATUSES}
-            optionLabels={statusLabels}
-            value={status}
-            onChange={setStatus}
-          />
+    <ListFrame
+      title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
+      description={formatMessage({
+        id: "page.dataDeletions.panel.description",
+        defaultMessage:
+          "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
+      })}
+      toolbar={
+        <SegmentedFilter
+          label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
+          options={DATA_DELETION_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
+      }
+    >
+      <DataTable
+        id="data-deletions"
+        query={deletions}
+        loadError={formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+        data={deletions.data}
+        columns={columns}
+        getRowId={(row) => row.id}
+        empty={
+          status === DataDeletionStatus.Pending
+            ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
+            : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
         }
-      >
-        <LoadError query={deletions} className="px-5 py-4">
-          {formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
-        </LoadError>
-        {deletions.error && !deletions.data ? null : (
-          <DataTable
-            id="data-deletions"
-            data={deletions.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === DataDeletionStatus.Pending
-                ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
-                : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
-            }
-          />
-        )}
-      </ListFrame>
-    </>
+      />
+    </ListFrame>
   );
 }

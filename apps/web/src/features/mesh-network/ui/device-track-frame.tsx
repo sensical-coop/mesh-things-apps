@@ -11,9 +11,8 @@ import { deviceTitle } from "@/features/device/model";
 import { DeviceMapPin } from "@/features/device/ui/map-pin";
 import { positionTrack } from "../model";
 import { useDevicePositionsQuery } from "../queries";
-import { useStatsRange } from "./stats-range-bar";
+import { useStatsRange } from "../use-stats-range";
 
-/** Where a device reported itself over the range, as a track ending at its latest position; nothing if it never did. */
 export function DeviceTrackFrame({ device }: { device: DeviceRead }): ReactElement | null {
   const { formatMessage } = useIntl();
   const [range] = useStatsRange();

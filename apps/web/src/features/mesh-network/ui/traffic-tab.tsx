@@ -4,11 +4,11 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { StatusCopy } from "@/components/status-copy";
-import { parseWindowMs } from "@/lib/time";
-import { newDevices } from "../model";
+import { newDevices, RANGE_MS } from "../model";
 import { useMeshStatsQuery } from "../queries";
+import { useStatsRange } from "../use-stats-range";
 import { NetworkFigures } from "./network-figures";
-import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
+import { StatsRangeBar } from "./stats-range-bar";
 
 export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
   const { formatMessage } = useIntl();
@@ -43,7 +43,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
           <NetworkFigures
             stats={stats.data}
             byUuid={byUuid}
-            newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
+            newNodes={newDevices(devices, RANGE_MS[range], Date.parse(stats.data.generated_at))}
           />
         </div>
       ) : null}

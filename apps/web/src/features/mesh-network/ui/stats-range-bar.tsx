@@ -6,18 +6,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@mtt/ui/vendor/shadcn/select";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
+import { useStatsRange } from "../use-stats-range";
 
-/** The stats range, in the URL so the Traffic and Topology tabs share it. */
-export function useStatsRange() {
-  return useQueryState("range", parseAsStringLiteral(MESH_STATS_RANGES).withDefault("24h"));
-}
-
-/** A tab's one-line scope, with the range picker on its right. */
 export function StatsRangeBar({ description }: { description: string }): ReactElement {
   const { formatMessage } = useIntl();
   const [range, setRange] = useStatsRange();

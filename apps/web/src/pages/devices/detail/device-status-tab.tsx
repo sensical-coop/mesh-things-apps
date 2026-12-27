@@ -18,8 +18,8 @@ import { DeviceLocationFrame } from "@/features/device/ui/location-frame";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import type { ReadingsQualityQueryResult } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
-import { useMeasurementName } from "@/hooks/use-measurement-name";
 import type { NamesByChannel } from "./device-detail";
+import { useMeasurementName } from "./use-measurement-name";
 
 type QualityChannel = DeviceQualityResponse["channels"][number];
 

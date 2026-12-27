@@ -21,7 +21,6 @@ import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 const AUTO = "__auto__";
-/** Fields this form shows errors under. */
 const FIELDS = ["blueprint_id", "blueprint_version", "output_prefix", "tolerance_seconds"];
 const UNBOUND = "__none__";
 
@@ -35,7 +34,7 @@ export type PostprocessingDialogProps = {
   onClose: () => void;
 };
 
-/** Mount only while open. Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
+/** Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
 export function PostprocessingDialog({
   deviceUuid,
   measurements,
@@ -143,7 +142,6 @@ export function PostprocessingDialog({
 
   return (
     <Modal
-      open
       title={
         postprocessing
           ? formatMessage(

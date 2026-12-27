@@ -9,19 +9,20 @@ import { authRepository } from "@/features/auth/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 /** The previous key stops working straight away. */
-export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+export function RotateApiKeyDialog({ onClose }: { onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const rotate = useMutation(authRepository.rotateKey());
   const apiKey = rotate.data?.api_key;
 
+  // The new key exists only in this dialog, so it can't be dismissed before it arrives.
   function close() {
-    rotate.reset();
-    onClose();
+    if (!rotate.isPending) {
+      onClose();
+    }
   }
 
   return (
     <Modal
-      open={open}
       size={apiKey ? "wide" : "default"}
       title={
         apiKey
@@ -65,7 +66,7 @@ export function RotateApiKeyDialog({ open, onClose }: { open: boolean; onClose: 
             </ErrorCopy>
           ) : null}
           <div className={dialogActionsClass}>
-            <Button type="button" variant="secondary" size="xs" onClick={close}>
+            <Button type="button" variant="secondary" size="xs" onClick={close} disabled={rotate.isPending}>
               {formatMessage({ id: "feature.auth.rotateKey.cancel", defaultMessage: "Cancel" })}
             </Button>
             <Button type="button" size="xs" disabled={rotate.isPending} onClick={() => rotate.mutate()}>

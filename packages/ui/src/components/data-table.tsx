@@ -2,7 +2,7 @@ import { DataTableBulkBar } from "@mtt/ui/components/data-table-bulk-bar";
 import { DataTableTip } from "@mtt/ui/components/data-table-tip";
 import { MAX_COLUMN, MIN_COLUMN, useColumnSizes } from "@mtt/ui/hooks/use-column-sizes";
 import { useTableGrid } from "@mtt/ui/hooks/use-table-grid";
-import { PAGE_SIZE, useTableView } from "@mtt/ui/hooks/use-table-view";
+import { PAGE_SIZE, lastPageOf, useTableView } from "@mtt/ui/hooks/use-table-view";
 import type { TableView } from "@mtt/ui/hooks/use-table-view";
 import { cx } from "@mtt/ui/utils";
 import { glide } from "@mtt/ui/utils/glide";
@@ -214,7 +214,7 @@ export function DataTable<T>({
   const view = remote?.view ?? ownView;
   const { sorting } = view;
   // Refreshed data can be shorter than the page it was left on.
-  const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+  const lastPage = lastPageOf(total);
   const pagination = { pageIndex: Math.min(view.pageIndex, lastPage), pageSize: PAGE_SIZE };
   const [rowSelection, setRowSelection] = useState<Record<string, true>>({});
   const { sizes, resize, startResize } = useColumnSizes(id);

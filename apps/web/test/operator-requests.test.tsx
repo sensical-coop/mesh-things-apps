@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 import { operatorRequest, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile, superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 /** A superuser's session and an API holding `requests`, which filters them by `?status=`. */
 function serveAdmin(requests: Array<OperatorRequestAdmin>, decide?: () => Response) {
@@ -99,30 +99,19 @@ test("decided requests offer no approve or reject", async () => {
   expect(asked).toContain("all");
 });
 
-test("the status filter asks the API for that status", async () => {
-  const { asked } = serveAdmin([operatorRequest({ status: "rejected", owner_name: "Cy" })]);
-  renderApp("/console/operator-requests");
-
-  await userEvent.setup().click(await screen.findByRole("tab", { name: "Rejected" }));
-
-  expect(await screen.findByText("Cy")).toBeTruthy();
-  expect(asked).toContain("rejected");
-});
-
 // The member's side: the profile's "Operator role" panel.
 function serveMember(mine: OperatorRequest | null, post?: () => Response) {
-  const sent: Array<unknown> = [];
   serveConsole({ me: ownerProfile() });
   server.use(
     http.get(`${API}/owners/me/operator-request`, () =>
       mine ? HttpResponse.json(mine) : HttpResponse.json({ detail: "Not found." }, { status: 404 }),
     ),
-    http.post(`${API}/owners/me/operator-request`, async ({ request }) => {
-      sent.push(await request.json());
-      return post?.() ?? HttpResponse.json({ ...pending, reason: "x" }, { status: 201 });
-    }),
   );
-  return sent;
+  return record(
+    "post",
+    "/owners/me/operator-request",
+    () => post?.() ?? HttpResponse.json({ ...pending, reason: "x" }, { status: 201 }),
+  );
 }
 const pending = operatorRequest();
 

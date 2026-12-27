@@ -2,7 +2,7 @@ import { cx } from "@mtt/ui/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@mtt/ui/vendor/shadcn/tooltip";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { DeviceStateMark } from "@/components/map/state-mark";
+import { DeviceStateMark } from "@/features/device/ui/state-mark";
 import { routes } from "@/router";
 
 /** A device on a map: a rounded square for a gateway, a dot for a node, marked live or silent. */

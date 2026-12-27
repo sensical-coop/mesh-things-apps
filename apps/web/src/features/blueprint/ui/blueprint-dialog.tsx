@@ -30,7 +30,6 @@ export type BlueprintDialogProps = {
   onSaved?: (blueprintId: string) => void;
 };
 
-/** Mount only while open: the draft starts afresh each time. */
 export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const algorithms = useQuery(blueprintRepository.algorithms());
@@ -38,7 +37,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     blueprint ? draftFromVersion(blueprint.latest_version) : emptyDraft(),
   );
   const [shown, setShown] = useState<Array<string>>([]);
-  const [nameError, setNameError] = useState<string | undefined>();
 
   function saved(blueprintId: string) {
     onSaved?.(blueprintId);
@@ -47,7 +45,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
 
   function failed(error: unknown) {
     const { status, fields } = readApiError(error);
-    setNameError(nameFieldError(error, formatMessage));
     if (status === 409) {
       setShown([]);
       return;
@@ -72,6 +69,8 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     onError: failed,
   });
   const pending = create.isPending || addVersion.isPending;
+  const failure = create.error ?? addVersion.error;
+  const nameError = failure ? nameFieldError(failure, formatMessage) : undefined;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,7 +80,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
       return;
     }
     setShown([]);
-    setNameError(undefined);
     const body = versionBody(draft);
     if (blueprint) {
       addVersion.mutate({ blueprintId: blueprint.id, data: body });
@@ -95,7 +93,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
 
   return (
     <Modal
-      open
       size="wide"
       title={
         blueprint

@@ -3,11 +3,11 @@ import { RiSideBarLine } from "@remixicon/react";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { BreadcrumbTrail } from "@/components/breadcrumb-trail";
 import { AttentionBell } from "@/features/attention/ui/attention-bell";
-import type { BreadcrumbRecord, Crumb } from "@/hooks/use-breadcrumb-label";
-import { isOnPage, useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
+import type { BreadcrumbRecord, Crumb } from "../use-breadcrumb-label";
+import { isOnPage, useConsoleNav } from "../use-console-nav";
+import { BreadcrumbTrail } from "./breadcrumb-trail";
 
 export type ConsoleBreadcrumbsProps = {
   /** The record a detail page shows, set by `useBreadcrumbLabel`. */

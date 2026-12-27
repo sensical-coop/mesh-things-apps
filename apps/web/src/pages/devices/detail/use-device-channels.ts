@@ -4,10 +4,10 @@ import { useIntl } from "react-intl";
 import { useDeviceMeasurementsQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { useLatestReadingsQuery, useReadingsCatalogQuery } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
-import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { channelIcon, isChartableMeasurement, isDerivedMeasurement } from "@/lib/measurement";
 import { groupChannels } from "./device-detail";
 import type { ChannelGroup, ChannelView, NamesByChannel } from "./device-detail";
+import { useMeasurementName } from "./use-measurement-name";
 
 export type DeviceChannels = {
   names: NamesByChannel;

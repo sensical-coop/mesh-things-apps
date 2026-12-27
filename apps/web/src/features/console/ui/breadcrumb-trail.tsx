@@ -12,8 +12,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { SkeletonText } from "@/components/skeleton-text";
-import type { Crumb } from "@/hooks/use-breadcrumb-label";
-import { foldCrumbs, isFolded } from "@/lib/fold-crumbs";
+import { foldCrumbs, isFolded } from "../fold-crumbs";
+import type { Crumb } from "../use-breadcrumb-label";
 
 const separatorClass =
   "before:mx-1.5 before:h-3.5 before:w-px before:shrink-0 before:rotate-18 before:bg-text-tertiary";

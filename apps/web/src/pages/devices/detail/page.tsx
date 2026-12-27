@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DetailHeader } from "@/components/detail-header";
 import { DetailItem } from "@/components/detail-item";
+import { DialogPresence } from "@/components/dialog-presence";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { PageTab } from "@/components/page-tab";
 import { PageTabs } from "@/components/page-tabs";
@@ -16,14 +17,15 @@ import { SkeletonText } from "@/components/skeleton-text";
 import { StatsSection } from "@/components/stats-section";
 import { canArchiveDevice } from "@/features/archive/model";
 import { useMe } from "@/features/auth/use-me";
-import { deviceLastSeen, deviceTitle } from "@/features/device/model";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
+import { DEVICE_TABS, deviceLastSeen, deviceTitle, isDeviceLive } from "@/features/device/model";
 import { useDeviceMeasurementsQuery, useDeviceQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { DeviceAllowedLabel } from "@/features/device/ui/allowed-label";
+import { LiveLabel } from "@/features/device/ui/live-label";
 import { DeviceProtocolBadge } from "@/features/device/ui/protocol-badge";
 import { DeviceProtocolNotice } from "@/features/device/ui/protocol-notice";
 import { DeviceRoleLabel } from "@/features/device/ui/role-label";
 import { DeviceSettingsDialog } from "@/features/device/ui/settings-dialog";
-import { DeviceSilentLabel } from "@/features/device/ui/silent-label";
 import { DeviceCsvButton } from "@/features/export/ui/device-csv-button";
 import { DeviceLinksFrame } from "@/features/mesh-network/ui/device-links-frame";
 import { DeviceNetworkKpis } from "@/features/mesh-network/ui/device-network-kpis";
@@ -34,7 +36,6 @@ import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshQuery } from "@/features/mesh/queries";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { useReadingsQualityQuery } from "@/features/readings/queries";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { isNotFoundError } from "@/lib/not-found";
 import { href, routes } from "@/router";
 import { DeviceDashboardTab } from "./device-dashboard-tab";
@@ -44,7 +45,6 @@ import { DeviceStatusKpis } from "./device-status-kpis";
 import { DeviceStatusTab } from "./device-status-tab";
 import { useDeviceChannels } from "./use-device-channels";
 
-const DEVICE_TABS = ["overview", "processing", "network"] as const;
 const TAB_ICONS = { overview: RiDashboardLine, processing: RiFlowChart, network: RiSignalTowerLine };
 
 export function DeviceDetailPage(): ReactElement {
@@ -96,23 +96,22 @@ export function DeviceDetailPage(): ReactElement {
   };
   return (
     <>
-      {device.data && canEdit ? (
-        <DeviceSettingsDialog device={device.data} open={settingsOpen} onClose={() => setSettingsOpen(false)} />
-      ) : null}
-      {mesh.data && canEdit ? (
-        <EditMeshDialog
-          key={mesh.data.id}
-          mesh={mesh.data}
-          open={meshEditOpen}
-          onClose={() => setMeshEditOpen(false)}
-        />
-      ) : null}
+      <DialogPresence>
+        {settingsOpen && device.data && canEdit ? (
+          <DeviceSettingsDialog device={device.data} onClose={() => setSettingsOpen(false)} />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {meshEditOpen && mesh.data && canEdit ? (
+          <EditMeshDialog mesh={mesh.data} onClose={() => setMeshEditOpen(false)} />
+        ) : null}
+      </DialogPresence>
       <DetailHeader
         title={title}
         badges={
           device.data ? (
             <>
-              <DeviceSilentLabel device={device.data} />
+              <LiveLabel live={isDeviceLive(device.data)} />
               <DeviceRoleLabel device={device.data} />
               <DeviceAllowedLabel allowed={device.data.is_allowed} />
               <DeviceProtocolBadge device={device.data} />

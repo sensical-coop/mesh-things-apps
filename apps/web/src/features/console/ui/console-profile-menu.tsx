@@ -10,10 +10,10 @@ import { RiLogoutBoxRLine, RiUserLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { SidebarLabel } from "@/components/sidebar-label";
 import { useLogout } from "@/features/auth/use-logout";
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
+import { SidebarLabel } from "./sidebar-label";
 
 const itemClass =
   "gap-2 px-2 py-1.5 text-body-medium hover:bg-dropdown-item-hover-background focus:bg-dropdown-item-hover-background data-highlighted:bg-dropdown-item-hover-background";

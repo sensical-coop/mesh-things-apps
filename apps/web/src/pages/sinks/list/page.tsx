@@ -16,9 +16,10 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
@@ -128,14 +129,7 @@ export function SinksPage(): ReactElement {
       }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.sinks.list.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
-        size: 80,
-        meta: { align: "end", pinned: true },
+        ...actionsColumn(formatMessage),
         cell: ({ row }) => (
           <RowMenu name={sinkTitle(row.original)}>
             <DropdownMenuItem onClick={() => setSinkToEdit(row.original)}>
@@ -191,60 +185,79 @@ export function SinksPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {unavailable ? null : (
-          <LoadError query={sinks} className="px-5 py-4">
-            {formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })}
-          </LoadError>
-        )}
-        {sinks.error && !sinks.data ? null : (
-          <DataTable
-            id="sinks"
-            data={sinks.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={formatMessage({
-              id: "page.sinks.list.empty",
-              defaultMessage: "No sinks yet. Create one to publish readings for another service.",
-            })}
-          />
-        )}
+        <DataTable
+          id="sinks"
+          query={sinks}
+          loadError={
+            unavailable
+              ? undefined
+              : formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })
+          }
+          data={sinks.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={formatMessage({
+            id: "page.sinks.list.empty",
+            defaultMessage: "No sinks yet. Create one to publish readings for another service.",
+          })}
+        />
       </ListFrame>
-      <TermsDialog {...grant.termsDialog} />
-      <SinkDialog
-        {...grant.createDialog}
-        onCreated={(created) => setCredentials({ value: created, rotated: false })}
-        onSaved={setSaved}
-      />
-      {sinkToEdit ? <SinkDialog open sink={sinkToEdit} onClose={() => setSinkToEdit(null)} onSaved={setSaved} /> : null}
-      <SinkCredentialsDialog
-        credentials={credentials?.value ?? null}
-        rotated={credentials?.rotated ?? false}
-        onClose={() => setCredentials(null)}
-      />
-      <RotateSinkCredentialsDialog
-        sink={sinkToRotate}
-        onClose={() => setSinkToRotate(null)}
-        onRotated={(rotated) => {
-          setSinkToRotate(null);
-          setCredentials({ value: rotated, rotated: true });
-        }}
-      />
-      <RenewTermsDialog
-        kind="sink"
-        entity={sinkToRenew && { id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
-        onClose={() => setSinkToRenew(null)}
-        onRenewed={setSaved}
-      />
-      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
-      <DeleteSinkDialog
-        key={sinkToDelete?.id ?? "none"}
-        sink={sinkToDelete}
-        onClose={() => setSinkToDelete(null)}
-        onEdit={() => {
-          setSinkToEdit(sinkToDelete);
-          setSinkToDelete(null);
-        }}
-      />
+      <DialogPresence>{grant.termsDialog ? <TermsDialog {...grant.termsDialog} /> : null}</DialogPresence>
+      <DialogPresence>
+        {grant.createDialog ? (
+          <SinkDialog
+            {...grant.createDialog}
+            onCreated={(created) => setCredentials({ value: created, rotated: false })}
+            onSaved={setSaved}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToEdit ? <SinkDialog sink={sinkToEdit} onClose={() => setSinkToEdit(null)} onSaved={setSaved} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {credentials ? (
+          <SinkCredentialsDialog
+            credentials={credentials.value}
+            rotated={credentials.rotated}
+            onClose={() => setCredentials(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToRotate ? (
+          <RotateSinkCredentialsDialog
+            sink={sinkToRotate}
+            onClose={() => setSinkToRotate(null)}
+            onRotated={(rotated) => {
+              setSinkToRotate(null);
+              setCredentials({ value: rotated, rotated: true });
+            }}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToRenew ? (
+          <RenewTermsDialog
+            kind="sink"
+            entity={{ id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
+            onClose={() => setSinkToRenew(null)}
+            onRenewed={setSaved}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToDelete ? (
+          <DeleteSinkDialog
+            sink={sinkToDelete}
+            onClose={() => setSinkToDelete(null)}
+            onEdit={() => {
+              setSinkToEdit(sinkToDelete);
+              setSinkToDelete(null);
+            }}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

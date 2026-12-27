@@ -6,7 +6,6 @@ import { asNumber } from "@/lib/format";
 
 export type NamesByChannel = Map<string, MeasurementTypeRead>;
 
-/** The window of the quality KPIs: the last 24 hours. */
 export const QUALITY_START = "-24h";
 
 /** What every part of the page shows for one channel. */

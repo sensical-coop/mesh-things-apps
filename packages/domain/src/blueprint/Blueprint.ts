@@ -10,9 +10,13 @@ export type BlueprintStep = {
   outputs: Record<string, string>;
 };
 
+export function orderedSteps<S extends { order: number }>(steps: ReadonlyArray<S>): Array<S> {
+  return [...steps].sort((a, b) => a.order - b.order);
+}
+
 /** The derived fields a version writes, in step order. */
 export function versionOutputFields(version: {
   steps: ReadonlyArray<{ order: number; outputs: Record<string, string> }>;
 }): Array<string> {
-  return [...version.steps].sort((a, b) => a.order - b.order).flatMap((step) => Object.values(step.outputs));
+  return orderedSteps(version.steps).flatMap((step) => Object.values(step.outputs));
 }

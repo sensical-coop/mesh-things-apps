@@ -12,12 +12,13 @@ import { StatusCopy } from "@/components/status-copy";
 import { hullAreaKm2, nodePositions, pairLinks } from "../model";
 import { useMeshLinksQuery, useMeshStatsQuery, useMeshTraceroutesQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
+import { useStatsRange } from "../use-stats-range";
 import { useTopologySelection } from "../use-topology-selection";
 import { LinkList } from "./link-list";
 import { LinksView } from "./links-view";
 import { LongestLinksFrame } from "./longest-links-frame";
 import { RelaysList } from "./relays-list";
-import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
+import { StatsRangeBar } from "./stats-range-bar";
 import { TopologyKpis } from "./topology-kpis";
 import { TopologySidePanel } from "./topology-side-panel";
 import type { TopologyPanel } from "./topology-side-panel";
@@ -28,7 +29,6 @@ const TRACEROUTE_PAGE = 20;
 // `?links=graph` shows the graph; the map is the default and leaves the URL clean.
 const graphParser = createParser({ parse: (value) => value === "graph", serialize: () => "graph" }).withDefault(false);
 
-/** Who hears whom on a mesh: topology figures, the links map or graph, traceroutes and relays. */
 export function TopologySection({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
   const { formatMessage } = useIntl();
   const [range] = useStatsRange();
@@ -43,7 +43,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   const byNode = useMemo(() => new Map(devices.map((d) => [d.node_id, d])), [devices]);
   const positions = useMemo(() => nodePositions(devices), [devices]);
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
-  const nodeName = useNodeName(devices);
+  const nodeName = useNodeName(byNode);
   const { selected, selectedLink, chosen, highlighted, route, pickTrace, pickLink } = useTopologySelection(
     pairs,
     traceroutes.data,
@@ -121,7 +121,6 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
       graph={graph}
       pairs={pairs}
       positions={positions}
-      devices={devices}
       byNode={byNode}
       highlighted={highlighted}
       route={route}

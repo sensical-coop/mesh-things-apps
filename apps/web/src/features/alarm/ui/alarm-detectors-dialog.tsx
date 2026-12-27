@@ -107,7 +107,6 @@ export function AlarmDetectorsDialog({
   }
 
   async function save(data: MeasurementAlarms) {
-    // A double submit would send the same update twice.
     if (!row || updateMeasurement.isPending) {
       return;
     }
@@ -133,7 +132,6 @@ export function AlarmDetectorsDialog({
 
   return (
     <Modal
-      open
       title={formatMessage(
         { id: "feature.alarm.detectorsDialog.title", defaultMessage: "Alarms for {label}" },
         { label },

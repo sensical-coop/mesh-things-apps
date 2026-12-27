@@ -6,7 +6,7 @@ import { deviceTitle } from "./model";
 import { useKindLabels } from "./use-device-labels";
 import { useVariantCatalog } from "./use-variant-catalog";
 
-/** What each shared filter key reads off a device, for `matchesListQuery`. */
+/** What each shared filter key reads off a device, for `matchesFilters`. */
 export function deviceFilterField(device: DeviceRead, field: string): string | Array<string> | undefined {
   switch (field) {
     case "label":
@@ -37,13 +37,11 @@ export function useDeviceFilterSpecs(): {
     () => ({
       label: {
         key: "label",
-        urlKey: "label",
         label: formatMessage({ id: "page.devices.list.filters.label", defaultMessage: "Label" }),
         type: "text",
       },
       is_gateway: {
         key: "is_gateway",
-        urlKey: "is_gateway",
         label: formatMessage({ id: "page.devices.list.filters.role", defaultMessage: "Role" }),
         type: "select",
         options: [
@@ -53,7 +51,6 @@ export function useDeviceFilterSpecs(): {
       },
       is_allowed: {
         key: "is_allowed",
-        urlKey: "is_allowed",
         label: formatMessage({ id: "page.devices.list.filters.allowed", defaultMessage: "Allowed" }),
         type: "select",
         options: [

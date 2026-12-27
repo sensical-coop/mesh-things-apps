@@ -1,6 +1,6 @@
 import type { Algorithm, BlueprintVersion, PostprocessingBlueprint, PostprocessingStep } from "@mtt/contracts";
 import { canWriteBlueprint } from "@mtt/domain/authz/authz";
-import { versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
+import { orderedSteps, versionOutputFields as outputFieldsOf } from "@mtt/domain/blueprint/Blueprint";
 import { slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { versionProblems } from "@mtt/domain/blueprint/validateVersion";
 import type { VersionProblem } from "@mtt/domain/blueprint/validateVersion";
@@ -9,16 +9,11 @@ import { readApiError } from "../../lib/api-errors.ts";
 import type { Caller } from "../auth/principal.ts";
 import { principalOf } from "../auth/principal.ts";
 
-/** Whether the caller may edit a blueprint and add versions to it. */
 export function canEditBlueprint(
   me: Caller | undefined,
-  blueprint: Pick<PostprocessingBlueprint, "owner_id" | "is_public">,
+  blueprint: Pick<PostprocessingBlueprint, "owner_id">,
 ): boolean {
-  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id, isPublic: blueprint.is_public });
-}
-
-export function orderedSteps<S extends { order: number }>(steps: ReadonlyArray<S>): Array<S> {
-  return [...steps].sort((a, b) => a.order - b.order);
+  return canWriteBlueprint(principalOf(me), { ownerId: blueprint.owner_id });
 }
 
 export function newestFirst<V extends { number: number }>(versions: ReadonlyArray<V>): Array<V> {
@@ -71,7 +66,7 @@ export function versionOutputFields(version: Pick<BlueprintVersion, "steps">): A
 }
 
 /** One slot of a version being edited. `id` only keys the row in the form. */
-export type SlotDraft = { id: string; slot: string; defaultChannel: string };
+type SlotDraft = { id: string; slot: string; defaultChannel: string };
 
 /** One step being edited. Params hold the text typed; see `parseParam`. */
 export type StepDraft = {
@@ -150,6 +145,12 @@ export function refChoices(
 
 export function formatParam(value: unknown): string {
   return typeof value === "string" ? value : JSON.stringify(value);
+}
+
+export function paramsText(params: unknown): string {
+  return Object.entries(valueMap(params))
+    .map(([name, value]) => `${name}=${formatParam(value)}`)
+    .join("  ");
 }
 
 /** Typed param text as a value: JSON when it parses (numbers, lists), otherwise the text itself. */

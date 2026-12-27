@@ -4,6 +4,7 @@ import { RiSettings3Line } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { RowMenu } from "@/components/row-menu";
 import { SettingsButton } from "@/components/settings-button";
 import { deviceArchiveState } from "@/features/archive/model";
@@ -42,7 +43,9 @@ export function DeviceRowActions({
         ) : null}
         <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setArchiveOpen(true)} />
       </RowMenu>
-      {archiveOpen ? <ArchiveSettingsDialog device={device} onClose={() => setArchiveOpen(false)} /> : null}
+      <DialogPresence>
+        {archiveOpen ? <ArchiveSettingsDialog device={device} onClose={() => setArchiveOpen(false)} /> : null}
+      </DialogPresence>
     </>
   );
 }

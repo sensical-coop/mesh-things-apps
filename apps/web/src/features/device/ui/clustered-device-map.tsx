@@ -8,7 +8,7 @@ import type { ReactElement, ReactNode } from "react";
 import { MapUnsupported } from "@/components/map-unsupported";
 import { useMapColors } from "@/components/map/map-colors";
 import { FitToPoints } from "@/components/map/map-fit";
-import { DeviceMapLegend } from "@/components/map/map-legend";
+import { DeviceMapLegend } from "@/features/device/ui/map-legend";
 import { DeviceStackPopup } from "./stack-popup";
 
 /**

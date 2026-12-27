@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { splitLinks } from "../src/lib/text-links.ts";
+import { splitLinks } from "@/features/terms/text-links";
 
 test("splitLinks leaves text without URLs whole", () => {
   assert.deepEqual(splitLinks("I accept the Terms."), [{ text: "I accept the Terms." }]);

@@ -18,7 +18,7 @@ import { canDecideOperatorRequests, canSeeDataDeletions, isOperator } from "@/fe
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
 
-export type ConsoleNavItem = {
+type ConsoleNavItem = {
   to: string;
   title: string;
   icon: RemixiconComponentType;

@@ -5,32 +5,28 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
 import { Field, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { RiDownloadLine } from "@remixicon/react";
-import { useState } from "react";
-import type { FormEvent, ReactElement } from "react";
+import type { FormEvent, ReactElement, Ref } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { deviceTitle } from "@/features/device/model";
+import type { CsvRequestDraft } from "@/features/export/model";
 import { CsvContents } from "@/features/export/ui/csv-contents";
 import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
-import type { ExportRange } from "@/features/export/ui/export-range-fields";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { meshTitle } from "@/features/mesh/model";
 import { useMeshDevicesQuery } from "@/features/mesh/queries";
 
-export type CsvRequestDraft = {
-  meshId: string;
-  /** Null for every device of the mesh. */
-  nodeIds: Array<number> | null;
-  range: ExportRange;
-};
-
 export type CsvRequestFormProps = {
   meshes: ReadonlyArray<Mesh>;
-  initial: CsvRequestDraft;
+  value: CsvRequestDraft;
+  /** Called with every edit, so the page can drop a refusal that no longer applies. */
+  onChange: (value: CsvRequestDraft) => void;
+  /** The first day's input, to move focus there. */
+  startRef: Ref<HTMLInputElement>;
   requested: RequestExportState;
   /** The owner's download still being built, of any format: the API takes one at a time. */
   active: Export | undefined;
@@ -38,12 +34,17 @@ export type CsvRequestFormProps = {
   own: Export | undefined;
 };
 
-/** A new CSV download: which mesh, all of its devices or some, and which days, beside what the file will hold. */
-export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvRequestFormProps): ReactElement {
+export function CsvRequestForm({
+  meshes,
+  value,
+  onChange,
+  startRef,
+  requested,
+  active,
+  own,
+}: CsvRequestFormProps): ReactElement {
   const { formatMessage } = useIntl();
-  const [meshId, setMeshId] = useState(initial.meshId);
-  const [nodeIds, setNodeIds] = useState<Array<number> | null>(initial.nodeIds);
-  const [range, setRange] = useState(initial.range);
+  const { meshId, nodeIds, range } = value;
   const devices = useMeshDevicesQuery(meshId || undefined);
   const problem = rangeProblem(range.start, range.stop);
   const noneChosen = nodeIds !== null && nodeIds.length === 0;
@@ -51,20 +52,17 @@ export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvR
   const listed = (devices.data ?? []).map((device) => ({ node: device.node_id, title: deviceTitle(device) }));
   const known = new Set(listed.map(({ node }) => node));
   // A past download can name nodes that have since left the mesh. They are still asked for, so they stay in sight.
-  const gone = meshId === initial.meshId ? (initial.nodeIds ?? []).filter((node) => !known.has(node)) : [];
+  const gone = value.named.filter((node) => !known.has(node));
   const choices = devices.data ? [...listed, ...gone.map((node) => ({ node, title: `Node ${node}` }))] : [];
 
   function toggle(node: number, checked: boolean) {
-    requested.reset();
-    setNodeIds((current) => {
-      const next = new Set(current ?? []);
-      if (checked) {
-        next.add(node);
-      } else {
-        next.delete(node);
-      }
-      return [...next].sort((a, b) => a - b);
-    });
+    const next = new Set(nodeIds ?? []);
+    if (checked) {
+      next.add(node);
+    } else {
+      next.delete(node);
+    }
+    onChange({ ...value, nodeIds: [...next].sort((a, b) => a - b) });
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -80,10 +78,7 @@ export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvR
       return requested.error;
     }
     if (active && active.id !== own?.id) {
-      return formatMessage({
-        id: "feature.export.error.busy",
-        defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
-      });
+      return requested.busyMessage;
     }
     if (active) {
       return formatMessage({
@@ -116,9 +111,7 @@ export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvR
             required
             value={meshId}
             onValueChange={(next) => {
-              requested.reset();
-              setMeshId(next);
-              setNodeIds(null);
+              onChange({ ...value, meshId: next, nodeIds: null, named: [] });
             }}
             placeholder={formatMessage({ id: "feature.export.form.meshPlaceholder", defaultMessage: "Choose a mesh" })}
             items={meshes.map((mesh) => ({ value: mesh.id, label: meshTitle(mesh) }))}
@@ -134,8 +127,7 @@ export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvR
                 id="csv-all-devices"
                 checked={nodeIds === null}
                 onCheckedChange={(checked) => {
-                  requested.reset();
-                  setNodeIds(checked ? null : []);
+                  onChange({ ...value, nodeIds: checked ? null : [] });
                 }}
               />
               <FieldLabel htmlFor="csv-all-devices" className="text-body-regular text-text-primary">
@@ -202,11 +194,9 @@ export function CsvRequestForm({ meshes, initial, requested, active, own }: CsvR
         <ExportRangeFields
           idPrefix="csv"
           presets
+          startRef={startRef}
           value={range}
-          onChange={(next) => {
-            requested.reset();
-            setRange(next);
-          }}
+          onChange={(next) => onChange({ ...value, range: next })}
         />
         <div className="mt-auto flex flex-wrap items-center justify-end gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-1 basis-64 flex-col gap-2">

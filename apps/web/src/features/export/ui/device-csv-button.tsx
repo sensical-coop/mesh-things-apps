@@ -4,6 +4,7 @@ import { RiFileDownloadLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { DeviceCsvDialog } from "@/features/export/ui/device-csv-dialog";
 
 export type DeviceCsvButtonProps = {
@@ -25,7 +26,9 @@ export function DeviceCsvButton({ device }: DeviceCsvButtonProps): ReactElement 
       >
         {formatMessage({ id: "feature.export.device.button", defaultMessage: "Download CSV" })}
       </Button>
-      {open ? <DeviceCsvDialog device={device} onClose={() => setOpen(false)} /> : null}
+      <DialogPresence>
+        {open ? <DeviceCsvDialog device={device} onClose={() => setOpen(false)} /> : null}
+      </DialogPresence>
     </>
   );
 }

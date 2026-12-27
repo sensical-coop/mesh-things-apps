@@ -9,7 +9,7 @@ import { StatusCopy } from "@/components/status-copy";
 import { parseWindowMs } from "@/lib/time";
 import { useDeviceTrafficQuery } from "../queries";
 import { usePortName } from "../use-port-name";
-import { useStatsRange } from "./stats-range-bar";
+import { useStatsRange } from "../use-stats-range";
 
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();

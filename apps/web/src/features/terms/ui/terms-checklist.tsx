@@ -5,7 +5,7 @@ import { Field, FieldGroup, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { splitLinks } from "@/lib/text-links";
+import { splitLinks } from "@/features/terms/text-links";
 import { routes } from "@/router";
 
 export type TermsChecklistProps = {

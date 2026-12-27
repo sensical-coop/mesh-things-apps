@@ -7,8 +7,8 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
-import { devicePosition } from "@/features/device/model";
 import { MeshOverviewKpis } from "@/features/mesh-network/ui/mesh-overview-kpis";
+import { devicePoints } from "@/features/mesh/model";
 import type { MeshAttention, MeshProblem } from "@/features/mesh/model";
 import type { useMeshDevicesQuery } from "@/features/mesh/queries";
 import { MeshAttentionPanel } from "@/features/mesh/ui/mesh-attention-panel";
@@ -36,14 +36,7 @@ export function MeshOverviewTab({
   onShow: (problem: MeshProblem) => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const plotted = useMemo(
-    () =>
-      (devices.data ?? []).flatMap((device) => {
-        const position = devicePosition(device);
-        return position ? [{ device, lng: position[0], lat: position[1] }] : [];
-      }),
-    [devices.data],
-  );
+  const plotted = useMemo(() => devicePoints(devices.data ?? []), [devices.data]);
   const hasMap = plotted.length > 0 || devices.isPending;
   return (
     <>

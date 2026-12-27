@@ -7,7 +7,7 @@ import { device, mesh, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
 import { sink, sinkCredentials } from "./fixtures-sources.ts";
 import { operatorProfile, superuserProfile, uuidOf } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 const MINE = mesh({ id: uuidOf(2, 1), label: "Rooftop" });
 const MINE_NODE = device({ uuid: uuidOf(3, 1), mesh_id: MINE.id, name: "Roof node" });
@@ -140,14 +140,10 @@ test("a sink with no stream ticked is refused and nothing is sent", async () => 
 
 test("sends the streams in canonical order and a ticked mesh without its own devices", async () => {
   const state = console_(operatorProfile(), []);
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/sinks`, async ({ request }) => {
-      sent.push(await request.json());
-      state.sinks = [sink({ label: "Partner dashboard" })];
-      return HttpResponse.json(sinkCredentials(), { status: 201 });
-    }),
-  );
+  const sent = record("post", "/sinks", () => {
+    state.sinks = [sink({ label: "Partner dashboard" })];
+    return HttpResponse.json(sinkCredentials(), { status: 201 });
+  });
   renderApp("/console/sinks");
   const { user, dialog } = await openCreateDialog();
 

@@ -1,5 +1,5 @@
 import type { Export } from "@mtt/contracts";
-import { EXPORT_HISTORY_DAYS, daysInRange, isActive } from "@mtt/domain/export/Export";
+import { EXPORT_HISTORY_DAYS, isActive } from "@mtt/domain/export/Export";
 import { ExportFormat } from "@mtt/domain/export/status";
 import { useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
@@ -11,25 +11,17 @@ import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { deviceTitle } from "@/features/device/model";
-import { requestOf } from "@/features/export/model";
+import { anotherIntervalDraft, requestOf } from "@/features/export/model";
+import type { CsvRequestDraft } from "@/features/export/model";
 import { useExportsQuery } from "@/features/export/queries";
 import { CsvRequestForm } from "@/features/export/ui/csv-request-form";
-import type { CsvRequestDraft } from "@/features/export/ui/csv-request-form";
 import { ExportsTable } from "@/features/export/ui/exports-table";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useDevicesOfMeshes, useMeshesQuery } from "@/features/mesh/queries";
 import { pageHeadingClass } from "@/lib/page-heading";
-import { lastDays, shiftDay, utcToday } from "@/lib/time";
+import { lastDays } from "@/lib/time";
 
-/** The days just before a past download, of the same length, as a starting point for another interval. */
-function previousInterval(row: Export): CsvRequestDraft["range"] {
-  const length = daysInRange(row.start, row.stop);
-  const stop = shiftDay(row.start, -1);
-  return { start: shiftDay(stop, -(length - 1)), stop: stop > utcToday() ? utcToday() : stop };
-}
-
-/** Every user's CSV downloads: request one for a mesh they own, follow it, and ask again later. */
 export function CsvDownloadsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { me } = useMe();
@@ -51,19 +43,20 @@ export function CsvDownloadsPage(): ReactElement {
   const requested = useRequestExport();
   const requestedAgain = useRequestExport();
   const formRef = useRef<HTMLDivElement>(null);
-  // Bumped to restart the form from a past download's mesh and devices.
-  const [draft, setDraft] = useState<{ key: number; value: CsvRequestDraft } | null>(null);
-  const initial: CsvRequestDraft = draft?.value ?? { meshId: own[0]?.id ?? "", nodeIds: null, range: lastDays(7) };
+  const startRef = useRef<HTMLInputElement>(null);
+  const [edited, setEdited] = useState<CsvRequestDraft | null>(null);
+  const draft: CsvRequestDraft = edited ?? { meshId: own[0]?.id ?? "", nodeIds: null, named: [], range: lastDays(7) };
+
+  function change(next: CsvRequestDraft) {
+    requested.reset();
+    setEdited(next);
+  }
 
   function anotherInterval(row: Export) {
-    requested.reset();
     requestedAgain.reset();
-    setDraft({
-      key: (draft?.key ?? 0) + 1,
-      value: { meshId: row.mesh_id, nodeIds: row.node_ids ?? null, range: previousInterval(row) },
-    });
+    change(anotherIntervalDraft(row));
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    window.setTimeout(() => document.getElementById("csv-start")?.focus(), 300);
+    startRef.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -94,9 +87,10 @@ export function CsvDownloadsPage(): ReactElement {
             ) : null}
             {own.length ? (
               <CsvRequestForm
-                key={draft?.key ?? 0}
                 meshes={own}
-                initial={initial}
+                value={draft}
+                onChange={change}
+                startRef={startRef}
                 requested={requested}
                 active={exports.data?.find((row) => isActive(row.status))}
                 // Newest first, so this is the last one asked for, with the form or with "Request again".

@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
 import { LoadError } from "@/components/load-error";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -47,7 +48,6 @@ export function MeshDevicesTab({
   const bulkAllow = useBulkAllow(() => canEdit);
   const ownerOf = useCallback(() => ownerId, [ownerId]);
   const shared = useDeviceColumns<MeshDeviceRow>({ sortable: true, ownerOf, onSettings: setSettingsDevice });
-  // Allowed is the norm, so the column is there only when a device is blocked.
   const showAccess = ranked.some((row) => !row.is_allowed);
   const columns = useMemo(
     () => [
@@ -102,7 +102,7 @@ export function MeshDevicesTab({
               data={devices.data && byRadio[radio]}
               columns={columns}
               getRowId={(row) => row.uuid}
-              pageResetKey={`${radio}?${filters.queryString}`}
+              pageResetKey={`${radio}?${filters.appliedKey}`}
               selection={bulkAllow.selection}
               empty={formatMessage({
                 id: "page.meshes.detail.devices.noMatch",
@@ -118,9 +118,11 @@ export function MeshDevicesTab({
         </ListFrame>
       </StatsSection>
       {bulkAllow.dialog}
-      {settingsDevice ? (
-        <DeviceSettingsDialog device={settingsDevice} open onClose={() => setSettingsDevice(null)} />
-      ) : null}
+      <DialogPresence>
+        {settingsDevice ? (
+          <DeviceSettingsDialog device={settingsDevice} onClose={() => setSettingsDevice(null)} />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

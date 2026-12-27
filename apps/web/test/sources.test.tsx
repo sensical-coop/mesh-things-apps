@@ -7,7 +7,7 @@ import { device, mesh, serveConsole } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
 import { operatorProfile, superuserProfile } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
 function console_(owner: OwnerRead, sources: Array<SourceRead>, meshes = [mesh()]) {
@@ -85,20 +85,16 @@ test("refuses a server without a port or a $SYS topic and sends nothing", async 
 
 test("adds a source with the trimmed server and topic, closes, and shows the refreshed list", async () => {
   const state = console_(operatorProfile(), []);
-  const sent: Array<unknown> = [];
   const created = source({
     id: "10000000-0000-4000-8000-000000000009",
     label: "Madrid",
     server: "mqtt.madrid.test:8883",
     topic: "msh/ES/#",
   });
-  server.use(
-    http.post(`${API}/sources`, async ({ request }) => {
-      sent.push(await request.json());
-      state.sources = [created];
-      return HttpResponse.json(created, { status: 201 });
-    }),
-  );
+  const sent = record("post", "/sources", () => {
+    state.sources = [created];
+    return HttpResponse.json(created, { status: 201 });
+  });
   renderApp("/console/sources");
   const user = await openAddDialog();
 

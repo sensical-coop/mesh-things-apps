@@ -113,7 +113,7 @@ export function DeviceAlarmsRow({ device, variants, expanded, onToggle }: Device
                       <th className={cx(tableHeadClass, "text-end")}>
                         <span className="inline-flex w-full items-center justify-end gap-1.5">
                           <RiAlarmWarningLine aria-hidden className="size-3.5 shrink-0" />
-                          {formatMessage({ id: "page.alarms.list.columns.actions", defaultMessage: "Actions" })}
+                          {formatMessage({ id: "common.table.actions", defaultMessage: "Actions" })}
                         </span>
                       </th>
                     </tr>

@@ -76,7 +76,6 @@ export function BulkDialog<T>({
 
   return (
     <Modal
-      open
       title={title}
       description={description}
       onClose={() => {

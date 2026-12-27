@@ -1,11 +1,11 @@
 import type { DeviceRead } from "@mtt/contracts";
+import { DAY_MS } from "@mtt/domain/shared/duration";
 import { RiForbidLine, RiPulseLine, RiRouterLine, RiVolumeMuteLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { deviceLastSeen, isDeviceLive } from "@/features/device/model";
-import { parseWindowMs } from "@/lib/time";
 import type { MeshAttention } from "../model";
 import { useMeshProblemLabels } from "../problem-look";
 
@@ -22,7 +22,7 @@ export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps)
   const { formatMessage, formatNumber } = useIntl();
   const problemLabels = useMeshProblemLabels();
   const silent = devices?.filter((device) => !isDeviceLive(device, now));
-  const dayAgo = now - parseWindowMs("24h")!;
+  const dayAgo = now - DAY_MS;
   const count = (list: Array<DeviceRead> | undefined) => list && formatNumber(list.length);
 
   return (

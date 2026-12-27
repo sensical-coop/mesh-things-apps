@@ -3,18 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 const NEW_PASSWORD = "a-brand-new-passphrase";
 
 test("requesting a reset sends the email and confirms without confirming the account exists", async () => {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/request-password-reset`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "ok" });
-    }),
-  );
+  const sent = record("post", "/owners/request-password-reset", () => HttpResponse.json({ detail: "ok" }));
   renderApp("/forgot-password");
   const user = userEvent.setup();
 
@@ -54,13 +48,7 @@ test("a failure with no field detail falls back to a generic retry message", asy
 });
 
 test("the emailed link's token is sent with the new password and the owner is told to sign in", async () => {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/reset-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "ok" });
-    }),
-  );
+  const sent = record("post", "/owners/reset-password", () => HttpResponse.json({ detail: "ok" }));
   const { router } = renderApp("/reset-password?token=tok-123");
   const user = userEvent.setup();
 
@@ -75,13 +63,7 @@ test("the emailed link's token is sent with the new password and the owner is to
 });
 
 test("different confirmation sends nothing", async () => {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/reset-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "ok" });
-    }),
-  );
+  const sent = record("post", "/owners/reset-password", () => HttpResponse.json({ detail: "ok" }));
   renderApp("/reset-password?token=tok-123");
   const user = userEvent.setup();
 
@@ -94,13 +76,7 @@ test("different confirmation sends nothing", async () => {
 });
 
 test("a password under 8 characters is refused before anything is sent", async () => {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}/owners/reset-password`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json({ detail: "ok" });
-    }),
-  );
+  const sent = record("post", "/owners/reset-password", () => HttpResponse.json({ detail: "ok" }));
   renderApp("/reset-password?token=tok-123");
   const user = userEvent.setup();
 

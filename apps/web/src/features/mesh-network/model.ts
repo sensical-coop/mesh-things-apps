@@ -1,12 +1,22 @@
 import type { DeviceRead, MeshHops, MeshSignalBucket, MeshTraffic, Point, RfLink, Traceroute } from "@mtt/contracts";
 import { isValidLngLat } from "@mtt/domain/device/Coordinate";
-import { deviceTitle, devicePosition } from "../device/model.ts";
+import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
+import { deviceTitle, devicePosition } from "@/features/device/model";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
+export const RANGE_MS: Record<MeshStatsRange, number> = {
+  "1h": HOUR_MS,
+  "24h": DAY_MS,
+  "7d": 7 * DAY_MS,
+  "30d": 30 * DAY_MS,
+};
+
+/** The backend's name for the channel-utilization airtime series. */
+export const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
 /** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
-export type StackedTraffic = {
+type StackedTraffic = {
   /** `name` is the portnum's Meshtastic name, or null for the summed rest. */
   series: Array<{ key: string; name: string | null }>;
   rows: Array<Record<string, string | number>>;
@@ -56,7 +66,6 @@ export function stackedTraffic(traffic: Array<MeshTraffic>, top: number, stepMs:
   return { series, rows };
 }
 
-/** Receptions per bucket with every kind summed. */
 export function receptionPoints(traffic: Array<MeshTraffic>, stepMs: number | null): Array<Point> {
   return stackedTraffic(traffic, 0, stepMs).rows.map((row) => ({ time: String(row.time), value: row.other ?? 0 }));
 }
@@ -165,7 +174,6 @@ export function pairLinks(links: Array<RfLink>): Array<LinkPair> {
   return [...pairs.values()].sort((x, y) => (y.distanceKm ?? -1) - (x.distanceKm ?? -1) || y.samples - x.samples);
 }
 
-/** The item with the greatest known distance, or null when none has one. */
 export function longestLink<T extends { distanceKm: number | null }>(
   items: Array<T>,
 ): (T & { distanceKm: number }) | null {
@@ -224,7 +232,7 @@ export function snrStrength(snr: number): number {
   return Math.min(1, Math.max(0, (snr + 15) / 25));
 }
 
-export type SnrGrade = "good" | "fair" | "weak";
+type SnrGrade = "good" | "fair" | "weak";
 
 /** A hop's SNR in words: the bottom third of `snrStrength` is weak, the top third good. */
 export function snrGrade(snr: number): SnrGrade {
@@ -258,7 +266,7 @@ export function weakestHop(
 /** The firmware's broadcast number, written into a traceroute for a hop that didn't say who it was. */
 export const UNKNOWN_NODE = 0xff_ff_ff_ff;
 
-export type TracerouteSummary = {
+type TracerouteSummary = {
   total: number;
   /** Routes that reached their target. */
   complete: number;

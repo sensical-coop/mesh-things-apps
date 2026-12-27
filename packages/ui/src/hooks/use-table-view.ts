@@ -2,6 +2,8 @@ import { useState } from "react";
 
 export const PAGE_SIZE = 25;
 
+export const lastPageOf = (total: number): number => Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
+
 export type TableSorting = Array<{ id: string; desc: boolean }>;
 
 /** What a `DataTable` shows of its rows: how they are sorted and which page. */

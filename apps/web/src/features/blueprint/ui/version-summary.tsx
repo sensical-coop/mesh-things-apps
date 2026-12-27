@@ -1,8 +1,9 @@
 import type { BlueprintVersion } from "@mtt/contracts";
+import { orderedSteps } from "@mtt/domain/blueprint/Blueprint";
 import { DERIVED_PREFIX, parseRef } from "@mtt/domain/blueprint/refs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { formatParam, orderedSteps, stringMap, valueMap } from "@/features/blueprint/model";
+import { paramsText, stringMap } from "@/features/blueprint/model";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
 
 export type VersionSummaryProps = {
@@ -58,7 +59,7 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
         <ol className="flex flex-col gap-2">
           {steps.map((step, index) => {
             const inputs = Object.entries(stringMap(step.inputs));
-            const params = Object.entries(valueMap(step.params));
+            const params = paramsText(step.params);
             const outputs = Object.values(stringMap(step.outputs));
             return (
               <li key={step.key} className="flex min-w-0 flex-col gap-0.5 text-body-regular text-text-primary">
@@ -77,9 +78,9 @@ export function VersionSummary({ version }: VersionSummaryProps): ReactElement {
                     },
                   )}
                 </p>
-                {params.length ? (
+                {params ? (
                   <p className="min-w-0 pl-4 font-mono text-caption-1-regular wrap-break-word text-text-tertiary">
-                    {params.map(([name, value]) => `${name}=${formatParam(value)}`).join("  ")}
+                    {params}
                   </p>
                 ) : null}
               </li>

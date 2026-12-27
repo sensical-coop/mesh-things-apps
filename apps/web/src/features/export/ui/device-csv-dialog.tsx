@@ -12,11 +12,11 @@ import { RouterButtonLink } from "@/components/router-button-link";
 import { StatusCopy } from "@/components/status-copy";
 import { deviceTitle } from "@/features/device/model";
 import { hasActiveExport, requestOf } from "@/features/export/model";
+import type { ExportRange } from "@/features/export/model";
 import { useExportsQuery, useMeshExportsQuery } from "@/features/export/queries";
 import { ExportLimits } from "@/features/export/ui/export-limits";
 import { ExportProgress } from "@/features/export/ui/export-progress";
 import { ExportRangeFields } from "@/features/export/ui/export-range-fields";
-import type { ExportRange } from "@/features/export/ui/export-range-fields";
 import { ExportStatusLabel } from "@/features/export/ui/export-status-label";
 import { useRequestExport } from "@/features/export/use-request-export";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -40,7 +40,6 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
   const [range, setRange] = useState<ExportRange>(() => lastDays(7));
   const exports = useMeshExportsQuery(device.mesh_id);
   const requested = useRequestExport();
-  // The API builds one download per owner at a time, of any mesh.
   const busy = hasActiveExport(useExportsQuery().data);
   const latest = exports.data?.find((row) => isThisDevice(row, device));
   const title = deviceTitle(device);
@@ -58,7 +57,6 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
 
   return (
     <Modal
-      open
       title={formatMessage(
         { id: "feature.export.device.title", defaultMessage: "Download {device} as CSV" },
         { device: title },
@@ -84,12 +82,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
           {requested.error ? (
             <ErrorCopy>{requested.error}</ErrorCopy>
           ) : busy ? (
-            <StatusCopy>
-              {formatMessage({
-                id: "feature.export.error.busy",
-                defaultMessage: "You already have a download being prepared. Request this one once it's ready.",
-              })}
-            </StatusCopy>
+            <StatusCopy>{requested.busyMessage}</StatusCopy>
           ) : null}
           <div className={formActionsClass}>
             <Button

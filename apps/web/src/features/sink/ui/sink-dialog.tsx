@@ -15,8 +15,7 @@ import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
 import { useDeviceMeshes } from "@/features/device/queries";
-import { meshTitle } from "@/features/mesh/model";
-import { canEditMesh } from "@/features/mesh/model";
+import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { singleDeviceIds, sinkStreamsError, sinkTitle } from "@/features/sink/model";
 import { sinkRepository } from "@/features/sink/repository";
@@ -28,7 +27,6 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 import { toggleIn } from "@/lib/toggle-in";
 
 export type SinkDialogProps = {
-  open: boolean;
   onClose: () => void;
   onSaved: (sink: SinkRead) => void;
 } & (
@@ -73,7 +71,7 @@ const COPY = defineMessages({
 const listClass =
   "oa-squircle-inset flex max-h-[45dvh] flex-col divide-y divide-separator-border overflow-x-hidden overflow-y-auto bg-background-secondary-default px-3";
 
-function SinkDialogBody(props: SinkDialogProps): ReactElement {
+export function SinkDialog(props: SinkDialogProps): ReactElement {
   const { sink, termsAcceptance, onClose, onSaved } = props;
   const { formatMessage } = useIntl();
   const { me } = useMe();
@@ -169,130 +167,7 @@ function SinkDialogBody(props: SinkDialogProps): ReactElement {
   }
 
   return (
-    <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
-      <FieldGroup>
-        <FormField
-          id="sink-label"
-          label={formatMessage({ id: "feature.sink.dialog.label", defaultMessage: "Label" })}
-          hint={formatMessage({ id: "feature.sink.dialog.labelHint", defaultMessage: "Example: Partner dashboard." })}
-          error={form.errors.label}
-        >
-          <Input id="sink-label" name="label" autoComplete="off" defaultValue={sink?.label ?? ""} />
-        </FormField>
-
-        {/* Streams beside the mesh list on wide screens, so the list gets the height; stacked on phones. */}
-        <div className="grid gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-          <fieldset className="flex min-w-0 flex-col gap-3">
-            <legend className="mb-2 text-caption-1-medium text-text-secondary">
-              {formatMessage({ id: "feature.sink.dialog.streams", defaultMessage: "Publish" })}
-            </legend>
-            {SINK_STREAMS.map((stream) => (
-              <Field key={stream} orientation="horizontal" className="items-start">
-                <Checkbox
-                  className="mt-0.5"
-                  id={`sink-stream-${stream}`}
-                  checked={streams.has(stream)}
-                  onCheckedChange={(checked) => setStreams((current) => toggleIn(current, stream, checked))}
-                />
-                <FieldLabel htmlFor={`sink-stream-${stream}`} className="flex flex-col items-start gap-0.5">
-                  <span className="text-body-regular text-text-primary">{streamCopy[stream].label}</span>
-                  {streamCopy[stream].hint ? (
-                    <span className="text-caption-1-regular text-text-tertiary">{streamCopy[stream].hint}</span>
-                  ) : null}
-                </FieldLabel>
-              </Field>
-            ))}
-            {form.errors.streams ? <ErrorCopy>{form.errors.streams}</ErrorCopy> : null}
-          </fieldset>
-
-          <fieldset className="flex min-w-0 flex-col gap-2">
-            <legend className="mb-2 text-caption-1-medium text-text-secondary">
-              {formatMessage({ id: "feature.sink.dialog.sendFrom", defaultMessage: "Send from" })}
-            </legend>
-            <p className="text-caption-1-regular text-text-tertiary">
-              {formatMessage({
-                id: "feature.sink.dialog.sendFromHint",
-                defaultMessage:
-                  "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
-              })}
-            </p>
-            {meshes.isPending ? null : eligibleMeshes.length === 0 ? (
-              <StatusCopy>
-                {formatMessage({
-                  id: "feature.sink.dialog.noMeshes",
-                  defaultMessage: "You have no meshes to attach yet.",
-                })}
-              </StatusCopy>
-            ) : (
-              <div className={listClass}>
-                {eligibleMeshes.map((mesh) => {
-                  const whole = meshIds.has(mesh.id);
-                  return (
-                    <div key={mesh.id} className="flex flex-col gap-2 py-3">
-                      <Field orientation="horizontal" className="items-start">
-                        <Checkbox
-                          className="mt-0.5"
-                          id={`sink-mesh-${mesh.id}`}
-                          checked={whole}
-                          onCheckedChange={(checked) => setMeshIds((current) => toggleIn(current, mesh.id, checked))}
-                        />
-                        <FieldLabel htmlFor={`sink-mesh-${mesh.id}`} className="flex flex-col items-start gap-0.5">
-                          <span className="text-body-medium text-text-primary">{meshTitle(mesh)}</span>
-                          <span className="text-caption-1-regular text-text-tertiary">
-                            {formatMessage({
-                              id: "feature.sink.dialog.wholeMesh",
-                              defaultMessage: "Whole mesh: all nodes, including new ones",
-                            })}
-                          </span>
-                        </FieldLabel>
-                      </Field>
-                      <SinkMeshDevices
-                        mesh={mesh}
-                        whole={whole}
-                        picked={pickedIds}
-                        expanded={expandedMeshes.get(mesh.id) ?? savedMeshIds.has(mesh.id)}
-                        onExpandedChange={(expanded) =>
-                          setExpandedMeshes((current) => new Map(current).set(mesh.id, expanded))
-                        }
-                        onPick={pickDevice}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-            {form.errors.mesh_ids ? <ErrorCopy>{form.errors.mesh_ids}</ErrorCopy> : null}
-            {form.errors.device_ids ? <ErrorCopy>{form.errors.device_ids}</ErrorCopy> : null}
-          </fieldset>
-        </div>
-      </FieldGroup>
-      {form.formError ? <ErrorCopy>{form.formError}</ErrorCopy> : null}
-      <div className={dialogActionsClass}>
-        <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-          {formatMessage({ id: "feature.sink.dialog.cancel", defaultMessage: "Cancel" })}
-        </Button>
-        <Button type="submit" size="xs" disabled={pending}>
-          {editing
-            ? pending
-              ? formatMessage({ id: "feature.sink.dialog.saving", defaultMessage: "Saving" })
-              : formatMessage({ id: "feature.sink.dialog.save", defaultMessage: "Save sink" })
-            : pending
-              ? formatMessage({ id: "feature.sink.dialog.creating", defaultMessage: "Creating sink" })
-              : formatMessage({ id: "feature.sink.dialog.create", defaultMessage: "Create sink" })}
-        </Button>
-      </div>
-    </form>
-  );
-}
-
-/** The modal stays mounted while it fades; its body, with every pick and error, goes with it. */
-export function SinkDialog(props: SinkDialogProps): ReactElement {
-  const { open, sink, onClose } = props;
-  const { formatMessage } = useIntl();
-  const editing = sink !== undefined;
-  return (
     <Modal
-      open={open}
       size="large"
       title={
         editing
@@ -315,7 +190,118 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
       }
       onClose={onClose}
     >
-      <SinkDialogBody {...props} />
+      <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
+        <FieldGroup>
+          <FormField
+            id="sink-label"
+            label={formatMessage({ id: "feature.sink.dialog.label", defaultMessage: "Label" })}
+            hint={formatMessage({ id: "feature.sink.dialog.labelHint", defaultMessage: "Example: Partner dashboard." })}
+            error={form.errors.label}
+          >
+            <Input id="sink-label" name="label" autoComplete="off" defaultValue={sink?.label ?? ""} />
+          </FormField>
+
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+            <fieldset className="flex min-w-0 flex-col gap-3">
+              <legend className="mb-2 text-caption-1-medium text-text-secondary">
+                {formatMessage({ id: "feature.sink.dialog.streams", defaultMessage: "Publish" })}
+              </legend>
+              {SINK_STREAMS.map((stream) => (
+                <Field key={stream} orientation="horizontal" className="items-start">
+                  <Checkbox
+                    className="mt-0.5"
+                    id={`sink-stream-${stream}`}
+                    checked={streams.has(stream)}
+                    onCheckedChange={(checked) => setStreams((current) => toggleIn(current, stream, checked))}
+                  />
+                  <FieldLabel htmlFor={`sink-stream-${stream}`} className="flex flex-col items-start gap-0.5">
+                    <span className="text-body-regular text-text-primary">{streamCopy[stream].label}</span>
+                    {streamCopy[stream].hint ? (
+                      <span className="text-caption-1-regular text-text-tertiary">{streamCopy[stream].hint}</span>
+                    ) : null}
+                  </FieldLabel>
+                </Field>
+              ))}
+              {form.errors.streams ? <ErrorCopy>{form.errors.streams}</ErrorCopy> : null}
+            </fieldset>
+
+            <fieldset className="flex min-w-0 flex-col gap-2">
+              <legend className="mb-2 text-caption-1-medium text-text-secondary">
+                {formatMessage({ id: "feature.sink.dialog.sendFrom", defaultMessage: "Send from" })}
+              </legend>
+              <p className="text-caption-1-regular text-text-tertiary">
+                {formatMessage({
+                  id: "feature.sink.dialog.sendFromHint",
+                  defaultMessage:
+                    "Select a mesh to send all its nodes, including nodes that join later, or select single devices.",
+                })}
+              </p>
+              {meshes.isPending ? null : eligibleMeshes.length === 0 ? (
+                <StatusCopy>
+                  {formatMessage({
+                    id: "feature.sink.dialog.noMeshes",
+                    defaultMessage: "You have no meshes to attach yet.",
+                  })}
+                </StatusCopy>
+              ) : (
+                <div className={listClass}>
+                  {eligibleMeshes.map((mesh) => {
+                    const whole = meshIds.has(mesh.id);
+                    return (
+                      <div key={mesh.id} className="flex flex-col gap-2 py-3">
+                        <Field orientation="horizontal" className="items-start">
+                          <Checkbox
+                            className="mt-0.5"
+                            id={`sink-mesh-${mesh.id}`}
+                            checked={whole}
+                            onCheckedChange={(checked) => setMeshIds((current) => toggleIn(current, mesh.id, checked))}
+                          />
+                          <FieldLabel htmlFor={`sink-mesh-${mesh.id}`} className="flex flex-col items-start gap-0.5">
+                            <span className="text-body-medium text-text-primary">{meshTitle(mesh)}</span>
+                            <span className="text-caption-1-regular text-text-tertiary">
+                              {formatMessage({
+                                id: "feature.sink.dialog.wholeMesh",
+                                defaultMessage: "Whole mesh: all nodes, including new ones",
+                              })}
+                            </span>
+                          </FieldLabel>
+                        </Field>
+                        <SinkMeshDevices
+                          mesh={mesh}
+                          whole={whole}
+                          picked={pickedIds}
+                          expanded={expandedMeshes.get(mesh.id) ?? savedMeshIds.has(mesh.id)}
+                          onExpandedChange={(expanded) =>
+                            setExpandedMeshes((current) => new Map(current).set(mesh.id, expanded))
+                          }
+                          onPick={pickDevice}
+                        />
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {form.errors.mesh_ids ? <ErrorCopy>{form.errors.mesh_ids}</ErrorCopy> : null}
+              {form.errors.device_ids ? <ErrorCopy>{form.errors.device_ids}</ErrorCopy> : null}
+            </fieldset>
+          </div>
+        </FieldGroup>
+        {form.formError ? <ErrorCopy>{form.formError}</ErrorCopy> : null}
+        <div className={dialogActionsClass}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
+            {formatMessage({ id: "feature.sink.dialog.cancel", defaultMessage: "Cancel" })}
+          </Button>
+          <Button type="submit" size="xs" disabled={pending}>
+            {editing
+              ? pending
+                ? formatMessage({ id: "feature.sink.dialog.saving", defaultMessage: "Saving" })
+                : formatMessage({ id: "feature.sink.dialog.save", defaultMessage: "Save sink" })
+              : pending
+                ? formatMessage({ id: "feature.sink.dialog.creating", defaultMessage: "Creating sink" })
+                : formatMessage({ id: "feature.sink.dialog.create", defaultMessage: "Create sink" })}
+          </Button>
+        </div>
+      </form>
     </Modal>
   );
 }

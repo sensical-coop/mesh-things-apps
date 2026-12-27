@@ -3,13 +3,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh as meshFixture, meshStats, serveConsole } from "./fixtures-data.ts";
+import { OTHER_OWNER_ID, device, mesh as meshFixture, meshStats, serveConsole } from "./fixtures-data.ts";
 import { operatorProfile, ownerProfile, superuserProfile, uuidOf } from "./fixtures.ts";
 import { chooseRowAction, renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, problem, record, server } from "./server.ts";
 
 const ME = ownerProfile();
-const OTHER = ownerProfile({ id: "00000000-0000-4000-8000-000000000002", name: "Ada", email: "ada@example.test" });
+const OTHER = ownerProfile({ id: OTHER_OWNER_ID, name: "Ada", email: "ada@example.test" });
 
 /** A mesh as its owner sees it, with the settings the page shows. */
 const mesh = (overrides: Partial<Mesh> = {}): Mesh =>
@@ -76,15 +76,9 @@ test("each mesh says Public or Private in the Access column", async () => {
 
 test("creating a mesh sends the typed fields and opens the new mesh", async () => {
   serve(ME, []);
-  const sent: Array<unknown> = [];
   const created = mesh({ id: uuidOf(1, 170), channel_id: "Fresh" });
   serveDetail(created);
-  server.use(
-    http.post(`${API}/meshes`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(created, { status: 201 });
-    }),
-  );
+  const sent = record("post", "/meshes", () => HttpResponse.json(created, { status: 201 }));
   const { router } = renderApp("/console/meshes");
   const { user, dialog } = await openCreateDialog();
 
@@ -158,13 +152,7 @@ test("the protocol choice offers the current version but not one past its sunset
 test("a member edits their own mesh: the PSK is sent only when typed", async () => {
   const own = mesh({ label: "Garden" });
   serve(ME, [own]);
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/meshes/${own.id}`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(own);
-    }),
-  );
+  const sent = record("put", `/meshes/${own.id}`, () => HttpResponse.json(own));
   renderApp("/console/meshes");
   const user = userEvent.setup();
 
@@ -249,9 +237,7 @@ test("the mesh storage dialog says when the devices fail to load, and loads them
   serve(operatorProfile(), [mesh({ device_count: 1, archived_device_count: 0 })]);
   server.use(
     http.get(`${API}/meshes/${meshFixture().id}/devices`, () =>
-      failing
-        ? HttpResponse.json({ detail: "Unavailable" }, { status: 503 })
-        : HttpResponse.json([device({ archive_enabled: false })]),
+      failing ? problem(503) : HttpResponse.json([device({ archive_enabled: false })]),
     ),
   );
   renderApp("/console/meshes");
@@ -349,7 +335,6 @@ test("a problem opens the Devices tab with its devices, and only those", async (
   await waitFor(() => expect(panel.contains(document.activeElement)).toBe(true));
   const table = within(panel).getByRole("grid");
 
-  // The table filters on a debounced query.
   await waitFor(() => expect(within(table).queryByText("Roof sensor")).toBeNull());
   await waitFor(() => expect(within(table).queryByText("Barn gateway")).toBeNull());
   expect(within(table).getByText("Hill gateway")).toBeTruthy();
@@ -362,9 +347,7 @@ test("devices that don't load are said to have failed once, with no verdict on t
   const own = mesh();
   serve(ME, [own]);
   serveDetail(own);
-  server.use(
-    http.get(`${API}/meshes/:id/devices`, () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 })),
-  );
+  server.use(http.get(`${API}/meshes/:id/devices`, () => problem(503)));
   renderApp(`/console/meshes/${own.id}`);
 
   expect(await screen.findByText("Devices didn't load.")).toBeTruthy();

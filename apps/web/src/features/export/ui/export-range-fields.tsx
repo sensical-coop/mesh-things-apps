@@ -3,14 +3,13 @@ import { RangeProblem } from "@mtt/domain/export/status";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { RiCheckLine } from "@remixicon/react";
-import type { ReactElement } from "react";
+import type { ReactElement, Ref } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
+import type { ExportRange } from "@/features/export/model";
 import { lastDays, utcToday } from "@/lib/time";
 
 const PRESET_DAYS = [7, 30, 90, 365];
-
-export type ExportRange = { start: string; stop: string };
 
 export type ExportRangeFieldsProps = {
   idPrefix: string;
@@ -18,10 +17,17 @@ export type ExportRangeFieldsProps = {
   onChange: (value: ExportRange) => void;
   /** Offers the last week, month, quarter and year in one press. */
   presets?: boolean;
+  /** The first day's input, for a caller that moves focus there. */
+  startRef?: Ref<HTMLInputElement>;
 };
 
-/** First and last day of a download, UTC, both included, with the day count and the limit. */
-export function ExportRangeFields({ idPrefix, value, onChange, presets }: ExportRangeFieldsProps): ReactElement {
+export function ExportRangeFields({
+  idPrefix,
+  value,
+  onChange,
+  presets,
+  startRef,
+}: ExportRangeFieldsProps): ReactElement {
   const { formatMessage } = useIntl();
   const problem = rangeProblem(value.start, value.stop);
   const today = utcToday();
@@ -81,6 +87,7 @@ export function ExportRangeFields({ idPrefix, value, onChange, presets }: Export
         >
           <Input
             id={`${idPrefix}-start`}
+            ref={startRef}
             type="date"
             required
             max={today}

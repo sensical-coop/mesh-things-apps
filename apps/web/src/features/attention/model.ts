@@ -2,10 +2,9 @@ import type { DataDeletion, DeviceRead, Export, Mesh, SourceRead } from "@mtt/co
 import { ExportStatus } from "@mtt/domain/export/status";
 import { HOUR_MS } from "@mtt/domain/shared/duration";
 import { SourceStatus } from "@mtt/domain/source/status";
-import { TermsStanding } from "@mtt/domain/terms/status";
 import { isDeletionOverdue } from "@/features/data-deletion/model";
 import { deviceLastSeen, deviceState } from "@/features/device/model";
-import { meshAttention, meshTermsStanding, meshTitle } from "@/features/mesh/model";
+import { meshAttention, meshStatus, meshTitle } from "@/features/mesh/model";
 import { sourceTitle } from "@/features/source/model";
 
 type Subject = {
@@ -132,21 +131,26 @@ export function attentionIssues({
   }
   const rows: Array<IssueBody> = [
     ...fleets.flatMap(fleetIssues),
-    ...fleets
-      .filter(
-        ({ mesh }) =>
-          termsEnforced &&
-          meshTermsStanding(mesh, undefined, new Date(now)) === TermsStanding.Lapsed &&
-          !due.some((row) => row.mesh_id === mesh.id),
-      )
-      .map(({ mesh }) => ({
-        id: `scheduledForDeletion-${mesh.id}`,
-        kind: "scheduledForDeletion" as const,
-        where: meshTitle(mesh),
-        meshId: mesh.id,
-        devices: [],
-        at: mesh.paused_at ?? mesh.terms_expires_at ?? null,
-      })),
+    ...fleets.flatMap(({ mesh }) => {
+      const status = meshStatus(mesh, {
+        termsEnforced,
+        currentTermsVersion: undefined,
+        sourceStatus: undefined,
+        now: new Date(now),
+      });
+      return status.kind === "scheduledForDeletion" && !due.some((row) => row.mesh_id === mesh.id)
+        ? [
+            {
+              id: `scheduledForDeletion-${mesh.id}`,
+              kind: "scheduledForDeletion" as const,
+              where: meshTitle(mesh),
+              meshId: mesh.id,
+              devices: [],
+              at: status.since,
+            },
+          ]
+        : [];
+    }),
     ...sources
       .filter(({ status }) => status === SourceStatus.Disconnected || status === SourceStatus.Paused)
       .map((source) => ({

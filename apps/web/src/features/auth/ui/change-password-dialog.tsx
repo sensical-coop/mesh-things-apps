@@ -14,7 +14,7 @@ import { authRepository } from "@/features/auth/repository";
 import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }): ReactElement {
+export function ChangePasswordDialog({ onClose }: { onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const change = useMutation({
@@ -22,14 +22,10 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
-  // Dismissing while a change is in flight would let its late response land on a later opening.
   function close() {
-    if (change.isPending) {
-      return;
+    if (!change.isPending) {
+      onClose();
     }
-    setErrors({});
-    change.reset();
-    onClose();
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -66,12 +62,11 @@ export function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose
       return;
     }
     setErrors({});
-    change.mutate({ data: { current_password: currentPassword, new_password: newPassword } }, { onSuccess: close });
+    change.mutate({ data: { current_password: currentPassword, new_password: newPassword } }, { onSuccess: onClose });
   }
 
   return (
     <Modal
-      open={open}
       title={formatMessage({ id: "page.profile.password.title", defaultMessage: "Change password" })}
       onClose={close}
     >

@@ -7,10 +7,7 @@ export type AlarmMeasurement = Pick<DeviceMeasurement, "id" | "telemetry_variant
 export type AlarmChannel = { key: string; channel: string; label: string; detectors: Array<string> };
 export type AlarmVariantGroup = { key: string; title: string | undefined; channels: Array<AlarmChannel> };
 
-/**
- * A device's chartable channels grouped by the telemetry variant that reports them, in
- * the order the API lists them. `title` is undefined for a variant missing from the catalog.
- */
+/** Groups keep the order the API lists the variants in; `title` is undefined for a variant missing from the catalog. */
 export function alarmVariantGroups(
   measurements: ReadonlyArray<AlarmMeasurement>,
   variants: ReadonlyArray<Pick<TelemetryVariantRead, "id" | "name" | "payload_kind">>,

@@ -6,9 +6,10 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
@@ -86,14 +87,8 @@ export function OperatorRequestsPage(): ReactElement {
       }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.operatorRequests.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
+        ...actionsColumn(formatMessage),
         size: 190,
-        meta: { align: "end", pinned: true },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
             <div className="flex justify-end gap-2">
@@ -137,24 +132,26 @@ export function OperatorRequestsPage(): ReactElement {
           />
         }
       >
-        <LoadError query={requests} className="px-5 py-4">
-          {formatMessage({ id: "page.operatorRequests.panel.error", defaultMessage: "Requests didn't load." })}
-        </LoadError>
-        {requests.error && !requests.data ? null : (
-          <DataTable
-            id="operator-requests"
-            data={requests.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === OperatorRequestStatus.Pending
-                ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
-                : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
-            }
-          />
-        )}
+        <DataTable
+          id="operator-requests"
+          query={requests}
+          loadError={formatMessage({
+            id: "page.operatorRequests.panel.error",
+            defaultMessage: "Requests didn't load.",
+          })}
+          data={requests.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={
+            status === OperatorRequestStatus.Pending
+              ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
+              : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
+          }
+        />
       </ListFrame>
-      <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} />
+      <DialogPresence>
+        {deciding ? <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

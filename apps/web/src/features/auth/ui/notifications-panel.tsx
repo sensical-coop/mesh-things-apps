@@ -8,10 +8,10 @@ import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
-import { SaveButton } from "@/components/form/save-button";
 import { SkeletonFields } from "@/components/skeleton-fields";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
+import { SaveButton } from "@/features/auth/ui/save-button";
 import { useMe } from "@/features/auth/use-me";
 import { readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
@@ -77,7 +77,7 @@ export function NotificationsPanel(): ReactElement {
         {!me ? (
           <SkeletonFields fields={2} />
         ) : (
-          <form key={me.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
+          <form className="flex flex-col gap-5" onSubmit={onSubmit}>
             <div className="grid gap-x-8 gap-y-6 @xl:grid-cols-2">
               <section className="flex flex-col gap-3">
                 <h3 className={sectionTitleClass}>

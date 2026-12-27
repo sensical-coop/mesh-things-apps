@@ -4,7 +4,7 @@ import { useLocale } from "@mtt/features/locale/use-locale";
 import { TooltipProvider } from "@mtt/ui/vendor/shadcn/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
-import { lazyRouteComponent, RouterProvider } from "@tanstack/react-router";
+import { RouterProvider } from "@tanstack/react-router";
 import type { AnyRouter } from "@tanstack/react-router";
 import { Suspense } from "react";
 import type { ReactElement } from "react";
@@ -37,9 +37,3 @@ export function Layout({ router, queryClient }: { router: AnyRouter; queryClient
     </QueryClientProvider>
   );
 }
-
-/**
- * The console route's component: `ConsoleShell` in its own chunk, fetched with the first console page
- * (or when a console link is hovered). Public pages paint without the rail or the API client.
- */
-export const Shell = lazyRouteComponent(() => import("@/components/console-shell"), "ConsoleShell");

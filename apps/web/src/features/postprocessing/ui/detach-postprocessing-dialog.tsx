@@ -11,7 +11,7 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DetachPostprocessingDialogProps = {
   deviceUuid: string;
-  postprocessing: DevicePostprocessing | null;
+  postprocessing: DevicePostprocessing;
   onClose: () => void;
 };
 
@@ -21,51 +21,36 @@ export function DetachPostprocessingDialog({
   onClose,
 }: DetachPostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const detach = useMutation({
-    ...postprocessingRepository.detach(),
-    onSuccess: () => {
-      onClose();
-    },
-  });
-
-  function close() {
-    detach.reset();
-    onClose();
-  }
+  const detach = useMutation({ ...postprocessingRepository.detach(), onSuccess: onClose });
 
   return (
     <Modal
-      open={postprocessing !== null}
       title={formatMessage({ id: "feature.postprocessing.detach.title", defaultMessage: "Detach blueprint" })}
-      description={
-        postprocessing
-          ? formatMessage(
-              {
-                id: "feature.postprocessing.detach.description",
-                defaultMessage:
-                  "{name} will stop running on this device and its channels ({channels}) will be removed, including their alarm settings and calibrations. Stored readings stay accessible.",
-              },
-              {
-                name: postprocessing.blueprint_name,
-                channels: postprocessing.outputs.map((output) => output.channel).join(", ") || "—",
-              },
-            )
-          : ""
-      }
-      onClose={close}
+      description={formatMessage(
+        {
+          id: "feature.postprocessing.detach.description",
+          defaultMessage:
+            "{name} will stop running on this device and its channels ({channels}) will be removed, including their alarm settings and calibrations. Stored readings stay accessible.",
+        },
+        {
+          name: postprocessing.blueprint_name,
+          channels: postprocessing.outputs.map((output) => output.channel).join(", ") || "—",
+        },
+      )}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {detach.error ? <ErrorCopy>{errorMessages(detach.error).join(" ")}</ErrorCopy> : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.postprocessing.dialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             variant="danger"
             size="xs"
-            disabled={detach.isPending || !postprocessing}
-            onClick={() => postprocessing && detach.mutate({ deviceUuid, postprocessingId: postprocessing.id })}
+            disabled={detach.isPending}
+            onClick={() => detach.mutate({ deviceUuid, postprocessingId: postprocessing.id })}
           >
             {detach.isPending
               ? formatMessage({ id: "feature.postprocessing.detach.detaching", defaultMessage: "Detaching" })

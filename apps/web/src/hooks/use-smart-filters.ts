@@ -1,23 +1,11 @@
-import { formatListFilterValue } from "@mtt/contracts/list-filter";
-import { createFilterQuery, flattenFilterConditions } from "@mtt/ui/vendor/reui/filters/filters-query";
-import type { FilterField, FilterQuery } from "@mtt/ui/vendor/reui/filters/filters-types";
+import { createFilterOperators } from "@mtt/ui/vendor/reui/filters/filters-operators";
+import type { FilterField, FilterQuery, FilterValueType } from "@mtt/ui/vendor/reui/filters/filters-types";
 import { useQueryStates } from "nuqs";
-import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  filterUrlPatchEquals,
-  hasFilterValue,
-  parseAsFilterValue,
-  queryToUrlPatch,
-  toWireOperator,
-  urlStateToQuery,
-} from "@/lib/filter-url";
-
-function isActiveCondition(operator: string, values: Array<unknown>): boolean {
-  return hasFilterValue(
-    operator,
-    values.filter((v) => v !== "" && v != null && String(v).trim() !== ""),
-  );
-}
+import { useEffect, useMemo, useState } from "react";
+import { useTranslatedFilterOperatorLabels } from "@/hooks/use-translated-filter-operator-labels";
+import { activeFilters, filterQuery, formatUrlFilter, parseAsUrlFilter } from "@/lib/filter-url";
+import type { UrlFilter } from "@/lib/filter-url";
+import type { ListFilter } from "@/lib/list-filter";
 
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
@@ -28,102 +16,107 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-export type FilterSpec = Omit<FilterField, "id"> & {
+export type FilterSpec = Omit<FilterField, "id" | "type" | "operators"> & {
   key: string;
-  urlKey: string;
+  /** Where the URL keeps it, when not under its `key`. */
+  urlKey?: string;
+  type: FilterValueType;
 };
 
 export type SmartFilters = {
   fields: Array<FilterField>;
   query: FilterQuery;
+  /** Whether what the bar shows narrows the list. */
   active: boolean;
   onChange: (next: FilterQuery) => void;
-  clear: () => void;
-  queryString: string;
+  /** Replaces every filter with these. */
+  show: (filters: ReadonlyArray<ListFilter>) => void;
+  /** The filters to apply, once typing pauses. */
+  applied: Array<ListFilter>;
+  /** Changes with `applied`: what a table goes back to its first page on. */
+  appliedKey: string;
 };
 
-export function useSmartFilters({ specs }: { specs: Array<FilterSpec> }): SmartFilters {
-  const fields = useMemo<Array<FilterField>>(
-    () =>
-      specs.map(({ urlKey: _urlKey, key, ...field }) => ({
-        ...field,
-        id: key,
-        defaultOperator: field.type === "text" && !field.defaultOperator ? "contains" : field.defaultOperator,
-      })),
+export function useSmartFilters({
+  specs,
+  operators: supported,
+}: {
+  specs: Array<FilterSpec>;
+  /** The operators the list understands for a field, by its key, when not all of its type's. */
+  operators?: Partial<Record<string, ReadonlyArray<string>>>;
+}): SmartFilters {
+  const operatorLabels = useTranslatedFilterOperatorLabels();
+  const fields = useMemo(() => {
+    const byType = createFilterOperators(operatorLabels);
+    return specs.map(({ urlKey: _urlKey, key, ...field }) => ({
+      ...field,
+      id: key,
+      operators: byType[field.type].filter(({ value }) => supported?.[key]?.includes(value) ?? true),
+    }));
+  }, [specs, supported, operatorLabels]);
+
+  const parsers = useMemo(
+    () => Object.fromEntries(specs.map(({ key, urlKey = key }) => [urlKey, parseAsUrlFilter])),
     [specs],
   );
-  const urlKeys = useMemo(() => Object.fromEntries(specs.map((s) => [s.key, s.urlKey])), [specs]);
-
-  const parsers = useMemo(() => {
-    const p: Record<string, typeof parseAsFilterValue> = {};
-    for (const urlKey of new Set(Object.values(urlKeys))) {
-      p[urlKey] = parseAsFilterValue;
-    }
-    return p;
-  }, [urlKeys]);
-
-  const [urlState, setUrlState] = useQueryStates(parsers, {
-    history: "replace",
-    shallow: true,
-  });
+  const [urlState, setUrlState] = useQueryStates(parsers, { history: "replace", shallow: true });
 
   // An old link can carry an operator its field no longer offers: its chip would filter nothing.
-  const urlQuery = useMemo(() => {
-    const offered = Object.entries(urlState).filter(([urlKey, value]) => {
-      const operators = specs.find((spec) => spec.urlKey === urlKey)?.operators;
-      return (
-        !value ||
-        !Array.isArray(operators) ||
-        operators.some((operator) => toWireOperator(operator.value) === toWireOperator(value.operator))
-      );
-    });
-    return urlStateToQuery(Object.fromEntries(offered), urlKeys);
-  }, [urlState, urlKeys, specs]);
-  const [draft, setDraft] = useState<FilterQuery | null>(null);
-  const query = draft ?? urlQuery;
-
-  const onChange = useCallback(
-    (changed: FilterQuery) => {
-      // "Negate" on an operator without an opposite sets a flag no list can filter by.
-      const next = {
-        ...changed,
-        rules: changed.rules.map((rule) => (rule.type === "rule" && rule.negated ? { ...rule, negated: false } : rule)),
-      };
-      setDraft(next);
-      const patch = queryToUrlPatch(next, urlKeys);
-      if (!filterUrlPatchEquals(patch, urlState)) {
-        void setUrlState(patch);
-      }
-    },
-    [setUrlState, urlKeys, urlState],
-  );
-
-  const clear = useCallback(() => {
-    const empty = createFilterQuery([]);
-    setDraft(empty);
-    void setUrlState(queryToUrlPatch(empty, urlKeys));
-  }, [setUrlState, urlKeys]);
-
-  const active = flattenFilterConditions(query).filter((c) => isActiveCondition(c.operator, c.values));
-  const queryString = useMemo(
+  const urlQuery = useMemo(
     () =>
-      active
-        .map((c) => {
-          const wire = { operator: toWireOperator(c.operator), values: c.values.map(String) };
-          return `${encodeURIComponent(c.field)}=${encodeURIComponent(formatListFilterValue(wire))}`;
-        })
-        .join("&"),
-    [active],
+      filterQuery(
+        specs.flatMap(({ key, urlKey = key }) => {
+          const filter = urlState[urlKey];
+          const offered = fields.find((field) => field.id === key)?.operators;
+          return filter && offered?.some(({ value }) => value === filter.operator) ? [{ field: key, ...filter }] : [];
+        }),
+      ),
+    [urlState, specs, fields],
   );
-  // ponytail: fixed 400ms — text filters refire per keystroke
-  const debouncedQueryString = useDebouncedValue(queryString, 400);
+
+  const urlOf = (query: FilterQuery) => {
+    const byField = new Map(activeFilters(query).map((filter) => [filter.field, filter]));
+    return Object.fromEntries(
+      specs.map(({ key, urlKey = key }): [string, UrlFilter | null] => {
+        const filter = byField.get(key);
+        return [urlKey, filter ? { operator: filter.operator, values: filter.values } : null];
+      }),
+    );
+  };
+  const isInUrl = (query: FilterQuery) =>
+    Object.entries(urlOf(query)).every(([urlKey, filter]) => {
+      const current = urlState[urlKey];
+      return (filter && formatUrlFilter(filter)) === (current ? formatUrlFilter(current) : null);
+    });
+
+  // The bar keeps what the URL can't hold, a filter without a value yet, until a link changes the URL under it.
+  const [draft, setDraft] = useState<FilterQuery | null>(null);
+  const query = draft && isInUrl(draft) ? draft : urlQuery;
+
+  const onChange = (changed: FilterQuery) => {
+    // "Negate" on an operator without an opposite sets a flag no list can filter by.
+    const next = {
+      ...changed,
+      rules: changed.rules.map((rule) => (rule.type === "rule" && rule.negated ? { ...rule, negated: false } : rule)),
+    };
+    setDraft(next);
+    if (!isInUrl(next)) {
+      void setUrlState(urlOf(next));
+    }
+  };
+
+  const active = activeFilters(query);
+  // shortcut: a fixed 400 ms for every filter, because a text one changes with each key; make it per type if picks feel slow.
+  const appliedKey = useDebouncedValue(JSON.stringify(active), 400);
+  const applied = useMemo(() => JSON.parse(appliedKey) as Array<ListFilter>, [appliedKey]);
 
   return {
     fields,
     query,
     active: active.length > 0,
     onChange,
-    clear,
-    queryString: debouncedQueryString,
+    show: (filters) => onChange(filterQuery(filters)),
+    applied,
+    appliedKey,
   };
 }

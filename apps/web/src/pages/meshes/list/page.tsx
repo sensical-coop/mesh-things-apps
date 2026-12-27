@@ -1,5 +1,4 @@
 import type { Mesh } from "@mtt/contracts";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiDeleteBinLine,
@@ -13,13 +12,14 @@ import {
   RiUserLine,
 } from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowLink } from "@/components/row-link";
 import { RowMenu } from "@/components/row-menu";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
@@ -35,7 +35,6 @@ import {
   canEditMesh,
   meshSourceItems,
   meshSourceText,
-  meshStatus,
   meshTitle,
   sourceSelectValue,
 } from "@/features/mesh/model";
@@ -45,11 +44,11 @@ import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { MeshSourceLabel } from "@/features/mesh/ui/mesh-source-label";
 import { MeshStatusLabel } from "@/features/mesh/ui/mesh-status-label";
+import { useMeshStatus } from "@/features/mesh/use-mesh-status";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useMeshTermsQuery } from "@/features/terms/queries";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { matchesFilters } from "@/lib/list-filter";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<Mesh>();
@@ -61,31 +60,13 @@ export function MeshesPage(): ReactElement {
   const meshes = useMeshesQuery();
   const { me, isSuperuser, isOperator, ownerLabel } = useOwnerDirectory();
   const sources = useSourcesQuery(isOperator);
-  const enforced = useTermsEnforced();
-  const meshTerms = useMeshTermsQuery(enforced === true);
   const [meshToDelete, setMeshToDelete] = useState<Mesh | null>(null);
   const [meshToEdit, setMeshToEdit] = useState<Mesh | null>(null);
   const [meshToArchive, setMeshToArchive] = useState<{ mesh: Mesh; state: MeshArchiveState } | null>(null);
   const rows = useMemo(() => meshes.data ?? [], [meshes.data]);
-  // Public meshes can belong to someone else, so say whose.
   const showOwner = isSuperuser || rows.some((row) => row.owner_id !== me?.id);
-  // Only operators have sources; for everyone else every mesh is on the default broker.
   const showSource = isOperator || rows.some((row) => row.source_id != null);
-  const sourceStatusById = useMemo(
-    () => new Map((sources.data ?? []).map((source) => [source.id, source.status])),
-    [sources.data],
-  );
-  const statusOf = useCallback(
-    (row: Mesh) =>
-      meshStatus(row, {
-        // Display only: terms count once confirmed, so a lite instance never flashes terms states.
-        termsEnforced: enforced === true,
-        currentTermsVersion: meshTerms.data?.version,
-        sourceStatus: row.source_id ? sourceStatusById.get(row.source_id) : undefined,
-        now: new Date(),
-      }),
-    [enforced, meshTerms.data?.version, sourceStatusById],
-  );
+  const statusOf = useMeshStatus();
   const sourceRows = useMemo(() => sources.data ?? [], [sources.data]);
 
   const ownerIds = useMemo(() => [...new Set(rows.map((row) => row.owner_id))], [rows]);
@@ -93,13 +74,11 @@ export function MeshesPage(): ReactElement {
     () => [
       {
         key: "label",
-        urlKey: "label",
         label: formatMessage({ id: "page.meshes.list.filters.label", defaultMessage: "Label" }),
         type: "text",
       },
       {
         key: "channel_id",
-        urlKey: "channel_id",
         label: formatMessage({ id: "page.meshes.list.filters.channelId", defaultMessage: "Channel ID" }),
         type: "text",
       },
@@ -107,7 +86,6 @@ export function MeshesPage(): ReactElement {
         ? [
             {
               key: "source",
-              urlKey: "source",
               label: formatMessage({ id: "page.meshes.list.filters.source", defaultMessage: "Source" }),
               type: "select" as const,
               options: meshSourceItems(sourceRows, formatMessage),
@@ -116,7 +94,6 @@ export function MeshesPage(): ReactElement {
         : []),
       {
         key: "status",
-        urlKey: "status",
         label: formatMessage({ id: "page.meshes.list.filters.status", defaultMessage: "Status" }),
         type: "select",
         options: MESH_STATUS_KINDS.map((kind) => ({
@@ -126,7 +103,6 @@ export function MeshesPage(): ReactElement {
       },
       {
         key: "access",
-        urlKey: "access",
         label: formatMessage({ id: "page.meshes.list.filters.access", defaultMessage: "Access" }),
         type: "select",
         options: [
@@ -142,7 +118,6 @@ export function MeshesPage(): ReactElement {
       },
       {
         key: "devices",
-        urlKey: "devices",
         label: formatMessage({ id: "page.meshes.list.filters.devices", defaultMessage: "Devices" }),
         type: "select",
         options: [
@@ -160,7 +135,6 @@ export function MeshesPage(): ReactElement {
         ? [
             {
               key: "owner",
-              urlKey: "owner",
               label: formatMessage({ id: "page.meshes.list.filters.owner", defaultMessage: "Owner" }),
               type: "select" as const,
               options: ownerIds.map((ownerId) => ({
@@ -175,7 +149,7 @@ export function MeshesPage(): ReactElement {
   );
   const filters = useSmartFilters({ specs });
   const shownRows = rows.filter((row) =>
-    matchesListQuery((field) => {
+    matchesFilters((field) => {
       switch (field) {
         case "label":
           return meshTitle(row);
@@ -194,7 +168,7 @@ export function MeshesPage(): ReactElement {
         default:
           return undefined;
       }
-    }, filters.queryString),
+    }, filters.applied),
   );
 
   const columns = useMemo(
@@ -259,14 +233,7 @@ export function MeshesPage(): ReactElement {
         : []),
       col.display({
         id: "open",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.meshes.list.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        size: 80,
-        meta: { align: "end", pinned: true },
-        enableSorting: false,
+        ...actionsColumn(formatMessage),
         cell: ({ row }) => {
           const canEdit = canEditMesh(row.original, me);
           // Only where the API sent the archive count, which it does for the owner and superusers.
@@ -310,35 +277,35 @@ export function MeshesPage(): ReactElement {
         action={<CreateMeshFlow />}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >
-        <LoadError query={meshes} className="px-5 py-4">
-          {formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
-        </LoadError>
-        {meshes.error && !meshes.data ? null : (
-          <DataTable
-            id="meshes"
-            data={meshes.data && shownRows}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              filters.active
-                ? formatMessage({
-                    id: "page.meshes.list.empty.filtered",
-                    defaultMessage: "No meshes match these filters.",
-                  })
-                : formatMessage({
-                    id: "page.meshes.list.empty.default",
-                    defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
-                  })
-            }
-          />
-        )}
+        <DataTable
+          id="meshes"
+          query={meshes}
+          loadError={formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
+          data={meshes.data && shownRows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={
+            filters.active
+              ? formatMessage({
+                  id: "page.meshes.list.empty.filtered",
+                  defaultMessage: "No meshes match these filters.",
+                })
+              : formatMessage({
+                  id: "page.meshes.list.empty.default",
+                  defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
+                })
+          }
+        />
       </ListFrame>
-      {meshToEdit ? (
-        <EditMeshDialog key={meshToEdit.id} mesh={meshToEdit} open onClose={() => setMeshToEdit(null)} />
-      ) : null}
-      {meshToArchive ? <MeshArchiveDialog {...meshToArchive} onClose={() => setMeshToArchive(null)} /> : null}
-      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
-      <DeleteMeshDialog key={meshToDelete?.id ?? "none"} mesh={meshToDelete} onClose={() => setMeshToDelete(null)} />
+      <DialogPresence>
+        {meshToEdit ? <EditMeshDialog mesh={meshToEdit} onClose={() => setMeshToEdit(null)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {meshToArchive ? <MeshArchiveDialog {...meshToArchive} onClose={() => setMeshToArchive(null)} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {meshToDelete ? <DeleteMeshDialog mesh={meshToDelete} onClose={() => setMeshToDelete(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

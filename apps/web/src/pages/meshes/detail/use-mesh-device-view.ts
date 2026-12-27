@@ -1,15 +1,16 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { matchesListQuery } from "@mtt/contracts/list-filter";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
 import { byRadioState, isDeviceLive, RADIO_FILTERS, silentFirst } from "@/features/device/model";
 import { deviceFilterField, useDeviceFilterSpecs } from "@/features/device/use-device-filter-specs";
+import { PROBLEM_FIELD } from "@/features/mesh/devices-link";
 import { MESH_PROBLEMS } from "@/features/mesh/model";
 import type { MeshAttention, MeshProblem } from "@/features/mesh/model";
 import { useMeshProblemLabels } from "@/features/mesh/problem-look";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import type { FilterSpec } from "@/hooks/use-smart-filters";
+import { matchesFilters } from "@/lib/list-filter";
 
 export type MeshDeviceRow = DeviceRead & { live: boolean };
 
@@ -28,8 +29,7 @@ export function useMeshDeviceView(
       deviceSpecs.is_gateway,
       deviceSpecs.is_allowed,
       {
-        key: "problem",
-        urlKey: "problem",
+        key: PROBLEM_FIELD,
         label: formatMessage({ id: "page.overview.columns.problem", defaultMessage: "Problem" }),
         type: "multiselect",
         options: MESH_PROBLEMS.map((value) => ({ value, label: problemLabels[value] })),
@@ -55,9 +55,9 @@ export function useMeshDeviceView(
   const [radio, setRadio] = useQueryState("radio", parseAsStringLiteral(RADIO_FILTERS).withDefault("all"));
   const byRadio = byRadioState(
     ranked.filter((device) =>
-      matchesListQuery(
-        (field) => (field === "problem" ? (problemsOf.get(device.uuid) ?? []) : deviceFilterField(device, field)),
-        filters.queryString,
+      matchesFilters(
+        (field) => (field === PROBLEM_FIELD ? (problemsOf.get(device.uuid) ?? []) : deviceFilterField(device, field)),
+        filters.applied,
       ),
     ),
   );

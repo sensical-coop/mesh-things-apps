@@ -5,7 +5,7 @@ import { Modal } from "@/components/modal";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type StartRefusedDialogProps = {
-  /** Why the API refused to start; empty keeps the dialog closed. */
+  /** Why the API refused to start. */
   reasons: ReadonlyArray<string>;
   blueprintName: string;
   /** Offered when the blueprint has calibrated steps, since that's the usual gap. */
@@ -24,7 +24,6 @@ export function StartRefusedDialog({
 
   return (
     <Modal
-      open={reasons.length > 0}
       title={formatMessage({
         id: "feature.postprocessing.startRefused.title",
         defaultMessage: "Couldn't start this processing",

@@ -4,6 +4,7 @@ import { RiBellLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { RowMenu } from "@/components/row-menu";
 import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
 import { deviceArchiveState } from "@/features/archive/model";
@@ -32,15 +33,19 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
         </DropdownMenuItem>
         <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setDialog("archive")} />
       </RowMenu>
-      {dialog === "alarms" ? (
-        <AlarmDetectorsDialog
-          onClose={() => setDialog(null)}
-          deviceUuid={device.uuid}
-          channel={channel}
-          label={label}
-        />
-      ) : null}
-      {dialog === "archive" ? <ArchiveSettingsDialog device={device} onClose={() => setDialog(null)} /> : null}
+      <DialogPresence>
+        {dialog === "alarms" ? (
+          <AlarmDetectorsDialog
+            onClose={() => setDialog(null)}
+            deviceUuid={device.uuid}
+            channel={channel}
+            label={label}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {dialog === "archive" ? <ArchiveSettingsDialog device={device} onClose={() => setDialog(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

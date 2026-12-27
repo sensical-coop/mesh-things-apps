@@ -5,15 +5,16 @@ import { notFound, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { SkeletonText } from "@/components/skeleton-text";
 import { StatusCopy } from "@/components/status-copy";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { useBreadcrumbLabel } from "@/features/console/use-breadcrumb-label";
 import { useOperatorRequestQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import type { OperatorRequestDeciding } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
-import { useBreadcrumbLabel } from "@/hooks/use-breadcrumb-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { isNotFoundError } from "@/lib/not-found";
 import { pageActionClass, pageHeadingClass } from "@/lib/page-heading";
@@ -126,7 +127,9 @@ export function OperatorRequestPage(): ReactElement {
           ) : null}
         </FramePanel>
       </Frame>
-      <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} />
+      <DialogPresence>
+        {deciding ? <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

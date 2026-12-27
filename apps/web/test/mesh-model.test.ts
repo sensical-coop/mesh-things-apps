@@ -18,7 +18,6 @@ test("meshTermsStanding: a source mesh or one the caller does not own has no mes
     paused_at: null,
   };
   assert.equal(meshTermsStanding(own, "meshes-2026-09", now), "ok");
-  // On a source, the source's terms apply.
   assert.equal(meshTermsStanding({ ...own, source_id: "src" }, "meshes-2026-09", now), null);
   // Someone else's mesh: the API hides the fields.
   assert.equal(meshTermsStanding({ source_id: null }, "meshes-2026-09", now), null);
@@ -40,15 +39,12 @@ test("meshStatus covers every state the Status column shows", () => {
   assert.equal(kind({ terms_accepted_version: "meshes-2025-01" }), "termsChanged");
   assert.equal(kind({ terms_accepted_version: null }), "termsNotAccepted");
   assert.equal(kind({ paused_at: "2026-09-20T00:00:00Z" }), "scheduledForDeletion");
-  // Past expiry counts as lapsed even before the lifecycle pass pauses it.
   assert.equal(kind({ terms_expires_at: "2026-09-25T00:00:00Z" }), "scheduledForDeletion");
-  // On a source, the source's state decides.
   assert.equal(kind({ source_id: "s" }, { sourceStatus: "connected" }), "active");
   assert.equal(kind({ source_id: "s" }, { sourceStatus: "paused" }), "sourcePaused");
   assert.equal(kind({ source_id: "s" }, { sourceStatus: "disconnected" }), "sourceDisconnected");
   assert.equal(kind({ source_id: "s" }, { sourceStatus: "unknown" }), "sourceUnknown");
   assert.equal(kind({ source_id: "s" }), "sourceUnknown");
-  // A lite instance asks for no terms: nothing to renew or accept.
   assert.equal(kind({ terms_accepted_version: null }, { termsEnforced: false }), "active");
   // Someone else's mesh: the API hides its state.
   assert.equal(meshStatus({ source_id: undefined }, ctx).kind, "hidden");
@@ -80,7 +76,6 @@ test("meshAttention names what wants a look", () => {
   );
   const uuids = (list: Array<DeviceRead>) => list.map((d) => d.uuid);
 
-  // A silent gateway is down however long ago it went; a node only counts as news within the day.
   assert.deepEqual(uuids(attention.gatewaysDown), ["gateway-down"]);
   assert.deepEqual(uuids(attention.wentQuiet), ["quiet-recent", "quiet-earlier"]);
   // Long gone and never heard; a blocked device is listed as blocked, not again as silent.

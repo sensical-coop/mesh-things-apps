@@ -17,13 +17,15 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowMenu } from "@/components/row-menu";
 import { StateLabel } from "@/components/state-label";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
+import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
@@ -69,7 +71,6 @@ export function SourcesPage(): ReactElement {
 
   const grant = useGrantTerms("source", rows);
   const savedStatus = useSourceStatus(saved?.source.status ?? "");
-  // TLS in order is the norm, so its column is there only when a source lacks it.
   const showEncryption = rows.some((row) => row.ssl === false);
   const columns = useMemo(
     () => [
@@ -135,14 +136,7 @@ export function SourcesPage(): ReactElement {
       }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.sources.list.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
-        size: 80,
-        meta: { align: "end", pinned: true },
+        ...actionsColumn(formatMessage),
         cell: ({ row }) => (
           <RowMenu name={sourceTitle(row.original)}>
             <DropdownMenuItem onClick={() => setSourceToEdit(row.original)}>
@@ -204,76 +198,94 @@ export function SourcesPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        <LoadError query={sources} className="px-5 py-4">
-          {formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
-        </LoadError>
-        {sources.error && !sources.data ? null : (
-          <DataTable
-            id="sources"
-            data={sources.data && rows}
-            columns={columns}
-            getRowId={(row) => row.id}
-            selection={{
-              // A paused source has no bridge to restart.
-              canSelect: (row) => !row.paused_at,
-              rowLabel: (row) =>
-                formatMessage(
-                  { id: "common.dataTable.selectRow", defaultMessage: "Select {name}" },
-                  { name: sourceTitle(row) },
-                ),
-              actions: (selected, setSelected) => (
-                <Button
-                  type="button"
-                  size="xs"
-                  variant="secondary"
-                  leadingIcon={RiRestartLine}
-                  onClick={() => setBulkRestart({ sources: selected, setSelected })}
-                >
-                  {formatMessage({ id: "feature.source.bulkRestart.confirm", defaultMessage: "Restart" })}
-                </Button>
+        <DataTable
+          id="sources"
+          query={sources}
+          loadError={formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
+          data={sources.data && rows}
+          columns={columns}
+          getRowId={(row) => row.id}
+          selection={{
+            canSelect: (row) => !row.paused_at,
+            rowLabel: (row) =>
+              formatMessage(
+                { id: "common.dataTable.selectRow", defaultMessage: "Select {name}" },
+                { name: sourceTitle(row) },
               ),
-            }}
-            empty={formatMessage({
-              id: "page.sources.list.empty",
-              defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
-            })}
-          />
-        )}
+            actions: (selected, setSelected) => (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                leadingIcon={RiRestartLine}
+                onClick={() => setBulkRestart({ sources: selected, setSelected })}
+              >
+                {formatMessage({ id: "feature.source.bulkRestart.confirm", defaultMessage: "Restart" })}
+              </Button>
+            ),
+          }}
+          empty={formatMessage({
+            id: "page.sources.list.empty",
+            defaultMessage: "No sources yet. Add one to bridge a topic from another broker.",
+          })}
+        />
       </ListFrame>
-      <TermsDialog {...grant.termsDialog} />
-      <SourceDialog {...grant.createDialog} onSaved={(source) => setSaved({ source, action: "created" })} />
-      {sourceToEdit ? (
-        <SourceDialog
-          open
-          source={sourceToEdit}
-          onClose={() => setSourceToEdit(null)}
-          onSaved={(source) => setSaved({ source, action: "updated" })}
-        />
-      ) : null}
-      <RenewTermsDialog
-        kind="source"
-        entity={sourceToRenew && { id: sourceToRenew.id, name: sourceTitle(sourceToRenew) }}
-        onClose={() => setSourceToRenew(null)}
-        onRenewed={(source) => setSaved({ source, action: "updated" })}
-      />
-      <RestartSourceDialog
-        source={sourceToRestart}
-        onClose={() => setSourceToRestart(null)}
-        onRestarted={(source) => setSaved({ source, action: "restarted" })}
-      />
-      {bulkRestart ? (
-        <BulkRestartDialog
-          sources={bulkRestart.sources}
-          onFinished={(failed) => bulkRestart.setSelected(failed.map((source) => source.id))}
-          onClose={() => setBulkRestart(null)}
-        />
-      ) : null}
-      {/* Keyed so it unmounts on close: without its row, the text would change while it fades out. */}
-      <DeleteSourceDialog
-        key={sourceToDelete?.id ?? "none"}
-        source={sourceToDelete}
-        onClose={() => setSourceToDelete(null)}
-      />
+      <DialogPresence>{grant.termsDialog ? <TermsDialog {...grant.termsDialog} /> : null}</DialogPresence>
+      <DialogPresence>
+        {grant.createDialog ? (
+          <SourceDialog {...grant.createDialog} onSaved={(source) => setSaved({ source, action: "created" })} />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sourceToEdit ? (
+          <SourceDialog
+            source={sourceToEdit}
+            onClose={() => setSourceToEdit(null)}
+            onSaved={(source) => setSaved({ source, action: "updated" })}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sourceToRenew ? (
+          <RenewTermsDialog
+            kind="source"
+            entity={{ id: sourceToRenew.id, name: sourceTitle(sourceToRenew) }}
+            onClose={() => setSourceToRenew(null)}
+            onRenewed={(source) => setSaved({ source, action: "updated" })}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sourceToRestart ? (
+          <RestartSourceDialog
+            source={sourceToRestart}
+            onClose={() => setSourceToRestart(null)}
+            onRestarted={(source) => setSaved({ source, action: "restarted" })}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {bulkRestart ? (
+          <BulkRestartDialog
+            sources={bulkRestart.sources}
+            onFinished={(failed) => bulkRestart.setSelected(failed.map((source) => source.id))}
+            onClose={() => setBulkRestart(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sourceToDelete ? (
+          <DeleteSourceDialog
+            source={sourceToDelete}
+            attachedMeshes={(meshes.data ?? [])
+              .filter((mesh) => mesh.source_id === sourceToDelete.id)
+              .map((mesh) => ({ id: mesh.id, title: meshTitle(mesh) }))}
+            loading={meshes.isPending}
+            onInUse={() => void meshes.refetch()}
+            onClose={() => setSourceToDelete(null)}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

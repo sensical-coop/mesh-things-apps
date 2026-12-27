@@ -27,8 +27,7 @@ const RESUME_FAILED: Record<RenewKind, MessageDescriptor> = defineMessages({
 
 export type RenewTermsDialogProps<K extends RenewKind> = {
   kind: K;
-  /** What is being renewed; the dialog is open while this is set. */
-  entity: { id: string; name: string } | null;
+  entity: { id: string; name: string };
   onClose: () => void;
   onRenewed?: (renewed: TermsRenewed[K]) => void;
 };
@@ -46,29 +45,22 @@ export function RenewTermsDialog<K extends RenewKind>({
     mutationFn: ({ id, data }: { id: string; data: TermsFields }) => termsRepository.renew[kind](id, data),
     onSuccess: (renewed) => {
       onRenewed?.(renewed);
-      close();
+      onClose();
     },
   });
 
-  function close() {
-    renew.reset();
-    onClose();
-  }
-
   return (
     <TermsDialog
-      open={entity !== null}
       kind={kind}
-      onClose={close}
+      onClose={onClose}
       onAccepted={(acceptance) =>
         // No terms on this instance: nothing to renew.
-        !acceptance ? close() : entity && renew.mutate({ id: entity.id, data: termsFields(acceptance) })
+        acceptance ? renew.mutate({ id: entity.id, data: termsFields(acceptance) }) : onClose()
       }
-      acceptLabel={
-        entity
-          ? formatMessage({ id: "feature.terms.renew.accept", defaultMessage: "Renew {name}" }, { name: entity.name })
-          : undefined
-      }
+      acceptLabel={formatMessage(
+        { id: "feature.terms.renew.accept", defaultMessage: "Renew {name}" },
+        { name: entity.name },
+      )}
       pending={renew.isPending}
       error={termsSaveError(
         renew.error,

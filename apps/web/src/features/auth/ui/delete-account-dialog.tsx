@@ -8,11 +8,9 @@ import { authRepository } from "@/features/auth/repository";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export function DeleteAccountDialog({
-  open,
   onClose,
   onDeleted,
 }: {
-  open: boolean;
   onClose: () => void;
   onDeleted: () => void | Promise<void>;
 }): ReactElement {
@@ -27,20 +25,14 @@ export function DeleteAccountDialog({
     },
   });
 
-  function close() {
-    destroy.reset();
-    onClose();
-  }
-
   return (
     <Modal
-      open={open}
       title={formatMessage({ id: "feature.auth.deleteAccountDialog.title", defaultMessage: "Delete account" })}
       description={formatMessage({
         id: "feature.auth.deleteAccountDialog.description",
         defaultMessage: "This deletes your account along with everything you own in Mesh Things. This can't be undone.",
       })}
-      onClose={close}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {destroy.error ? (
@@ -52,7 +44,7 @@ export function DeleteAccountDialog({
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.auth.deleteAccountDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button

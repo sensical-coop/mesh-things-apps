@@ -1,5 +1,17 @@
 import type { Export, ExportRequest } from "@mtt/contracts";
-import { isActive } from "@mtt/domain/export/Export";
+import { daysInRange, isActive } from "@mtt/domain/export/Export";
+import { shiftDay, utcToday } from "@/lib/time";
+
+export type ExportRange = { start: string; stop: string };
+
+export type CsvRequestDraft = {
+  meshId: string;
+  /** Null for every device of the mesh. */
+  nodeIds: Array<number> | null;
+  range: ExportRange;
+  /** Devices a past download named. They may have left the mesh since, and stay listed to tick again. */
+  named: ReadonlyArray<number>;
+};
 
 /** The request that built an export, to ask for it again or for another range of it. */
 export function requestOf(row: Pick<Export, "format" | "start" | "stop" | "node_ids">): ExportRequest {
@@ -22,4 +34,21 @@ export function pollInterval(rows: ReadonlyArray<Pick<Export, "status">> | undef
 /** 0 to 1, for the progress bar of a running export. */
 export function progressOf(row: Pick<Export, "days_done" | "days_total">): number {
   return row.days_total ? Math.min(1, row.days_done / row.days_total) : 0;
+}
+
+/** The days just before a past download, of the same length. */
+function previousInterval(row: Pick<Export, "start" | "stop">): ExportRange {
+  const length = daysInRange(row.start, row.stop);
+  const stop = shiftDay(row.start, -1);
+  return { start: shiftDay(stop, -(length - 1)), stop: stop > utcToday() ? utcToday() : stop };
+}
+
+/** A new CSV request starting from a past download's mesh and devices, for the days before it. */
+export function anotherIntervalDraft(row: Pick<Export, "mesh_id" | "node_ids" | "start" | "stop">): CsvRequestDraft {
+  return {
+    meshId: row.mesh_id,
+    nodeIds: row.node_ids ?? null,
+    named: row.node_ids ?? [],
+    range: previousInterval(row),
+  };
 }

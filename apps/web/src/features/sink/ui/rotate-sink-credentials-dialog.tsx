@@ -11,7 +11,7 @@ import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RotateSinkCredentialsDialogProps = {
-  sink: Pick<SinkRead, "id" | "label"> | null;
+  sink: Pick<SinkRead, "id" | "label">;
   onClose: () => void;
   onRotated: (credentials: SinkCredentials) => void;
 };
@@ -25,34 +25,21 @@ export function RotateSinkCredentialsDialog({
   const { formatMessage } = useIntl();
   const rotate = useMutation({
     ...sinkRepository.rotateCredentials(),
-    onSuccess: (credentials) => {
-      rotate.reset();
-      onRotated(credentials);
-    },
+    onSuccess: onRotated,
   });
-
-  function close() {
-    rotate.reset();
-    onClose();
-  }
 
   return (
     <Modal
-      open={sink !== null}
       title={formatMessage({ id: "feature.sink.rotate.title", defaultMessage: "Issue a new password" })}
-      description={
-        sink
-          ? formatMessage(
-              {
-                id: "feature.sink.rotate.description",
-                defaultMessage:
-                  "The current password of {sink} stops working and its consumers are disconnected until they use the new one.",
-              },
-              { sink: sinkTitle(sink) },
-            )
-          : ""
-      }
-      onClose={close}
+      description={formatMessage(
+        {
+          id: "feature.sink.rotate.description",
+          defaultMessage:
+            "The current password of {sink} stops working and its consumers are disconnected until they use the new one.",
+        },
+        { sink: sinkTitle(sink) },
+      )}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {rotate.error ? (
@@ -69,14 +56,14 @@ export function RotateSinkCredentialsDialog({
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.sink.rotate.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             size="xs"
             disabled={rotate.isPending}
-            onClick={() => sink && rotate.mutate({ sinkId: sink.id })}
+            onClick={() => rotate.mutate({ sinkId: sink.id })}
           >
             {rotate.isPending
               ? formatMessage({ id: "feature.sink.rotate.issuing", defaultMessage: "Issuing" })

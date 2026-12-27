@@ -8,11 +8,10 @@ import { Sparkline } from "@/components/series/sparkline";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { isDeviceLive } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
-import { newDevices, receptionPoints } from "../model";
+import { CHANNEL_UTILIZATION, newDevices, RANGE_MS, receptionPoints } from "../model";
 import { useMeshStatsQuery } from "../queries";
-import { CHANNEL_UTILIZATION, useMeshStatFigures } from "../use-mesh-stat-figures";
+import { useMeshStatFigures } from "../use-mesh-stat-figures";
 
-/** How the mesh did over the last day: who spoke, how much, how busy the channel was and how well gateways cover it. */
 export function MeshOverviewKpis({
   meshId,
   devices,
@@ -59,7 +58,7 @@ export function MeshOverviewKpis({
                   id: "page.meshes.detail.overview.activeHint",
                   defaultMessage: "of {total, number} registered, {fresh, plural, =0 {none new} other {# new}}",
                 },
-                { total: list.length, fresh: newDevices(list, parseWindowMs("24h")!, Date.parse(data.generated_at)) },
+                { total: list.length, fresh: newDevices(list, RANGE_MS["24h"], Date.parse(data.generated_at)) },
               )
             : undefined
         }

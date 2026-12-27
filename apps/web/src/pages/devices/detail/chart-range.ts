@@ -1,4 +1,4 @@
-import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
+import { DAY_MS } from "@mtt/domain/shared/duration";
 import { parseWindowMs } from "@/lib/time";
 
 /** A preset is named by its `start`; its label is looked up from `CHART_RANGE_PRESETS`. */
@@ -30,24 +30,6 @@ export function chartRangeQuery(range: DeviceChartRange): {
     return { start: range.start };
   }
   return { start: range.start, stop: range.stop };
-}
-
-// The resolution picker's starting point for a span: "1m" up to an hour, "5m" up to 6 hours,
-// "1h" up to 2 days, "6h" up to 14, else "1d". The user may then widen or narrow it.
-export function windowForSpanMs(spanMs: number): string {
-  if (spanMs <= HOUR_MS) {
-    return "1m";
-  }
-  if (spanMs <= 6 * HOUR_MS) {
-    return "5m";
-  }
-  if (spanMs <= 2 * DAY_MS) {
-    return "1h";
-  }
-  if (spanMs <= 14 * DAY_MS) {
-    return "6h";
-  }
-  return "1d";
 }
 
 export function formatCustomRangeLabel(start: Date, end: Date, locale?: string): string {

@@ -3,6 +3,7 @@ import { RiCodeSSlashLine, RiCpuLine, RiLock2Line, RiRouterLine, RiTimeLine } fr
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
 import { RelativeTime } from "@/components/relative-time";
 import { RowLink } from "@/components/row-link";
 import { canArchiveDevice } from "@/features/archive/model";
@@ -91,14 +92,7 @@ export function useDeviceColumns<T extends DeviceRead>({
       actions: (id: string) =>
         col.display({
           id,
-          enableSorting: false,
-          size: 80,
-          meta: { align: "end", pinned: true },
-          header: () => (
-            <span className="sr-only">
-              {formatMessage({ id: "page.devices.list.columns.actions", defaultMessage: "Actions" })}
-            </span>
-          ),
+          ...actionsColumn(formatMessage),
           cell: ({ row }) => {
             const ownerId = ownerOf(row.original);
             return (

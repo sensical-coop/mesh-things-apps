@@ -2,10 +2,8 @@ import {
   getMeshesCreateMutationOptions,
   getMeshesDestroyMutationOptions,
   getMeshesDevicesListQueryOptions,
-  getMeshesLinksListQueryOptions,
   getMeshesListQueryOptions,
   getMeshesRetrieveQueryOptions,
-  getMeshesTraceroutesListQueryOptions,
   getMeshesUpdateMutationOptions,
   getOwnersMeDevicesRetrieveQueryOptions,
   getProtocolsListQueryOptions,
@@ -20,7 +18,5 @@ export const meshRepository = {
   devices: getMeshesDevicesListQueryOptions,
   /** The devices of every mesh the caller owns. */
   ownDevices: () => getOwnersMeDevicesRetrieveQueryOptions({ owned: true }),
-  links: getMeshesLinksListQueryOptions,
-  traceroutes: getMeshesTraceroutesListQueryOptions,
   protocols: getProtocolsListQueryOptions,
 };

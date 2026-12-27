@@ -7,7 +7,6 @@ import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 
-/** Name, description and visibility, read back with `blueprintMeta`. Given a blueprint, they start from its values. */
 export function BlueprintMetaFields({
   idPrefix,
   blueprint,

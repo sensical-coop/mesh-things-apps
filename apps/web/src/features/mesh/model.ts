@@ -8,7 +8,7 @@ import { termsStanding } from "@mtt/domain/terms/Terms";
 import { defineMessage, defineMessages } from "react-intl";
 import type { IntlShape, MessageDescriptor } from "react-intl";
 import { principalOf } from "../auth/principal.ts";
-import { deviceLastSeen } from "../device/model.ts";
+import { deviceLastSeen, devicePosition } from "../device/model.ts";
 import { sourceTitle } from "../source/model.ts";
 
 /** Select value for "no source": the instance's own broker. */
@@ -203,8 +203,7 @@ export function meshStatus(
   if (!context.termsEnforced) {
     return { kind: "active" };
   }
-  const standing = meshTermsStanding(mesh, context.currentTermsVersion, context.now);
-  switch (standing) {
+  switch (meshTermsStanding(mesh, context.currentTermsVersion, context.now)) {
     case TermsStanding.Lapsed:
       return { kind: "scheduledForDeletion", since: mesh.paused_at ?? mesh.terms_expires_at ?? null };
     case TermsStanding.Outdated:
@@ -304,3 +303,13 @@ export const MESH_STATUS_RANK: Record<MeshStatus["kind"], number> = {
   ...(Object.fromEntries(MESH_STATUS_KINDS.map((kind, rank) => [kind, rank])) as Record<MeshStatusKind, number>),
   hidden: MESH_STATUS_KINDS.length,
 };
+
+/** The devices that report a position, as the fleet map plots them. */
+export function devicePoints(
+  devices: ReadonlyArray<DeviceRead>,
+): Array<{ device: DeviceRead; lng: number; lat: number }> {
+  return devices.flatMap((device) => {
+    const position = devicePosition(device);
+    return position ? [{ device, lng: position[0], lat: position[1] }] : [];
+  });
+}

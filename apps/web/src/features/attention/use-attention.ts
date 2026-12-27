@@ -11,7 +11,7 @@ import { REFRESH_MS, SLOW_REFRESH_MS } from "@/lib/refresh";
 import { attentionIssues } from "./model";
 import type { Fleet, Issue } from "./model";
 
-export type Attention = {
+type Attention = {
   /** The caller's own meshes. */
   own: Array<Mesh>;
   fleets: Array<Fleet>;

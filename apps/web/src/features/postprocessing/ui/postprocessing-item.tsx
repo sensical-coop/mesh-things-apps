@@ -20,9 +20,9 @@ import {
 } from "@remixicon/react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { IconTooltip } from "@/components/icon-tooltip";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { calibratedSteps } from "@/features/postprocessing/model";
@@ -67,14 +67,8 @@ export function PostprocessingItem({
     { name: postprocessing.blueprint_name },
   );
   const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
-  const [refused, setRefused] = useState<Array<string>>([]);
-  const toggle = useMutation({
-    ...postprocessingRepository.update(),
-    onSuccess: () => {
-      setRefused([]);
-    },
-    onError: (error) => setRefused(errorMessages(error)),
-  });
+  const toggle = useMutation(postprocessingRepository.update());
+  const refused = toggle.error ? errorMessages(toggle.error) : [];
   const byId = new Map(measurements.map((row) => [row.id, row]));
   const calibrates = version.data ? calibratedSteps(version.data, algorithms).length > 0 : false;
   const slots = version.data?.inputs.map((input) => input.slot) ?? Object.keys(postprocessing.input_bindings);
@@ -230,12 +224,16 @@ export function PostprocessingItem({
           ) : null}
         </p>
       ) : null}
-      <StartRefusedDialog
-        reasons={refused}
-        blueprintName={postprocessing.blueprint_name}
-        onCalibrate={calibrates ? onCalibrate : undefined}
-        onClose={() => setRefused([])}
-      />
+      <DialogPresence>
+        {refused.length ? (
+          <StartRefusedDialog
+            reasons={refused}
+            blueprintName={postprocessing.blueprint_name}
+            onCalibrate={calibrates ? onCalibrate : undefined}
+            onClose={toggle.reset}
+          />
+        ) : null}
+      </DialogPresence>
     </li>
   );
 }

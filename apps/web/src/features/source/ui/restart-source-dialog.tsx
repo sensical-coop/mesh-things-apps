@@ -11,7 +11,7 @@ import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type RestartSourceDialogProps = {
-  source: Pick<SourceRead, "id" | "label" | "server" | "topic"> | null;
+  source: Pick<SourceRead, "id" | "label" | "server" | "topic">;
   onClose: () => void;
   onRestarted: (source: SourceRead) => void;
 };
@@ -23,33 +23,23 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
     ...sourceRepository.restart(),
     onSuccess: (restarted) => {
       onRestarted(restarted);
-      close();
+      onClose();
     },
   });
   const status = restart.error ? readApiError(restart.error).status : undefined;
 
-  function close() {
-    restart.reset();
-    onClose();
-  }
-
   return (
     <Modal
-      open={source !== null}
       title={formatMessage({ id: "feature.source.restartDialog.title", defaultMessage: "Restart source" })}
-      description={
-        source
-          ? formatMessage(
-              {
-                id: "feature.source.restartDialog.description",
-                defaultMessage:
-                  "This reconnects {source} and subscribes to its topic again. Use it when the source shows connected but its meshes have stopped receiving data. Messages sent during the restart, a few seconds at most, may be missed.",
-              },
-              { source: sourceTitle(source) },
-            )
-          : ""
-      }
-      onClose={close}
+      description={formatMessage(
+        {
+          id: "feature.source.restartDialog.description",
+          defaultMessage:
+            "This reconnects {source} and subscribes to its topic again. Use it when the source shows connected but its meshes have stopped receiving data. Messages sent during the restart, a few seconds at most, may be missed.",
+        },
+        { source: sourceTitle(source) },
+      )}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {restart.error ? (
@@ -71,14 +61,14 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.source.restartDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
             type="button"
             size="xs"
             disabled={restart.isPending}
-            onClick={() => source && restart.mutate({ sourceId: source.id })}
+            onClick={() => restart.mutate({ sourceId: source.id })}
           >
             {restart.isPending
               ? formatMessage({ id: "feature.source.restartDialog.restarting", defaultMessage: "Restarting" })

@@ -4,13 +4,13 @@ import { Link } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ConsoleNav } from "@/components/console-nav";
-import { ConsolePrefs } from "@/components/console-prefs";
-import { ConsoleProfileMenu } from "@/components/console-profile-menu";
 import { IconTooltip } from "@/components/icon-tooltip";
-import { SidebarLabel } from "@/components/sidebar-label";
-import { useConsoleNav } from "@/hooks/use-console-nav";
 import { routes } from "@/router";
+import { useConsoleNav } from "../use-console-nav";
+import { ConsoleNav } from "./console-nav";
+import { ConsolePrefs } from "./console-prefs";
+import { ConsoleProfileMenu } from "./console-profile-menu";
+import { SidebarLabel } from "./sidebar-label";
 
 const OPEN_KEY = "mtt:sidebar-open";
 

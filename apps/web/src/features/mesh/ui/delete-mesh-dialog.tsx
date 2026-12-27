@@ -14,7 +14,7 @@ export function DeleteMeshDialog({
   onClose,
   onDeleted,
 }: {
-  mesh: Pick<Mesh, "id" | "label" | "channel_id"> | null;
+  mesh: Pick<Mesh, "id" | "label" | "channel_id">;
   onClose: () => void;
   onDeleted?: () => void | Promise<void>;
 }): ReactElement {
@@ -28,28 +28,18 @@ export function DeleteMeshDialog({
     },
   });
 
-  function close() {
-    destroy.reset();
-    onClose();
-  }
-
   return (
     <Modal
-      open={mesh !== null}
       title={formatMessage({ id: "feature.mesh.deleteDialog.title", defaultMessage: "Delete mesh" })}
-      description={
-        mesh
-          ? formatMessage(
-              {
-                id: "feature.mesh.deleteDialog.description",
-                defaultMessage:
-                  "This deletes {mesh} and every device registered on it. This can't be undone. Its stored readings are deleted after a grace period. Export them first if you need them.",
-              },
-              { mesh: meshTitle(mesh) },
-            )
-          : ""
-      }
-      onClose={close}
+      description={formatMessage(
+        {
+          id: "feature.mesh.deleteDialog.description",
+          defaultMessage:
+            "This deletes {mesh} and every device registered on it. This can't be undone. Its stored readings are deleted after a grace period. Export them first if you need them.",
+        },
+        { mesh: meshTitle(mesh) },
+      )}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {destroy.error ? (
@@ -61,7 +51,7 @@ export function DeleteMeshDialog({
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.mesh.deleteDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button
@@ -69,7 +59,7 @@ export function DeleteMeshDialog({
             variant="danger"
             size="xs"
             disabled={destroy.isPending}
-            onClick={() => mesh && destroy.mutate({ meshId: mesh.id })}
+            onClick={() => destroy.mutate({ meshId: mesh.id })}
           >
             {destroy.isPending
               ? formatMessage({ id: "feature.mesh.deleteDialog.deleting", defaultMessage: "Deleting" })

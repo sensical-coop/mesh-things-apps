@@ -5,7 +5,6 @@ import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
 import { trafficNodeLabel } from "../model";
 
-/** The nodes that sent the most packets, against every packet sent on the mesh. */
 export function BusiestNodesPanel({
   nodes,
   packets,

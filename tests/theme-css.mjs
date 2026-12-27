@@ -1,16 +1,28 @@
-// Theme tokens as the browser resolves them, read from the stylesheets the web app imports, in order.
+// Theme tokens as the browser resolves them: the web app's stylesheet with its `@import` chain inlined in order.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { dirname, resolve as resolvePath } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const require = createRequire(import.meta.url);
-const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-const FILES = [
-  readFileSync(require.resolve("tailwindcss/theme.css"), "utf8"),
-  read("packages/ui/src/boardui/theme.css"),
-  read("packages/ui/src/oa.css"),
-  read("apps/web/src/styles.css"),
-];
+const root = fileURLToPath(new URL("../", import.meta.url));
+
+/** The stylesheet's source with every imported stylesheet ahead of it; fonts are not tokens and are skipped. A bare `tailwindcss` import stands for its `theme.css`, whose tokens `index.css` nests in a layer. */
+function inlined(file) {
+  const source = readFileSync(file, "utf8");
+  const imports = [...source.replaceAll(/\/\*[\s\S]*?\*\//g, "").matchAll(/@import\s+"([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((specifier) => !specifier.startsWith("@fontsource"));
+  const needs = createRequire(file);
+  const found = imports.map((specifier) =>
+    specifier.startsWith(".")
+      ? resolvePath(dirname(file), specifier)
+      : needs.resolve(specifier.endsWith(".css") ? specifier : `${specifier}/theme.css`),
+  );
+  return [...found.map(inlined), source];
+}
+
+const FILES = inlined(resolvePath(root, "apps/web/src/styles.css")).flat(Infinity);
 
 const BASE = ["@theme default", "@theme", "@theme inline", ":root"];
 const CONSOLE = ":root:has([data-console-shell])";

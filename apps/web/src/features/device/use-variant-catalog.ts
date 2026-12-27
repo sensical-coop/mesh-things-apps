@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useMe } from "@/features/auth/use-me";
 import { deviceRepository } from "./repository";
 
-export type TelemetryVariantOption = { value: string; label: string };
+type TelemetryVariantOption = { value: string; label: string };
 
 /** Every telemetry variant any device has reported, and as filter options; empty for visitors, who can't read it. */
 export function useVariantCatalog() {

@@ -3,6 +3,10 @@ import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { isSilent } from "@mtt/domain/shared/silence";
 import { isOneOf } from "@/lib/is-one-of";
 
+/** The device page's tabs, as its `tab` URL key names them. */
+export const DEVICE_TABS = ["overview", "processing", "network"] as const;
+export type DeviceTab = (typeof DEVICE_TABS)[number];
+
 export type LngLat = { lng: number; lat: number };
 
 export function deviceTitle(device: DeviceRead): string {

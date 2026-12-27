@@ -1,4 +1,12 @@
-import type { OwnerRead, DeviceRead, Export, Mesh, MeshStatsResponse, OperatorRequestAdmin } from "@mtt/contracts";
+import type {
+  DataDeletion,
+  DeviceRead,
+  Export,
+  Mesh,
+  MeshStatsResponse,
+  OperatorRequestAdmin,
+  OwnerRead,
+} from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { API, server } from "./server.ts";
 
@@ -24,6 +32,7 @@ export function serveConsole({
 export const MESH_ID = "10000000-0000-4000-8000-000000000001";
 export const OTHER_MESH_ID = "10000000-0000-4000-8000-000000000002";
 export const OWNER_ID = "00000000-0000-4000-8000-000000000001";
+export const OTHER_OWNER_ID = "00000000-0000-4000-8000-000000000002";
 export const STRANGER_ID = "00000000-0000-4000-8000-0000000000ff";
 
 export function mesh(overrides: Partial<Mesh> = {}): Mesh {
@@ -158,6 +167,24 @@ export function operatorRequest(overrides: Partial<OperatorRequestAdmin> = {}): 
     owner_name: "Ada",
     owner_email: "ada@example.test",
     decided_by_id: null,
+    ...overrides,
+  };
+}
+
+export function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
+  return {
+    id: "60000000-0000-4000-8000-000000000001",
+    mesh_id: MESH_ID,
+    source_id: null,
+    reason: "mesh_deleted",
+    requested_by_id: null,
+    requested_at: "2026-05-01T12:00:00Z",
+    delete_after: "2026-06-02T12:00:00Z",
+    data_until: null,
+    status: "pending",
+    attempts: 0,
+    last_error: "",
+    completed_at: null,
     ...overrides,
   };
 }

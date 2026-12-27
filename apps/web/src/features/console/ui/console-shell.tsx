@@ -4,19 +4,19 @@ import { Navigate, Outlet } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ConsoleBreadcrumbs } from "@/components/console-breadcrumbs";
-import { ConsoleSidebar } from "@/components/console-sidebar";
 import { RouteError } from "@/components/route-error";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
 import { useSession } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { Footer } from "@/footer";
-import { BreadcrumbLabelContext } from "@/hooks/use-breadcrumb-label";
-import type { BreadcrumbRecord } from "@/hooks/use-breadcrumb-label";
 import { readApiError } from "@/lib/api-errors";
 import { pageWidth } from "@/lib/site";
 import { routes } from "@/router";
+import { BreadcrumbLabelContext } from "../use-breadcrumb-label";
+import type { BreadcrumbRecord } from "../use-breadcrumb-label";
+import { ConsoleBreadcrumbs } from "./console-breadcrumbs";
+import { ConsoleSidebar } from "./console-sidebar";
 
 export function ConsoleShell(): ReactElement {
   const { formatMessage } = useIntl();
