@@ -188,7 +188,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     }),
     col.accessor("severity", {
       header: formatMessage({ id: "page.alarms.list.columns.severity", defaultMessage: "Severity" }),
-      size: 120,
+      size: 130,
       meta: { icon: RiErrorWarningLine },
       cell: ({ row: { original } }) => (original.severity ? <SeverityLabel severity={original.severity} /> : dash),
     }),

@@ -78,7 +78,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
   const columns = [
     col.accessor("deviceName", {
       header: formatMessage({ id: "page.alarms.list.columns.device", defaultMessage: "Device" }),
-      size: 220,
+      size: 200,
       meta: { icon: RiCpuLine },
       cell: ({ row: { original } }) => (
         <RowLink to={routes.device} params={{ deviceUuid: original.rule.device_uuid }}>
@@ -88,7 +88,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
     }),
     col.accessor("channelName", {
       header: formatMessage({ id: "page.alarms.list.columns.channel", defaultMessage: "Channel" }),
-      size: 220,
+      size: 200,
       meta: { icon: RiPulseLine },
       cell: ({ row: { original } }) => (
         <AlarmChannelLabel channel={original.rule.channel} name={original.channelName} />
@@ -97,7 +97,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
     col.accessor((row) => row.rule.name, {
       id: "name",
       header: formatMessage({ id: "page.alarms.list.columns.name", defaultMessage: "Name" }),
-      size: 200,
+      size: 190,
       meta: { icon: RiText },
       cell: ({ getValue }) =>
         getValue() || (
@@ -108,6 +108,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
     }),
     col.accessor("condition", {
       header: formatMessage({ id: "page.alarms.list.columns.condition", defaultMessage: "Condition" }),
+      size: 240,
       meta: { icon: RiAlarmWarningLine },
       cell: ({ getValue }) => <span className="tabular-nums">{getValue()}</span>,
     }),
