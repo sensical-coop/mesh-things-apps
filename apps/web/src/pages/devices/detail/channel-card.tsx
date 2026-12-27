@@ -109,6 +109,7 @@ export function ChannelCard({
     <div className="group relative h-full">
       <button
         type="button"
+        data-morph-card
         onClick={onExpand}
         aria-label={formatMessage(
           { id: "page.devices.detail.dashboard.expand", defaultMessage: "Open the {label} chart" },

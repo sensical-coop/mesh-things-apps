@@ -2,6 +2,7 @@ import type { DeviceMeasurement, DeviceRead } from "@mtt/contracts";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
@@ -87,9 +88,11 @@ export function DeviceProcessingTab({
           canEdit={canEdit}
         />
       ) : null}
-      {chartedView && device ? (
-        <ChannelDetail deviceUuid={device.uuid} view={chartedView} onClose={() => setCharted(null)} />
-      ) : null}
+      <DialogPresence>
+        {chartedView && device ? (
+          <ChannelDetail deviceUuid={device.uuid} view={chartedView} onClose={() => setCharted(null)} />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }
