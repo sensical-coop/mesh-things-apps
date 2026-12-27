@@ -181,6 +181,75 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@fontsource-variable/inter-tight':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@fontsource/geist-mono':
+      specifier: ^5.3.1
+      version: 5.3.1
+    '@remixicon/react':
+      specifier: ^4.9.0
+      version: 4.9.0
+    '@tailwindcss/vite':
+      specifier: ^4.3.5
+      version: 4.3.5
+    '@tanstack/react-query':
+      specifier: ^5.108.9
+      version: 5.108.9
+    '@tanstack/react-router':
+      specifier: 1.171.0
+      version: 1.171.0
+    '@tanstack/react-table':
+      specifier: ^9.3.3
+      version: 9.3.3
+    '@types/geojson':
+      specifier: ^7946.0.16
+      version: 7946.0.16
+    '@types/node':
+      specifier: ^26.6.12
+      version: 26.6.12
+    '@types/react':
+      specifier: ^19.3.4
+      version: 19.3.4
+    '@types/react-dom':
+      specifier: ^19.1.5
+      version: 19.3.0
+    '@vitejs/plugin-react':
+      specifier: ^6.3.0
+      version: 6.3.1
+    bun-types:
+      specifier: ^1.5.0
+      version: 1.5.0
+    cobe:
+      specifier: ^2.2.1
+      version: 2.2.1
+    nitro:
+      specifier: 3.0.260903-beta
+      version: 3.0.260903-beta
+    react:
+      specifier: ^19.3.1
+      version: 19.3.1
+    react-day-picker:
+      specifier: ^10.0.3
+      version: 10.0.3
+    react-dom:
+      specifier: ^19.3.1
+      version: 19.3.1
+    react-intl:
+      specifier: ^12.2.2
+      version: 12.2.3
+    tailwindcss:
+      specifier: ^4.3.5
+      version: 4.3.5
+    vite:
+      specifier: ^8.4.5
+      version: 8.4.5
+    zod:
+      specifier: ^4.6.6
+      version: 4.6.7
+
 overrides:
   zod@<4.6.6: 4.6.6
   source-map-js@<1.2.2: 1.2.2
@@ -210,6 +279,9 @@ importers:
       knip:
         specifier: ^6.57.0
         version: 6.57.0
+      lefthook:
+        specifier: ^2.3.3
+        version: 2.3.3
       react-doctor:
         specifier: ^0.9.23
         version: 0.9.23(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))(eslint@10.16.0(jiti@2.7.0)(supports-color@10.2.2))(react@19.3.1)(supports-color@10.2.2)
@@ -220,7 +292,7 @@ importers:
         specifier: ^40.0.0
         version: 40.0.0(stylelint@17.16.0(supports-color@10.2.2)(typescript@5.9.3))
       tailwindcss:
-        specifier: ^4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       turbo:
         specifier: ^2.11.17
@@ -229,10 +301,10 @@ importers:
   apps/docs:
     dependencies:
       '@fontsource-variable/inter-tight':
-        specifier: ^5.3.1
+        specifier: 'catalog:'
         version: 5.3.1
       '@fontsource/geist-mono':
-        specifier: ^5.3.1
+        specifier: 'catalog:'
         version: 5.3.1
       '@mtt/features':
         specifier: workspace:*
@@ -241,66 +313,66 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       '@remixicon/react':
-        specifier: ^4.9.0
+        specifier: 'catalog:'
         version: 4.9.0(react@19.3.1)
       '@tanstack/react-router':
-        specifier: 1.171.0
+        specifier: 'catalog:'
         version: 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start':
         specifier: ^1.170.1
-        version: 1.170.1(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 1.170.1(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       fumadocs-core:
         specifier: ^16.20.6
         version: 16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6)
       fumadocs-mdx:
         specifier: ^16.1.6
-        version: 16.1.6(@oxc-project/types@0.163.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 16.1.6(@oxc-project/types@0.163.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       fumadocs-ui:
         specifier: npm:@fumadocs/base-ui@^16.20.6
         version: '@fumadocs/base-ui@16.20.6(@date-fns/tz@1.5.0)(@types/mdx@2.0.14)(@types/react@19.3.4)(date-fns@4.4.0)(fumadocs-core@16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(tailwindcss@4.3.5)'
       react:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-dom:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       react-intl:
-        specifier: ^12.2.2
+        specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
     devDependencies:
       '@mtt/tsconfig':
         specifier: workspace:^
         version: link:../../packages/tsconfig
       '@tailwindcss/vite':
-        specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 'catalog:'
+        version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@types/mdx':
         specifier: ^2.0.14
         version: 2.0.14
       '@types/node':
-        specifier: ^22.15.21
-        version: 22.20.3
+        specifier: 'catalog:'
+        version: 26.6.12
       '@types/react':
-        specifier: ^19.3.4
+        specifier: 'catalog:'
         version: 19.3.4
       '@types/react-dom':
-        specifier: ^19.1.5
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
-        specifier: ^6.3.0
-        version: 6.3.1(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 'catalog:'
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       beautiful-mermaid:
         specifier: ^1.1.3
         version: 1.1.3
       nitro:
-        specifier: 3.0.260903-beta
+        specifier: 'catalog:'
         version: 3.0.260903-beta
       tailwindcss:
-        specifier: ^4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       vite:
-        specifier: ^8.4.5
-        version: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   apps/web:
     dependencies:
@@ -308,10 +380,10 @@ importers:
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource-variable/inter-tight':
-        specifier: ^5.3.1
+        specifier: 'catalog:'
         version: 5.3.1
       '@fontsource/geist-mono':
-        specifier: ^5.3.1
+        specifier: 'catalog:'
         version: 5.3.1
       '@mtt/contracts':
         specifier: workspace:*
@@ -326,43 +398,43 @@ importers:
         specifier: workspace:*
         version: link:../../packages/ui
       '@remixicon/react':
-        specifier: ^4.9.0
+        specifier: 'catalog:'
         version: 4.9.0(react@19.3.1)
       '@tanstack/react-query':
-        specifier: ^5.108.9
+        specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       '@tanstack/react-router':
-        specifier: ^1.171.0
+        specifier: 'catalog:'
         version: 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-table':
-        specifier: ^9.3.3
+        specifier: 'catalog:'
         version: 9.3.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       cobe:
-        specifier: ^2.2.1
+        specifier: 'catalog:'
         version: 2.2.1
       nitro:
-        specifier: 3.0.260903-beta
+        specifier: 'catalog:'
         version: 3.0.260903-beta
       nuqs:
         specifier: ^2.10.3
         version: 2.10.3(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       react:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1
       react-day-picker:
-        specifier: ^10.0.3
+        specifier: 'catalog:'
         version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
       react-dom:
-        specifier: ^19.3.1
+        specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
       react-intl:
-        specifier: ^12.2.2
+        specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
       temporal-polyfill:
         specifier: ^1.0.9
         version: 1.0.9
       zod:
-        specifier: ^4.6.6
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@formatjs/cli':
@@ -375,8 +447,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/tsconfig
       '@tailwindcss/vite':
-        specifier: ^4.3.5
-        version: 4.3.5(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 'catalog:'
+        version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@testing-library/dom':
         specifier: ^10.4.2
         version: 10.4.2
@@ -387,57 +459,57 @@ importers:
         specifier: ^14.6.15
         version: 14.6.15(@testing-library/dom@10.4.2)
       '@types/geojson':
-        specifier: ^7946.0.16
+        specifier: 'catalog:'
         version: 7946.0.16
       '@types/node':
-        specifier: ^22.15.21
-        version: 22.20.3
+        specifier: 'catalog:'
+        version: 26.6.12
       '@types/react':
-        specifier: ^19.3.4
+        specifier: 'catalog:'
         version: 19.3.4
       '@types/react-dom':
-        specifier: ^19.1.5
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
       '@vitejs/plugin-react':
-        specifier: ^6.3.0
-        version: 6.3.1(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        specifier: 'catalog:'
+        version: 6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       bun-types:
-        specifier: ^1.5.0
+        specifier: 'catalog:'
         version: 1.5.0
       jsdom:
         specifier: ^31.3.0
         version: 31.3.0
       msw:
         specifier: ^3.0.13
-        version: 3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+        version: 3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       tailwindcss:
-        specifier: ^4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
       vite:
-        specifier: ^8.4.5
-        version: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+        specifier: 'catalog:'
+        version: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   packages/contracts:
     dependencies:
       '@tanstack/react-query':
-        specifier: ^5.108.9
+        specifier: 'catalog:'
         version: 5.108.9(@types/react@19.3.4)(react@19.3.1)
       react:
         specifier: ^19.0.0
         version: 19.3.1
       zod:
-        specifier: ^4.6.6
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@mtt/tsconfig':
         specifier: workspace:^
         version: link:../tsconfig
       '@types/node':
-        specifier: ^22.15.21
-        version: 22.20.3
+        specifier: 'catalog:'
+        version: 26.6.12
       orval:
         specifier: 8.54.0
-        version: 8.54.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.9.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7)
+        version: 8.54.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.9.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7)
 
   packages/domain:
     devDependencies:
@@ -445,10 +517,10 @@ importers:
         specifier: workspace:^
         version: link:../tsconfig
       '@types/node':
-        specifier: ^22.15.21
-        version: 22.20.3
+        specifier: 'catalog:'
+        version: 26.6.12
       bun-types:
-        specifier: ^1.5.0
+        specifier: 'catalog:'
         version: 1.5.0
 
   packages/features:
@@ -457,7 +529,7 @@ importers:
         specifier: workspace:*
         version: link:../ui
       '@remixicon/react':
-        specifier: ^4.9.0
+        specifier: 'catalog:'
         version: 4.9.0(react@19.3.1)
       react:
         specifier: ^19.0.0
@@ -467,10 +539,10 @@ importers:
         specifier: workspace:^
         version: link:../tsconfig
       '@types/react':
-        specifier: ^19.3.4
+        specifier: 'catalog:'
         version: 19.3.4
       react-intl:
-        specifier: ^12.1.1
+        specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
 
   packages/tsconfig: {}
@@ -481,10 +553,10 @@ importers:
         specifier: ^1.10.0
         version: 1.10.0(@date-fns/tz@1.5.0)(@types/react@19.3.4)(date-fns@4.4.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@remixicon/react':
-        specifier: ^4.9.0
+        specifier: 'catalog:'
         version: 4.9.0(react@19.3.1)
       '@tanstack/react-table':
-        specifier: ^9.3.3
+        specifier: 'catalog:'
         version: 9.3.3(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-virtual':
         specifier: ^3.15.4
@@ -496,7 +568,7 @@ importers:
         specifier: ^2.1.1
         version: 2.1.1
       cobe:
-        specifier: ^2.2.1
+        specifier: 'catalog:'
         version: 2.2.1
       date-fns:
         specifier: ^4.4.0
@@ -520,7 +592,7 @@ importers:
         specifier: ^1.22.1
         version: 1.23.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       react-day-picker:
-        specifier: ^10.0.3
+        specifier: 'catalog:'
         version: 10.0.3(@types/react@19.3.4)(react@19.3.1)
       react-dom:
         specifier: ^19.0.0
@@ -529,20 +601,20 @@ importers:
         specifier: ^3.7.2
         version: 3.7.3
       tailwindcss:
-        specifier: ^4.3.5
+        specifier: 'catalog:'
         version: 4.3.5
     devDependencies:
       '@mtt/tsconfig':
         specifier: workspace:^
         version: link:../tsconfig
       '@types/geojson':
-        specifier: ^7946.0.16
+        specifier: 'catalog:'
         version: 7946.0.16
       '@types/react':
-        specifier: ^19.3.4
+        specifier: 'catalog:'
         version: 19.3.4
       '@types/react-dom':
-        specifier: ^19.1.5
+        specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
 
 packages:
@@ -2904,8 +2976,8 @@ packages:
   '@types/ms@2.1.0':
     resolution: {integrity: sha512-GsCCIZDE/p3i96vtEqx+7dBUGXrc7zeSK3wwPHIaRThS+9OhWIXRqzs4d6k1SVU8g91DrNRWxWUGhp5KXQb2VA==}
 
-  '@types/node@22.20.3':
-    resolution: {integrity: sha512-DZmzkmwHzXrLPAXPyKNDzlIwMMUZCVacoD25ywdy5YTKGbOx/2ld+Q38Im2zJ0vBuZP5Prd3VZutKZyXwkOS8A==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@types/react-dom@19.3.0':
     resolution: {integrity: sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==}
@@ -3965,6 +4037,65 @@ packages:
   knip@6.57.0:
     resolution: {integrity: sha512-F/cqjUy10RKqdWN241Qx4CGNmifNr+Evk7NKp9fO8dLfTOjVqjfkpzZdzMdvkObHD+wtc1kvjP/HXCT6WLzXog==}
     engines: {node: ^20.19.0 || >=22.12.0}
+    hasBin: true
+
+  lefthook-android-arm64@2.3.3:
+    resolution: {integrity: sha512-fISK31Qj9Tc1x4CeLMRkCqx3CThKE3VpNyPpv28FxOMl7atVmbJsrCNjAKBRt5TBrSVERzB7Vd3TC2iZcskT1A==}
+    cpu: [arm64]
+    os: [android]
+
+  lefthook-darwin-arm64@2.3.3:
+    resolution: {integrity: sha512-waCiJ/FXUcpdd/pME1NuvbYiCI1BgUXCzkZ1yaGLfCz3mLFFtyn5nAuvnLc+pxJhhzJyhKkoykicpMGEPY83Wg==}
+    cpu: [arm64]
+    os: [darwin]
+
+  lefthook-darwin-x64@2.3.3:
+    resolution: {integrity: sha512-F+/Hgcq8jZsIf8JjUddDLcPxHkczunBozaJ/7mcIiworyCbeMA3mrL4s5lgzwTyHSsfcBG/WHOgqI/DdUcxMwg==}
+    cpu: [x64]
+    os: [darwin]
+
+  lefthook-freebsd-arm64@2.3.3:
+    resolution: {integrity: sha512-8X/h29iuyFupCcZJgXZqYoSEjxXqVgMhrYf9siopd9NcIxoUrzhq9ntP4zbDJ69N8uKu3lH2obCgxRpqCAIQmg==}
+    cpu: [arm64]
+    os: [freebsd]
+
+  lefthook-freebsd-x64@2.3.3:
+    resolution: {integrity: sha512-NkNFH3hAv4O+fCn8drJ8djIumuxrnJUYNWnawQ5Sf7WyuEjmC8AyBcGDglql4ZLWf1nwR5wV/9e9X+jRVi/xBQ==}
+    cpu: [x64]
+    os: [freebsd]
+
+  lefthook-linux-arm64@2.3.3:
+    resolution: {integrity: sha512-cbHMGFWjCw7zfP1nJVFqIgmZZC2CXY0CpCFV4yINWnZS72m3/TwwMhZm1ieQjNlFgVnyRx19GWd+Z9K9jJ1xdg==}
+    cpu: [arm64]
+    os: [linux]
+
+  lefthook-linux-x64@2.3.3:
+    resolution: {integrity: sha512-NsV/laJc5DnxMv3wLcwFn//tWv4kz419zsjQ3F4QGjbUszoORjJ/Z1gG4H1t3UJuj1Ya9ZmIyS7KzPr1t+f2+g==}
+    cpu: [x64]
+    os: [linux]
+
+  lefthook-openbsd-arm64@2.3.3:
+    resolution: {integrity: sha512-axtxHVgJG22DUpq/gZpJoUoyTstE/4LBorYgDWhP3Ze/Mm9G/k0zOD2ra1OxXWe3Y7v2Px9xATm/vHrT/ZZxpQ==}
+    cpu: [arm64]
+    os: [openbsd]
+
+  lefthook-openbsd-x64@2.3.3:
+    resolution: {integrity: sha512-59pYWkoYJySpfBr0wprL4sd8iJVNRtEyfHCgE90CUJuQvHO/m3C9YNCd0rymNt3n/bOh+dDhy9/0bZFjNeLggg==}
+    cpu: [x64]
+    os: [openbsd]
+
+  lefthook-windows-arm64@2.3.3:
+    resolution: {integrity: sha512-YDxejwcJkb4jZsE+mW5fYnASS2giGeFsfjlAtedgwofGjSK0ma6xDHf12JxREn2Bfq6+rzTWSxmFyR7BAoo3XQ==}
+    cpu: [arm64]
+    os: [win32]
+
+  lefthook-windows-x64@2.3.3:
+    resolution: {integrity: sha512-liIiNioWnIBElfkr3joUBLBB44ctz3udXedGWmgKXeEYBC0MYKuF/Y9UREg7gQvHgZuT0KLk6Xbn/L1yk2uyNQ==}
+    cpu: [x64]
+    os: [win32]
+
+  lefthook@2.3.3:
+    resolution: {integrity: sha512-nUhgDucuyHyaPsDyVDnRsb5RUBIkP1MobSYUU1dDxwyPFj9vEMXOfX7tgja/1Tf7fk+S19HGQP7G8Qt/aQ0+IQ==}
     hasBin: true
 
   levn@0.4.1:
@@ -5071,6 +5202,9 @@ packages:
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
 
+  undici-types@8.9.0:
+    resolution: {integrity: sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg==}
+
   undici@8.14.1:
     resolution: {integrity: sha512-mZ8eZekRw1Cv94xAigmXNwZJqvLz8VSt4w61TYkf61twqjTMog818vNzOIbnnuUeyWE5VrKQHG3607WVwRHEGQ==}
     engines: {node: '>=22.19.0'}
@@ -5871,31 +6005,31 @@ snapshots:
 
   '@inquirer/ansi@2.1.1': {}
 
-  '@inquirer/confirm@6.4.1(@types/node@22.20.3)':
+  '@inquirer/confirm@6.4.1(@types/node@26.6.12)':
     dependencies:
-      '@inquirer/core': 12.1.1(@types/node@22.20.3)
-      '@inquirer/type': 4.3.1(@types/node@22.20.3)
+      '@inquirer/core': 12.1.1(@types/node@26.6.12)
+      '@inquirer/type': 4.3.1(@types/node@26.6.12)
     optionalDependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
 
-  '@inquirer/core@12.1.1(@types/node@22.20.3)':
+  '@inquirer/core@12.1.1(@types/node@26.6.12)':
     dependencies:
       '@inquirer/ansi': 2.1.1
       '@inquirer/figures': 2.1.1
-      '@inquirer/type': 4.3.1(@types/node@22.20.3)
+      '@inquirer/type': 4.3.1(@types/node@26.6.12)
       cli-width: 4.1.0
       fast-string-width: 3.0.2
       fast-wrap-ansi: 0.2.2
       mute-stream: 3.0.0
       signal-exit: 4.1.0
     optionalDependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
 
   '@inquirer/figures@2.1.1': {}
 
-  '@inquirer/type@4.3.1(@types/node@22.20.3)':
+  '@inquirer/type@4.3.1(@types/node@26.6.12)':
     optionalDependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
 
   '@internationalized/date@3.12.4':
     dependencies:
@@ -6176,11 +6310,11 @@ snapshots:
       - '@faker-js/faker'
       - zod
 
-  '@orval/mock@8.54.0(msw@3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))':
+  '@orval/mock@8.54.0(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))':
     dependencies:
       '@orval/core': 8.54.0
     optionalDependencies:
-      msw: 3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      msw: 3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
     transitivePeerDependencies:
       - '@modelcontextprotocol/server'
 
@@ -6969,12 +7103,12 @@ snapshots:
       '@tailwindcss/oxide-win32-arm64-msvc': 4.3.5
       '@tailwindcss/oxide-win32-x64-msvc': 4.3.5
 
-  '@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tailwindcss/vite@4.3.5(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tailwindcss/node': 4.3.5
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   '@tanstack/history@1.162.5': {}
 
@@ -7004,14 +7138,14 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@tanstack/react-start-rsc@0.1.70(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tanstack/react-start-rsc@0.1.70(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tanstack/react-router': 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/router-core': 1.172.0
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-client-core': 1.170.40
       '@tanstack/start-fn-stubs': 1.162.0
-      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/start-storage-context': 1.167.42
       pathe: 2.0.3
       react: 19.3.1
@@ -7037,21 +7171,21 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@tanstack/react-start@1.170.1(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tanstack/react-start@1.170.1(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@tanstack/react-router': 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-start-client': 1.168.46(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/react-start-rsc': 0.1.70(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/react-start-rsc': 0.1.70(esbuild@0.28.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/react-start-server': 1.167.53(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-client-core': 1.170.40
-      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/start-plugin-core': 1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/start-server-core': 1.169.46
       pathe: 2.0.3
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -7116,7 +7250,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tanstack/router-plugin@1.170.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@babel/core': 7.29.7(supports-color@10.2.2)
       '@babel/template': 7.29.7
@@ -7125,11 +7259,11 @@ snapshots:
       '@tanstack/router-generator': 1.169.1(supports-color@10.2.2)
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       chokidar: 5.0.0
-      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      unplugin: 3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       zod: 4.6.6
     optionalDependencies:
       '@tanstack/react-router': 1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -7162,7 +7296,7 @@ snapshots:
 
   '@tanstack/start-fn-stubs@1.162.0': {}
 
-  '@tanstack/start-plugin-core@1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@tanstack/start-plugin-core@1.173.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.7(supports-color@10.2.2)
@@ -7170,7 +7304,7 @@ snapshots:
       '@jridgewell/remapping': 2.3.5
       '@tanstack/router-core': 1.172.0
       '@tanstack/router-generator': 1.169.1(supports-color@10.2.2)
-      '@tanstack/router-plugin': 1.170.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      '@tanstack/router-plugin': 1.170.1(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(esbuild@0.28.2)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/start-server-core': 1.169.46
       exsolve: 1.2.0
@@ -7182,11 +7316,11 @@ snapshots:
       srvx: 1.0.5
       tinyglobby: 0.2.17
       ufo: 1.6.4
-      vitefu: 1.1.3(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      vitefu: 1.1.3(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
       xmlbuilder2: 4.0.3
       zod: 4.6.6
     optionalDependencies:
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rspack/core'
@@ -7304,9 +7438,9 @@ snapshots:
 
   '@types/ms@2.1.0': {}
 
-  '@types/node@22.20.3':
+  '@types/node@26.6.12':
     dependencies:
-      undici-types: 6.21.0
+      undici-types: 8.9.0
 
   '@types/react-dom@19.3.0(@types/react@19.3.4)':
     dependencies:
@@ -7318,7 +7452,7 @@ snapshots:
 
   '@types/set-cookie-parser@2.4.10':
     dependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
 
   '@types/unist@2.0.11': {}
 
@@ -7332,10 +7466,10 @@ snapshots:
     dependencies:
       valibot: 1.5.0(typescript@5.9.3)
 
-  '@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
+  '@vitejs/plugin-react@6.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       '@rolldown/pluginutils': 1.1.1
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   acorn-jsx@5.3.2(acorn@8.19.0):
     dependencies:
@@ -7461,7 +7595,7 @@ snapshots:
 
   bun-types@1.5.0:
     dependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
       undici-types: 6.21.0
 
   bun@1.5.0:
@@ -8017,7 +8151,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  fumadocs-mdx@16.1.6(@oxc-project/types@0.163.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  fumadocs-mdx@16.1.6(@oxc-project/types@0.163.0)(@types/mdast@4.0.4)(@types/mdx@2.0.14)(@types/react@19.3.4)(fumadocs-core@16.20.6(@mdx-js/mdx@3.1.1(supports-color@10.2.2))(@tanstack/react-router@1.171.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@types/estree-jsx@1.0.5)(@types/hast@3.0.5)(@types/mdast@4.0.4)(@types/react@19.3.4)(lucide-react@1.94.0(@types/react@19.3.4)(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@10.2.2)(zod@4.6.6))(react@19.3.1)(rolldown@1.3.4)(supports-color@10.2.2)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@fumari/oxc-wasm': 0.1.0(@oxc-project/types@0.163.0)
       '@mdx-js/mdx': 3.1.1(supports-color@10.2.2)
@@ -8040,7 +8174,7 @@ snapshots:
       '@types/react': 19.3.4
       react: 19.3.1
       rolldown: 1.3.4
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@oxc-project/types'
       - supports-color
@@ -8368,6 +8502,53 @@ snapshots:
       yaml: 2.9.1
     transitivePeerDependencies:
       - '@clack/prompts'
+
+  lefthook-android-arm64@2.3.3:
+    optional: true
+
+  lefthook-darwin-arm64@2.3.3:
+    optional: true
+
+  lefthook-darwin-x64@2.3.3:
+    optional: true
+
+  lefthook-freebsd-arm64@2.3.3:
+    optional: true
+
+  lefthook-freebsd-x64@2.3.3:
+    optional: true
+
+  lefthook-linux-arm64@2.3.3:
+    optional: true
+
+  lefthook-linux-x64@2.3.3:
+    optional: true
+
+  lefthook-openbsd-arm64@2.3.3:
+    optional: true
+
+  lefthook-openbsd-x64@2.3.3:
+    optional: true
+
+  lefthook-windows-arm64@2.3.3:
+    optional: true
+
+  lefthook-windows-x64@2.3.3:
+    optional: true
+
+  lefthook@2.3.3:
+    optionalDependencies:
+      lefthook-android-arm64: 2.3.3
+      lefthook-darwin-arm64: 2.3.3
+      lefthook-darwin-x64: 2.3.3
+      lefthook-freebsd-arm64: 2.3.3
+      lefthook-freebsd-x64: 2.3.3
+      lefthook-linux-arm64: 2.3.3
+      lefthook-linux-x64: 2.3.3
+      lefthook-openbsd-arm64: 2.3.3
+      lefthook-openbsd-x64: 2.3.3
+      lefthook-windows-arm64: 2.3.3
+      lefthook-windows-x64: 2.3.3
 
   levn@0.4.1:
     dependencies:
@@ -8967,9 +9148,9 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msw@3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
-      '@inquirer/confirm': 6.4.1(@types/node@22.20.3)
+      '@inquirer/confirm': 6.4.1(@types/node@26.6.12)
       '@msw/url': 0.1.3
       '@mswjs/interceptors': 0.45.16(supports-color@10.2.2)
       cookie: 2.0.2
@@ -8983,7 +9164,7 @@ snapshots:
       yargs: 18.2.0
     optionalDependencies:
       typescript: 5.9.3
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - '@types/node'
       - supports-color
@@ -9061,7 +9242,7 @@ snapshots:
       type-check: 0.4.0
       word-wrap: 1.2.5
 
-  orval@8.54.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.9.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7):
+  orval@8.54.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))(prettier@3.9.10)(valibot@1.5.0(typescript@5.9.3))(zod@4.6.7):
     dependencies:
       '@commander-js/extra-typings': 15.1.0(commander@15.0.0)
       '@orval/angular': 8.54.0
@@ -9071,7 +9252,7 @@ snapshots:
       '@orval/fetch': 8.54.0
       '@orval/hono': 8.54.0(zod@4.6.7)
       '@orval/mcp': 8.54.0(zod@4.6.7)
-      '@orval/mock': 8.54.0(msw@3.0.13(@types/node@22.20.3)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
+      '@orval/mock': 8.54.0(msw@3.0.13(@types/node@26.6.12)(supports-color@10.2.2)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)))
       '@orval/pinia-colada': 8.54.0
       '@orval/query': 8.54.0(@tanstack/react-query@5.108.9(@types/react@19.3.4)(react@19.3.1))
       '@orval/solid-start': 8.54.0
@@ -9939,6 +10120,8 @@ snapshots:
 
   undici-types@6.21.0: {}
 
+  undici-types@8.9.0: {}
+
   undici@8.14.1: {}
 
   unenv@2.0.0-rc.24:
@@ -9986,7 +10169,7 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.0.2
 
-  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  unplugin@3.7.0(esbuild@0.28.2)(rolldown@1.3.4)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@rolldown/pluginutils': 1.1.1
@@ -9995,7 +10178,7 @@ snapshots:
     optionalDependencies:
       esbuild: 0.28.2
       rolldown: 1.3.4
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   unstorage@2.0.0-alpha.10: {}
 
@@ -10046,7 +10229,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
+  vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -10054,16 +10237,16 @@ snapshots:
       rolldown: 1.5.1
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.20.3
+      '@types/node': 26.6.12
       esbuild: 0.28.2
       fsevents: 2.3.3
       jiti: 2.7.0
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
-  vitefu@1.1.3(vite@8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
+  vitefu@1.1.3(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)):
     optionalDependencies:
-      vite: 8.4.5(@types/node@22.20.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
+      vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1)
 
   w3c-xmlserializer@6.0.0:
     dependencies:

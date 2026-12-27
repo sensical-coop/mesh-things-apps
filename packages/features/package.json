@@ -14,12 +14,12 @@
   },
   "dependencies": {
     "@mtt/ui": "workspace:*",
-    "@remixicon/react": "^4.9.0"
+    "@remixicon/react": "catalog:"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
-    "@types/react": "^19.3.4",
-    "react-intl": "^12.1.1"
+    "@types/react": "catalog:",
+    "react-intl": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.0.0",

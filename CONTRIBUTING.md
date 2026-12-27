@@ -18,7 +18,7 @@ Write each commit message as one line in the imperative, saying what the change 
 
 ## Before opening a pull request
 
-The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later. If you get pnpm from Corepack, it must be Corepack 0.34.5 or later (`npm install -g corepack@latest`): older versions cannot start pnpm 12.
+The PR checks workflow runs the same steps you can run locally, with the Node version in `.nvmrc`. If you get pnpm from Corepack, it must be Corepack 0.34.5 or later (`npm install -g corepack@latest`): older versions cannot start pnpm 12.
 
 ```sh
 pnpm install
@@ -28,7 +28,7 @@ pnpm test
 pnpm build
 ```
 
-The pre-commit and commit-msg hooks are installed by `pnpm install`. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `pnpm doctor` runs the same scan locally.
+The Git hooks in `lefthook.yml` are installed by `pnpm install`. Skip them once with `LEFTHOOK=0 git commit`, and keep your own changes to them in `lefthook-local.yml`, which Git ignores. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `pnpm doctor` runs the same scan locally.
 
 ## API contract
 

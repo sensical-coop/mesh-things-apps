@@ -1,9 +1,34 @@
 packages:
   - "apps/*"
   - "packages/*"
+# Dependencies that more than one package.json declares, as `catalog:`.
+catalog:
+  "@fontsource-variable/inter-tight": ^5.3.1
+  "@fontsource/geist-mono": ^5.3.1
+  "@remixicon/react": ^4.9.0
+  "@tailwindcss/vite": ^4.3.5
+  "@tanstack/react-query": ^5.108.9
+  "@tanstack/react-router": "1.171.0"
+  "@tanstack/react-table": ^9.3.3
+  "@types/geojson": ^7946.0.16
+  "@types/node": ^26.6.12
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.1.5
+  "@vitejs/plugin-react": ^6.3.0
+  bun-types: ^1.5.0
+  cobe: ^2.2.1
+  nitro: "3.0.260903-beta"
+  react: ^19.3.1
+  react-day-picker: ^10.0.3
+  react-dom: ^19.3.1
+  react-intl: ^12.2.2
+  tailwindcss: ^4.3.5
+  vite: ^8.4.5
+  zod: ^4.6.6
 allowBuilds:
   bun: true
   esbuild: true
+  lefthook: false # `prepare` installs the hooks.
 overrides:
   "zod@<4.6.6": "4.6.6"
   "source-map-js@<1.2.2": "1.2.2"

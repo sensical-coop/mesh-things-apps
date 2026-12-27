@@ -1,5 +1,4 @@
 #!/bin/sh
-# mesh-things-apps commit-msg
 # CONTRIBUTING.md: no co-author or session-link trailers in a commit.
 set -eu
 

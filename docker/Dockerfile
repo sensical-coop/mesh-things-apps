@@ -9,10 +9,9 @@ ENV NODE_OPTIONS=--max-old-space-size=2048
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
 # Node 25 and later ship without corepack, so pnpm comes from npm, pinned to packageManager.
 RUN npm install -g "$(node -p "require('./package.json').packageManager.split('+')[0]")"
-# `pnpm install` runs the root `prepare` script, which installs the git hooks and skips without git.
-COPY scripts ./scripts
 COPY apps/${APP} ./apps/${APP}
 COPY packages ./packages
+# The `prepare` script reports that there is no Git repository for its hooks, and goes on.
 RUN pnpm install --frozen-lockfile
 # Each app reads only its own: web the first two, docs the last.
 ARG VITE_API_URL

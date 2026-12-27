@@ -6,7 +6,7 @@
 services:
   web:
     build: !reset null
-    image: node:22-bookworm-slim
+    image: node:26-bookworm-slim
     working_dir: /app/apps/web
     # Host uid/gid, so files the container writes (Vite's cache) stay yours.
     user: "${UID:-1000}:${GID:-1000}"
@@ -30,7 +30,7 @@ services:
 
   docs:
     build: !reset null
-    image: node:22-bookworm-slim
+    image: node:26-bookworm-slim
     working_dir: /app/apps/docs
     user: "${UID:-1000}:${GID:-1000}"
     environment:

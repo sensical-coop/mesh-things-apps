@@ -15,7 +15,7 @@
     "lint:ts": "bun lint --no-script",
     "openapi:generate": "pnpm --filter @mtt/contracts openapi:generate",
     "openapi:sync": "pnpm --filter @mtt/contracts openapi:sync && pnpm --filter @mtt/contracts openapi:generate",
-    "prepare": "node scripts/install-git-hooks.mjs",
+    "prepare": "lefthook install || true",
     "shadcn": "node scripts/shadcn.mjs",
     "test": "turbo run test && pnpm test:repo",
     "test:repo": "bun test ./tests",
@@ -28,17 +28,18 @@
     "bun": "1.5.0",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
     "knip": "^6.57.0",
+    "lefthook": "^2.3.3",
     "react-doctor": "^0.9.23",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
-    "tailwindcss": "^4.3.5",
+    "tailwindcss": "catalog:",
     "turbo": "^2.11.17"
   },
   "browserslist": [
     "baseline widely available"
   ],
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26"
   },
   "packageManager": "pnpm@12.30.1"
 }
