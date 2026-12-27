@@ -1,4 +1,4 @@
-import { dayTicks, nearestIndex, sameData, viewAt } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
+import { dayTicks, loneValues, nearestIndex, sameData, viewAt } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
 import type { Tick, TimeView } from "@mtt/ui/vendor/evilcharts/ui/echarts-time-motion";
 import { describe, expect, it } from "vitest";
 import { keepWhileLoading } from "@/lib/keep-while-loading";
@@ -126,4 +126,11 @@ it("keeps figures for another range of the same resource only", () => {
   const keep = keepWhileLoading<string>(["/readings/devices/a/traffic", { range: "7d" }]);
   expect(keep("figures", { queryKey: ["/readings/devices/a/traffic", { range: "24h" }] })).toBe("figures");
   expect(keep("figures", { queryKey: ["/readings/devices/b/traffic", { range: "7d" }] })).toBeUndefined();
+});
+
+describe("loneValues", () => {
+  it("marks a value between gaps and the end of a stretch too short to see, not a visible line", () => {
+    const values = [1, null, 2, 3, null, 4, 5, 6];
+    expect(loneValues(values, [0, 10, 20, 21, 30, 40, 50, 60], 5)).toEqual([1, null, null, 3, null, null, null, null]);
+  });
 });

@@ -57,6 +57,17 @@ export function dayTicks([start, end]: Range, room: number): number[] {
   return ticks;
 }
 
+/** The last value of each stretch between gaps shorter than `minSpan`, too short for its line to be seen; null elsewhere. */
+export function loneValues(values: (number | null)[], times: number[], minSpan: number): (number | null)[] {
+  let start = 0;
+  return values.map((value, i) => {
+    if (value === null) return null;
+    if (i === 0 || values[i - 1] === null) start = i;
+    const ends = i === values.length - 1 || values[i + 1] === null;
+    return ends && times[i]! - times[start]! < minSpan ? value : null;
+  });
+}
+
 /** The row nearest to an instant. */
 export function nearestIndex(times: number[], time: number): number {
   const before = indexBefore(times, time);

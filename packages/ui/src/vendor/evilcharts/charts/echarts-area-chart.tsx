@@ -59,6 +59,7 @@ import { restingTicks } from "@mtt/ui/vendor/evilcharts/ui/echarts-axis-labels";
 import {
   nearestIndex,
   dayTicks,
+  loneValues,
   sameData,
   travelDuration,
   viewAt,
@@ -780,6 +781,9 @@ const BUFFERFILL_PREFIX = "__bufferfill-";
 // The `__reveal-` prefix marks the muted base layer of a hover-reveal area — see
 // buildAreaSeries. Internal, so the tooltip drops it like the mini/loading rows.
 const REVEAL_PREFIX = "__reveal-";
+// Not upstream: the `__lone-` prefix marks the dots of the values whose line is too short to see.
+const LONE_PREFIX = "__lone-";
+const MIN_LINE_PX = 24;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Option builders — pure functions from a snapshot context to ECharts option
@@ -1462,6 +1466,27 @@ function buildAreaSeries(ctx: OptionBuildContext): LineSeriesOption[] {
         tooltip: { show: false },
       };
       return [revealBase, mainSeries];
+    }
+
+    // Not upstream: on a time axis, a value between two gaps has no line to be part of, so it gets a dot.
+    if (ctx.times && !buffer && !isStacked && !restingVisible) {
+      const [start, end] = ctx.view?.x ?? ctx.timeRange;
+      const dot = dotStyle("default", paint, resolved.tokens.background);
+      const loneSeries: LineSeriesOption = {
+        id: `${LONE_PREFIX}${key}`,
+        type: "line",
+        data: loneValues(values, ctx.times, ((end - start) * MIN_LINE_PX) / Math.max(rendererSize.width, 1)),
+        silent: true,
+        showSymbol: true,
+        symbol: "circle",
+        symbolSize: dot.size,
+        z,
+        lineStyle: { opacity: 0 },
+        itemStyle: { ...dot.itemStyle, opacity: dotOpacity },
+        emphasis: { disabled: true },
+        tooltip: { show: false },
+      };
+      return [mainSeries, loneSeries];
     }
 
     if (!buffer) return [mainSeries];
