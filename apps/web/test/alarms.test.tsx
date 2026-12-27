@@ -203,9 +203,9 @@ test("an alarm that can't be paused says so above the table", async () => {
   expect(await screen.findByText(/The alarm was not changed\./)).toBeTruthy();
 });
 
-test("an alarm is deleted only once confirmed", async () => {
-  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { valid_max: 60 });
-  serveAlarms({ rules: [rule] });
+test("an alarm is deleted only once confirmed, by a dialog that tells it from one with the same limits", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { name: "Too hot", severity: "critical", valid_max: 60 });
+  serveAlarms({ rules: [rule, alarmRule(ROOF.uuid, TEMPERATURE, { name: "Getting warm", valid_max: 60 })] });
   const deleted = record(
     "delete",
     `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`,
@@ -214,9 +214,10 @@ test("an alarm is deleted only once confirmed", async () => {
   const user = userEvent.setup();
   renderApp("/console/alarms?tab=configured");
 
-  await user.click(within(await screen.findByRole("row", { name: /Above 60/ })).getByRole("button"));
+  await user.click(within(await screen.findByRole("row", { name: /Too hot/ })).getByRole("button"));
   await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
   const dialog = await screen.findByRole("alertdialog").catch(() => screen.findByRole("dialog"));
+  expect(within(dialog).getByText(/^Roof sensor, Temperature, Too hot, Above 60 °C, Critical\./)).toBeTruthy();
   expect(deleted).toHaveLength(0);
   await user.click(within(dialog).getByRole("button", { name: "Delete alarm" }));
   await waitFor(() => expect(deleted).toHaveLength(1));
@@ -252,6 +253,23 @@ test("an alarm whose limits were copied crossed can still be renamed", async () 
   await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
 
   await waitFor(() => expect(saved).toEqual([{ name: "Roof", severity: "warning" }]));
+});
+
+test("an alarm can be changed before its device is in the list of devices", async () => {
+  const unlisted = uuidOf(2, 9);
+  const rule = alarmRule(unlisted, TEMPERATURE, { name: "New node", valid_max: 60 });
+  serveAlarms({ rules: [rule] });
+  const saved = record("put", `/devices/${unlisted}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /New node/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit alarm" });
+  await user.type(within(dialog).getByRole("textbox", { name: "Above (°C)" }), "5");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
+
+  await waitFor(() => expect(saved).toEqual([expect.objectContaining({ valid_max: 605 })]));
 });
 
 /** Opens "New alarm" and picks what to watch. The mesh's only device comes chosen. */
@@ -337,8 +355,8 @@ test("a new alarm waits the time shown, even if the device's settings change mea
   await waitFor(() => expect(created).toEqual([expect.objectContaining({ duration_seconds: 2700 })]));
 });
 
-test("what a new alarm watches can't change while it is being saved", async () => {
-  serveAlarms();
+/** Leaves a new alarm being saved until the function it returns is called. */
+function holdCreated() {
   let answer = () => {};
   const answered = new Promise<void>((resolve) => {
     answer = resolve;
@@ -349,6 +367,28 @@ test("what a new alarm watches can't change while it is being saved", async () =
       return HttpResponse.json(alarmRule(ROOF.uuid, TEMPERATURE), { status: 201 });
     }),
   );
+  return () => answer();
+}
+
+test("a dialog closed while saving does not close the one opened since", async () => {
+  serveAlarms();
+  const answer = holdCreated();
+  const { user, dialog, client } = await openNewAlarm("Temperature");
+  await user.type(await within(dialog).findByRole("textbox", { name: "Above (°C)" }), "50");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+  await user.click(screen.getByRole("button", { name: "New alarm" }));
+  await screen.findByRole("dialog", { name: "New alarm" });
+  answer();
+  await waitFor(() => expect(client.isMutating()).toBe(0));
+  expect(screen.getByRole("dialog", { name: "New alarm" })).toBeTruthy();
+});
+
+test("what a new alarm watches can't change while it is being saved", async () => {
+  serveAlarms();
+  const answer = holdCreated();
   const { user, dialog } = await openNewAlarm("Temperature");
   await user.type(await within(dialog).findByRole("textbox", { name: "Above (°C)" }), "50");
   await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));

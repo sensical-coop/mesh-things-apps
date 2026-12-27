@@ -102,13 +102,12 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
   }
   const duration = typedDuration === undefined ? start.seconds : typedDuration;
 
-  const saving = {
-    onSuccess: onClose,
-    onError: (failure: unknown) => setFieldErrors(readApiError(failure).fields),
-  };
-  const create = useMutation({ ...alarmRepository.create(), ...saving });
-  const update = useMutation({ ...alarmRepository.update(), ...saving });
+  const onError = (failure: unknown) => setFieldErrors(readApiError(failure).fields);
+  const create = useMutation({ ...alarmRepository.create(), onError });
+  const update = useMutation({ ...alarmRepository.update(), onError });
   const { error, isPending } = rule ? update : create;
+  // An alarm being changed says which device it is on, even if the list of devices doesn't have it yet.
+  const canSave = Boolean((rule || device) && detector);
 
   function startOver() {
     setTypedDuration(undefined);
@@ -118,7 +117,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!device || !detector) {
+    if (!canSave || !detector) {
       return;
     }
     const form = new FormData(event.currentTarget);
@@ -157,13 +156,18 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
       ...(newLimits ? { valid_min: min, valid_max: max } : {}),
       ...(timed && !(rule && duration === rule.duration_seconds) ? { duration_seconds: duration } : {}),
     };
+    // Passed here, it is skipped once this dialog is gone, so it can't close one opened since.
+    const onSaved = { onSuccess: onClose };
     if (rule) {
-      update.mutate({ deviceUuid, ruleId: rule.id, data });
+      update.mutate({ deviceUuid, ruleId: rule.id, data }, onSaved);
     } else {
-      create.mutate({
-        deviceUuid,
-        data: { ...data, detector, ...(watched === WHOLE_DEVICE ? {} : { channel: watched }) },
-      });
+      create.mutate(
+        {
+          deviceUuid,
+          data: { ...data, detector, ...(watched === WHOLE_DEVICE ? {} : { channel: watched }) },
+        },
+        onSaved,
+      );
     }
   }
 
@@ -401,7 +405,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
           <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.alarm.ruleDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="xs" disabled={!device || !detector || isPending}>
+          <Button type="submit" size="xs" disabled={!canSave || isPending}>
             {isPending
               ? formatMessage({ id: "feature.alarm.ruleDialog.saving", defaultMessage: "Saving" })
               : rule

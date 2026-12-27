@@ -35,6 +35,7 @@ import { SeverityLabel } from "@/features/alarm/ui/severity-label";
 import { useAlarmFilterSpecs } from "@/features/alarm/use-alarm-filter-specs";
 import type { AlarmFilterRow } from "@/features/alarm/use-alarm-filter-specs";
 import { useRuleCondition } from "@/features/alarm/use-rule-condition";
+import { useSeverityName } from "@/features/alarm/use-severity-name";
 import { useToggleAlarm } from "@/features/alarm/use-toggle-alarm";
 import { deviceTitle } from "@/features/device/model";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
@@ -54,6 +55,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
   const { formatMessage } = useIntl();
   const measurementName = useMeasurementName();
   const ruleCondition = useRuleCondition();
+  const severityName = useSeverityName();
   const [dialog, setDialog] = useState<{ kind: "edit" | "delete"; row: ConfiguredRow } | null>(null);
   const { toggle, isPending: isToggling, error: toggleError } = useToggleAlarm();
 
@@ -72,8 +74,8 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
         }))
       : undefined;
   const filters = useSmartFilters<AlarmFilterRow>({ specs: useAlarmFilterSpecs() });
-  const describe = ({ deviceName, channelName, condition }: ConfiguredRow) =>
-    [deviceName, channelName, condition].join(", ");
+  const describe = ({ rule, deviceName, channelName, condition }: ConfiguredRow) =>
+    [deviceName, channelName, rule.name, condition, severityName(rule.severity)].filter(Boolean).join(", ");
 
   const columns = [
     col.accessor("deviceName", {

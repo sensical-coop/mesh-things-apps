@@ -6,12 +6,12 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { alarmRepository } from "@/features/alarm/repository";
 import { withReason } from "@/lib/api-errors";
 
-/** `label` names the alarm: its device, channel and condition. */
+/** `label` names the alarm: its device, channel, name, condition and severity. */
 export type DeleteAlarmDialogProps = { rule: AlarmRule; label: string; onClose: () => void };
 
 export function DeleteAlarmDialog({ rule, label, onClose }: DeleteAlarmDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const remove = useMutation({ ...alarmRepository.remove(), onSuccess: onClose });
+  const remove = useMutation(alarmRepository.remove());
   const title = formatMessage({ id: "feature.alarm.deleteDialog.title", defaultMessage: "Delete alarm" });
 
   return (
@@ -39,7 +39,7 @@ export function DeleteAlarmDialog({ rule, label, onClose }: DeleteAlarmDialogPro
             )
           : null
       }
-      onConfirm={() => remove.mutate({ deviceUuid: rule.device_uuid, ruleId: rule.id })}
+      onConfirm={() => remove.mutate({ deviceUuid: rule.device_uuid, ruleId: rule.id }, { onSuccess: onClose })}
       onClose={onClose}
     />
   );
