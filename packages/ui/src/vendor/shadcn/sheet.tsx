@@ -12,13 +12,14 @@ function SheetContent({ className, children, ...props }: SheetPrimitive.Popup.Pr
     <SheetPrimitive.Portal>
       <SheetPrimitive.Backdrop
         data-slot="sheet-overlay"
-        className="fixed inset-0 z-overlay bg-black/30 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0"
+        className="fixed inset-0 z-overlay bg-black/30 transition-opacity duration-280 ease-(--oa-spring) data-ending-style:opacity-0 data-ending-style:duration-200 data-ending-style:ease-in-out data-starting-style:opacity-0 motion-reduce:duration-150 motion-reduce:data-ending-style:duration-100"
       />
       <SheetPrimitive.Popup
         data-slot="sheet-content"
         className={cn(
           "rs-safe fixed inset-y-0 inset-s-0 z-modal flex h-svh w-72 max-w-[85vw] flex-col outline-hidden [--rs-pad:--spacing(3)]",
-          "transition-transform duration-300 ease-morph data-ending-style:-translate-x-full data-starting-style:-translate-x-full motion-reduce:transition-none",
+          "transition-transform duration-280 ease-(--oa-spring) data-ending-style:-translate-x-full data-ending-style:duration-200 data-ending-style:ease-in-out data-starting-style:-translate-x-full",
+          "motion-reduce:transition-opacity motion-reduce:duration-150 motion-reduce:data-ending-style:translate-x-0 motion-reduce:data-ending-style:opacity-0 motion-reduce:data-ending-style:duration-100 motion-reduce:data-starting-style:translate-x-0 motion-reduce:data-starting-style:opacity-0",
           className
         )}
         {...props}
