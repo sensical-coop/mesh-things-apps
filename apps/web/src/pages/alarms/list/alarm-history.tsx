@@ -17,6 +17,7 @@ import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SmartFilterToolbar } from "@/components/smart-filter-toolbar";
+import { StateLabel } from "@/components/state-label";
 import { StatsSection } from "@/components/stats-section";
 import { alarmDetail, eventsRange } from "@/features/alarm/model";
 import type { DaySpan } from "@/features/alarm/model";
@@ -29,6 +30,7 @@ import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { useSmartFilters } from "@/hooks/use-smart-filters";
 import { formatDays, formatWhenZoned } from "@/lib/format";
+import { channelIcon } from "@/lib/measurement";
 import { routes } from "@/router";
 
 type EventRow = AlarmFilterRow & { id: string; alarm: Alarm; unit: string };
@@ -147,13 +149,28 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
     }),
     col.accessor("channelName", {
       header: formatMessage({ id: "page.alarms.list.columns.channel", defaultMessage: "Channel" }),
+      size: 220,
       meta: { icon: RiPulseLine },
+      cell: ({ row: { original } }) => (
+        <StateLabel
+          icon={original.alarm.channel ? channelIcon(original.alarm.channel) : RiCpuLine}
+          title={original.channelName}
+        >
+          {original.channelName}
+        </StateLabel>
+      ),
     }),
     col.accessor((row) => detectorName(row.alarm.detector), {
       id: "detector",
       header: formatMessage({ id: "page.alarms.list.columns.detector", defaultMessage: "Detector" }),
-      size: 140,
+      size: 160,
       meta: { icon: RiAlarmWarningLine },
+      // Orange: readings are missing. Coral: they came, and are wrong.
+      cell: ({ row: { original }, getValue }) => (
+        <StateLabel tone={["absence", "completeness"].includes(original.alarm.detector) ? "warning" : "error"}>
+          {getValue()}
+        </StateLabel>
+      ),
     }),
     col.display({
       id: "detail",
