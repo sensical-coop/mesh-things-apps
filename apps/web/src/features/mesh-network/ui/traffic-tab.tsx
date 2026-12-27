@@ -20,6 +20,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
   return (
     <div className="flex flex-col gap-8">
       <StatsRangeBar
+        title={formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.meshes.detail.network.scope",
           defaultMessage:

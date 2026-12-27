@@ -18,12 +18,12 @@ import { renderApp } from "./render.tsx";
 import { API, server, record } from "./server.ts";
 
 // jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
   const part = () => null;
   const parts = { Grid: part, XAxis: part, YAxis: part, Tooltip: part, Legend: part, Area: part, ActiveDot: part };
   return { EChartsAreaChart: Object.assign(() => null, parts) };
 });
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
   const part = () => null;
   return { EChartsPieChart: Object.assign(() => null, { Tooltip: part, Pie: part }) };
 });
@@ -572,6 +572,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
   expect(screen.getByText("1.5×")).toBeTruthy();
   expect(await screen.findByText("Heard by 1 node")).toBeTruthy();
   expect(await screen.findByText("Good, with Roof gateway")).toBeTruthy();
+  expect(screen.getByText("No gateway heard this device directly in this range.")).toBeTruthy();
   expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
   // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
   expect(screen.queryByText("Furthest neighbour")).toBeNull();

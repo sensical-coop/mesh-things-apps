@@ -40,7 +40,7 @@ function proxyDocs(target: string): Plugin {
   };
 }
 
-// `pnpm dev:remote` (.env.remote: API_PROXY_TARGET + VITE_API_URL=/remote-api) runs against a deployed
+// `bun run dev:remote` (.env.remote: API_PROXY_TARGET + VITE_API_URL=/remote-api) runs against a deployed
 // API. The browser stays on one origin, so the API's SameSite=Lax cookies and CORS allowlist don't need
 // to know about localhost. A middleware like proxyDocs, since server.proxy runs after Nitro's SPA fallback.
 function proxyRemoteApi(): Plugin {
@@ -101,7 +101,7 @@ export default defineConfig({
   // ponytail: SPA + Nitro node_server, not TanStack Start. Start if we need SSR/server fns.
   // The dev compose overlay runs the docs server in another container.
   plugins: [
-    proxyDocs(process.env.DOCS_DEV_URL ?? "http://127.0.0.1:5175"),
+    proxyDocs(process.env.DOCS_DEV_URL ?? "http://localhost:5175"),
     proxyRemoteApi(),
     nitro(),
     react(),

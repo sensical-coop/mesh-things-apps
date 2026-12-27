@@ -9,7 +9,14 @@ import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
 import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
-import { activitySilences, CHANNEL_UTILIZATION, fillHops, fillSignalBuckets, silentHours } from "../model";
+import {
+  activitySilences,
+  CHANNEL_UTILIZATION,
+  fillHops,
+  fillSignalBuckets,
+  silentHours,
+  statsTimeRange,
+} from "../model";
 import { useMeshStatFigures } from "../use-mesh-stat-figures";
 import { useSilenceNote } from "../use-silence-note";
 import { BusiestNodesPanel } from "./busiest-nodes-panel";
@@ -183,6 +190,7 @@ export function NetworkFigures({
           >
             <SeriesPlot
               points={stats.activity.nodes}
+              timeRange={statsTimeRange(stats)}
               seriesLabel={formatMessage({
                 id: "page.meshes.detail.network.activityChart",
                 defaultMessage: "Active nodes",
@@ -207,6 +215,7 @@ export function NetworkFigures({
             >
               <SeriesPlot
                 points={utilization.points}
+                timeRange={statsTimeRange(stats)}
                 seriesLabel={formatMessage({
                   id: "page.meshes.detail.network.utilizationChart",
                   defaultMessage: "Channel utilization (%)",

@@ -20,12 +20,14 @@ import { deviceNeighbours, expectedPerHour, longestLink, snrGrade } from "../mod
 import { useDeviceLinksQuery, useDeviceTrafficQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
 import { useRadioFormat } from "../use-radio-format";
+import { useSnrLimit } from "../use-snr-limit";
 import { useStatsRange } from "../use-stats-range";
 
 export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
   const radio = useRadioFormat();
+  const limit = useSnrLimit(device);
   const [range] = useStatsRange();
   // Same queries as the frames below, so React Query serves them once.
   const traffic = useDeviceTrafficQuery(device, range);
@@ -148,7 +150,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
                   id: "page.devices.detail.network.kpi.bestHint",
                   defaultMessage: "{grade, select, good {Good} fair {Fair} other {Weak}}, with {node}",
                 },
-                { grade: snrGrade(bestSnr), node: nodeName(strongest.node) },
+                { grade: snrGrade(bestSnr, limit), node: nodeName(strongest.node) },
               )
             : undefined
         }

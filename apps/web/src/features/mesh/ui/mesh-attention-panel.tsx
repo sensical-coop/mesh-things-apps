@@ -32,6 +32,7 @@ export function MeshAttentionPanel({ attention, onShow }: MeshAttentionPanelProp
         return (
           // No alert role: these are there when the page opens, and would all be read out at once.
           // A lone one, or the last of an odd number, takes the whole row.
+          // oxlint-disable-next-line jsx-a11y/aria-role -- `undefined` drops the role.
           <Alert key={kind} role={undefined} variant={variant} className="@3xl/page:last:odd:col-span-2">
             <Icon aria-hidden="true" />
             <AlertTitle>

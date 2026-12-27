@@ -141,6 +141,11 @@ import * as zod from 'zod';
 
 import { apiFetch } from '../api-runtime.ts';
 import type { ErrorType } from '../api-runtime.ts';
+type AwaitedInput<T> = PromiseLike<T> | T;
+
+      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
+
+
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 

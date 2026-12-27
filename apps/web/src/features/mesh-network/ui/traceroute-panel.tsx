@@ -16,6 +16,7 @@ export function TraceroutePanel({
   onSelect,
   route,
   nodeName,
+  snrLimit,
 }: {
   traceroutes: UseQueryResult<Array<Traceroute>, ErrorType<unknown>>;
   limit: number;
@@ -24,6 +25,7 @@ export function TraceroutePanel({
   onSelect: (id: number) => void;
   route: { shown: number; total: number } | null;
   nodeName: (node: number) => string;
+  snrLimit: number;
 }): ReactElement {
   const { formatMessage } = useIntl();
   if (traceroutes.isPending) {
@@ -52,7 +54,13 @@ export function TraceroutePanel({
           )}
         </p>
       ) : null}
-      <TracerouteList traceroutes={traceroutes.data} selected={selected} onSelect={onSelect} nodeName={nodeName} />
+      <TracerouteList
+        traceroutes={traceroutes.data}
+        selected={selected}
+        onSelect={onSelect}
+        nodeName={nodeName}
+        snrLimit={snrLimit}
+      />
       {traceroutes.data.length >= limit ? (
         <Button type="button" size="xs" variant="secondary" className="self-start" onClick={onMore}>
           {formatMessage({ id: "page.meshes.detail.network.traceroutes.more", defaultMessage: "Show older" })}

@@ -1,10 +1,10 @@
 # Instrucciones para agentes
 
-pnpm + Turborepo. Las convenciones las hacen cumplir lint y tests: si fallan, el mensaje dice la regla.
+Bun + Turborepo: los scripts van con `bun run`, porque `bun test` y `bun build` son órdenes propias de Bun. Las convenciones las hacen cumplir lint y tests: si fallan, el mensaje dice la regla.
 
-Hecho = verde: `pnpm lint && pnpm typecheck && pnpm test && pnpm --filter web check-messages`.
+Hecho = verde: `bun run lint && bun run typecheck && bun run test && bun run --filter web check-messages`.
 
-`pnpm dev:remote` usa la API de staging: no crees, cambies ni borres datos sin aprobación.
+`bun run dev:remote` usa la API de staging: no crees, cambies ni borres datos sin aprobación.
 
 Una rama nueva por pull request, creada desde `develop` y abierta contra `develop` (`git switch -c <rama> origin/develop`); nunca un worktree. `main` solo recibe la pull request de release desde `develop`.
 

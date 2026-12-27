@@ -11,17 +11,16 @@
   "scripts": {
     "openapi:generate": "orval",
     "openapi:sync": "node --experimental-strip-types scripts/sync-openapi.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
-    "@tanstack/react-query": "^5.108.9",
-    "zod": "^4.6.6"
+    "@tanstack/react-query": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
-    "@types/node": "^22.15.21",
-    "orval": "8.54.0",
-    "typescript": "^7.1.2"
+    "@types/node": "catalog:",
+    "orval": "8.54.0"
   },
   "peerDependencies": {
     "react": "^19.0.0"

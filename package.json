@@ -2,23 +2,53 @@
   "name": "meshtastic-things-apps",
   "version": "0.0.0",
   "private": true,
+  "workspaces": {
+    "packages": [
+      "apps/*",
+      "packages/*"
+    ],
+    "catalog": {
+      "@fontsource-variable/inter-tight": "^5.3.1",
+      "@fontsource/geist-mono": "^5.3.1",
+      "@remixicon/react": "^4.9.0",
+      "@tailwindcss/vite": "^4.3.5",
+      "@tanstack/react-query": "^5.108.9",
+      "@tanstack/react-router": "1.171.0",
+      "@tanstack/react-table": "^9.3.3",
+      "@types/geojson": "^7946.0.16",
+      "@types/node": "^26.6.12",
+      "@types/react": "^19.3.4",
+      "@types/react-dom": "^19.1.5",
+      "@vitejs/plugin-react": "^6.3.0",
+      "bun-types": "^1.5.0",
+      "cobe": "^2.2.1",
+      "nitro": "3.0.260903-beta",
+      "react": "^19.3.1",
+      "react-day-picker": "^10.0.3",
+      "react-dom": "^19.3.1",
+      "react-intl": "^12.2.2",
+      "tailwindcss": "^4.3.5",
+      "vite": "^8.4.5",
+      "zod": "^4.6.6"
+    }
+  },
   "scripts": {
     "build": "turbo run build",
     "dev": "turbo run dev --filter=web --filter=docs",
     "dev:remote": "turbo run dev:remote --filter=web --filter=docs",
     "doctor": "react-doctor --yes --no-score --scope changed --base origin/main",
-    "fmt": "oxfmt",
-    "fmt:check": "oxfmt --check",
-    "lint": "pnpm lint:css && pnpm fmt:check && pnpm lint:ts && pnpm lint:dead",
+    "fmt": "bun fmt",
+    "fmt:check": "bun fmt --check --no-script",
+    "lint": "bun run lint:css && bun run fmt:check && bun run lint:ts && bun run lint:dead",
     "lint:css": "stylelint \"apps/**/*.css\" \"packages/**/*.css\"",
     "lint:dead": "knip",
-    "lint:ts": "oxlint",
-    "openapi:generate": "pnpm --filter @mtt/contracts openapi:generate",
-    "openapi:sync": "pnpm --filter @mtt/contracts openapi:sync && pnpm --filter @mtt/contracts openapi:generate",
-    "prepare": "node scripts/install-git-hooks.mjs",
+    "lint:ts": "bun lint --no-script",
+    "openapi:generate": "bun run --filter @mtt/contracts openapi:generate",
+    "openapi:sync": "bun run --filter @mtt/contracts openapi:sync && bun run openapi:generate",
+    "prepare": "lefthook install || true",
     "shadcn": "node scripts/shadcn.mjs",
-    "test": "turbo run test && pnpm test:repo",
-    "test:repo": "node --test tests/*.test.mjs",
+    "test": "turbo run test && bun run test:repo",
+    "test:repo": "bun test ./tests",
     "typecheck": "turbo run typecheck"
   },
   "devDependencies": {
@@ -27,22 +57,28 @@
     "browserslist": "^4.30.0",
     "eslint-plugin-better-tailwindcss": "^4.12.0",
     "knip": "^6.57.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
-    "oxlint-plugin-eslint": "1.98.0",
+    "lefthook": "^2.3.3",
     "react-doctor": "^0.9.23",
     "stylelint": "^17.16.0",
     "stylelint-config-standard": "^40.0.0",
-    "tailwindcss": "^4.3.5",
-    "tsrs": "7.1.0",
-    "turbo": "^2.11.17",
-    "typescript": "^7.1.2"
+    "tailwindcss": "catalog:",
+    "turbo": "^2.11.17"
+  },
+  "overrides": {
+    "cross-spawn@<7.1.0": "^7.1.0",
+    "minimatch@<11.0.8": "^11.0.8",
+    "react-router@>=8.0.0 <8.5.1": "^8.5.1",
+    "source-map-js@<1.2.2": "1.2.2",
+    "zod": "^4.6.6"
   },
   "browserslist": [
     "baseline widely available"
   ],
   "engines": {
-    "node": ">=22.18"
+    "node": ">=26"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "bun@1.5.0",
+  "trustedDependencies": [
+    "esbuild"
+  ]
 }
