@@ -59,12 +59,6 @@ export function PlanRequestsPage(): ReactElement {
         meta: { icon: RiUserLine },
         cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
       }),
-      col.accessor("owner_email", {
-        header: formatMessage({ id: "page.planRequests.columns.email", defaultMessage: "Email" }),
-        size: 220,
-        meta: { icon: RiMailLine },
-        cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
-      }),
       col.accessor("plan_name", {
         header: formatMessage({ id: "page.planRequests.columns.plan", defaultMessage: "Plan" }),
         size: 120,
@@ -72,9 +66,22 @@ export function PlanRequestsPage(): ReactElement {
       }),
       col.accessor("months", {
         header: formatMessage({ id: "page.planRequests.columns.months", defaultMessage: "Months" }),
-        size: 100,
+        size: 115,
         meta: { icon: RiTimerLine, align: "end" },
         cell: (info) => <span className="tabular-nums">{info.getValue()}</span>,
+      }),
+      col.display({
+        id: "status",
+        header: formatMessage({ id: "page.planRequests.columns.status", defaultMessage: "Status" }),
+        size: 160,
+        meta: { icon: RiCheckboxCircleLine },
+        cell: ({ row }) => <PlanRequestStatusLabel request={row.original} />,
+      }),
+      col.accessor("created_at", {
+        header: formatMessage({ id: "page.planRequests.columns.requested", defaultMessage: "Requested" }),
+        size: 170,
+        meta: { icon: RiCalendarLine },
+        cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
       }),
       col.accessor("reason", {
         header: formatMessage({ id: "page.planRequests.columns.reason", defaultMessage: "Reason" }),
@@ -87,17 +94,11 @@ export function PlanRequestsPage(): ReactElement {
           </span>
         ),
       }),
-      col.accessor("created_at", {
-        header: formatMessage({ id: "page.planRequests.columns.requested", defaultMessage: "Requested" }),
-        size: 170,
-        meta: { icon: RiCalendarLine },
-        cell: (info) => <span className="text-text-secondary">{formatWhen(info.getValue())}</span>,
-      }),
-      col.display({
-        id: "status",
-        header: formatMessage({ id: "page.planRequests.columns.status", defaultMessage: "Status" }),
-        meta: { icon: RiCheckboxCircleLine },
-        cell: ({ row }) => <PlanRequestStatusLabel request={row.original} />,
+      col.accessor("owner_email", {
+        header: formatMessage({ id: "page.planRequests.columns.email", defaultMessage: "Email" }),
+        size: 220,
+        meta: { icon: RiMailLine },
+        cell: (info) => <span className="text-text-secondary">{info.getValue()}</span>,
       }),
       col.display({
         id: "actions",
