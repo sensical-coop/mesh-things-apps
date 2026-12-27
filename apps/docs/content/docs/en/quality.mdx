@@ -34,7 +34,7 @@ sequenceDiagram
 
 A duration goes from one minute to 30 days. For silence, allow several publish intervals: with fewer than one, the alarm would go off between two normal messages.
 
-Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, `source` (`stream` or `batch`), and the rule that raised them (`rule_id`). Each also carries its severity.
+Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, `source` (`stream` or `batch`), and the rule that raised them (`rule_id`). Each also carries its severity. Events stored before alarms had rules carry neither, so a query on `rule_id` or `severity` leaves them out.
 
 ## Email notifications
 

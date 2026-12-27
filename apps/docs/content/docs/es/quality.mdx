@@ -34,7 +34,7 @@ sequenceDiagram
 
 Una duración va de un minuto a 30 días. Para el silencio, deja varios intervalos de publicación: con menos de uno, la alarma saltaría entre dos mensajes normales.
 
-Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional, `source` (`stream` o `batch`) y la regla que los generó (`rule_id`). Cada uno lleva también su gravedad.
+Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional, `source` (`stream` o `batch`) y la regla que los generó (`rule_id`). Cada uno lleva también su gravedad. Los eventos almacenados antes de que las alarmas tuvieran reglas no llevan ninguna de las dos, así que una consulta por `rule_id` o `severity` los deja fuera.
 
 ## Avisos por correo
 

@@ -94,8 +94,13 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
   const siblings = rules.data?.filter((other) => (other.channel ?? WHOLE_DEVICE) === watched).length ?? 0;
 
   const timed = detector === "absence" || detector === "flat_value";
-  const startDuration = rule?.duration_seconds ?? suggestedDuration(detector ?? "", device);
-  const duration = typedDuration === undefined ? startDuration : typedDuration;
+  // Set once per selection: the field shows its first value, even if the device's settings change meanwhile.
+  const selection = `${deviceUuid}:${watched}:${detector}`;
+  const [start, setStart] = useState({ selection: "", seconds: 0 });
+  if (start.selection !== selection) {
+    setStart({ selection, seconds: rule?.duration_seconds ?? suggestedDuration(detector ?? "", device) });
+  }
+  const duration = typedDuration === undefined ? start.seconds : typedDuration;
 
   const saving = {
     onSuccess: onClose,
@@ -122,13 +127,15 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
       return typed === "" ? null : Number(typed);
     };
     const [min, max] = [limit("valid_min"), limit("valid_max")];
+    // Limits copied from the previous settings can be crossed, which must not stop a new name.
+    const newLimits = detector === "range" && !(rule && min === rule.valid_min && max === rule.valid_max);
     const errors: Record<string, string> = {};
-    if (detector === "range" && min === null && max === null) {
+    if (newLimits && min === null && max === null) {
       errors.valid_max = formatMessage({
         id: "feature.alarm.ruleDialog.limitRequired",
         defaultMessage: "Fill in at least one limit.",
       });
-    } else if (detector === "range" && min !== null && max !== null && min >= max) {
+    } else if (newLimits && min !== null && max !== null && min >= max) {
       errors.valid_max = formatMessage({
         id: "feature.alarm.ruleDialog.limitsCrossed",
         defaultMessage: "This must be higher than the other limit.",
@@ -147,7 +154,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
     const data = {
       name: String(form.get("name") ?? "").trim(),
       severity: form.get("severity") as AlarmRule["severity"],
-      ...(detector === "range" ? { valid_min: min, valid_max: max } : {}),
+      ...(newLimits ? { valid_min: min, valid_max: max } : {}),
       ...(timed && !(rule && duration === rule.duration_seconds) ? { duration_seconds: duration } : {}),
     };
     if (rule) {
@@ -220,6 +227,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                     id: "feature.alarm.newDialog.devicePlaceholder",
                     defaultMessage: "Choose a device",
                   })}
+                  disabled={isPending}
                 />
               </FormField>
               <FormField id="alarm-channel" label={watchLabel} error={fieldErrors.channel}>
@@ -245,7 +253,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                     id: "feature.alarm.newDialog.watchPlaceholder",
                     defaultMessage: "Choose a channel or the whole device",
                   })}
-                  disabled={!device || measurements.isLoading}
+                  disabled={!device || measurements.isLoading || isPending}
                 />
               </FormField>
               <LoadError query={measurements}>
@@ -289,6 +297,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                       setChannelDetector(next as Detector);
                       startOver();
                     }}
+                    disabled={isPending}
                   />
                 </FormField>
               ) : null}
@@ -322,10 +331,10 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
           {timed ? (
             <div className="flex flex-col gap-2">
               <DurationField
-                key={`${deviceUuid}:${watched}:${detector}`}
+                key={selection}
                 id="alarm-duration"
                 label={formatMessage({ id: "feature.alarm.ruleDialog.duration", defaultMessage: "For at least" })}
-                defaultSeconds={startDuration}
+                defaultSeconds={start.seconds}
                 error={fieldErrors.duration_seconds}
                 onChange={setTypedDuration}
               />

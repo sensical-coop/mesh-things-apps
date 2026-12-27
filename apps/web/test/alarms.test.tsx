@@ -238,10 +238,26 @@ test("editing an alarm's name leaves alone a duration its field can only show ro
   await waitFor(() => expect(saved).toEqual([{ name: "Radio down", severity: "warning" }]));
 });
 
+test("an alarm whose limits were copied crossed can still be renamed", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { valid_min: 60, valid_max: 40 });
+  serveAlarms({ rules: [rule] });
+  const saved = record("put", `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /Roof sensor/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit alarm" });
+  await user.type(within(dialog).getByRole("textbox", { name: "Name (optional)" }), "Roof");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
+
+  await waitFor(() => expect(saved).toEqual([{ name: "Roof", severity: "warning" }]));
+});
+
 /** Opens "New alarm" and picks what to watch. The mesh's only device comes chosen. */
 async function openNewAlarm(watched: string) {
   const user = userEvent.setup();
-  renderApp("/console/alarms");
+  const { client } = renderApp("/console/alarms");
   await screen.findByRole("row", { name: /Roof sensor/ });
   await user.click(screen.getByRole("button", { name: "New alarm" }));
   const dialog = await screen.findByRole("dialog", { name: "New alarm" });
@@ -249,7 +265,7 @@ async function openNewAlarm(watched: string) {
   await waitFor(() => expect(watch.hasAttribute("disabled")).toBe(false));
   await user.click(watch);
   await user.click(await screen.findByRole("option", { name: watched }));
-  return { user, dialog };
+  return { user, dialog, client };
 }
 
 const recordCreated = () =>
@@ -303,6 +319,46 @@ test("a new silence alarm suggests three missed messages, and warns of a wait sh
   await waitFor(() =>
     expect(created).toEqual([{ detector: "absence", name: "", severity: "warning", duration_seconds: 1800 }]),
   );
+});
+
+test("a new alarm waits the time shown, even if the device's settings change meanwhile", async () => {
+  const devices = [{ ...ROOF, publish_interval_seconds: 900 }];
+  serveAlarms({ devices });
+  const created = recordCreated();
+  const { user, dialog, client } = await openNewAlarm("The whole device, for silence");
+  const wait = await within(dialog).findByRole("textbox", { name: "For at least" });
+
+  // 45 minutes is too short for hourly messages, so the warning shows that the change arrived.
+  devices[0] = { ...ROOF, publish_interval_seconds: 3600 };
+  await client.refetchQueries({ type: "active" });
+  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  expect((wait as HTMLInputElement).value).toBe("45");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await waitFor(() => expect(created).toEqual([expect.objectContaining({ duration_seconds: 2700 })]));
+});
+
+test("what a new alarm watches can't change while it is being saved", async () => {
+  serveAlarms();
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  server.use(
+    http.post(`${API}/devices/${ROOF.uuid}/alarm-rules`, async () => {
+      await answered;
+      return HttpResponse.json(alarmRule(ROOF.uuid, TEMPERATURE), { status: 201 });
+    }),
+  );
+  const { user, dialog } = await openNewAlarm("Temperature");
+  await user.type(await within(dialog).findByRole("textbox", { name: "Above (°C)" }), "50");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+
+  await within(dialog).findByRole("button", { name: "Saving" });
+  for (const name of ["Device", "What to watch", "Alert when"]) {
+    expect(within(dialog).getByRole("combobox", { name }).hasAttribute("disabled")).toBe(true);
+  }
+  answer();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 });
 
 test("a channel that already has alarms says how many, and what the API refuses is shown", async () => {
