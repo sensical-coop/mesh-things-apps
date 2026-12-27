@@ -18,8 +18,8 @@ export type ChannelActionsMenuProps = {
 };
 
 /**
- * A card's settings: the channel's alarms, and the archive of the whole device. For
- * those who may archive; everyone else gets the alarm bell alone.
+ * A card's settings: the channel's alarms, unless the device is blocked, and the archive of the
+ * whole device. For those who may archive; everyone else gets the alarm bell alone.
  */
 export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMenuProps): ReactElement {
   const { formatMessage } = useIntl();
@@ -27,10 +27,12 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
   return (
     <>
       <RowMenu name={label}>
-        <DropdownMenuItem onClick={() => setDialog("alarms")}>
-          <RiBellLine aria-hidden />
-          {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
-        </DropdownMenuItem>
+        {device.is_allowed ? (
+          <DropdownMenuItem onClick={() => setDialog("alarms")}>
+            <RiBellLine aria-hidden />
+            {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
+          </DropdownMenuItem>
+        ) : null}
         <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setDialog("archive")} />
       </RowMenu>
       <DialogPresence>

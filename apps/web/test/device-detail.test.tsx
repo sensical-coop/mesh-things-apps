@@ -334,6 +334,16 @@ test("a channel's alarm is made from its device, already chosen with the channel
     ]);
 });
 
+test("a blocked device offers no alarm on its channels", async () => {
+  serve(device({ is_allowed: false }));
+  const user = userEvent.setup();
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  await user.click(await screen.findByRole("tab", { name: "Processing" }));
+
+  expect(await screen.findByRole("button", { name: "View chart" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Alarms for/ })).toBeNull();
+});
+
 test("settings warn when the device would publish less often than a silence alarm waits", async () => {
   serve(device());
   server.use(

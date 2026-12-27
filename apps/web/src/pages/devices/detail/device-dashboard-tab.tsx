@@ -96,7 +96,7 @@ export function DeviceDashboardTab({
                       action={
                         canArchive && device ? (
                           <ChannelActionsMenu device={device} channel={channel} label={label} />
-                        ) : canEdit && device ? (
+                        ) : canEdit && device?.is_allowed ? (
                           <AlarmBellButton device={device} channel={channel} label={label} />
                         ) : undefined
                       }

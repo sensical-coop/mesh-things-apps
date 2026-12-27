@@ -35,6 +35,7 @@ import { SeverityLabel } from "@/features/alarm/ui/severity-label";
 import { useAlarmFilterSpecs } from "@/features/alarm/use-alarm-filter-specs";
 import type { AlarmFilterRow } from "@/features/alarm/use-alarm-filter-specs";
 import { deviceTitle } from "@/features/device/model";
+import { useReadingsCatalogQuery } from "@/features/readings/queries";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
@@ -64,6 +65,8 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
   const [span, setSpan] = useState<DaySpan | null>(null);
   const [repeats, setRepeats] = useState<(typeof REPEATS)[number]>("all");
 
+  // Not the rules: they no longer have a channel whose alarms were all deleted.
+  const catalog = useReadingsCatalogQuery();
   const days = useAlarmDaysQuery(meshId);
   const range = eventsRange(span, days.data?.listed_since ?? "");
   const events = useAlarmEventsQuery(meshId, range, { newOnly: repeats === "new" });
@@ -72,7 +75,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
 
   const rows = useMemo<Array<EventRow>>(() => {
     const names = new Map(devices?.map((device) => [device.uuid, deviceTitle(device)]));
-    const types = new Map(rules?.map(({ channel, measurement_type: type }) => [channel, type]));
+    const types = new Map(catalog.data?.map((type) => [type.channel, type]));
     const ruleNames = new Map(rules?.map(({ id, name }) => [id, name]));
     return (events.data?.pages ?? [])
       .flatMap((page) => page.alarms)
@@ -92,7 +95,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
           unit: formatUnit(type?.native_unit),
         };
       });
-  }, [events.data, devices, rules, measurementName, formatMessage]);
+  }, [events.data, devices, rules, catalog.data, measurementName, formatMessage]);
   const filters = useSmartFilters<AlarmFilterRow>({ specs: useAlarmFilterSpecs() });
   const shown = rows.filter(filters.matches);
   const dash = (

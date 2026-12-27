@@ -149,7 +149,7 @@ export function TelemetryVariantFrame({
         </button>
       ),
     }),
-    ...(canEdit && device
+    ...(canEdit && device?.is_allowed
       ? [
           col.display({
             id: "alarms",

@@ -48,6 +48,7 @@ function serveAlarms({
     http.get(`${API}/devices/:uuid/measurements`, () => HttpResponse.json([measurement(TEMPERATURE)])),
     http.get(`${API}/devices/:uuid/telemetry-variants`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${ROOF.uuid}`, () => HttpResponse.json(ROOF)),
+    http.get(`${API}/measurements`, () => HttpResponse.json([measurement(TEMPERATURE).measurement_type])),
     http.get(`${API}/detectors`, () =>
       HttpResponse.json([
         { name: "range", scope: "measurement", requires: [], description: "Outside its limits." },
@@ -76,7 +77,6 @@ function serveAlarms({
 
 test("the alarms of a mesh are listed by device and channel, a node without registration by its id", async () => {
   serveAlarms({
-    rules: [alarmRule(ROOF.uuid, TEMPERATURE, { valid_max: 60 })],
     answer: () => ({
       alarms: [
         alarm(),
@@ -89,7 +89,8 @@ test("the alarms of a mesh are listed by device and channel, a node without regi
 
   const row = await screen.findByRole("row", { name: /Roof sensor/ });
   expect(within(row).getByText("Temperature")).toBeTruthy();
-  expect(within(row).getByText("Read 61.5 °C")).toBeTruthy();
+  // The channel has no alarm left, so its unit cannot come from one.
+  expect(await within(row).findByText("Read 61.5 °C")).toBeTruthy();
   const unregistered = screen.getByRole("row", { name: /!a1b2c3d4/ });
   expect(within(unregistered).getByText("Whole device")).toBeTruthy();
   expect(within(unregistered).getByText(/^Silent for/)).toBeTruthy();
