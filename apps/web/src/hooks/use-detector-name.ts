@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { defineMessages, useIntl } from "react-intl";
 import { humanize } from "@/lib/format";
 
@@ -11,5 +12,8 @@ const NAMES = defineMessages({
 
 export function useDetectorName(): (name: string) => string {
   const { formatMessage } = useIntl();
-  return (name) => (Object.hasOwn(NAMES, name) ? formatMessage(NAMES[name as keyof typeof NAMES]) : humanize(name));
+  return useCallback(
+    (name) => (Object.hasOwn(NAMES, name) ? formatMessage(NAMES[name as keyof typeof NAMES]) : humanize(name)),
+    [formatMessage],
+  );
 }

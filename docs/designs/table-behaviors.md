@@ -41,7 +41,7 @@ Terms used below:
 - Bulk delete, and archive from the selection bar. Deletions cannot be undone. The mesh-wide archive switch (`mesh-archive-dialog.tsx`) stays as it is.
 - Copying a cell with a shortcut, and fitting a column to its content.
 - A bulk endpoint in the backend.
-- Tables that do not use `DataTable`: archive files, exports, device alarms, the DPA page, and the docs site.
+- Tables that do not use `DataTable`: archive files, exports, the DPA page, and the docs site.
 - Selection, resizing and cell navigation in the card layout.
 
 ## Critical User Journeys (CUJs)

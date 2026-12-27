@@ -3,6 +3,7 @@ import type {
   DeviceRead,
   Export,
   Mesh,
+  MeshDetector,
   MeshStatsResponse,
   OperatorRequestAdmin,
   OwnerRead,
@@ -187,5 +188,41 @@ export function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
     last_error: "",
     completed_at: null,
     ...overrides,
+  };
+}
+
+/** A channel of `deviceUuid` with `detectors` on. */
+export function meshDetector(
+  deviceUuid: string,
+  channel: string,
+  detectors: Array<string>,
+  type: Partial<MeshDetector["measurement_type"]> = {},
+): MeshDetector {
+  return {
+    device_uuid: deviceUuid,
+    id: crypto.randomUUID(),
+    telemetry_variant_id: "60000000-0000-4000-8000-000000000001",
+    measurement_type: {
+      id: crypto.randomUUID(),
+      payload_kind: "environment",
+      field_name: channel.slice(channel.indexOf(".") + 1),
+      channel,
+      origin: "measured",
+      display_name: null,
+      description: null,
+      native_unit: "°C",
+      quantity_kind: "physical_property",
+      vocabulary_uri: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+      ...type,
+    },
+    produced_by: null,
+    enabled_detectors: detectors,
+    effective_detectors: detectors,
+    valid_min: null,
+    valid_max: null,
+    first_seen: "2026-01-01T00:00:00Z",
+    last_seen: "2026-01-01T00:00:00Z",
   };
 }

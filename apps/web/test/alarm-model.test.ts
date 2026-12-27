@@ -1,56 +1,56 @@
 import assert from "node:assert/strict";
+import { heatLevels } from "@mtt/ui/vendor/beui/heat-calendar";
 import { test } from "vitest";
-import { alarmVariantGroups } from "../src/features/alarm/model.ts";
-import type { AlarmMeasurement } from "../src/features/alarm/model.ts";
+import { alarmDetail, configuredAlarms, eventsRange } from "../src/features/alarm/model.ts";
+import { device, meshDetector } from "./fixtures-data.ts";
+import { uuidOf } from "./fixtures.ts";
 
-function measurement(
-  id: string,
-  variantId: string,
-  channel: string,
-  origin = "measured",
-  detectors: Array<string> = [],
-): AlarmMeasurement {
-  return {
-    id,
-    telemetry_variant_id: variantId,
-    measurement_type: { channel, origin, display_name: null },
-    effective_detectors: detectors,
-  };
-}
-
-test("channels group under their variant, named from the catalog, in API order", () => {
-  const groups = alarmVariantGroups(
-    [
-      measurement("m1", "env", "environment_metrics.temperature", "measured", ["range"]),
-      measurement("m2", "dev", "device_metrics.battery_level"),
-      measurement("m3", "env", "environment_metrics.humidity"),
-    ],
-    [
-      { id: "env", name: "Environment", payload_kind: "telemetry:environment_metrics" },
-      { id: "dev", name: null, payload_kind: "telemetry:device_metrics" },
-    ],
-    (channel) => channel,
-  );
-  assert.deepEqual(
-    groups.map((group) => [group.title, group.channels.map((channel) => channel.channel)]),
-    [
-      ["Environment", ["environment_metrics.temperature", "environment_metrics.humidity"]],
-      ["telemetry:device_metrics", ["device_metrics.battery_level"]],
-    ],
-  );
-  assert.deepEqual(groups[0]?.channels[0]?.detectors, ["range"]);
+test("the days picked are asked for whole, and only those whose alarms are still kept", () => {
+  assert.deepEqual(eventsRange(null, "2026-05-01"), { start: "-30d" });
+  assert.deepEqual(eventsRange({ start: "2026-05-30", stop: "2026-05-31" }, "2026-05-01"), {
+    start: "2026-05-30T00:00:00Z",
+    stop: "2026-06-01T00:00:00Z",
+  });
+  assert.deepEqual(eventsRange({ start: "2026-04-01", stop: "2026-05-01" }, "2026-05-01"), {
+    start: "2026-05-01T00:00:00Z",
+    stop: "2026-05-02T00:00:00Z",
+  });
+  assert.equal(eventsRange({ start: "2026-04-01", stop: "2026-04-30" }, "2026-05-01"), null);
 });
 
-test("quality channels are left out, and a variant missing from the catalog has no title", () => {
-  const groups = alarmVariantGroups(
+test("an alarm's value reads as what its detector measures", () => {
+  assert.deepEqual(alarmDetail({ detector: "absence", value: 900 }), { kind: "silence", seconds: 900 });
+  assert.deepEqual(alarmDetail({ detector: "completeness", value: 0.4 }), { kind: "received", ratio: 0.4 });
+  assert.deepEqual(alarmDetail({ detector: "completeness", value: 7200 }), { kind: "gap", seconds: 7200 });
+  assert.deepEqual(alarmDetail({ detector: "range", value: 0 }), { kind: "reading", value: 0 });
+  assert.deepEqual(alarmDetail({ detector: "range", value: null }), { kind: "message" });
+  assert.deepEqual(alarmDetail({ detector: "drift", value: 3 }), { kind: "message" });
+});
+
+test("the alarms set are the watched channels and the devices watched for silence, not the quality channels", () => {
+  const roof = device({ uuid: uuidOf(2, 1), name: "Roof", absence_detection_enabled: true });
+  const cellar = device({ uuid: uuidOf(2, 2), name: "Cellar" });
+  const alarms = configuredAlarms(
     [
-      measurement("q", "quality", "quality.completeness_ratio", "computed"),
-      measurement("d", "derived", "derived.dew_point", "computed"),
+      meshDetector(roof.uuid, "environment.temperature", ["range"]),
+      meshDetector(cellar.uuid, "environment.humidity", ["flat_value"]),
+      meshDetector(cellar.uuid, "quality.completeness_ratio", ["range"], { origin: "computed" }),
     ],
-    [],
-    (channel) => channel,
+    [roof, cellar],
   );
-  assert.equal(groups.length, 1);
-  assert.equal(groups[0]?.title, undefined);
-  assert.equal(groups[0]?.channels[0]?.channel, "derived.dew_point");
+  assert.deepEqual(
+    alarms.map((alarm) => [alarm.device?.name, alarm.watched?.measurement_type.channel, alarm.detectors]),
+    [
+      ["Cellar", "environment.humidity", ["flat_value"]],
+      ["Roof", undefined, ["absence"]],
+      ["Roof", "environment.temperature", ["range"]],
+    ],
+  );
+});
+
+test("one terrible day leaves the others apart, and no day with alarms looks empty", () => {
+  const levelOf = heatLevels([1, 2, 3, 4000, 0]);
+  assert.deepEqual([0, 1, 2, 3, 4000].map(levelOf), [0, 1, 2, 3, 4]);
+  assert.equal(heatLevels([5])(5), 1);
+  assert.equal(heatLevels([])(0), 0);
 });
