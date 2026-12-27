@@ -44,6 +44,8 @@ import {
   LatestReadingsResponse,
   MeasurementTypeRead,
   Mesh,
+  MeshAlarmDaysResponse,
+  MeshDetector,
   MeshStatsResponse,
   MeshUptimeResponse,
   MetricsResponse,
@@ -4025,6 +4027,142 @@ export const useMeshesDestroy = <TError = ErrorType<unknown>,
       return useMutation(getMeshesDestroyMutationOptions(options), queryClient);
     }
 
+export const getMeshesDetectorsListUrl = (meshId: string,) => {
+
+
+
+
+  return `/meshes/${meshId}/detectors`
+}
+
+/**
+ * List the channels of a mesh that have a detector on, on any of its devices.
+ *
+ * These are the channels that can raise an alarm, whether the device chose
+ * its detectors or they come from the shared catalog default. Absence
+ * detection is set on the whole device, so it is on the mesh's devices
+ * instead. Rejected registrations are shown only to the mesh's owner.
+ */
+export const meshesDetectorsList = async (meshId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MeshDetector[]> => {
+
+  return apiFetch<MeshDetector[]>(getMeshesDetectorsListUrl(meshId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: zod.array(MeshDetector)
+  }
+);}
+
+
+
+
+
+export const getMeshesDetectorsListQueryKey = (meshId: string,) => {
+    const queryKey = [
+    `/meshes/${meshId}/detectors`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, ErrorType<unknown>>;
+    }
+
+
+export const getMeshesDetectorsListQueryOptions = <TData = Awaited<ReturnType<typeof meshesDetectorsList>>, TError = ErrorType<unknown>>(meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getMeshesDetectorsListQueryKey(meshId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof meshesDetectorsList>>> = ({ signal }) => meshesDetectorsList(meshId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> }
+}
+
+export type MeshesDetectorsListQueryResult = NonNullable<Awaited<ReturnType<typeof meshesDetectorsList>>>
+export type MeshesDetectorsListQueryError = ErrorType<unknown>
+
+
+/**
+ * List the channels of a mesh that have a detector on, on any of its devices.
+ *
+ * These are the channels that can raise an alarm, whether the device chose
+ * its detectors or they come from the shared catalog default. Absence
+ * detection is set on the whole device, so it is on the mesh's devices
+ * instead. Rejected registrations are shown only to the mesh's owner.
+ */
+export function useMeshesDetectorsList<TData = Awaited<ReturnType<typeof meshesDetectorsList>>, TError = ErrorType<unknown>>(
+ meshId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meshesDetectorsList>>,
+          TError,
+          Awaited<ReturnType<typeof meshesDetectorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> }
+/**
+ * List the channels of a mesh that have a detector on, on any of its devices.
+ *
+ * These are the channels that can raise an alarm, whether the device chose
+ * its detectors or they come from the shared catalog default. Absence
+ * detection is set on the whole device, so it is on the mesh's devices
+ * instead. Rejected registrations are shown only to the mesh's owner.
+ */
+export function useMeshesDetectorsList<TData = Awaited<ReturnType<typeof meshesDetectorsList>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof meshesDetectorsList>>,
+          TError,
+          Awaited<ReturnType<typeof meshesDetectorsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> }
+/**
+ * List the channels of a mesh that have a detector on, on any of its devices.
+ *
+ * These are the channels that can raise an alarm, whether the device chose
+ * its detectors or they come from the shared catalog default. Absence
+ * detection is set on the whole device, so it is on the mesh's devices
+ * instead. Rejected registrations are shown only to the mesh's owner.
+ */
+export function useMeshesDetectorsList<TData = Awaited<ReturnType<typeof meshesDetectorsList>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> }
+/**
+ * List the channels of a mesh that have a detector on, on any of its devices.
+ *
+ * These are the channels that can raise an alarm, whether the device chose
+ * its detectors or they come from the shared catalog default. Absence
+ * detection is set on the whole device, so it is on the mesh's devices
+ * instead. Rejected registrations are shown only to the mesh's owner.
+ */
+export function useMeshesDetectorsList<TData = Awaited<ReturnType<typeof meshesDetectorsList>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof meshesDetectorsList>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> } {
+
+  const queryOptions = getMeshesDetectorsListQueryOptions(meshId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof meshesDetectorsList>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getMeshesDevicesListUrl = (meshId: string,
     params?: MeshesDevicesListParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -5917,8 +6055,10 @@ export const getOwnersPlanUpdateUrl = (ownerId: string,) => {
  * schedules. Nothing the account already holds is removed if the new limits
  * are lower; only new meshes, devices, sources and sinks are refused. A
  * plan that keeps readings for less time schedules the older ones for
- * deletion after the grace period, while plans are enforced; one that
- * keeps them longer cancels any such deletion still pending.
+ * deletion after the grace period, while plans are enforced. A plan that
+ * keeps every reading cancels any such deletion still pending. One that
+ * only keeps them longer leaves its date, and deletes only what that plan
+ * does not keep by then.
  *
  * Args:
  *     plan: Code of the plan. Required.
@@ -5992,8 +6132,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
  * schedules. Nothing the account already holds is removed if the new limits
  * are lower; only new meshes, devices, sources and sinks are refused. A
  * plan that keeps readings for less time schedules the older ones for
- * deletion after the grace period, while plans are enforced; one that
- * keeps them longer cancels any such deletion still pending.
+ * deletion after the grace period, while plans are enforced. A plan that
+ * keeps every reading cancels any such deletion still pending. One that
+ * only keeps them longer leaves its date, and deletes only what that plan
+ * does not keep by then.
  *
  * Args:
  *     plan: Code of the plan. Required.
@@ -11826,6 +11968,157 @@ export function useReadingsMeshesAlarmsRetrieve<TData = Awaited<ReturnType<typeo
   const queryOptions = getReadingsMeshesAlarmsRetrieveQueryOptions(meshId,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsRetrieve>>, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getReadingsMeshesAlarmsDailyRetrieveUrl = (meshId: string,) => {
+
+
+
+
+  return `/readings/meshes/${meshId}/alarms/daily`
+}
+
+/**
+ * Return how many alarms were raised on a mesh on each of the last 371 days.
+ *
+ * Days are UTC and only those with an alarm are listed. An alarm raised again
+ * while its condition held counts each time, as in the mesh's alarms. From
+ * `listed_since` on, a day left out had no alarms. Before it only daily
+ * counts are kept, so a day left out had none or was never counted.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export const readingsMeshesAlarmsDailyRetrieve = async (meshId: string, options?: Parameters<typeof apiFetch>[1]): Promise<MeshAlarmDaysResponse> => {
+
+  return apiFetch<MeshAlarmDaysResponse>(getReadingsMeshesAlarmsDailyRetrieveUrl(meshId),
+  {
+    ...options,
+    method: 'GET'
+
+    ,
+    schema: MeshAlarmDaysResponse
+  }
+);}
+
+
+
+
+
+export const getReadingsMeshesAlarmsDailyRetrieveQueryKey = (meshId: string,) => {
+    const queryKey = [
+    `/readings/meshes/${meshId}/alarms/daily`
+    ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, ErrorType<unknown>>;
+    }
+
+
+export const getReadingsMeshesAlarmsDailyRetrieveQueryOptions = <TData = Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError = ErrorType<unknown>>(meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReadingsMeshesAlarmsDailyRetrieveQueryKey(meshId);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>> = ({ signal }) => readingsMeshesAlarmsDailyRetrieve(meshId, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: meshId !== null && meshId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> }
+}
+
+export type ReadingsMeshesAlarmsDailyRetrieveQueryResult = NonNullable<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>>
+export type ReadingsMeshesAlarmsDailyRetrieveQueryError = ErrorType<unknown>
+
+
+/**
+ * Return how many alarms were raised on a mesh on each of the last 371 days.
+ *
+ * Days are UTC and only those with an alarm are listed. An alarm raised again
+ * while its condition held counts each time, as in the mesh's alarms. From
+ * `listed_since` on, a day left out had no alarms. Before it only daily
+ * counts are kept, so a day left out had none or was never counted.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesAlarmsDailyRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> }
+/**
+ * Return how many alarms were raised on a mesh on each of the last 371 days.
+ *
+ * Days are UTC and only those with an alarm are listed. An alarm raised again
+ * while its condition held counts each time, as in the mesh's alarms. From
+ * `listed_since` on, a day left out had no alarms. Before it only daily
+ * counts are kept, so a day left out had none or was never counted.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesAlarmsDailyRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>,
+          TError,
+          Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> }
+/**
+ * Return how many alarms were raised on a mesh on each of the last 371 days.
+ *
+ * Days are UTC and only those with an alarm are listed. An alarm raised again
+ * while its condition held counts each time, as in the mesh's alarms. From
+ * `listed_since` on, a day left out had no alarms. Before it only daily
+ * counts are kept, so a day left out had none or was never counted.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesAlarmsDailyRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> }
+/**
+ * Return how many alarms were raised on a mesh on each of the last 371 days.
+ *
+ * Days are UTC and only those with an alarm are listed. An alarm raised again
+ * while its condition held counts each time, as in the mesh's alarms. From
+ * `listed_since` on, a day left out had no alarms. Before it only daily
+ * counts are kept, so a day left out had none or was never counted.
+ *
+ * Results are computed at most once a minute per mesh. A public mesh is
+ * readable without credentials.
+ */
+export function useReadingsMeshesAlarmsDailyRetrieve<TData = Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError = ErrorType<unknown>>(
+ meshId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> } {
+
+  const queryOptions = getReadingsMeshesAlarmsDailyRetrieveQueryOptions(meshId,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof readingsMeshesAlarmsDailyRetrieve>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

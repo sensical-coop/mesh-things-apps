@@ -827,6 +827,27 @@ export const MeshAirtime = zod.object({
 export type MeshAirtime = zod.input<typeof MeshAirtime>;
 export type MeshAirtimeOutput = zod.output<typeof MeshAirtime>;
 
+export const MeshAlarmDay = zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "alarms": zod.int().describe('Alarms raised that day, repeats included.')
+})
+
+export type MeshAlarmDay = zod.input<typeof MeshAlarmDay>;
+export type MeshAlarmDayOutput = zod.output<typeof MeshAlarmDay>;
+
+export const MeshAlarmDaysResponse = zod.object({
+  "mesh_id": zod.string(),
+  "generated_at": zod.iso.datetime({"offset":true}),
+  "listed_since": zod.iso.date().describe('First UTC day whose alarms can all still be listed one by one. Before it only the counts are kept.'),
+  "days": zod.array(zod.object({
+  "date": zod.iso.date().describe('UTC day.'),
+  "alarms": zod.int().describe('Alarms raised that day, repeats included.')
+})).describe('Days with at least one alarm, oldest first.')
+})
+
+export type MeshAlarmDaysResponse = zod.input<typeof MeshAlarmDaysResponse>;
+export type MeshAlarmDaysResponseOutput = zod.output<typeof MeshAlarmDaysResponse>;
+
 export const meshCreateChannelIdMax = 255;
 
 export const meshCreateLabelMax = 255;
@@ -856,6 +877,36 @@ export const MeshCreate = zod.object({
 
 export type MeshCreate = zod.input<typeof MeshCreate>;
 export type MeshCreateOutput = zod.output<typeof MeshCreate>;
+
+export const MeshDetector = zod.object({
+  "device_uuid": zod.uuid(),
+  "id": zod.uuid(),
+  "telemetry_variant_id": zod.uuid(),
+  "measurement_type": zod.object({
+  "id": zod.uuid(),
+  "payload_kind": zod.string(),
+  "field_name": zod.string(),
+  "channel": zod.string(),
+  "origin": zod.string(),
+  "display_name": zod.string().nullable(),
+  "description": zod.string().nullable(),
+  "native_unit": zod.string().nullable(),
+  "quantity_kind": zod.union([zod.enum(['physical_property', 'concentration', 'count', 'ratio', 'other']).describe('* `physical_property` - Physical property\n* `concentration` - Concentration\n* `count` - Count\n* `ratio` - Ratio/percent\n* `other` - Other'),zod.literal(null),zod.null()]),
+  "vocabulary_uri": zod.url().nullable(),
+  "created_at": zod.iso.datetime({"offset":true}),
+  "updated_at": zod.iso.datetime({"offset":true})
+}).describe('Freely readable by any verified owner.'),
+  "produced_by": zod.uuid().nullable().describe('The device postprocessing computing this channel, null for a channel the device reports.'),
+  "enabled_detectors": zod.unknown(),
+  "effective_detectors": zod.array(zod.string()),
+  "valid_min": zod.number().nullable(),
+  "valid_max": zod.number().nullable(),
+  "first_seen": zod.iso.datetime({"offset":true}),
+  "last_seen": zod.iso.datetime({"offset":true}).nullable()
+}).describe('GET /meshes/{id}/detectors - a channel with a detector on, and the device it is on')
+
+export type MeshDetector = zod.input<typeof MeshDetector>;
+export type MeshDetectorOutput = zod.output<typeof MeshDetector>;
 
 export const MeshGatewayPair = zod.object({
   "gateway_a": zod.int(),
