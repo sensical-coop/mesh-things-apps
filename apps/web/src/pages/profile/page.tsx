@@ -31,7 +31,7 @@ export function ProfilePage(): ReactElement | null {
   return (
     <>
       <ProfileHeading me={me} />
-      <div className="flex max-w-3xl flex-col gap-6">
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
         <Frame className="shadow-card">
           <FrameHeader>
             <FrameTitle>

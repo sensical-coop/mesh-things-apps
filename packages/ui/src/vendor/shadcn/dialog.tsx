@@ -3,6 +3,7 @@ import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button"
 import { RiCloseLine } from "@remixicon/react"
 import { cn } from "@mtt/ui/utils"
+import { moveDialog, type DialogMotion } from "@mtt/ui/utils/dialog-motion"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -27,14 +28,30 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-overlay bg-black/30",
-        "data-closed:animate-[oa-dialog-backdrop-out_0.15s_ease-out_both] data-open:animate-[oa-dialog-backdrop-in_0.15s_ease-out_both]",
-        className
-      )}
+      className={cn("fixed inset-0 isolate z-overlay bg-black/30", className)}
       {...props}
     />
   )
+}
+
+/** The popup's element. Its motion runs before the first paint, so it is never seen at rest first. */
+function DialogSurface({
+  open,
+  popup,
+  backdrop,
+  ...props
+}: React.ComponentProps<"div"> & {
+  open: boolean
+  popup: React.RefObject<HTMLDivElement | null>
+  backdrop: React.RefObject<HTMLDivElement | null>
+}) {
+  const motion = React.useRef<DialogMotion>(undefined)
+  React.useLayoutEffect(() => {
+    if (popup.current) {
+      motion.current = moveDialog(popup.current, backdrop.current, open, motion.current)
+    }
+  }, [open, popup, backdrop])
+  return <div {...props} />
 }
 
 function DialogContent({
@@ -47,17 +64,20 @@ function DialogContent({
   showCloseButton?: boolean
   closeLabel?: string
 }) {
+  const popup = React.useRef<HTMLDivElement>(null)
+  const backdrop = React.useRef<HTMLDivElement>(null)
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay ref={backdrop} />
       {/* --rs-kb: the on-screen keyboard's height on iOS, which dvh and `bottom: 0` ignore. */}
       <div className="rs-safe pointer-events-none fixed inset-x-0 top-0 bottom-(--rs-kb,0px) z-modal flex items-end justify-center [--rs-pad:--spacing(4)] sm:items-center">
         <DialogPrimitive.Popup
+          ref={popup}
+          render={(surface, { open }) => <DialogSurface {...surface} open={open} popup={popup} backdrop={backdrop} />}
           data-slot="dialog-content"
           className={cn(
             "oa-squircle pointer-events-auto relative grid max-h-[min(92dvh-var(--rs-kb,0px),54rem)] w-full max-w-md grid-cols-1 gap-4 overflow-y-auto border border-separator-border bg-background-primary-default p-5 text-text-primary shadow-dropdown outline-hidden",
             "focus-visible:ring-2 focus-visible:ring-border-focus-ring",
-            "data-closed:animate-[oa-dialog-out_0.28s_cubic-bezier(0.32,0.72,0.4,1)_both] data-open:animate-[oa-dialog-in_0.42s_cubic-bezier(0.22,1.15,0.32,1)_both]",
             className
           )}
           {...props}

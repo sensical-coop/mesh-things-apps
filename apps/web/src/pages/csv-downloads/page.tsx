@@ -20,6 +20,7 @@ import { useRequestExport } from "@/features/export/use-request-export";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
 import { useDevicesOfMeshes, useMeshesQuery } from "@/features/mesh/queries";
 import { pageHeadingClass } from "@/lib/page-heading";
+import { scrollToStart } from "@/lib/scroll";
 import { lastDays } from "@/lib/time";
 
 export function CsvDownloadsPage(): ReactElement {
@@ -55,7 +56,7 @@ export function CsvDownloadsPage(): ReactElement {
   function anotherInterval(row: Export) {
     requestedAgain.reset();
     change(anotherIntervalDraft(row));
-    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToStart(formRef.current);
     startRef.current?.focus({ preventScroll: true });
   }
 

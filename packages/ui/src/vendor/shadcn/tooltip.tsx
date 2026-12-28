@@ -52,7 +52,7 @@ function TooltipContent({
         <TooltipPrimitive.Popup
           data-slot="tooltip-content"
           className={cn(
-            "z-dropdown inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs text-background-full transition-[opacity,scale] duration-150 ease-out has-data-[slot=kbd]:pr-1.5 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:transition-none data-starting-style:scale-98 data-starting-style:opacity-0 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-dropdown **:data-[slot=kbd]:rounded-sm motion-reduce:data-starting-style:scale-100",
+            "z-dropdown inline-flex w-fit max-w-xs origin-(--transform-origin) items-center gap-1.5 rounded-md bg-ink px-3 py-1.5 text-xs text-background-full transition-[opacity,scale] duration-150 ease-out has-data-[slot=kbd]:pr-1.5 data-ending-style:scale-98 data-ending-style:opacity-0 data-ending-style:duration-100 data-instant:transition-none data-starting-style:scale-98 data-starting-style:opacity-0 **:data-[slot=kbd]:relative **:data-[slot=kbd]:isolate **:data-[slot=kbd]:z-dropdown **:data-[slot=kbd]:rounded-sm motion-reduce:data-ending-style:scale-100 motion-reduce:data-starting-style:scale-100",
             className
           )}
           {...props}

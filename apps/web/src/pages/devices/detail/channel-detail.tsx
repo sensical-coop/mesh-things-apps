@@ -10,6 +10,7 @@ import { limitsLabel } from "@/components/series/value-limits";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
 import { useReadingsSeriesQueries } from "@/features/readings/queries";
+import { useDialogPresence } from "@/hooks/use-dialog-presence";
 import { useFormatters } from "@/hooks/use-formatters";
 import { asNumber } from "@/lib/format";
 import { chartRangeQuery, chartTimeRange, zoomInRange, zoomOutRange } from "./chart-range";
@@ -24,7 +25,8 @@ import { DEFAULT_CHART_CONTROLS, useChartControls } from "./use-chart-controls";
 
 /**
  * A dashboard card opened in a dialog: the channel's chart large, with its own range, bucket and aggregate,
- * drag-to-zoom, and the min/max/mean of what it shows. Starts on the range the cards show; mounted per open.
+ * drag-to-zoom, and the min/max/mean of what it shows. Starts on the range the cards show; mounted per open, inside
+ * `DialogPresence`.
  */
 export function ChannelDetail({
   deviceUuid,
@@ -37,6 +39,7 @@ export function ChannelDetail({
 }): ReactElement {
   const { channel, payloadKind, label, unit, limits, icon: Icon, computed, reading } = view;
   const { formatMessage } = useIntl();
+  const { open, onExited } = useDialogPresence();
   const { formatValue, formatWhen } = useFormatters();
   const value = view.value ?? formatValue(null);
   const hint = reading ? formatWhen(reading.time) : undefined;
@@ -68,10 +71,15 @@ export function ChannelDetail({
 
   return (
     <Dialog
-      open
+      open={open}
       onOpenChange={(next) => {
         if (!next) {
           onClose();
+        }
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
+          onExited();
         }
       }}
     >
