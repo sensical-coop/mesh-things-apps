@@ -1,5 +1,4 @@
 import { PlanRequestCreate } from "@mtt/contracts";
-import type { PlanRequest } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
@@ -19,6 +18,7 @@ import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
 import { FormField } from "@/components/form/form-field";
+import { LoadError } from "@/components/load-error";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { canRequestPlan } from "@/features/auth/principal";
@@ -57,7 +57,7 @@ export function PlanPanel(): ReactElement | null {
   const mine = useMyPlanRequestQuery();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [chosen, setChosen] = useState<string>("");
-  const [starting, setStarting] = useState<PlanRequest | null>(null);
+  const [startingId, setStartingId] = useState<string | null>(null);
   const create = useMutation({
     ...planRepository.request(),
     onSuccess: () => setErrors({}),
@@ -65,7 +65,25 @@ export function PlanPanel(): ReactElement | null {
   });
 
   // A superuser is never limited, so there is no plan to show or ask for.
-  if (!me || !canRequest || !plan.data || !limited) {
+  if (!me || !canRequest) {
+    return null;
+  }
+  const title = <h2>{formatMessage({ id: "feature.plan.panel.title", defaultMessage: "Plan" })}</h2>;
+  if (!plan.data && plan.isError) {
+    return (
+      <Frame id="plan" className="scroll-mt-20 shadow-card">
+        <FrameHeader>
+          <FrameTitle>{title}</FrameTitle>
+        </FrameHeader>
+        <FramePanel>
+          <LoadError query={plan}>
+            {formatMessage({ id: "feature.plan.panel.planError", defaultMessage: "Your plan didn't load." })}
+          </LoadError>
+        </FramePanel>
+      </Frame>
+    );
+  }
+  if (!plan.data || !limited) {
     return null;
   }
 
@@ -95,6 +113,8 @@ export function PlanPanel(): ReactElement | null {
   const options = requestablePlans(plans.data ?? [], plan.data);
   const request = mine.data;
   const stage = request ? planRequestStage(request) : null;
+  // The API starts whichever approval is waiting, so the dialog closes once that is no longer the one it shows.
+  const starting = request && stage === PlanRequestStage.ReadyToStart && request.id === startingId ? request : null;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -117,9 +137,7 @@ export function PlanPanel(): ReactElement | null {
   return (
     <Frame id="plan" className="scroll-mt-20 shadow-card">
       <FrameHeader>
-        <FrameTitle>
-          <h2>{formatMessage({ id: "feature.plan.panel.title", defaultMessage: "Plan" })}</h2>
-        </FrameTitle>
+        <FrameTitle>{title}</FrameTitle>
         <FrameDescription>
           {plan.data.ends_at
             ? formatMessage(
@@ -215,7 +233,7 @@ export function PlanPanel(): ReactElement | null {
                     })}
                   </StatusCopy>
                   <div>
-                    <Button type="button" size="xs" onClick={() => setStarting(request)}>
+                    <Button type="button" size="xs" onClick={() => setStartingId(request.id)}>
                       {formatMessage({ id: "feature.plan.panel.start", defaultMessage: "Start" })}
                     </Button>
                   </div>
@@ -326,7 +344,7 @@ export function PlanPanel(): ReactElement | null {
         </div>
       </FramePanel>
       <DialogPresence>
-        {starting ? <StartPlanDialog request={starting} onClose={() => setStarting(null)} /> : null}
+        {starting ? <StartPlanDialog request={starting} onClose={() => setStartingId(null)} /> : null}
       </DialogPresence>
     </Frame>
   );

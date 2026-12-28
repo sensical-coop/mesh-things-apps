@@ -35,9 +35,11 @@ export function PlanBanner(): ReactElement | null {
   const active = !approved && plan?.granted && hasDeviceRoom(plan) ? plan : null;
   const notice = approved?.id ?? active?.granted_at;
   const shown = notice != null && notice !== dismissed;
-  const blocked = useDevicesPageQuery({ is_allowed: false, limit: 1 }, shown).data?.count;
+  const devices = useDevicesPageQuery({ is_allowed: false, limit: 1 }, shown);
+  const blocked = devices.data?.count ?? 0;
 
-  if (!shown || blocked === undefined || (active && blocked === 0)) {
+  // An approval is announced even when the devices did not load.
+  if (!shown || devices.isPending || (active && blocked === 0)) {
     return null;
   }
 

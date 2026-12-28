@@ -1973,6 +1973,7 @@
   "feature.plan.panel.error": "La solicitud no se ha enviado. Inténtalo de nuevo.",
   "feature.plan.panel.lastRequest": "{months,plural,one{Tu solicitud de {plan}, # mes, del {when}} other{Tu solicitud de {plan}, # meses, del {when}}}",
   "feature.plan.panel.loadError": "Tu solicitud no se ha cargado. Inténtalo de nuevo.",
+  "feature.plan.panel.planError": "Tu plan no se ha cargado.",
   "feature.plan.panel.meshes": "Mallas",
   "feature.plan.panel.months": "Meses",
   "feature.plan.panel.monthsHint": "De {min} a {max}. Cuentan desde que inicias el plan, no desde ahora.",

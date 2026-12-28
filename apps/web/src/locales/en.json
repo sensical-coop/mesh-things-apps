@@ -1973,6 +1973,7 @@
   "feature.plan.panel.error": "The request was not sent. Try again.",
   "feature.plan.panel.lastRequest": "{months,plural,one{Your request for {plan}, # month, from {when}} other{Your request for {plan}, # months, from {when}}}",
   "feature.plan.panel.loadError": "Your request didn't load. Try again.",
+  "feature.plan.panel.planError": "Your plan didn't load.",
   "feature.plan.panel.meshes": "Meshes",
   "feature.plan.panel.months": "Months",
   "feature.plan.panel.monthsHint": "From {min} to {max}. They count from when you start the plan, not from now.",
