@@ -1,46 +1,32 @@
-import { ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
-import { RouterButtonLink } from "@/components/router-button-link";
-import { LANDING_SECTIONS } from "@/lib/site";
+import { useIntl } from "react-intl";
 import { routes } from "@/router";
-import { LandingCobe } from "./cobe";
-import { LandingReveal } from "./reveal";
-import { richTextValues } from "./rich-text";
+import { PixelCanvas } from "./pixel-canvas";
+import { drawHeroBars } from "./pixels";
 
 export function LandingHero(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section className="relative -mt-14 flex min-h-dvh flex-col overflow-hidden sm:-mt-16">
-      <div className="relative z-10 mx-auto max-w-4xl px-4 pt-36 text-center sm:px-6 sm:pt-40">
-        <LandingReveal delayMs={80}>
-          <h1 className="text-display-3-medium text-balance text-text-primary sm:text-display-2-medium">
-            <FormattedMessage
-              id="page.home.hero.title"
-              defaultMessage="The world's first <accent>storage and data solution for Meshtastic sensors</accent>"
-              values={richTextValues}
-            />
-          </h1>
-        </LandingReveal>
-        <LandingReveal delayMs={160}>
-          <p className="mx-auto mt-5 max-w-2xl text-title-3-regular text-pretty text-text-secondary sm:text-title-1-regular">
-            <FormattedMessage
-              id="page.home.hero.subtitle"
-              defaultMessage="Collect sensor data with <highlight>Meshtastic based sensor networks.</highlight> Deploy locally or on the cloud."
-              values={richTextValues}
-            />
+    <section className="landing-hero relative -mt-18 overflow-hidden pt-18">
+      <PixelCanvas draw={drawHeroBars} animated className="absolute inset-0 size-full" />
+      <div className="landing-hero-body landing-wrap relative flex flex-wrap items-start justify-between gap-8">
+        <h1 className="landing-h1 max-w-225 min-w-0 flex-[1_1_560px]">
+          {formatMessage({ id: "page.home.hero.title", defaultMessage: "Every sensor on your mesh in one place." })}
+        </h1>
+        <div className="flex flex-[0_1_320px] flex-col items-start gap-6">
+          <p className="landing-text">
+            {formatMessage({
+              id: "page.home.hero.subtitle",
+              defaultMessage:
+                "Mesh Things collects the data from your Meshtastic® sensor network, and it runs on your own hardware or in the cloud.",
+            })}
           </p>
-          <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-center">
-            <RouterButtonLink to={routes.login} size="medium">
-              {formatMessage({ id: "page.home.hero.signIn", defaultMessage: "Sign in" })}
-            </RouterButtonLink>
-            <ButtonLink href={`#${LANDING_SECTIONS.proof}`} variant="secondary" size="medium">
-              {formatMessage({ id: "page.home.hero.howItWorks", defaultMessage: "How it works" })}
-            </ButtonLink>
-          </div>
-        </LandingReveal>
+          <Link to={routes.signup} className="landing-button">
+            {formatMessage({ id: "page.home.hero.getStarted", defaultMessage: "Get started" })}
+          </Link>
+        </div>
       </div>
-      <LandingCobe />
     </section>
   );
 }

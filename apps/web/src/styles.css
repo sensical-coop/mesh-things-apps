@@ -9,6 +9,7 @@
 @import "@fontsource/geist-mono/400.css";
 @import "@fontsource/geist-mono/500.css";
 @import "./page-transitions.css";
+@import "./landing.css";
 
 @source "../../../packages/ui/src";
 @source "../../../packages/features/src";
@@ -142,12 +143,7 @@
   filter: invert(1);
 }
 
-:root {
-  --landing-plate-background: var(--color-background-secondary-default);
-}
-
 .dark {
-  --landing-plate-background: var(--color-background-primary-default);
   --oa-rail: oklch(20.5% 0.013 260deg); /* #14171d */
 }
 
@@ -169,26 +165,6 @@
   --oa-rail: oklch(96% 0.005 286.3deg); /* #f1f1f5 */
   --oa-secondary: oklch(92.3% 0.007 286.3deg); /* #E5E5EA */
   --oa-muted-foreground: oklch(54% 0.008 286.1deg); /* #6E6E73: 5.1:1 on white */
-}
-
-.oa-reveal {
-  opacity: 0;
-  transition: opacity var(--duration-reveal) var(--ease-reveal) var(--reveal-delay, 0s);
-}
-
-.oa-reveal[data-inview] {
-  opacity: 1;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .oa-reveal {
-    translate: 0 14px;
-    transition-property: opacity, translate;
-  }
-
-  .oa-reveal[data-inview] {
-    translate: 0 0;
-  }
 }
 
 /* The drawing on an empty home (pages/overview/no-meshes.tsx). Plays once, under 5 s; without motion it is just there. */
@@ -238,8 +214,4 @@
     opacity: 0.7;
     scale: 0.2;
   }
-}
-
-.landing-plate {
-  background-color: var(--landing-plate-background);
 }

@@ -26,7 +26,6 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-table": "catalog:",
-    "cobe": "catalog:",
     "nitro": "catalog:",
     "nuqs": "^2.10.3",
     "react": "catalog:",

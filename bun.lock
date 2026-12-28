@@ -65,7 +65,6 @@
         "@tanstack/react-query": "catalog:",
         "@tanstack/react-router": "catalog:",
         "@tanstack/react-table": "catalog:",
-        "cobe": "catalog:",
         "nitro": "catalog:",
         "nuqs": "^2.10.3",
         "react": "catalog:",
@@ -151,7 +150,6 @@
         "@tanstack/react-virtual": "^3.15.4",
         "class-variance-authority": "^0.7.1",
         "clsx": "^2.1.1",
-        "cobe": "catalog:",
         "date-fns": "^4.4.0",
         "echarts": "^6.1.0",
         "lucide-react": "^1.94.0",
@@ -206,7 +204,6 @@
     "@types/react-dom": "^19.1.5",
     "@vitejs/plugin-react": "^6.3.0",
     "bun-types": "^1.5.0",
-    "cobe": "^2.2.1",
     "nitro": "3.0.260903-beta",
     "react": "^19.3.1",
     "react-day-picker": "^10.0.3",
@@ -988,8 +985,6 @@
     "clsx": ["clsx@2.1.1", "", {}, "sha512-eYm0QWBtUrBWZWG0d386OGAw16Z995PiOVo2B7bjWSbHedGl5e0ZWaq65kOGgUSNesEIDkB9ISbTg/JK9dhCZA=="],
 
     "cn": ["cn@0.4.0", "", { "bin": { "cn": "bin/cn.mjs" } }, "sha512-qOAeUhPwPzBxx6jaeQdo646XIKliKHc2j1ZF7Ngb1o0pJZKH5gq8FkA0aVdUdPFUDXNXyUCXpCtoJISo6dhizg=="],
-
-    "cobe": ["cobe@2.2.1", "", {}, "sha512-TgNskAOz68oxr13K7DuUsjMIT/Hg8karfTzT+vMoofpWST+C7iXNXilmsor8IlsVnN2tMEoS0eDDkk/iOPdJ4g=="],
 
     "collapse-white-space": ["collapse-white-space@2.1.0", "", {}, "sha512-loKTxY1zCOuG4j9f6EPnuyyYkf58RnhhWTvRoZEokgB+WbdXehfjFviyOVYkqzEWz1Q5kRiZdBYS5SwxbQYwzw=="],
 

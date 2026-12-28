@@ -122,8 +122,6 @@
   --z-index-modal: 50;
   --z-index-dropdown: 60;
   --z-index-toast: 80;
-  --duration-reveal: 0.7s;
-  --ease-reveal: ease-out;
   --ease-morph: cubic-bezier(0.32, 0.72, 0, 1);
 }
 

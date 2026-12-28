@@ -1,26 +1,37 @@
 import type { ReactElement } from "react";
 import { LandingFooter } from "@/components/landing-footer";
-import { LandingCta } from "./cta";
-import { LandingExtras } from "./extras";
+import { LandingContact } from "./contact";
+import { LandingDeploy } from "./deploy";
 import { LandingFaq } from "./faq";
 import { LandingFeatures } from "./features";
 import { LandingHeader } from "./header";
 import { LandingHero } from "./hero";
-import { LandingProof } from "./proof";
+import { LandingLive } from "./live";
+import { LandingMap } from "./map";
+import { LandingMeshtastic } from "./meshtastic";
+import { LandingPlans } from "./plans";
+import { LandingPrinciples } from "./principles";
+import { LandingReadings } from "./readings";
 import { LandingSteps } from "./steps";
 
+/** What it shows, why a mesh, how to start, how we work. */
 export function LandingPage(): ReactElement {
   return (
-    <div className="flex min-h-svh flex-col bg-background-full">
+    <div className="landing min-h-svh overflow-x-clip">
       <LandingHeader />
-      <LandingHero />
-      <main className="mx-auto flex w-full max-w-304 flex-1 flex-col gap-12 px-4 py-12 sm:gap-20 sm:px-6 sm:pt-16 sm:pb-20">
-        <LandingProof />
-        <LandingSteps />
+      <main>
+        <LandingHero />
+        <LandingReadings />
+        <LandingMap />
+        <LandingLive />
         <LandingFeatures />
-        <LandingExtras />
+        <LandingMeshtastic />
+        <LandingDeploy />
+        <LandingPlans />
+        <LandingSteps />
+        <LandingPrinciples />
         <LandingFaq />
-        <LandingCta />
+        <LandingContact />
       </main>
       <LandingFooter />
     </div>

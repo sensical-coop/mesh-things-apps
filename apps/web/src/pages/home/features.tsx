@@ -1,114 +1,72 @@
 import type { ReactElement } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
+import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { LANDING_SECTIONS } from "@/lib/site";
-import { LandingCard } from "./card";
-import { LandingPacketFeed } from "./packet-feed";
-import { richTextValues } from "./rich-text";
+import { ConsoleShot } from "./console-shot";
 import { LandingSection } from "./section";
 
-const gateways = [
-  {
-    id: "barcelona",
-    nameId: "page.home.features.gateways.barcelona",
-    nameDefault: "Barcelona gateway",
-    stateId: "page.home.features.gateways.allowed",
-    stateDefault: "Allowed",
+const messages = defineMessages({
+  publishersTitle: { id: "page.home.features.publishers.title", defaultMessage: "Choose the data publishers" },
+  publishersText: {
+    id: "page.home.features.publishers.text",
+    defaultMessage: "When you block a gateway, Mesh Things stops storing its traffic.",
   },
-  {
-    id: "madrid",
-    nameId: "page.home.features.gateways.madrid",
-    nameDefault: "Madrid gateway",
-    stateId: "page.home.features.gateways.allowed",
-    stateDefault: "Allowed",
+  nodesTitle: { id: "page.home.features.nodes.title", defaultMessage: "Control your nodes" },
+  nodesText: {
+    id: "page.home.features.nodes.text",
+    defaultMessage: "Turn data ingestion on or off for each node.",
   },
-  {
-    id: "valencia",
-    nameId: "page.home.features.gateways.valencia",
-    nameDefault: "Valencia node",
-    stateId: "page.home.features.gateways.node",
-    stateDefault: "Node",
+  locationTitle: { id: "page.home.features.location.title", defaultMessage: "Decide about location" },
+  locationText: {
+    id: "page.home.features.location.text",
+    defaultMessage: "Choose whether to store the location of your nodes or keep it private.",
   },
-  {
-    id: "fieldKit",
-    nameId: "page.home.features.gateways.fieldKit",
-    nameDefault: "Field kit",
-    stateId: "page.home.features.gateways.blocked",
-    stateDefault: "Blocked",
+  processTitle: { id: "page.home.features.process.title", defaultMessage: "Process your data" },
+  processText: {
+    id: "page.home.features.process.text",
+    defaultMessage: "Attach post-processing to a device when its raw channels need an algorithm.",
   },
-] as const;
+  alarmsTitle: { id: "page.home.features.alarms.title", defaultMessage: "Trigger alarms" },
+  alarmsText: {
+    id: "page.home.features.alarms.text",
+    defaultMessage: "We send you an email when a channel leaves its valid range or a device goes silent.",
+  },
+  accessTitle: { id: "page.home.features.access.title", defaultMessage: "Access your data" },
+  accessText: {
+    id: "page.home.features.access.text",
+    defaultMessage: "Your data is available through the REST API and in S3 bucket storage.",
+  },
+});
 
-const bars = [40, 55, 48, 62, 70, 64, 80, 72, 68, 74, 90, 84] as const;
+const features = [
+  { title: messages.publishersTitle, text: messages.publishersText },
+  { title: messages.nodesTitle, text: messages.nodesText },
+  { title: messages.locationTitle, text: messages.locationText },
+  { title: messages.processTitle, text: messages.processText },
+  { title: messages.alarmsTitle, text: messages.alarmsText },
+  { title: messages.accessTitle, text: messages.accessText },
+];
 
 export function LandingFeatures(): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <LandingSection
       id={LANDING_SECTIONS.features}
+      className="landing-section-end"
       heading={
         <FormattedMessage
           id="page.home.features.heading"
-          defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
-          values={richTextValues}
+          defaultMessage="Control your mesh, your devices and the data they send."
         />
       }
     >
-      <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.inventory.title", defaultMessage: "Real-time inventory" })}
-          description={formatMessage({
-            id: "page.home.features.inventory.description",
-            defaultMessage: "Verify that your devices are working properly.",
-          })}
-          panelClass="h-44 overflow-hidden mask-b-from-72% p-0"
-        >
-          <LandingPacketFeed />
-        </LandingCard>
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.gateways.title", defaultMessage: "Control your data" })}
-          description={formatMessage({
-            id: "page.home.features.gateways.description",
-            defaultMessage: "Add uplinks and control what gets stored.",
-          })}
-          panelClass="flex h-44 flex-col justify-center p-0"
-        >
-          <ul className="flex flex-col" aria-hidden>
-            {gateways.map((row) => (
-              <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
-                <span className="min-w-0 truncate text-body-medium text-text-primary">
-                  {formatMessage({ id: row.nameId, defaultMessage: row.nameDefault })}
-                </span>
-                <span className="shrink-0 text-body-regular text-text-secondary">
-                  {formatMessage({ id: row.stateId, defaultMessage: row.stateDefault })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </LandingCard>
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.channels.title", defaultMessage: "Channels and charts" })}
-          description={formatMessage({
-            id: "page.home.features.channels.description",
-            defaultMessage: "Charts per channel, at resolutions from 1 minute to 1 day.",
-          })}
-          panelClass="flex h-44 flex-col justify-end gap-3"
-        >
-          <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "page.home.features.channels.sample",
-              defaultMessage: "temperature · last 24 hours · avg",
-            })}
-          </p>
-          <div className="flex h-16 items-end gap-1" aria-hidden>
-            {bars.map((h, i) => (
-              <span
-                key={`${h}-${i}`}
-                className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
-                style={{ "--fill": `${h}%` }}
-              />
-            ))}
-          </div>
-        </LandingCard>
+      <ConsoleShot />
+      <ul className="landing-block landing-columns gap-x-14 gap-y-7 lg:gap-y-12" style={{ "--column": "300px" }}>
+        {features.map(({ title, text }) => (
+          <li key={title.id}>
+            <h3 className="landing-h4">{formatMessage(title)}</h3>
+            <p className="landing-text mt-3 max-w-90 text-text-secondary">{formatMessage(text)}</p>
+          </li>
+        ))}
       </ul>
     </LandingSection>
   );

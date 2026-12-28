@@ -1,72 +1,63 @@
-import { RiArrowDownSLine } from "@remixicon/react";
+import { RiAddLine, RiSubtractLine } from "@remixicon/react";
 import type { ReactElement } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
+import { defineMessages, FormattedMessage } from "react-intl";
+import type { MessageDescriptor } from "react-intl";
 import { LANDING_SECTIONS } from "@/lib/site";
-import { richTextValues } from "./rich-text";
-import { LandingSection } from "./section";
+import { repositoryLinks } from "./repository-links";
+import { LandingSplitSection } from "./split-section";
 
-const faqs = [
-  {
-    id: "meshtastic",
-    qId: "page.home.faq.meshtastic.q",
-    qDefault: "What is Mesh Things?",
-    aId: "page.home.faq.meshtastic.a",
-    aDefault:
-      "A storage and data layer for Meshtastic networks and telemetry data. The data comes from MQTT and gets stored and processed in Mesh Things. Mesh Things can be deployed locally on a Raspberry Pi or on a cloud server.",
+const messages = defineMessages({
+  whatQuestion: { id: "page.home.faq.what.q", defaultMessage: "What is Mesh Things?" },
+  whatAnswer: {
+    id: "page.home.faq.what.a",
+    defaultMessage:
+      "Mesh Things is a storage and data layer for Meshtastic networks. It receives telemetry over MQTT, stores it and processes it, and you can deploy it locally on a Raspberry Pi or on a cloud server.",
   },
-  {
-    id: "federated",
-    qId: "page.home.faq.federated.q",
-    qDefault: "Can data be shared across instances?",
-    aId: "page.home.faq.federated.a",
-    aDefault: "Yes, you can keep data local or send it to a cloud server.",
+  shareQuestion: { id: "page.home.faq.share.q", defaultMessage: "Can data be shared across instances?" },
+  shareAnswer: {
+    id: "page.home.faq.share.a",
+    defaultMessage: "Yes, you can keep your data local or send it to a cloud server.",
   },
-  {
-    id: "globe",
-    qId: "page.home.faq.globe.q",
-    qDefault: "Is the platform open source?",
-    aId: "page.home.faq.globe.a",
-    aDefault: "Yes, we are working on releasing the platform and its front-end application.",
+  openQuestion: { id: "page.home.faq.open.q", defaultMessage: "Is the platform open source?" },
+  openAnswer: {
+    id: "page.home.faq.open.a",
+    defaultMessage:
+      "Yes, the code for <platform>the platform</platform> and for <apps>its front-end application</apps> is on GitHub under the AGPL-3.0 licence.",
   },
-  {
-    id: "signIn",
-    qId: "page.home.faq.signIn.q",
-    qDefault: "Who can sign in?",
-    aId: "page.home.faq.signIn.a",
-    aDefault:
-      "Anyone can register an owner account in the demo server. Storage of data in the demo server is not guaranteed yet. Contact us for more information and deployment options.",
+  signInQuestion: { id: "page.home.faq.signIn.q", defaultMessage: "Who can sign in?" },
+  signInAnswer: {
+    id: "page.home.faq.signIn.a",
+    defaultMessage:
+      "Anyone can register an account and start on the Free plan. Contact us for more information and deployment options.",
   },
-] as const;
+});
+
+const faqs: ReadonlyArray<{ question: MessageDescriptor; answer: MessageDescriptor }> = [
+  { question: messages.whatQuestion, answer: messages.whatAnswer },
+  { question: messages.shareQuestion, answer: messages.shareAnswer },
+  { question: messages.openQuestion, answer: messages.openAnswer },
+  { question: messages.signInQuestion, answer: messages.signInAnswer },
+];
 
 export function LandingFaq(): ReactElement {
-  const { formatMessage } = useIntl();
   return (
-    <LandingSection
+    <LandingSplitSection
       id={LANDING_SECTIONS.faq}
-      heading={
-        <FormattedMessage
-          id="page.home.faq.heading"
-          defaultMessage="Frequently asked <secondary>questions</secondary>"
-          values={richTextValues}
-        />
-      }
+      className="landing-section-end"
+      heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
-      <div className="mx-auto w-full max-w-2xl">
-        {faqs.map((item) => (
-          <details key={item.id} className="group border-b border-separator-border">
-            <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-1 text-left text-body-medium text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
-              {formatMessage({ id: item.qId, defaultMessage: item.qDefault })}
-              <RiArrowDownSLine
-                className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180 motion-reduce:transition-none"
-                aria-hidden
-              />
-            </summary>
-            <p className="px-1 pb-4 text-body-regular text-text-secondary">
-              {formatMessage({ id: item.aId, defaultMessage: item.aDefault })}
-            </p>
-          </details>
-        ))}
-      </div>
-    </LandingSection>
+      {faqs.map(({ question, answer }) => (
+        <details key={question.id} className="group border-t">
+          <summary className="landing-question">
+            <FormattedMessage {...question} />
+            <RiAddLine aria-hidden className="size-7 shrink-0 group-open:hidden" />
+            <RiSubtractLine aria-hidden className="hidden size-7 shrink-0 group-open:block" />
+          </summary>
+          <p className="landing-text pr-12 pb-7 text-text-secondary">
+            <FormattedMessage {...answer} values={repositoryLinks} />
+          </p>
+        </details>
+      ))}
+    </LandingSplitSection>
   );
 }
