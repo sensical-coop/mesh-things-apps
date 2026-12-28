@@ -57,6 +57,8 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
   const ruleCondition = useRuleCondition();
   const severityName = useSeverityName();
   const [dialog, setDialog] = useState<{ kind: "edit" | "delete"; row: ConfiguredRow } | null>(null);
+  // A save can finish after its dialog was dismissed, and must not close one opened since.
+  const closeDialog = () => setDialog((current) => (current === dialog ? null : current));
   const { toggle, isPending: isToggling, error: toggleError } = useToggleAlarm();
 
   const rows: Array<ConfiguredRow> | undefined =
@@ -213,12 +215,12 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
       </ListFrame>
       <DialogPresence>
         {dialog?.kind === "edit" && devices.data ? (
-          <AlarmRuleDialog devices={devices.data} rule={dialog.row.rule} onClose={() => setDialog(null)} />
+          <AlarmRuleDialog devices={devices.data} rule={dialog.row.rule} onClose={closeDialog} />
         ) : null}
       </DialogPresence>
       <DialogPresence>
         {dialog?.kind === "delete" ? (
-          <DeleteAlarmDialog rule={dialog.row.rule} label={describe(dialog.row)} onClose={() => setDialog(null)} />
+          <DeleteAlarmDialog rule={dialog.row.rule} label={describe(dialog.row)} onClose={closeDialog} />
         ) : null}
       </DialogPresence>
     </>
