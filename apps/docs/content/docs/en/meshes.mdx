@@ -70,3 +70,5 @@ Every mesh returned by the API includes `device_count`, the devices registered o
 ## Deleting a mesh
 
 Deleting a mesh does not remove its readings in the same request. A data deletion job is scheduled with the reason `mesh_deleted` and runs after `delete_after`. A job is also scheduled when a mesh is removed from its source (`source_detached`) or when the source terms expire (`terms_lapsed`). Renewing the terms, or assigning the mesh to the same source again, can cancel a pending job.
+
+When the data has to go sooner, for example because the owner asks for it, a superuser can run a pending deletion with `POST /data-deletions/{id}/run`. The readings are deleted within about a minute. A move to a [plan](/accounts#readings-a-plan-keeps) that keeps readings for less time schedules a deletion too (`plan_retention`).
