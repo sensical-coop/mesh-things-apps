@@ -87,13 +87,18 @@ run() {
   answers "$SITE" && answers "${SITE%/}/docs/overview"
 }
 
+# Prints the digest an image can be pulled again by, or fails when it has none.
 digest() {
-  docker inspect --format '{{index .RepoDigests 0}}' "$1"
+  docker inspect --format '{{index .RepoDigests 0}}' "$1" | grep '@sha256:'
 }
 
 previous=$(cat "$VERIFIED" 2>/dev/null || true)
 if run "$SHA" "$WEB:$TAG" "$DOCS:$TAG"; then
-  printf '%s %s %s\n' "$SHA" "$(digest "$WEB:$TAG")" "$(digest "$DOCS:$TAG")" > "$VERIFIED.tmp"
+  if ! web=$(digest "$WEB:$TAG") || ! docs=$(digest "$DOCS:$TAG"); then
+    echo "${SERVER^} runs $SHA, but its images have no digest, so it was not recorded" >&2
+    exit 1
+  fi
+  echo "$SHA $web $docs" > "$VERIFIED.tmp"
   mv "$VERIFIED.tmp" "$VERIFIED"
   echo "${SERVER^} web and docs run $SHA"
   # Unused published images only; the last verified ones can be pulled again by their digests.
