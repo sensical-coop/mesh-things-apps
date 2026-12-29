@@ -11,6 +11,8 @@ import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { useDeviceAlarmRulesQuery } from "@/features/alarm/queries";
+import { SilenceWarning } from "@/features/alarm/ui/silence-warning";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
@@ -20,6 +22,13 @@ import { dialogActionsClass } from "@/lib/dialog-actions";
 export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [publishSeconds, setPublishSeconds] = useState(device.publish_interval_seconds);
+  const rules = useDeviceAlarmRulesQuery(device.uuid);
+  const shortestSilence = Math.min(
+    ...(rules.data ?? []).flatMap((rule) =>
+      rule.detector === "absence" && rule.is_enabled ? (rule.duration_seconds ?? []) : [],
+    ),
+  );
   const update = useMutation({
     ...deviceRepository.update(),
     onSuccess: onClose,
@@ -58,7 +67,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
       data: {
         is_allowed: form.get("is_allowed") === "on",
         is_gateway: form.get("is_gateway") === "on",
-        absence_detection_enabled: form.get("absence_detection_enabled") === "on",
         reading_interval_seconds: Number(form.get("reading_interval_seconds")) || null,
         publish_interval_seconds: Number(form.get("publish_interval_seconds")) || null,
         latitude: lat.value,
@@ -100,19 +108,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
             })}
             defaultChecked={device.is_gateway}
           />
-          <FormCheckbox
-            id="device-alarms"
-            name="absence_detection_enabled"
-            label={formatMessage({
-              id: "feature.device.settingsDialog.alarms",
-              defaultMessage: "Enable absence detection",
-            })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.alarmsHint",
-              defaultMessage: "Per-channel detectors are configured separately.",
-            })}
-            defaultChecked={device.absence_detection_enabled}
-          />
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
             <IntervalSecondsField
               id="device-reading"
@@ -137,12 +132,16 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
               })}
               hint={formatMessage({
                 id: "feature.device.settingsDialog.publishIntervalHint",
-                defaultMessage: "Absence detection fires after several missed intervals.",
+                defaultMessage: "How often it sends its readings.",
               })}
               defaultValue={device.publish_interval_seconds}
               error={fieldErrors.publish_interval_seconds}
+              onChange={setPublishSeconds}
             />
           </div>
+          {publishSeconds && publishSeconds > shortestSilence ? (
+            <SilenceWarning silenceSeconds={shortestSilence} publishSeconds={publishSeconds} />
+          ) : null}
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
             <FormField
               id="device-lat"

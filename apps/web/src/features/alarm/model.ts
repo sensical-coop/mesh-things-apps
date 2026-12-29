@@ -1,5 +1,5 @@
-import type { Alarm, DeviceRead, MeshDetector } from "@mtt/contracts";
-import { isChartableMeasurement } from "../../lib/measurement.ts";
+import type { Alarm, AlarmRule, DeviceRead } from "@mtt/contracts";
+import type { ValueLimits } from "../../components/series/value-limits.ts";
 import { shiftDay } from "../../lib/time.ts";
 import { deviceTitle } from "../device/model.ts";
 
@@ -47,34 +47,49 @@ export function alarmDetail({ detector, value }: Pick<Alarm, "detector" | "value
   }
 }
 
-export type ConfiguredAlarm = {
-  id: string;
-  deviceUuid: string;
-  device: DeviceRead | undefined;
-  /** The channel watched, or null for the whole device. */
-  watched: MeshDetector | null;
-  detectors: ReadonlyArray<string>;
-};
+export type ConfiguredAlarm = { rule: AlarmRule; device: DeviceRead | undefined };
 
-/** Every alarm set on a mesh: its devices watched for silence, then its channels with a detector on. By device. */
+/** Every alarm set on a mesh, by device. */
 export function configuredAlarms(
-  watched: ReadonlyArray<MeshDetector>,
+  rules: ReadonlyArray<AlarmRule>,
   devices: ReadonlyArray<DeviceRead>,
 ): Array<ConfiguredAlarm> {
   const byId = new Map(devices.map((device) => [device.uuid, device]));
   const titleOf = ({ device }: ConfiguredAlarm) => (device ? deviceTitle(device) : "");
-  return [
-    ...devices
-      .filter((device) => device.absence_detection_enabled)
-      .map((device) => ({ id: device.uuid, deviceUuid: device.uuid, device, watched: null, detectors: ["absence"] })),
-    ...watched
-      .filter((channel) => isChartableMeasurement(channel.measurement_type))
-      .map((channel) => ({
-        id: channel.id,
-        deviceUuid: channel.device_uuid,
-        device: byId.get(channel.device_uuid),
-        watched: channel,
-        detectors: channel.effective_detectors,
-      })),
-  ].sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+  return rules
+    .map((rule) => ({ rule, device: byId.get(rule.device_uuid) }))
+    .sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+}
+
+/** The tightest limits of a channel's active alarms: past them, at least one alerts. */
+export function ruleLimits(rules: ReadonlyArray<AlarmRule>, channel: string): ValueLimits {
+  const active = rules.filter((rule) => rule.channel === channel && rule.detector === "range" && rule.is_enabled);
+  const mins = active.flatMap(({ valid_min }) => valid_min ?? []);
+  const maxs = active.flatMap(({ valid_max }) => valid_max ?? []);
+  return { min: mins.length ? Math.max(...mins) : null, max: maxs.length ? Math.min(...maxs) : null };
+}
+
+/** What the API accepts, in seconds. */
+export const DURATION_LIMITS = { min: 60, max: 30 * 86_400 };
+
+/** How long a new alarm waits: long enough for a silent device to have missed three messages. */
+export function suggestedDuration(
+  detector: string,
+  device: Pick<DeviceRead, "publish_interval_seconds"> | undefined,
+): number {
+  if (detector === "flat_value") {
+    return 12 * 3600;
+  }
+  const publishes = device?.publish_interval_seconds;
+  return publishes ? Math.min(Math.ceil((publishes * 3) / 60) * 60, DURATION_LIMITS.max) : 3600;
+}
+
+export const DURATION_UNITS = { minutes: 60, hours: 3600, days: 86_400 };
+export type DurationUnit = keyof typeof DURATION_UNITS;
+
+/** A duration in the largest unit that divides it exactly, else in minutes to two decimals. */
+export function splitDuration(seconds: number): { value: number; unit: DurationUnit } {
+  const unit =
+    (["days", "hours", "minutes"] as const).find((candidate) => seconds % DURATION_UNITS[candidate] === 0) ?? "minutes";
+  return { value: Math.round((seconds / DURATION_UNITS[unit]) * 100) / 100, unit };
 }
