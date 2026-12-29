@@ -345,6 +345,37 @@ test("a problem opens the Devices tab with its devices, and only those", async (
   expect(await screen.findByRole("tab", { name: /All ?1/, selected: true })).toBeTruthy();
 });
 
+test.each([
+  { who: "a member", me: ME, told: false },
+  { who: "an operator", me: operatorProfile(), told: false },
+  { who: "a superuser", me: superuserProfile(), told: true },
+  { who: "its owner", me: OTHER, told: true },
+])("$who opening a public mesh with problems is told of them: $told", async ({ me, told }) => {
+  freezeDate(NOW);
+  const theirs = mesh({ owner_id: OTHER.id, is_public: true, protocol_status: "deprecated" });
+  serve(me, [theirs]);
+  serveDetail(theirs, [
+    device({
+      mesh_id: theirs.id,
+      last_seen: "2026-01-01T00:00:00Z",
+      protocol_mismatch: true,
+      telemetry_variant_ids: [],
+    }),
+  ]);
+  renderApp(`/console/meshes/${theirs.id}`);
+
+  // The map loads with the devices, which the notices need as well.
+  expect(await screen.findByText("Register coordinates on a device to plot the mesh.")).toBeTruthy();
+  if (told) {
+    expect(await screen.findByRole("region", { name: "Needs attention" })).toBeTruthy();
+  } else {
+    expect(await screen.findByText("Ada")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
+  }
+  expect(Boolean(screen.queryByText("Multiple firmwares detected"))).toBe(told);
+  expect(Boolean(screen.queryByText("Protocol deprecated"))).toBe(told);
+});
+
 test("devices that don't load are said to have failed once, with no verdict on the mesh", async () => {
   const own = mesh();
   serve(ME, [own]);

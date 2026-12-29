@@ -182,10 +182,10 @@ export function DeviceDetailPage(): ReactElement {
           </>
         )}
       </DetailHeader>
-      {device.data ? (
+      {device.data && canEdit ? (
         // The notice renders nothing on a matching protocol; don't leave its margin behind.
         <div className="mb-6 empty:hidden">
-          <DeviceProtocolNotice device={device.data} onChangeMesh={canEdit ? () => setMeshEditOpen(true) : undefined} />
+          <DeviceProtocolNotice device={device.data} onChangeMesh={() => setMeshEditOpen(true)} />
         </div>
       ) : null}
       <PageTabs

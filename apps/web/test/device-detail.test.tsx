@@ -218,12 +218,12 @@ test("a matching protocol shows no notice", async () => {
   expect(screen.queryByText("Protocol mismatch")).toBeNull();
 });
 
-test("a viewer of someone else's public mesh cannot edit the device", async () => {
+test("a viewer of someone else's public mesh cannot edit the device, nor sees notices for its owner", async () => {
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }), { mesh: OTHERS_MESH });
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
-  expect(await within(screen.getByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
+  expect(await within(await screen.findByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
+  expect(screen.queryByText(/Meshtastic 2\.7 can't decode everything/)).toBeNull();
   expect(screen.queryByRole("button", { name: "Edit settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Set location" })).toBeNull();

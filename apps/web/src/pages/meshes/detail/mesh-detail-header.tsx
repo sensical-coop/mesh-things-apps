@@ -155,11 +155,11 @@ export function MeshDetailHeader({
       {mesh.data && me && termsStanding ? (
         <MeshTermsNotice mesh={mesh.data} standing={termsStanding} canRenew={mesh.data.owner_id === me.id} />
       ) : null}
-      {mesh.data ? (
+      {mesh.data && canEdit ? (
         <MeshProtocolNotice
           mesh={mesh.data}
           mismatched={(devices.data ?? []).filter((device) => device.protocol_mismatch).length}
-          onChange={canEdit ? onEdit : undefined}
+          onChange={onEdit}
         />
       ) : null}
     </>

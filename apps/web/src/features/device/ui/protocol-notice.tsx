@@ -7,11 +7,10 @@ import { WarningBanner } from "@/components/warning-banner";
 
 export type DeviceProtocolNoticeProps = {
   device: Pick<DeviceRead, "protocol" | "observed_protocol" | "firmware_protocol" | "protocol_mismatch">;
-  /** Only someone who can edit the mesh gets the button. */
-  onChangeMesh?: () => void;
+  onChangeMesh: () => void;
 };
 
-/** On the device page while its readings are lost or misread under its mesh's protocol. */
+/** For whoever can edit the mesh, while the device's readings are lost or misread under its mesh's protocol. */
 export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNoticeProps): ReactElement | null {
   const { formatMessage } = useIntl();
   const mismatch = protocolMismatch({
@@ -53,7 +52,7 @@ export function DeviceProtocolNotice({ device, onChangeMesh }: DeviceProtocolNot
     <WarningBanner
       title={formatMessage({ id: "feature.device.protocolNotice.title", defaultMessage: "Protocol mismatch" })}
       action={
-        onChangeMesh && mismatch.kind === "ahead" ? (
+        mismatch.kind === "ahead" ? (
           <Button type="button" size="2xs" variant="tonal" onClick={onChangeMesh}>
             {formatMessage({ id: "feature.device.protocolNotice.changeMesh", defaultMessage: "Change mesh protocol" })}
           </Button>
