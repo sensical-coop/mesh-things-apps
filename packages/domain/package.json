@@ -4,30 +4,15 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./shared/*": "./src/shared/*.ts",
-    "./authz/*": "./src/authz/*.ts",
-    "./mesh/*": "./src/mesh/*.ts",
-    "./device/*": "./src/device/*.ts",
-    "./measurement/*": "./src/measurement/*.ts",
-    "./source/*": "./src/source/*.ts",
-    "./sink/*": "./src/sink/*.ts",
-    "./algorithm/*": "./src/algorithm/*.ts",
-    "./blueprint/*": "./src/blueprint/*.ts",
-    "./postprocessing/*": "./src/postprocessing/*.ts",
-    "./terms/*": "./src/terms/*.ts",
-    "./data-deletion/*": "./src/data-deletion/*.ts",
-    "./operator-request/*": "./src/operator-request/*.ts",
-    "./owner/*": "./src/owner/*.ts",
-    "./export/*": "./src/export/*.ts"
+    "./*": "./src/*.ts"
   },
   "scripts": {
-    "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "test": "bun test",
+    "typecheck": "bun check"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
-    "@types/node": "^22.15.21",
-    "typescript": "^7.1.2",
-    "vitest": "^5.1.2"
+    "@types/node": "catalog:",
+    "bun-types": "catalog:"
   }
 }

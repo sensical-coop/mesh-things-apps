@@ -1,33 +1,36 @@
 import type { Traceroute } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
-import { snrGrade, weakestHop } from "../model";
+import { snrGrade, tracerouteRelays, weakestHop } from "../model";
+import { SNR_TONE } from "../snr-tone";
+import { useRadioFormat } from "../use-radio-format";
 import { RouteStrip } from "./route-strip";
 import { SelectableRow } from "./selectable-row";
 
 const NAMED_RELAYS = 2;
-const GRADE_TONE = { good: "text-text-tertiary", fair: "text-status-orange-text", weak: "text-status-rose-text" };
+const GRADE_TONE = { ...SNR_TONE, good: "text-text-tertiary" };
 
 export function TracerouteList({
   traceroutes,
   selected,
   onSelect,
   nodeName,
-  snr,
+  snrLimit,
 }: {
   traceroutes: Array<Traceroute>;
   selected: number | null;
   onSelect: (id: number) => void;
   nodeName: (node: number) => string;
-  snr: (value: number) => string;
+  snrLimit: number;
 }): ReactElement {
-  const { formatMessage, formatNumber, formatList } = useIntl();
+  const { formatMessage, formatList } = useIntl();
+  const radio = useRadioFormat();
   return (
     <ul className="oa-arrive flex flex-col gap-1">
       {traceroutes.map((t) => {
-        const relays = t.towards.slice(1, t.complete ? -1 : undefined).filter((node) => node !== t.target);
+        const relays = tracerouteRelays(t);
         const active = selected === t.id;
         const weakest = weakestHop(t);
         const shown = relays.slice(0, NAMED_RELAYS).map(nodeName);
@@ -52,16 +55,7 @@ export function TracerouteList({
             )
           : null;
         const route = t.complete
-          ? [
-              formatMessage(
-                {
-                  id: "page.meshes.detail.network.traceroutes.hops",
-                  defaultMessage: "{count, plural, =0 {Direct} one {# hop} other {# hops}}",
-                },
-                { count: relays.length },
-              ),
-              via,
-            ]
+          ? [radio.hops(relays.length), via]
           : [
               formatMessage({ id: "page.meshes.detail.network.traceroutes.noReply", defaultMessage: "No reply heard" }),
               relays.length
@@ -89,25 +83,16 @@ export function TracerouteList({
                 complete={t.complete}
                 active={active}
                 nodeName={nodeName}
+                limit={snrLimit}
               />
               <span className="text-caption-1-regular text-text-secondary">
-                {[
-                  ...route,
-                  t.distance_km != null
-                    ? formatMessage(
-                        { id: "page.meshes.detail.network.traceroutes.distance", defaultMessage: "{km} km" },
-                        { km: formatNumber(t.distance_km, { maximumFractionDigits: 1 }) },
-                      )
-                    : null,
-                ]
-                  .filter(Boolean)
-                  .join(" · ")}
+                {[...route, t.distance_km != null ? radio.km(t.distance_km) : null].filter(Boolean).join(" · ")}
               </span>
             </span>
             {weakest ? (
               <span
                 className="text-caption-1-regular text-text-tertiary"
-                title={t.snr_towards.map((value) => (value == null ? "–" : snr(value))).join(" / ")}
+                title={t.snr_towards.map((value) => (value == null ? "–" : radio.decimal(value))).join(" / ")}
               >
                 {formatMessage(
                   {
@@ -117,16 +102,18 @@ export function TracerouteList({
                   {
                     from: nodeName(weakest.from),
                     to: nodeName(weakest.to),
-                    snr: snr(weakest.snr),
+                    snr: radio.decimal(weakest.snr),
                     quality: formatMessage(
                       {
                         id: "page.meshes.detail.network.traceroutes.grade",
                         defaultMessage: "{grade, select, good {good} fair {fair} other {weak}}",
                       },
-                      { grade: snrGrade(weakest.snr) },
+                      { grade: snrGrade(weakest.snr, snrLimit) },
                     ),
                     tone: (chunks) => (
-                      <span className={cx("text-caption-1-medium", GRADE_TONE[snrGrade(weakest.snr)])}>{chunks}</span>
+                      <span className={cx("text-caption-1-medium", GRADE_TONE[snrGrade(weakest.snr, snrLimit)])}>
+                        {chunks}
+                      </span>
                     ),
                   },
                 )}

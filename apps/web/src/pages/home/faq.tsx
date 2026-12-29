@@ -1,8 +1,9 @@
 import { RiArrowDownSLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { LandingReveal } from "./reveal";
+import { LANDING_SECTIONS } from "@/lib/site";
 import { richTextValues } from "./rich-text";
+import { LandingSection } from "./section";
 
 const faqs = [
   {
@@ -40,34 +41,32 @@ const faqs = [
 export function LandingFaq(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section id="faq" className="scroll-mt-24">
-      <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
-          <FormattedMessage
-            id="page.home.faq.heading"
-            defaultMessage="Frequently asked <secondary>questions</secondary>"
-            values={richTextValues}
-          />
-        </h2>
-      </LandingReveal>
-      <LandingReveal className="mx-auto mt-12 w-full max-w-2xl sm:mt-16">
-        <div>
-          {faqs.map((item) => (
-            <details key={item.id} className="group border-b border-separator-border">
-              <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-1 text-left text-body-medium text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
-                {formatMessage({ id: item.qId, defaultMessage: item.qDefault })}
-                <RiArrowDownSLine
-                  className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180"
-                  aria-hidden
-                />
-              </summary>
-              <p className="px-1 pb-4 text-body-regular text-text-secondary">
-                {formatMessage({ id: item.aId, defaultMessage: item.aDefault })}
-              </p>
-            </details>
-          ))}
-        </div>
-      </LandingReveal>
-    </section>
+    <LandingSection
+      id={LANDING_SECTIONS.faq}
+      heading={
+        <FormattedMessage
+          id="page.home.faq.heading"
+          defaultMessage="Frequently asked <secondary>questions</secondary>"
+          values={richTextValues}
+        />
+      }
+    >
+      <div className="mx-auto w-full max-w-2xl">
+        {faqs.map((item) => (
+          <details key={item.id} className="group border-b border-separator-border">
+            <summary className="flex min-h-[54px] cursor-pointer list-none items-center justify-between gap-4 px-1 text-left text-body-medium text-text-primary outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring [&::-webkit-details-marker]:hidden">
+              {formatMessage({ id: item.qId, defaultMessage: item.qDefault })}
+              <RiArrowDownSLine
+                className="size-4 shrink-0 text-foreground-icon-tertiary transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                aria-hidden
+              />
+            </summary>
+            <p className="px-1 pb-4 text-body-regular text-text-secondary">
+              {formatMessage({ id: item.aId, defaultMessage: item.aDefault })}
+            </p>
+          </details>
+        ))}
+      </div>
+    </LandingSection>
   );
 }

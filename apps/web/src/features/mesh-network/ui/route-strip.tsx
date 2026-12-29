@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { snrStrength } from "../model";
 
@@ -12,12 +12,14 @@ export function RouteStrip({
   complete,
   active,
   nodeName,
+  limit,
 }: {
   towards: Array<number>;
   snrs: Array<number | null>;
   complete: boolean;
   active: boolean;
   nodeName: (node: number) => string;
+  limit: number;
 }): ReactElement {
   const dot = active ? "bg-route" : "bg-foreground-icon-tertiary";
   return (
@@ -32,7 +34,7 @@ export function RouteStrip({
                   "h-0.5 w-4 rounded-full opacity-(--strength)",
                   snr == null ? "bg-separator-border" : active ? "bg-route" : "bg-accent-500",
                 )}
-                style={snr == null ? undefined : { "--strength": 0.3 + 0.7 * snrStrength(snr) }}
+                style={snr == null ? undefined : { "--strength": 0.3 + 0.7 * snrStrength(snr, limit) }}
               />
             ) : null}
             <span

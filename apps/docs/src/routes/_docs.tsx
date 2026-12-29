@@ -2,6 +2,8 @@ import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { cx } from "@mtt/ui/utils";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
+import { useFumadocsLoader } from "fumadocs-core/source/client";
 import { DocsLayout } from "fumadocs-ui/layouts/spacious";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import type { MouseEvent, ReactNode } from "react";
@@ -9,12 +11,20 @@ import { useIntl } from "react-intl";
 import { DocumentationActions } from "@/components/actions";
 import { DocumentationHeader } from "@/components/header";
 import { useDocsTranslations } from "@/hooks/use-docs-translations";
-import { docsSource } from "@/lib/source";
+import { DOCS_BASE } from "@/lib/paths";
+import { docsI18n, docsSource } from "@/lib/source";
 import { webAppUrl } from "@/lib/web-app-url";
+
+const loadPageTrees = createServerFn({ method: "GET" }).handler(async () => ({
+  en: await docsSource.serializePageTree(docsSource.getPageTree("en")),
+  es: await docsSource.serializePageTree(docsSource.getPageTree("es")),
+}));
 
 export const Route = createFileRoute("/_docs")({
   // Locale comes from localStorage. Rendering the tree on the server would lock the first language.
   ssr: false,
+  loader: () => loadPageTrees(),
+  staleTime: Infinity,
   component: DocumentationLayout,
 });
 
@@ -81,6 +91,7 @@ function DocsLink({ href, prefetch = true, children, className, ...rest }: DocsL
 
 function DocumentationLayout() {
   const [locale] = useLocale();
+  const pageTrees = useFumadocsLoader(Route.useLoaderData());
   const translations = useDocsTranslations();
   const { formatMessage } = useIntl();
 
@@ -88,16 +99,16 @@ function DocumentationLayout() {
     <RootProvider
       components={{ Link: DocsLink }}
       theme={{ enabled: false }}
-      search={{ options: { api: "/docs/api/search" } }}
-      i18n={{ locale, defaultLanguage: "en", hideLocale: "always", translations }}
+      search={{ options: { api: `${DOCS_BASE}/api/search` } }}
+      i18n={{ ...docsI18n, locale, translations }}
     >
       <div className="docs-portal">
         <DocsLayout
-          tree={docsSource.getPageTree(locale)}
+          tree={pageTrees[locale]}
           nav={{
             title: (props) => (
               <a href={webAppUrl} {...props} className={cx("inline-flex items-center gap-2", props.className)}>
-                <BrandMark className="h-3" base={import.meta.env.BASE_URL} />
+                <BrandMark base={import.meta.env.BASE_URL} />
                 <span>{formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}</span>
               </a>
             ),

@@ -47,11 +47,6 @@ export function useDeviceMeasurementsQuery(deviceUuid: string, enabled = true) {
 }
 
 /** Refreshed like the latest readings: each variant says when its module was last heard. */
-export function useDeviceTelemetryVariantsQuery(deviceUuid: string) {
-  return useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), refetchInterval: REFRESH_MS });
-}
-
-/** Every telemetry variant any device has reported. One request names them all, where per-device lists would cost one each. */
-export function useVariantCatalogQuery(enabled: boolean) {
-  return useQuery({ ...deviceRepository.variantCatalog(), enabled, retry: false });
+export function useDeviceTelemetryVariantsQuery(deviceUuid: string, enabled = true) {
+  return useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), enabled, refetchInterval: REFRESH_MS });
 }

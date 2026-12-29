@@ -6,7 +6,6 @@ import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { IconTooltip } from "@/components/icon-tooltip";
 
-/** A full screen button that opens `children` in a dialog filling most of the viewport. */
 export function FullScreenDialog({
   title,
   iconOnly = false,

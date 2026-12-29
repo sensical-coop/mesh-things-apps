@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { LandingReveal } from "./reveal";
 import { richTextValues } from "./rich-text";
+import { LandingSection } from "./section";
 
 const extras = [
   {
@@ -16,7 +16,7 @@ const extras = [
     titleId: "page.home.extras.gateways.title",
     titleDefault: "Choose the data publishers",
     bodyId: "page.home.extras.gateways.body",
-    bodyDefault: "A registered gateway allows data ingestion. Disallow it and that traffic stops being stored.",
+    bodyDefault: "Block a gateway and its traffic stops being stored.",
   },
   {
     id: "channels",
@@ -44,7 +44,7 @@ const extras = [
     titleId: "page.home.extras.position.title",
     titleDefault: "Location as an option",
     bodyId: "page.home.extras.position.body",
-    bodyDefault: "Store location packets directly or choose to keep location private.",
+    bodyDefault: "Store location, or keep it private.",
   },
   {
     id: "blueprints",
@@ -72,30 +72,28 @@ const extras = [
 export function LandingExtras(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section id="more" className="scroll-mt-24">
-      <LandingReveal>
-        <h2 className="mx-auto max-w-2xl text-center text-title-1-medium text-balance text-text-primary sm:text-display-3-medium">
-          <FormattedMessage
-            id="page.home.extras.heading"
-            defaultMessage="Store, process and access <secondary>your sensor data.</secondary>"
-            values={richTextValues}
-          />
-        </h2>
-      </LandingReveal>
-      <LandingReveal className="mt-12 sm:mt-16">
-        <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-          {extras.map((item) => (
-            <li key={item.id} className="landing-plate oa-squircle flex flex-col gap-3 p-6 shadow-card sm:p-8">
-              <h3 className="text-title-3-medium text-text-primary">
-                {formatMessage({ id: item.titleId, defaultMessage: item.titleDefault })}
-              </h3>
-              <p className="text-body-regular text-text-secondary">
-                {formatMessage({ id: item.bodyId, defaultMessage: item.bodyDefault })}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </LandingReveal>
-    </section>
+    <LandingSection
+      id="more"
+      heading={
+        <FormattedMessage
+          id="page.home.extras.heading"
+          defaultMessage="Store, process and access <secondary>your sensor data.</secondary>"
+          values={richTextValues}
+        />
+      }
+    >
+      <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+        {extras.map((item) => (
+          <li key={item.id} className="landing-plate oa-squircle flex flex-col gap-3 p-6 shadow-card sm:p-8">
+            <h3 className="text-title-3-medium text-text-primary">
+              {formatMessage({ id: item.titleId, defaultMessage: item.titleDefault })}
+            </h3>
+            <p className="text-body-regular text-text-secondary">
+              {formatMessage({ id: item.bodyId, defaultMessage: item.bodyDefault })}
+            </p>
+          </li>
+        ))}
+      </ul>
+    </LandingSection>
   );
 }

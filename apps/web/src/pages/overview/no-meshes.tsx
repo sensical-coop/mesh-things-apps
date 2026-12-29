@@ -43,7 +43,6 @@ function MeshLink({ from, to, delay, className }: { from: Point; to: Point; dela
   );
 }
 
-/** A mesh building itself: the centre calls, the near nodes answer, and they reach the far ones. */
 function MeshDrawing(): ReactElement {
   return (
     <svg viewBox="0 0 480 300" fill="none" aria-hidden className="h-auto w-full max-w-lg">
@@ -97,7 +96,6 @@ function MeshDrawing(): ReactElement {
   );
 }
 
-/** Home for someone with no mesh of their own. */
 export function NoMeshes(): ReactElement {
   const { formatMessage } = useIntl();
   return (

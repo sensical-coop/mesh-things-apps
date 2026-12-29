@@ -1,6 +1,5 @@
-import type { Algorithm, BlueprintVersion, DevicePostprocessing } from "@mtt/contracts";
+import type { DevicePostprocessing } from "@mtt/contracts";
 import { calibrationParams } from "@mtt/domain/algorithm/Algorithm";
-import { formatUnit } from "@mtt/domain/measurement/unit";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
@@ -9,12 +8,13 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
+import { ErrorList } from "@/components/error-list";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
-import { formatParam, parseParam, valueMap } from "@/features/blueprint/model";
+import { formatParam, paramsText, parseParam, valueMap } from "@/features/blueprint/model";
+import { blueprintRepository } from "@/features/blueprint/repository";
+import { ParamField } from "@/features/blueprint/ui/param-field";
 import { calibratedSteps, calibrationInForce, localInputToIso } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
@@ -25,11 +25,11 @@ import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 export type CalibrationDialogProps = {
   deviceUuid: string;
   postprocessing: DevicePostprocessing;
-  version: Pick<BlueprintVersion, "steps">;
-  algorithms: ReadonlyArray<Algorithm>;
   canEdit: boolean;
   onClose: () => void;
 };
+
+type CalibratedStep = ReturnType<typeof calibratedSteps>[number];
 
 /**
  * This device's own sensor constants per step. History is kept: a new calibration applies from its
@@ -38,8 +38,6 @@ export type CalibrationDialogProps = {
 export function CalibrationDialog({
   deviceUuid,
   postprocessing,
-  version,
-  algorithms,
   canEdit,
   onClose,
 }: CalibrationDialogProps): ReactElement {
@@ -47,10 +45,12 @@ export function CalibrationDialog({
   const algorithmName = useAlgorithmName();
   const { formatWhen } = useFormatters();
   const history = useQuery(postprocessingRepository.calibrations(deviceUuid, postprocessing.id));
-  const steps = calibratedSteps(version, algorithms);
-  const [stepKey, setStepKey] = useState(steps[0]?.key ?? "");
-  const step = steps.find((row) => row.key === stepKey);
-  const inForce = calibrationInForce(history.data ?? [], stepKey);
+  const version = useQuery(blueprintRepository.version(postprocessing.blueprint_id, postprocessing.blueprint_version));
+  const algorithms = useQuery(blueprintRepository.algorithms());
+  const steps = version.data && algorithms.data ? calibratedSteps(version.data, algorithms.data) : [];
+  const [stepKey, setStepKey] = useState("");
+  const step = steps.find((row) => row.key === stepKey) ?? steps[0];
+  const inForce = step ? calibrationInForce(history.data ?? [], step.key) : undefined;
   const [messages, setMessages] = useState<Array<string>>([]);
 
   const calibrate = useMutation({
@@ -76,11 +76,8 @@ export function CalibrationDialog({
       ),
   });
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
+  function onSubmit(event: FormEvent<HTMLFormElement>, step: CalibratedStep) {
     event.preventDefault();
-    if (!step) {
-      return;
-    }
     const form = new FormData(event.currentTarget);
     const params: Record<string, unknown> = {};
     for (const param of calibrationParams(step.algorithm)) {
@@ -98,21 +95,23 @@ export function CalibrationDialog({
 
   return (
     <Modal
-      open
       title={formatMessage(
         { id: "feature.postprocessing.calibration.title", defaultMessage: "Calibration of {name}" },
         { name: postprocessing.blueprint_name },
       )}
       description={formatMessage({
         id: "feature.postprocessing.calibration.description",
-        defaultMessage:
-          "Calibrations for this device. A new calibration applies from its start date; earlier readings keep the one in force when they were taken.",
+        defaultMessage: "A new calibration applies from its start date. Earlier readings keep theirs.",
       })}
       onClose={onClose}
     >
       <div className="flex flex-col gap-6">
         {canEdit && step ? (
-          <form key={`${stepKey}-${inForce?.id ?? "none"}`} className="flex flex-col gap-5" onSubmit={onSubmit}>
+          <form
+            key={`${step.key}-${inForce?.id ?? "none"}`}
+            className="flex flex-col gap-5"
+            onSubmit={(event) => onSubmit(event, step)}
+          >
             <FieldGroup>
               {steps.length > 1 ? (
                 <FormField
@@ -122,7 +121,7 @@ export function CalibrationDialog({
                   <FormSelect
                     id="calibration-step"
                     name="step_key"
-                    value={stepKey}
+                    value={step.key}
                     items={steps.map((row) => ({
                       value: row.key,
                       label: `${row.key} · ${algorithmName(row.algorithm.name)}`,
@@ -132,34 +131,19 @@ export function CalibrationDialog({
                 </FormField>
               ) : null}
               {calibrationParams(step.algorithm).map((param) => (
-                <FormField
+                <ParamField
                   key={param.name}
                   id={`calibration-${param.name}`}
-                  label={param.unit ? `${param.name} (${formatUnit(param.unit)})` : param.name}
-                  hint={param.doc || undefined}
-                >
-                  <Input
-                    id={`calibration-${param.name}`}
-                    name={param.name}
-                    required={param.required}
-                    autoComplete="off"
-                    inputMode={param.default === null || typeof param.default === "number" ? "decimal" : undefined}
-                    // Start from the calibration in force, so recalibrating one constant keeps the others.
-                    defaultValue={
-                      inForce && param.name in valueMap(inForce.params)
-                        ? formatParam(valueMap(inForce.params)[param.name])
-                        : ""
-                    }
-                    placeholder={
-                      param.required
-                        ? formatMessage({ id: "feature.blueprint.step.paramRequired", defaultMessage: "Required" })
-                        : formatMessage(
-                            { id: "feature.blueprint.step.paramDefault", defaultMessage: "Default {value}" },
-                            { value: JSON.stringify(param.default) },
-                          )
-                    }
-                  />
-                </FormField>
+                  param={param}
+                  name={param.name}
+                  required={param.required}
+                  // Start from the calibration in force, so recalibrating one constant keeps the others.
+                  defaultValue={
+                    inForce && param.name in valueMap(inForce.params)
+                      ? formatParam(valueMap(inForce.params)[param.name])
+                      : ""
+                  }
+                />
               ))}
               <FormField
                 id="calibration-valid-from"
@@ -169,7 +153,7 @@ export function CalibrationDialog({
                 })}
                 hint={formatMessage({
                   id: "feature.postprocessing.calibration.validFromHint",
-                  defaultMessage: "Blank: now. Backfill afterwards to recompute stored readings.",
+                  defaultMessage: "Blank: now. Backfill to update stored readings.",
                 })}
               >
                 <Input id="calibration-valid-from" name="valid_from" type="datetime-local" />
@@ -187,21 +171,7 @@ export function CalibrationDialog({
             </div>
           </form>
         ) : null}
-        {steps.length === 0 ? (
-          <StatusCopy>
-            {formatMessage({
-              id: "feature.postprocessing.calibration.none",
-              defaultMessage: "No step of this version takes a calibration.",
-            })}
-          </StatusCopy>
-        ) : null}
-        {messages.length ? (
-          <ErrorCopy>
-            {messages.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </ErrorCopy>
-        ) : null}
+        <ErrorList messages={messages} />
         <section className="flex flex-col gap-2">
           <h3 className="text-caption-1-medium text-text-secondary">
             {formatMessage({ id: "feature.postprocessing.calibration.history", defaultMessage: "History" })}
@@ -231,9 +201,7 @@ export function CalibrationDialog({
                         ) : null}
                       </p>
                       <p className="min-w-0 font-mono text-caption-1-regular wrap-break-word text-text-tertiary">
-                        {Object.entries(valueMap(row.params))
-                          .map(([name, value]) => `${name}=${formatParam(value)}`)
-                          .join("  ")}
+                        {paramsText(row.params)}
                       </p>
                     </div>
                     {canEdit ? (

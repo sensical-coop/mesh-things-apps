@@ -1,3 +1,4 @@
+import type { Protocol } from "@mtt/contracts";
 import { isChoosableProtocol } from "@mtt/domain/mesh/protocol";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiRefreshLine } from "@remixicon/react";
@@ -6,17 +7,10 @@ import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
 import { FormSelect } from "@/components/form/form-select";
 
-/** A version from `GET /protocols`. */
-export type ProtocolOption = {
-  version: string;
-  status: "current" | "supported" | "deprecated" | "sunset";
-  is_default: boolean;
-};
-
 export type ProtocolFieldProps = {
   id: string;
   /** Undefined while the list loads. */
-  protocols: ReadonlyArray<ProtocolOption> | undefined;
+  protocols: ReadonlyArray<Protocol> | undefined;
   /** The mesh's version when editing, null when creating. */
   current: string | null;
   /** Null until one is picked: shows the mesh's version, or the default for a new mesh. */
@@ -28,7 +22,6 @@ export type ProtocolFieldProps = {
   onRetry?: () => void;
 };
 
-/** The Meshtastic protocol select for a mesh. */
 export function ProtocolField({
   id,
   protocols,
@@ -59,7 +52,7 @@ export function ProtocolField({
       label={formatMessage({ id: "feature.mesh.protocolField.label", defaultMessage: "Meshtastic protocol" })}
       hint={formatMessage({
         id: "feature.mesh.protocolField.hint",
-        defaultMessage: "The firmware version for the devices in this mesh.",
+        defaultMessage: "The firmware version of its devices.",
       })}
       error={error}
     >

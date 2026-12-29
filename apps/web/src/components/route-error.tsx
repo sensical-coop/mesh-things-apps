@@ -1,8 +1,9 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiArrowLeftLine, RiRefreshLine } from "@remixicon/react";
+import { RiArrowLeftLine, RiErrorWarningLine, RiRefreshLine } from "@remixicon/react";
 import type { ErrorComponentProps } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { PageNotice } from "@/components/page-notice";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { routes } from "@/router";
 
@@ -13,27 +14,21 @@ import { routes } from "@/router";
 export function RouteError({ error, reset }: ErrorComponentProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
-      <h1 className="text-title-2-medium text-text-primary">
-        {formatMessage({ id: "routeError.title", defaultMessage: "This page couldn't be shown" })}
-      </h1>
-      <p className="max-w-prose text-body-regular text-text-secondary">
-        {formatMessage({
-          id: "routeError.description",
-          defaultMessage: "Try again, or go back to your meshes.",
-        })}
-      </p>
-      {error instanceof Error && error.message ? (
-        <p className="max-w-prose font-mono text-caption-1-regular text-text-tertiary">{error.message}</p>
-      ) : null}
-      <div className="mt-2 flex flex-wrap gap-2">
-        <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={reset}>
-          {formatMessage({ id: "routeError.retry", defaultMessage: "Try again" })}
-        </Button>
-        <RouterButtonLink to={routes.meshes} size="xs" variant="secondary" leadingIcon={RiArrowLeftLine}>
-          {formatMessage({ id: "routeError.back", defaultMessage: "Back to meshes" })}
-        </RouterButtonLink>
-      </div>
-    </section>
+    <PageNotice
+      mark={<RiErrorWarningLine aria-hidden className="size-6" />}
+      title={formatMessage({ id: "routeError.title", defaultMessage: "This page couldn't be shown" })}
+      description={formatMessage({
+        id: "routeError.description",
+        defaultMessage: "Try again, or go back to your meshes.",
+      })}
+      detail={error instanceof Error ? error.message : undefined}
+    >
+      <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={reset}>
+        {formatMessage({ id: "routeError.retry", defaultMessage: "Try again" })}
+      </Button>
+      <RouterButtonLink to={routes.meshes} size="xs" variant="secondary" leadingIcon={RiArrowLeftLine}>
+        {formatMessage({ id: "routeError.back", defaultMessage: "Back to meshes" })}
+      </RouterButtonLink>
+    </PageNotice>
   );
 }

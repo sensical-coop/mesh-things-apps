@@ -1,7 +1,8 @@
 import type { ParsedLocation } from "@tanstack/react-router";
 import { flushSync } from "react-dom";
+import { consolePath, routes } from "@/router";
 
-export type PageMove = "forward" | "back" | "fade";
+type PageMove = "forward" | "back" | "fade";
 
 /** Later than this after the click, a slide would answer nothing: the page fades in instead. */
 const LATE_MS = 100;
@@ -9,7 +10,7 @@ const LATE_MS = 100;
 /** Where a console page sits: its section ("" is the home) and the record it shows, if any. */
 function place(pathname: string): { section: string; record: string | undefined } | null {
   const [, root, section = "", record] = pathname.split("/");
-  return root === "console" ? { section, record } : null;
+  return `/${root}` === routes.console ? { section, record } : null;
 }
 
 /**
@@ -27,7 +28,7 @@ export function pageMove(from: string, to: string, steps: number): PageMove | nu
     return null;
   }
   // A device belongs to its mesh, though each has its own section.
-  const intoMeshes = a.section === "devices" && b.section === "meshes";
+  const intoMeshes = a.section === consolePath(routes.devices) && b.section === consolePath(routes.meshes);
   if (b.record) {
     return a.record && intoMeshes ? "back" : "forward";
   }
@@ -45,7 +46,6 @@ window.addEventListener("popstate", (event) => {
   swiped = event.hasUAVisualTransition;
 });
 
-/** For the router's `onBeforeNavigate`. */
 export function markNavigation(): void {
   startedAt = performance.now();
 }
@@ -85,7 +85,6 @@ export function focusPage({ fromLocation, toLocation, pathChanged }: LocationCha
   target.focus({ preventScroll: true });
 }
 
-/** Changes a page's tab with its panel sliding towards the tab picked. */
 export function changeTab<T extends string>(tabs: ReadonlyArray<T>, from: T, to: T, change: () => void): void {
   const panel = document.querySelector("[data-page-tab]:not([hidden])");
   const scroller = panel?.closest("[data-page]");

@@ -11,82 +11,56 @@ concurrency:
   group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
-# The jobs run in parallel; each one installs from the pnpm cache and stops at its time budget.
+# The jobs run in parallel; each one installs the dependencies and stops at its time budget.
 jobs:
   lint:
     name: Lint
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - &checkout
-        name: Checkout
+      - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - &corepack
-        name: Enable corepack
-        # Older versions cannot start pnpm 12.
-        run: npm install -g corepack@0.34.5 && corepack enable
+      - uses: ./.github/actions/setup
 
-      - &setup-node
-        name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: pnpm
-
-      - &install
-        name: Install dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Stylelint
-        run: pnpm lint:css
-
-      - name: Formatting (oxfmt)
-        run: pnpm fmt:check
-
-      - name: oxlint (types, Tailwind classes, import boundaries)
-        run: pnpm lint:ts
-
-      - name: Dead code and dependencies
-        run: pnpm lint:dead
+      - name: Lint (stylelint, bun fmt, bun lint, knip)
+        run: bun run lint
 
       - name: Messages in sync with en.json
-        run: pnpm --filter web check-messages
+        run: bun run --filter web check-messages
 
       - name: Generated client matches docs/openapi.json
-        run: pnpm openapi:generate && git diff --exit-code packages/contracts/src/generated
+        run: bun run openapi:generate && git diff --exit-code packages/contracts/src/generated
 
   test:
     name: Typecheck and test
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - *checkout
-      - *corepack
-      - *setup-node
-      - *install
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
 
       - name: Typecheck
-        run: pnpm typecheck
+        run: bun run typecheck
 
       - name: Test
-        run: pnpm test
+        run: bun run test
 
   build:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - *checkout
-      - *corepack
-      - *setup-node
-      - *install
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
 
       - name: Build
-        run: pnpm build
+        run: bun run build
 
       - name: Bundle budget
-        run: pnpm --filter web check-bundle
+        run: bun run --filter web check-bundle
 
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh
@@ -103,18 +77,17 @@ jobs:
       matrix:
         include:
           - image: web
-            dockerfile: docker/Dockerfile
             build-arg: VITE_API_URL=http://localhost
             path: /
           - image: docs
-            dockerfile: docker/Dockerfile.docs
             build-arg: VITE_WEB_URL=http://localhost
             path: /docs/overview
     steps:
-      - *checkout
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Build
-        run: docker build -f "${{ matrix.dockerfile }}" --build-arg "${{ matrix.build-arg }}" -t "mtt-${{ matrix.image }}" .
+        run: docker build -f docker/Dockerfile --build-arg "APP=${{ matrix.image }}" --build-arg "${{ matrix.build-arg }}" -t "mtt-${{ matrix.image }}" .
 
       - name: Serves
         # Docker's port proxy accepts and then resets connections until Node listens, so every

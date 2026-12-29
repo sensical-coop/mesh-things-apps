@@ -1,24 +1,26 @@
+import type { TermsKind } from "@mtt/domain/terms/Terms";
 import { useQuery } from "@tanstack/react-query";
 import { useIntl } from "react-intl";
 import { termsLocale } from "./model";
-import { accountTermsQuery, termsRepository } from "./repository";
+import { termsRepository } from "./repository";
+
+/** The terms of `kind` as the API serves them, in the console's language. */
+export function useTermsQuery(kind: TermsKind, enabled = true) {
+  const { locale } = useIntl();
+  const query = { locale: termsLocale(locale) };
+  const options = {
+    account: termsRepository.account(query),
+    mesh: termsRepository.mesh(query),
+    source: termsRepository.source(query),
+    sink: termsRepository.sink(query),
+  }[kind];
+  return useQuery({ ...options, enabled });
+}
 
 export function useAccountTermsQuery() {
-  const { locale } = useIntl();
-  return useQuery(accountTermsQuery(termsLocale(locale)));
+  return useTermsQuery("account");
 }
 
 export function useMeshTermsQuery(enabled = true) {
-  const { locale } = useIntl();
-  return useQuery({ ...termsRepository.mesh({ locale: termsLocale(locale) }), enabled });
-}
-
-export function useSourceTermsQuery(enabled = true) {
-  const { locale } = useIntl();
-  return useQuery({ ...termsRepository.source({ locale: termsLocale(locale) }), enabled });
-}
-
-export function useSinkTermsQuery(enabled = true) {
-  const { locale } = useIntl();
-  return useQuery({ ...termsRepository.sink({ locale: termsLocale(locale) }), enabled });
+  return useTermsQuery("mesh", enabled);
 }

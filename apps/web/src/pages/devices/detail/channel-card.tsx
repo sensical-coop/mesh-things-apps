@@ -1,15 +1,15 @@
 import type { Point } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { RiErrorWarningLine, RiWifiOffLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
-import { ComputedLabel } from "@/components/computed-label";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import { Sparkline } from "@/components/series/sparkline";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { useClock, useRelative } from "@/hooks/use-relative";
+import { ComputedLabel } from "./computed-label";
 import type { ReadingStatus } from "./device-detail";
 
 /**
@@ -45,7 +45,6 @@ export function ChannelCard({
   action?: ReactNode;
   points?: Array<Point>;
   chartPending: boolean;
-  /** How far back the trend goes. */
   rangeMs: number;
   windowMs: number | null;
   /** Shown after each value in the sparkline's tooltip. */
@@ -110,6 +109,7 @@ export function ChannelCard({
     <div className="group relative h-full">
       <button
         type="button"
+        data-morph-card
         onClick={onExpand}
         aria-label={formatMessage(
           { id: "page.devices.detail.dashboard.expand", defaultMessage: "Open the {label} chart" },

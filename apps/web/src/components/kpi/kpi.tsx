@@ -1,8 +1,8 @@
 import { RollingNumber } from "@mtt/ui/components/rolling-number";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { RemixiconComponentType } from "@remixicon/react";
+import { useId } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { kpiIconFor } from "@/components/kpi/kpi-icon";
 import { kpiShellClass } from "@/components/kpi/kpi-shell";
 import { SkeletonText } from "@/components/skeleton-text";
 
@@ -12,7 +12,7 @@ export type KpiProps = {
   value: string | undefined;
   hint?: ReactNode;
   className?: string;
-  icon?: RemixiconComponentType;
+  icon: RemixiconComponentType;
   action?: ReactNode;
   /** What is wrong with the figure, right under it. */
   status?: ReactNode;
@@ -27,18 +27,21 @@ export function Kpi({
   value,
   hint,
   className,
-  icon: Icon = kpiIconFor(label),
+  icon: Icon,
   action,
   status,
   badge,
   chart,
 }: KpiProps): ReactElement {
+  const labelId = useId();
   return (
-    <div className={cx(kpiShellClass, "min-h-24 gap-1", className)}>
+    <div role="group" aria-labelledby={labelId} className={cx(kpiShellClass, "min-h-24 gap-1", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex min-w-0 items-center gap-2">
           <Icon className="size-4 shrink-0 text-foreground-icon-tertiary" aria-hidden />
-          <p className="min-w-0 truncate text-body-medium text-text-secondary">{label}</p>
+          <p id={labelId} className="min-w-0 truncate text-body-medium text-text-secondary">
+            {label}
+          </p>
           {badge}
         </div>
         {action}

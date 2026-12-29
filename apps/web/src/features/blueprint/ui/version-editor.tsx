@@ -1,11 +1,10 @@
 import type { Algorithm } from "@mtt/contracts";
-import { AlgorithmMode } from "@mtt/domain/algorithm/Algorithm";
+import { AlgorithmMode, algorithmNamed } from "@mtt/domain/algorithm/Algorithm";
 import { parseRef, slotRef, stepRef } from "@mtt/domain/blueprint/refs";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { RiAddLine, RiDeleteBinLine } from "@remixicon/react";
-import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
@@ -23,7 +22,6 @@ export type VersionEditorProps = {
   withNotes?: boolean;
 };
 
-/** Rewrite step inputs that read `from` so they read `to` instead. */
 function renameRefs(steps: Array<StepDraft>, rename: (ref: string) => string): Array<StepDraft> {
   return steps.map((step) => ({
     ...step,
@@ -35,7 +33,6 @@ function renameRefs(steps: Array<StepDraft>, rename: (ref: string) => string): A
 export function VersionEditor({ draft, algorithms, onChange, withNotes = false }: VersionEditorProps): ReactElement {
   const { formatMessage } = useIntl();
   const algorithmName = useAlgorithmName();
-  const [adding, setAdding] = useState("");
   const pointwise = algorithms.filter((algorithm) => algorithm.mode === AlgorithmMode.Pointwise);
 
   function renameSlot(index: number, slot: string) {
@@ -68,7 +65,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
   }
 
   function addStep(name: string) {
-    const algorithm = algorithms.find((candidate) => candidate.name === name);
+    const algorithm = algorithmNamed(algorithms, name);
     if (!algorithm) {
       return;
     }
@@ -85,7 +82,6 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
       ? draft.slots
       : [...draft.slots, ...missing.map((slot) => ({ id: draftId(), slot, defaultChannel: "" }))];
     onChange({ ...draft, slots, steps: [...draft.steps, step] });
-    setAdding("");
   }
 
   return (
@@ -99,7 +95,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
             {formatMessage({
               id: "feature.blueprint.editor.slotsHint",
               defaultMessage:
-                "Each device links an input to one of its channels. An input with a default channel links to it when the device has it. Select steps below to add inputs.",
+                "Each input links to a channel of the device; with a default channel, it links by itself. Add inputs from the steps below.",
             })}
           </p>
         </div>
@@ -181,7 +177,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
           <p className="text-caption-1-regular text-text-tertiary">
             {formatMessage({
               id: "feature.blueprint.editor.stepsHint",
-              defaultMessage: "The steps below run in order. A step reads channels, or outputs from previous steps.",
+              defaultMessage: "Steps run in order and read channels or outputs from earlier steps.",
             })}
           </p>
         </div>
@@ -207,7 +203,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
           <FormSelect
             id="blueprint-add-step"
             name="add_step"
-            value={adding}
+            value=""
             placeholder={formatMessage({
               id: "feature.blueprint.editor.addStepPlaceholder",
               defaultMessage: "Choose an algorithm",

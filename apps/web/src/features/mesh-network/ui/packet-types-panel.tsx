@@ -5,7 +5,6 @@ import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
 import { usePortName } from "@/features/mesh-network/use-port-name";
 
-/** Each Meshtastic port's share of all receptions over the range. */
 export function PacketTypesPanel({
   traffic,
   receptions,
@@ -22,7 +21,7 @@ export function PacketTypesPanel({
       title={title}
       description={formatMessage({
         id: "page.meshes.detail.network.types.description",
-        defaultMessage: "Share of all receptions, by Meshtastic port.",
+        defaultMessage: "Share of receptions, by Meshtastic port.",
       })}
     >
       <ShareDonut

@@ -1,19 +1,12 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@mtt/ui/vendor/shadcn/select";
 import { RiKey2Line } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { CodeBlock } from "@/components/code-block";
 import { StatusCopy } from "@/components/status-copy";
+import { ToolbarSelect } from "@/components/toolbar-select";
 import { awsCliCommand, duckdbCommand, duckdbExportCommand, meshSlug } from "@/features/archive/model";
 import type { ArchiveCredentialsState } from "@/features/archive/use-archive-credentials";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -29,10 +22,6 @@ export type ArchiveConnectFrameProps = {
 type QueryMode = "query" | "file" | "mirror";
 
 const QUERY_MODES: ReadonlyArray<QueryMode> = ["query", "file", "mirror"];
-
-function isQueryMode(value: unknown): value is QueryMode {
-  return QUERY_MODES.some((mode) => mode === value);
-}
 
 /**
  * Temporary S3 credentials for the mesh's path, and a command for the way the caller wants
@@ -55,8 +44,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       }),
       hint: formatMessage({
         id: "feature.archive.query.modes.queryHint",
-        defaultMessage:
-          "Reads every hour as one dataset without downloading it. Works the same in pandas, pyarrow or any S3 client.",
+        defaultMessage: "Reads every hour without downloading it. Also works in pandas, pyarrow or any S3 client.",
       }),
       command: duckdbCommand(credentials, path),
       commandLabel: formatMessage({ id: "feature.archive.query.modes.queryLabel", defaultMessage: "DuckDB command" }),
@@ -85,7 +73,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         {
           id: "feature.archive.query.modes.mirrorHint",
           defaultMessage:
-            "Copies the dt=…/hour=… folders into {folder}. Run it again later to fetch only new or rewritten hours.",
+            "Copies the dt=…/hour=… folders into {folder}. Run it again to fetch only new or rewritten hours.",
         },
         { folder: name },
       ),
@@ -122,38 +110,19 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
         <FrameDescription>
           {formatMessage({
             id: "feature.archive.connect.description",
-            defaultMessage:
-              "Choose how you want to work with this mesh's archive, then issue credentials to fill them into the command.",
+            defaultMessage: "Choose how to use the archive, then issue credentials to fill in the command.",
           })}
         </FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
-          <Select
+          <ToolbarSelect
+            className="min-w-64"
+            label={formatMessage({ id: "feature.archive.query.modeLabel", defaultMessage: "How to use the archive" })}
             items={QUERY_MODES.map((value) => ({ value, label: modes[value].label }))}
             value={mode}
-            onValueChange={(next) => isQueryMode(next) && setMode(next)}
-          >
-            <SelectTrigger
-              size="sm"
-              className="min-w-64"
-              aria-label={formatMessage({
-                id: "feature.archive.query.modeLabel",
-                defaultMessage: "How to use the archive",
-              })}
-            >
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent alignItemWithTrigger={false}>
-              <SelectGroup>
-                {QUERY_MODES.map((value) => (
-                  <SelectItem key={value} value={value}>
-                    {modes[value].label}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
+            onChange={setMode}
+          />
           <Button
             type="button"
             size="xs"
@@ -176,13 +145,13 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
                 {
                   id: "feature.archive.connect.expires",
                   defaultMessage:
-                    "Valid until {when}, even if you lose access before then. The secret isn't shown again, so copy the command now.",
+                    "Valid until {when}, even if you lose access. Copy the command now: the secret isn't shown again.",
                 },
                 { when: formatWhen(credentials.expires_at) },
               )
             : formatMessage({
                 id: "feature.archive.connect.hint",
-                defaultMessage: "Credentials last about an hour and can't be revoked. Keep them to yourself.",
+                defaultMessage: "They last about an hour and can't be revoked. Don't share them.",
               })}
         </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}

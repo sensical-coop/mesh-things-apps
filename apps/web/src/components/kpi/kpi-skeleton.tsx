@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { kpiPlateClass, kpiShellClass } from "@/components/kpi/kpi-shell";
 import { SkeletonText } from "@/components/skeleton-text";

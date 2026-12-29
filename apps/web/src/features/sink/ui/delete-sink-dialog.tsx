@@ -12,7 +12,7 @@ import { readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type DeleteSinkDialogProps = {
-  sink: Pick<SinkRead, "id" | "label" | "mesh_ids" | "device_ids"> | null;
+  sink: Pick<SinkRead, "id" | "label" | "mesh_ids" | "device_ids">;
   onClose: () => void;
   /** The API refuses to delete a sink with meshes or devices attached: edit it to detach them. */
   onEdit: () => void;
@@ -22,36 +22,22 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
   const { formatMessage } = useIntl();
   const destroy = useMutation({
     ...sinkRepository.destroy(),
-    onSuccess: () => {
-      onClose();
-    },
+    onSuccess: onClose,
   });
   const status = destroy.error ? readApiError(destroy.error).status : undefined;
-  const attached = sink ? sink.mesh_ids.length + sink.device_ids.length : 0;
-
-  // The dialog stays mounted, so a past error must not greet the next opening.
-  function close() {
-    destroy.reset();
-    onClose();
-  }
+  const attached = sink.mesh_ids.length + sink.device_ids.length;
 
   return (
     <Modal
-      open={sink !== null}
       title={formatMessage({ id: "feature.sink.deleteDialog.title", defaultMessage: "Delete sink" })}
-      description={
-        sink
-          ? formatMessage(
-              {
-                id: "feature.sink.deleteDialog.description",
-                defaultMessage:
-                  "This revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
-              },
-              { sink: sinkTitle(sink) },
-            )
-          : ""
-      }
-      onClose={close}
+      description={formatMessage(
+        {
+          id: "feature.sink.deleteDialog.description",
+          defaultMessage: "Revokes the credentials of {sink} and disconnects its consumers. This can't be undone.",
+        },
+        { sink: sinkTitle(sink) },
+      )}
+      onClose={onClose}
     >
       <div className="flex flex-col gap-5">
         {attached > 0 || status === 409 ? (
@@ -76,7 +62,7 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.sink.deleteDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           {attached > 0 ? (
@@ -89,7 +75,7 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
               variant="danger"
               size="xs"
               disabled={destroy.isPending}
-              onClick={() => sink && destroy.mutate({ sinkId: sink.id })}
+              onClick={() => destroy.mutate({ sinkId: sink.id })}
             >
               {destroy.isPending
                 ? formatMessage({ id: "feature.sink.deleteDialog.deleting", defaultMessage: "Deleting" })

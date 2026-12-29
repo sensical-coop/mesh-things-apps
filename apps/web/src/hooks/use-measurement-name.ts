@@ -1,6 +1,8 @@
+import { useCallback } from "react";
 import { defineMessages, useIntl } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
 import { humanize } from "@/lib/format";
+import { channelShortName } from "@/lib/measurement";
 
 // One name per Meshtastic Telemetry field (and blueprint output), shared by every variant that carries it.
 const NAMES = defineMessages({
@@ -122,39 +124,42 @@ const PATTERNS = defineMessages({
  */
 export function useMeasurementName(): (channel: string, displayName?: string | null) => string {
   const { formatMessage } = useIntl();
-  // react-intl types a defineMessages entry as taking no values; these take {n} or {size}.
-  const say = (message: MessageDescriptor, values: Record<string, string | number | undefined>) =>
-    formatMessage(message, values);
-  return (channel, displayName) => {
-    const field = channel.slice(channel.lastIndexOf(".") + 1);
-    if (Object.hasOwn(NAMES, field)) {
-      return formatMessage(NAMES[field as keyof typeof NAMES]);
-    }
-    let match: RegExpMatchArray | null;
-    if ((match = field.match(/^adc_voltage_ch(\d+)$/))) {
-      return say(PATTERNS.adcVoltage, { n: match[1] });
-    }
-    if ((match = field.match(/^one_wire_temperature_ch(\d+)$/))) {
-      return say(PATTERNS.oneWireTemperature, { n: match[1] });
-    }
-    if ((match = field.match(/^ch(\d+)_voltage$/))) {
-      return say(PATTERNS.channelVoltage, { n: match[1] });
-    }
-    if ((match = field.match(/^ch(\d+)_current$/))) {
-      return say(PATTERNS.channelCurrent, { n: match[1] });
-    }
-    // pm25 -> 2.5, 03um -> 0.3: the firmware writes sizes in tenths.
-    if ((match = field.match(/^particles_(\d+)um$/))) {
-      return say(PATTERNS.particles, { size: Number(match[1]) / 10 });
-    }
-    if ((match = field.match(/^pm(\d+)_(standard|environmental)$/))) {
-      return say(match[2] === "standard" ? PATTERNS.pmStandard : PATTERNS.pmEnvironmental, {
-        size: Number(match[1]) / 10,
-      });
-    }
-    if (displayName) {
-      return displayName;
-    }
-    return humanize(field);
-  };
+  return useCallback(
+    (channel, displayName) => {
+      // react-intl types a defineMessages entry as taking no values; these take {n} or {size}.
+      const say = (message: MessageDescriptor, values: Record<string, string | number | undefined>) =>
+        formatMessage(message, values);
+      const field = channelShortName(channel);
+      if (Object.hasOwn(NAMES, field)) {
+        return formatMessage(NAMES[field as keyof typeof NAMES]);
+      }
+      let match: RegExpMatchArray | null;
+      if ((match = field.match(/^adc_voltage_ch(\d+)$/))) {
+        return say(PATTERNS.adcVoltage, { n: match[1] });
+      }
+      if ((match = field.match(/^one_wire_temperature_ch(\d+)$/))) {
+        return say(PATTERNS.oneWireTemperature, { n: match[1] });
+      }
+      if ((match = field.match(/^ch(\d+)_voltage$/))) {
+        return say(PATTERNS.channelVoltage, { n: match[1] });
+      }
+      if ((match = field.match(/^ch(\d+)_current$/))) {
+        return say(PATTERNS.channelCurrent, { n: match[1] });
+      }
+      // pm25 -> 2.5, 03um -> 0.3: the firmware writes sizes in tenths.
+      if ((match = field.match(/^particles_(\d+)um$/))) {
+        return say(PATTERNS.particles, { size: Number(match[1]) / 10 });
+      }
+      if ((match = field.match(/^pm(\d+)_(standard|environmental)$/))) {
+        return say(match[2] === "standard" ? PATTERNS.pmStandard : PATTERNS.pmEnvironmental, {
+          size: Number(match[1]) / 10,
+        });
+      }
+      if (displayName) {
+        return displayName;
+      }
+      return humanize(field);
+    },
+    [formatMessage],
+  );
 }

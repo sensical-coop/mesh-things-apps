@@ -1,15 +1,40 @@
-import type { DeviceRead, Export, Mesh, MeshStatsResponse, OperatorRequestAdmin } from "@mtt/contracts";
+import type {
+  AlarmRule,
+  DataDeletion,
+  DeviceMeasurement,
+  DeviceRead,
+  Export,
+  Mesh,
+  MeshStatsResponse,
+  OperatorRequestAdmin,
+  OwnerRead,
+} from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { API, server } from "./server.ts";
 
-/** Overrides the default `/meshes` answer with these meshes. */
-export function serveShell(meshes: Array<Mesh> = []) {
-  server.use(http.get(`${API}/meshes`, () => HttpResponse.json(meshes)));
+/** Signs `me` in over `meshes`; `selfHosted` is an instance with no terms, where dialogs open without asking to accept them. */
+export function serveConsole({
+  me,
+  meshes = [],
+  selfHosted = false,
+}: {
+  me: OwnerRead;
+  meshes?: Array<Mesh>;
+  selfHosted?: boolean;
+}) {
+  server.use(
+    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
+    http.get(`${API}/meshes`, () => HttpResponse.json(meshes)),
+    ...(selfHosted
+      ? [http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 }))]
+      : []),
+  );
 }
 
 export const MESH_ID = "10000000-0000-4000-8000-000000000001";
 export const OTHER_MESH_ID = "10000000-0000-4000-8000-000000000002";
 export const OWNER_ID = "00000000-0000-4000-8000-000000000001";
+export const OTHER_OWNER_ID = "00000000-0000-4000-8000-000000000002";
 export const STRANGER_ID = "00000000-0000-4000-8000-0000000000ff";
 
 export function mesh(overrides: Partial<Mesh> = {}): Mesh {
@@ -58,7 +83,6 @@ export function device(overrides: Partial<DeviceRead> = {}): DeviceRead {
     nodeinfo_overridden: false,
     reading_interval_seconds: null,
     publish_interval_seconds: null,
-    absence_detection_enabled: false,
     last_seen: null,
     discovered_at: null,
     protocol: "2.7",
@@ -106,6 +130,7 @@ export function meshStats(meshId: string, overrides: Partial<MeshStatsResponse> 
     gateway_pairs: [],
     relays: [],
     activity: { nodes: [], gateways: [] },
+    silences: [],
     ...overrides,
   };
 }
@@ -144,6 +169,68 @@ export function operatorRequest(overrides: Partial<OperatorRequestAdmin> = {}): 
     owner_name: "Ada",
     owner_email: "ada@example.test",
     decided_by_id: null,
+    ...overrides,
+  };
+}
+
+export function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
+  return {
+    id: "60000000-0000-4000-8000-000000000001",
+    mesh_id: MESH_ID,
+    source_id: null,
+    reason: "mesh_deleted",
+    requested_by_id: null,
+    requested_at: "2026-05-01T12:00:00Z",
+    delete_after: "2026-06-02T12:00:00Z",
+    data_until: null,
+    status: "pending",
+    attempts: 0,
+    last_error: "",
+    completed_at: null,
+    ...overrides,
+  };
+}
+
+export function measurement(channel: string): DeviceMeasurement {
+  return {
+    id: crypto.randomUUID(),
+    telemetry_variant_id: "60000000-0000-4000-8000-000000000001",
+    measurement_type: {
+      id: crypto.randomUUID(),
+      payload_kind: "environment",
+      field_name: channel.slice(channel.indexOf(".") + 1),
+      channel,
+      origin: "measured",
+      display_name: null,
+      description: null,
+      native_unit: "°C",
+      quantity_kind: "physical_property",
+      vocabulary_uri: null,
+      created_at: "2026-01-01T00:00:00Z",
+      updated_at: "2026-01-01T00:00:00Z",
+    },
+    produced_by: null,
+    first_seen: "2026-01-01T00:00:00Z",
+    last_seen: "2026-01-01T00:00:00Z",
+  };
+}
+
+/** An active alarm of `deviceUuid` on `channel`, or on the whole device without one. */
+export function alarmRule(deviceUuid: string, channel: string | null, overrides: Partial<AlarmRule> = {}): AlarmRule {
+  return {
+    id: crypto.randomUUID(),
+    device_uuid: deviceUuid,
+    channel,
+    measurement_type: channel ? measurement(channel).measurement_type : null,
+    detector: channel ? "range" : "absence",
+    name: "",
+    severity: "warning",
+    is_enabled: true,
+    valid_min: null,
+    valid_max: null,
+    duration_seconds: channel ? null : 3600,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
     ...overrides,
   };
 }

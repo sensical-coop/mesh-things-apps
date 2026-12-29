@@ -2,6 +2,7 @@ import type { DataDeletion } from "@mtt/contracts";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { StateLabel } from "@/components/state-label";
+import { useDataDeletionStatusLabels } from "../use-status-labels";
 
 export type DataDeletionStatusLabelProps = {
   status: DataDeletion["status"];
@@ -10,6 +11,7 @@ export type DataDeletionStatusLabelProps = {
 
 export function DataDeletionStatusLabel({ status, overdue }: DataDeletionStatusLabelProps): ReactElement {
   const { formatMessage } = useIntl();
+  const labels = useDataDeletionStatusLabels();
   if (overdue) {
     return (
       <StateLabel tone="error">
@@ -17,10 +19,5 @@ export function DataDeletionStatusLabel({ status, overdue }: DataDeletionStatusL
       </StateLabel>
     );
   }
-  const labels = {
-    pending: formatMessage({ id: "feature.dataDeletion.status.pending", defaultMessage: "Scheduled" }),
-    done: formatMessage({ id: "feature.dataDeletion.status.done", defaultMessage: "Deleted" }),
-    cancelled: formatMessage({ id: "feature.dataDeletion.status.cancelled", defaultMessage: "Cancelled" }),
-  };
   return <StateLabel>{labels[status]}</StateLabel>;
 }

@@ -7,7 +7,6 @@ export type DataTableBulkBarProps = {
   count: string;
   clearLabel: string;
   onClear: () => void;
-  /** The buttons that act on the selection. */
   children: ReactNode;
 };
 

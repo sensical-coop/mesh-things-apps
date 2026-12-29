@@ -1,10 +1,14 @@
 import { DEFAULT_LOCALE, localeInitScript } from "@mtt/features/locale/locale";
+import type { Locale } from "@mtt/features/locale/locale";
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { themeInitScript } from "@mtt/ui/theme";
 import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
 import { IntlProvider } from "react-intl";
-import { MESSAGES } from "@/lib/messages";
+import en from "@/locales/en.json";
+import es from "@/locales/es.json";
 import appCss from "@/styles.css?url";
+
+const MESSAGES: Record<Locale, Record<string, string>> = { en, es };
 
 export const Route = createRootRoute({
   head: () => ({

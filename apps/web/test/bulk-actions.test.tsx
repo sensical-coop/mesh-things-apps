@@ -3,26 +3,22 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, devicesPage, mesh, STRANGER_ID } from "./fixtures-data.ts";
+import { device, devicesPage, mesh, serveConsole, STRANGER_ID } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { operatorProfile, ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
-const uuid = (n: number) => `20000000-0000-4000-8000-00000000000${n}`;
+const uuid = (n: number) => uuidOf(2, n);
 const fleet = (count: number): Array<DeviceRead> =>
   Array.from({ length: count }, (_, i) => device({ uuid: uuid(i + 1), node_id: i + 1, name: `Node ${i + 1}` }));
 
 /** The console over `devices`; `answer` decides each update, which are collected as they arrive. */
 function serve(devices: Array<DeviceRead>, answer: (id: string) => Response | null = () => null, ownMesh = mesh()) {
   const updates: Array<{ id: string; body: unknown }> = [];
+  serveConsole({ me: ownerProfile(), selfHosted: true, meshes: [ownMesh] });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/meshes`, () => HttpResponse.json([ownMesh])),
     http.get(`${API}/devices`, ({ request }) => devicesPage(devices, request)),
-    http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
     http.put(`${API}/devices/:id`, async ({ params, request }) => {
       const id = String(params.id);
       updates.push({ id, body: await request.json() });
@@ -93,7 +89,7 @@ test("warns when a gateway is among them", async () => {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("checkbox", { name: "Select Hill" }));
   await user.click(screen.getByRole("button", { name: "Block" }));
-  expect(await screen.findByText(/traffic it relays for other devices/)).toBeTruthy();
+  expect(await screen.findByText(/traffic it relays stops too/)).toBeTruthy();
 });
 
 test("someone else's devices can't be selected", async () => {
@@ -106,13 +102,11 @@ test("someone else's devices can't be selected", async () => {
 test("restarts the selected sources; a paused one has nothing to restart", async () => {
   const restarted: Array<string> = [];
   serve([]);
+  serveConsole({ me: operatorProfile(), selfHosted: true, meshes: [mesh()] });
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ role: "operator" }))),
     http.get(`${API}/sources`, () =>
       HttpResponse.json([source(), source({ id: uuid(5), label: "Old", paused_at: "2026-01-01T00:00:00Z" })]),
     ),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
     http.post(`${API}/sources/:id/restart`, ({ params }) => {
       restarted.push(String(params.id));
       return HttpResponse.json(source());

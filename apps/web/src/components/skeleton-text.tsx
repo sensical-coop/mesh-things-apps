@@ -1,4 +1,4 @@
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 
 /** Stands in for a word or two, inside the element that will hold them: it takes that text's size and line. */

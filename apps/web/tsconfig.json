@@ -4,8 +4,7 @@
     "paths": {
       "@/*": ["./src/*"]
     },
-    "allowImportingTsExtensions": true,
-    "skipLibCheck": true
+    "types": ["vite/client", "bun-types/vitest"]
   },
-  "include": ["src", "test", "vite.config.ts", "../../packages/ui/src/css-variables.d.ts"]
+  "include": ["src", "test", "scripts", "vite.config.ts", "../../packages/ui/src/css-variables.d.ts"]
 }

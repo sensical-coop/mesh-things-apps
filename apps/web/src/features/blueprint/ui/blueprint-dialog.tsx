@@ -1,20 +1,24 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
-import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
-import { FormCheckbox } from "@/components/form/form-checkbox";
-import { FormField } from "@/components/form/form-field";
+import { ErrorList } from "@/components/error-list";
 import { Modal } from "@/components/modal";
 import { draftProblemMessage } from "@/features/blueprint/draft-problem-message";
-import { draftFromVersion, draftProblems, emptyDraft, versionBody } from "@/features/blueprint/model";
+import {
+  blueprintMeta,
+  draftFromVersion,
+  draftProblems,
+  emptyDraft,
+  nameFieldError,
+  versionBody,
+} from "@/features/blueprint/model";
 import type { BlueprintDraft } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
+import { BlueprintMetaFields } from "@/features/blueprint/ui/blueprint-meta-fields";
 import { VersionEditor } from "@/features/blueprint/ui/version-editor";
 import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
@@ -26,7 +30,6 @@ export type BlueprintDialogProps = {
   onSaved?: (blueprintId: string) => void;
 };
 
-/** Mount only while open: the draft starts afresh each time. */
 export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   const algorithms = useQuery(blueprintRepository.algorithms());
@@ -34,7 +37,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     blueprint ? draftFromVersion(blueprint.latest_version) : emptyDraft(),
   );
   const [shown, setShown] = useState<Array<string>>([]);
-  const [nameError, setNameError] = useState<string | undefined>();
 
   function saved(blueprintId: string) {
     onSaved?.(blueprintId);
@@ -44,16 +46,9 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
   function failed(error: unknown) {
     const { status, fields } = readApiError(error);
     if (status === 409) {
-      setNameError(
-        formatMessage({
-          id: "feature.blueprint.dialog.nameTaken",
-          defaultMessage: "You already have a blueprint with this name.",
-        }),
-      );
       setShown([]);
       return;
     }
-    setNameError(fields.name);
     const messages = errorMessages(error).filter((message) => message !== fields.name);
     setShown(
       messages.length
@@ -74,6 +69,8 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     onError: failed,
   });
   const pending = create.isPending || addVersion.isPending;
+  const failure = create.error ?? addVersion.error;
+  const nameError = failure ? nameFieldError(failure, formatMessage) : undefined;
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,7 +80,6 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
       return;
     }
     setShown([]);
-    setNameError(undefined);
     const body = versionBody(draft);
     if (blueprint) {
       addVersion.mutate({ blueprintId: blueprint.id, data: body });
@@ -91,19 +87,12 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
     }
     const form = new FormData(event.currentTarget);
     create.mutate({
-      data: {
-        name: String(form.get("name") ?? "").trim(),
-        description: String(form.get("description") ?? "").trim() || null,
-        is_public: form.get("is_public") === "on",
-        inputs: body.inputs,
-        steps: body.steps,
-      },
+      data: { ...blueprintMeta(form), inputs: body.inputs, steps: body.steps },
     });
   }
 
   return (
     <Modal
-      open
       size="wide"
       title={
         blueprint
@@ -117,42 +106,17 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
         blueprint
           ? formatMessage({
               id: "feature.blueprint.dialog.versionDescription",
-              defaultMessage:
-                "Versions can't be edited once saved. Devices keep running theirs until you move them; calibrations carry over for steps that keep their name and algorithm.",
+              defaultMessage: "Can't be edited once saved. Devices stay on their version until you move them.",
             })
           : formatMessage({
               id: "feature.blueprint.dialog.createDescription",
-              defaultMessage: "Once created, attach it to devices from their page, where calibrations are also added.",
+              defaultMessage: "Then attach it to devices from their page.",
             })
       }
       onClose={onClose}
     >
       <form className="flex flex-col gap-6" onSubmit={onSubmit}>
-        {blueprint ? null : (
-          <FieldGroup>
-            <FormField
-              id="blueprint-name"
-              label={formatMessage({ id: "feature.blueprint.dialog.name", defaultMessage: "Name" })}
-              error={nameError}
-            >
-              <Input id="blueprint-name" name="name" required autoComplete="off" />
-            </FormField>
-            <FormField
-              id="blueprint-description"
-              label={formatMessage({ id: "feature.blueprint.dialog.description", defaultMessage: "Description" })}
-            >
-              <Textarea id="blueprint-description" name="description" />
-            </FormField>
-            <FormCheckbox
-              id="blueprint-public"
-              name="is_public"
-              label={formatMessage({
-                id: "feature.blueprint.dialog.public",
-                defaultMessage: "Public: anyone can attach this blueprint to their devices",
-              })}
-            />
-          </FieldGroup>
-        )}
+        {blueprint ? null : <BlueprintMetaFields idPrefix="blueprint" nameError={nameError} />}
         {algorithms.error ? (
           <ErrorCopy>
             {formatMessage({
@@ -168,13 +132,7 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
             withNotes={blueprint !== undefined}
           />
         )}
-        {shown.length ? (
-          <ErrorCopy>
-            {shown.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </ErrorCopy>
-        ) : null}
+        <ErrorList messages={shown} />
         <div className={dialogActionsClass}>
           <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.blueprint.dialog.cancel", defaultMessage: "Cancel" })}

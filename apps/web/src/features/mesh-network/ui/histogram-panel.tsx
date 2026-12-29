@@ -1,8 +1,9 @@
 import { EChartsBarChart } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
 import type { ChartConfig } from "@mtt/ui/vendor/evilcharts/charts/echarts-bar-chart";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
+import { accentColors } from "@/features/mesh-network/chart-colors";
 
 export type HistogramColumn = {
   key: string;
@@ -15,27 +16,27 @@ export type HistogramColumn = {
 
 // Ticks under at most this many columns, so each one keeps its room.
 const MAX_TICKS = 7;
-const ACCENT = "var(--color-accent-500)";
 
-/** Counts per bucket as columns, every bucket in order so empty ones show as gaps. */
 export function HistogramPanel({
   title,
   hint,
+  action,
   valueLabel,
   columns,
 }: {
   title: string;
   hint: string;
+  action?: ReactNode;
   /** Names the count in the tooltip. */
   valueLabel: string;
   columns: Array<HistogramColumn>;
 }): ReactElement {
   const { formatNumber } = useIntl();
   const tickEvery = Math.ceil(columns.length / MAX_TICKS);
-  const config = { value: { label: valueLabel, colors: { light: [ACCENT], dark: [ACCENT] } } } satisfies ChartConfig;
+  const config = { value: { label: valueLabel, colors: accentColors } } satisfies ChartConfig;
 
   return (
-    <PanelFrame title={title} description={hint}>
+    <PanelFrame title={title} description={hint} action={action}>
       <div className="h-40">
         <ol aria-label={title} className="sr-only">
           {columns.map((column) => (

@@ -1,6 +1,7 @@
 import type { ArchiveManifest } from "@mtt/contracts";
 import { ExportFormat } from "@mtt/domain/export/status";
-import { cn } from "@mtt/ui/utils";
+import { tableHeadClass } from "@mtt/ui/components/data-table";
+import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import {
@@ -22,6 +23,7 @@ import { groupByDay, summarizeArchive } from "@/features/archive/model";
 import { ArchiveDayRow } from "@/features/archive/ui/archive-day-row";
 import type { RequestExportState } from "@/features/export/use-request-export";
 import { formatBytes } from "@/lib/format";
+import { scrollToStart } from "@/lib/scroll";
 
 export type ArchiveFilesFrameProps = {
   meshId: string;
@@ -31,11 +33,7 @@ export type ArchiveFilesFrameProps = {
   requested: RequestExportState;
 };
 
-/** Two weeks at first; the rest on request. */
 const DAYS_SHOWN = 14;
-
-const headClass =
-  "h-10 bg-background-secondary-default px-3.5 text-start align-middle text-body-2-medium whitespace-nowrap text-text-secondary first:ps-4 last:pe-4 shadow-table-head last:shadow-table-head-end";
 
 /** What's stored for the mesh, a row per UTC day, newest first; each opens into its hours. */
 export function ArchiveFilesFrame({
@@ -137,25 +135,25 @@ export function ArchiveFilesFrame({
                   <table className="oa-cards w-full min-w-160 text-left text-body-2-regular tabular-nums">
                     <thead>
                       <tr>
-                        <th className={headClass}>
+                        <th className={tableHeadClass}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiCalendarLine aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({ id: "feature.archive.files.columns.day", defaultMessage: "Day (UTC)" })}
                           </span>
                         </th>
-                        <th className={headClass}>
+                        <th className={tableHeadClass}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiTimeLine aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({ id: "feature.archive.files.columns.hours", defaultMessage: "Hours" })}
                           </span>
                         </th>
-                        <th className={cn(headClass, "text-end")}>
+                        <th className={cx(tableHeadClass, "text-end")}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiHardDrive3Line aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({ id: "feature.archive.files.columns.size", defaultMessage: "Size" })}
                           </span>
                         </th>
-                        <th className={headClass}>
+                        <th className={tableHeadClass}>
                           <span className="inline-flex items-center gap-1.5">
                             <RiEditLine aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({
@@ -164,7 +162,7 @@ export function ArchiveFilesFrame({
                             })}
                           </span>
                         </th>
-                        <th className={cn(headClass, "text-end")}>
+                        <th className={cx(tableHeadClass, "text-end")}>
                           <span className="inline-flex w-full items-center justify-end gap-1.5">
                             <RiDownloadLine aria-hidden className="size-3.5 shrink-0" />
                             {formatMessage({ id: "feature.archive.files.columns.export", defaultMessage: "Export" })}
@@ -183,9 +181,7 @@ export function ArchiveFilesFrame({
                           exporting={requested.pending}
                           onExport={() => {
                             requested.request(meshId, { format: ExportFormat.Parquet, start: day.dt, stop: day.dt });
-                            document
-                              .getElementById("archive-exports")
-                              ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                            scrollToStart(document.getElementById("archive-exports"));
                           }}
                         />
                       ))}

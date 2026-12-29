@@ -6,6 +6,7 @@ import { useMe } from "@/features/auth/use-me";
 import { meshTermsStanding } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
+import { NoticeBar } from "@/features/terms/ui/notice-bar";
 import { useAccountTermsStanding } from "@/features/terms/use-account-terms-standing";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
 import { routes } from "@/router";
@@ -55,14 +56,11 @@ export function TermsBanner(): ReactElement | null {
     return null;
   }
   return (
-    <div
-      role="alert"
-      className="oa-squircle mb-6 flex flex-wrap items-center justify-between gap-3 bg-background-secondary-default px-5 py-3 shadow-card"
-    >
+    <NoticeBar role="alert">
       <p className="text-body-regular text-text-primary">{shown.message}</p>
       <RouterButtonLink to={shown.href} size="xs">
         {shown.action}
       </RouterButtonLink>
-    </div>
+    </NoticeBar>
   );
 }

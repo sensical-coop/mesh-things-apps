@@ -1,6 +1,5 @@
 import { readdirSync } from "node:fs";
 import cloudflare from "@cloudflare/oxlint-config";
-import { defineConfig } from "oxlint";
 
 type Pattern = { group?: Array<string>; regex?: string; message: string };
 const restrictImports = (patterns: Array<Pattern>) => ({ "no-restricted-imports": ["error", { patterns }] }) as const;
@@ -41,8 +40,11 @@ const featuresPackage = {
 // Classes are joined with the tailwind-merge-aware `cx`, which knows the composite text utilities.
 const classJoin = {
   group: ["clsx", "classnames", "tailwind-merge"],
-  message: "Join classes with `cx` from @mtt/ui/utils/cx.",
+  message: "Join classes with `cx` from @mtt/ui/utils.",
 };
+
+// What every app and features file may not import; the repository files are the one place that calls the API.
+const everywhere = [apiClient, classJoin];
 
 // no-restricted-syntax options do not merge either: each block below lists every selector its files take.
 const noBarrels = { selector: "ExportAllDeclaration", message: "No barrels: import the file that defines the symbol." };
@@ -117,8 +119,8 @@ const tokenBans = [
   { pattern: "(^|:)!|!$", message: "Use a variant or a token; no `!important`." },
 ];
 
-// The better-tailwindcss rules, as errors. Each rule takes the app's Tailwind entry as an option: oxlint has no
-// per-file `settings`, so the docs override passes its own entry to every rule. Line wrapping is left to oxfmt.
+// The better-tailwindcss rules, as errors. Each rule takes the app's Tailwind entry as an option: the config has no
+// per-file `settings`, so the docs override passes its own entry to every rule. Line wrapping is left to bun fmt.
 const tailwindRules = (entryPoint: string) => {
   const options = { entryPoint };
   return {
@@ -194,7 +196,7 @@ const a11yStrict = {
   "jsx-a11y/tabindex-no-positive": "error",
 } as const;
 
-// Vendored kits (packages/ui/src/vendor/<registry>, installed with `pnpm shadcn` or BoardUI's CLI) keep the code they
+// Vendored kits (packages/ui/src/vendor/<registry>, installed with `bun run shadcn` or BoardUI's CLI) keep the code they
 // ship with: the preset's and @shadcn/lint's rules are off there, while the Tailwind and accessibility rules apply.
 const vendoredKits = ["packages/ui/src/vendor/**"];
 const presetOff = Object.fromEntries(
@@ -204,12 +206,13 @@ const presetOff = Object.fromEntries(
 );
 
 /**
- * Cloudflare's preset (@nkzw/oxlint-config plus type safety, promises and type-only imports), then this repo's
- * rules: the Tailwind classes, jsx-a11y strict, and the import boundaries and house style AGENTS.md describes.
- * The house style is ESLint's `no-restricted-syntax`, which oxlint runs from oxlint-plugin-eslint as `eslint-js/`.
+ * Read by `bun lint`. Cloudflare's preset (@nkzw/oxlint-config plus type safety, promises and type-only imports),
+ * then this repo's rules: the Tailwind classes, jsx-a11y strict, and the import boundaries and house style AGENTS.md describes.
+ * The house style is `no-restricted-syntax`.
  */
-export default defineConfig({
-  extends: [cloudflare],
+export default {
+  // bun lint runs oxlint 1.87's rules, whose await-thenable takes no options yet.
+  extends: [{ ...cloudflare, rules: { ...cloudflare.rules, "@typescript-eslint/await-thenable": "error" } }],
   env: cloudflare.env,
   ignorePatterns: [
     // No tsconfig covers it, so type-aware rules cannot resolve its imports; a full run skips it already.
@@ -222,11 +225,7 @@ export default defineConfig({
     "packages/contracts/src/generated/**",
     "**/routeTree.gen.ts",
   ],
-  jsPlugins: [
-    { name: "better-tailwindcss", specifier: "eslint-plugin-better-tailwindcss" },
-    { name: "eslint-js", specifier: "oxlint-plugin-eslint" },
-    "@shadcn/lint",
-  ],
+  jsPlugins: [{ name: "better-tailwindcss", specifier: "eslint-plugin-better-tailwindcss" }, "@shadcn/lint"],
   settings: {
     // The components the house code composes: every vendored kit, as the apps and packages/ui import them.
     shadcn: { ui: ["@mtt/ui/vendor", "#vendor"] },
@@ -323,21 +322,21 @@ export default defineConfig({
       files: ["apps/**/*.{ts,tsx,jsx}", "packages/**/*.{ts,tsx,jsx}"],
       // Vendored kits keep the shape they ship with.
       excludeFiles: ["packages/ui/src/vendor/reui/**"],
-      rules: { "eslint-js/no-restricted-syntax": ["error", noBarrels] },
+      rules: { "no-restricted-syntax": ["error", noBarrels] },
     },
     {
       files: appCode,
       excludeFiles: notDeclarations,
-      rules: { "eslint-js/no-restricted-syntax": ["error", ...houseStyle] },
+      rules: { "no-restricted-syntax": ["error", ...houseStyle] },
     },
     {
       files: ["apps/web/src/**/*.tsx", "packages/features/src/**/*.tsx"],
-      rules: { "eslint-js/no-restricted-syntax": ["error", ...copyInCatalogs] },
+      rules: { "no-restricted-syntax": ["error", ...copyInCatalogs] },
     },
     {
       files: ["apps/web/src/**/*.{ts,tsx}"],
       excludeFiles: ["apps/web/src/router/router.ts", "apps/web/src/features/auth/use-owner-directory.ts", "**/*.d.ts"],
-      rules: { "eslint-js/no-restricted-syntax": ["error", ...webRules] },
+      rules: { "no-restricted-syntax": ["error", ...webRules] },
     },
     {
       // The token bans; vendored kits keep the styling they ship with.
@@ -362,17 +361,17 @@ export default defineConfig({
     {
       files: ["apps/web/src/**/*.{ts,tsx}"],
       excludeFiles: ["apps/web/src/features/*/repository.ts"],
-      rules: restrictImports([apiClient, permissionsInFeatures, classJoin]),
+      rules: restrictImports([...everywhere, permissionsInFeatures]),
     },
     {
       files: ["apps/web/src/features/**/*.{ts,tsx}"],
       excludeFiles: ["apps/web/src/features/*/repository.ts"],
-      rules: restrictImports([apiClient, featuresBelowPages, classJoin]),
+      rules: restrictImports([...everywhere, featuresBelowPages]),
     },
-    { files: ["apps/web/src/features/*/repository.ts"], rules: restrictImports([featuresBelowPages, classJoin]) },
+    { files: ["apps/web/src/features/*/repository.ts"], rules: restrictImports([classJoin, featuresBelowPages]) },
     {
       files: ["apps/web/src/pages/**/*.{ts,tsx}"],
-      rules: restrictImports([apiClient, pagesComposeFeatures, permissionsInFeatures, classJoin]),
+      rules: restrictImports([...everywhere, pagesComposeFeatures, permissionsInFeatures]),
     },
     {
       files: ["packages/domain/src/**/*.ts"],
@@ -385,9 +384,7 @@ export default defineConfig({
     { files: ["packages/contracts/src/**/*.ts"], rules: restrictImports([onlyItself("contracts")]) },
     {
       files: ["packages/features/src/**/*.{ts,tsx}"],
-      excludeFiles: ["packages/features/src/*/repository.ts"],
-      rules: restrictImports([apiClient, featuresPackage, classJoin]),
+      rules: restrictImports([...everywhere, featuresPackage]),
     },
-    { files: ["packages/features/src/*/repository.ts"], rules: restrictImports([featuresPackage, classJoin]) },
   ],
-});
+};

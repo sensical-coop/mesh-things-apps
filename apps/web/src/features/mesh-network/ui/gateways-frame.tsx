@@ -4,13 +4,13 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ListFrame } from "@/components/list-frame";
+import { isOneOf } from "@/lib/is-one-of";
 import { GatewayPairsTable } from "./gateway-pairs-table";
 import { GatewaysTable } from "./gateways-table";
 
 const VIEWS = ["receptions", "overlap"] as const;
 type View = (typeof VIEWS)[number];
 
-/** The gateways in one plate: each one's receptions, or the packets pairs of them both heard. */
 export function GatewaysFrame({
   stats,
   byUuid,
@@ -26,8 +26,8 @@ export function GatewaysFrame({
       className="gap-0"
       value={view}
       onValueChange={(value) => {
-        if ((VIEWS as ReadonlyArray<string>).includes(value as string)) {
-          setView(value as View);
+        if (isOneOf(VIEWS, value)) {
+          setView(value);
         }
       }}
     >
@@ -38,12 +38,12 @@ export function GatewaysFrame({
           view === "receptions"
             ? formatMessage({
                 id: "page.meshes.detail.network.gateways.description",
-                defaultMessage: "Direct receptions came with no hop. SNR and RSSI are means over the air.",
+                defaultMessage: "Direct means no hops. SNR and RSSI are averages.",
               })
             : formatMessage({
                 id: "page.meshes.detail.network.overlap.hint",
                 defaultMessage:
-                  "Packets two gateways both heard, what part of each one's receptions they are, and how much stronger A heard them than B.",
+                  "Packets both gateways heard, as a share of each one's, and how much stronger A heard them than B.",
               })
         }
         action={

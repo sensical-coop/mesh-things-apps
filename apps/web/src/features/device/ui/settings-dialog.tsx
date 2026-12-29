@@ -11,23 +11,24 @@ import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
+import { useDeviceAlarmRulesQuery } from "@/features/alarm/queries";
+import { SilenceWarning } from "@/features/alarm/ui/silence-warning";
 import { deviceTitle } from "@/features/device/model";
 import { deviceRepository } from "@/features/device/repository";
 import { IntervalSecondsField } from "@/features/device/ui/interval-seconds-field";
-import { formLevelMessage, readApiError } from "@/lib/api-errors";
+import { withReason, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function DeviceSettingsDialog({
-  device,
-  open,
-  onClose,
-}: {
-  device: DeviceRead;
-  open: boolean;
-  onClose: () => void;
-}): ReactElement {
+export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; onClose: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [publishSeconds, setPublishSeconds] = useState(device.publish_interval_seconds);
+  const rules = useDeviceAlarmRulesQuery(device.uuid);
+  const shortestSilence = Math.min(
+    ...(rules.data ?? []).flatMap((rule) =>
+      rule.detector === "absence" && rule.is_enabled ? (rule.duration_seconds ?? []) : [],
+    ),
+  );
   const update = useMutation({
     ...deviceRepository.update(),
     onSuccess: onClose,
@@ -66,7 +67,6 @@ export function DeviceSettingsDialog({
       data: {
         is_allowed: form.get("is_allowed") === "on",
         is_gateway: form.get("is_gateway") === "on",
-        absence_detection_enabled: form.get("absence_detection_enabled") === "on",
         reading_interval_seconds: Number(form.get("reading_interval_seconds")) || null,
         publish_interval_seconds: Number(form.get("publish_interval_seconds")) || null,
         latitude: lat.value,
@@ -75,16 +75,8 @@ export function DeviceSettingsDialog({
     });
   }
 
-  // The dialog stays mounted, so a past error must not greet the next opening.
-  function close() {
-    setFieldErrors({});
-    update.reset();
-    onClose();
-  }
-
   return (
     <Modal
-      open={open}
       title={formatMessage(
         { id: "feature.device.settingsDialog.title", defaultMessage: "Edit {name}" },
         { name: deviceTitle(device) },
@@ -93,9 +85,9 @@ export function DeviceSettingsDialog({
         id: "feature.device.settingsDialog.description",
         defaultMessage: "Blueprints are attached from the Postprocessing panel.",
       })}
-      onClose={close}
+      onClose={onClose}
     >
-      <form key={`${device.uuid}-${open}`} className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormCheckbox
             id="device-allowed"
@@ -103,8 +95,7 @@ export function DeviceSettingsDialog({
             label={formatMessage({ id: "feature.device.settingsDialog.allowed", defaultMessage: "Allowed" })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.allowedHint",
-              defaultMessage:
-                "Only allowed devices have their packets decoded and stored. Disallow a device before moving it to another mesh.",
+              defaultMessage: "Only allowed devices are stored. Turn it off before moving the device to another mesh.",
             })}
             defaultChecked={device.is_allowed}
           />
@@ -116,19 +107,6 @@ export function DeviceSettingsDialog({
               defaultMessage: "This device is a gateway",
             })}
             defaultChecked={device.is_gateway}
-          />
-          <FormCheckbox
-            id="device-alarms"
-            name="absence_detection_enabled"
-            label={formatMessage({
-              id: "feature.device.settingsDialog.alarms",
-              defaultMessage: "Enable absence detection",
-            })}
-            hint={formatMessage({
-              id: "feature.device.settingsDialog.alarmsHint",
-              defaultMessage: "Per-channel detectors are configured separately.",
-            })}
-            defaultChecked={device.absence_detection_enabled}
           />
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
             <IntervalSecondsField
@@ -154,19 +132,23 @@ export function DeviceSettingsDialog({
               })}
               hint={formatMessage({
                 id: "feature.device.settingsDialog.publishIntervalHint",
-                defaultMessage: "Absence detection fires after several missed intervals.",
+                defaultMessage: "How often it sends its readings.",
               })}
               defaultValue={device.publish_interval_seconds}
               error={fieldErrors.publish_interval_seconds}
+              onChange={setPublishSeconds}
             />
           </div>
+          {publishSeconds && publishSeconds > shortestSilence ? (
+            <SilenceWarning silenceSeconds={shortestSilence} publishSeconds={publishSeconds} />
+          ) : null}
           <div className="grid gap-5 sm:grid-cols-2 sm:gap-3">
             <FormField
               id="device-lat"
               label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
               hint={formatMessage({
                 id: "feature.device.settingsDialog.latitudeHint",
-                defaultMessage: "-90 to 90. Leave both blank to use the position the node reports.",
+                defaultMessage: "-90 to 90. Leave both blank to use the node's position.",
               })}
               error={fieldErrors.latitude}
             >
@@ -201,15 +183,17 @@ export function DeviceSettingsDialog({
         </FieldGroup>
         {update.error ? (
           <ErrorCopy>
-            {formatMessage({
-              id: "feature.device.settingsDialog.updateFailed",
-              defaultMessage: "The settings were not saved. Check the fields and try again.",
-            })}
-            {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+            {withReason(
+              formatMessage({
+                id: "feature.device.settingsDialog.updateFailed",
+                defaultMessage: "The settings were not saved. Check the fields and try again.",
+              }),
+              update.error,
+            )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.device.settingsDialog.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button type="submit" size="xs" disabled={update.isPending}>

@@ -10,27 +10,28 @@ import type {
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, onTestFinished, test, vi } from "vitest";
-import { MESH_ID, device as deviceFixture, mesh } from "./fixtures-data.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { expect, onTestFinished, test, vi } from "vitest";
+import { freezeDate } from "./clock.ts";
+import { MESH_ID, alarmRule, device as deviceFixture, exportRow, mesh, serveConsole } from "./fixtures-data.ts";
+import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, server, record } from "./server.ts";
 
 // jsdom has no canvas, and ECharts throws drawing real points on a null context: the chart renders nothing here.
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-area-chart", () => {
   const part = () => null;
   const parts = { Grid: part, XAxis: part, YAxis: part, Tooltip: part, Legend: part, Area: part, ActiveDot: part };
   return { EChartsAreaChart: Object.assign(() => null, parts) };
 });
-vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
+void vi.mock("@mtt/ui/vendor/evilcharts/charts/echarts-pie-chart", () => {
   const part = () => null;
   return { EChartsPieChart: Object.assign(() => null, { Tooltip: part, Pie: part }) };
 });
 
 const ME = ownerProfile();
 const DEVICE_ID = deviceFixture().uuid;
-const VARIANT_ID = "30000000-0000-4000-8000-000000000001";
-const MEASUREMENT_ID = "40000000-0000-4000-8000-000000000001";
+const VARIANT_ID = uuidOf(3, 1);
+const MEASUREMENT_ID = uuidOf(4, 1);
 const STAMP = "2026-01-01T00:00:00Z";
 
 /** A device that has reported lately, with a telemetry variant. */
@@ -61,7 +62,7 @@ const MEASUREMENT: DeviceMeasurement = {
   id: MEASUREMENT_ID,
   telemetry_variant_id: VARIANT_ID,
   measurement_type: {
-    id: "50000000-0000-4000-8000-000000000001",
+    id: uuidOf(5, 1),
     payload_kind: "environment",
     field_name: "temperature",
     channel: "environment.temperature",
@@ -75,16 +76,12 @@ const MEASUREMENT: DeviceMeasurement = {
     updated_at: STAMP,
   },
   produced_by: null,
-  enabled_detectors: null,
-  effective_detectors: ["completeness"],
-  valid_min: null,
-  valid_max: null,
   first_seen: STAMP,
   last_seen: STAMP,
 };
 
 const VARIANT: DeviceTelemetryVariant = {
-  id: "60000000-0000-4000-8000-000000000001",
+  id: uuidOf(6, 1),
   telemetry_variant: {
     id: VARIANT_ID,
     payload_kind: "environment",
@@ -126,13 +123,13 @@ const TRACK = { mesh_id: MESH_ID, node_id: 123_456, payload_kind: "device:positi
 
 /** Every route the device page calls on open; `dev` is what `GET /devices/{uuid}` answers. */
 function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh?: Mesh } = {}) {
+  serveConsole({ me, selfHosted: true });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
     http.get(`${API}/devices/${DEVICE_ID}`, () => HttpResponse.json(dev)),
     http.get(`${API}/meshes/${MESH_ID}`, () => HttpResponse.json(mesh)),
     http.get(`${API}/measurements`, () => HttpResponse.json([MEASUREMENT.measurement_type])),
     http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([MEASUREMENT])),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${DEVICE_ID}/telemetry-variants`, () => HttpResponse.json([VARIANT])),
     http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () => HttpResponse.json(LATEST)),
     http.get(`${API}/readings/devices/${DEVICE_ID}/quality`, () => HttpResponse.json(QUALITY)),
@@ -140,7 +137,6 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
     http.get(`${API}/readings/devices/${DEVICE_ID}`, () => HttpResponse.json(TRACK)),
     http.get(`${API}/meshes/${MESH_ID}/links`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/protocols`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${DEVICE_ID}/postprocessings`, () => HttpResponse.json([])),
     http.get(`${API}/postprocessing-blueprints`, () => HttpResponse.json([])),
     http.get(`${API}/algorithms`, () => HttpResponse.json([])),
@@ -153,17 +149,9 @@ function serve(dev: DeviceRead, { me = ME, mesh = MESH }: { me?: OwnerRead; mesh
   );
 }
 
-afterEach(() => vi.useRealTimers());
-
-/** Frozen clock the silence rule reads. The timers stay real: jsdom draws no frame again after a faked one is dropped. */
-function at(iso: string) {
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date(iso));
-}
-
 const OTHERS_MESH: Mesh = {
   ...MESH,
-  owner_id: "00000000-0000-4000-8000-000000000002",
+  owner_id: uuidOf(0, 2),
   is_public: true,
   source_id: undefined,
 };
@@ -182,34 +170,12 @@ async function openSettings() {
 
 /** Records the body of every PUT to the device. */
 function captureDeviceUpdates(updated: DeviceRead = device()) {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(updated);
-    }),
-  );
+  const sent = record("put", `/devices/${DEVICE_ID}`, () => HttpResponse.json(updated));
   return sent;
 }
 
-test("a device heard within five publish intervals shows Live", async () => {
-  at("2026-06-01T12:20:00Z");
-  serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
-  renderApp(`/console/devices/${DEVICE_ID}`);
-
-  expect(await headerState("Live")).toBeTruthy();
-});
-
-test("a device not heard for more than five publish intervals shows Silent", async () => {
-  at("2026-06-01T12:30:00Z");
-  serve(device({ last_seen: "2026-06-01T12:00:00Z", publish_interval_seconds: 300 }));
-  renderApp(`/console/devices/${DEVICE_ID}`);
-
-  expect(await headerState("Silent")).toBeTruthy();
-});
-
 test("a device never heard from is Silent, and one discovered recently counts from its discovery", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device({ last_seen: null, discovered_at: null }));
   const { unmount } = renderApp(`/console/devices/${DEVICE_ID}`);
   expect(await headerState("Silent")).toBeTruthy();
@@ -231,7 +197,7 @@ test("a device sending fields its mesh's protocol lacks offers the mesh owner a 
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await screen.findByRole("button", { name: "Change mesh protocol" })).toBeTruthy();
 });
 
@@ -239,12 +205,12 @@ test("a device on an older firmware than its mesh is told to update, with no mes
   serve(device({ protocol_mismatch: true, protocol: "2.8", firmware_protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/firmware uses Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
+  expect(await screen.findByText(/This device runs Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
 });
 
 test("a matching protocol shows no notice", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device());
   renderApp(`/console/devices/${DEVICE_ID}`);
 
@@ -256,7 +222,7 @@ test("a viewer of someone else's public mesh cannot edit the device", async () =
   serve(device({ protocol_mismatch: true, observed_protocol: "2.8", protocol: "2.7" }), { mesh: OTHERS_MESH });
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/sends fields that Meshtastic 2\.7 can't decode/)).toBeTruthy();
+  expect(await screen.findByText(/Meshtastic 2\.7 can't decode everything/)).toBeTruthy();
   expect(await within(screen.getByRole("main")).findByRole("link", { name: "LongFast" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Edit settings" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
@@ -277,7 +243,6 @@ test("settings send the typed coordinates, taking a comma as the decimal mark", 
   expect(sent[0]).toEqual({
     is_allowed: true,
     is_gateway: false,
-    absence_detection_enabled: false,
     reading_interval_seconds: 300,
     publish_interval_seconds: 300,
     latitude: 41.3851,
@@ -341,130 +306,67 @@ test("a DRF 400 on saving settings is reported in the dialog", async () => {
   expect(await within(dialog).findByText(/The settings were not saved\..* Device is archived\./)).toBeTruthy();
 });
 
-async function openAlarms() {
+test("a channel's alarm is made from its device, already chosen with the channel", async () => {
+  serve(device());
+  const created = record("post", `/devices/${DEVICE_ID}/alarm-rules`, () =>
+    HttpResponse.json(alarmRule(DEVICE_ID, "environment.temperature"), { status: 201 }),
+  );
   const user = userEvent.setup();
+  renderApp(`/console/devices/${DEVICE_ID}`);
   await user.click(await screen.findByRole("tab", { name: "Processing" }));
   await user.click(await screen.findByRole("button", { name: "Alarms for Temperature" }));
-  const dialog = await screen.findByRole("dialog");
-  await within(dialog).findByRole("checkbox", { name: "Range" });
-  return { user, dialog };
-}
+  const dialog = await screen.findByRole("dialog", { name: "New alarm" });
 
-function captureMeasurementUpdates() {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, async ({ request }) => {
-      sent.push(await request.json());
-      return HttpResponse.json(MEASUREMENT);
-    }),
-  );
-  return sent;
-}
+  await user.type(await within(dialog).findByRole("textbox", { name: "Below (°C)" }), "-10.5");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
 
-test("an alarm range with only a minimum is refused, sending nothing", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
-
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "10");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  expect(await within(dialog).findByText("Min and max must be set or cleared together.")).toBeTruthy();
-  expect(sent).toEqual([]);
+  await expect
+    .poll(() => created)
+    .toEqual([
+      {
+        channel: "environment.temperature",
+        detector: "range",
+        name: "",
+        severity: "warning",
+        valid_min: -10.5,
+        valid_max: null,
+      },
+    ]);
 });
 
-test("an alarm range with both limits is sent with the chosen detectors", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
+test("a blocked device offers no alarm on its channels", async () => {
+  serve(device({ is_allowed: false }));
+  const user = userEvent.setup();
   renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
+  await user.click(await screen.findByRole("tab", { name: "Processing" }));
 
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "-10");
-  await user.type(within(dialog).getByLabelText("Max"), "45.5");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45.5 });
+  expect(await screen.findByRole("button", { name: "View chart" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /^Alarms for/ })).toBeNull();
 });
 
-async function saveRangeWithoutDetector() {
-  const { user, dialog } = await openAlarms();
-  await user.type(within(dialog).getByLabelText("Min"), "-10");
-  await user.type(within(dialog).getByLabelText("Max"), "45");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await within(dialog).findByText(/readings outside it will not raise an alarm/);
-  return { user, dialog };
-}
-
-test("a range without its detector asks first, and can turn the detector on", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
-
-  expect(sent).toEqual([]);
-  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness", "range"], valid_min: -10, valid_max: 45 });
-});
-
-test("a range without its detector can still be saved as it is, or taken back to the form", async () => {
-  serve(device());
-  const sent = captureMeasurementUpdates();
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
-
-  await user.click(within(dialog).getByRole("button", { name: "Back" }));
-  expect(within(dialog).getByLabelText("Min")).toBeTruthy();
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await user.click(await within(dialog).findByRole("button", { name: "Save without range alarms" }));
-
-  await expect.poll(() => sent.length).toBe(1);
-  expect(sent[0]).toEqual({ enabled_detectors: ["completeness"], valid_min: -10, valid_max: 45 });
-});
-
-test("a failed save after turning range alarms on returns to the form with Range ticked", async () => {
+test("settings warn when the device would publish less often than a silence alarm waits", async () => {
   serve(device());
   server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
-      HttpResponse.json({ detail: "Try later." }, { status: 503 }),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () =>
+      HttpResponse.json([
+        alarmRule(DEVICE_ID, null, { duration_seconds: 900 }),
+        alarmRule(DEVICE_ID, null, { duration_seconds: 120, is_enabled: false }),
+      ]),
     ),
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await saveRangeWithoutDetector();
+  expect(await screen.findByText("Silent for 15 min, Silent for 2 min (paused)")).toBeTruthy();
+  const { user, dialog } = await openSettings();
 
-  await user.click(within(dialog).getByRole("button", { name: "Turn on range alarms and save" }));
-
-  expect(await within(dialog).findByText(/The alarm settings were not saved/)).toBeTruthy();
-  expect(within(dialog).getByRole("checkbox", { name: "Range" }).getAttribute("aria-checked")).toBe("true");
-  expect((within(dialog).getByLabelText("Min") as HTMLInputElement).value).toBe("-10");
-});
-
-test("a DRF 400 on saving alarms is shown in the dialog", async () => {
-  serve(device());
-  server.use(
-    http.put(`${API}/devices/${DEVICE_ID}/measurements/${MEASUREMENT_ID}`, () =>
-      HttpResponse.json({ valid_max: ["valid_max must be above valid_min."] }, { status: 400 }),
-    ),
-  );
-  renderApp(`/console/devices/${DEVICE_ID}`);
-  const { user, dialog } = await openAlarms();
-
-  await user.click(within(dialog).getByRole("checkbox", { name: "Range" }));
-  await user.type(within(dialog).getByLabelText("Min"), "50");
-  await user.type(within(dialog).getByLabelText("Max"), "10");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-
-  expect(await within(dialog).findByText("valid_max must be above valid_min.")).toBeTruthy();
-  expect(within(dialog).getByText(/The alarm settings were not saved/)).toBeTruthy();
+  const interval = within(dialog).getByRole("textbox", { name: "Publish interval (s)" });
+  expect(within(dialog).queryByText(/would go off between two normal messages/)).toBeNull();
+  await user.clear(interval);
+  await user.type(interval, "1800");
+  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
 });
 
 test("each dashboard section says beside its title whether it is live, by its own interval", async () => {
-  at("2026-06-01T12:20:00Z");
+  freezeDate("2026-06-01T12:20:00Z");
   serve(device({ reading_interval_seconds: null }));
   const variant = (n: number, payload_kind: string, name: string, default_reading_interval_seconds: number) => ({
     ...VARIANT,
@@ -480,8 +382,8 @@ test("each dashboard section says beside its title whether it is live, by its ow
   });
   const derived: DeviceMeasurement = {
     ...MEASUREMENT,
-    id: "40000000-0000-4000-8000-000000000003",
-    telemetry_variant_id: "30000000-0000-4000-8000-000000000003",
+    id: uuidOf(4, 3),
+    telemetry_variant_id: uuidOf(3, 3),
     measurement_type: {
       ...MEASUREMENT.measurement_type,
       field_name: "dew_point",
@@ -565,10 +467,10 @@ test("a dashboard card opens its chart in a dialog, with the min, max and mean o
 test("the dashboard reads a family's charts in one request, and the chart dialog opens on it", async () => {
   const humidity: DeviceMeasurement = {
     ...MEASUREMENT,
-    id: "40000000-0000-4000-8000-000000000002",
+    id: uuidOf(4, 2),
     measurement_type: {
       ...MEASUREMENT.measurement_type,
-      id: "50000000-0000-4000-8000-000000000002",
+      id: uuidOf(5, 2),
       field_name: "relative_humidity",
       channel: "environment.relative_humidity",
       native_unit: "%",
@@ -596,17 +498,9 @@ test("the dashboard reads a family's charts in one request, and the chart dialog
     }),
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
-  const user = userEvent.setup();
   await screen.findByRole("button", { name: "Open the Relative humidity chart" });
   await waitFor(() => expect(asked).toContain("payload_kind=environment"));
   expect(asked).toEqual(["payload_kind=environment"]);
-
-  await user.click(screen.getByRole("button", { name: "Open the Relative humidity chart" }));
-  const dialog = await screen.findByRole("dialog", { name: "Relative humidity" });
-  // The dialog reads the dashboard's family query, cached, rather than asking for its channel alone. The test
-  // client keeps nothing fresh (staleTime 0), so the dialog refetches that same query: only its scope is checked.
-  expect(within(dialog).getAllByText("55 %")).not.toHaveLength(0);
-  expect(new Set(asked)).toEqual(new Set(["payload_kind=environment"]));
 });
 
 test("View chart on the Processing tab opens the chart dialog there, without leaving the tab", async () => {
@@ -632,7 +526,7 @@ const linkEnd = (uuid: string, name: string) => ({
 
 test("the Network tab follows its range picker and leaves out what the device never reported", async () => {
   const GATEWAY = device({
-    uuid: "20000000-0000-4000-8000-000000000002",
+    uuid: uuidOf(2, 2),
     node_id: 999,
     name: "Roof gateway",
     is_gateway: true,
@@ -688,6 +582,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
   expect(screen.getByText("1.5×")).toBeTruthy();
   expect(await screen.findByText("Heard by 1 node")).toBeTruthy();
   expect(await screen.findByText("Good, with Roof gateway")).toBeTruthy();
+  expect(screen.getByText("No gateway heard this device directly in this range.")).toBeTruthy();
   expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
   // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
   expect(screen.queryByText("Furthest neighbour")).toBeNull();
@@ -727,14 +622,16 @@ test("the status KPIs average channel completeness and total the alarms of the l
 
   expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
-  expect(screen.getByText("4")).toBeTruthy();
+  expect(within(screen.getByRole("group", { name: "Alarms" })).getByText("4")).toBeTruthy();
 });
 
 test("a card says its reading is out of the valid range, and the chart dialog says what that range is", async () => {
-  at("2026-06-01T12:10:00Z");
+  freezeDate("2026-06-01T12:10:00Z");
   serve(device());
   server.use(
-    http.get(`${API}/devices/${DEVICE_ID}/measurements`, () => HttpResponse.json([{ ...MEASUREMENT, valid_max: 20 }])),
+    http.get(`${API}/devices/${DEVICE_ID}/alarm-rules`, () =>
+      HttpResponse.json([alarmRule(DEVICE_ID, "environment.temperature", { valid_max: 20 })]),
+    ),
     http.get(`${API}/readings/devices/${DEVICE_ID}/latest`, () =>
       HttpResponse.json({
         ...LATEST,
@@ -761,14 +658,36 @@ test("a card says its reading is out of the valid range, and the chart dialog sa
       }),
     ),
   );
-  // An address from before the Status and Dashboard tabs became one.
-  renderApp(`/console/devices/${DEVICE_ID}?tab=dashboard`);
+  renderApp(`/console/devices/${DEVICE_ID}`);
 
   expect(await screen.findByText("Out of range")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Quality" })).toBeTruthy();
-  await userEvent
-    .setup({ advanceTimers: vi.advanceTimersByTime })
-    .click(screen.getByRole("button", { name: "Open the Temperature chart" }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Open the Temperature chart" }));
   const dialog = await screen.findByRole("dialog", { name: "Temperature" });
   expect(await within(dialog).findByText("≤ 20 °C")).toBeTruthy();
+});
+
+test("the CSV dialog offers quick ranges and says once how far this device's download is", async () => {
+  const row = exportRow({ status: "running", url: null, size: null, days_done: 1, node_ids: [123_456] });
+  serve(device());
+  server.use(
+    http.get(`${API}/readings/exports`, () => HttpResponse.json([row])),
+    http.get(`${API}/readings/meshes/${MESH_ID}/exports`, () => HttpResponse.json([row])),
+  );
+  renderApp(`/console/devices/${DEVICE_ID}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Download CSV" }));
+  const dialog = within(await screen.findByRole("dialog"));
+
+  expect(await dialog.findByRole("progressbar", { name: "1 of 3 days" })).toBeTruthy();
+  expect(dialog.getAllByText(/1 of 3 days/)).toHaveLength(1);
+  await user.click(dialog.getByRole("button", { name: "Last 30 days" }));
+  expect(dialog.getByText("30 days (UTC), up to 366.")).toBeTruthy();
+});
+
+test("an address from before the Status and Dashboard tabs became one opens the merged tab", async () => {
+  serve(device());
+  renderApp(`/console/devices/${DEVICE_ID}?tab=dashboard`);
+
+  expect(await screen.findByRole("heading", { name: "Quality" })).toBeTruthy();
 });

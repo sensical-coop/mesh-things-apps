@@ -1,6 +1,6 @@
 import type { DataDeletion } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
-import { DataTable } from "@mtt/ui/components/data-table";
+import { cx } from "@mtt/ui/utils";
 import {
   RiCalendarLine,
   RiCheckboxCircleLine,
@@ -17,10 +17,11 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { SegmentedFilter } from "@/components/segmented-filter";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { DATA_DELETION_STATUSES, isDeletionOverdue } from "@/features/data-deletion/model";
 import type { DataDeletionStatusFilter } from "@/features/data-deletion/model";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
@@ -29,8 +30,8 @@ import { meshTitle } from "@/features/mesh/model";
 import { useMeshesQuery } from "@/features/mesh/queries";
 import { sourceTitle } from "@/features/source/model";
 import { useSourcesQuery } from "@/features/source/queries";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
+import { inlineLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<DataDeletion>();
@@ -42,7 +43,6 @@ const failedAttempts = (row: DataDeletion) => (row.status === DataDeletionStatus
 export function DataDeletionsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const { ownerName } = useOwnerDirectory();
   const [status, setStatus] = useState<DataDeletionStatusFilter>(DataDeletionStatus.Pending);
   const deletions = useDataDeletionsQuery({ status });
@@ -53,15 +53,9 @@ export function DataDeletionsPage(): ReactElement {
   const sourceById = useMemo(() => new Map((sources.data ?? []).map((source) => [source.id, source])), [sources.data]);
 
   const statusLabels: Record<DataDeletionStatusFilter, string> = {
-    [DataDeletionStatus.Pending]: formatMessage({
-      id: "page.dataDeletions.filter.pending",
-      defaultMessage: "Scheduled",
-    }),
-    [DataDeletionStatus.Done]: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
-    [DataDeletionStatus.Cancelled]: formatMessage({
-      id: "page.dataDeletions.filter.cancelled",
-      defaultMessage: "Cancelled",
-    }),
+    pending: formatMessage({ id: "page.dataDeletions.filter.pending", defaultMessage: "Scheduled" }),
+    done: formatMessage({ id: "page.dataDeletions.filter.done", defaultMessage: "Deleted" }),
+    cancelled: formatMessage({ id: "page.dataDeletions.filter.cancelled", defaultMessage: "Cancelled" }),
     all: formatMessage({ id: "page.dataDeletions.filter.all", defaultMessage: "All" }),
   };
   const reasonLabels = useMemo<Record<DataDeletion["reason"], string>>(
@@ -76,7 +70,6 @@ export function DataDeletionsPage(): ReactElement {
     [formatMessage],
   );
 
-  // Columns most rows would leave empty are there only when one fills them.
   const shown = useMemo(() => {
     const rows = deletions.data ?? [];
     return {
@@ -102,11 +95,7 @@ export function DataDeletionsPage(): ReactElement {
             const { mesh_id: meshId } = info.row.original;
             const mesh = meshById.get(meshId);
             return mesh ? (
-              <Link
-                to={routes.mesh}
-                params={{ meshId: mesh.id }}
-                className="rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-              >
+              <Link to={routes.mesh} params={{ meshId: mesh.id }} className={cx("text-text-primary", inlineLinkClass)}>
                 {info.getValue()}
               </Link>
             ) : (
@@ -236,42 +225,36 @@ export function DataDeletionsPage(): ReactElement {
   );
 
   return (
-    <>
-      <ListFrame
-        title={formatMessage({ id: "page.dataDeletions.title", defaultMessage: "Scheduled deletions" })}
-        description={formatMessage({
-          id: "page.dataDeletions.panel.description",
-          defaultMessage:
-            "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
-        })}
-        toolbar={
-          <SegmentedFilter
-            label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
-            options={DATA_DELETION_STATUSES}
-            optionLabels={statusLabels}
-            value={status}
-            onChange={setStatus}
-          />
+    <ListFrame
+      title={formatMessage(CONSOLE_PAGES.dataDeletions.title)}
+      description={formatMessage({
+        id: "page.dataDeletions.panel.description",
+        defaultMessage:
+          "Readings are deleted on the date shown. To cancel, renew the terms or move the mesh back to its source.",
+      })}
+      toolbar={
+        <SegmentedFilter
+          label={formatMessage({ id: "page.dataDeletions.filter.label", defaultMessage: "Status" })}
+          options={DATA_DELETION_STATUSES}
+          optionLabels={statusLabels}
+          value={status}
+          onChange={setStatus}
+        />
+      }
+    >
+      <DataTable
+        id="data-deletions"
+        query={deletions}
+        loadError={formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+        data={deletions.data}
+        columns={columns}
+        getRowId={(row) => row.id}
+        empty={
+          status === DataDeletionStatus.Pending
+            ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
+            : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
         }
-      >
-        <LoadError query={deletions} className="px-5 py-4">
-          {formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
-        </LoadError>
-        {deletions.error && !deletions.data ? null : (
-          <DataTable
-            id="data-deletions"
-            {...tableLabels}
-            data={deletions.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === DataDeletionStatus.Pending
-                ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
-                : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
-            }
-          />
-        )}
-      </ListFrame>
-    </>
+      />
+    </ListFrame>
   );
 }

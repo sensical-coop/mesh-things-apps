@@ -1,17 +1,13 @@
 import type { SinkCredentials, SinkRead } from "@mtt/contracts";
-import { TermsStanding } from "@mtt/domain/terms/status";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
 import {
   RiAddLine,
   RiBroadcastLine,
   RiDeleteBinLine,
-  RiFileTextLine,
   RiKey2Line,
   RiNodeTree,
   RiPulseLine,
-  RiRefreshLine,
   RiServerLine,
   RiSettings3Line,
   RiUserLine,
@@ -20,11 +16,14 @@ import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
+import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
 import { RowMenu } from "@/components/row-menu";
 import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { sinkTitle } from "@/features/sink/model";
 import { useSinksQuery } from "@/features/sink/queries";
 import { DeleteSinkDialog } from "@/features/sink/ui/delete-sink-dialog";
@@ -32,33 +31,21 @@ import { RotateSinkCredentialsDialog } from "@/features/sink/ui/rotate-sink-cred
 import { SinkCredentialsDialog } from "@/features/sink/ui/sink-credentials-dialog";
 import { SinkDialog } from "@/features/sink/ui/sink-dialog";
 import { SinkStatusLabel } from "@/features/sink/ui/sink-status-label";
-import { grantTermsStanding } from "@/features/terms/model";
-import type { TermsAcceptance } from "@/features/terms/model";
-import { useSinkTermsQuery } from "@/features/terms/queries";
+import { grantTermsColumns } from "@/features/terms/ui/grant-terms-columns";
 import { RenewTermsDialog } from "@/features/terms/ui/renew-terms-dialog";
 import { TermsDialog } from "@/features/terms/ui/terms-dialog";
-import { TermsStandingLabel } from "@/features/terms/ui/terms-standing-label";
-import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { useGrantTerms } from "@/features/terms/use-grant-terms";
 import { readApiError } from "@/lib/api-errors";
 
 const col = legacyCreateColumnHelper<SinkRead>();
 
 export function SinksPage(): ReactElement {
   const { formatDate, formatMessage, formatNumber } = useIntl();
-  const { meId } = useMe();
-  // A self-hosted instance asks for no terms: no terms step, column or renewals.
-  const enforced = useTermsEnforced();
-  const termsEnforced = enforced !== false;
-  const currentTerms = useSinkTermsQuery(enforced === true);
+  const { me } = useMe();
   const sinks = useSinksQuery();
   // No broker API on this instance: every sink route answers 404.
   const unavailable = sinks.error ? readApiError(sinks.error).status === 404 : false;
-  const tableLabels = useDataTableLabels();
-  const [termsOpen, setTermsOpen] = useState(false);
-  // Accepted anew for every sink created, and dropped when the create dialog closes.
-  const [createOpen, setCreateOpen] = useState(false);
-  const [termsAcceptance, setTermsAcceptance] = useState<TermsAcceptance | null>(null);
+  const grant = useGrantTerms("sink", sinks.data ?? []);
   const [credentials, setCredentials] = useState<{ value: SinkCredentials; rotated: boolean } | null>(null);
   const [saved, setSaved] = useState<SinkRead | null>(null);
   const [sinkToEdit, setSinkToEdit] = useState<SinkRead | null>(null);
@@ -75,10 +62,6 @@ export function SinksPage(): ReactElement {
     [formatMessage],
   );
 
-  // Terms in order are the norm, so the column is there only when a sink needs them renewed.
-  const termsVersion = currentTerms.data?.version;
-  const showRenewal =
-    termsEnforced && (sinks.data ?? []).some((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok);
   const columns = useMemo(
     () => [
       col.accessor((row) => sinkTitle(row), {
@@ -136,61 +119,18 @@ export function SinksPage(): ReactElement {
         meta: { icon: RiPulseLine },
         cell: (info) => <SinkStatusLabel sink={info.row.original} />,
       }),
-      ...(termsEnforced
-        ? [
-            col.accessor("terms_expires_at", {
-              id: "terms",
-              header: formatMessage({ id: "page.sinks.list.columns.terms", defaultMessage: "Terms" }),
-              size: 160,
-              meta: { icon: RiFileTextLine },
-              cell: (info) => {
-                const until = info.getValue();
-                return (
-                  <span className="text-text-secondary">
-                    {until
-                      ? formatMessage(
-                          { id: "page.sinks.list.terms.until", defaultMessage: "Until {when}" },
-                          { when: formatDate(until, { dateStyle: "medium" }) },
-                        )
-                      : formatMessage({ id: "page.sinks.list.terms.noLimit", defaultMessage: "No time limit" })}
-                  </span>
-                );
-              },
-            }),
-          ]
-        : []),
-      ...(showRenewal
-        ? [
-            col.accessor((row) => grantTermsStanding(row, termsVersion) !== TermsStanding.Ok, {
-              id: "renewal",
-              header: formatMessage({ id: "page.sinks.list.columns.renewal", defaultMessage: "Renewal" }),
-              size: 220,
-              meta: { icon: RiRefreshLine },
-              cell: ({ row: { original: row }, getValue }) =>
-                getValue() ? (
-                  <span className="flex items-center gap-2 @max-xl/table:flex-wrap @max-xl/table:justify-end">
-                    <TermsStandingLabel standing={grantTermsStanding(row, termsVersion)} />
-                    {/* Only the operator who created a sink accepts its terms. */}
-                    {row.created_by_id === meId ? (
-                      <Button type="button" size="xs" variant="secondary" onClick={() => setSinkToRenew(row)}>
-                        {formatMessage({ id: "page.sinks.list.renew", defaultMessage: "Renew" })}
-                      </Button>
-                    ) : null}
-                  </span>
-                ) : null,
-            }),
-          ]
-        : []),
+      ...grantTermsColumns<SinkRead>({
+        enforced: grant.enforced,
+        showRenewal: grant.showRenewal,
+        version: grant.version,
+        meId: me?.id,
+        onRenew: setSinkToRenew,
+        formatMessage,
+        formatDate,
+      }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.sinks.list.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
-        size: 80,
-        meta: { align: "end", pinned: true },
+        ...actionsColumn(formatMessage),
         cell: ({ row }) => (
           <RowMenu name={sinkTitle(row.original)}>
             <DropdownMenuItem onClick={() => setSinkToEdit(row.original)}>
@@ -209,19 +149,18 @@ export function SinksPage(): ReactElement {
         ),
       }),
     ],
-    [formatDate, formatMessage, formatNumber, meId, showRenewal, termsVersion, termsEnforced, streamLabel],
+    [formatDate, formatMessage, formatNumber, me?.id, grant.showRenewal, grant.version, grant.enforced, streamLabel],
   );
 
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.sinks.list.title", defaultMessage: "Sinks" })}
+        title={formatMessage(CONSOLE_PAGES.sinks.title)}
         description={
           unavailable
             ? formatMessage({
                 id: "page.sinks.list.panel.unavailable",
-                defaultMessage:
-                  "This instance doesn't offer sinks. It has no broker for third parties to subscribe to.",
+                defaultMessage: "This instance has no broker for sinks.",
               })
             : formatMessage({
                 id: "page.sinks.list.panel.description",
@@ -230,12 +169,7 @@ export function SinksPage(): ReactElement {
         }
         action={
           unavailable ? undefined : (
-            <Button
-              type="button"
-              size="xs"
-              leadingIcon={RiAddLine}
-              onClick={() => (termsEnforced ? setTermsOpen(true) : setCreateOpen(true))}
-            >
+            <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={grant.startCreate}>
               {formatMessage({ id: "page.sinks.list.create", defaultMessage: "Create sink" })}
             </Button>
           )
@@ -251,82 +185,79 @@ export function SinksPage(): ReactElement {
             </StatusCopy>
           </div>
         ) : null}
-        {unavailable ? null : (
-          <LoadError query={sinks} className="px-5 py-4">
-            {formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })}
-          </LoadError>
-        )}
-        {sinks.error && !sinks.data ? null : (
-          <DataTable
-            id="sinks"
-            {...tableLabels}
-            data={sinks.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={formatMessage({
-              id: "page.sinks.list.empty",
-              defaultMessage: "No sinks yet. Create one to publish readings for another service.",
-            })}
-          />
-        )}
-      </ListFrame>
-      <TermsDialog
-        open={termsOpen}
-        kind="sink"
-        onClose={() => setTermsOpen(false)}
-        onAccepted={(acceptance) => {
-          setTermsOpen(false);
-          setTermsAcceptance(acceptance);
-          setCreateOpen(true);
-        }}
-      />
-      <SinkDialog
-        open={createOpen}
-        termsAcceptance={termsAcceptance}
-        onClose={() => {
-          setCreateOpen(false);
-          setTermsAcceptance(null);
-        }}
-        onCreated={(created) => setCredentials({ value: created, rotated: false })}
-        onSaved={setSaved}
-      />
-      {sinkToEdit ? (
-        <SinkDialog
-          open
-          sink={sinkToEdit}
-          onClose={() => setSinkToEdit(null)}
-          onCreated={() => undefined}
-          onSaved={setSaved}
+        <DataTable
+          id="sinks"
+          query={sinks}
+          loadError={
+            unavailable
+              ? undefined
+              : formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })
+          }
+          data={sinks.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={formatMessage({
+            id: "page.sinks.list.empty",
+            defaultMessage: "No sinks yet. Create one to publish readings for another service.",
+          })}
         />
-      ) : null}
-      <SinkCredentialsDialog
-        credentials={credentials?.value ?? null}
-        rotated={credentials?.rotated ?? false}
-        onClose={() => setCredentials(null)}
-      />
-      <RotateSinkCredentialsDialog
-        sink={sinkToRotate}
-        onClose={() => setSinkToRotate(null)}
-        onRotated={(rotated) => {
-          setSinkToRotate(null);
-          setCredentials({ value: rotated, rotated: true });
-        }}
-      />
-      <RenewTermsDialog
-        kind="sink"
-        entity={sinkToRenew && { id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
-        onClose={() => setSinkToRenew(null)}
-        onRenewed={setSaved}
-      />
-      <DeleteSinkDialog
-        key={sinkToDelete?.id ?? "none"}
-        sink={sinkToDelete}
-        onClose={() => setSinkToDelete(null)}
-        onEdit={() => {
-          setSinkToEdit(sinkToDelete);
-          setSinkToDelete(null);
-        }}
-      />
+      </ListFrame>
+      <DialogPresence>{grant.termsDialog ? <TermsDialog {...grant.termsDialog} /> : null}</DialogPresence>
+      <DialogPresence>
+        {grant.createDialog ? (
+          <SinkDialog
+            {...grant.createDialog}
+            onCreated={(created) => setCredentials({ value: created, rotated: false })}
+            onSaved={setSaved}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToEdit ? <SinkDialog sink={sinkToEdit} onClose={() => setSinkToEdit(null)} onSaved={setSaved} /> : null}
+      </DialogPresence>
+      <DialogPresence>
+        {credentials ? (
+          <SinkCredentialsDialog
+            credentials={credentials.value}
+            rotated={credentials.rotated}
+            onClose={() => setCredentials(null)}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToRotate ? (
+          <RotateSinkCredentialsDialog
+            sink={sinkToRotate}
+            onClose={() => setSinkToRotate(null)}
+            onRotated={(rotated) => {
+              setSinkToRotate(null);
+              setCredentials({ value: rotated, rotated: true });
+            }}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToRenew ? (
+          <RenewTermsDialog
+            kind="sink"
+            entity={{ id: sinkToRenew.id, name: sinkTitle(sinkToRenew) }}
+            onClose={() => setSinkToRenew(null)}
+            onRenewed={setSaved}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {sinkToDelete ? (
+          <DeleteSinkDialog
+            sink={sinkToDelete}
+            onClose={() => setSinkToDelete(null)}
+            onEdit={() => {
+              setSinkToEdit(sinkToDelete);
+              setSinkToDelete(null);
+            }}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

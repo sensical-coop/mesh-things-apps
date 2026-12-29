@@ -1,3 +1,4 @@
+import { DAY_MS } from "@mtt/domain/shared/duration";
 import { Temporal } from "temporal-polyfill";
 
 function toZoned(iso: string): Temporal.ZonedDateTime | null {
@@ -14,10 +15,8 @@ function toZoned(iso: string): Temporal.ZonedDateTime | null {
 }
 
 const whenOpts: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
-const DAY_MS = 86_400_000;
 
 export type FormatLabels = {
-  neverSeen: string;
   yes: string;
   no: string;
   emDash: string;
@@ -26,20 +25,7 @@ export type FormatLabels = {
   secondUnit: string;
 };
 
-const EN_FORMAT_LABELS: FormatLabels = {
-  neverSeen: "Never seen",
-  yes: "Yes",
-  no: "No",
-  emDash: "—",
-  hourUnit: "h",
-  minuteUnit: "min",
-  secondUnit: "s",
-};
-
-export function formatWhen(iso: string | null, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
-  if (!iso) {
-    return labels.neverSeen;
-  }
+export function formatWhen(iso: string, locale?: string): string {
   return toZoned(iso)?.toLocaleString(locale, whenOpts) ?? iso;
 }
 
@@ -74,23 +60,23 @@ export function toRelative(iso: string, locale?: string): string | null {
   return unit ? rtf.format(-elapsed[`${unit}s`], unit) : rtf.format(0, "second");
 }
 
-/** An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it. */
+/**
+ * An x-axis tick, as precise as the span needs: the time within a day, day and time within a month, the day past it.
+ * Past a day, midnight is the day itself, so it goes without its time.
+ */
 export function formatAxisTime(iso: string, spanMs: number, locale?: string): string {
+  const zoned = toZoned(iso);
+  const midnight = zoned?.hour === 0 && zoned.minute === 0;
   const opts: Intl.DateTimeFormatOptions =
     spanMs <= DAY_MS
       ? { timeStyle: "short" }
-      : spanMs <= 31 * DAY_MS
+      : spanMs <= 31 * DAY_MS && !midnight
         ? { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }
         : { month: "short", day: "numeric" };
-  return toZoned(iso)?.toLocaleString(locale, opts) ?? iso;
+  return zoned?.toLocaleString(locale, opts) ?? iso;
 }
 
-/** From the first to the last time of a chart's rows, for {@link formatAxisTime}. */
-export function timeSpanMs(rows: ReadonlyArray<{ time?: string | number }>): number {
-  return rows.length ? Date.parse(String(rows.at(-1)!.time)) - Date.parse(String(rows[0]!.time)) : 0;
-}
-
-export function formatValue(value: unknown, locale?: string, labels: FormatLabels = EN_FORMAT_LABELS): string {
+export function formatValue(value: unknown, locale: string | undefined, labels: FormatLabels): string {
   if (typeof value === "number" && Number.isFinite(value)) {
     return value.toLocaleString(locale, { maximumFractionDigits: 2 });
   }
@@ -116,8 +102,8 @@ export function asNumber(value: unknown): number | null {
 /** A 0–1 ratio as a whole percent. Never claims 100% or 0% for a ratio that only rounds to it. */
 export function formatRatio(
   value: number | null | undefined,
-  locale?: string,
-  labels: FormatLabels = EN_FORMAT_LABELS,
+  locale: string | undefined,
+  labels: FormatLabels,
 ): string {
   if (value == null || !Number.isFinite(value)) {
     return labels.emDash;
@@ -129,10 +115,7 @@ export function formatRatio(
 }
 
 /** Seconds as hours, minutes, seconds. Empty or invalid → em dash. */
-export function formatSecondsAsHms(
-  seconds: number | null | undefined,
-  labels: FormatLabels = EN_FORMAT_LABELS,
-): string {
+export function formatSecondsAsHms(seconds: number | null | undefined, labels: FormatLabels): string {
   if (seconds == null || !Number.isFinite(seconds) || seconds < 0) {
     return labels.emDash;
   }

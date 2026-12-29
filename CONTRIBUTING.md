@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping with the Mesh Things apps. This guide covers how changes reach `develop`, staging and `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `pnpm lint` and `pnpm test:repo` enforce the code structure; a failure names the rule.
+Thank you for helping with the Mesh Things apps. This guide covers how changes reach `develop`, staging and `main`: branches, commits, pull requests, the API contract, and the deploy notes every pull request carries. `bun run lint` and `bun run test:repo` enforce the code structure; a failure names the rule.
 
 ## Contributor License Agreement
 
@@ -14,21 +14,21 @@ Each pull request has its own branch, created from `develop` with `git switch -c
 
 ## Commits
 
-Write each commit message as one line in the imperative, saying what the change does, for example `Copy the contract from the API's snapshot instead of editing it`. Commits carry no `Co-Authored-By` trailers or links to tools that helped write them; the `commit-msg` hook that `pnpm install` sets up rejects them.
+Write each commit message as one line in the imperative, saying what the change does, for example `Copy the contract from the API's snapshot instead of editing it`. Commits carry no `Co-Authored-By` trailers or links to tools that helped write them; the `commit-msg` hook that `bun install` sets up rejects them.
 
 ## Before opening a pull request
 
-The PR checks workflow runs the same steps you can run locally, with Node 22.18 or later. If you get pnpm from Corepack, it must be Corepack 0.34.5 or later (`npm install -g corepack@latest`): older versions cannot start pnpm 12.
+The PR checks workflow runs the same steps you can run locally, with the Node version in `.nvmrc`. They need the Bun version in `packageManager` (`package.json`) or later: `bun upgrade`.
 
 ```sh
-pnpm install
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
+bun install
+bun run lint
+bun run typecheck
+bun run test
+bun run build
 ```
 
-The pre-commit and commit-msg hooks are installed by `pnpm install`. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `pnpm doctor` runs the same scan locally.
+The Git hooks in `lefthook.yml` are installed by `bun install`. Skip them once with `LEFTHOOK=0 git commit`, and keep your own changes to them in `lefthook-local.yml`, which Git ignores. React Doctor runs as its own workflow on each pull request: it comments the issues the branch introduces and fails on new errors. `bun run doctor` runs the same scan locally.
 
 ## API contract
 
@@ -36,11 +36,11 @@ The contract is `docs/openapi.json`, a copy of the snapshot the API commits for 
 
 ```sh
 git switch -c chore/openapi-<version>
-OPENAPI_REF=mesh-things-v<version> pnpm openapi:sync
-pnpm typecheck
+OPENAPI_REF=mesh-things-v<version> bun run openapi:sync
+bun run typecheck
 ```
 
-`pnpm openapi:sync` copies the snapshot and regenerates `packages/contracts`. Fix any app code the new types break in the same pull request. Syncing from the tag keeps the contract in step with the API in production. When a feature needs an API change that is not released yet, pass the API branch as `OPENAPI_REF` instead, and say so in the pull request.
+`bun run openapi:sync` copies the snapshot and regenerates `packages/contracts`. Fix any app code the new types break in the same pull request. Syncing from the tag keeps the contract in step with the API in production. When a feature needs an API change that is not released yet, pass the API branch as `OPENAPI_REF` instead, and say so in the pull request.
 
 ## Pull requests
 
@@ -101,15 +101,15 @@ The server builds its own images. Run the commands from the deploy comment in th
 
 The Caddyfile is mounted into the container, so a plain `up -d` does not pick up an edit to it. Recreating the container does.
 
-| Change                                                                                           | Rebuild                                                |
-| ------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
-| `apps/web` or `packages/contracts`                                                               | `web`                                                  |
-| `apps/docs`                                                                                      | `docs`                                                 |
-| `packages/ui`, `packages/features` or `packages/tsconfig`, which both apps build from            | `web` and `docs`                                       |
-| `docker/Dockerfile` or `docker/Dockerfile.docs`                                                  | the image built from it                                |
-| The root workspace files (`package.json`, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`) | `web` and `docs`                                       |
-| `docker/Caddyfile`                                                                               | nothing: `docker compose up -d --force-recreate caddy` |
-| `SITE_ADDRESS` in `.env`                                                                         | nothing: `docker compose up -d caddy`                  |
+| Change                                                                                | Rebuild                                                |
+| ------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `apps/web` or `packages/contracts`                                                    | `web`                                                  |
+| `apps/docs`                                                                           | `docs`                                                 |
+| `packages/ui`, `packages/features` or `packages/tsconfig`, which both apps build from | `web` and `docs`                                       |
+| `docker/Dockerfile`                                                                   | `web` and `docs`                                       |
+| The root workspace files (`package.json`, `bun.lock`, `turbo.json`)                   | `web` and `docs`                                       |
+| `docker/Caddyfile`                                                                    | nothing: `docker compose up -d --force-recreate caddy` |
+| `SITE_ADDRESS` in `.env`                                                              | nothing: `docker compose up -d caddy`                  |
 
 > **Note**
 > `VITE_API_URL` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.

@@ -2,26 +2,25 @@ import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, EXPORT_MAX_DAYS } from "@mtt/do
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-/** The limits every download form states up front, so a refusal is never a surprise. */
 export function ExportLimits(): ReactElement {
   const { formatMessage } = useIntl();
   const items = [
     formatMessage(
       {
         id: "feature.export.limits.days",
-        defaultMessage: "Up to {days} days per download. For longer periods, request several files.",
+        defaultMessage: "Up to {days} days per download.",
       },
       { days: EXPORT_MAX_DAYS },
     ),
     formatMessage({
       id: "feature.export.limits.oneAtATime",
-      defaultMessage: "One download is prepared at a time. Request the next one once the current download is ready.",
+      defaultMessage: "Downloads are prepared one at a time.",
     }),
     formatMessage(
       {
         id: "feature.export.limits.kept",
         defaultMessage:
-          "Once you request the download, the file will be available for {hours} hours, and we email you when it's ready. Previous downloads stay listed for {days} days so you can request them again.",
+          "We'll email you when it's ready. The file lasts {hours} hours, and you can request it again for {days} days.",
       },
       { hours: EXPORT_FILE_HOURS, days: EXPORT_HISTORY_DAYS },
     ),

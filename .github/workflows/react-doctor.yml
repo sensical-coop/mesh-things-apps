@@ -28,23 +28,12 @@ jobs:
           # The changed scope needs the merge base, or it reports every issue in the touched files.
           fetch-depth: 0
 
-      - name: Enable corepack
-        # Older versions cannot start pnpm 12.
-        run: npm install -g corepack@0.34.5 && corepack enable
-
-      - name: Setup Node
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 22
-          cache: pnpm
-
-      # The action runs the react-doctor installed from the lockfile, the same one `pnpm doctor` runs.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+      # The action runs the react-doctor installed from the lockfile, the same one `bun run doctor` runs.
+      - uses: ./.github/actions/setup
 
       - name: React Doctor
         uses: millionco/react-doctor@695e46eee203a5d1855020191aa7e9c010a1250e # v2.4.0
         with:
-          node-version: 22
+          node-version: 26
           blocking: error
           comment-on-clean: false

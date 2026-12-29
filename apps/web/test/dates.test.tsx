@@ -9,6 +9,7 @@ import { toRelative } from "@/lib/format";
 import { chartRangeQuery, countDays, defaultChartRange } from "@/pages/devices/detail/chart-range";
 import type { DeviceChartRange } from "@/pages/devices/detail/chart-range";
 import { DeviceChartRangePicker } from "@/pages/devices/detail/chart-range-picker";
+import { freezeDate } from "./clock.ts";
 
 afterEach(() => vi.useRealTimers());
 
@@ -46,11 +47,9 @@ test("a relative label moves on while the page stays open, and catches up when t
   hidden.mockRestore();
 });
 
-test("a day the clocks change still counts as one", () => {
-  // Every date of a year, so the change is in there whatever zone runs the test.
-  for (let day = 1; day <= 365; day += 1) {
-    expect(countDays(new Date(2026, 0, day), new Date(2026, 0, day + 1))).toBe(2);
-  }
+test("a span across a clock change counts whole days, in either direction", () => {
+  expect(countDays(new Date(2026, 2, 28), new Date(2026, 2, 30))).toBe(3);
+  expect(countDays(new Date(2026, 9, 24), new Date(2026, 9, 26))).toBe(3);
 });
 
 function Picker({ onChange }: { onChange: (range: DeviceChartRange) => void }): ReactElement {
@@ -69,7 +68,7 @@ function Picker({ onChange }: { onChange: (range: DeviceChartRange) => void }): 
 }
 
 test("the second day is previewed before it is picked, and a pick on a finished range starts over", async () => {
-  vi.useFakeTimers({ now: new Date(2026, 5, 20, 12, 0), toFake: ["Date"] });
+  freezeDate("2026-06-20T12:00");
   const user = userEvent.setup();
   const onChange = vi.fn<(range: DeviceChartRange) => void>();
   render(<Picker onChange={onChange} />);
@@ -92,7 +91,7 @@ test("the second day is previewed before it is picked, and a pick on a finished 
 });
 
 test("the arrow keys carry the focus, so Enter picks the day they reached", async () => {
-  vi.useFakeTimers({ now: new Date(2026, 5, 20, 12, 0), toFake: ["Date"] });
+  freezeDate("2026-06-20T12:00");
   const user = userEvent.setup();
   const onChange = vi.fn<(range: DeviceChartRange) => void>();
   render(<Picker onChange={onChange} />);

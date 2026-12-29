@@ -41,7 +41,7 @@ Terms used below:
 - Bulk delete, and archive from the selection bar. Deletions cannot be undone. The mesh-wide archive switch (`mesh-archive-dialog.tsx`) stays as it is.
 - Copying a cell with a shortcut, and fitting a column to its content.
 - A bulk endpoint in the backend.
-- Tables that do not use `DataTable`: archive files, exports, device alarms, the DPA page, and the docs site.
+- Tables that do not use `DataTable`: archive files, exports, the DPA page, and the docs site.
 - Selection, resizing and cell navigation in the card layout.
 
 ## Critical User Journeys (CUJs)
@@ -297,6 +297,6 @@ It applies to every `DataTable`. Two aspects differ between them: selection, and
 
 - `data-table.test.tsx`: the sort cycle with `aria-sort`, by click and by Enter; blanks last in both directions; the announcement; a stored width applied, and a malformed one ignored; Shift+Right changes and stores a width; a range selection; a row removed from `data` is no longer passed to `actions`; the tab stop follows its row when a refresh reorders rows, and one remains after rows shrink; Enter, Tab and Escape in a cell with several controls.
 - `bulk-actions.test.tsx`: blocking three devices where one request fails sends three `PUT` requests, names the failed device and keeps only it selected; a `429` stops the run; a `409` offers no retry; a restart skips paused sources.
-- `pnpm lint && pnpm typecheck && pnpm test && pnpm test:repo && pnpm --filter web check-messages`, and the skill's own checker, from the parent workspace: `node ../.claude/skills/table-behaviors/scripts/check-table-behaviors.mjs apps packages --check`.
+- `bun run lint && bun run typecheck && bun run test && bun run --filter web check-messages`, and the skill's own checker, from the parent workspace: `node ../.claude/skills/table-behaviors/scripts/check-table-behaviors.mjs apps packages --check`.
 - In a browser: the bulk bar sticks; focus stays visible after pressing Down 24 times at 900 px of height; a drag follows the pointer; a table narrowed to cards and back.
 - Not covered: a physical phone, Safari, a real screen reader.

@@ -1,6 +1,5 @@
 import { OwnerUpdate } from "@mtt/contracts";
 import type { OwnerRead } from "@mtt/contracts";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
@@ -8,19 +7,13 @@ import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { SaveButton } from "@/components/form/save-button";
 import { StatusCopy } from "@/components/status-copy";
 import { authRepository } from "@/features/auth/repository";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { SaveButton } from "@/features/auth/ui/save-button";
+import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
 
-export function ProfileForm({
-  me,
-  onChangePassword,
-}: {
-  me: OwnerRead | undefined;
-  onChangePassword: () => void;
-}): ReactElement {
+export function ProfileForm({ me }: { me: OwnerRead }): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const update = useMutation({
@@ -54,7 +47,7 @@ export function ProfileForm({
           label={formatMessage({ id: "page.profile.name", defaultMessage: "Name" })}
           error={errors.name}
         >
-          <Input id="profile-name" name="name" required autoComplete="name" defaultValue={me?.name} />
+          <Input id="profile-name" name="name" required autoComplete="name" defaultValue={me.name} />
         </FormField>
         <FormField
           id="profile-email"
@@ -65,23 +58,27 @@ export function ProfileForm({
           })}
           error={errors.email}
         >
-          <Input id="profile-email" name="email" type="email" required autoComplete="email" defaultValue={me?.email} />
+          <Input id="profile-email" name="email" type="email" required autoComplete="email" defaultValue={me.email} />
         </FormField>
       </FieldGroup>
       {update.error ? (
         <StatusCopy>
-          {formatMessage({
-            id: "page.profile.error",
-            defaultMessage: "The profile was not saved. Check the fields and try again.",
-          })}
-          {formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+          {withReason(
+            formatMessage({
+              id: "page.profile.error",
+              defaultMessage: "The profile was not saved. Check the fields and try again.",
+            }),
+            update.error,
+          )}
         </StatusCopy>
       ) : null}
       <div className={formActionsClass}>
-        <Button type="button" variant="secondary" size="xs" onClick={onChangePassword}>
-          {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
-        </Button>
-        <SaveButton pending={update.isPending} saved={update.isSuccess} savedKey={update.submittedAt} />
+        <SaveButton
+          label={formatMessage({ id: "page.profile.save", defaultMessage: "Save account" })}
+          pending={update.isPending}
+          saved={update.isSuccess}
+          savedKey={update.submittedAt}
+        />
       </div>
     </form>
   );

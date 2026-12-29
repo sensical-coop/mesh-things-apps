@@ -1,7 +1,9 @@
 import { RiArrowLeftLine } from "@remixicon/react";
+import { Link } from "@tanstack/react-router";
 import { DocsPage } from "fumadocs-ui/layouts/spacious/page";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { LANDING_SLUG } from "@/lib/paths";
 
 export function DocumentationNotFound(): ReactElement {
   const { formatMessage } = useIntl();
@@ -18,13 +20,14 @@ export function DocumentationNotFound(): ReactElement {
             defaultMessage: "The documentation has no page at this address.",
           })}
         </p>
-        <a
-          href="/docs/overview"
+        <Link
+          to="/$"
+          params={{ _splat: LANDING_SLUG }}
           className="mt-2 inline-flex items-center gap-2 rounded-full bg-background-primary-default px-3 py-2 text-body-medium text-text-primary"
         >
           <RiArrowLeftLine aria-hidden className="size-4" />
           {formatMessage({ id: "notFound.docsPage.back", defaultMessage: "Back to the documentation" })}
-        </a>
+        </Link>
       </section>
     </DocsPage>
   );

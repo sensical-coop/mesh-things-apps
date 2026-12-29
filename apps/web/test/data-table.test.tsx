@@ -1,7 +1,19 @@
-import { DataTable } from "@mtt/ui/components/data-table";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render as renderBare, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactElement } from "react";
+import { IntlProvider } from "react-intl";
 import { expect, test, vi } from "vitest";
+import { DataTable } from "@/components/data-table";
+import en from "@/locales/en.json";
+
+const render = (ui: ReactElement) =>
+  renderBare(ui, {
+    wrapper: ({ children }) => (
+      <IntlProvider locale="en" messages={en}>
+        {children}
+      </IntlProvider>
+    ),
+  });
 
 type Row = { id: string };
 const rows = (count: number): Array<Row> => Array.from({ length: count }, (_, i) => ({ id: `row ${i + 1}` }));
@@ -77,7 +89,7 @@ test("sorts ascending, descending and back, with empty cells last both ways", as
   await user.click(sort);
   expect(names()).toEqual(["two", "ten", "thirty", "null", "missing"]);
   expect(header.getAttribute("aria-sort")).toBe("ascending");
-  expect(screen.getByText("Value: asc")).toBeTruthy();
+  expect(screen.getByText("Sorted by Value, ascending")).toBeTruthy();
 
   await user.click(sort);
   expect(names()).toEqual(["thirty", "ten", "two", "null", "missing"]);
@@ -104,7 +116,7 @@ test("a column resized from the keyboard keeps its width, and its limits, in thi
   screen.getByRole("button", { name: "Name" }).focus();
   await user.keyboard("{Shift>}{ArrowRight}{ArrowRight}{/Shift}");
   expect(col(0)).toBe("166px");
-  expect(screen.getByText("Name: 166 px")).toBeTruthy();
+  expect(screen.getByText("Name: 166 pixels wide")).toBeTruthy();
   first.unmount();
 
   render(readingTable());
@@ -116,8 +128,45 @@ test("a column resized from the keyboard keeps its width, and its limits, in thi
   expect(col(2)).toBe("");
 });
 
-test("a drag commits on release, Escape gives it up, and a double click restores the declared width", async () => {
-  HTMLElement.prototype.setPointerCapture = () => {};
+test("pinned row actions are as wide as their widest cell, and the column before them fills what is left", () => {
+  const buttons: Record<string, number> = { ten: 32, two: 72 };
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function measure(this: Element) {
+    return { width: buttons[this.textContent] ?? 0 } as DOMRect;
+  });
+  render(
+    <DataTable
+      id="pinned"
+      data={readings}
+      columns={[
+        ...readingColumns.slice(0, 2),
+        {
+          id: "actions",
+          cell: ({ row }: { row: { id: string } }) => <b>{row.id}</b>,
+          meta: { pinned: true, fit: true },
+        },
+      ]}
+      getRowId={(row) => row.id}
+    />,
+  );
+  expect([col(0), col(1), col(2)]).toEqual(["150px", "", "102px"]);
+  expect(screen.getByRole("columnheader", { name: "Value" }).querySelector(":scope > span[aria-hidden]")).toBeNull();
+  vi.restoreAllMocks();
+});
+
+test("a dragged width is kept once the pointer is released", () => {
+  const first = render(readingTable());
+  const handle = screen.getByRole("columnheader", { name: "Name" }).querySelector(":scope > span[aria-hidden]")!;
+  fireEvent.pointerDown(handle, { button: 0, clientX: 100 });
+  fireEvent.pointerMove(handle, { clientX: 160 });
+  expect(col(0)).toBe("210px");
+  fireEvent.pointerUp(handle);
+
+  first.unmount();
+  render(readingTable());
+  expect(col(0)).toBe("210px");
+});
+
+test("Escape gives up a drag, and a double click restores the declared width", async () => {
   const user = userEvent.setup();
   render(readingTable());
   const handle = screen.getByRole("columnheader", { name: "Name" }).querySelector(":scope > span[aria-hidden]")!;
@@ -126,10 +175,7 @@ test("a drag commits on release, Escape gives it up, and a double click restores
     fireEvent.pointerMove(handle, { clientX: to });
   };
   drag(160);
-  expect(col(0)).toBe("210px");
-  expect(localStorage.getItem("table-widths:readings")).toBeNull();
   fireEvent.pointerUp(handle);
-  expect(localStorage.getItem("table-widths:readings")).toBe('{"name":210}'.replace("name", "id"));
 
   drag(400);
   await user.keyboard("{Escape}");
@@ -138,7 +184,6 @@ test("a drag commits on release, Escape gives it up, and a double click restores
 
   await user.dblClick(handle);
   expect(col(0)).toBe("150px");
-  expect(localStorage.getItem("table-widths:readings")).toBe("{}");
 });
 
 test("widths this browser holds in a shape the table doesn't know are ignored", () => {

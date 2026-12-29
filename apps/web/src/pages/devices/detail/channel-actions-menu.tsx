@@ -4,8 +4,10 @@ import { RiBellLine } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { RowMenu } from "@/components/row-menu";
-import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
+import { AlarmRuleDialog } from "@/features/alarm/ui/alarm-rule-dialog";
+import { deviceArchiveState } from "@/features/archive/model";
 import { ArchiveMenuItem } from "@/features/archive/ui/archive-menu-item";
 import { ArchiveSettingsDialog } from "@/features/archive/ui/archive-settings-dialog";
 
@@ -16,8 +18,8 @@ export type ChannelActionsMenuProps = {
 };
 
 /**
- * A card's settings: the channel's alarms, and the archive of the whole device. For
- * those who may archive; everyone else gets the alarm bell alone.
+ * A card's settings: the channel's alarms, unless the device is blocked, and the archive of the
+ * whole device. For those who may archive; everyone else gets the alarm bell alone.
  */
 export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMenuProps): ReactElement {
   const { formatMessage } = useIntl();
@@ -25,25 +27,22 @@ export function ChannelActionsMenu({ device, channel, label }: ChannelActionsMen
   return (
     <>
       <RowMenu name={label}>
-        <DropdownMenuItem onClick={() => setDialog("alarms")}>
-          <RiBellLine aria-hidden />
-          {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
-        </DropdownMenuItem>
-        <ArchiveMenuItem
-          state={{ devices: 1, archived: device.archive_enabled ? 1 : 0 }}
-          onClick={() => setDialog("archive")}
-        />
+        {device.is_allowed ? (
+          <DropdownMenuItem onClick={() => setDialog("alarms")}>
+            <RiBellLine aria-hidden />
+            {formatMessage({ id: "feature.device.channelActions.alarms", defaultMessage: "Alarms" })}
+          </DropdownMenuItem>
+        ) : null}
+        <ArchiveMenuItem state={deviceArchiveState(device)} onClick={() => setDialog("archive")} />
       </RowMenu>
-      {dialog === "alarms" ? (
-        <AlarmDetectorsDialog
-          open
-          onClose={() => setDialog(null)}
-          deviceUuid={device.uuid}
-          channel={channel}
-          label={label}
-        />
-      ) : null}
-      {dialog === "archive" ? <ArchiveSettingsDialog device={device} open onClose={() => setDialog(null)} /> : null}
+      <DialogPresence>
+        {dialog === "alarms" ? (
+          <AlarmRuleDialog devices={[device]} channel={channel} onClose={() => setDialog(null)} />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {dialog === "archive" ? <ArchiveSettingsDialog device={device} onClose={() => setDialog(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

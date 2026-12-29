@@ -2,14 +2,11 @@ import type { ReactElement, ReactNode } from "react";
 import { PanelFrame } from "@/components/panel-frame";
 
 export type ListFrameProps = {
-  /** Anchor for links that scroll to the table. */
-  id?: string;
   /** Left out when a `StatsSection` around the table names it: the frame then starts at the filters. */
   title?: ReactNode;
   /** `h1` on a list page; `h2`/`h3` for a table that is one section of a detail page. */
   heading?: "h1" | "h2" | "h3";
   description?: ReactNode;
-  /** The title row's one control, e.g. "Create mesh". */
   action?: ReactNode;
   /** Filters, on a strip above the table: `SmartFilterToolbar` at the start, `SegmentedFilter` at the end. */
   toolbar?: ReactNode;
@@ -18,7 +15,6 @@ export type ListFrameProps = {
 
 /** A `PanelFrame` holding a table: the title is a real heading, the table runs to the panel edge. */
 export function ListFrame({
-  id,
   title,
   heading: Heading = "h1",
   description,
@@ -28,7 +24,6 @@ export function ListFrame({
 }: ListFrameProps): ReactElement {
   return (
     <PanelFrame
-      id={id}
       className="w-full"
       title={
         title ? (

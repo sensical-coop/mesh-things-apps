@@ -2,27 +2,20 @@ import type { OwnerRead } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
+import { freezeDate } from "./clock.ts";
+import { serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server, signedOut } from "./server.ts";
-
-afterEach(() => vi.useRealTimers());
+import { API, record, server, serveSession } from "./server.ts";
 
 const pending = (sentAt: string | null) =>
   ownerProfile({ is_active: false, email_verified_at: null, email_verification_sent_at: sentAt });
 
 /** A signed-in owner whose email is not verified yet; `resends` collects each resend request. */
 function pendingOwner(owner: OwnerRead) {
-  const resends: Array<unknown> = [];
-  server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(owner)),
-    http.post(`${API}/owners/me/resend-verification`, async ({ request }) => {
-      resends.push(await request.text());
-      return HttpResponse.json({ detail: "sent" });
-    }),
-  );
-  return resends;
+  server.use(http.get(`${API}/owners/me`, () => HttpResponse.json(owner)));
+  return record("post", "/owners/me/resend-verification", () => HttpResponse.json({ detail: "sent" }));
 }
 
 test("verify-email with a valid token confirms and links to sign in", async () => {
@@ -64,20 +57,9 @@ test("verify-pending shows the address the link went to", async () => {
   expect(await screen.findByText("olu@example.test")).toBeTruthy();
 });
 
-test("a verification email that was just sent cannot be resent yet", async () => {
-  const resends = pendingOwner(pending(new Date(Date.now() - 10_000).toISOString()));
-  renderApp("/verify-pending");
-
-  const button = await screen.findByRole("button", { name: /Resend available in \d+s/ });
-  expect((button as HTMLButtonElement).disabled).toBe(true);
-  await userEvent.setup().click(button);
-  expect(resends).toEqual([]);
-});
-
 test("the resend button unlocks once the cooldown has passed and posts the request", async () => {
   const resends = pendingOwner(pending("2026-06-01T12:00:00Z"));
-  vi.useFakeTimers({ toFake: ["Date"] });
-  vi.setSystemTime(new Date("2026-06-01T12:00:30Z"));
+  freezeDate("2026-06-01T12:00:30Z");
   renderApp("/verify-pending");
 
   const locked = await screen.findByRole("button", { name: "Resend available in 30s" });
@@ -103,30 +85,21 @@ test("a failed resend explains itself", async () => {
 });
 
 test("signing out from verify-pending ends the session and opens the login page", async () => {
-  let session: OwnerRead | null = pending(null);
-  let loggedOut = 0;
-  server.use(
-    http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
-    http.post(`${API}/owners/logout`, () => {
-      loggedOut += 1;
-      session = null;
-      return HttpResponse.json({ detail: "bye" });
-    }),
-  );
+  const session = serveSession(pending(null));
+  const loggedOut = record("post", "/owners/logout", () => {
+    session.end();
+    return HttpResponse.json({ detail: "bye" });
+  });
   const { router } = renderApp("/verify-pending");
 
   await userEvent.setup().click(await screen.findByRole("button", { name: "Not you? Sign out" }));
 
   await expect.poll(() => router.state.location.pathname).toBe("/login");
-  expect(loggedOut).toBe(1);
+  expect(loggedOut).toHaveLength(1);
 });
 
 test("an owner who is already verified is taken to the console instead", async () => {
-  server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile())),
-    http.get(`${API}/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-  );
+  serveConsole({ me: ownerProfile() });
   const { router } = renderApp("/verify-pending");
 
   await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");

@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import {
   chartRangeQuery,
+  chartTimeRange,
   customRangeFromDays,
   customRangeSelection,
   defaultChartRange,
-  windowForSpanMs,
+  presetRange,
   zoomInRange,
   zoomOutRange,
 } from "../src/pages/devices/detail/chart-range.ts";
@@ -14,14 +15,6 @@ test("preset range omits stop in query", () => {
   const range = defaultChartRange();
   assert.deepEqual(chartRangeQuery(range), { start: "-24h" });
   assert.equal(range.spanMs, 86_400_000);
-});
-
-test("windowForSpanMs picks a coarser bucket for longer spans", () => {
-  assert.equal(windowForSpanMs(3_600_000), "1m");
-  assert.equal(windowForSpanMs(6 * 3_600_000), "5m");
-  assert.equal(windowForSpanMs(86_400_000), "1h");
-  assert.equal(windowForSpanMs(7 * 86_400_000), "6h");
-  assert.equal(windowForSpanMs(30 * 86_400_000), "1d");
 });
 
 test("picked days cover the whole of each day, the calendar reads them back, and today stops at now", () => {
@@ -34,6 +27,13 @@ test("picked days cover the whole of each day, the calendar reads them back, and
   assert.equal(customRangeSelection(oneDay)?.to.getDate(), 3);
   const untilToday = customRangeFromDays(new Date(2026, 5, 10), new Date(2026, 5, 8), now);
   assert.deepEqual(chartRangeQuery(untilToday), { start: new Date(2026, 5, 8).toISOString(), stop: now.toISOString() });
+});
+
+test("a chart spans the whole range asked for, but not the days still to come", () => {
+  const now = Date.parse("2026-06-10T12:00:00Z");
+  assert.deepEqual(chartTimeRange(presetRange("-30d"), now), [Date.parse("2026-05-11T12:00:00Z"), now]);
+  const zoomed = zoomInRange(new Date("2026-06-10T10:00:00Z"), new Date("2026-06-10T14:00:00Z"));
+  assert.deepEqual(chartTimeRange(zoomed, now), [Date.parse("2026-06-10T10:00:00Z"), now]);
 });
 
 test("zooming in keeps the dragged span, but never below 15 minutes", () => {

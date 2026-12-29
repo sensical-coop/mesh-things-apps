@@ -57,10 +57,10 @@ describe("authz", () => {
   });
 
   it("writes a blueprint as its owner, or a superuser when the owner is gone", () => {
-    expect(canWriteBlueprint(actor("owner"), { ownerId: "ada", isPublic: false })).toBe(true);
-    expect(canWriteBlueprint(actor("owner"), { ownerId: "bo", isPublic: true })).toBe(false);
-    expect(canWriteBlueprint(actor("owner"), { ownerId: null, isPublic: true })).toBe(false);
-    expect(canWriteBlueprint(actor("superuser", "admin"), { ownerId: null, isPublic: false })).toBe(true);
+    expect(canWriteBlueprint(actor("owner"), { ownerId: "ada" })).toBe(true);
+    expect(canWriteBlueprint(actor("owner"), { ownerId: "bo" })).toBe(false);
+    expect(canWriteBlueprint(actor("owner"), { ownerId: null })).toBe(false);
+    expect(canWriteBlueprint(actor("superuser", "admin"), { ownerId: null })).toBe(true);
   });
 
   it("attaches a public blueprint, or the mesh owner's", () => {

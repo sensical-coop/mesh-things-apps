@@ -6,7 +6,7 @@ import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 import { OTHER_SERIES_COLOR, SERIES_COLORS, TOP_SERIES } from "./series-colors";
 
-export type ShareSlice = { name: string; value: number };
+type ShareSlice = { name: string; value: number };
 
 /**
  * The largest `TOP_SERIES` slices in the shared series colours, the rest of `total` as "other":
@@ -34,7 +34,7 @@ export function ShareDonut({
       ? [
           {
             key: "other",
-            name: formatMessage({ id: "page.meshes.detail.network.trafficChart.other", defaultMessage: "other" }),
+            name: formatMessage({ id: "common.other", defaultMessage: "other" }),
             value: rest,
             color: OTHER_SERIES_COLOR,
           },

@@ -50,7 +50,6 @@ export function MeshComposition({ devices }: { devices: Array<DeviceRead> | unde
             }
           >
             {!devices ? (
-              // The donut and its legend.
               <div className="@container" aria-hidden>
                 <div className="flex flex-col items-center gap-6 @sm:flex-row @lg:gap-8">
                   <div className="flex size-36 shrink-0 overflow-hidden rounded-full opacity-50 @lg:size-48">

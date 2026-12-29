@@ -1,11 +1,11 @@
-import type { OwnerRead, OwnerWithApiKey, Terms } from "@mtt/contracts";
+import type { OwnerWithApiKey, Terms } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server, signedOut } from "./server.ts";
+import { API, record, server, serveSession } from "./server.ts";
 
 const TERMS: Terms = {
   version: "platform-2026-09",
@@ -21,24 +21,10 @@ const TERMS: Terms = {
 const PASSWORD = "correct-horse-battery";
 
 /** The API with account terms on; `POST /owners` is answered by `onSignup`. */
-function mockApi(onSignup: (body: unknown) => Response | Promise<Response>) {
-  const sent: Array<unknown> = [];
-  let session: OwnerRead | null = null;
-  server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json(TERMS)),
-    http.get(`${API}/owners/me`, () => (session ? HttpResponse.json(session) : signedOut())),
-    http.post(`${API}/owners`, async ({ request }) => {
-      const body = await request.json();
-      sent.push(body);
-      return onSignup(body);
-    }),
-  );
-  return {
-    sent,
-    startSession: (owner: OwnerRead) => {
-      session = owner;
-    },
-  };
+function mockApi(onSignup: () => Response) {
+  const session = serveSession();
+  server.use(http.get(`${API}/terms`, () => HttpResponse.json(TERMS)));
+  return { sent: record("post", "/owners", onSignup), startSession: session.start };
 }
 
 async function fillCredentials(user: ReturnType<typeof userEvent.setup>, password = PASSWORD, confirm = password) {

@@ -7,8 +7,3 @@ export function orderStreams(streams: Iterable<string>): Array<SinkStream> {
   const wanted = new Set(streams);
   return SINK_STREAMS.filter((stream) => wanted.has(stream));
 }
-
-/** A sink must send at least one stream. Returns the API's message. */
-export function streamsError(streams: ReadonlyArray<string>): string | null {
-  return streams.length === 0 ? "This list may not be empty." : null;
-}

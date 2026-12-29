@@ -6,19 +6,20 @@
   "exports": {
     "./brand/ui/*": "./src/brand/ui/*.tsx",
     "./locale/*": "./src/locale/*.ts",
-    "./locale/ui/*": "./src/locale/ui/*.tsx"
+    "./locale/ui/*": "./src/locale/ui/*.tsx",
+    "./theme/ui/*": "./src/theme/ui/*.tsx"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "bun check"
   },
   "dependencies": {
-    "@mtt/ui": "workspace:*"
+    "@mtt/ui": "workspace:*",
+    "@remixicon/react": "catalog:"
   },
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
-    "@types/react": "^19.3.4",
-    "react-intl": "^12.1.1",
-    "typescript": "^7.1.2"
+    "@types/react": "catalog:",
+    "react-intl": "catalog:"
   },
   "peerDependencies": {
     "react": "^19.0.0",

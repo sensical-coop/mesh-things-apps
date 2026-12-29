@@ -1,6 +1,6 @@
 import { Checkbox } from "@mtt/ui/vendor/shadcn/checkbox";
 import { Field, FieldContent, FieldDescription, FieldLabel } from "@mtt/ui/vendor/shadcn/field";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 
 export function FormCheckbox({
   id,
@@ -8,13 +8,17 @@ export function FormCheckbox({
   label,
   hint,
   defaultChecked,
+  checked,
+  disabled,
   onCheckedChange,
 }: {
   id: string;
-  name: string;
-  label: string;
-  hint?: string;
+  name?: string;
+  label: ReactNode;
+  hint?: ReactNode;
   defaultChecked?: boolean;
+  checked?: boolean;
+  disabled?: boolean;
   onCheckedChange?: (checked: boolean) => void;
 }): ReactElement {
   return (
@@ -23,10 +27,12 @@ export function FormCheckbox({
         id={id}
         name={name}
         defaultChecked={defaultChecked}
+        checked={checked}
+        disabled={disabled}
         onCheckedChange={onCheckedChange ? (checked) => onCheckedChange(checked === true) : undefined}
       />
-      <FieldContent>
-        <FieldLabel htmlFor={id} className="text-body-regular text-text-primary">
+      <FieldContent className="min-w-0">
+        <FieldLabel htmlFor={id} className="text-body-regular wrap-anywhere text-text-primary">
           {label}
         </FieldLabel>
         {hint ? (

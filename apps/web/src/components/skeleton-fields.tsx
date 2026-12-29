@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { SkeletonText } from "@/components/skeleton-text";
 
-/** A form's labels and inputs while its values load. */
 export function SkeletonFields({ fields = 3 }: { fields?: number }): ReactElement {
   return (
     <div className="flex flex-col gap-5" aria-hidden>

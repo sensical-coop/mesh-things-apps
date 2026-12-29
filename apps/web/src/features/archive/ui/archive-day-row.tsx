@@ -1,27 +1,26 @@
 import { API_URL } from "@mtt/contracts/runtime";
-import { cn } from "@mtt/ui/utils";
+import { cx } from "@mtt/ui/utils";
 import { Button, ButtonLink } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiArrowDownSLine, RiArrowRightSLine, RiFolderZipLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { partitionDownloadUrl, partitionLabel } from "@/features/archive/model";
+import { hourLabel, partitionDownloadUrl, partitionLabel } from "@/features/archive/model";
 import type { ArchiveDay } from "@/features/archive/model";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formatBytes } from "@/lib/format";
+import { inlineLinkClass } from "@/lib/link-class";
 
 export type ArchiveDayRowProps = {
   meshId: string;
   day: ArchiveDay;
   expanded: boolean;
   onToggle: () => void;
-  /** Request this day as a Parquet export. */
   onExport: () => void;
   exporting: boolean;
 };
 
 const cellClass = "h-10 px-3.5 py-0 align-middle first:ps-4 last:pe-4";
 
-/** One UTC day of files, exportable as one zip; expanded, one link per stored hour. */
 export function ArchiveDayRow({
   meshId,
   day,
@@ -47,7 +46,7 @@ export function ArchiveDayRow({
         <td className={cellClass}>
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-full text-start outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            className={cx("inline-flex items-center gap-1.5 text-start", inlineLinkClass)}
             aria-expanded={expanded}
             aria-controls={hoursId}
             onClick={onToggle}
@@ -61,7 +60,7 @@ export function ArchiveDayRow({
           </button>
         </td>
         <td
-          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          className={cx(cellClass, "text-text-secondary tabular-nums")}
           data-label={formatMessage({ id: "feature.archive.files.columns.hours", defaultMessage: "Hours" })}
         >
           {formatMessage(
@@ -70,18 +69,18 @@ export function ArchiveDayRow({
           )}
         </td>
         <td
-          className={cn(cellClass, "text-end text-text-secondary tabular-nums")}
+          className={cx(cellClass, "text-end text-text-secondary tabular-nums")}
           data-label={formatMessage({ id: "feature.archive.files.columns.size", defaultMessage: "Size" })}
         >
           {formatBytes(day.bytes, locale)}
         </td>
         <td
-          className={cn(cellClass, "text-text-secondary tabular-nums")}
+          className={cx(cellClass, "text-text-secondary tabular-nums")}
           data-label={formatMessage({ id: "feature.archive.files.columns.updated", defaultMessage: "Last written" })}
         >
           {formatWhen(day.lastModified)}
         </td>
-        <td className={cn(cellClass, "text-right")}>
+        <td className={cx(cellClass, "text-right")}>
           <Button
             type="button"
             size="xs"
@@ -115,7 +114,7 @@ export function ArchiveDayRow({
                       { hour: partitionLabel(hour) },
                     )}
                   >
-                    {`${String(hour.hour).padStart(2, "0")}:00`}
+                    {hourLabel(hour.hour)}
                   </ButtonLink>
                 </li>
               ))}

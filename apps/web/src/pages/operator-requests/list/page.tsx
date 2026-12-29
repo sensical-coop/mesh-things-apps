@@ -1,22 +1,24 @@
 import type { OperatorRequestAdmin } from "@mtt/contracts";
 import { OperatorRequestDecision, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
-import { DataTable } from "@mtt/ui/components/data-table";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiCalendarLine, RiCheckboxCircleLine, RiInformationLine, RiMailLine, RiUserLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { actionsColumn } from "@/components/actions-column";
+import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
+import { RowLink } from "@/components/row-link";
 import { SegmentedFilter } from "@/components/segmented-filter";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { OPERATOR_REQUEST_STATUSES } from "@/features/operator-request/model";
 import type { OperatorRequestStatusFilter } from "@/features/operator-request/model";
 import { useOperatorRequestsQuery } from "@/features/operator-request/queries";
 import { DecideOperatorRequestDialog } from "@/features/operator-request/ui/decide-operator-request-dialog";
+import type { OperatorRequestDeciding } from "@/features/operator-request/ui/decide-operator-request-dialog";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { useFormatters } from "@/hooks/use-formatters";
 import { routes } from "@/router";
 
@@ -25,12 +27,9 @@ const col = legacyCreateColumnHelper<OperatorRequestAdmin>();
 export function OperatorRequestsPage(): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const tableLabels = useDataTableLabels();
   const [status, setStatus] = useState<OperatorRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = useOperatorRequestsQuery({ status });
-  const [deciding, setDeciding] = useState<{ request: OperatorRequestAdmin; decision: OperatorRequestDecision } | null>(
-    null,
-  );
+  const [deciding, setDeciding] = useState<OperatorRequestDeciding | null>(null);
   const statusLabels: Record<OperatorRequestStatusFilter, string> = {
     [OperatorRequestStatus.Pending]: formatMessage({
       id: "page.operatorRequests.filter.pending",
@@ -54,13 +53,9 @@ export function OperatorRequestsPage(): ReactElement {
         size: 180,
         meta: { icon: RiUserLine },
         cell: (info) => (
-          <Link
-            to={routes.operatorRequest}
-            params={{ requestId: info.row.original.id }}
-            className="oa-row-link rounded-full text-text-primary outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <RowLink to={routes.operatorRequest} params={{ requestId: info.row.original.id }}>
             {info.getValue()}
-          </Link>
+          </RowLink>
         ),
       }),
       col.accessor("owner_email", {
@@ -93,17 +88,11 @@ export function OperatorRequestsPage(): ReactElement {
       }),
       col.display({
         id: "actions",
-        header: () => (
-          <span className="sr-only">
-            {formatMessage({ id: "page.operatorRequests.columns.actions", defaultMessage: "Actions" })}
-          </span>
-        ),
-        enableSorting: false,
+        ...actionsColumn(formatMessage),
         size: 190,
-        meta: { align: "end", pinned: true },
         cell: ({ row }) =>
           row.original.status === OperatorRequestStatus.Pending ? (
-            <div className="flex justify-end gap-2">
+            <div className="inline-flex gap-2">
               <Button
                 type="button"
                 size="xs"
@@ -129,10 +118,10 @@ export function OperatorRequestsPage(): ReactElement {
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.operatorRequests.title", defaultMessage: "Operator requests" })}
+        title={formatMessage(CONSOLE_PAGES.operatorRequests.title)}
         description={formatMessage({
           id: "page.operatorRequests.panel.description",
-          defaultMessage: "Operators can bridge other brokers in as sources. Approving grants the role at once.",
+          defaultMessage: "Operators can add other brokers as sources. Approving takes effect at once.",
         })}
         toolbar={
           <SegmentedFilter
@@ -144,29 +133,26 @@ export function OperatorRequestsPage(): ReactElement {
           />
         }
       >
-        <LoadError query={requests} className="px-5 py-4">
-          {formatMessage({ id: "page.operatorRequests.panel.error", defaultMessage: "Requests didn't load." })}
-        </LoadError>
-        {requests.error && !requests.data ? null : (
-          <DataTable
-            id="operator-requests"
-            {...tableLabels}
-            data={requests.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={
-              status === OperatorRequestStatus.Pending
-                ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
-                : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
-            }
-          />
-        )}
+        <DataTable
+          id="operator-requests"
+          query={requests}
+          loadError={formatMessage({
+            id: "page.operatorRequests.panel.error",
+            defaultMessage: "Requests didn't load.",
+          })}
+          data={requests.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={
+            status === OperatorRequestStatus.Pending
+              ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
+              : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
+          }
+        />
       </ListFrame>
-      <DecideOperatorRequestDialog
-        request={deciding?.request ?? null}
-        decision={deciding?.decision ?? OperatorRequestDecision.Approve}
-        onClose={() => setDeciding(null)}
-      />
+      <DialogPresence>
+        {deciding ? <DecideOperatorRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+      </DialogPresence>
     </>
   );
 }

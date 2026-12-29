@@ -4,21 +4,17 @@ import { useIntl } from "react-intl";
 import { PanelFrame } from "@/components/panel-frame";
 import { StatusCopy } from "@/components/status-copy";
 import type { Fleet } from "@/features/attention/model";
-import { devicePosition } from "@/features/device/model";
+import { devicePoints } from "@/features/mesh/model";
 import { FleetMap } from "@/features/mesh/ui/fleet-map";
 import { MeshPicker } from "@/features/mesh/ui/mesh-picker";
 
-/** Where the devices are: every mesh on one map, or the one picked. */
 export function MeshesMap({ fleets }: { fleets: Array<Fleet> }): ReactElement {
   const { formatMessage } = useIntl();
   const [picked, setPicked] = useState("");
   const placed = fleets
     .map(({ mesh, devices }) => ({
       mesh,
-      points: (devices ?? []).flatMap((device) => {
-        const position = devicePosition(device);
-        return position ? [{ device, lng: position[0], lat: position[1] }] : [];
-      }),
+      points: devicePoints(devices ?? []),
     }))
     .filter(({ points }) => points.length);
   const one = placed.find(({ mesh }) => mesh.id === picked);

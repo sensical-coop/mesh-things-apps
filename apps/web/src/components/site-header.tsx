@@ -1,20 +1,17 @@
 import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
-import { useTheme } from "@mtt/ui/hooks/use-theme";
-import { toggleTheme } from "@mtt/ui/theme";
-import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiMoonLine, RiSunLine } from "@remixicon/react";
+import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
+import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { RouterButtonLink } from "@/components/router-button-link";
+import { siteLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";
 
-/** Sticky top bar of the public pages: logo, docs, language, theme, sign in. `nav` sits next to the logo. */
 export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
   const { formatMessage } = useIntl();
-  const theme = useTheme();
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -41,24 +38,11 @@ export function SiteHeader({ nav }: { nav?: ReactNode }): ReactElement {
           {nav}
         </div>
         <div className="relative z-10 flex items-center gap-2">
-          <a
-            href={routes.docs}
-            className="rounded-full p-2 text-body-medium text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <a href={routes.docs} className={cx("p-2", siteLinkClass)}>
             {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
           </a>
           <LanguageSwitcher />
-          <Button
-            type="button"
-            variant="secondary"
-            size="xs"
-            iconOnly
-            leadingIcon={theme === "dark" ? RiSunLine : RiMoonLine}
-            aria-label={formatMessage({ id: "common.themeToggle.label", defaultMessage: "Toggle color theme" })}
-            onClick={() => {
-              toggleTheme();
-            }}
-          />
+          <ThemeToggleButton />
           <RouterButtonLink to={routes.login} size="xs">
             {formatMessage({ id: "page.home.header.signIn", defaultMessage: "Sign in" })}
           </RouterButtonLink>

@@ -1,14 +1,12 @@
 import type { DeviceRead, MeshRelay, RfLink } from "@mtt/contracts";
-import { cx } from "@mtt/ui/utils/cx";
+import { cx } from "@mtt/ui/utils";
 import { RiCheckLine } from "@remixicon/react";
-import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { StatusCopy } from "@/components/status-copy";
-import { routes } from "@/router";
 import { confirmedRelays } from "../model";
+import { NodeLink } from "./node-link";
 
-/** Who passed relayed packets on to each gateway, busiest first, with the registered nodes it could be. */
 export function RelaysList({
   relays,
   links,
@@ -31,55 +29,27 @@ export function RelaysList({
   });
   const sorted = [...relays].sort((x, y) => y.receptions - x.receptions);
   const busiest = sorted[0]?.receptions ?? 0;
-  const gatewayLink = (node: number) => {
-    const device = byNode.get(node);
-    return device ? (
-      <Link
-        to={routes.device}
-        params={{ deviceUuid: device.uuid }}
-        className="hover:underline hover:underline-offset-2"
-      >
-        {nodeName(node)}
-      </Link>
-    ) : (
-      nodeName(node)
-    );
-  };
-  const candidateName = (node: number, confirmed: boolean) => {
-    const device = byNode.get(node);
-    const style = cx(
-      "inline-flex items-center gap-1",
-      confirmed ? "text-caption-1-medium text-text-primary" : "text-caption-1-regular text-text-secondary",
-    );
-    const body = (
-      <>
-        {confirmed ? <RiCheckLine className="size-3 text-text-secondary" aria-label={heardDirectly} /> : null}
-        {nodeName(node)}
-      </>
-    );
-    return device ? (
-      <Link
-        key={node}
-        to={routes.device}
-        params={{ deviceUuid: device.uuid }}
-        title={confirmed ? heardDirectly : undefined}
-        className={cx(style, "hover:underline hover:underline-offset-2")}
-      >
-        {body}
-      </Link>
-    ) : (
-      <span key={node} className={style}>
-        {body}
-      </span>
-    );
-  };
+  const candidateName = (node: number, confirmed: boolean) => (
+    <NodeLink
+      key={node}
+      deviceUuid={byNode.get(node)?.uuid}
+      title={confirmed ? heardDirectly : undefined}
+      className={cx(
+        "inline-flex items-center gap-1",
+        confirmed ? "text-caption-1-medium text-text-primary" : "text-caption-1-regular text-text-secondary",
+      )}
+    >
+      {confirmed ? <RiCheckLine className="size-3 text-text-secondary" aria-label={heardDirectly} /> : null}
+      {nodeName(node)}
+    </NodeLink>
+  );
   return (
     <div className="flex flex-col gap-3">
       <p className="text-caption-1-regular text-pretty text-text-tertiary">
         {formatMessage({
           id: "page.meshes.detail.network.relays.caption",
           defaultMessage:
-            "Last node to pass a packet to a gateway. Only its last byte is known, so it lists the possible nodes; one the gateway also hears directly is the likely match.",
+            "Last node to pass a packet to a gateway. Only its last byte is known, so several may match; one the gateway also hears directly is the likeliest.",
         })}
       </p>
       {sorted.length ? (
@@ -98,7 +68,9 @@ export function RelaysList({
                       →
                     </span>
                     <span className="min-w-0 truncate text-body-2-medium text-text-primary">
-                      {gatewayLink(relay.gateway_id)}
+                      <NodeLink deviceUuid={byNode.get(relay.gateway_id)?.uuid} className="text-text-primary">
+                        {nodeName(relay.gateway_id)}
+                      </NodeLink>
                     </span>
                   </span>
                   <span className="shrink-0 text-caption-1-regular text-text-secondary tabular-nums">

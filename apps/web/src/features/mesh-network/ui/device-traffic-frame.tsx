@@ -1,25 +1,22 @@
 import type { DeviceRead } from "@mtt/contracts";
-import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { TOP_SERIES } from "@/components/charts/series-colors";
 import { ShareDonut } from "@/components/charts/share-donut";
 import { PanelFrame } from "@/components/panel-frame";
-import { SeriesPlot } from "@/components/series/series-plot";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { usePortName } from "@/features/mesh-network/use-port-name";
-import { readingsRepository } from "@/features/readings/repository";
-import { keepWhileLoading } from "@/lib/keep-while-loading";
-import { parseWindowMs } from "@/lib/time";
-import { useStatsRange } from "./stats-range-bar";
+import { stackedPackets, statsTimeRange } from "../model";
+import { useDeviceTrafficQuery } from "../queries";
+import { usePortName } from "../use-port-name";
+import { useStatsRange } from "../use-stats-range";
+import { TrafficPlot } from "./traffic-plot";
 
-/** What a device transmitted over the range: packets over time beside their kinds. */
 export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactElement {
   const { formatMessage } = useIntl();
   const portName = usePortName();
   const [range] = useStatsRange();
-  const query = readingsRepository.deviceTraffic(device.uuid, { range });
-  const traffic = useQuery({ ...query, placeholderData: keepWhileLoading(query.queryKey) });
+  const traffic = useDeviceTrafficQuery(device, range);
   const data = traffic.data;
 
   if (!data || data.packets === 0) {
@@ -28,7 +25,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         title={formatMessage({ id: "page.devices.detail.traffic.title", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.devices.detail.traffic.loading",
-          defaultMessage: "Packets this device sent in this range.",
+          defaultMessage: "Packets sent in this range.",
         })}
       >
         {traffic.isPending ? <SkeletonRows rows={2} /> : null}
@@ -58,13 +55,14 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
   );
   const typesTitle = formatMessage({ id: "page.devices.detail.traffic.types", defaultMessage: "Packet types" });
   // Packets are kept by the hour: a one-hour range is a single bucket, nothing to draw a line through.
-  const drawn = data.points.length > 1;
+  const stacked = stackedPackets(data, TOP_SERIES);
+  const drawn = stacked.rows.length > 1;
   const description = [
     formatMessage(
       {
         id: "page.devices.detail.traffic.description",
         defaultMessage:
-          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the mesh's gateways.",
+          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the gateways.",
       },
       { packets: data.packets, receptions: data.receptions },
     ),
@@ -72,7 +70,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
       ? formatMessage(
           {
             id: "page.devices.detail.traffic.partial",
-            defaultMessage: "The dashed end is the {window} still being counted.",
+            defaultMessage: "The dashed end ({window}) is still being counted.",
           },
           { window: data.window },
         )
@@ -87,20 +85,18 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
     >
       <PanelFrame className="@4xl/page:col-span-2" title={chartTitle} description={description}>
         {drawn ? (
-          <SeriesPlot
-            points={data.points}
-            seriesLabel={chartTitle}
-            windowMs={parseWindowMs(data.window)}
-            legend={false}
-            partialLast
-          />
+          <TrafficPlot {...stacked} timeRange={statsTimeRange(data)} label={chartTitle} partialLast />
         ) : (
           <StatusCopy>
-            {formatMessage({
-              id: "page.devices.detail.traffic.single",
-              defaultMessage:
-                "Packets are counted by the hour, so this range is a single bucket. Pick 24 hours or more to see a trend.",
-            })}
+            {data.range === "1h"
+              ? formatMessage({
+                  id: "page.devices.detail.traffic.single",
+                  defaultMessage: "Packets are counted by the hour. Pick 24 hours or more to see a trend.",
+                })
+              : formatMessage({
+                  id: "page.meshes.detail.network.trafficChart.few",
+                  defaultMessage: "Too few points in this range to draw a chart.",
+                })}
           </StatusCopy>
         )}
       </PanelFrame>
@@ -108,7 +104,7 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
         title={typesTitle}
         description={formatMessage({
           id: "page.devices.detail.traffic.typesHint",
-          defaultMessage: "Share of the packets it sent, by Meshtastic port.",
+          defaultMessage: "Share of its packets, by Meshtastic port.",
         })}
       >
         <ShareDonut

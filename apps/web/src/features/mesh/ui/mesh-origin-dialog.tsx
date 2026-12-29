@@ -4,11 +4,11 @@ import { RiArrowRightSLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
+import { defaultBrokerText } from "@/features/mesh/model";
 import { sourceTitle } from "@/features/source/model";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 export type MeshOriginDialogProps = {
-  open: boolean;
   sources: ReadonlyArray<Pick<SourceRead, "id" | "label" | "server" | "topic">>;
   onClose: () => void;
   /** Null for the default broker, which asks for the mesh terms next; a source id skips them. */
@@ -23,11 +23,10 @@ const optionClass =
  * A mesh on a source is covered by that source's terms, so only the default broker
  * leads to the mesh terms.
  */
-export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOriginDialogProps): ReactElement {
+export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <Modal
-      open={open}
       title={formatMessage({
         id: "feature.mesh.originDialog.title",
         defaultMessage: "Where does this mesh's traffic come from?",
@@ -35,7 +34,7 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
       description={formatMessage({
         id: "feature.mesh.originDialog.description",
         defaultMessage:
-          "The default broker asks you to accept the mesh terms next. A source is already covered by the terms you accepted for it.",
+          "The default broker asks you to accept the mesh terms. A source is covered by the ones you already accepted.",
       })}
       onClose={onClose}
     >
@@ -44,13 +43,11 @@ export function MeshOriginDialog({ open, sources, onClose, onChoose }: MeshOrigi
           <li>
             <button type="button" className={optionClass} onClick={() => onChoose(null)}>
               <span className="flex flex-col">
-                <span className="text-body-medium text-text-primary">
-                  {formatMessage({ id: "feature.mesh.originDialog.default", defaultMessage: "Default broker" })}
-                </span>
+                <span className="text-body-medium text-text-primary">{defaultBrokerText(formatMessage)}</span>
                 <span className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
                     id: "feature.mesh.originDialog.defaultHint",
-                    defaultMessage: "Gateways publish to this instance's own broker.",
+                    defaultMessage: "This instance's own broker.",
                   })}
                 </span>
               </span>

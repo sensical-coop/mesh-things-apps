@@ -4,15 +4,14 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { StatusCopy } from "@/components/status-copy";
-import { parseWindowMs } from "@/lib/time";
-import { newDevices } from "../model";
+import { newDevices, RANGE_MS } from "../model";
 import { useMeshStatsQuery } from "../queries";
+import { useStatsRange } from "../use-stats-range";
 import { NetworkFigures } from "./network-figures";
-import { StatsRangeBar, useStatsRange } from "./stats-range-bar";
+import { StatsRangeBar } from "./stats-range-bar";
 
-/** A mesh's traffic: totals, charts and how packets and gateways break down. */
 export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: Array<DeviceRead> }): ReactElement {
-  const { formatMessage, formatNumber } = useIntl();
+  const { formatMessage } = useIntl();
   const [range] = useStatsRange();
   // react-query pauses the interval while the tab is hidden; the tab unmounts this when it is not selected.
   const stats = useMeshStatsQuery(meshId, range);
@@ -21,10 +20,10 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
   return (
     <div className="flex flex-col gap-8">
       <StatsRangeBar
+        title={formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.meshes.detail.network.scope",
-          defaultMessage:
-            "Packets heard by this mesh's gateways, including text, routing and packets that could not be decrypted.",
+          defaultMessage: "Everything this mesh's gateways heard, even what couldn't be decrypted.",
         })}
       />
       {stats.isPending ? <KpiSkeleton className="@md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" /> : null}
@@ -44,8 +43,7 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
           <NetworkFigures
             stats={stats.data}
             byUuid={byUuid}
-            newNodes={newDevices(devices, parseWindowMs(range)!, Date.parse(stats.data.generated_at))}
-            formatNumber={formatNumber}
+            newNodes={newDevices(devices, RANGE_MS[range], Date.parse(stats.data.generated_at))}
           />
         </div>
       ) : null}

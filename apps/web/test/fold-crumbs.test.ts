@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { foldCrumbs, isFolded } from "@/lib/fold-crumbs";
+import { foldCrumbs, isFolded } from "@/features/console/fold-crumbs";
 
 /** What stays in sight of a trail of 100 px crumbs, with a 20 px "…". */
 const shown = (count: number, space: number) => {

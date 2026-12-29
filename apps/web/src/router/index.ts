@@ -1,1 +1,1 @@
-export { href, routes } from "./router.ts";
+export { consolePath, href, routes } from "./router.ts";

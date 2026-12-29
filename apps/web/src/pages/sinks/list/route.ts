@@ -1,11 +1,11 @@
 import { lazyRouteComponent } from "@tanstack/react-router";
 import { guardedPage } from "@/features/auth/guarded-page";
-import { isOperator } from "@/features/auth/principal";
-import { routes } from "@/router";
+import { CONSOLE_PAGES } from "@/features/console/pages";
+import { consolePath, routes } from "@/router";
 
 const SinksPage = lazyRouteComponent(() => import("./page"), "SinksPage");
 
 export const sinkListPage = {
-  path: routes.consoleChild.sinks,
-  component: guardedPage(isOperator, SinksPage),
+  path: consolePath(routes.sinks),
+  component: guardedPage(CONSOLE_PAGES.sinks.allow, SinksPage),
 };

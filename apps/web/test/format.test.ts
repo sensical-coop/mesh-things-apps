@@ -2,12 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "vitest";
 import { formatAxisTime, formatBytes, formatDays, formatRatio, formatSecondsAsHms } from "../src/lib/format.ts";
 
+const labels = { yes: "Yes", no: "No", emDash: "—", hourUnit: "h", minuteUnit: "min", secondUnit: "s" };
+
 test("formatSecondsAsHms splits a duration into hours, minutes, and seconds", () => {
-  assert.equal(formatSecondsAsHms(null), "—");
-  assert.equal(formatSecondsAsHms(0), "0 s");
-  assert.equal(formatSecondsAsHms(45), "45 s");
-  assert.equal(formatSecondsAsHms(300), "5 min");
-  assert.equal(formatSecondsAsHms(3661), "1 h 1 min 1 s");
+  assert.equal(formatSecondsAsHms(null, labels), "—");
+  assert.equal(formatSecondsAsHms(0, labels), "0 s");
+  assert.equal(formatSecondsAsHms(45, labels), "45 s");
+  assert.equal(formatSecondsAsHms(300, labels), "5 min");
+  assert.equal(formatSecondsAsHms(3661, labels), "1 h 1 min 1 s");
 });
 
 test("an x-axis tick names the day once the chart spans more than one", () => {
@@ -16,6 +18,8 @@ test("an x-axis tick names the day once the chart spans more than one", () => {
   assert.doesNotMatch(formatAxisTime(iso, 24 * hour, "en-US"), /Nov/);
   assert.match(formatAxisTime(iso, 25 * hour, "en-US"), /Nov 1[45].*\d:\d\d/);
   assert.match(formatAxisTime(iso, 90 * 24 * hour, "en-US"), /^Nov 1[45]$/);
+  // Midnight on a chart of days is the day itself.
+  assert.equal(formatAxisTime(new Date(2026, 10, 15).toISOString(), 30 * 24 * hour, "en-US"), "Nov 15");
 });
 
 // Intl joins with no-break and thin spaces; compare the words.
@@ -32,13 +36,13 @@ test("formatBytes counts in thousands and writes the unit in the locale", () => 
 });
 
 test("formatRatio never rounds up to 100% or down to 0%", () => {
-  assert.equal(formatRatio(null, "en"), "—");
-  assert.equal(formatRatio(0, "en"), "0%");
-  assert.equal(formatRatio(0.0004, "en"), "<1%");
-  assert.equal(formatRatio(0.571, "en"), "57%");
-  assert.equal(formatRatio(0.9996, "en"), "99%");
-  assert.equal(formatRatio(1, "en"), "100%");
-  assert.equal(plain(formatRatio(0.571, "es")), "57 %");
+  assert.equal(formatRatio(null, "en", labels), "—");
+  assert.equal(formatRatio(0, "en", labels), "0%");
+  assert.equal(formatRatio(0.0004, "en", labels), "<1%");
+  assert.equal(formatRatio(0.571, "en", labels), "57%");
+  assert.equal(formatRatio(0.9996, "en", labels), "99%");
+  assert.equal(formatRatio(1, "en", labels), "100%");
+  assert.equal(plain(formatRatio(0.571, "es", labels)), "57 %");
 });
 
 test("formatDays collapses what the two days share", () => {

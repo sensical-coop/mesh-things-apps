@@ -1,9 +1,9 @@
 import { lazyRouteComponent } from "@tanstack/react-router";
-import { routes } from "@/router";
+import { consolePath, routes } from "@/router";
 
 const MeshesPage = lazyRouteComponent(() => import("./page"), "MeshesPage");
 
 export const meshListPage = {
-  path: routes.consoleChild.meshes,
+  path: consolePath(routes.meshes),
   component: MeshesPage,
 };

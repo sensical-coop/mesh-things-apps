@@ -3,7 +3,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { useFormatters } from "@/hooks/use-formatters";
 
-/** The Meshtastic firmware a device last reported, for a table cell; a dash while it has reported none. */
+/** A dash while the device has reported no firmware. */
 export function DeviceFirmwareCell({
   device,
 }: {
@@ -30,7 +30,7 @@ export function DeviceFirmwareCell({
       className="text-text-tertiary"
       title={formatMessage({
         id: "page.devices.detail.identity.noFirmwareHint",
-        defaultMessage: "Only a device with its own MQTT uplink and map reports sends it.",
+        defaultMessage: "Only devices with their own MQTT uplink and map reports send it.",
       })}
     >
       {formatMessage({ id: "common.format.emDash", defaultMessage: "—" })}

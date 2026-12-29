@@ -4,32 +4,27 @@ import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
 import { Textarea } from "@mtt/ui/vendor/shadcn/textarea";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { FormField } from "@/components/form/form-field";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
-import { authRepository } from "@/features/auth/repository";
+import { canRequestOperator } from "@/features/auth/principal";
+import { useRefreshMe } from "@/features/auth/queries";
 import { useMe } from "@/features/auth/use-me";
-import { canRequestOperator } from "@/features/operator-request/model";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
 import { OperatorRequestStatusLabel } from "@/features/operator-request/ui/operator-request-status-label";
 import { useFormatters } from "@/hooks/use-formatters";
 import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
 import { formActionsClass } from "@/lib/dialog-actions";
-import { routes } from "@/router";
 
-/**
- * The profile's "Operator role" panel: operators get a way to their sources,
- * members ask for the role and follow their request. Staff see nothing.
- */
+/** Members ask for the operator role here and follow their request. Operators and staff see nothing. */
 export function OperatorRolePanel(): ReactElement | null {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
-  const queryClient = useQueryClient();
+  const refreshMe = useRefreshMe();
   const { me, isOperator } = useMe();
   const canRequest = canRequestOperator(me);
   // While pending, check back now and then, so an approval shows up without a reload.
@@ -43,20 +38,17 @@ export function OperatorRolePanel(): ReactElement | null {
   useEffect(() => {
     // Approved: the role changed, so refresh `me` and the Sources tab appears.
     if (approved && !isOperator) {
-      void queryClient.invalidateQueries({ queryKey: authRepository.meKey() });
+      void refreshMe();
     }
-  }, [approved, isOperator, queryClient]);
+  }, [approved, isOperator, refreshMe]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...operatorRequestRepository.create(),
-    onSuccess: async () => {
-      setErrors({});
-      await queryClient.invalidateQueries({ queryKey: operatorRequestRepository.mineKey() });
-    },
+    onSuccess: () => setErrors({}),
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
-  if (!me || (!isOperator && !canRequest)) {
+  if (!canRequest) {
     return null;
   }
 
@@ -90,28 +82,17 @@ export function OperatorRolePanel(): ReactElement | null {
     <Frame className="shadow-card">
       <FrameHeader>
         <FrameTitle>
-          {formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}
+          <h2>{formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}</h2>
         </FrameTitle>
         <FrameDescription>
-          {isOperator
-            ? formatMessage({
-                id: "feature.operatorRequest.panel.operatorDescription",
-                defaultMessage:
-                  "You are currently an operator. An operator can bridge MQTT data into Mesh Things, forward it, and store data on the Parquet S3 archive.",
-              })
-            : formatMessage({
-                id: "feature.operatorRequest.panel.memberDescription",
-                defaultMessage:
-                  "Operators can bridge other MQTT brokers into this platform as sources. A superuser reviews each request.",
-              })}
+          {formatMessage({
+            id: "feature.operatorRequest.panel.memberDescription",
+            defaultMessage: "Operators can add other MQTT brokers as sources. A superuser reviews each request.",
+          })}
         </FrameDescription>
       </FrameHeader>
       <FramePanel>
-        {isOperator ? (
-          <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
-            {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}
-          </RouterButtonLink>
-        ) : mine.isPending ? (
+        {mine.isPending ? (
           <SkeletonRows />
         ) : (
           <div className="flex flex-col gap-5">
@@ -161,8 +142,7 @@ export function OperatorRolePanel(): ReactElement | null {
                     })}
                     hint={formatMessage({
                       id: "feature.operatorRequest.panel.reasonHint",
-                      defaultMessage:
-                        "Which broker and channel you want to bridge, and for which community. This will only be shown to superusers.",
+                      defaultMessage: "Which broker and channel, and for which community. Only superusers see it.",
                     })}
                     error={errors.reason}
                   >

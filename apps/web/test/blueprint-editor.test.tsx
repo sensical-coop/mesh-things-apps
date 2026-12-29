@@ -3,12 +3,12 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
+import { OTHER_OWNER_ID, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, problem, record, server } from "./server.ts";
 
 const ME = ownerProfile();
-const OTHER_ID = "00000000-0000-4000-8000-000000000002";
 const BLUEPRINT_ID = "70000000-0000-4000-8000-000000000001";
 const STAMP = "2026-01-01T00:00:00Z";
 
@@ -74,10 +74,8 @@ type Setup = { me?: OwnerRead; algorithms?: () => Response; stored?: Array<Postp
 
 /** The routes the blueprint pages call; `algorithms` can fail the catalog. */
 function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
+  serveConsole({ me, selfHosted: true });
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(me)),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/algorithms`, algorithms ?? (() => HttpResponse.json(ALGORITHMS))),
     http.get(`${API}/postprocessing-blueprints`, () => HttpResponse.json(stored)),
     ...stored.flatMap((row) => [
@@ -85,18 +83,6 @@ function serve({ me = ME, algorithms, stored = [] }: Setup = {}) {
       http.get(`${API}/postprocessing-blueprints/${row.id}/versions`, () => HttpResponse.json([row.latest_version])),
     ]),
   );
-}
-
-/** Records the body of every POST to `path` and answers with `answer`. */
-function capture(path: string, answer: () => Response) {
-  const sent: Array<unknown> = [];
-  server.use(
-    http.post(`${API}${path}`, async ({ request }) => {
-      sent.push(await request.json());
-      return answer();
-    }),
-  );
-  return sent;
 }
 
 async function openNewBlueprint() {
@@ -123,7 +109,7 @@ async function addScaleStep(user: ReturnType<typeof userEvent.setup>, dialog: HT
 
 test("an empty draft is refused with the missing step, sending nothing", async () => {
   serve();
-  const sent = capture("/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
+  const sent = record("post", "/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "Doubler");
@@ -145,7 +131,7 @@ test("only pointwise algorithms can be added as steps", async () => {
 
 test("a step missing its required setting is listed as a problem and blocks saving", async () => {
   serve();
-  const sent = capture("/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
+  const sent = record("post", "/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "Doubler");
@@ -158,7 +144,7 @@ test("a step missing its required setting is listed as a problem and blocks savi
 
 test("a step whose input is no longer declared is listed as unset", async () => {
   serve();
-  const sent = capture("/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
+  const sent = record("post", "/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "Doubler");
@@ -173,7 +159,7 @@ test("a step whose input is no longer declared is listed as unset", async () => 
 
 test("input names must be lowercase identifiers", async () => {
   serve();
-  const sent = capture("/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
+  const sent = record("post", "/postprocessing-blueprints", () => HttpResponse.json(blueprint(), { status: 201 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "Doubler");
@@ -195,7 +181,7 @@ test("input names must be lowercase identifiers", async () => {
 test("a valid draft creates the blueprint with its inputs and steps, then opens it", async () => {
   const created = blueprint({ name: "Scaled" });
   serve({ stored: [created] });
-  const sent = capture("/postprocessing-blueprints", () => HttpResponse.json(created, { status: 201 }));
+  const sent = record("post", "/postprocessing-blueprints", () => HttpResponse.json(created, { status: 201 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "  Scaled ");
@@ -227,7 +213,7 @@ test("a valid draft creates the blueprint with its inputs and steps, then opens 
 
 test("a name the owner already uses is reported on the name field", async () => {
   serve();
-  capture("/postprocessing-blueprints", () => HttpResponse.json({ detail: "Duplicate." }, { status: 409 }));
+  record("post", "/postprocessing-blueprints", () => HttpResponse.json({ detail: "Duplicate." }, { status: 409 }));
   const { user, dialog } = await openNewBlueprint();
 
   await user.type(within(dialog).getByLabelText("Name"), "Doubler");
@@ -240,7 +226,7 @@ test("a name the owner already uses is reported on the name field", async () => 
 
 test("a DRF 400 shows the registry's messages in the dialog", async () => {
   serve();
-  capture("/postprocessing-blueprints", () =>
+  record("post", "/postprocessing-blueprints", () =>
     HttpResponse.json({ steps: [{ function_name: ["Unknown function."] }] }, { status: 400 }),
   );
   const { user, dialog } = await openNewBlueprint();
@@ -264,7 +250,7 @@ test("saving is unavailable while the algorithm catalog has not loaded", async (
 test("a new version starts from the latest one and sends its notes", async () => {
   const row = blueprint();
   serve({ stored: [row] });
-  const sent = capture(`/postprocessing-blueprints/${row.id}/versions`, () =>
+  const sent = record("post", `/postprocessing-blueprints/${row.id}/versions`, () =>
     HttpResponse.json({ ...VERSION, number: 2 }, { status: 201 }),
   );
   const { user, dialog } = await openNewVersion(row);
@@ -303,7 +289,7 @@ test("a new version of a blueprint using an algorithm that is gone lists it and 
     },
   );
   serve({ stored: [row] });
-  const sent = capture(`/postprocessing-blueprints/${row.id}/versions`, () =>
+  const sent = record("post", `/postprocessing-blueprints/${row.id}/versions`, () =>
     HttpResponse.json(VERSION, { status: 201 }),
   );
   const { user, dialog } = await openNewVersion(row);
@@ -315,11 +301,26 @@ test("a new version of a blueprint using an algorithm that is gone lists it and 
 });
 
 test("someone else's public blueprint cannot get a new version", async () => {
-  const row = blueprint({ owner_id: OTHER_ID, is_public: true });
+  const row = blueprint({ owner_id: OTHER_OWNER_ID, is_public: true });
   serve({ stored: [row] });
   renderApp(`/console/blueprints/${row.id}`);
 
   expect(await screen.findByRole("heading", { name: "Doubler" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: "New version" })).toBeNull();
   expect(screen.queryByRole("button", { name: "Actions for Doubler" })).toBeNull();
+});
+
+test("deleting a blueprint that devices still run says it is in use", async () => {
+  const row = blueprint();
+  serve({ stored: [row] });
+  record("delete", `/postprocessing-blueprints/${row.id}`, () => problem(409));
+  renderApp(`/console/blueprints/${row.id}`);
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: /^Actions for / }));
+  await user.click(await screen.findByRole("menuitem", { name: "Delete blueprint" }));
+  const dialog = await screen.findByRole("dialog");
+  await user.click(within(dialog).getByRole("button", { name: "Delete blueprint" }));
+
+  expect(await within(dialog).findByText(/Devices still run a version of this blueprint/)).toBeTruthy();
 });

@@ -7,21 +7,21 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { ErrorCopy } from "@/components/error-copy";
+import { ErrorList } from "@/components/error-list";
 import { FormField } from "@/components/form/form-field";
 import { FormNumber } from "@/components/form/form-number";
 import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
 import { StatusCopy } from "@/components/status-copy";
-import { versionOutputFields } from "@/features/blueprint/model";
+import { newestFirst, versionOutputFields } from "@/features/blueprint/model";
 import { blueprintRepository } from "@/features/blueprint/repository";
 import { bindableChannels, channelLabel } from "@/features/postprocessing/model";
 import { postprocessingRepository } from "@/features/postprocessing/repository";
+import { useMeasurementName } from "@/hooks/use-measurement-name";
 import { errorMessages, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
 const AUTO = "__auto__";
-/** Fields this form shows errors under. */
 const FIELDS = ["blueprint_id", "blueprint_version", "output_prefix", "tolerance_seconds"];
 const UNBOUND = "__none__";
 
@@ -35,7 +35,7 @@ export type PostprocessingDialogProps = {
   onClose: () => void;
 };
 
-/** Mount only while open. Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
+/** Which blueprint and version, how its inputs bind to this device's channels, and how outputs are named. */
 export function PostprocessingDialog({
   deviceUuid,
   measurements,
@@ -44,6 +44,7 @@ export function PostprocessingDialog({
   onClose,
 }: PostprocessingDialogProps): ReactElement {
   const { formatMessage } = useIntl();
+  const measurementName = useMeasurementName();
   const [blueprintId, setBlueprintId] = useState(postprocessing?.blueprint_id ?? "");
   const [versionNumber, setVersionNumber] = useState<number | null>(postprocessing?.blueprint_version ?? null);
   const [bindings, setBindings] = useState<Record<string, string>>(() => ({ ...postprocessing?.input_bindings }));
@@ -54,13 +55,9 @@ export function PostprocessingDialog({
     ...blueprintRepository.versions(blueprintId),
     enabled: blueprintId !== "",
   });
-  const newest = [...(versions.data ?? [])].sort((a, b) => b.number - a.number);
+  const newest = newestFirst(versions.data ?? []);
   const version = newest.find((row) => row.number === versionNumber) ?? newest[0];
   const channels = bindableChannels(measurements, postprocessing?.id);
-
-  function saved() {
-    onClose();
-  }
 
   function failed(error: unknown) {
     const { fields, status } = readApiError(error);
@@ -91,8 +88,8 @@ export function PostprocessingDialog({
     );
   }
 
-  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: saved, onError: failed });
-  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: saved, onError: failed });
+  const attach = useMutation({ ...postprocessingRepository.attach(), onSuccess: onClose, onError: failed });
+  const update = useMutation({ ...postprocessingRepository.update(), onSuccess: onClose, onError: failed });
   const pending = attach.isPending || update.isPending;
 
   function bindingValue(slot: string): string {
@@ -147,7 +144,6 @@ export function PostprocessingDialog({
 
   return (
     <Modal
-      open
       title={
         postprocessing
           ? formatMessage(
@@ -161,12 +157,11 @@ export function PostprocessingDialog({
           ? formatMessage({
               id: "feature.postprocessing.dialog.editDescription",
               defaultMessage:
-                "Moving to another version keeps the bindings of inputs it still has, and the calibrations of steps that keep their name and algorithm.",
+                "Keeps the inputs both versions share, and the calibrations of steps with the same name and algorithm.",
             })
           : formatMessage({
               id: "feature.postprocessing.dialog.attachDescription",
-              defaultMessage:
-                'The outputs of this blueprint will appear as channels of this device. Then press "Start" and add calibrations if needed.',
+              defaultMessage: 'Its outputs become channels of this device. Once attached, press "Start".',
             })
       }
       onClose={onClose}
@@ -258,7 +253,7 @@ export function PostprocessingDialog({
                     value: UNBOUND,
                     label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }),
                   },
-                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row) })),
+                  ...channels.map((row) => ({ value: row.id, label: channelLabel(row, measurementName) })),
                 ]}
                 onValueChange={(value) =>
                   setBindings((current) => ({ ...current, [input.slot]: value === UNBOUND ? "" : value }))
@@ -298,7 +293,7 @@ export function PostprocessingDialog({
               hint={formatMessage({
                 id: "feature.postprocessing.dialog.toleranceHint",
                 defaultMessage:
-                  "Maximum time difference between two inputs in different measurements for them to be combined. Blank: half the device's reading interval, or 30s.",
+                  "Maximum time between two inputs to combine them. Blank: half the device's reading interval, or 30s.",
               })}
               error={fieldErrors.tolerance_seconds}
             >
@@ -311,13 +306,7 @@ export function PostprocessingDialog({
             </FormField>
           ) : null}
         </FieldGroup>
-        {messages.length ? (
-          <ErrorCopy>
-            {messages.map((message) => (
-              <p key={message}>{message}</p>
-            ))}
-          </ErrorCopy>
-        ) : null}
+        <ErrorList messages={messages} />
         {blueprints.length === 0 && !postprocessing ? (
           <StatusCopy>
             {formatMessage({

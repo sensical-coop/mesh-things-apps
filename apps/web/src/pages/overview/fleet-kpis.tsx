@@ -4,10 +4,11 @@ import { useIntl } from "react-intl";
 import { Kpi } from "@/components/kpi/kpi";
 import { kpiPlateClass } from "@/components/kpi/kpi-shell";
 import type { Fleet } from "@/features/attention/model";
-import { isDeviceLive } from "@/features/device/model";
+import { CONSOLE_PAGES } from "@/features/console/pages";
+import { deviceState } from "@/features/device/model";
+import type { DeviceState } from "@/features/device/model";
 import { useFormatters } from "@/hooks/use-formatters";
 
-/** What the caller has, over all their meshes, and how much of it is live. */
 export function FleetKpis({ fleets }: { fleets: Array<Fleet> }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const { formatRatio } = useFormatters();
@@ -15,12 +16,11 @@ export function FleetKpis({ fleets }: { fleets: Array<Fleet> }): ReactElement {
     (devices ?? []).map((device) => ({
       meshId: mesh.id,
       gateway: device.is_gateway,
-      // Blocked devices are silent on purpose, so they count on neither side.
-      state: !device.is_allowed ? "blocked" : isDeviceLive(device, now) ? "live" : "silent",
+      state: deviceState(device, now),
     })),
   );
   const count = (list: typeof all) => {
-    const of = (state: string) => list.filter((device) => device.state === state).length;
+    const of = (state: DeviceState) => list.filter((device) => device.state === state).length;
     return { live: of("live"), silent: of("silent"), blocked: of("blocked") };
   };
   const nodes = all.filter((device) => !device.gateway);
@@ -32,7 +32,7 @@ export function FleetKpis({ fleets }: { fleets: Array<Fleet> }): ReactElement {
       <Kpi
         className={kpiPlateClass}
         icon={RiNodeTree}
-        label={formatMessage({ id: "page.meshes.list.title", defaultMessage: "Meshes" })}
+        label={formatMessage(CONSOLE_PAGES.meshes.title)}
         value={formatNumber(fleets.length)}
         hint={formatMessage(
           {

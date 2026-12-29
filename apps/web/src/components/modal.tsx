@@ -1,18 +1,18 @@
 import { cx } from "@mtt/ui/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
 import type { ReactElement, ReactNode } from "react";
+import { useDialogPresence } from "@/hooks/use-dialog-presence";
 
-export type ModalSize = "default" | "wide" | "large";
+type ModalSize = "default" | "wide" | "large";
 
+/** The dialog of a form or a question. Shown while mounted; inside `DialogPresence`, it fades out when closed. */
 export function Modal({
-  open,
   title,
   description,
   onClose,
   size = "default",
   children,
 }: {
-  open: boolean;
   title: string;
   description?: string;
   onClose: () => void;
@@ -20,12 +20,18 @@ export function Modal({
   size?: ModalSize;
   children: ReactNode;
 }): ReactElement {
+  const { open, onExited } = useDialogPresence();
   return (
     <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next) {
           onClose();
+        }
+      }}
+      onOpenChangeComplete={(next) => {
+        if (!next) {
+          onExited();
         }
       }}
     >

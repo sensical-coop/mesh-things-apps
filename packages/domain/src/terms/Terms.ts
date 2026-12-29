@@ -1,3 +1,4 @@
+import { DAY_MS } from "../shared/duration.ts";
 import { TermsStanding } from "./status.ts";
 
 /** Account terms at signup; mesh terms per mesh on the default broker; source and sink terms per source and sink. */
@@ -7,8 +8,6 @@ export type TermsLocale = "en" | "es";
 
 /** Mirrors REGISTRY__TERMS_RENEWAL_NOTICE_DAYS: how early a renewal is offered. */
 const TERMS_RENEWAL_NOTICE_DAYS = 30;
-
-const DAY_MS = 86_400_000;
 
 /**
  * Where an acceptance stands (a mesh's, a source's, or an owner's account terms, which

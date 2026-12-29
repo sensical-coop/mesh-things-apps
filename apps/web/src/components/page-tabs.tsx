@@ -8,7 +8,6 @@ export type PageTabsProps<T extends string> = {
   tabs: ReadonlyArray<{ value: T; label: string; icon: RemixiconComponentType }>;
   value: T;
   onChange: (value: T) => void;
-  /** One `TabsContent` per tab. */
   children: ReactNode;
 };
 

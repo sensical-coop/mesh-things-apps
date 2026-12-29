@@ -1,24 +1,12 @@
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@mtt/ui/vendor/shadcn/select";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { ToolbarSelect } from "@/components/toolbar-select";
 import { MESH_STATS_RANGES } from "../model";
 import type { MeshStatsRange } from "../model";
+import { useStatsRange } from "../use-stats-range";
 
-/** The stats range, in the URL so the Traffic and Topology tabs share it. */
-export function useStatsRange() {
-  return useQueryState("range", parseAsStringLiteral(MESH_STATS_RANGES).withDefault("24h"));
-}
-
-/** A tab's one-line scope, with the range picker on its right. */
-export function StatsRangeBar({ description }: { description: string }): ReactElement {
+/** Opens a tab whose figures follow the range picker. */
+export function StatsRangeBar({ title, description }: { title: string; description: string }): ReactElement {
   const { formatMessage } = useIntl();
   const [range, setRange] = useStatsRange();
   const labels: Record<MeshStatsRange, string> = {
@@ -29,29 +17,17 @@ export function StatsRangeBar({ description }: { description: string }): ReactEl
   };
   return (
     <div className="flex flex-col gap-3 @2xl/page:flex-row @2xl/page:items-center @2xl/page:justify-between">
-      <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
-      <Select
+      <div className="flex flex-col gap-0.5">
+        <h2 className="text-title-3-semibold text-text-primary">{title}</h2>
+        <p className="text-body-2-regular text-pretty text-text-secondary">{description}</p>
+      </div>
+      <ToolbarSelect
+        className="shrink-0"
+        label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
         items={MESH_STATS_RANGES.map((value) => ({ value, label: labels[value] }))}
         value={range}
-        onValueChange={(value) => void setRange(value)}
-      >
-        <SelectTrigger
-          size="sm"
-          className="shrink-0"
-          aria-label={formatMessage({ id: "page.meshes.detail.network.rangeLabel", defaultMessage: "Range" })}
-        >
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent alignItemWithTrigger={false}>
-          <SelectGroup>
-            {MESH_STATS_RANGES.map((value) => (
-              <SelectItem key={value} value={value}>
-                {labels[value]}
-              </SelectItem>
-            ))}
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+        onChange={(value) => void setRange(value)}
+      />
     </div>
   );
 }

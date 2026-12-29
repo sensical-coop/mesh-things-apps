@@ -1,5 +1,5 @@
 import type { PostprocessingBlueprint } from "@mtt/contracts";
-import { DataTable } from "@mtt/ui/components/data-table";
+import { orderedSteps } from "@mtt/domain/blueprint/Blueprint";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import {
   RiAddLine,
@@ -10,19 +10,21 @@ import {
   RiRouterLine,
   RiUserLine,
 } from "@remixicon/react";
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AccessLabel } from "@/components/access-label";
+import { DataTable } from "@/components/data-table";
+import { DialogPresence } from "@/components/dialog-presence";
 import { ListFrame } from "@/components/list-frame";
-import { LoadError } from "@/components/load-error";
+import { RowLink } from "@/components/row-link";
 import { useOwnerDirectory } from "@/features/auth/use-owner-directory";
 import { useBlueprintsQuery } from "@/features/blueprint/queries";
 import { BlueprintDialog } from "@/features/blueprint/ui/blueprint-dialog";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { useAlgorithmName } from "@/hooks/use-algorithm-name";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
 import { routes } from "@/router";
 
 const col = legacyCreateColumnHelper<PostprocessingBlueprint>();
@@ -31,10 +33,9 @@ export function BlueprintsPage(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const algorithmName = useAlgorithmName();
   const navigate = useNavigate();
-  const { meId, ownerName } = useOwnerDirectory();
+  const { me, ownerName } = useOwnerDirectory();
   const blueprints = useBlueprintsQuery();
   const [creating, setCreating] = useState(false);
-  const tableLabels = useDataTableLabels();
 
   const columns = useMemo(
     () => [
@@ -43,13 +44,9 @@ export function BlueprintsPage(): ReactElement {
         size: 220,
         meta: { icon: RiFileList3Line },
         cell: (info) => (
-          <Link
-            to={routes.blueprint}
-            params={{ blueprintId: info.row.original.id }}
-            className="oa-row-link rounded-full outline-hidden hover:underline hover:underline-offset-2 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-          >
+          <RowLink to={routes.blueprint} params={{ blueprintId: info.row.original.id }}>
             {info.getValue()}
-          </Link>
+          </RowLink>
         ),
       }),
       col.accessor("is_public", {
@@ -62,7 +59,7 @@ export function BlueprintsPage(): ReactElement {
           if (ownerId === null) {
             return formatMessage({ id: "page.blueprints.list.ownerGone", defaultMessage: "Deleted account" });
           }
-          return ownerId === meId
+          return ownerId === me?.id
             ? formatMessage({ id: "page.blueprints.list.ownerYou", defaultMessage: "You" })
             : ownerName(ownerId);
         },
@@ -82,8 +79,7 @@ export function BlueprintsPage(): ReactElement {
       }),
       col.accessor(
         (row) =>
-          [...row.latest_version.steps]
-            .sort((a, b) => a.order - b.order)
+          orderedSteps(row.latest_version.steps)
             .map((step) => algorithmName(step.function_name))
             .join(" → "),
         {
@@ -102,16 +98,16 @@ export function BlueprintsPage(): ReactElement {
         cell: (info) => <span className="text-text-secondary tabular-nums">{formatNumber(info.getValue())}</span>,
       }),
     ],
-    [algorithmName, formatMessage, formatNumber, meId, ownerName],
+    [algorithmName, formatMessage, formatNumber, me?.id, ownerName],
   );
 
   return (
     <>
       <ListFrame
-        title={formatMessage({ id: "page.blueprints.list.title", defaultMessage: "Blueprints" })}
+        title={formatMessage(CONSOLE_PAGES.blueprints.title)}
         description={formatMessage({
           id: "page.blueprints.list.panel.description",
-          defaultMessage: "Attach a blueprint from the device page, where its inputs are wired and calibrated.",
+          defaultMessage: "Attach one from a device's page.",
         })}
         action={
           <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
@@ -119,29 +115,30 @@ export function BlueprintsPage(): ReactElement {
           </Button>
         }
       >
-        <LoadError query={blueprints} className="px-5 py-4">
-          {formatMessage({ id: "page.blueprints.list.panel.error", defaultMessage: "Blueprints didn't load." })}
-        </LoadError>
-        {blueprints.error && !blueprints.data ? null : (
-          <DataTable
-            id="blueprints"
-            {...tableLabels}
-            data={blueprints.data}
-            columns={columns}
-            getRowId={(row) => row.id}
-            empty={formatMessage({
-              id: "page.blueprints.list.none",
-              defaultMessage: "No blueprints yet. Create one to compute new channels from your devices' readings.",
-            })}
-          />
-        )}
-      </ListFrame>
-      {creating ? (
-        <BlueprintDialog
-          onClose={() => setCreating(false)}
-          onSaved={(blueprintId) => void navigate({ to: routes.blueprint, params: { blueprintId } })}
+        <DataTable
+          id="blueprints"
+          query={blueprints}
+          loadError={formatMessage({
+            id: "page.blueprints.list.panel.error",
+            defaultMessage: "Blueprints didn't load.",
+          })}
+          data={blueprints.data}
+          columns={columns}
+          getRowId={(row) => row.id}
+          empty={formatMessage({
+            id: "page.blueprints.list.none",
+            defaultMessage: "No blueprints yet. Create one to compute new channels.",
+          })}
         />
-      ) : null}
+      </ListFrame>
+      <DialogPresence>
+        {creating ? (
+          <BlueprintDialog
+            onClose={() => setCreating(false)}
+            onSaved={(blueprintId) => void navigate({ to: routes.blueprint, params: { blueprintId } })}
+          />
+        ) : null}
+      </DialogPresence>
     </>
   );
 }

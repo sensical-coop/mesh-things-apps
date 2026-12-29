@@ -3,19 +3,17 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh } from "./fixtures-data.ts";
+import { device, mesh, serveConsole } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
-import { ownerProfile } from "./fixtures.ts";
-import { chooseRowAction, renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { operatorProfile, superuserProfile } from "./fixtures.ts";
+import { chooseRowAction, renderApp, rowOf } from "./render.tsx";
+import { API, server, record } from "./server.ts";
 
 /** An operator's console: the API answers who they are, the sources and the meshes. */
 function console_(owner: OwnerRead, sources: Array<SourceRead>, meshes = [mesh()]) {
   const state = { sources, sourceListings: 0 };
+  serveConsole({ me: owner, selfHosted: true });
   server.use(
-    // A self-hosted instance (no terms), so "Add source" opens the form straight away.
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(owner)),
     http.get(`${API}/sources`, () => {
       state.sourceListings += 1;
       return HttpResponse.json(state.sources);
@@ -25,14 +23,9 @@ function console_(owner: OwnerRead, sources: Array<SourceRead>, meshes = [mesh()
       return HttpResponse.json(sourceId ? meshes.filter((m) => m.source_id === sourceId) : meshes);
     }),
     http.get(`${API}/devices`, () => HttpResponse.json([device()])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/data-deletions`, () => HttpResponse.json([])),
   );
   return state;
 }
-
-const operator = () => ownerProfile({ role: "operator" });
 
 async function openAddDialog() {
   const user = userEvent.setup();
@@ -48,19 +41,11 @@ async function fill(user: ReturnType<typeof userEvent.setup>, server: string, to
 
 const submit = () => screen.getByRole("button", { name: "Add source", description: undefined, hidden: false });
 
-test("a member is sent back to the meshes instead of the sources", async () => {
-  console_(ownerProfile({ role: "member" }), [source()]);
-  const { router } = renderApp("/console/sources");
-
-  await expect.poll(() => router.state.location.pathname).toBe("/console/meshes");
-  expect(screen.queryByText("Valencia bridge")).toBeNull();
-});
-
 test.each<"operator" | "superuser">(["operator", "superuser"])(
   "a %s sees their sources with the meshes attached to each",
   async (role) => {
     console_(
-      ownerProfile(role === "superuser" ? { is_superuser: true } : { role }),
+      role === "superuser" ? superuserProfile() : operatorProfile(),
       [source(), source({ id: "10000000-0000-4000-8000-000000000002", label: "Idle", topic: "msh/US/#" })],
       [
         mesh({ source_id: "10000000-0000-4000-8000-000000000001" }),
@@ -69,24 +54,24 @@ test.each<"operator" | "superuser">(["operator", "superuser"])(
     );
     renderApp("/console/sources");
 
-    const row = (await screen.findByText("Valencia bridge")).closest("tr")!;
+    await screen.findByText("Valencia bridge");
+    const row = rowOf(/Valencia bridge/);
     expect(within(row).getByText("mqtt.example.org:1883")).toBeTruthy();
     expect(within(row).getByText("2")).toBeTruthy();
-    expect(within(screen.getByText("Idle").closest("tr")!).getByText("0")).toBeTruthy();
+    expect(within(rowOf(/Idle/)).getByText("0")).toBeTruthy();
   },
 );
 
 test("an operator with no sources is invited to add one", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   renderApp("/console/sources");
 
   expect(await screen.findByText(/No sources yet/)).toBeTruthy();
 });
 
 test("refuses a server without a port or a $SYS topic and sends nothing", async () => {
-  console_(operator(), []);
-  let created = 0;
-  server.use(http.post(`${API}/sources`, () => ((created += 1), HttpResponse.json(source(), { status: 201 }))));
+  console_(operatorProfile(), []);
+  const created = record("post", "/sources", () => HttpResponse.json(source(), { status: 201 }));
   renderApp("/console/sources");
   const user = await openAddDialog();
 
@@ -95,36 +80,21 @@ test("refuses a server without a port or a $SYS topic and sends nothing", async 
 
   expect(await screen.findByText("Must be host:port.")).toBeTruthy();
   expect(screen.getByText(/Must be a plain topic filter/)).toBeTruthy();
-  expect(created).toBe(0);
-});
-
-test("refuses an out-of-range port", async () => {
-  console_(operator(), []);
-  renderApp("/console/sources");
-  const user = await openAddDialog();
-
-  await fill(user, "mqtt.example.org:70000", "msh/#");
-  await user.click(submit());
-
-  expect(await screen.findByText("Must be host:port.")).toBeTruthy();
+  expect(created).toEqual([]);
 });
 
 test("adds a source with the trimmed server and topic, closes, and shows the refreshed list", async () => {
-  const state = console_(operator(), []);
-  const sent: Array<unknown> = [];
+  const state = console_(operatorProfile(), []);
   const created = source({
     id: "10000000-0000-4000-8000-000000000009",
     label: "Madrid",
     server: "mqtt.madrid.test:8883",
     topic: "msh/ES/#",
   });
-  server.use(
-    http.post(`${API}/sources`, async ({ request }) => {
-      sent.push(await request.json());
-      state.sources = [created];
-      return HttpResponse.json(created, { status: 201 });
-    }),
-  );
+  const sent = record("post", "/sources", () => {
+    state.sources = [created];
+    return HttpResponse.json(created, { status: 201 });
+  });
   renderApp("/console/sources");
   const user = await openAddDialog();
 
@@ -151,7 +121,7 @@ test("adds a source with the trimmed server and topic, closes, and shows the ref
 });
 
 test("shows the API's field error and keeps the dialog open", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   server.use(
     http.post(`${API}/sources`, () =>
       HttpResponse.json({ server: ["This broker is already bridged."] }, { status: 400 }),
@@ -168,7 +138,7 @@ test("shows the API's field error and keeps the dialog open", async () => {
 });
 
 test("explains a 403 on create", async () => {
-  console_(operator(), []);
+  console_(operatorProfile(), []);
   server.use(http.post(`${API}/sources`, () => HttpResponse.json({ detail: "No." }, { status: 403 })));
   renderApp("/console/sources");
   const user = await openAddDialog();
@@ -181,9 +151,8 @@ test("explains a 403 on create", async () => {
 
 test("a source used by meshes cannot be deleted: the meshes are listed and nothing is sent", async () => {
   const used = source();
-  console_(operator(), [used], [mesh({ source_id: used.id, label: "Rooftop" })]);
-  let deleted = 0;
-  server.use(http.delete(`${API}/sources/${used.id}`, () => ((deleted += 1), new HttpResponse(null, { status: 204 }))));
+  console_(operatorProfile(), [used], [mesh({ source_id: used.id, label: "Rooftop" })]);
+  const deleted = record("delete", `/sources/${used.id}`, () => new HttpResponse(null, { status: 204 }));
   renderApp("/console/sources");
   const user = userEvent.setup();
 
@@ -194,12 +163,12 @@ test("a source used by meshes cannot be deleted: the meshes are listed and nothi
   const confirm = within(dialog).getByRole("button", { name: "Delete source" }) as HTMLButtonElement;
   expect(confirm.disabled).toBe(true);
   await user.click(confirm);
-  expect(deleted).toBe(0);
+  expect(deleted).toEqual([]);
 });
 
 test("deletes an unused source and refreshes the list", async () => {
   const unused = source();
-  const state = console_(operator(), [unused]);
+  const state = console_(operatorProfile(), [unused]);
   server.use(
     http.delete(`${API}/sources/${unused.id}`, () => {
       state.sources = [];

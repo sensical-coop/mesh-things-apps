@@ -2,6 +2,7 @@ import type { Mesh } from "@mtt/contracts";
 import { DataDeletionStatus } from "@mtt/domain/data-deletion/status";
 import type { LoadErrorProps } from "@/components/load-error";
 import { useMe } from "@/features/auth/use-me";
+import { CONSOLE_PAGES } from "@/features/console/pages";
 import { useDataDeletionsQuery } from "@/features/data-deletion/queries";
 import { useExportsQuery } from "@/features/export/queries";
 import { useMeshesQuery, useOwnDevicesQuery } from "@/features/mesh/queries";
@@ -11,8 +12,7 @@ import { REFRESH_MS, SLOW_REFRESH_MS } from "@/lib/refresh";
 import { attentionIssues } from "./model";
 import type { Fleet, Issue } from "./model";
 
-export type Attention = {
-  /** The caller's own meshes. */
+type Attention = {
   own: Array<Mesh>;
   fleets: Array<Fleet>;
   issues: Array<Issue>;
@@ -27,16 +27,18 @@ export type Attention = {
 };
 
 /**
- * What wants the caller's attention, for the home and the header's bell, which share the requests. `watching` keeps it
- * current; the bell is on every page and otherwise asks seldom.
+ * What wants the caller's attention, for the home and the header's bell, which share the requests. `refreshFast`
+ * keeps it current; the bell is on every page and otherwise asks seldom.
  */
-export function useAttention(watching: boolean): Attention {
-  const { me, isOperator, isSuperuser } = useMe();
+export function useAttention(refreshFast: boolean): Attention {
+  const { me } = useMe();
+  const seesSources = CONSOLE_PAGES.sources.allow(me);
+  const seesDeletions = CONSOLE_PAGES.dataDeletions.allow(me);
   const meshes = useMeshesQuery();
   const own = me ? (meshes.data ?? []).filter((mesh) => mesh.owner_id === me.id) : [];
-  const devices = useOwnDevicesQuery(own.length > 0, watching);
-  const sources = useSourcesQuery(isOperator, watching ? REFRESH_MS : SLOW_REFRESH_MS);
-  const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, isSuperuser);
+  const devices = useOwnDevicesQuery(own.length > 0, refreshFast);
+  const sources = useSourcesQuery(seesSources, refreshFast ? REFRESH_MS : SLOW_REFRESH_MS);
+  const deletions = useDataDeletionsQuery({ status: DataDeletionStatus.Pending }, seesDeletions);
   const exports = useExportsQuery();
   const termsEnforced = useTermsEnforced() === true;
   // All at once, so a slow request doesn't reorder the page under the reader. One that failed is not waited for again.
@@ -46,8 +48,8 @@ export function useAttention(watching: boolean): Attention {
       meshes,
       exports,
       ...(own.length ? [devices] : []),
-      ...(isOperator ? [sources] : []),
-      ...(isSuperuser ? [deletions] : []),
+      ...(seesSources ? [sources] : []),
+      ...(seesDeletions ? [deletions] : []),
     ].some((query) => query.isPending && query.errorUpdateCount === 0);
   const fleets = own.map((mesh) => ({
     mesh,

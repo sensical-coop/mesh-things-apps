@@ -1,4 +1,5 @@
 import { Chip } from "@mtt/ui/vendor/boardui/base/badges/chip";
+import type { RemixiconComponentType } from "@remixicon/react";
 import type { ReactElement, ReactNode } from "react";
 
 const COLOR = {
@@ -16,12 +17,13 @@ export type StateLabelProps = {
    * apart, like a gateway. `public` and `private`: who can see it. Leave it out when it is none of these: finished, waiting, unknown, or a plain mark.
    */
   tone?: keyof typeof COLOR;
+  /** What kind of thing it names, e.g. a channel's. */
+  icon?: RemixiconComponentType;
   title?: string;
   children: ReactNode;
 };
 
-/** The state of a record, its role, or a mark beside its name, as a badge. */
-export function StateLabel({ tone, title, children }: StateLabelProps): ReactElement {
+export function StateLabel({ tone, icon: Icon, title, children }: StateLabelProps): ReactElement {
   return (
     <Chip
       variant="caption"
@@ -29,6 +31,7 @@ export function StateLabel({ tone, title, children }: StateLabelProps): ReactEle
       className="max-w-full min-w-0 shrink-0 rounded-full px-2 align-middle"
       title={title}
     >
+      {Icon ? <Icon className="me-1 size-3.5 shrink-0" aria-hidden /> : null}
       <span className="min-w-0 truncate">{children}</span>
     </Chip>
   );

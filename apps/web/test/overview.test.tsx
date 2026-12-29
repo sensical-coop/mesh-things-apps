@@ -1,27 +1,29 @@
-import type { DataDeletion, DeviceRead, MeshUptimeResponse } from "@mtt/contracts";
+import type { DeviceRead, MeshUptimeResponse, OwnerRead } from "@mtt/contracts";
 import { setLocale } from "@mtt/features/locale/locale";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { afterEach, expect, onTestFinished, test, vi } from "vitest";
+import { expect, onTestFinished, test, vi } from "vitest";
 import { loadMessages } from "@/lib/messages";
+import { freezeDate } from "./clock.ts";
 import {
+  deletion,
   device,
   devicesPage,
   exportRow,
   mesh,
   MESH_ID,
   OTHER_MESH_ID,
-  serveShell,
+  serveConsole,
   STRANGER_ID,
 } from "./fixtures-data.ts";
 import { source } from "./fixtures-sources.ts";
-import { ownerProfile } from "./fixtures.ts";
+import { operatorProfile, ownerProfile, superuserProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, server } from "./server.ts";
+import { API, problem, server } from "./server.ts";
 
 const ME = ownerProfile();
-const DEAD_ID = "10000000-0000-4000-8000-000000000004";
+const DEAD_ID = uuidOf(1, 4);
 const NOW = "2026-06-01T12:00:00Z";
 const own = (overrides = {}) => mesh({ owner_id: ME.id, ...overrides });
 
@@ -34,19 +36,18 @@ const uptime = (id: string, days: MeshUptimeResponse["days"] = FULL_DAYS): MeshU
   generated_at: NOW,
   days,
 });
-const unavailable = () => HttpResponse.json({ detail: "Unavailable" }, { status: 503 });
 
 /** Devices of each mesh by its id, each mesh heard every hour of today and yesterday. */
-function serve(meshes: Array<ReturnType<typeof mesh>>, fleets: Record<string, Array<DeviceRead>> = {}) {
-  vi.useFakeTimers({ shouldAdvanceTime: true });
-  vi.setSystemTime(new Date(NOW));
-  serveShell(meshes);
+function serve(
+  meshes: Array<ReturnType<typeof mesh>>,
+  fleets: Record<string, Array<DeviceRead>> = {},
+  me: OwnerRead = ME,
+) {
+  freezeDate(NOW);
+  serveConsole({ me, meshes, selfHosted: true });
   const asked: Array<string> = [];
   const devices = Object.entries(fleets).flatMap(([id, fleet]) => fleet.map((row) => ({ ...row, mesh_id: id })));
   server.use(
-    http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ME)),
-    http.get(`${API}/readings/exports`, () => HttpResponse.json([])),
     http.get(`${API}/readings/meshes/:id/uptime`, ({ params }) => HttpResponse.json(uptime(String(params.id)))),
     http.get(`${API}/owners/me/devices`, ({ request }) => {
       asked.push(new URL(request.url).search);
@@ -56,11 +57,9 @@ function serve(meshes: Array<ReturnType<typeof mesh>>, fleets: Record<string, Ar
   return asked;
 }
 
-afterEach(() => vi.useRealTimers());
-
 const live = (n: number, overrides: Partial<DeviceRead> = {}) =>
   device({
-    uuid: `20000000-0000-4000-8000-00000000000${n}`,
+    uuid: uuidOf(2, n),
     node_id: n,
     name: `Node ${n}`,
     last_seen: NOW,
@@ -76,7 +75,10 @@ async function rows() {
     .getAllByRole("article")
     .map((cell) => [
       within(cell).getByRole("heading", { level: 3 }).textContent,
-      ...[...cell.querySelectorAll(":scope > div:last-child > p")].map((line) => line.textContent),
+      ...within(cell)
+        .getAllByRole("paragraph")
+        .map((line) => line.textContent)
+        .filter((text) => !/^(90 days ago|No packets in|The last 90 days)/.test(text!)),
     ]);
 }
 /** What the bell lists, each as "what | since when | where". */
@@ -88,13 +90,13 @@ async function notices(name: string | RegExp) {
 }
 /** A row's pieces, which only the layout sets apart. */
 const spaced = (row: HTMLElement) =>
-  [...row.querySelectorAll("span")]
-    .filter((piece) => !piece.querySelector("span, svg"))
+  within(row)
+    .getAllByText(/./)
     .map((piece) => piece.textContent)
     .join(" | ");
-const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+const user = () => userEvent.setup();
 /** A figure of all the meshes, with what it says under it. */
-const figure = (label: string) => main().getByText(label).closest("div.gap-1")?.textContent;
+const figure = (label: string) => main().getByRole("group", { name: label }).textContent;
 
 test("lists what is wrong across the caller's own meshes, the healthy ones last", async () => {
   const asked = serve(
@@ -102,7 +104,7 @@ test("lists what is wrong across the caller's own meshes, the healthy ones last"
       own({ label: "Fine" }),
       own({ id: OTHER_MESH_ID, label: "Broken" }),
       own({ id: DEAD_ID, label: "Dead" }),
-      mesh({ id: "10000000-0000-4000-8000-000000000003", label: "Theirs", owner_id: STRANGER_ID, is_public: true }),
+      mesh({ id: uuidOf(1, 3), label: "Theirs", owner_id: STRANGER_ID, is_public: true }),
     ],
     {
       [MESH_ID]: [live(1), live(2, { is_allowed: false, last_seen: null })],
@@ -181,10 +183,9 @@ test("greets the caller by name, as each language splits the day", async () => {
 
 test("devices that fail to load never read as all being well, not even while they are asked for again", async () => {
   serve([own({ label: "Garden" })]);
-  let answer: () => Response | Promise<Response> = unavailable;
+  let answer: () => Response | Promise<Response> = () => problem(503);
   server.use(http.get(`${API}/owners/me/devices`, () => answer()));
   const { client } = renderApp("/console");
-  client.setDefaultOptions({ queries: { ...client.getDefaultOptions().queries, retry: false } });
 
   expect(await screen.findByText("Your devices didn't load.")).toBeTruthy();
   expect(await rows()).toEqual([["Garden", ""]]);
@@ -228,11 +229,19 @@ test("the last 90 days are a bar each, by how much of the day was heard", async 
 
   // 38 of 63 hours is 60.317%.
   const summary = await screen.findByText(/60\.3% with signal/);
-  const bars = [...summary.previousElementSibling!.children].map(
-    (bar) => bar.className.match(/bg-([a-z]+-[a-z0-9]+)/)![1],
-  );
+  const bars = [...summary.previousElementSibling!.children];
   expect(bars).toHaveLength(90);
-  expect(bars.slice(-5)).toEqual(["separator-border", "status-lime", "accent-500", "status-orange", "status-lime"]);
+  const reads = [
+    "May 28 · No data",
+    "May 29 · 3 of 3 hours with signal",
+    "May 30 · 0 of 24 hours with signal",
+    "May 31 · 23 of 24 hours with signal",
+    "Jun 1 · 12 of 12 hours with signal",
+  ];
+  for (const [index, bar] of bars.slice(-5).entries()) {
+    await user().hover(bar);
+    expect(await screen.findByText(reads[index]!)).toBeTruthy();
+  }
 });
 
 test("a mesh that lost one hour is not said to have had signal all the time", async () => {
@@ -249,25 +258,24 @@ test("a mesh that lost one hour is not said to have had signal all the time", as
 });
 
 test("an operator sees their own sources that are down, and only a superuser's page asks for deletions", async () => {
-  serve([own()], { [MESH_ID]: [live(1)] });
+  serve([own()], { [MESH_ID]: [live(1)] }, operatorProfile());
   let deletionsAsked = false;
   server.use(
     http.get(`${API}/data-deletions`, () => {
       deletionsAsked = true;
       return HttpResponse.json([]);
     }),
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ role: "operator" }))),
     http.get(`${API}/sources`, () =>
       HttpResponse.json([
-        source({ id: "50000000-0000-4000-8000-000000000001", label: "Cut", status: "disconnected" }),
+        source({ id: uuidOf(5, 1), label: "Cut", status: "disconnected" }),
         source({
-          id: "50000000-0000-4000-8000-000000000002",
+          id: uuidOf(5, 2),
           label: "Lapsed",
           status: "paused",
           paused_at: "2026-05-30T12:00:00Z",
         }),
-        source({ id: "50000000-0000-4000-8000-000000000003", label: "Up" }),
-        source({ id: "50000000-0000-4000-8000-000000000004", status: "disconnected", created_by_id: STRANGER_ID }),
+        source({ id: uuidOf(5, 3), label: "Up" }),
+        source({ id: uuidOf(5, 4), status: "disconnected", created_by_id: STRANGER_ID }),
       ]),
     ),
   );
@@ -277,34 +285,16 @@ test("an operator sees their own sources that are down, and only a superuser's p
   expect(deletionsAsked).toBe(false);
 });
 
-const deletion = (overrides: Partial<DataDeletion>): DataDeletion => ({
-  id: "60000000-0000-4000-8000-000000000001",
-  mesh_id: MESH_ID,
-  source_id: null,
-  reason: "mesh_deleted",
-  requested_by_id: null,
-  requested_at: "2026-05-01T12:00:00Z",
-  delete_after: "2026-06-02T12:00:00Z",
-  data_until: null,
-  status: "pending",
-  attempts: 0,
-  last_error: "",
-  completed_at: null,
-  ...overrides,
-});
-
 test("a superuser sees the deletions due within two days and any that is overdue", async () => {
-  serve([own({ label: "Garden" })], { [MESH_ID]: [live(1)] });
+  serve([own({ label: "Garden" })], { [MESH_ID]: [live(1)] }, superuserProfile());
   server.use(
-    http.get(`${API}/owners/me`, () => HttpResponse.json(ownerProfile({ is_superuser: true }))),
     http.get(`${API}/sources`, () => HttpResponse.json([])),
-    http.get(`${API}/operator-requests`, () => HttpResponse.json([])),
     http.get(`${API}/data-deletions`, () =>
       HttpResponse.json([
-        deletion({ id: "60000000-0000-4000-8000-000000000002", delete_after: "2026-06-03T10:00:00Z" }),
+        deletion({ id: uuidOf(6, 2), delete_after: "2026-06-03T10:00:00Z" }),
         deletion({ mesh_id: OTHER_MESH_ID }),
-        deletion({ id: "60000000-0000-4000-8000-000000000003", delete_after: "2026-06-04T12:00:00Z" }),
-        deletion({ id: "60000000-0000-4000-8000-000000000004", delete_after: "2026-05-20T12:00:00Z" }),
+        deletion({ id: uuidOf(6, 3), delete_after: "2026-06-04T12:00:00Z" }),
+        deletion({ id: uuidOf(6, 4), delete_after: "2026-05-20T12:00:00Z" }),
       ]),
     ),
   );
@@ -312,7 +302,7 @@ test("a superuser sees the deletions due within two days and any that is overdue
 
   expect(await notices(/^Notices: 3/)).toEqual([
     "Deletion overdue | 12 days ago | Garden",
-    `Readings deleted soon | in 23 hours | ${OTHER_MESH_ID}`,
+    `Readings deleted soon | tomorrow | ${OTHER_MESH_ID}`,
     "Readings deleted soon | in 2 days | Garden",
   ]);
 });
@@ -323,20 +313,20 @@ test("a failed download is listed until it is asked for again or a week goes by"
   server.use(
     http.get(`${API}/readings/exports`, () =>
       HttpResponse.json([
-        exportRow({ id: "30000000-0000-4000-8000-000000000001", created_at: "2026-05-31T12:00:00Z", ...failed }),
+        exportRow({ id: uuidOf(3, 1), created_at: "2026-05-31T12:00:00Z", ...failed }),
         exportRow({
-          id: "30000000-0000-4000-8000-000000000002",
+          id: uuidOf(3, 2),
           format: "parquet",
           created_at: "2026-05-31T11:00:00Z",
           ...failed,
         }),
         exportRow({
-          id: "30000000-0000-4000-8000-000000000003",
+          id: uuidOf(3, 3),
           format: "parquet",
           created_at: "2026-05-31T12:00:00Z",
         }),
         exportRow({
-          id: "30000000-0000-4000-8000-000000000004",
+          id: uuidOf(3, 4),
           mesh_id: OTHER_MESH_ID,
           created_at: "2026-05-01T12:00:00Z",
           ...failed,
@@ -387,7 +377,7 @@ test("a mesh that sent nothing says so, and one whose figures fail does not", as
   });
   server.use(
     http.get(`${API}/readings/meshes/:id/uptime`, ({ params }) =>
-      params.id === OTHER_MESH_ID ? unavailable() : HttpResponse.json(uptime(MESH_ID, [])),
+      params.id === OTHER_MESH_ID ? problem(503) : HttpResponse.json(uptime(MESH_ID, [])),
     ),
   );
   renderApp("/console");
@@ -417,7 +407,7 @@ test("the map tab offers the meshes that have a device placed", async () => {
 test("the bell says it could not check everything, and asks again", async () => {
   let down = true;
   serve([own({ label: "Garden" })], { [MESH_ID]: [live(1)] });
-  server.use(http.get(`${API}/readings/exports`, () => (down ? unavailable() : HttpResponse.json([]))));
+  server.use(http.get(`${API}/readings/exports`, () => (down ? problem(503) : HttpResponse.json([]))));
   renderApp("/console");
   await user().click(await screen.findByRole("button", { name: "Notices. Not everything could be checked" }));
   const list = within(await screen.findByRole("dialog", { name: "Notices" }));
@@ -454,11 +444,8 @@ test("devices go silent as time passes, though the API sends the same list again
 test("a notice opens the mesh with its devices filtered, from any page", async () => {
   serve([own()], { [MESH_ID]: [live(1), downGateway] });
   server.use(
-    http.get(`${API}/protocols`, () => HttpResponse.json([])),
     http.get(`${API}/meshes/${MESH_ID}`, () => HttpResponse.json(own())),
     http.get(`${API}/meshes/${MESH_ID}/devices`, () => HttpResponse.json([live(1), downGateway])),
-    http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
     http.get(`${API}/readings/meshes/${MESH_ID}/stats`, () => HttpResponse.json({}, { status: 503 })),
   );
   const { router } = renderApp("/console/csv-downloads");
@@ -468,18 +455,14 @@ test("a notice opens the mesh with its devices filtered, from any page", async (
   await waitFor(() => expect(router.state.location.pathname).toBe(`/console/meshes/${MESH_ID}`));
   await waitFor(() => expect(screen.queryByRole("dialog", { name: "Notices" })).toBeNull());
   await screen.findByRole("heading", { level: 2, name: "Devices" });
-  const table = await within(document.getElementById("mesh-devices")!).findByRole("grid");
+  const table = await within(screen.getByRole("tabpanel", { name: "Devices" })).findByRole("grid");
   expect(await within(table).findByText("Hill gateway")).toBeTruthy();
   await waitFor(() => expect(within(table).queryByText("Node 1")).toBeNull());
 });
 
 test("only the page itself is current in the navigation, never the home it sits under", async () => {
   serve([own()], { [MESH_ID]: [] });
-  server.use(
-    http.get(`${API}/devices`, ({ request }) => devicesPage([], request)),
-    http.get(`${API}/telemetry-variants`, () => HttpResponse.json([])),
-    http.get(`${API}/owners`, () => HttpResponse.json([])),
-  );
+  server.use(http.get(`${API}/devices`, ({ request }) => devicesPage([], request)));
   renderApp("/console/devices");
 
   const nav = await screen.findByRole("navigation", { name: "Primary" });

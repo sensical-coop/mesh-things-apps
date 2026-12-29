@@ -5,12 +5,10 @@ import { useIntl } from "react-intl";
 import type { MeshArchiveState } from "@/features/archive/model";
 
 export type ArchiveMenuItemProps = {
-  /** A device counts as a mesh of one. */
   state: MeshArchiveState;
   onClick: () => void;
 };
 
-/** S3 storage in a menu of actions, with how much of it is on. */
 export function ArchiveMenuItem({ state: { devices, archived }, onClick }: ArchiveMenuItemProps): ReactElement {
   const { formatMessage } = useIntl();
   return (

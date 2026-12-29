@@ -1,5 +1,4 @@
 import type { DeviceRead, MeshGatewayTraffic } from "@mtt/contracts";
-import { DataTable } from "@mtt/ui/components/data-table";
 import {
   RiBroadcastLine,
   RiPercentLine,
@@ -10,13 +9,12 @@ import {
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { useDataTableLabels } from "@/hooks/use-data-table-labels";
+import { DataTable } from "@/components/data-table";
 import { trafficNodeLabel } from "../model";
-import { TrafficNodeLink } from "./traffic-node-link";
+import { NodeLink } from "./node-link";
 
 const col = legacyCreateColumnHelper<MeshGatewayTraffic>();
 
-/** Each gateway's receptions, its share of the mesh's, and the signal it hears. */
 export function GatewaysTable({
   gateways,
   byUuid,
@@ -25,7 +23,6 @@ export function GatewaysTable({
   byUuid: Map<string, DeviceRead>;
 }): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
-  const tableLabels = useDataTableLabels();
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
   const figure = (value: number | null, digits = 0) => (
     <span className="text-text-secondary tabular-nums">
@@ -44,7 +41,11 @@ export function GatewaysTable({
       header: formatMessage({ id: "page.meshes.detail.network.gateways.columns.gateway", defaultMessage: "Gateway" }),
       size: 180,
       meta: { icon: RiRouterLine },
-      cell: (info) => <TrafficNodeLink node={info.row.original} byUuid={byUuid} />,
+      cell: (info) => (
+        <NodeLink deviceUuid={info.row.original.device_uuid} className="tabular-nums">
+          {trafficNodeLabel(info.row.original, byUuid)}
+        </NodeLink>
+      ),
     }),
     col.accessor("receptions", {
       header: formatMessage({
@@ -90,7 +91,6 @@ export function GatewaysTable({
       data={gateways}
       columns={columns}
       getRowId={(row) => String(row.node_id)}
-      {...tableLabels}
       empty={formatMessage({
         id: "page.meshes.detail.network.gateways.none",
         defaultMessage: "No gateway heard packets in this range.",

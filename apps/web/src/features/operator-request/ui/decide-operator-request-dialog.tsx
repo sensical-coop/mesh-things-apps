@@ -12,44 +12,33 @@ import { ErrorCopy } from "@/components/error-copy";
 import { FormField } from "@/components/form/form-field";
 import { Modal } from "@/components/modal";
 import { operatorRequestRepository } from "@/features/operator-request/repository";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { issueErrors, readApiError, withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export type DecideOperatorRequestDialogProps = {
-  request: Pick<OperatorRequestAdmin, "id" | "owner_name" | "owner_email" | "reason"> | null;
+export type OperatorRequestDeciding = {
+  request: Pick<OperatorRequestAdmin, "id" | "owner_name" | "owner_email" | "reason">;
   decision: OperatorRequestDecision;
+};
+
+export type DecideOperatorRequestDialogProps = {
+  deciding: OperatorRequestDeciding;
   onClose: () => void;
 };
 
-/** Approving makes the requester an operator; either way they're emailed the note. */
-export function DecideOperatorRequestDialog({
-  request,
-  decision,
-  onClose,
-}: DecideOperatorRequestDialogProps): ReactElement {
+export function DecideOperatorRequestDialog({ deciding, onClose }: DecideOperatorRequestDialogProps): ReactElement {
+  const { request, decision } = deciding;
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const decide = useMutation({
     ...operatorRequestRepository.decide(),
-    onSuccess: () => {
-      close();
-    },
+    onSuccess: onClose,
     onError: (error) => setErrors(readApiError(error).fields),
   });
   const approving = decision === OperatorRequestDecision.Approve;
   const conflict = decide.error ? readApiError(decide.error).status === 409 : false;
 
-  function close() {
-    setErrors({});
-    decide.reset();
-    onClose();
-  }
-
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!request) {
-      return;
-    }
     const form = new FormData(event.currentTarget);
     const parsed = OperatorRequestDecisionSchema.safeParse({ decision, note: String(form.get("note") ?? "").trim() });
     if (!parsed.success) {
@@ -62,7 +51,6 @@ export function DecideOperatorRequestDialog({
 
   return (
     <Modal
-      open={request !== null}
       title={
         approving
           ? formatMessage({
@@ -75,33 +63,28 @@ export function DecideOperatorRequestDialog({
             })
       }
       description={
-        request
-          ? approving
-            ? formatMessage(
-                {
-                  id: "feature.operatorRequest.decide.approveDescription",
-                  defaultMessage:
-                    "{name} ({email}) becomes an operator and can add sources. They're emailed your note.",
-                },
-                { name: request.owner_name, email: request.owner_email },
-              )
-            : formatMessage(
-                {
-                  id: "feature.operatorRequest.decide.rejectDescription",
-                  defaultMessage: "{name} ({email}) stays a member and is emailed your note. They can ask again later.",
-                },
-                { name: request.owner_name, email: request.owner_email },
-              )
-          : ""
+        approving
+          ? formatMessage(
+              {
+                id: "feature.operatorRequest.decide.approveDescription",
+                defaultMessage: "{name} ({email}) becomes an operator and can add sources. They're emailed your note.",
+              },
+              { name: request.owner_name, email: request.owner_email },
+            )
+          : formatMessage(
+              {
+                id: "feature.operatorRequest.decide.rejectDescription",
+                defaultMessage: "{name} ({email}) stays a member and is emailed your note. They can ask again later.",
+              },
+              { name: request.owner_name, email: request.owner_email },
+            )
       }
-      onClose={close}
+      onClose={onClose}
     >
-      <form key={request?.id ?? "none"} className="flex flex-col gap-5" onSubmit={onSubmit}>
-        {request ? (
-          <blockquote className="border-l-2 border-separator-border pl-3 text-body-regular text-text-secondary">
-            {request.reason}
-          </blockquote>
-        ) : null}
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <blockquote className="border-l-2 border-separator-border pl-3 text-body-regular text-text-secondary">
+          {request.reason}
+        </blockquote>
         <FieldGroup>
           <FormField
             id="operator-request-note"
@@ -125,15 +108,17 @@ export function DecideOperatorRequestDialog({
                   id: "feature.operatorRequest.decide.conflict",
                   defaultMessage: "Someone already decided this request. Close and refresh the list.",
                 })
-              : formatMessage({
-                  id: "feature.operatorRequest.decide.error",
-                  defaultMessage: "The decision was not saved. Try again.",
-                })}
-            {!conflict && formLevelMessage(decide.error) ? ` ${formLevelMessage(decide.error)}` : ""}
+              : withReason(
+                  formatMessage({
+                    id: "feature.operatorRequest.decide.error",
+                    defaultMessage: "The decision was not saved. Try again.",
+                  }),
+                  decide.error,
+                )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
             {formatMessage({ id: "feature.operatorRequest.decide.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button type="submit" size="xs" variant={approving ? "primary" : "danger"} disabled={decide.isPending}>

@@ -1,39 +1,27 @@
 import { MeshUpdate } from "@mtt/contracts";
 import type { Mesh } from "@mtt/contracts";
-import { discoveryNeedsOperator } from "@mtt/domain/mesh/psk";
 import { TermsStanding } from "@mtt/domain/terms/status";
 import { termsStanding } from "@mtt/domain/terms/Terms";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { ErrorCopy } from "@/components/error-copy";
 import { FormCheckbox } from "@/components/form/form-checkbox";
-import { FormField } from "@/components/form/form-field";
-import { FormSelect } from "@/components/form/form-select";
 import { Modal } from "@/components/modal";
-import { StatusCopy } from "@/components/status-copy";
 import { useMe } from "@/features/auth/use-me";
-import { DEFAULT_BROKER, meshTitle } from "@/features/mesh/model";
+import { meshSourceItems, meshTitle, sourceIdFromSelect, sourceSelectValue } from "@/features/mesh/model";
 import { meshRepository } from "@/features/mesh/repository";
-import { DiscoveryOperatorWarning } from "@/features/mesh/ui/discovery-operator-warning";
-import { ProtocolField } from "@/features/mesh/ui/protocol-field";
-import { sourceTitle } from "@/features/source/model";
-import { sourceRepository } from "@/features/source/repository";
+import { MeshFormFields, useMeshFormState } from "@/features/mesh/ui/mesh-form-fields";
+import { useTermsGate } from "@/features/mesh/use-terms-gate";
+import { useSourcesQuery } from "@/features/source/queries";
 import { useMeshTermsQuery } from "@/features/terms/queries";
-import { TermsDialog } from "@/features/terms/ui/terms-dialog";
 import { useTermsEnforced } from "@/features/terms/use-terms-enforced";
-import { formLevelMessage, issueErrors, readApiError } from "@/lib/api-errors";
+import { issueErrors, readApiError, withReason } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function EditMeshDialog({
-  mesh,
-  open,
-  onClose,
-}: {
+export type EditMeshDialogProps = {
   mesh: Pick<
     Mesh,
     | "id"
@@ -48,22 +36,18 @@ export function EditMeshDialog({
     | "terms_accepted_version"
     | "terms_expires_at"
   >;
-  open: boolean;
   onClose: () => void;
-}): ReactElement {
+};
+
+export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactElement {
   const { formatMessage } = useIntl();
-  const { isOperator, meId } = useMe();
-  // The API shows and accepts a source only from the mesh's owner, and only
-  // operators have sources to pick; `/sources` lists just the caller's own.
-  const canPickSource = isOperator && mesh.owner_id === meId;
-  const sources = useQuery({ ...sourceRepository.list(), enabled: canPickSource });
+  const { isOperator, me } = useMe();
+  // The API shows and accepts a source only from the mesh's owner, and `/sources` lists just the caller's own.
+  const canPickSource = isOperator && mesh.owner_id === me?.id;
+  const sources = useSourcesQuery(canPickSource);
   const currentSource = mesh.source_id ?? null;
   const sourceItems = [
-    {
-      label: formatMessage({ id: "feature.mesh.editDialog.defaultBroker", defaultMessage: "Default broker" }),
-      value: DEFAULT_BROKER,
-    },
-    ...(sources.data ?? []).map((source) => ({ label: sourceTitle(source), value: source.id })),
+    ...meshSourceItems(sources.data ?? [], formatMessage),
     // Keep a current source the list doesn't include, so resending it stays valid.
     ...(currentSource && sources.data && !sources.data.some((source) => source.id === currentSource)
       ? [
@@ -75,43 +59,15 @@ export function EditMeshDialog({
       : []),
   ];
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const protocols = useQuery(meshRepository.protocols());
-  const [protocol, setProtocol] = useState<string | null>(null);
-  const [discover, setDiscover] = useState(mesh.discover_gateways ?? false);
-  const [typedPsk, setTypedPsk] = useState("");
-  // The dialog stays mounted on the mesh and device pages, so each opening starts from the mesh as saved now.
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (open) {
-      setProtocol(null);
-      setDiscover(mesh.discover_gateways ?? false);
-      setTypedPsk("");
-    }
-  }
-  // The API checks discovery only when it or the PSK changes, so an unchanged mesh stays savable.
-  const discoveryBlocked =
-    !isOperator &&
-    (discover !== (mesh.discover_gateways ?? false) || typedPsk !== "") &&
-    discoveryNeedsOperator(discover, typedPsk, mesh.psk_b64);
-  // The dialog stays mounted on the mesh page, so an unsaved pick is dropped on close.
-  const close = () => {
-    setProtocol(null);
-    setDiscover(mesh.discover_gateways ?? false);
-    setTypedPsk("");
-    setErrors({});
-    update.reset();
-    onClose();
-  };
+  const form = useMeshFormState(mesh, isOperator);
   const update = useMutation({
     ...meshRepository.update(),
-    onSuccess: close,
+    onSuccess: onClose,
     onError: (error) => setErrors(readApiError(error).fields),
   });
   const updateStatus = update.error ? readApiError(update.error).status : undefined;
   // Moving onto the default broker needs the mesh terms, unless the mesh holds a current acceptance.
   const enforced = useTermsEnforced();
-  const termsEnforced = enforced !== false;
   const meshTerms = useMeshTermsQuery(enforced === true && canPickSource && currentSource !== null);
   const standing = termsStanding({
     acceptedVersion: mesh.terms_accepted_version ?? null,
@@ -121,61 +77,43 @@ export function EditMeshDialog({
     now: new Date(),
   });
   const termsCurrent = standing === TermsStanding.Ok || standing === TermsStanding.Expiring;
-  const [awaitingTerms, setAwaitingTerms] = useState<Parameters<typeof update.mutate>[0] | null>(null);
+  const terms = useTermsGate<MeshUpdate>(
+    formatMessage({ id: "feature.mesh.editDialog.acceptTermsAndSave", defaultMessage: "Accept and save" }),
+    (data) => update.mutate({ meshId: mesh.id, data }),
+  );
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const label = String(form.get("label") ?? "").trim();
-    const channelId = String(form.get("channel_id") ?? "").trim();
-    const psk = String(form.get("psk_b64") ?? "");
-    // psk_b64 is only sent when the owner actually typed a new one — the
-    // field starts blank (PSKs aren't echoed back to the client), and
-    // MeshUpdate treats an absent key as "leave unchanged".
-    const body: {
-      label: string | null;
-      channel_id: string;
-      is_public: boolean;
-      psk_b64?: string;
-      source_id?: string | null;
-      discover_gateways?: boolean;
-      protocol?: string;
-    } = {
-      label: label === "" ? null : label,
-      channel_id: channelId,
-      is_public: form.get("is_public") === "on",
-    };
-    if (psk !== "") {
-      body.psk_b64 = psk;
-    }
-    if (discoveryBlocked) {
+    const fields = new FormData(event.currentTarget);
+    const label = String(fields.get("label") ?? "").trim();
+    const psk = String(fields.get("psk_b64") ?? "");
+    const discover = fields.get("discover_gateways") === "on";
+    const picked = fields.get("source_id");
+    const sourceId = typeof picked === "string" ? sourceIdFromSelect(picked) : currentSource;
+    if (form.discoveryBlocked) {
       return;
     }
-    // Sent only on a change, so saving other fields isn't refused over a default PSK.
-    const discover = form.get("discover_gateways") === "on";
-    if (discover !== (mesh.discover_gateways ?? false)) {
-      body.discover_gateways = discover;
-    }
-    // Only a change redistributes the mesh to its gateways.
-    if (protocol !== null && protocol !== mesh.protocol) {
-      body.protocol = protocol;
-    }
-    if (canPickSource) {
-      const picked = String(form.get("source_id") ?? DEFAULT_BROKER);
-      const sourceId = picked === DEFAULT_BROKER ? null : picked;
+    const parsed = MeshUpdate.safeParse({
+      label: label === "" ? null : label,
+      channel_id: String(fields.get("channel_id") ?? "").trim(),
+      is_public: fields.get("is_public") === "on",
+      // Only sent when the owner typed a new one: the field starts blank (PSKs aren't echoed
+      // back), and MeshUpdate treats an absent key as "leave unchanged".
+      ...(psk !== "" ? { psk_b64: psk } : {}),
+      // Sent only on a change, so saving other fields isn't refused over a default PSK.
+      ...(discover !== (mesh.discover_gateways ?? false) ? { discover_gateways: discover } : {}),
+      // Only a change redistributes the mesh to its gateways.
+      ...(form.protocol !== null && form.protocol !== mesh.protocol ? { protocol: form.protocol } : {}),
       // Only a change moves the gateways, so an unchanged source isn't resent.
-      if (sourceId !== currentSource) {
-        body.source_id = sourceId;
-      }
-    }
-    const parsed = MeshUpdate.safeParse(body);
+      ...(canPickSource && sourceId !== currentSource ? { source_id: sourceId } : {}),
+    });
     if (!parsed.success) {
       setErrors(issueErrors(parsed.error.issues));
       return;
     }
     setErrors({});
-    if (termsEnforced && currentSource !== null && parsed.data.source_id === null && !termsCurrent) {
-      setAwaitingTerms({ meshId: mesh.id, data: parsed.data });
+    if (currentSource !== null && parsed.data.source_id === null && enforced !== false && !termsCurrent) {
+      terms.hold(parsed.data);
       return;
     }
     update.mutate({ meshId: mesh.id, data: parsed.data });
@@ -183,124 +121,52 @@ export function EditMeshDialog({
 
   return (
     <Modal
-      open={open}
       title={formatMessage(
         { id: "feature.mesh.editDialog.title", defaultMessage: "Edit {mesh}" },
         { mesh: meshTitle(mesh) },
       )}
-      onClose={close}
+      onClose={onClose}
     >
-      <form key={mesh.id} className="flex flex-col gap-5" onSubmit={onSubmit}>
-        <FieldGroup>
-          <FormField
-            id="mesh-edit-label"
-            label={formatMessage({ id: "feature.mesh.editDialog.label", defaultMessage: "Label" })}
-            error={errors.label}
-          >
-            <Input id="mesh-edit-label" name="label" autoComplete="off" defaultValue={mesh.label ?? ""} />
-          </FormField>
-          <FormField
-            id="mesh-edit-channel"
-            label={formatMessage({ id: "feature.mesh.editDialog.channelId", defaultMessage: "Channel ID" })}
-            error={errors.channel_id}
-          >
-            <Input
-              id="mesh-edit-channel"
-              name="channel_id"
-              required
-              autoComplete="off"
-              defaultValue={mesh.channel_id}
-            />
-          </FormField>
-          <FormField
-            id="mesh-edit-psk"
-            label={formatMessage({ id: "feature.mesh.editDialog.psk", defaultMessage: "Channel key (PSK)" })}
-            hint={formatMessage({
-              id: "feature.mesh.editDialog.pskHint",
-              defaultMessage: "In Base64. Leave blank to keep the current key.",
-            })}
-            error={errors.psk_b64}
-          >
-            <Input
-              id="mesh-edit-psk"
-              name="psk_b64"
-              type="password"
-              autoComplete="new-password"
-              onChange={(event) => setTypedPsk(event.target.value)}
-            />
-          </FormField>
-          <div className="flex flex-col gap-1">
+      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+        <MeshFormFields
+          mesh={mesh}
+          form={form}
+          errors={errors}
+          afterKey={
             <FormCheckbox
               id="mesh-edit-public"
               name="is_public"
-              label={formatMessage({ id: "feature.mesh.editDialog.public", defaultMessage: "Make this mesh public" })}
+              label={formatMessage({
+                id: "feature.mesh.editDialog.public",
+                defaultMessage: "Make this mesh public",
+              })}
               hint={`${formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
-                defaultMessage: "Public meshes have public devices and readings.",
+                defaultMessage: "Anyone can see its devices and readings.",
               })} ${formatMessage({
                 id: "feature.mesh.editDialog.publicNote",
                 defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
               })}`}
               defaultChecked={mesh.is_public ?? false}
             />
-          </div>
-          <div className="flex flex-col gap-1">
-            <FormCheckbox
-              id="mesh-edit-discover-gateways"
-              name="discover_gateways"
-              label={formatMessage({
-                id: "feature.mesh.editDialog.discoverGateways",
-                defaultMessage: "Add gateways automatically",
-              })}
-              hint={formatMessage({
-                id: "feature.mesh.editDialog.discoverGatewaysHint",
-                defaultMessage: "Gateways already discovered are not removed if you turn this off.",
-              })}
-              defaultChecked={mesh.discover_gateways ?? false}
-              onCheckedChange={setDiscover}
-            />
-            {discoveryBlocked ? <DiscoveryOperatorWarning /> : null}
-          </div>
-          <ProtocolField
-            id="mesh-edit-protocol"
-            protocols={protocols.data}
-            failed={protocols.isError}
-            onRetry={() => void protocols.refetch()}
-            current={mesh.protocol ?? null}
-            value={protocol}
-            onValueChange={setProtocol}
-            error={errors.protocol}
-          />
-          {canPickSource ? (
-            <FormField
-              id="mesh-edit-source"
-              label={formatMessage({ id: "feature.mesh.editDialog.source", defaultMessage: "Source" })}
-              hint={
-                currentSource
-                  ? formatMessage({
-                      id: "feature.mesh.editDialog.sourceLeaveHint",
-                      defaultMessage:
-                        "Gateways are read only through the chosen broker. Moving this mesh off its source deletes the readings it stored from there after a grace period, so export them first if you need them.",
-                    })
-                  : undefined
-              }
-              error={errors.source_id}
-            >
-              {sources.isPending ? (
-                <StatusCopy>
-                  {formatMessage({ id: "feature.mesh.editDialog.sourcesLoading", defaultMessage: "Loading sources" })}
-                </StatusCopy>
-              ) : (
-                <FormSelect
-                  id="mesh-edit-source"
-                  name="source_id"
-                  items={sourceItems}
-                  defaultValue={currentSource ?? DEFAULT_BROKER}
-                />
-              )}
-            </FormField>
-          ) : null}
-        </FieldGroup>
+          }
+          source={
+            canPickSource
+              ? {
+                  items: sourceItems,
+                  defaultValue: sourceSelectValue(currentSource),
+                  loading: sources.isPending,
+                  hint: currentSource
+                    ? formatMessage({
+                        id: "feature.mesh.editDialog.sourceLeaveHint",
+                        defaultMessage:
+                          "Leaving its source deletes the readings stored from there after a grace period: export them first if you need them.",
+                      })
+                    : undefined,
+                }
+              : null
+          }
+        />
         {update.error ? (
           <ErrorCopy>
             {updateStatus === 502
@@ -308,47 +174,27 @@ export function EditMeshDialog({
                   id: "feature.mesh.editDialog.bridgeFailed",
                   defaultMessage: "The gateways could not be moved to the new source. Nothing changed. Try again.",
                 })
-              : formatMessage({
-                  id: "feature.mesh.editDialog.error",
-                  defaultMessage: "The mesh was not updated. Check the fields and try again.",
-                })}
-            {updateStatus !== 502 && formLevelMessage(update.error) ? ` ${formLevelMessage(update.error)}` : ""}
+              : withReason(
+                  formatMessage({
+                    id: "feature.mesh.editDialog.error",
+                    defaultMessage: "The mesh was not updated. Check the fields and try again.",
+                  }),
+                  update.error,
+                )}
           </ErrorCopy>
         ) : null}
         <div className={dialogActionsClass}>
-          <Button type="button" variant="secondary" size="xs" onClick={close}>
-            {formatMessage({ id: "feature.mesh.editDialog.cancel", defaultMessage: "Cancel" })}
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
+            {formatMessage({ id: "feature.mesh.form.cancel", defaultMessage: "Cancel" })}
           </Button>
-          <Button type="submit" size="xs" disabled={update.isPending || discoveryBlocked}>
+          <Button type="submit" size="xs" disabled={update.isPending || form.discoveryBlocked}>
             {update.isPending
               ? formatMessage({ id: "feature.mesh.editDialog.saving", defaultMessage: "Saving" })
               : formatMessage({ id: "feature.mesh.editDialog.save", defaultMessage: "Save mesh" })}
           </Button>
         </div>
       </form>
-      <TermsDialog
-        open={awaitingTerms !== null}
-        kind="mesh"
-        onClose={() => setAwaitingTerms(null)}
-        acceptLabel={formatMessage({
-          id: "feature.mesh.editDialog.acceptTermsAndSave",
-          defaultMessage: "Accept and save",
-        })}
-        onAccepted={(acceptance) => {
-          if (!awaitingTerms) {
-            return;
-          }
-          update.mutate(
-            acceptance
-              ? {
-                  ...awaitingTerms,
-                  data: { ...awaitingTerms.data, terms_version: acceptance.version, terms_locale: acceptance.locale },
-                }
-              : awaitingTerms,
-          );
-          setAwaitingTerms(null);
-        }}
-      />
+      {terms.dialog}
     </Modal>
   );
 }
