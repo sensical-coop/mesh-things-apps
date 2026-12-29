@@ -3,7 +3,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { planEndFrom } from "@/features/plan/model";
+import { planEndFrom, suggestedPlan } from "@/features/plan/model";
 import { STRANGER_ID } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
@@ -77,41 +77,157 @@ function serveMember(request: PlanRequest | null, plan = ownerPlan()) {
   return sent;
 }
 
-test("a member asks for a plan for some months", async () => {
+const PLANS_PAGE = "/console/profile?tab=plan";
+
+test("a member asks for a plan for some months from the header", async () => {
   const sent = serveMember(null);
   renderApp("/console/profile");
   const user = userEvent.setup();
+  await user.click(await screen.findByRole("link", { name: "Free plan. See plans" }));
+  await user.click(await screen.findByRole("button", { name: "Request Medium" }));
 
-  await user.click(await screen.findByRole("combobox", { name: "Plan" }));
-  await user.click(await screen.findByRole("option", { name: "Medium" }));
-  const months = screen.getByLabelText("Months");
+  const dialog = within(await screen.findByRole("dialog", { name: "Request the Medium plan" }));
+  const months = dialog.getByLabelText("Months");
   await user.clear(months);
   await user.type(months, "6");
+  await user.type(dialog.getByLabelText("What do you need the plan for?"), "Three sites in town");
+  await user.click(dialog.getByRole("button", { name: "Request plan" }));
+
+  await expect.poll(() => sent.created).toEqual([{ plan: "medium", months: 6, reason: "Three sites in town" }]);
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+});
+
+test("a request without valid months is not sent and says so", async () => {
+  const sent = serveMember(null);
+  renderApp(PLANS_PAGE);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Request Medium" }));
+
+  const months = await screen.findByLabelText("Months");
+  await user.clear(months);
+  await user.type(months, "40");
   await user.type(screen.getByLabelText("What do you need the plan for?"), "Three sites in town");
   await user.click(screen.getByRole("button", { name: "Request plan" }));
 
-  await expect.poll(() => sent.created).toEqual([{ plan: "medium", months: 6, reason: "Three sites in town" }]);
+  await expect.poll(() => months.getAttribute("aria-invalid")).toBe("true");
+  expect(sent.created).toEqual([]);
 });
 
-test("the plan they are on is not offered again while it has no end", async () => {
+test("the plan they are on is shown but not offered again while it has no end", async () => {
   serveMember(null);
-  renderApp("/console/profile");
+  renderApp(PLANS_PAGE);
 
-  await userEvent.setup().click(await screen.findByRole("combobox", { name: "Plan" }));
+  expect(await screen.findByRole("button", { name: "Request Medium" })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /Free$/ })).toBeNull();
+  expect(screen.getByRole("heading", { level: 3, name: "Free" }).closest("li")?.textContent).toContain("Your plan");
+});
 
-  expect(await screen.findByRole("option", { name: "Medium" })).toBeTruthy();
-  expect(screen.queryByRole("option", { name: "Free" })).toBeNull();
+test("a plan with an end can be renewed", async () => {
+  serveMember(null, ownerPlan({ plan: MEDIUM, granted: true, ends_at: "2027-03-01T09:00:00Z" }));
+  renderApp(PLANS_PAGE);
+
+  expect(await screen.findByRole("button", { name: "Renew Medium" })).toBeTruthy();
+  // The account returns to Free by itself, so it is not offered, only dated.
+  expect(screen.queryByRole("button", { name: "Request Free" })).toBeNull();
+  expect(screen.getByText("From Mar 1, 2027")).toBeTruthy();
+});
+
+const ON_MEDIUM = { plan: MEDIUM, limits: { meshes: 3, active_devices: 50, sources: 1, sinks: 2 } };
+const LARGE = { code: "large", name: "Large", max_meshes: 10, max_active_devices: 250, max_sources: 1, max_sinks: 2 };
+
+function usage(active_devices: number) {
+  return { meshes: 1, active_devices, sources: 0, sinks: 0 };
+}
+
+test("the plan suggested is the smallest that holds what they use, never a lower one", () => {
+  const plans = [FREE, MEDIUM, LARGE];
+  const end = "2027-03-01T09:00:00Z";
+  const refused = { kind: "active_devices", first_at: end, last_at: end, count: 1, offer_sent_at: null } as const;
+
+  expect(suggestedPlan(plans, ownerPlan())).toBe(MEDIUM);
+  expect(suggestedPlan(plans, ownerPlan({ usage: usage(60) }))).toBe(LARGE);
+  // More than any plan holds: the highest.
+  expect(suggestedPlan(plans, ownerPlan({ usage: usage(900) }))).toBe(LARGE);
+  expect(suggestedPlan(plans, ownerPlan({ ...ON_MEDIUM, ends_at: end, usage: usage(2) }))).toBe(MEDIUM);
+  expect(suggestedPlan(plans, ownerPlan({ ...ON_MEDIUM, ends_at: end, usage: usage(50), limit_hits: [refused] }))).toBe(
+    LARGE,
+  );
+  expect(suggestedPlan([FREE, MEDIUM], ownerPlan({ ...ON_MEDIUM, ends_at: end, usage: usage(900) }))).toBe(MEDIUM);
+  expect(suggestedPlan([FREE, MEDIUM], ownerPlan(ON_MEDIUM))).toBeUndefined();
+});
+
+test("a plan that holds less than they use says so, and theirs does not", async () => {
+  serveMember(null, ownerPlan({ ...ON_MEDIUM, granted: true, usage: usage(41) }));
+  renderApp(PLANS_PAGE);
+
+  const free = (await screen.findByRole("heading", { name: "Free" })).closest("li");
+  const medium = screen.getByRole("heading", { name: "Medium" }).closest("li");
+  expect(free?.textContent).toContain("Less than you use");
+  expect(medium?.textContent).not.toContain("Less than you use");
+});
+
+test("asking for a plan shows what changes, and warns when it holds less than they use", async () => {
+  serveMember(null, ownerPlan({ ...ON_MEDIUM, granted: true, usage: usage(41) }));
+  renderApp(PLANS_PAGE);
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("button", { name: "Request Free" }));
+
+  const dialog = await screen.findByRole("dialog", { name: "Request the Free plan" });
+  const devices = within(dialog).getByText("Active devices").closest("div");
+  expect(devices?.textContent).toContain("505");
+  expect(within(dialog).getByText(/You already use more than this plan includes/)).toBeTruthy();
+});
+
+test("a full limit says when it last refused something, and stops once there is room", async () => {
+  const hit = {
+    kind: "active_devices",
+    first_at: "2026-06-11T09:00:00Z",
+    last_at: "2026-06-12T09:00:00Z",
+    count: 3,
+    offer_sent_at: null,
+  } as const;
+  serveMember(null, ownerPlan({ usage: usage(5), limit_hits: [hit] }));
+  const { unmount } = renderApp(PLANS_PAGE);
+  expect(await screen.findByText("Full. Last refused one on Jun 12")).toBeTruthy();
+
+  unmount();
+  serveMember(null, ownerPlan({ usage: usage(4), limit_hits: [hit] }));
+  renderApp(PLANS_PAGE);
+  expect(await screen.findByText("4 of 5")).toBeTruthy();
+  expect(screen.queryByText(/Last refused/)).toBeNull();
+});
+
+test("starting a plan before the current one ends warns that its time left is lost", async () => {
+  serveMember(
+    planRequest({ status: "approved", awaiting_start: true }),
+    ownerPlan({ ...ON_MEDIUM, granted: true, ends_at: "2027-03-01T09:00:00Z" }),
+  );
+  renderApp(PLANS_PAGE);
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Start the Medium plan" }));
+
+  expect((await screen.findByRole("dialog")).textContent).toContain(
+    "runs until March 1, 2027. Starting now replaces it",
+  );
+});
+
+test("while a request waits, its plan shows the status and none can be asked for", async () => {
+  serveMember(planRequest());
+  renderApp(PLANS_PAGE);
+
+  expect(await screen.findByText(/^Your request for Medium/)).toBeTruthy();
+  const medium = await screen.findByRole("heading", { level: 3, name: "Medium" });
+  expect(medium.closest("li")?.textContent).toContain("Pending");
+  expect(screen.queryByRole("button", { name: /^(Request|Renew)/ })).toBeNull();
 });
 
 test("an approved request is started only after confirming it cannot be paused", async () => {
   const sent = serveMember(planRequest({ status: "approved", awaiting_start: true, months: 3 }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=plan");
   const user = userEvent.setup();
 
-  expect(await screen.findByText("Ready to start")).toBeTruthy();
-  // No new request while one waits to start.
-  expect(screen.queryByRole("button", { name: "Request plan" })).toBeNull();
-  await user.click(screen.getByRole("button", { name: "Start" }));
+  // By the request and on its plan.
+  expect(await screen.findAllByText("Ready to start")).toHaveLength(2);
+  await user.click(screen.getByRole("button", { name: "Start the Medium plan" }));
 
   const dialog = await screen.findByRole("dialog");
   expect(dialog.textContent).toContain("for 3 months");
@@ -143,7 +259,49 @@ test("an approved plan is announced across the console, with the devices still t
 
   const notice = await screen.findByText(/Your request for the Medium plan was approved/);
   expect(notice.textContent).toContain("You have 3 blocked devices");
-  expect(screen.getByRole("link", { name: "Open profile" }).getAttribute("href")).toBe("/console/profile");
+  expect(screen.getByRole("link", { name: "Open profile" }).getAttribute("href")).toBe("/console/profile?tab=plan");
+});
+
+test("an approved plan is announced even when the devices did not load", async () => {
+  serveMember(planRequest({ status: "approved", awaiting_start: true }));
+  server.use(http.get(`${API}/devices`, () => HttpResponse.json({ detail: "Down" }, { status: 500 })));
+  renderApp("/console/meshes");
+
+  const notice = await screen.findByText(/Your request for the Medium plan was approved/);
+  expect(notice.textContent).not.toContain("blocked");
+});
+
+test("the dialog to start a plan closes once another request replaces the one it shows", async () => {
+  const approved = planRequest({ status: "approved", awaiting_start: true });
+  serveMember(approved);
+  const { client } = renderApp(PLANS_PAGE);
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Start the Medium plan" }));
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+
+  serveMember({ ...approved, id: "50000000-0000-4000-8000-000000000002", plan: "large", plan_name: "Large" });
+  await client.invalidateQueries();
+
+  expect(await screen.findByRole("button", { name: "Start the Large plan", hidden: true })).toBeTruthy();
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+});
+
+test("a plan that did not load says so and is asked for again", async () => {
+  serveMember(null);
+  server.use(http.get(`${API}/owners/me/plan`, () => HttpResponse.json({ detail: "Down" }, { status: 500 })));
+  renderApp(PLANS_PAGE);
+
+  expect(await screen.findByText("Your plan didn't load.")).toBeTruthy();
+  serveMember(null);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
+  expect(await screen.findByRole("heading", { name: "Free plan" })).toBeTruthy();
+});
+
+test.each(["/console/plan", "/console/plan/request"])("the emails' link %s opens the plan section", async (path) => {
+  serveMember(null);
+  const { router } = renderApp(path);
+
+  expect(await screen.findByRole("heading", { name: "Free plan" })).toBeTruthy();
+  expect(router.state.location.href).toBe(PLANS_PAGE);
 });
 
 test("an active plan reminds of the blocked devices until dismissed", async () => {
@@ -166,8 +324,8 @@ test("an active plan reminds of the blocked devices until dismissed", async () =
   expect(screen.queryByText(/Your Medium plan is active/)).toBeNull();
 
   unmount();
-  renderApp("/console/profile");
-  expect(await screen.findByText(/on the Medium plan/)).toBeTruthy();
+  renderApp("/console/profile?tab=plan");
+  expect(await screen.findByRole("heading", { name: "Medium plan" })).toBeTruthy();
   expect(screen.queryByText(/Your Medium plan is active/)).toBeNull();
 });
 
@@ -181,7 +339,7 @@ test("no reminder of blocked devices is shown when the plan has no room for them
     }),
   );
   serveBlockedDevices(3);
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=plan");
 
   expect(await screen.findByText("5 of 5")).toBeTruthy();
   expect(screen.queryByText(/plan is active/)).toBeNull();
@@ -189,10 +347,10 @@ test("no reminder of blocked devices is shown when the plan has no room for them
 
 test("a pending request waits on a superuser, with nothing to start", async () => {
   serveMember(planRequest());
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=plan");
 
   expect(await screen.findByText(/A superuser will review it/)).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^Start/ })).toBeNull();
 });
 
 test("an owner whose plan ended is told so, why they are over the limit, and what will be deleted", async () => {
@@ -209,16 +367,20 @@ test("an owner whose plan ended is told so, why they are over the limit, and wha
       readings_deletion: { delete_after: "2027-01-10T09:00:00Z", data_until: "2026-07-14T09:00:00Z" },
     }),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=plan");
 
-  expect(await screen.findByText(/on the Free plan\. Your Medium plan ended on December 11, 2026\./)).toBeTruthy();
-  expect(await screen.findByText("Ended")).toBeTruthy();
-  expect(screen.getByText("3, over the limit of 1")).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Free plan" })).toBeTruthy();
+  expect(screen.getByText("Your Medium plan ended on December 11, 2026.")).toBeTruthy();
+  // The request behind the ended plan has nothing to add.
+  expect(screen.queryByText(/^Your request for/)).toBeNull();
+  expect(screen.getByText("3 of 1")).toBeTruthy();
+  expect(screen.getAllByText(/over the limit$/).map((mark) => mark.textContent)).toEqual(["2 over the limit"]);
   expect(screen.getByText("2 of 5")).toBeTruthy();
   expect(screen.getByText(/What you have keeps working/)).toBeTruthy();
-  expect(screen.getByText(/from before July 14, 2026 will be deleted on January 10, 2027/)).toBeTruthy();
+  expect(screen.getByText("Readings are deleted on Jan 10, 2027")).toBeTruthy();
+  expect(screen.getByText(/from before July 14, 2026/)).toBeTruthy();
   // They can ask for a plan again.
-  expect(screen.getByRole("button", { name: "Request plan" })).toBeTruthy();
+  expect(await screen.findByRole("button", { name: "Request Medium" })).toBeTruthy();
 });
 
 /** A superuser on the plan requests, with the decisions they send. */
@@ -256,6 +418,14 @@ test("a superuser approves a request for other months", async () => {
   await expect.poll(() => decisions).toEqual([{ decision: "approve", note: "", months: 3 }]);
 });
 
+test("the emails' link to a plan request opens the list", async () => {
+  serveSuperuser(planRequest());
+  const { router } = renderApp(`/console/plan-requests/${REQUEST_ID}`);
+
+  expect(await screen.findByText("Three sites in town")).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/console/plan-requests");
+});
+
 test("a superuser withdraws an approval only while its plan has not started", async () => {
   const decisions = serveSuperuser(
     planRequest({ status: "approved", awaiting_start: true }),
@@ -287,39 +457,27 @@ test("the end of a plan counts whole months, kept within a short month", () => {
   expect(planEndFrom(new Date(2026, 5, 10, 9), 6)).toEqual(new Date(2026, 11, 10, 9));
 });
 
-const PAID = ownerPlan({
-  plan: MEDIUM,
-  granted: true,
-  limits: { meshes: 3, active_devices: 50, sources: 0, sinks: 2 },
-  usage: { meshes: 1, active_devices: 2, sources: 0, sinks: 0 },
-});
-
-test.each([
-  { state: "on Free", plan: ownerPlan(), request: null, label: "Free plan", upgrade: true },
-  { state: "waiting for an answer", plan: ownerPlan(), request: planRequest(), label: "Free plan", upgrade: false },
-  { state: "with room left", plan: PAID, request: null, label: "Medium plan", upgrade: false },
-  {
-    state: "with a limit used up",
-    plan: { ...PAID, usage: { ...PAID.usage, meshes: 3 } },
-    request: null,
-    label: "Medium plan",
-    upgrade: true,
-  },
-])("the header names the plan and offers a higher one: $state", async ({ plan, request, label, upgrade }) => {
-  serveMember(request, plan);
+test("the user menu leads to the profile and to its plans, where another is requested", async () => {
+  serveMember(null);
   renderApp("/console/profile");
+  const user = userEvent.setup();
 
   const header = within(await screen.findByRole("banner"));
-  await header.findByText(label);
-  // The profile's panel has the request by then, so the header does too.
-  await screen.findByText(request ? /^Your request for Medium/ : "Request plan");
-  expect(header.queryByRole("link", { name: "Upgrade" }) !== null).toBe(upgrade);
+  await header.findByText("Free plan");
+  await user.click(header.getByRole("button", { name: "Profile" }));
+  expect((await screen.findByRole("menuitem", { name: "Profile" })).getAttribute("href")).toBe("/console/profile");
+  expect(screen.getByRole("menuitem", { name: "Sign out" })).toBeTruthy();
+  await user.click(screen.getByRole("menuitem", { name: "Plan" }));
+
+  await user.click(await screen.findByRole("button", { name: "Request Medium" }));
+  expect(await screen.findByRole("dialog", { name: "Request the Medium plan" })).toBeTruthy();
 });
 
-test("the header says nothing of plans where accounts have no limits", async () => {
+test("where accounts have no limits the console says nothing of plans, and their address opens Account", async () => {
   serveMember(null, ownerPlan({ limits_enabled: false }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=plan");
 
-  await screen.findByRole("heading", { level: 1 });
+  expect(await screen.findByRole("heading", { level: 2, name: "Account" })).toBeTruthy();
   expect(screen.queryByText("Free plan")).toBeNull();
+  expect(screen.queryByRole("link", { name: "Plan" })).toBeNull();
 });

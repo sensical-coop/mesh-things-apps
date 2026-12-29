@@ -1,36 +1,32 @@
+import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { StateLabel } from "@/components/state-label";
 import { routes } from "@/router";
-import { canAskForPlan, needsHigherPlan } from "../model";
-import { useMyPlanQuery, useMyPlanRequestQuery } from "../queries";
+import { useMyPlanQuery } from "../queries";
 
-/** The console header's plan, with the way to a higher one while it would help and none has been asked for. */
+/** The console header's plan, which leads to every plan and the request for another. */
 export function HeaderPlan(): ReactElement | null {
   const { formatMessage } = useIntl();
   const plan = useMyPlanQuery().data;
-  const request = useMyPlanRequestQuery();
 
   if (!plan?.limits_enabled) {
     return null;
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
-      <span className="flex max-w-40 max-md:hidden">
-        <StateLabel>
-          {formatMessage(
-            { id: "feature.plan.header.current", defaultMessage: "{plan} plan" },
-            { plan: plan.plan.name },
-          )}
-        </StateLabel>
-      </span>
-      {request.isSuccess && canAskForPlan(request.data) && needsHigherPlan(plan) ? (
-        <RouterButtonLink to={routes.profile} hash="plan" variant="secondary" size="2xs">
-          {formatMessage({ id: "feature.plan.header.upgrade", defaultMessage: "Upgrade" })}
-        </RouterButtonLink>
-      ) : null}
-    </div>
+    <Link
+      to={routes.profile}
+      search={{ tab: "plan" }}
+      aria-label={formatMessage(
+        { id: "feature.plan.header.open", defaultMessage: "{plan} plan. See plans" },
+        { plan: plan.plan.name },
+      )}
+      className="flex h-10 max-w-40 shrink-0 items-center rounded-full px-2 outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset"
+    >
+      <StateLabel>
+        {formatMessage({ id: "feature.plan.header.current", defaultMessage: "{plan} plan" }, { plan: plan.plan.name })}
+      </StateLabel>
+    </Link>
   );
 }

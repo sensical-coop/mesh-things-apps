@@ -33,7 +33,7 @@ const dialogSubmit = () => screen.getAllByRole("button", { name: "Change passwor
 test("changing the password sends the current and new one and closes the dialog", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -47,7 +47,7 @@ test("changing the password sends the current and new one and closes the dialog"
 test("a new password equal to the current one is refused before any request", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -61,7 +61,7 @@ test("a new password equal to the current one is refused before any request", as
 test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -75,7 +75,7 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
 test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -93,7 +93,7 @@ test("a wrong current password shows the API's message on its field and the dial
       HttpResponse.json({ current_password: ["Current password is incorrect."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -112,7 +112,7 @@ test("a too-weak new password shows the API's reason on the new-password field",
       HttpResponse.json({ new_password: ["This password is too common."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -120,6 +120,23 @@ test("a too-weak new password shows the API's reason on the new-password field",
   await user.click(dialogSubmit());
 
   expect(await screen.findByText("This password is too common.")).toBeTruthy();
+});
+
+test("the rail opens each section and Back returns to the last one", async () => {
+  signedInOperator();
+  const { router } = renderApp("/console/profile?tab=nonsense");
+  const user = userEvent.setup();
+  const rail = within(await screen.findByRole("navigation", { name: "Profile sections" }));
+  const current = () => rail.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
+
+  expect(current().map((link) => link.textContent)).toEqual(["Account"]);
+  await user.click(rail.getByRole("link", { name: "Access" }));
+  expect(await screen.findByRole("button", { name: "Change password" })).toBeTruthy();
+  await user.click(rail.getByRole("link", { name: "Notifications" }));
+  expect(await screen.findByRole("button", { name: "Save notifications" })).toBeTruthy();
+
+  router.history.back();
+  await expect.poll(() => current().map((link) => link.textContent)).toEqual(["Access"]);
 });
 
 test("generating a new API key shows the key the API returned", async () => {
@@ -132,7 +149,7 @@ test("generating a new API key shows the key the API returned", async () => {
       return HttpResponse.json(rotated);
     }),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("button", { name: "Generate new key" }));
@@ -147,7 +164,7 @@ test("generating a new API key shows the key the API returned", async () => {
 test("a failed rotation says the current key still works", async () => {
   signedInOperator();
   server.use(http.post(`${API}/owners/me/rotate-key`, () => HttpResponse.json({}, { status: 500 })));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("button", { name: "Generate new key" }));
@@ -253,7 +270,7 @@ test.each([
 ])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
 
   const heading = await screen.findByRole("heading", { level: 1, name: owner.name });
   expect(within(heading.parentElement!).getByText(role)).toBeTruthy();
@@ -271,7 +288,7 @@ test.each([
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
   const sent = record("put", "/owners/me", () => HttpResponse.json(owner));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=notifications");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("checkbox", { name: "Send status alerts" }));

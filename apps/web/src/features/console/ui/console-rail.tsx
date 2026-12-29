@@ -6,7 +6,6 @@ import { routes } from "@/router";
 import { useConsoleNav } from "../use-console-nav";
 import { ConsoleNav } from "./console-nav";
 import { ConsolePrefs } from "./console-prefs";
-import { ConsoleProfileMenu } from "./console-profile-menu";
 import { SidebarLabel } from "./sidebar-label";
 
 export type ConsoleRailProps = {
@@ -48,7 +47,6 @@ export function ConsoleRail({ collapsed, onNavigate, className }: ConsoleRailPro
 
       <div className="flex shrink-0 flex-col gap-3 group-data-[collapsed=true]/sidebar:items-center">
         <ConsolePrefs onNavigate={onNavigate} />
-        <ConsoleProfileMenu onNavigate={onNavigate} />
       </div>
     </aside>
   );

@@ -1,4 +1,4 @@
-import type { OwnerPlan, PlanRequest } from "@mtt/contracts";
+import type { OwnerPlan, Plan, PlanRequest } from "@mtt/contracts";
 import { planRequestCreateMonthsMax, planRequestCreateMonthsMin } from "@mtt/contracts";
 import { OperatorRequestFilter, OperatorRequestStatus } from "@mtt/domain/operator-request/status";
 
@@ -7,21 +7,35 @@ export const PLAN_MONTHS_MAX = planRequestCreateMonthsMax;
 
 export const PLAN_LIMITS = ["meshes", "active_devices", "sources", "sinks"] as const;
 
+export type PlanLimit = (typeof PLAN_LIMITS)[number];
+
+/** The plan an account is on without a grant, and returns to when one ends. */
+const FREE = "free";
+
+/** The plan whose limits are settled with each account, so none of them reads as unlimited. */
+export const CUSTOM = "custom";
+
+export type PlanLimits = Pick<Plan, `max_${PlanLimit}`>;
+
 /** Whether the account holds more of something than its plan includes, as it can after a plan ends. */
-export function isOverLimit(plan: Pick<OwnerPlan, "limits" | "usage">, kind: (typeof PLAN_LIMITS)[number]): boolean {
+export function isOverLimit(plan: Pick<OwnerPlan, "limits" | "usage">, kind: PlanLimit): boolean {
   const limit = plan.limits[kind];
   return limit !== null && plan.usage[kind] > limit;
 }
 
-/** Whether a higher plan would help: the account is on Free, or has used up something its plan includes. */
-export function needsHigherPlan(plan: Pick<OwnerPlan, "granted" | "limits" | "usage">): boolean {
-  return (
-    !plan.granted ||
-    PLAN_LIMITS.some((kind) => {
-      const limit = plan.limits[kind];
-      return limit !== null && plan.usage[kind] > 0 && plan.usage[kind] >= limit;
-    })
-  );
+/** Whether a plan from the catalog allows less of something than the account already uses. */
+export function fallsShort(plan: PlanLimits, usage: OwnerPlan["usage"], kind: PlanLimit): boolean {
+  const limit = plan[`max_${kind}`];
+  return limit != null && usage[kind] > limit;
+}
+
+/** When something was last refused for a limit that is still full; `undefined` when nothing was. */
+export function lastRefusedAt(
+  { limits, usage, limit_hits }: Pick<OwnerPlan, "limits" | "usage" | "limit_hits">,
+  kind: PlanLimit,
+): string | undefined {
+  const limit = limits[kind];
+  return limit !== null && usage[kind] >= limit ? limit_hits.find((hit) => hit.kind === kind)?.last_at : undefined;
 }
 
 /** Whether the plan leaves room to allow another device. */
@@ -62,14 +76,42 @@ export function canAskForPlan(request: PlanRequest | null | undefined): boolean 
 }
 
 /**
- * The plans an owner can ask for: any listed one, except the plan they are on, which they can only
- * ask for again to renew it while it has an end.
+ * The plans an owner can ask for: any listed one, except the plan they are on without an end. A plan
+ * with an end can be renewed, and returns to Free by itself, so Free is not offered then.
  */
 export function requestablePlans<T extends { code: string }>(
   plans: ReadonlyArray<T>,
   current: Pick<OwnerPlan, "plan" | "ends_at"> | undefined,
 ): Array<T> {
-  return plans.filter((plan) => plan.code !== current?.plan.code || current.ends_at !== null);
+  const ends = current?.ends_at != null;
+  return plans.filter((plan) => (ends ? plan.code !== FREE : plan.code !== current?.plan.code));
+}
+
+/** Whether the account goes back to this plan when the one it is on ends. */
+export function isReturnPlan(plan: { code: string }, current: Pick<OwnerPlan, "ends_at">): boolean {
+  return plan.code === FREE && current.ends_at !== null;
+}
+
+/**
+ * The plan to suggest: the smallest that holds what the account uses, from the next one up, or from
+ * its own when it can be renewed and nothing was refused on it. Never a lower one.
+ */
+export function suggestedPlan<T extends PlanLimits & { code: string }>(
+  plans: ReadonlyArray<T>,
+  current: Pick<OwnerPlan, "plan" | "ends_at" | "limits" | "usage" | "limit_hits">,
+): T | undefined {
+  const at = plans.findIndex((plan) => plan.code === current.plan.code);
+  if (at === -1) {
+    return undefined;
+  }
+  const own = current.ends_at === null ? undefined : plans[at];
+  const refused = PLAN_LIMITS.some((kind) => lastRefusedAt(current, kind) !== undefined);
+  const candidates = plans.slice(own && !refused ? at : at + 1);
+  return (
+    candidates.find((plan) => !PLAN_LIMITS.some((kind) => fallsShort(plan, current.usage, kind))) ??
+    candidates.at(-1) ??
+    own
+  );
 }
 
 /** The day a plan started at `start` ends, as the API counts it: whole calendar months, kept within a short month. */

@@ -1,4 +1,5 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
+import { useLocation } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -31,13 +32,19 @@ export function PlanBanner(): ReactElement | null {
   const [dismissed, setDismissed] = useState(readDismissed);
   const plan = useMyPlanQuery().data;
   const request = useMyPlanRequestQuery().data;
+  const onPlan = useLocation({
+    select: ({ pathname, search }) => pathname === routes.profile && "tab" in search && search.tab === "plan",
+  });
   const approved = request && planRequestStage(request) === PlanRequestStage.ReadyToStart ? request : null;
   const active = !approved && plan?.granted && hasDeviceRoom(plan) ? plan : null;
   const notice = approved?.id ?? active?.granted_at;
-  const shown = notice != null && notice !== dismissed;
-  const blocked = useDevicesPageQuery({ is_allowed: false, limit: 1 }, shown).data?.count;
+  // The plan section has the approved request and its start button already.
+  const shown = notice != null && notice !== dismissed && !(approved && onPlan);
+  const devices = useDevicesPageQuery({ is_allowed: false, limit: 1 }, shown);
+  const blocked = devices.data?.count ?? 0;
 
-  if (!shown || blocked === undefined || (active && blocked === 0)) {
+  // An approval is announced even when the devices did not load.
+  if (!shown || devices.isPending || (active && blocked === 0)) {
     return null;
   }
 
@@ -76,7 +83,7 @@ export function PlanBanner(): ReactElement | null {
           {formatMessage({ id: "feature.plan.banner.dismiss", defaultMessage: "Dismiss" })}
         </Button>
         {approved ? (
-          <RouterButtonLink to={routes.profile} size="xs">
+          <RouterButtonLink to={routes.profile} search={{ tab: "plan" }} size="xs">
             {formatMessage({ id: "feature.plan.banner.openProfile", defaultMessage: "Open profile" })}
           </RouterButtonLink>
         ) : (

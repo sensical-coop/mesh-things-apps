@@ -1,6 +1,6 @@
 import { cx } from "@mtt/ui/utils";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@mtt/ui/vendor/shadcn/dialog";
-import type { ReactElement, ReactNode } from "react";
+import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { useDialogPresence } from "@/hooks/use-dialog-presence";
 
 type ModalSize = "default" | "wide" | "large";
@@ -11,6 +11,7 @@ export function Modal({
   description,
   onClose,
   size = "default",
+  finalFocus,
   children,
 }: {
   title: string;
@@ -18,6 +19,8 @@ export function Modal({
   onClose: () => void;
   /** `wide` for editors that lay fields side by side; `large` for long reference content. */
   size?: ModalSize;
+  /** Where the focus goes on closing, when what opened the dialog is gone by then. */
+  finalFocus?: ComponentProps<typeof DialogContent>["finalFocus"];
   children: ReactNode;
 }): ReactElement {
   const { open, onExited } = useDialogPresence();
@@ -37,6 +40,7 @@ export function Modal({
     >
       <DialogContent
         showCloseButton={false}
+        finalFocus={finalFocus}
         // The title and `dialogActionsClass` stay in place while the rest scrolls; focused fields stop clear of them.
         className={cx(
           "scroll-pt-16 scroll-pb-32 gap-0 p-0 sm:scroll-pb-20",
