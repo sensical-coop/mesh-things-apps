@@ -33,6 +33,8 @@ Up to three Meshtastic administration keys (`admin_keys_b64`) can be stored on a
 
 When `is_allowed = false` is set, the decoder discards the device's packets. The device remains in the registry and can be allowed again. Public readers cannot view rejected devices.
 
+On an instance that enforces [plans](/accounts#plans), a new node is registered as rejected when the owner's plan has no room for another active device. Allowing it returns 403 until there is room.
+
 ## Identity and location
 
 NodeInfo packets update `name`, `short_name`, `hardware_type`, and `role` until `nodeinfo_overridden` is set. Position packets update latitude and longitude until `location_overridden` is set. Once a flag is set, later packets no longer overwrite the values entered manually.
@@ -76,6 +78,8 @@ Without `limit`, the response is the whole list, and so it is when `limit` is no
 `name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. Devices without a value for the sort key come last in either direction. `archive_enabled` only matches devices on your own meshes, unless you are a superuser, because whether another owner's device is archived is not shown. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
 
 `GET /meshes/{id}/devices` is not paged: it returns every device of the mesh that you can see, for maps, and takes the three `telemetry_variant` filters.
+
+`GET /owners/me/devices?owned=true` returns the devices on every mesh you own, in one request. Without `owned`, it adds those on public meshes, or every device for a superuser.
 
 ## Archive
 

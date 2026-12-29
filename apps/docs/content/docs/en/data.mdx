@@ -21,9 +21,9 @@ flowchart LR
 
 ## PostgreSQL
 
-PostgreSQL holds the registry: accounts, meshes, devices, the telemetry catalogue, blueprints, sources, and sinks. It also records accepted terms and scheduled data deletions.
+PostgreSQL holds the registry: accounts, meshes, devices, the telemetry catalogue, blueprints, sources, and sinks. It also records accepted terms, [plans](/accounts#plans) and their requests, and scheduled data deletions.
 
-An owner has any number of meshes and blueprints. A mesh has any number of devices. A device has any number of measurement channels and postprocessings. A public blueprint can be assigned by an owner who does not own it, but only its owner can edit it.
+An owner has any number of meshes and blueprints, within the limits of their plan. A mesh has any number of devices. A device has any number of measurement channels and postprocessings. A public blueprint can be assigned by an owner who does not own it, but only its owner can edit it.
 
 Each measurement type in the catalogue has a quantity kind: `physical_property`, `concentration`, `count`, `ratio`, or `other`. An optional `vocabulary_uri` refers to a QUDT or EIONET concept.
 
@@ -41,6 +41,8 @@ A channel is named `measurement.field`. `payload_kind` always has the form `name
 | `computed`  | `alarms`                                         | Detectors          | `message`, `severity` and an optional `value`                     |
 
 Telemetry points carry the tags `mesh_id` and `node_id`, and optionally `channel_id` and `gateway_id`. Every point also carries `packet_id` and `timestamp_quality` (`rx_time` or `payload`). Alarm points are tagged with `detector`, `mesh_id`, `node_id`, an optional `channel`, `source` (`stream` or `batch`), and `rule_id`, the alarm that raised them, which older points do not have.
+
+A reading is dated by its device's clock. When that time is more than ten minutes ahead of its arrival, the time the gateway heard it is used instead, or the time it arrived.
 
 Text messages and routing packets are not stored.
 

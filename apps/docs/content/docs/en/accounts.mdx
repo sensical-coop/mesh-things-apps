@@ -1,6 +1,6 @@
 ---
 title: Accounts
-description: Registration, authentication, roles, API keys, and the terms that apply to an account.
+description: Registration, authentication, roles, plans, API keys, and the terms that apply to an account.
 ---
 
 An account is an **owner**. The email address is the username. `is_active` indicates that the email address has been verified.
@@ -54,6 +54,50 @@ A password reset uses a token sent in the request body: `POST /owners/request-pa
 | Superuser | Assigned by the instance administrator | Access to every mesh and every key                            |
 
 The operator role is requested from **Profile** with **Request operator role**. Each owner may have one pending request at a time. A rejected request may be submitted again. Once a request is approved, the owner's `role` becomes `operator`.
+
+## Plans
+
+Each account is on a plan, which limits what it can hold. An account without one granted is on Free. `GET /plans` lists the plans of the instance, which start as follows:
+
+| Plan   | Meshes    | Active devices | Sources   | Sinks     | Readings kept   |
+| ------ | --------- | -------------- | --------- | --------- | --------------- |
+| Free   | 1         | 5              | 0         | 0         | 180 days        |
+| Medium | 3         | 50             | 1         | 2         | As in the terms |
+| Large  | 10        | 250            | 1         | 2         | As in the terms |
+| Custom | Unlimited | Unlimited      | Unlimited | Unlimited | As in the terms |
+
+An active device is an allowed one that was heard, or registered, in the last 30 days, so a node that stops transmitting frees its place without being deleted. A superuser can agree other limits for a single account. Superusers are never limited.
+
+Sources and sinks also need the operator role. A plan does not grant it.
+
+<Callout type="info" title="Instances without limits">
+  Each instance decides whether to enforce plans. Where it does not, `limits_enabled` is false in `GET /owners/me/plan`,
+  nothing is limited, and the console does not show plans.
+</Callout>
+
+### At a limit
+
+Creating one more mesh, device, source or sink returns 403 with `"code": "plan_limit"`, together with the limit reached (`limit`), its value (`max`) and the plan (`plan`). A new node heard on the air is registered as rejected, and you can allow it once there is room. Nothing the account already holds is removed, and it all keeps working.
+
+The first time an account reaches each limit of its plan, its owner is emailed about the higher plans.
+
+### Requesting a plan
+
+1. Request a plan from **Profile**, for 1 to 36 months, and say what you need it for. Only one request can be open at a time, and an account can send three a day.
+2. A superuser approves or rejects it, and you are emailed the decision. They can approve a different number of months. If the plan has a price, billing is arranged with the cooperative.
+3. Start the plan from **Profile** when you are ready. The months count from then, and a plan that has started cannot be paused.
+
+A plan does not allow the nodes that were rejected before it started. Allow the ones you want from the device list.
+
+You are emailed 14 days before a plan ends. The account then returns to Free, unless you request the same plan again and start it. Starting a plan replaces the current one, and any time left on it is lost.
+
+### Readings a plan keeps
+
+Readings older than the plan keeps are deleted every day, from the charts and from the archive. When an account moves to a plan that keeps less, the readings that no longer fit are scheduled for deletion after a grace period of 30 days, and the owner is emailed the date. Starting a plan that keeps every reading before that date cancels the deletion.
+
+### Managing plans
+
+Superusers review the requests in **Plan requests** (`/console/plan-requests`). Through the API they can also grant or revoke a plan (`PUT` and `DELETE /owners/{id}/plan`), change the limits of a plan (`PATCH /plans/{code}`), and list the accounts that have reached a limit (`GET /plan-limit-hits`).
 
 ## Visibility
 
