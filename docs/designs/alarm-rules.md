@@ -258,7 +258,7 @@ Email changes:
 - Held alarms, reminders and the 24-hour limit on absence emails are tracked per rule.
 - A `critical` alarm that starts a condition is emailed at once, once per rule and window. Later ones in that window wait for the summary. Repeats follow today's reminder rules.
 - If an email that should go at once fails, the summary is retried after a minute instead of at the end of the window.
-- The hourly limit of alarm emails per recipient (20) includes critical ones. Over it, they arrive in the summary when the hour ends.
+- Each recipient gets at most 20 alarm emails in any 24 hours, critical ones included, and only critical ones after 15. Over the limit, alarms wait for the summary.
 
 ### Web
 
@@ -365,7 +365,7 @@ The old columns stay in the database, unused, for one release. This lets the con
 | The quality worker has its own image, which the staging script does not update. An old worker raises no completeness alarms | A release step rebuilds it on installations that run the `quality` or `full` profile                                                                                  |
 | The previous version has to come back                                                                                       | It runs on the new database, with the settings from before the release, and its Redis keys do not collide with the new ones. The full procedure is under _Going back_ |
 | A superuser deletes a catalogue channel whose rules are active                                                              | The stream keeps its record until the channel is seen again. The email consumer finds no rule and sends nothing                                                       |
-| Someone who can send readings into a mesh triggers many critical alarms                                                     | One email per rule and window, 10 rules per channel, 20 emails per hour and recipient                                                                                 |
+| Someone who can send readings into a mesh triggers many critical alarms                                                     | One email per rule and window, 10 rules per channel, 20 emails per day and recipient                                                                                  |
 
 ### One-time effects of the upgrade
 
