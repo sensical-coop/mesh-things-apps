@@ -85,7 +85,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
       description={formatMessage({
         id: "feature.postprocessing.backfill.description",
         defaultMessage:
-          "Recomputes outputs for stored readings, using each period's calibration, if any. Replaces derived outputs, up to 90 days per request. Backfilled values do not raise alarms.",
+          "Recalculates and replaces stored outputs with each period's calibration. Up to 90 days per request, without raising alarms.",
       })}
       onClose={onClose}
     >

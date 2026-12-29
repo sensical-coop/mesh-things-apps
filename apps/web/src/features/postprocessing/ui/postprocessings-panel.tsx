@@ -57,8 +57,7 @@ export function PostprocessingsPanel({
         title={formatMessage({ id: "feature.postprocessing.panel.title", defaultMessage: "Postprocessing" })}
         description={formatMessage({
           id: "feature.postprocessing.panel.description",
-          defaultMessage:
-            "Blueprints that derive new channels from this device's readings. Raw readings remain unchanged.",
+          defaultMessage: "New channels computed from this device's readings.",
         })}
         action={
           canEdit ? (
@@ -87,8 +86,7 @@ export function PostprocessingsPanel({
           <StatusCopy>
             {formatMessage({
               id: "feature.postprocessing.panel.empty",
-              defaultMessage:
-                "No blueprint attached. Attach a blueprint to derive channels such as a dew point or a calibrated concentration.",
+              defaultMessage: "No blueprint attached. Attach one to compute channels such as a dew point.",
             })}
           </StatusCopy>
         ) : null}

@@ -31,8 +31,7 @@ export function RotateSinkCredentialsDialog({
       description={formatMessage(
         {
           id: "feature.sink.rotate.description",
-          defaultMessage:
-            "The current password of {sink} stops working and its consumers are disconnected until they use the new one.",
+          defaultMessage: "The consumers of {sink} are disconnected until they use the new password.",
         },
         { sink: sinkTitle(sink) },
       )}

@@ -1,6 +1,8 @@
 import { formatUnit } from "@mtt/domain/measurement/unit";
 import { useMemo } from "react";
 import { useIntl } from "react-intl";
+import { ruleLimits } from "@/features/alarm/model";
+import { useDeviceAlarmRulesQuery } from "@/features/alarm/queries";
 import { useDeviceMeasurementsQuery, useDeviceTelemetryVariantsQuery } from "@/features/device/queries";
 import { useLatestReadingsQuery, useReadingsCatalogQuery } from "@/features/readings/queries";
 import { useFormatters } from "@/hooks/use-formatters";
@@ -25,6 +27,7 @@ export function useDeviceChannels(deviceUuid: string): DeviceChannels {
   const measurementName = useMeasurementName();
   const catalog = useReadingsCatalogQuery();
   const seen = useDeviceMeasurementsQuery(deviceUuid);
+  const rules = useDeviceAlarmRulesQuery(deviceUuid);
   const variants = useDeviceTelemetryVariantsQuery(deviceUuid);
   const latest = useLatestReadingsQuery(deviceUuid);
   const names = useMemo(() => new Map((catalog.data ?? []).map((type) => [type.channel, type])), [catalog.data]);
@@ -48,7 +51,7 @@ export function useDeviceChannels(deviceUuid: string): DeviceChannels {
           : formatValue(null),
       unit,
       icon: channelIcon(channel),
-      limits: { min: row?.valid_min ?? null, max: row?.valid_max ?? null },
+      limits: ruleLimits(rules.data ?? [], channel),
       computed: isDerivedMeasurement({ channel }),
       payloadKind: type?.payload_kind,
       reading,

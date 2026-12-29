@@ -64,6 +64,15 @@ export function canDecideOperatorRequests(actor: Principal | undefined): boolean
   return actor?.isActive === true && actor.role === "superuser";
 }
 
+/** Superusers are never held to a plan, so only the other roles ask for one. */
+export function canRequestPlan(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && actor.role !== "superuser";
+}
+
+export function canDecidePlanRequests(actor: Principal | undefined): boolean {
+  return actor?.isActive === true && actor.role === "superuser";
+}
+
 export function canSeeDataDeletions(actor: Principal | undefined): boolean {
   return actor?.isActive === true && actor.role === "superuser";
 }

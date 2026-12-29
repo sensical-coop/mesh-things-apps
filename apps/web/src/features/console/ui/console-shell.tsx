@@ -11,6 +11,7 @@ import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
 import { useSession } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
+import { PlanBanner } from "@/features/plan/ui/plan-banner";
 import { Footer } from "@/footer";
 import { readApiError } from "@/lib/api-errors";
 import { routes } from "@/router";
@@ -45,8 +46,7 @@ export function ConsoleShell(): ReactElement {
           title={formatMessage({ id: "console.unreachable.title", defaultMessage: "The console couldn't load" })}
           description={formatMessage({
             id: "console.unreachable.description",
-            defaultMessage:
-              "Check your connection and try again. If it still fails, wait a few minutes: the server may be restarting.",
+            defaultMessage: "Check your connection and try again. The server may be restarting.",
           })}
         >
           <Button size="xs" variant="primary" leadingIcon={RiRefreshLine} onClick={() => void me.refetch()}>
@@ -117,6 +117,7 @@ export function ConsoleShell(): ReactElement {
               ) : (
                 <BreadcrumbLabelContext value={setRecord}>
                   <TermsBanner />
+                  <PlanBanner />
                   <Outlet />
                 </BreadcrumbLabelContext>
               )}

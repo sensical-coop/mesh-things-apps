@@ -160,8 +160,7 @@ export function SinksPage(): ReactElement {
           unavailable
             ? formatMessage({
                 id: "page.sinks.list.panel.unavailable",
-                defaultMessage:
-                  "This instance doesn't offer sinks. It has no broker for third parties to subscribe to.",
+                defaultMessage: "This instance has no broker for sinks.",
               })
             : formatMessage({
                 id: "page.sinks.list.panel.description",

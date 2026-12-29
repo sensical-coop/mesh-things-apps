@@ -99,7 +99,7 @@ export function CreateMeshDialog({ start, onClose }: CreateMeshDialogProps): Rea
                   defaultValue: sourceSelectValue(start.sourceId),
                   hint: formatMessage({
                     id: "page.meshes.list.createDialog.sourceHint",
-                    defaultMessage: "Leave on the default broker unless this mesh is bridged from another broker.",
+                    defaultMessage: "Keep the default broker unless the mesh comes from another one.",
                   }),
                 }
               : null

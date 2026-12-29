@@ -91,6 +91,8 @@ const alarm = (overrides: Partial<Alarm> = {}): Alarm => ({
   device_uuid: null,
   channel: "environment.temperature",
   detector: "range",
+  severity: "warning",
+  rule_id: uuidOf(7, 1),
   value: 61.5,
   message: "Out of range",
   source: "stream",
@@ -159,11 +161,11 @@ test("new alarms ring one bell and are counted in the rail until the page is ope
   await act(() => client.refetchQueries());
   expect(heard()).toEqual([]);
 
-  // One raised late carries a time before the alarms already seen.
-  rows[GARDEN.id] = [alarm(), alarm({ time: "2026-05-30T09:00:00Z", node_id: 102 })];
+  // One raised late carries a time before the alarms already seen, and two rules of a channel can go off at once.
+  rows[GARDEN.id] = [alarm(), alarm({ rule_id: uuidOf(7, 2) }), alarm({ time: "2026-05-30T09:00:00Z", node_id: 102 })];
   rows[ATTIC.id] = [alarm({ time: "2026-05-30T11:00:00Z" }), alarm(), ABSENCE];
   await act(() => client.refetchQueries());
-  await link(/^Alarms\s*3 new$/);
+  await link(/^Alarms\s*4 new$/);
   expect(heard().filter((name) => name === "bell")).toEqual(["bell"]);
 
   clock += 60;
@@ -172,7 +174,8 @@ test("new alarms ring one bell and are counted in the rail until the page is ope
 
   server.use(
     http.get(`${API}/meshes/:id/devices`, () => HttpResponse.json([])),
-    http.get(`${API}/meshes/:id/detectors`, () => HttpResponse.json([])),
+    http.get(`${API}/meshes/:id/alarm-rules`, () => HttpResponse.json([])),
+    http.get(`${API}/measurements`, () => HttpResponse.json([])),
     http.get(`${API}/readings/meshes/:id/alarms/daily`, () =>
       HttpResponse.json({
         mesh_id: GARDEN.id,

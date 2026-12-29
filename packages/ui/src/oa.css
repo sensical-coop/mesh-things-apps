@@ -71,6 +71,35 @@
   --shadow-resting: 0 1px 2px rgb(0 0 0 / 6%);
   --shadow-floating: 0 1px 2px rgb(0 0 0 / 8%), 0 8px 24px rgb(0 0 0 / 8%);
 
+  /* A critically damped spring: starts at rest, never overshoots. dialog-motion.ts reads it. */
+  --oa-spring: linear(
+    0,
+    0.015 2%,
+    0.0532 4%,
+    0.1064 6%,
+    0.1684 8%,
+    0.2348 10%,
+    0.3024 12%,
+    0.3689 14%,
+    0.4328 16%,
+    0.493 18%,
+    0.549 20%,
+    0.6474 24%,
+    0.7279 28%,
+    0.7923 32%,
+    0.8429 36%,
+    0.882 40%,
+    0.9119 44%,
+    0.9346 48%,
+    0.9516 52%,
+    0.9739 60%,
+    0.9861 68%,
+    0.9927 76%,
+    0.9962 84%,
+    0.998 92%,
+    1
+  );
+
   /* Only darker than the logo's coral, so the white label never loses contrast. */
   --gradient-button-primary-default: linear-gradient(180deg, var(--oa-primary) 0%, var(--oa-primary) 100%);
   --gradient-button-primary-hover: linear-gradient(180deg, var(--oa-primary-hover) 0%, var(--oa-primary-hover) 100%);
@@ -139,6 +168,7 @@
   /* Solid status fills, in both themes: the status text colours are too dark to fill with in light. */
   --color-status-lime-fill: var(--color-lime-500);
   --color-status-orange-fill: var(--color-orange-400);
+  --color-status-rose-fill: var(--color-rose-500);
 
   /* Table header band: hairlines below and between columns, as inset shadows so they never detach. */
   --shadow-table-head: inset 0 -1px 0 var(--color-separator-border), inset -1px 0 0 var(--color-separator-border);
@@ -184,6 +214,37 @@
   transition-property: max-width, opacity, filter;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
   transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+/* Menus, popovers and lists grow from their trigger's edge (`origin-(--transform-origin)`) and leave quicker. */
+@utility oa-popup {
+  transition:
+    opacity 120ms ease-out,
+    scale 200ms var(--oa-spring);
+
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.96;
+  }
+
+  &[data-ending-style] {
+    transition-duration: 140ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: opacity 150ms ease-out;
+
+    &[data-starting-style],
+    &[data-ending-style] {
+      scale: 1;
+    }
+
+    &[data-ending-style] {
+      transition-duration: 100ms;
+    }
+  }
 }
 
 @layer base {
@@ -424,45 +485,11 @@
   background-size: 200% 100%;
   animation:
     oa-skeleton 2s linear infinite,
-    oa-dialog-fade-in 0.2s ease-out 0.15s backwards;
+    oa-fade-in 0.2s ease-out 0.15s backwards;
 }
 
-@keyframes oa-dialog-in {
+@keyframes oa-fade-in {
   from {
-    opacity: 0;
-    scale: 0.96;
-    translate: 0 8px;
-  }
-}
-
-@keyframes oa-dialog-out {
-  to {
-    opacity: 0;
-    scale: 0.96;
-    translate: 0 8px;
-  }
-}
-
-@keyframes oa-dialog-backdrop-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes oa-dialog-backdrop-out {
-  to {
-    opacity: 0;
-  }
-}
-
-@keyframes oa-dialog-fade-in {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes oa-dialog-fade-out {
-  to {
     opacity: 0;
   }
 }
@@ -474,15 +501,6 @@
 
   .oa-skeleton-bar {
     animation-name: none;
-  }
-
-  /* Opacity stays. Scale and translate live only on oa-dialog-in / oa-dialog-out. */
-  [data-slot="dialog-content"][data-open] {
-    animation-name: oa-dialog-fade-in;
-  }
-
-  [data-slot="dialog-content"][data-closed] {
-    animation-name: oa-dialog-fade-out;
   }
 }
 

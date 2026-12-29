@@ -12,7 +12,8 @@ window.scrollTo = () => {};
 Element.prototype.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 HTMLTableRowElement.prototype.getAnimations = () => [];
-HTMLTableRowElement.prototype.animate = () => ({}) as Animation;
+// Not on Element, where Motion looks to decide between this and its own frames.
+HTMLElement.prototype.animate = () => ({ cancel() {} }) as Animation;
 window.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) as never;
 globalThis.ResizeObserver = class {
   observe() {}

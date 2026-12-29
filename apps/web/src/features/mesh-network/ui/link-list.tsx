@@ -1,21 +1,23 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
-import { snrStrength } from "../model";
 import type { LinkPair } from "../model";
 import { useRadioFormat } from "../use-radio-format";
 import { SelectableRow } from "./selectable-row";
+import { SnrMeter } from "./snr-meter";
 
 export function LinkList({
   pairs,
   selected,
   onSelect,
   nodeName,
+  limit,
 }: {
   pairs: Array<LinkPair>;
   selected: string | null;
   onSelect: (key: string) => void;
   nodeName: (node: number) => string;
+  limit: number;
 }): ReactElement {
   const { formatMessage } = useIntl();
   const radio = useRadioFormat();
@@ -32,12 +34,7 @@ export function LinkList({
             </span>
           </span>
           <span className="flex items-center gap-2 text-caption-1-regular text-text-tertiary tabular-nums">
-            <span className="h-1 w-10 shrink-0 overflow-hidden rounded-full bg-separator-border" aria-hidden>
-              <span
-                className="block h-full w-(--fill) rounded-full bg-accent-500"
-                style={{ "--fill": `${Math.round(snrStrength(pair.snr) * 100)}%` }}
-              />
-            </span>
+            <SnrMeter snr={pair.snr} limit={limit} className="h-1 w-10 shrink-0" />
             <span>
               {formatMessage(
                 { id: "page.meshes.detail.network.links.snr", defaultMessage: "SNR {snr} dB" },

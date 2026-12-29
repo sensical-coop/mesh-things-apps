@@ -4,6 +4,7 @@ import type {
   MeshSignalBucket,
   MeshSilence,
   MeshStatsResponse,
+  NodeTrafficResponse,
   Point,
   RfLink,
   Traceroute,
@@ -12,6 +13,7 @@ import { isValidLngLat } from "@mtt/domain/device/Coordinate";
 import { DAY_MS, HOUR_MS } from "@mtt/domain/shared/duration";
 import { deviceTitle, devicePosition } from "@/features/device/model";
 import { parseWindowMs } from "@/lib/time";
+import type { TimeRange } from "@/lib/time";
 
 export const MESH_STATS_RANGES = ["1h", "24h", "7d", "30d"] as const;
 export type MeshStatsRange = (typeof MESH_STATS_RANGES)[number];
@@ -24,8 +26,17 @@ export const RANGE_MS: Record<MeshStatsRange, number> = {
 
 export const CHANNEL_UTILIZATION = "device_metrics.channel_utilization";
 
-/** The rows of the receptions chart: one column per series key, 0 where a kind was not heard. */
-type StackedTraffic = {
+/** The whole range the figures were asked for: a node's hourly ones start it, a mesh's end it as they are generated. */
+export function statsTimeRange(
+  stats: Pick<NodeTrafficResponse, "hourly_start" | "range"> & { generated_at?: string },
+): TimeRange {
+  const spanMs = parseWindowMs(stats.range) ?? 0;
+  const start = stats.generated_at ? Date.parse(stats.generated_at) - spanMs : Date.parse(stats.hourly_start);
+  return [start, start + spanMs];
+}
+
+/** The rows of a stacked traffic chart: one column per series key, 0 where a kind was not heard. */
+export type StackedTraffic = {
   /** `name` is the portnum's Meshtastic name, or null for the summed rest. */
   series: Array<{ key: string; name: string | null }>;
   rows: Array<Record<string, string | number>>;
@@ -59,12 +70,12 @@ function trafficGrid(heard: Array<number>, stats: TrafficStats, stepMs: number):
   return Array.from({ length: Math.max(0, last - first + 1) }, (_, index) => (first + index) * stepMs);
 }
 
-/**
- * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
- * The API omits the buckets nothing was heard in; they come back as 0, up to now.
- */
-export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic {
-  const ranked = [...stats.traffic].sort((a, b) => b.receptions - a.receptions);
+/** Counts per bucket for the first `top` kinds, the rest summed as `other`; `times` picks the buckets to draw. */
+function stackKinds(
+  ranked: Array<{ name: string; points: Array<Point> }>,
+  top: number,
+  times: (heard: Array<number>) => Array<number>,
+): StackedTraffic {
   const series: StackedTraffic["series"] = ranked
     .slice(0, top)
     .map((row, index) => ({ key: `s${index}`, name: row.name }));
@@ -81,10 +92,7 @@ export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic
       byTime.set(at, bucket);
     }
   });
-  const heard = [...byTime.keys()].sort((a, b) => a - b);
-  const stepMs = parseWindowMs(stats.window);
-  const grid = stepMs ? trafficGrid(heard, stats, stepMs) : heard;
-  const rows = (grid.length < MAX_TRAFFIC_ROWS ? grid : heard).map((at) => {
+  const rows = times([...byTime.keys()].sort((a, b) => a - b)).map((at) => {
     const bucket = byTime.get(at) ?? { time: new Date(at).toISOString() };
     for (const { key } of series) {
       bucket[key] ??= 0;
@@ -92,6 +100,69 @@ export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic
     return bucket;
   });
   return { series, rows };
+}
+
+/**
+ * Receptions per bucket for the `top` busiest payload kinds, the rest summed as `other`, oldest first.
+ * The API omits the buckets nothing was heard in; they come back as 0, up to now.
+ */
+export function stackedTraffic(stats: TrafficStats, top: number): StackedTraffic {
+  const ranked = [...stats.traffic].sort((a, b) => b.receptions - a.receptions);
+  return stackKinds(ranked, top, (heard) => {
+    const stepMs = parseWindowMs(stats.window);
+    const grid = stepMs ? trafficGrid(heard, stats, stepMs) : heard;
+    return grid.length < MAX_TRAFFIC_ROWS ? grid : heard;
+  });
+}
+
+/** The buckets heard, with the empty ones between them that the API omits. */
+function withEmptyBuckets(heard: Array<number>, window: string): Array<number> {
+  const first = heard[0];
+  const last = heard.at(-1);
+  const stepMs = parseWindowMs(window);
+  if (first === undefined || last === undefined || !stepMs || (last - first) / stepMs > MAX_TRAFFIC_ROWS) {
+    return heard;
+  }
+  const times = new Set(heard);
+  // The first bucket may be stamped at the start of the range, off the grid.
+  for (let at = (Math.floor(first / stepMs) + 1) * stepMs; at < last; at += stepMs) {
+    times.add(at);
+  }
+  return [...times].sort((a, b) => a - b);
+}
+
+/** A node's packets per bucket, stacked as in `stackedTraffic`, from the first bucket heard to the last. */
+export function stackedPackets(
+  { ports, window }: Pick<NodeTrafficResponse, "ports" | "window">,
+  top: number,
+): StackedTraffic {
+  const ranked = [...ports].sort((a, b) => b.packets - a.packets);
+  return stackKinds(ranked, top, (heard) => withEmptyBuckets(heard, window));
+}
+
+/**
+ * The mean SNR per bucket at each of the `top` gateways that heard a node directly the most; `omitted` counts the rest.
+ * A bucket a gateway heard nothing directly in is null, a gap in its line.
+ */
+export function gatewaySnr({ gateways, window }: Pick<NodeTrafficResponse, "gateways" | "window">, top: number) {
+  const direct = gateways.filter((gateway) => gateway.snr.length);
+  const lines = direct
+    .sort((a, b) => b.direct_packets - a.direct_packets)
+    .slice(0, top)
+    .map((gateway, index) => ({
+      key: `g${index}`,
+      node: gateway.gateway_id,
+      byTime: new Map(gateway.snr.map((point) => [Date.parse(point.time), point.value])),
+    }));
+  const heard = [...new Set(lines.flatMap(({ byTime }) => [...byTime.keys()]))].sort((a, b) => a - b);
+  return {
+    series: lines.map(({ key, node }) => ({ key, node })),
+    rows: withEmptyBuckets(heard, window).map((at) => ({
+      time: new Date(at).toISOString(),
+      ...Object.fromEntries(lines.map(({ key, byTime }) => [key, byTime.get(at) ?? null])),
+    })),
+    omitted: direct.length - lines.length,
+  };
 }
 
 export function receptionPoints(stats: TrafficStats): Array<Point> {
@@ -311,17 +382,59 @@ export function deviceNeighbours(links: Array<RfLink>, node: number): Array<Neig
   return [...byNode.values()].sort((x, y) => strongest(y) - strongest(x));
 }
 
-/** 0 for a link at the edge of decoding (-15 dB) to 1 for a strong one (+10 dB). */
-export function snrStrength(snr: number): number {
-  return Math.min(1, Math.max(0, (snr + 15) / 25));
+/** The LoRa spreading factor of each Meshtastic modem preset, as the firmware sets it. */
+const SPREADING_FACTOR: Record<string, number> = {
+  VERY_LONG_SLOW: 12,
+  LONG_SLOW: 12,
+  LONG_MODERATE: 11,
+  LONG_FAST: 11,
+  LONG_TURBO: 11,
+  MEDIUM_SLOW: 10,
+  MEDIUM_FAST: 9,
+  MEDIUM_TURBO: 9,
+  SHORT_SLOW: 8,
+  SHORT_FAST: 7,
+  SHORT_TURBO: 7,
+  LITE_SLOW: 10,
+  LITE_FAST: 9,
+  NARROW_SLOW: 8,
+  NARROW_FAST: 7,
+  TINY_SLOW: 8,
+  TINY_FAST: 7,
+};
+
+/**
+ * The lowest SNR in dB a preset still decodes: -7.5 at SF7 and 2.5 less per step, as Semtech gives it.
+ * An unknown preset counts as LongFast, the firmware's default.
+ */
+export function snrLimit(preset: string | null): number {
+  return -7.5 - 2.5 * ((SPREADING_FACTOR[preset ?? ""] ?? SPREADING_FACTOR.LONG_FAST!) - 7);
 }
 
-type SnrGrade = "good" | "fair" | "weak";
+/** The SNR a good link starts at and the one a weak link stays below: 10 dB over the limit is the usual LoRa margin. */
+export function snrBands(limit: number): { good: number; weak: number } {
+  return { good: limit + 10, weak: limit + 5 };
+}
 
-/** A hop's SNR in words: the bottom third of `snrStrength` is weak, the top third good. */
-export function snrGrade(snr: number): SnrGrade {
-  const strength = snrStrength(snr);
-  return strength < 1 / 3 ? "weak" : strength < 2 / 3 ? "fair" : "good";
+/** 0 for a link at the edge of decoding to 1 for a strong one (+10 dB). */
+export function snrStrength(snr: number, limit: number): number {
+  return Math.min(1, Math.max(0, (snr - limit) / (10 - limit)));
+}
+
+export type SnrGrade = "good" | "fair" | "weak";
+
+export function snrGrade(snr: number, limit: number): SnrGrade {
+  const { good, weak } = snrBands(limit);
+  return snr >= good ? "good" : snr < weak ? "weak" : "fair";
+}
+
+/** Where an SNR axis runs, in steps of 5 dB: over the values, with both bands' lines always in view. */
+export function snrReach(values: Array<number>, limit: number): { min: number; max: number } {
+  const { good, weak } = snrBands(limit);
+  return {
+    min: 5 * Math.floor((Math.min(weak, ...values) - 1) / 5),
+    max: 5 * Math.ceil((Math.max(good, ...values) + 1) / 5),
+  };
 }
 
 /** Packets per hour a device owes: one per interval of each variant it reports. Null when an interval is unknown. */

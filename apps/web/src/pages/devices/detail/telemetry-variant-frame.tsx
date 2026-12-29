@@ -17,6 +17,8 @@ import { DataTable } from "@/components/data-table";
 import { ListFrame } from "@/components/list-frame";
 import { RelativeTime } from "@/components/relative-time";
 import { limitsLabel } from "@/components/series/value-limits";
+import { ruleLimits } from "@/features/alarm/model";
+import { useDeviceAlarmRulesQuery } from "@/features/alarm/queries";
 import { AlarmBellButton } from "@/features/alarm/ui/alarm-bell-button";
 import { ArchiveButton } from "@/features/archive/ui/archive-button";
 import { heardState, readingInterval, variantTitle } from "@/features/device/model";
@@ -48,6 +50,7 @@ export function TelemetryVariantFrame({
   const { formatMessage, formatNumber } = useIntl();
   const { formatSecondsAsHms } = useFormatters();
   const measurementName = useMeasurementName();
+  const rules = useDeviceAlarmRulesQuery(device?.uuid ?? "", Boolean(device));
   const { variant, rows } = group;
   const tv = variant?.telemetry_variant;
   const silenceInterval = readingInterval(device, tv);
@@ -103,7 +106,7 @@ export function TelemetryVariantFrame({
       header: formatMessage({ id: "page.devices.detail.variants.columns.range", defaultMessage: "Valid range" }),
       meta: { icon: RiInformationLine },
       cell: ({ row: { original } }) => {
-        const range = limitsLabel({ min: original.valid_min ?? null, max: original.valid_max ?? null }, formatNumber);
+        const range = limitsLabel(ruleLimits(rules.data ?? [], original.measurement_type.channel), formatNumber);
         return range ? (
           <span className="text-text-secondary tabular-nums">{range}</span>
         ) : (
@@ -146,7 +149,7 @@ export function TelemetryVariantFrame({
         </button>
       ),
     }),
-    ...(canEdit && device
+    ...(canEdit && device?.is_allowed
       ? [
           col.display({
             id: "alarms",
@@ -155,7 +158,7 @@ export function TelemetryVariantFrame({
             meta: { icon: RiAlarmWarningLine, align: "end" },
             cell: ({ row: { original } }) => (
               <AlarmBellButton
-                deviceUuid={device.uuid}
+                device={device}
                 channel={original.measurement_type.channel}
                 label={measurementName(original.measurement_type.channel, original.measurement_type.display_name)}
               />

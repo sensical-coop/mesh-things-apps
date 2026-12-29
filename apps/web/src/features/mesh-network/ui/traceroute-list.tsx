@@ -4,23 +4,26 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { RelativeTime } from "@/components/relative-time";
 import { snrGrade, tracerouteRelays, weakestHop } from "../model";
+import { SNR_TONE } from "../snr-tone";
 import { useRadioFormat } from "../use-radio-format";
 import { RouteStrip } from "./route-strip";
 import { SelectableRow } from "./selectable-row";
 
 const NAMED_RELAYS = 2;
-const GRADE_TONE = { good: "text-text-tertiary", fair: "text-status-orange-text", weak: "text-status-rose-text" };
+const GRADE_TONE = { ...SNR_TONE, good: "text-text-tertiary" };
 
 export function TracerouteList({
   traceroutes,
   selected,
   onSelect,
   nodeName,
+  snrLimit,
 }: {
   traceroutes: Array<Traceroute>;
   selected: number | null;
   onSelect: (id: number) => void;
   nodeName: (node: number) => string;
+  snrLimit: number;
 }): ReactElement {
   const { formatMessage, formatList } = useIntl();
   const radio = useRadioFormat();
@@ -80,6 +83,7 @@ export function TracerouteList({
                 complete={t.complete}
                 active={active}
                 nodeName={nodeName}
+                limit={snrLimit}
               />
               <span className="text-caption-1-regular text-text-secondary">
                 {[...route, t.distance_km != null ? radio.km(t.distance_km) : null].filter(Boolean).join(" · ")}
@@ -104,10 +108,12 @@ export function TracerouteList({
                         id: "page.meshes.detail.network.traceroutes.grade",
                         defaultMessage: "{grade, select, good {good} fair {fair} other {weak}}",
                       },
-                      { grade: snrGrade(weakest.snr) },
+                      { grade: snrGrade(weakest.snr, snrLimit) },
                     ),
                     tone: (chunks) => (
-                      <span className={cx("text-caption-1-medium", GRADE_TONE[snrGrade(weakest.snr)])}>{chunks}</span>
+                      <span className={cx("text-caption-1-medium", GRADE_TONE[snrGrade(weakest.snr, snrLimit)])}>
+                        {chunks}
+                      </span>
                     ),
                   },
                 )}

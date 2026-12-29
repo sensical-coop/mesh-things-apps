@@ -66,6 +66,10 @@ export function DataDeletionsPage(): ReactElement {
         defaultMessage: "Moved off its source",
       }),
       terms_lapsed: formatMessage({ id: "page.dataDeletions.reason.termsLapsed", defaultMessage: "Terms lapsed" }),
+      plan_retention: formatMessage({
+        id: "page.dataDeletions.reason.planRetention",
+        defaultMessage: "Older than the plan keeps",
+      }),
     }),
     [formatMessage],
   );
@@ -230,7 +234,7 @@ export function DataDeletionsPage(): ReactElement {
       description={formatMessage({
         id: "page.dataDeletions.panel.description",
         defaultMessage:
-          "A mesh's readings are scheduled for deletion when the mesh is deleted, moved off its source, or its terms lapse. They stay readable until the date shown, then are deleted from the time-series store and the archive. Renewing, or moving a mesh back, cancels the scheduled deletion.",
+          "Readings are deleted on the date shown. To cancel, renew the terms or move the mesh back to its source.",
       })}
       toolbar={
         <SegmentedFilter

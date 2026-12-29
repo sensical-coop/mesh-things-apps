@@ -125,12 +125,12 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
         editing
           ? formatMessage({
               id: "feature.source.dialog.editDescription",
-              defaultMessage: "Saving will reconfigure this bridge. Meshes on this source will keep using it.",
+              defaultMessage: "Saving reconfigures the bridge. Its meshes keep using it.",
             })
           : formatMessage({
               id: "feature.source.createDialog.description",
               defaultMessage:
-                "Bridge a topic from another MQTT broker into this instance. Only you can see it and attach meshes to it.",
+                "Brings in a topic from another MQTT broker. Only you can see it and attach meshes to it.",
             })
       }
       onClose={onClose}
@@ -149,7 +149,7 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
             label={formatMessage({ id: "feature.source.createDialog.server", defaultMessage: "Server" })}
             hint={formatMessage({
               id: "feature.source.createDialog.serverHint",
-              defaultMessage: "Remote broker as host:port, for example mqtt.example.org:1883.",
+              defaultMessage: "host:port, for example mqtt.example.org:1883.",
             })}
             error={form.errors.server}
           >
@@ -160,7 +160,7 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
             label={formatMessage({ id: "feature.source.createDialog.topic", defaultMessage: "Topic filter" })}
             hint={formatMessage({
               id: "feature.source.createDialog.topicHint",
-              defaultMessage: "For example msh/EU_868/2/e/MyChannel/#. $share and $SYS topics are not accepted.",
+              defaultMessage: "For example msh/EU_868/2/e/MyChannel/#. Not $share or $SYS.",
             })}
             error={form.errors.topic}
           >
@@ -187,7 +187,7 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
                 !editing
                   ? formatMessage({
                       id: "feature.source.createDialog.passwordHint",
-                      defaultMessage: "Stored for the bridge and never shown again.",
+                      defaultMessage: "It isn't shown again.",
                     })
                   : keepPassword
                     ? formatMessage({
@@ -196,7 +196,7 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
                       })
                     : formatMessage({
                         id: "feature.source.dialog.passwordEditHint",
-                        defaultMessage: "Type a new password, or leave blank to remove the current one.",
+                        defaultMessage: "Leave blank to remove the current one.",
                       })
               }
               error={form.errors.password}

@@ -1,3 +1,4 @@
+import type { DeviceRead } from "@mtt/contracts";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { RiBellLine } from "@remixicon/react";
 import { useState } from "react";
@@ -5,14 +6,14 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
 import { IconTooltip } from "@/components/icon-tooltip";
-import { AlarmDetectorsDialog } from "@/features/alarm/ui/alarm-detectors-dialog";
+import { AlarmRuleDialog } from "@/features/alarm/ui/alarm-rule-dialog";
 
 export function AlarmBellButton({
-  deviceUuid,
+  device,
   channel,
   label,
 }: {
-  deviceUuid: string;
+  device: DeviceRead;
   channel: string;
   label: string;
 }): ReactElement {
@@ -33,14 +34,7 @@ export function AlarmBellButton({
         />
       </IconTooltip>
       <DialogPresence>
-        {open ? (
-          <AlarmDetectorsDialog
-            onClose={() => setOpen(false)}
-            deviceUuid={deviceUuid}
-            channel={channel}
-            label={label}
-          />
-        ) : null}
+        {open ? <AlarmRuleDialog devices={[device]} channel={channel} onClose={() => setOpen(false)} /> : null}
       </DialogPresence>
     </>
   );

@@ -38,12 +38,12 @@ export function GatewaysFrame({
           view === "receptions"
             ? formatMessage({
                 id: "page.meshes.detail.network.gateways.description",
-                defaultMessage: "Direct receptions came with no hop. SNR and RSSI are means over the air.",
+                defaultMessage: "Direct means no hops. SNR and RSSI are averages.",
               })
             : formatMessage({
                 id: "page.meshes.detail.network.overlap.hint",
                 defaultMessage:
-                  "Packets two gateways both heard, what part of each one's receptions they are, and how much stronger A heard them than B.",
+                  "Packets both gateways heard, as a share of each one's, and how much stronger A heard them than B.",
               })
         }
         action={

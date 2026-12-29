@@ -9,7 +9,8 @@ import { FullScreenDialog } from "@/components/full-screen-dialog";
 import { PanelFrame } from "@/components/panel-frame";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { StatusCopy } from "@/components/status-copy";
-import { hullAreaKm2, nodePositions, pairLinks } from "../model";
+import { usualModemPreset } from "@/features/mesh/model";
+import { hullAreaKm2, nodePositions, pairLinks, snrLimit } from "../model";
 import { useMeshLinksQuery, useMeshStatsQuery, useMeshTraceroutesQuery } from "../queries";
 import { useNodeName } from "../use-node-name";
 import { useStatsRange } from "../use-stats-range";
@@ -44,6 +45,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   const positions = useMemo(() => nodePositions(devices), [devices]);
   const pairs = useMemo(() => pairLinks(links.data ?? []), [links.data]);
   const nodeName = useNodeName(byNode);
+  const limit = snrLimit(usualModemPreset(devices));
   const { selected, selectedLink, chosen, highlighted, route, pickTrace, pickLink } = useTopologySelection(
     pairs,
     traceroutes.data,
@@ -66,7 +68,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
               <p className={caption}>
                 {formatMessage({
                   id: "page.meshes.detail.network.traceroutes.description",
-                  defaultMessage: "Select one to draw its route on the map or graph.",
+                  defaultMessage: "Select one to draw its route.",
                 })}
               </p>
               <TraceroutePanel
@@ -77,6 +79,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
                 onSelect={pickTrace}
                 route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
                 nodeName={nodeName}
+                snrLimit={limit}
               />
             </div>
           ),
@@ -88,10 +91,10 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
               <p className={caption}>
                 {formatMessage({
                   id: "page.meshes.detail.network.links.select",
-                  defaultMessage: "Every link heard, longest first. Select one to draw it on the map or graph.",
+                  defaultMessage: "Longest first. Select one to draw it.",
                 })}
               </p>
-              <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} />
+              <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} limit={limit} />
             </div>
           ) : (
             <StatusCopy>
@@ -124,6 +127,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
       byNode={byNode}
       highlighted={highlighted}
       route={route}
+      limit={limit}
       className={className}
     />
   );
@@ -133,9 +137,10 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   return (
     <div className="flex flex-col gap-6">
       <StatsRangeBar
+        title={formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
         description={formatMessage({
           id: "page.meshes.detail.topology.scope",
-          defaultMessage: "Links and relays heard in the selected range; traceroutes from the last 30 days.",
+          defaultMessage: "Links and relays in this range; traceroutes from the last 30 days.",
         })}
       />
       <div className="flex flex-col gap-6 transition-opacity aria-busy:opacity-60" aria-busy={links.isPlaceholderData}>
@@ -152,12 +157,11 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
             graph
               ? formatMessage({
                   id: "page.meshes.detail.network.links.graphDescription",
-                  defaultMessage: "Who hears whom, every node heard included; thicker lines have a better SNR.",
+                  defaultMessage: "Who hears whom. Thicker lines have a better SNR.",
                 })
               : formatMessage({
                   id: "page.meshes.detail.network.links.mapDescription",
-                  defaultMessage:
-                    "Who hears whom. Bubbles group nearby nodes; thicker lines bundle more links and brighter ones have a better SNR.",
+                  defaultMessage: "Who hears whom. Thicker lines bundle more links.",
                 })
           }
           action={

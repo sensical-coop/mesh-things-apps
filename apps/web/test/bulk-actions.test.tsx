@@ -89,7 +89,7 @@ test("warns when a gateway is among them", async () => {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("checkbox", { name: "Select Hill" }));
   await user.click(screen.getByRole("button", { name: "Block" }));
-  expect(await screen.findByText(/traffic it relays for other devices/)).toBeTruthy();
+  expect(await screen.findByText(/traffic it relays stops too/)).toBeTruthy();
 });
 
 test("someone else's devices can't be selected", async () => {

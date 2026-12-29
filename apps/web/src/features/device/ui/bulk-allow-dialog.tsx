@@ -19,12 +19,11 @@ export function BulkAllowDialog({ allow, devices, onFinished, onClose }: BulkAll
   const consequence = allow
     ? formatMessage({
         id: "feature.device.bulkAllow.allowDescription",
-        defaultMessage: "Their readings are decoded and stored again from now on.",
+        defaultMessage: "Their readings are stored again from now on.",
       })
     : formatMessage({
         id: "feature.device.bulkAllow.blockDescription",
-        defaultMessage:
-          "Their readings stop being decoded and stored. What they send while blocked is lost. You can allow them again at any time.",
+        defaultMessage: "Their readings stop being stored. What they send while blocked is lost.",
       });
   const gatewayWarning =
     !allow && gateways > 0
@@ -32,7 +31,7 @@ export function BulkAllowDialog({ allow, devices, onFinished, onClose }: BulkAll
           {
             id: "feature.device.bulkAllow.gateways",
             defaultMessage:
-              "{count, plural, one {# of them is a gateway: the traffic it relays for other devices stops too.} other {# of them are gateways: the traffic they relay for other devices stops too.}}",
+              "{count, plural, one {# is a gateway: the traffic it relays stops too.} other {# are gateways: the traffic they relay stops too.}}",
           },
           { count: gateways },
         )

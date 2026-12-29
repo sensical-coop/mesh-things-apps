@@ -69,7 +69,7 @@ export function ArchivePage(): ReactElement {
             {formatMessage({
               id: "page.archive.unavailable",
               defaultMessage:
-                "This instance doesn't run the archive. Ask the administrator to enable the full profile with object storage.",
+                "This instance has no archive. Ask the administrator to enable the full profile with object storage.",
             })}
           </StatusCopy>
         ) : (

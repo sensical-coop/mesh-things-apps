@@ -285,7 +285,7 @@ export function MeshesPage(): ReactElement {
                 })
               : formatMessage({
                   id: "page.meshes.list.empty.default",
-                  defaultMessage: "No meshes yet. Create a mesh so gateways have a channel and key to join.",
+                  defaultMessage: "No meshes yet. Create one so gateways have a channel to join.",
                 })
           }
         />

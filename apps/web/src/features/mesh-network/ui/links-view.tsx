@@ -19,6 +19,7 @@ export function LinksView({
   byNode,
   highlighted,
   route,
+  limit,
   className,
 }: {
   graph: boolean;
@@ -27,6 +28,7 @@ export function LinksView({
   byNode: Map<number, DeviceRead>;
   highlighted: Array<number>;
   route: Array<[number, number]> | null;
+  limit: number;
   className: string;
 }): ReactElement {
   const { formatMessage } = useIntl();
@@ -45,11 +47,11 @@ export function LinksView({
       edges: edges.map((edge) => ({
         source: String(edge.a),
         target: String(edge.b),
-        strength: edge.snr == null ? 0 : snrStrength(edge.snr),
+        strength: edge.snr == null ? 0 : snrStrength(edge.snr, limit),
         highlight: edge.onRoute,
       })),
     };
-  }, [pairs, byNode, highlighted]);
+  }, [pairs, byNode, highlighted, limit]);
 
   if (graph) {
     return (
@@ -92,5 +94,7 @@ export function LinksView({
       </div>
     );
   }
-  return <LinksMap pairs={pairs} positions={positions} byNode={byNode} route={route} className={className} />;
+  return (
+    <LinksMap pairs={pairs} positions={positions} byNode={byNode} route={route} limit={limit} className={className} />
+  );
 }

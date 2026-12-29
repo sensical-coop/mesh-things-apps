@@ -32,7 +32,7 @@ export function ConsoleAlerts({ setNews }: { setNews: Dispatch<SetStateAction<Ne
   // By row and not by the latest time: an alarm raised late carries the time its condition started.
   useArrivals(
     Object.fromEntries(own.map((meshId, index) => [meshId, alarms[index]?.data?.alarms])),
-    (alarm) => [alarm.time, alarm.node_id, alarm.channel, alarm.detector, alarm.source].join("|"),
+    (alarm) => [alarm.time, alarm.node_id, alarm.channel, alarm.detector, alarm.source, alarm.rule_id].join("|"),
     (arrived) => {
       playSound(arrived.every((alarm) => alarm.detector === "absence") ? "warning" : "bell");
       add("alarms", arrived.length);

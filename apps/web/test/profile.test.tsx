@@ -1,11 +1,12 @@
 import type { OwnerRead, OwnerWithApiKey } from "@mtt/contracts";
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { ownerProfile } from "./fixtures.ts";
+import { mesh, MESH_ID, OTHER_MESH_ID, OTHER_OWNER_ID, OWNER_ID, STRANGER_ID } from "./fixtures-data.ts";
+import { operatorProfile, ownerProfile, staffProfile, superuserProfile } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, record, server, serveSession } from "./server.ts";
+import { API, problem, record, server, serveSession } from "./server.ts";
 
 const CURRENT = "current-passphrase";
 const NEXT = "next-passphrase-1";
@@ -32,7 +33,7 @@ const dialogSubmit = () => screen.getAllByRole("button", { name: "Change passwor
 test("changing the password sends the current and new one and closes the dialog", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -46,7 +47,7 @@ test("changing the password sends the current and new one and closes the dialog"
 test("a new password equal to the current one is refused before any request", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -60,7 +61,7 @@ test("a new password equal to the current one is refused before any request", as
 test("a mismatching confirmation is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -74,7 +75,7 @@ test("a mismatching confirmation is flagged on that field and nothing is sent", 
 test("a new password under 8 characters is flagged on that field and nothing is sent", async () => {
   signedInOperator();
   const sent = record("post", "/owners/me/change-password", () => HttpResponse.json({ detail: "changed" }));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -92,7 +93,7 @@ test("a wrong current password shows the API's message on its field and the dial
       HttpResponse.json({ current_password: ["Current password is incorrect."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -111,7 +112,7 @@ test("a too-weak new password shows the API's reason on the new-password field",
       HttpResponse.json({ new_password: ["This password is too common."] }, { status: 400 }),
     ),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await openChangePassword(user);
@@ -119,6 +120,23 @@ test("a too-weak new password shows the API's reason on the new-password field",
   await user.click(dialogSubmit());
 
   expect(await screen.findByText("This password is too common.")).toBeTruthy();
+});
+
+test("the rail opens each section and Back returns to the last one", async () => {
+  signedInOperator();
+  const { router } = renderApp("/console/profile?tab=nonsense");
+  const user = userEvent.setup();
+  const rail = within(await screen.findByRole("navigation", { name: "Profile sections" }));
+  const current = () => rail.getAllByRole("link").filter((link) => link.getAttribute("aria-current") === "page");
+
+  expect(current().map((link) => link.textContent)).toEqual(["Account"]);
+  await user.click(rail.getByRole("link", { name: "Access" }));
+  expect(await screen.findByRole("button", { name: "Change password" })).toBeTruthy();
+  await user.click(rail.getByRole("link", { name: "Notifications" }));
+  expect(await screen.findByRole("button", { name: "Save notifications" })).toBeTruthy();
+
+  router.history.back();
+  await expect.poll(() => current().map((link) => link.textContent)).toEqual(["Access"]);
 });
 
 test("generating a new API key shows the key the API returned", async () => {
@@ -131,7 +149,7 @@ test("generating a new API key shows the key the API returned", async () => {
       return HttpResponse.json(rotated);
     }),
   );
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("button", { name: "Generate new key" }));
@@ -146,7 +164,7 @@ test("generating a new API key shows the key the API returned", async () => {
 test("a failed rotation says the current key still works", async () => {
   signedInOperator();
   server.use(http.post(`${API}/owners/me/rotate-key`, () => HttpResponse.json({}, { status: 500 })));
-  renderApp("/console/profile");
+  renderApp("/console/profile?tab=access");
   const user = userEvent.setup();
 
   await user.click(await screen.findByRole("button", { name: "Generate new key" }));
@@ -242,4 +260,82 @@ test("a failed deletion keeps the account and the owner in the console", async (
 
   expect(await screen.findByText("The account was not deleted. Try again.")).toBeTruthy();
   expect(router.state.location.pathname).toBe("/console/profile");
+});
+
+test.each([
+  { role: "Member", owner: ownerProfile(), sources: false, asks: true },
+  { role: "Operator", owner: operatorProfile(), sources: true, asks: false },
+  { role: "Staff", owner: staffProfile(), sources: false, asks: false },
+  { role: "Superuser", owner: superuserProfile(), sources: true, asks: false },
+])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
+  serveSession(owner);
+  server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
+  renderApp("/console/profile?tab=access");
+
+  const heading = await screen.findByRole("heading", { level: 1, name: owner.name });
+  expect(within(heading.parentElement!).getByText(role)).toBeTruthy();
+  if (asks) {
+    expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
+  }
+  expect(screen.queryByRole("link", { name: "Open sources" }) !== null).toBe(sources);
+  expect(screen.queryByRole("heading", { level: 2, name: "Operator role" }) !== null).toBe(asks);
+});
+
+test.each([
+  { who: "a member", owner: ownerProfile(), rate: {} },
+  { who: "an operator", owner: operatorProfile(), rate: { source_rate_alerts_enabled: true } },
+])("$who saves the notifications with the cooldown in seconds", async ({ owner, rate }) => {
+  serveSession(owner);
+  server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
+  const sent = record("put", "/owners/me", () => HttpResponse.json(owner));
+  renderApp("/console/profile?tab=notifications");
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("checkbox", { name: "Send status alerts" }));
+  await user.type(screen.getByLabelText("Alarm email cooldown (hours)"), "2");
+  await user.click(screen.getByRole("button", { name: "Save notifications" }));
+
+  await expect
+    .poll(() => sent)
+    .toEqual([{ alarm_email_cooldown_seconds: 7200, status_alerts_enabled: false, ...rate }]);
+});
+
+test("account terms that changed since they were accepted ask for the new version", async () => {
+  serveSession(ownerProfile({ role: "operator", terms_accepted_version: "platform-2025-01" }));
+  renderApp("/console/profile");
+  const user = userEvent.setup();
+
+  await screen.findByText("Terms changed");
+  await user.click(screen.getByRole("button", { name: "Review and accept" }));
+
+  expect(await screen.findByRole("dialog")).toBeTruthy();
+});
+
+test("the heading counts the owner's meshes and devices, not the public ones, and opens each list on them", async () => {
+  signedInOperator();
+  server.use(
+    http.get(`${API}/meshes`, () =>
+      HttpResponse.json([
+        mesh({ id: MESH_ID, device_count: 3 }),
+        mesh({ id: OTHER_MESH_ID, device_count: 4 }),
+        mesh({ id: STRANGER_ID, device_count: 50, owner_id: OTHER_OWNER_ID, is_public: true }),
+      ]),
+    ),
+  );
+  renderApp("/console/profile");
+  await screen.findByRole("heading", { level: 1 });
+
+  const meshes = await screen.findByRole("link", { name: /^Meshes ?2$/ });
+  const devices = screen.getByRole("link", { name: /^Devices ?7$/ });
+  const search = (link: HTMLElement) => new URL((link as HTMLAnchorElement).href).searchParams;
+  expect(search(meshes).get("owner")).toBe(`is:${OWNER_ID}`);
+  expect(search(devices).get("mesh_id")).toBe(`is_any_of:${MESH_ID}|${OTHER_MESH_ID}`);
+});
+
+test("an owner without meshes sees zeros that open nothing", async () => {
+  signedInOperator();
+  renderApp("/console/profile");
+
+  expect(await screen.findAllByText("0")).toHaveLength(2);
+  expect(screen.queryByRole("link", { name: /^Meshes ?0$/ })).toBeNull();
 });

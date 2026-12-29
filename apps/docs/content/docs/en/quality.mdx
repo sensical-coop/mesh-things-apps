@@ -3,7 +3,7 @@ title: Quality and alarms
 description: The four detectors, their requirements, and the grouping of alarm emails.
 ---
 
-The available detectors are listed by `GET /detectors`. A channel runs the detectors in its `enabled_detectors` list, or the catalogue default when that field is null. An empty list disables detection on the channel. Absence detection is the exception: it is enabled on the device, because a period of silence concerns the radio rather than a single field.
+An alarm is a rule on a device. It names a detector and what it watches: one channel, or the whole device for silence. Each has its own settings, an optional name, a severity (`warning` or `critical`), and can be paused. A channel can have several, such as a warning above 40 °C and a critical one above 60 °C, up to 10. Nothing is watched until you add an alarm. They are managed at `/devices/{id}/alarm-rules`, listed for a mesh at `/meshes/{id}/alarm-rules`, and `GET /detectors` describes the detectors.
 
 Alarm events and alarm notifications are handled separately. Each event is stored first; email notifications follow and are grouped.
 
@@ -25,20 +25,22 @@ sequenceDiagram
   scheduled jobs.
 </Callout>
 
-| Detector       | Scope   | Evaluation   | Requirements                                                                                    |
-| -------------- | ------- | ------------ | ----------------------------------------------------------------------------------------------- |
-| `flat_value`   | Channel | Stream       | A reading interval. The value must stay the same for 12 hours by default.                       |
-| `range`        | Channel | Stream       | `valid_min` and `valid_max` on the channel, set together.                                       |
-| `absence`      | Device  | Every minute | `absence_detection_enabled`, and `publish_interval_seconds` or else `reading_interval_seconds`. |
-| `completeness` | Channel | Scheduled    | `reading_interval_seconds`. Raises an alarm when the fill ratio is low or a gap is long.        |
+| Detector       | Scope   | Evaluation   | Alerts when                                                                                             |
+| -------------- | ------- | ------------ | ------------------------------------------------------------------------------------------------------- |
+| `flat_value`   | Channel | Stream       | The value stays the same for `duration_seconds`, over at least three readings.                          |
+| `range`        | Channel | Stream       | Several readings in a row are below `valid_min` or above `valid_max`. One limit is enough.              |
+| `absence`      | Device  | Every minute | The device sends nothing for `duration_seconds`.                                                        |
+| `completeness` | Channel | Scheduled    | Too few readings arrive, or a gap is long. It needs a reading interval, so it knows how many to expect. |
 
-Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, and `source` (`stream` or `batch`).
+A duration goes from one minute to 30 days. For silence, allow several publish intervals: with fewer than one, the alarm would go off between two normal messages.
+
+Alarm events are stored in the `alarms` measurement, tagged with the detector, the mesh, the node, an optional channel, `source` (`stream` or `batch`), and the rule that raised them (`rule_id`). Each also carries its severity. Events stored before alarms had rules carry neither, so a query on `rule_id` or `severity` leaves them out.
 
 ## Email notifications
 
-The first alarm on a device sends an email to the mesh owner immediately. Later alarms on the same device, regardless of detector or channel, are held for `alarm_email_cooldown_seconds`. When that period ends, a single summary email lists the alarms held. A cooldown of 0 sends an email for every alarm.
+The first alarm on a device sends an email to the mesh owner immediately. Later warnings on the same device are held for `alarm_email_cooldown_seconds`, and a single summary email lists them when that period ends. Critical alarms do not wait: each is emailed at once the first time it goes off in that period, and its repeats go in the summary. Silence alarms do not wait either. A cooldown of 0 sends an email for every alarm. An alarm that was paused or deleted before its email went out sends none.
 
-If an alarm email cannot be sent, for example while the mail provider is down, the alarm is held instead and reported in a summary once sending works again. The same happens when you have already received the hourly maximum of alarm emails: the alarms that follow arrive together in a summary once the hour ends.
+If an alarm email cannot be sent, for example while the mail provider is down, the alarm is held instead and reported in a summary once sending works again. The same happens when you have already received the hourly maximum of alarm emails: the warnings that follow arrive together in a summary once the hour ends, while critical alarms are still sent. The subject of an email that reports a critical alarm, summaries included, starts with "Critical:".
 
 The owner can override the instance default from the profile page. Emails link back to the console. Owners also receive a daily reminder while alarms remain active.
 
@@ -46,7 +48,7 @@ The owner can override the instance default from the profile page. Emails link b
 
 **Automation → Alarms** shows one mesh at a time, in two tabs. **History** has a calendar with the number of alarms of each day of the last year, in UTC, and a table of the alarms themselves. Pick a day or a range on the calendar to list its alarms. Each alarm is kept for 30 days; of earlier days only the count remains.
 
-**Configured** lists every channel and device being watched, and **New alarm** adds one. On the device page, each channel can inherit, override, or disable its configuration, and absence detection can be enabled for the whole device.
+**Configured** has a row for each alarm, with its condition, severity and state, and a menu to edit, pause or delete it. **New alarm** adds one, as does the bell of a channel on the device page. What an alarm watches cannot be changed afterwards: create another one instead. Charts mark the tightest limits of the channel's active range alarms.
 
 ### Sounds
 

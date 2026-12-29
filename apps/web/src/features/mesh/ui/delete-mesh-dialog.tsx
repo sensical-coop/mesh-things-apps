@@ -32,7 +32,7 @@ export function DeleteMeshDialog({
         {
           id: "feature.mesh.deleteDialog.description",
           defaultMessage:
-            "This deletes {mesh} and every device registered on it. This can't be undone. Its stored readings are deleted after a grace period. Export them first if you need them.",
+            "Deletes {mesh} and all its devices. This can't be undone. Its readings are deleted after a grace period: export them first if you need them.",
         },
         { mesh: meshTitle(mesh) },
       )}

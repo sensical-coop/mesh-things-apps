@@ -1,5 +1,10 @@
 import { defineMessage } from "react-intl";
-import { canDecideOperatorRequests, canSeeDataDeletions, isOperator } from "@/features/auth/principal";
+import {
+  canDecideOperatorRequests,
+  canDecidePlanRequests,
+  canSeeDataDeletions,
+  isOperator,
+} from "@/features/auth/principal";
 import type { Caller } from "@/features/auth/principal";
 import { routes } from "@/router";
 
@@ -43,6 +48,11 @@ export const CONSOLE_PAGES = {
     to: routes.operatorRequests,
     title: defineMessage({ id: "page.operatorRequests.title", defaultMessage: "Operator requests" }),
     allow: canDecideOperatorRequests,
+  },
+  planRequests: {
+    to: routes.planRequests,
+    title: defineMessage({ id: "page.planRequests.title", defaultMessage: "Plan requests" }),
+    allow: canDecidePlanRequests,
   },
   dataDeletions: {
     to: routes.dataDeletions,

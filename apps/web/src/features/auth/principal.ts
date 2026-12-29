@@ -1,8 +1,10 @@
 import type { OwnerRead } from "@mtt/contracts";
 import {
   canDecideOperatorRequests as decideRequests,
+  canDecidePlanRequests as decidePlanRequests,
   canManageSources,
   canRequestOperator as requestOperator,
+  canRequestPlan as requestPlan,
   canSeeDataDeletions as seeDeletions,
   roleFromFlags,
 } from "@mtt/domain/authz/authz";
@@ -28,4 +30,6 @@ const forCaller = (allows: (actor: Principal | undefined) => boolean) => (me: Ca
 export const isOperator = forCaller(canManageSources);
 export const canRequestOperator = forCaller(requestOperator);
 export const canDecideOperatorRequests = forCaller(decideRequests);
+export const canRequestPlan = forCaller(requestPlan);
+export const canDecidePlanRequests = forCaller(decidePlanRequests);
 export const canSeeDataDeletions = forCaller(seeDeletions);

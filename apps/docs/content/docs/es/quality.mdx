@@ -3,7 +3,7 @@ title: Calidad y alarmas
 description: Los cuatro detectores, sus requisitos y la agrupación de los correos de alarma.
 ---
 
-Los detectores disponibles se obtienen con `GET /detectors`. Un canal ejecuta los detectores de su lista `enabled_detectors`, o el valor por defecto del catálogo cuando ese campo es nulo. Una lista vacía desactiva la detección en el canal. La detección de ausencia es la excepción: se activa en el dispositivo, ya que un periodo sin transmisiones concierne a la radio y no a un campo concreto.
+Una alarma es una regla de un dispositivo. Indica un detector y qué vigila: un canal, o todo el dispositivo en el caso del silencio. Cada una tiene sus propios ajustes, un nombre opcional y una gravedad (`warning` o `critical`), y puede pausarse. Un canal puede tener varias, por ejemplo un aviso por encima de 40 °C y una crítica por encima de 60 °C, hasta 10. No se vigila nada hasta que añades una alarma. Se gestionan en `/devices/{id}/alarm-rules`, las de una malla se obtienen en `/meshes/{id}/alarm-rules` y `GET /detectors` describe los detectores.
 
 Los eventos de alarma y los avisos de alarma se gestionan por separado. Cada evento se almacena primero; los avisos por correo se envían después y de forma agrupada.
 
@@ -25,20 +25,22 @@ sequenceDiagram
   comprobaciones de completitud y los recálculos de las plantillas se ejecutan como trabajos programados.
 </Callout>
 
-| Detector       | Ámbito      | Evaluación  | Requisitos                                                                                               |
-| -------------- | ----------- | ----------- | -------------------------------------------------------------------------------------------------------- |
-| `flat_value`   | Canal       | En flujo    | Un intervalo de lectura. El valor debe mantenerse igual 12 horas, por defecto.                           |
-| `range`        | Canal       | En flujo    | `valid_min` y `valid_max` en el canal, establecidos conjuntamente.                                       |
-| `absence`      | Dispositivo | Cada minuto | `absence_detection_enabled`, y `publish_interval_seconds` o, si no, `reading_interval_seconds`.          |
-| `completeness` | Canal       | Programada  | `reading_interval_seconds`. Genera una alarma cuando la proporción de datos es baja o un hueco es largo. |
+| Detector       | Ámbito      | Evaluación  | Avisa cuando                                                                                                |
+| -------------- | ----------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
+| `flat_value`   | Canal       | En flujo    | El valor se mantiene igual durante `duration_seconds`, con al menos tres lecturas.                          |
+| `range`        | Canal       | En flujo    | Varias lecturas seguidas quedan por debajo de `valid_min` o por encima de `valid_max`. Basta con un límite. |
+| `absence`      | Dispositivo | Cada minuto | El dispositivo no envía nada durante `duration_seconds`.                                                    |
+| `completeness` | Canal       | Programada  | Llegan pocas lecturas o hay un hueco largo. Necesita un intervalo de lectura para saber cuántas esperar.    |
 
-Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional y `source` (`stream` o `batch`).
+Una duración va de un minuto a 30 días. Para el silencio, deja varios intervalos de publicación: con menos de uno, la alarma saltaría entre dos mensajes normales.
+
+Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional, `source` (`stream` o `batch`) y la regla que los generó (`rule_id`). Cada uno lleva también su gravedad. Los eventos almacenados antes de que las alarmas tuvieran reglas no llevan ninguna de las dos, así que una consulta por `rule_id` o `severity` los deja fuera.
 
 ## Avisos por correo
 
-La primera alarma de un dispositivo envía un correo al propietario de la malla de forma inmediata. Las alarmas posteriores del mismo dispositivo, con independencia del detector o del canal, se retienen durante `alarm_email_cooldown_seconds`. Al terminar ese periodo, un único correo de resumen enumera las alarmas retenidas. Un periodo de 0 envía un correo por cada alarma.
+La primera alarma de un dispositivo envía un correo al propietario de la malla de forma inmediata. Los avisos posteriores del mismo dispositivo se retienen durante `alarm_email_cooldown_seconds`, y un único correo de resumen los enumera al terminar ese periodo. Las alarmas críticas no esperan: cada una se envía al momento la primera vez que salta en ese periodo, y sus repeticiones van en el resumen. Las de silencio tampoco esperan. Un periodo de 0 envía un correo por cada alarma. Una alarma pausada o eliminada antes de que salga su correo no envía ninguno.
 
-Si un correo de alarma no se puede enviar, por ejemplo mientras el proveedor de correo no funciona, la alarma se retiene y se incluye en un resumen cuando el envío vuelve a funcionar. Lo mismo ocurre cuando ya has recibido el máximo de correos de alarma de una hora: las alarmas siguientes llegan juntas en un resumen al terminar la hora.
+Si un correo de alarma no se puede enviar, por ejemplo mientras el proveedor de correo no funciona, la alarma se retiene y se incluye en un resumen cuando el envío vuelve a funcionar. Lo mismo ocurre cuando ya has recibido el máximo de correos de alarma de una hora: los avisos siguientes llegan juntos en un resumen al terminar la hora, mientras que las alarmas críticas se siguen enviando. El asunto de un correo que informa de una alarma crítica, también el de un resumen, empieza por «Critical:».
 
 El propietario puede sustituir el valor por defecto de la instancia desde la página de perfil. Los correos incluyen enlaces a la consola. Los propietarios reciben además un recordatorio diario mientras haya alarmas activas.
 
@@ -46,7 +48,7 @@ El propietario puede sustituir el valor por defecto de la instancia desde la pá
 
 **Automatización → Alarmas** muestra una malla cada vez, en dos pestañas. **Historial** tiene un calendario con el número de alarmas de cada día del último año, en UTC, y una tabla con las propias alarmas. Elige un día o un intervalo en el calendario para ver sus alarmas. Cada alarma se guarda durante 30 días; de los días anteriores solo queda el recuento.
 
-**Configuradas** enumera los canales y dispositivos que se vigilan, y **Nueva alarma** añade otra. En la página del dispositivo, cada canal puede heredar, sustituir o desactivar su configuración, y la detección de ausencia puede activarse para todo el dispositivo.
+**Configuradas** tiene una fila por alarma, con su condición, su gravedad y su estado, y un menú para editarla, pausarla o eliminarla. **Nueva alarma** añade otra, igual que la campana de un canal en la página del dispositivo. Lo que vigila una alarma no se puede cambiar después: crea otra. Las gráficas marcan los límites más estrictos de las alarmas de rango activas del canal.
 
 ### Sonidos
 

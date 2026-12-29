@@ -117,7 +117,7 @@ export function BulkDialog<T>({
               <p>
                 {formatMessage({
                   id: "common.bulkDialog.throttled",
-                  defaultMessage: "The API limits how many changes it takes per minute. Wait a minute and try again.",
+                  defaultMessage: "Too many changes at once. Wait a minute and try again.",
                 })}
               </p>
             ) : null}

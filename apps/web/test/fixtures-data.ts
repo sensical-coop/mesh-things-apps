@@ -1,9 +1,10 @@
 import type {
+  AlarmRule,
   DataDeletion,
+  DeviceMeasurement,
   DeviceRead,
   Export,
   Mesh,
-  MeshDetector,
   MeshStatsResponse,
   OperatorRequestAdmin,
   OwnerRead,
@@ -82,7 +83,6 @@ export function device(overrides: Partial<DeviceRead> = {}): DeviceRead {
     nodeinfo_overridden: false,
     reading_interval_seconds: null,
     publish_interval_seconds: null,
-    absence_detection_enabled: false,
     last_seen: null,
     discovered_at: null,
     protocol: "2.7",
@@ -191,15 +191,8 @@ export function deletion(overrides: Partial<DataDeletion> = {}): DataDeletion {
   };
 }
 
-/** A channel of `deviceUuid` with `detectors` on. */
-export function meshDetector(
-  deviceUuid: string,
-  channel: string,
-  detectors: Array<string>,
-  type: Partial<MeshDetector["measurement_type"]> = {},
-): MeshDetector {
+export function measurement(channel: string): DeviceMeasurement {
   return {
-    device_uuid: deviceUuid,
     id: crypto.randomUUID(),
     telemetry_variant_id: "60000000-0000-4000-8000-000000000001",
     measurement_type: {
@@ -215,14 +208,29 @@ export function meshDetector(
       vocabulary_uri: null,
       created_at: "2026-01-01T00:00:00Z",
       updated_at: "2026-01-01T00:00:00Z",
-      ...type,
     },
     produced_by: null,
-    enabled_detectors: detectors,
-    effective_detectors: detectors,
-    valid_min: null,
-    valid_max: null,
     first_seen: "2026-01-01T00:00:00Z",
     last_seen: "2026-01-01T00:00:00Z",
+  };
+}
+
+/** An active alarm of `deviceUuid` on `channel`, or on the whole device without one. */
+export function alarmRule(deviceUuid: string, channel: string | null, overrides: Partial<AlarmRule> = {}): AlarmRule {
+  return {
+    id: crypto.randomUUID(),
+    device_uuid: deviceUuid,
+    channel,
+    measurement_type: channel ? measurement(channel).measurement_type : null,
+    detector: channel ? "range" : "absence",
+    name: "",
+    severity: "warning",
+    is_enabled: true,
+    valid_min: null,
+    valid_max: null,
+    duration_seconds: channel ? null : 3600,
+    created_at: "2026-01-01T00:00:00Z",
+    updated_at: "2026-01-01T00:00:00Z",
+    ...overrides,
   };
 }

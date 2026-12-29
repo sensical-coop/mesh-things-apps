@@ -1,10 +1,18 @@
-import type { Alarm, DeviceRead, MeshDetector } from "@mtt/contracts";
+import type { Alarm, AlarmRule, DeviceRead } from "@mtt/contracts";
 import { formatNodeId } from "@mtt/domain/device/NodeId";
 import { formatUnit } from "@mtt/domain/measurement/unit";
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { HeatCalendar } from "@mtt/ui/vendor/beui/heat-calendar";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { RiAlarmWarningLine, RiCpuLine, RiInformationLine, RiPulseLine, RiTimeLine } from "@remixicon/react";
+import {
+  RiAlarmWarningLine,
+  RiCpuLine,
+  RiErrorWarningLine,
+  RiInformationLine,
+  RiPulseLine,
+  RiText,
+  RiTimeLine,
+} from "@remixicon/react";
 import { legacyCreateColumnHelper } from "@tanstack/react-table/legacy";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
@@ -23,9 +31,11 @@ import { alarmDetail, eventsRange } from "@/features/alarm/model";
 import type { DaySpan } from "@/features/alarm/model";
 import { useAlarmDaysQuery, useAlarmEventsQuery } from "@/features/alarm/queries";
 import { AlarmChannelLabel } from "@/features/alarm/ui/alarm-channel-label";
+import { SeverityLabel } from "@/features/alarm/ui/severity-label";
 import { useAlarmFilterSpecs } from "@/features/alarm/use-alarm-filter-specs";
 import type { AlarmFilterRow } from "@/features/alarm/use-alarm-filter-specs";
 import { deviceTitle } from "@/features/device/model";
+import { useReadingsCatalogQuery } from "@/features/readings/queries";
 import { useDetectorName } from "@/hooks/use-detector-name";
 import { useFormatters } from "@/hooks/use-formatters";
 import { useMeasurementName } from "@/hooks/use-measurement-name";
@@ -33,20 +43,20 @@ import { useSmartFilters } from "@/hooks/use-smart-filters";
 import { formatDays, formatWhenZoned } from "@/lib/format";
 import { routes } from "@/router";
 
-type EventRow = AlarmFilterRow & { id: string; alarm: Alarm; unit: string };
+type EventRow = AlarmFilterRow & { id: string; alarm: Alarm; ruleName: string; unit: string };
 
 const REPEATS = ["all", "new"] as const;
 const col = legacyCreateColumnHelper<EventRow>();
 
 export type AlarmHistoryProps = {
   meshId: string;
-  /** Name the alarms' devices and channels, once they load. */
+  /** These and the rules name what alarmed, once they load. */
   devices: ReadonlyArray<DeviceRead> | undefined;
-  watched: ReadonlyArray<MeshDetector> | undefined;
+  rules: ReadonlyArray<AlarmRule> | undefined;
 };
 
 /** How many alarms a mesh raised each day of a year, and below them the alarms of the days picked. */
-export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): ReactElement {
+export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): ReactElement {
   const { formatMessage } = useIntl();
   const [locale] = useLocale();
   const { formatWhen, formatValue, formatRatio, formatSecondsAsHms } = useFormatters();
@@ -55,6 +65,8 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
   const [span, setSpan] = useState<DaySpan | null>(null);
   const [repeats, setRepeats] = useState<(typeof REPEATS)[number]>("all");
 
+  // Not the rules: they no longer have a channel whose alarms were all deleted.
+  const catalog = useReadingsCatalogQuery();
   const days = useAlarmDaysQuery(meshId);
   const range = eventsRange(span, days.data?.listed_since ?? "");
   const events = useAlarmEventsQuery(meshId, range, { newOnly: repeats === "new" });
@@ -63,26 +75,32 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
 
   const rows = useMemo<Array<EventRow>>(() => {
     const names = new Map(devices?.map((device) => [device.uuid, deviceTitle(device)]));
-    const types = new Map(watched?.map(({ measurement_type: type }) => [type.channel, type]));
+    const types = new Map(catalog.data?.map((type) => [type.channel, type]));
+    const ruleNames = new Map(rules?.map(({ id, name }) => [id, name]));
     return (events.data?.pages ?? [])
       .flatMap((page) => page.alarms)
       .map((alarm) => {
         const type = alarm.channel ? types.get(alarm.channel) : undefined;
         return {
-          id: [alarm.time, alarm.node_id, alarm.channel, alarm.detector, alarm.source].join("|"),
+          id: [alarm.time, alarm.node_id, alarm.channel, alarm.detector, alarm.source, alarm.rule_id].join("|"),
           alarm,
           deviceName:
             names.get(alarm.device_uuid ?? "") ?? (alarm.node_id === null ? "" : formatNodeId(alarm.node_id, "hex")),
           channelName: alarm.channel
             ? measurementName(alarm.channel, type?.display_name)
             : formatMessage({ id: "page.alarms.list.wholeDevice", defaultMessage: "Whole device" }),
-          detectors: [alarm.detector],
+          ruleName: ruleNames.get(alarm.rule_id ?? "") ?? "",
+          detector: alarm.detector,
+          severity: alarm.severity,
           unit: formatUnit(type?.native_unit),
         };
       });
-  }, [events.data, devices, watched, measurementName, formatMessage]);
+  }, [events.data, devices, rules, catalog.data, measurementName, formatMessage]);
   const filters = useSmartFilters<AlarmFilterRow>({ specs: useAlarmFilterSpecs() });
   const shown = rows.filter(filters.matches);
+  const dash = (
+    <span className="text-text-tertiary">{formatMessage({ id: "common.format.emDash", defaultMessage: "—" })}</span>
+  );
 
   function detailText({ alarm, unit }: EventRow): string {
     const detail = alarmDetail(alarm);
@@ -122,7 +140,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
     col.accessor((row) => row.alarm.time, {
       id: "time",
       header: formatMessage({ id: "page.alarms.list.columns.time", defaultMessage: "Time" }),
-      size: 220,
+      size: 200,
       meta: { icon: RiTimeLine },
       cell: ({ row: { original } }) => (
         <time
@@ -136,7 +154,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
     }),
     col.accessor("deviceName", {
       header: formatMessage({ id: "page.alarms.list.columns.device", defaultMessage: "Device" }),
-      size: 220,
+      size: 170,
       meta: { icon: RiCpuLine },
       cell: ({ row: { original } }) =>
         original.alarm.device_uuid ? (
@@ -149,23 +167,30 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
     }),
     col.accessor("channelName", {
       header: formatMessage({ id: "page.alarms.list.columns.channel", defaultMessage: "Channel" }),
-      size: 220,
+      size: 190,
       meta: { icon: RiPulseLine },
       cell: ({ row: { original } }) => (
         <AlarmChannelLabel channel={original.alarm.channel} name={original.channelName} />
       ),
     }),
+    col.accessor("ruleName", {
+      header: formatMessage({ id: "page.alarms.list.columns.name", defaultMessage: "Name" }),
+      size: 180,
+      meta: { icon: RiText },
+      cell: ({ getValue }) => getValue() || dash,
+    }),
     col.accessor((row) => detectorName(row.alarm.detector), {
       id: "detector",
       header: formatMessage({ id: "page.alarms.list.columns.detector", defaultMessage: "Detector" }),
-      size: 160,
+      size: 130,
       meta: { icon: RiAlarmWarningLine },
-      // Orange: readings are missing. Coral: they came, and are wrong.
-      cell: ({ row: { original }, getValue }) => (
-        <StateLabel tone={["absence", "completeness"].includes(original.alarm.detector) ? "warning" : "error"}>
-          {getValue()}
-        </StateLabel>
-      ),
+      cell: ({ getValue }) => <StateLabel>{getValue()}</StateLabel>,
+    }),
+    col.accessor("severity", {
+      header: formatMessage({ id: "page.alarms.list.columns.severity", defaultMessage: "Severity" }),
+      size: 130,
+      meta: { icon: RiErrorWarningLine },
+      cell: ({ row: { original } }) => (original.severity ? <SeverityLabel severity={original.severity} /> : dash),
     }),
     col.display({
       id: "detail",
@@ -192,7 +217,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
     range === null
       ? formatMessage({
           id: "page.alarms.list.empty.notKept",
-          defaultMessage: "Alarms are kept one by one for 30 days. Of older days only the count remains.",
+          defaultMessage: "Alarms are kept for 30 days. Older days only keep the count.",
         })
       : filters.active && rows.length
         ? formatMessage(
@@ -212,7 +237,7 @@ export function AlarmHistory({ meshId, devices, watched }: AlarmHistoryProps): R
         title={formatMessage({ id: "page.alarms.list.calendar.title", defaultMessage: "Alarms per day" })}
         description={formatMessage({
           id: "page.alarms.list.calendar.description",
-          defaultMessage: "In UTC days. Pick a day, or two for a range, to list its alarms below.",
+          defaultMessage: "Pick a day, or two for a range. Days are in UTC.",
         })}
       >
         {days.isPending ? <SkeletonBlock className="h-52" /> : null}

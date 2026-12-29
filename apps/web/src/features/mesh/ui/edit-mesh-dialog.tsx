@@ -142,7 +142,7 @@ export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactEle
               })}
               hint={`${formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
-                defaultMessage: "Public meshes have public devices and readings.",
+                defaultMessage: "Anyone can see its devices and readings.",
               })} ${formatMessage({
                 id: "feature.mesh.editDialog.publicNote",
                 defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
@@ -160,7 +160,7 @@ export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactEle
                     ? formatMessage({
                         id: "feature.mesh.editDialog.sourceLeaveHint",
                         defaultMessage:
-                          "Gateways are read only through the chosen broker. Moving this mesh off its source deletes the readings it stored from there after a grace period, so export them first if you need them.",
+                          "Leaving its source deletes the readings stored from there after a grace period: export them first if you need them.",
                       })
                     : undefined,
                 }

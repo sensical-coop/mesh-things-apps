@@ -3,6 +3,7 @@ import { cx } from "@mtt/ui/utils";
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { DialogPresence } from "@/components/dialog-presence";
 import { kpiPlateClass, kpiShellClass } from "@/components/kpi/kpi-shell";
 import { KpiSkeleton } from "@/components/kpi/kpi-skeleton";
 import { RelativeTime } from "@/components/relative-time";
@@ -96,8 +97,8 @@ export function DeviceDashboardTab({
                       action={
                         canArchive && device ? (
                           <ChannelActionsMenu device={device} channel={channel} label={label} />
-                        ) : canEdit ? (
-                          <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
+                        ) : canEdit && device?.is_allowed ? (
+                          <AlarmBellButton device={device} channel={channel} label={label} />
                         ) : undefined
                       }
                       // How long ago; the detail has the exact time, and a stale card's status already says it.
@@ -111,9 +112,11 @@ export function DeviceDashboardTab({
                       unit={view.unit}
                       onExpand={() => setExpanded(channel)}
                     />
-                    {expanded === channel ? (
-                      <ChannelDetail deviceUuid={deviceUuid} view={view} onClose={() => setExpanded(null)} />
-                    ) : null}
+                    <DialogPresence>
+                      {expanded === channel ? (
+                        <ChannelDetail deviceUuid={deviceUuid} view={view} onClose={() => setExpanded(null)} />
+                      ) : null}
+                    </DialogPresence>
                   </div>
                 );
               })}

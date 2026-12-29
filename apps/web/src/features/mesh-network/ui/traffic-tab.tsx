@@ -20,10 +20,10 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
   return (
     <div className="flex flex-col gap-8">
       <StatsRangeBar
+        title={formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
         description={formatMessage({
           id: "page.meshes.detail.network.scope",
-          defaultMessage:
-            "Packets heard by this mesh's gateways, including text, routing and packets that could not be decrypted.",
+          defaultMessage: "Everything this mesh's gateways heard, even what couldn't be decrypted.",
         })}
       />
       {stats.isPending ? <KpiSkeleton className="@md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" /> : null}

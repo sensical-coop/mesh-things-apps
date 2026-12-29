@@ -106,12 +106,11 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
         blueprint
           ? formatMessage({
               id: "feature.blueprint.dialog.versionDescription",
-              defaultMessage:
-                "Versions can't be edited once saved. Devices keep running theirs until you move them; calibrations carry over for steps that keep their name and algorithm.",
+              defaultMessage: "Can't be edited once saved. Devices stay on their version until you move them.",
             })
           : formatMessage({
               id: "feature.blueprint.dialog.createDescription",
-              defaultMessage: "Once created, attach it to devices from their page, where calibrations are also added.",
+              defaultMessage: "Then attach it to devices from their page.",
             })
       }
       onClose={onClose}
