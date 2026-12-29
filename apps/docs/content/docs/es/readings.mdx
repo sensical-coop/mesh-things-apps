@@ -22,20 +22,24 @@ flowchart LR
   durante 24 horas; transcurrido ese plazo, el fichero se elimina y la exportación debe solicitarse de nuevo.
 </Callout>
 
-| Datos                          | Endpoint                                                                    |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| Muestras históricas            | `GET /readings/devices/{uuid}` o `GET /readings/meshes/{mesh}/nodes/{node}` |
-| Último valor por canal         | `.../latest`                                                                |
-| Serie de calidad               | `.../quality`                                                               |
-| Tráfico de paquetes de un nodo | `.../traffic`                                                               |
-| Tráfico de toda la malla       | `GET /readings/meshes/{mesh}/stats`                                         |
-| Horas con señal por día        | `GET /readings/meshes/{mesh}/uptime`                                        |
+| Datos                            | Endpoint                                                                     |
+| -------------------------------- | ---------------------------------------------------------------------------- |
+| Muestras históricas              | `GET /readings/devices/{uuid}` o `GET /readings/meshes/{mesh}/nodes/{node}`  |
+| Último valor por canal           | `.../latest`                                                                 |
+| Serie de calidad                 | `.../quality`                                                                |
+| Tráfico de paquetes de un nodo   | `.../traffic`                                                                |
+| Tráfico de toda la malla         | `GET /readings/meshes/{mesh}/stats`                                          |
+| Horas con señal por día          | `GET /readings/meshes/{mesh}/uptime`                                         |
+| Alarmas, de más a menos reciente | `GET /readings/meshes/{mesh}/alarms` o `GET /readings/devices/{uuid}/alarms` |
+| Alarmas por día                  | `GET /readings/meshes/{mesh}/alarms/daily`                                   |
 
 Una serie se consulta con los parámetros `channel`, `start`, `stop`, `window` y `agg`. Por defecto, la página del dispositivo muestra las últimas 24 horas, agregadas como media en ventanas de una hora, y selecciona `environment_metrics.temperature` cuando ese canal existe.
 
 `start` y `stop` admiten un instante absoluto o un valor relativo como `-24h`. `window` establece el tamaño de cada ventana de agregación. `agg` establece la función de agregación aplicada en cada ventana: `mean` o cualquiera de las demás funciones que indica la API.
 
 Los últimos valores aparecen como tarjetas en la parte superior de la página del dispositivo, con el valor, la unidad, el tipo de magnitud y la hora. Cuando no existe ningún valor en el periodo consultado, la tarjeta muestra un estado vacío en lugar de cero.
+
+Las alarmas se listan una a una durante 30 días, de 100 en 100 salvo que indiques `limit`, hasta 500. Pasa el `next_before` de una página como `before` para leer más atrás, y `repeats=false` para omitir las alarmas que se repiten mientras se mantiene la misma condición. El recuento por día abarca los últimos 371 días, en UTC. Los días sin alarmas no aparecen: a partir de `listed_since`, un día que falta no tuvo ninguna; antes, no tuvo ninguna o no se contó.
 
 ## Descargas CSV
 

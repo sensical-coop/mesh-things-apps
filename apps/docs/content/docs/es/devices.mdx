@@ -34,6 +34,8 @@ En un dispositivo pueden almacenarse hasta tres claves de administración de Mes
 
 Cuando se establece `is_allowed = false`, el servicio de descifrado descarta los paquetes del dispositivo. El dispositivo permanece en el registro y puede volver a permitirse. Los lectores públicos no pueden consultar los dispositivos rechazados.
 
+En una instancia que aplica los [planes](/accounts#planes), un nodo nuevo se registra como rechazado cuando en el plan del propietario no cabe otro dispositivo activo. Permitirlo devuelve 403 hasta que haya sitio.
+
 ## Identidad y ubicación
 
 Los paquetes NodeInfo actualizan `name`, `short_name`, `hardware_type` y `role` hasta que se establece `nodeinfo_overridden`. Los paquetes de posición actualizan la latitud y la longitud hasta que se establece `location_overridden`. Una vez establecida la marca, los paquetes posteriores dejan de sobrescribir los valores introducidos manualmente.
@@ -77,6 +79,8 @@ Sin `limit`, la respuesta es la lista completa, y también cuando `limit` no es 
 `name` ordena por el nombre que muestra la consola: el nombre del dispositivo o, si no tiene, su etiqueta. `last_seen` usa cuándo se descubrió un dispositivo mientras no se haya vuelto a oír. Los dispositivos sin valor para el criterio de orden van al final en ambos sentidos. `archive_enabled` solo encuentra dispositivos de las mallas propias, salvo para un superusuario, porque no se muestra si el dispositivo de otro propietario está archivado. Un identificador mal formado o un orden desconocido se rechazan indicando el parámetro; los parámetros que la lista no conoce se ignoran.
 
 `GET /meshes/{id}/devices` no se pagina: devuelve todos los dispositivos visibles de la malla, para los mapas, y admite los tres filtros `telemetry_variant`.
+
+`GET /owners/me/devices?owned=true` devuelve los dispositivos de todas tus mallas en una sola petición. Sin `owned`, añade los de las mallas públicas, o todos los dispositivos para un superusuario.
 
 ## Archivo
 

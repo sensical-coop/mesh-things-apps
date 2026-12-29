@@ -49,7 +49,7 @@ The status column in the console lists the most urgent states first: scheduled f
 
 `discover_gateways` allows the platform to register gateways whose packets decrypt with the channel and PSK of this mesh, without the owner adding each gateway manually. Discovery is rate-limited to approximately 50 gateways per minute, so that a busy broker cannot overload the registry. Nodes behind a discovered gateway are registered as their packets are decoded.
 
-A device registered in this way has `discovered_at` set, and it can be rejected like any other device.
+A device registered in this way has `discovered_at` set, and it can be rejected like any other device. When the owner's [plan](/accounts#plans) has no room for another active device, it is registered as rejected.
 
 ## Protocol
 
