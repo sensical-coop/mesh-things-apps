@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
+import type { AlarmRule } from "@mtt/contracts";
 import { heatLevels } from "@mtt/ui/vendor/beui/heat-calendar";
 import { test } from "vitest";
-import { alarmDetail, configuredAlarms, eventsRange } from "../src/features/alarm/model.ts";
-import { device, meshDetector } from "./fixtures-data.ts";
+import {
+  alarmDetail,
+  configuredAlarms,
+  eventsRange,
+  ruleLimits,
+  splitDuration,
+  suggestedDuration,
+} from "../src/features/alarm/model.ts";
+import { alarmRule, device } from "./fixtures-data.ts";
 import { uuidOf } from "./fixtures.ts";
 
 test("the days picked are asked for whole, and only those whose alarms are still kept", () => {
@@ -27,25 +35,52 @@ test("an alarm's value reads as what its detector measures", () => {
   assert.deepEqual(alarmDetail({ detector: "drift", value: 3 }), { kind: "message" });
 });
 
-test("the alarms set are the watched channels and the devices watched for silence, not the quality channels", () => {
-  const roof = device({ uuid: uuidOf(2, 1), name: "Roof", absence_detection_enabled: true });
+test("the alarms set are listed by device", () => {
+  const roof = device({ uuid: uuidOf(2, 1), name: "Roof" });
   const cellar = device({ uuid: uuidOf(2, 2), name: "Cellar" });
   const alarms = configuredAlarms(
     [
-      meshDetector(roof.uuid, "environment.temperature", ["range"]),
-      meshDetector(cellar.uuid, "environment.humidity", ["flat_value"]),
-      meshDetector(cellar.uuid, "quality.completeness_ratio", ["range"], { origin: "computed" }),
+      alarmRule(roof.uuid, "environment.temperature"),
+      alarmRule(cellar.uuid, "environment.humidity"),
+      alarmRule(roof.uuid, null),
     ],
     [roof, cellar],
   );
   assert.deepEqual(
-    alarms.map((alarm) => [alarm.device?.name, alarm.watched?.measurement_type.channel, alarm.detectors]),
+    alarms.map(({ device: owner, rule }) => [owner?.name, rule.channel]),
     [
-      ["Cellar", "environment.humidity", ["flat_value"]],
-      ["Roof", undefined, ["absence"]],
-      ["Roof", "environment.temperature", ["range"]],
+      ["Cellar", "environment.humidity"],
+      ["Roof", "environment.temperature"],
+      ["Roof", null],
     ],
   );
+});
+
+test("a channel's limits are the tightest of its active range alarms", () => {
+  const rule = (overrides: Partial<AlarmRule>) => alarmRule(uuidOf(2, 1), "environment.temperature", overrides);
+  const rules = [
+    rule({ valid_max: 50 }),
+    rule({ valid_min: 0, valid_max: 40 }),
+    rule({ valid_min: -10 }),
+    rule({ valid_max: 20, is_enabled: false }),
+    alarmRule(uuidOf(2, 1), "environment.humidity", { valid_max: 5 }),
+  ];
+  assert.deepEqual(ruleLimits(rules, "environment.temperature"), { min: 0, max: 40 });
+  assert.deepEqual(ruleLimits([], "environment.temperature"), { min: null, max: null });
+});
+
+test("a silence alarm is suggested after three missed messages, in whole minutes and within the API's limit", () => {
+  assert.equal(suggestedDuration("absence", { publish_interval_seconds: 300 }), 900);
+  assert.equal(suggestedDuration("absence", { publish_interval_seconds: 10 }), 60);
+  assert.equal(suggestedDuration("absence", { publish_interval_seconds: 25 }), 120);
+  assert.equal(suggestedDuration("absence", { publish_interval_seconds: 2_000_000 }), 2_592_000);
+  assert.equal(suggestedDuration("absence", { publish_interval_seconds: null }), 3600);
+});
+
+test("a duration shows in the largest unit that divides it", () => {
+  assert.deepEqual(splitDuration(172_800), { value: 2, unit: "days" });
+  assert.deepEqual(splitDuration(5400), { value: 90, unit: "minutes" });
+  assert.deepEqual(splitDuration(75), { value: 1.25, unit: "minutes" });
 });
 
 test("one terrible day leaves the others apart, and no day with alarms looks empty", () => {

@@ -16,6 +16,7 @@
     "./hooks/*": "./src/hooks/*.ts",
     "./theme": "./src/theme.ts",
     "./density": "./src/density.ts",
+    "./sound": "./src/sound.ts",
     "./boardui.css": "./src/boardui/globals.css",
     "./styles/globals.css": "./src/boardui/globals.css",
     "./theme.css": "./src/boardui/theme.css",

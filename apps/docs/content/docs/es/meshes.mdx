@@ -49,7 +49,7 @@ La columna de estado de la consola muestra primero los estados más urgentes: el
 
 `discover_gateways` permite a la plataforma registrar las pasarelas cuyos paquetes se descifran con el canal y la PSK de esta malla, sin que el propietario tenga que añadir cada pasarela manualmente. El descubrimiento está limitado a unas 50 pasarelas por minuto, para que un broker con mucho tráfico no sature el registro. Los nodos que dependen de una pasarela descubierta se registran a medida que se descifran sus paquetes.
 
-Un dispositivo registrado de este modo tiene `discovered_at` informado, y puede rechazarse como cualquier otro dispositivo.
+Un dispositivo registrado de este modo tiene `discovered_at` informado, y puede rechazarse como cualquier otro dispositivo. Cuando en el [plan](/accounts#planes) del propietario no cabe otro dispositivo activo, se registra como rechazado.
 
 ## Protocolo
 
@@ -70,3 +70,5 @@ Conviene activar `is_public` cuando otros usuarios necesitan acceso de lectura a
 ## Eliminación de una malla
 
 Eliminar una malla no borra sus lecturas en la misma petición. Se programa un trabajo de eliminación de datos con el motivo `mesh_deleted`, que se ejecuta después de `delete_after`. También se programa un trabajo cuando una malla se retira de su fuente (`source_detached`) o cuando caducan las condiciones de la fuente (`terms_lapsed`). Renovar las condiciones, o volver a asignar la malla a la misma fuente, puede cancelar un trabajo pendiente.
+
+Cuando los datos deben borrarse antes, por ejemplo porque lo pide el propietario, un superusuario puede ejecutar una eliminación pendiente con `POST /data-deletions/{id}/run`. Las lecturas se eliminan en aproximadamente un minuto. Pasar a un [plan](/accounts#lecturas-que-conserva-un-plan) que conserva las lecturas menos tiempo también programa una eliminación (`plan_retention`).

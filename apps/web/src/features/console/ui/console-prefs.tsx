@@ -2,8 +2,10 @@ import { nextLocale } from "@mtt/features/locale/locale";
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
 import { cycleDensity, getDensity } from "@mtt/ui/density";
+import { useSoundLevel } from "@mtt/ui/hooks/use-sound-level";
+import { cycleSoundLevel } from "@mtt/ui/sound";
 import { cx } from "@mtt/ui/utils";
-import { RiLineHeight, RiScales3Line } from "@remixicon/react";
+import { RiLineHeight, RiScales3Line, RiVolumeDownLine, RiVolumeMuteLine, RiVolumeUpLine } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -13,6 +15,8 @@ import { routes } from "@/router";
 
 const prefClass =
   "flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-secondary outline-hidden transition-colors hover:bg-background-primary-hover hover:text-foreground-icon-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring";
+
+const SOUND_ICONS = { off: RiVolumeMuteLine, low: RiVolumeDownLine, high: RiVolumeUpLine };
 
 export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): ReactElement {
   const { formatMessage } = useIntl();
@@ -25,6 +29,15 @@ export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): React
         "Table rows: {density, select, compact {compact} comfortable {comfortable} other {default}}. Change height",
     },
     { density },
+  );
+  const sound = useSoundLevel();
+  const SoundIcon = SOUND_ICONS[sound];
+  const soundLabel = formatMessage(
+    {
+      id: "common.soundSwitcher.label",
+      defaultMessage: "Sounds: {level, select, low {low} high {high} other {off}}. Change volume",
+    },
+    { level: sound },
   );
   const termsLabel = formatMessage({ id: "console.nav.terms", defaultMessage: "Terms" });
   const languageLabel = formatMessage({ id: "common.languageSwitcher.label", defaultMessage: "Change language" });
@@ -45,6 +58,11 @@ export function ConsolePrefs({ onNavigate }: { onNavigate?: () => void }): React
           onClick={() => setDensity(cycleDensity())}
         >
           <RiLineHeight aria-hidden className="size-4" />
+        </button>
+      </IconTooltip>
+      <IconTooltip label={soundLabel}>
+        <button type="button" className={prefClass} aria-label={soundLabel} onClick={cycleSoundLevel}>
+          <SoundIcon aria-hidden className="size-4" />
         </button>
       </IconTooltip>
       <IconTooltip label={languageLabel}>

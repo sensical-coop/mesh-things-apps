@@ -14,16 +14,24 @@ import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
 import { ProfileForm } from "@/features/auth/ui/profile-form";
 import { useMe } from "@/features/auth/use-me";
 import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
+import { useMyPlanQuery } from "@/features/plan/queries";
+import { PlanPanel } from "@/features/plan/ui/plan-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { routes } from "@/router";
 import { ProfileHeading } from "./profile-heading";
-import { PROFILE_SECTIONS, ProfileRail } from "./profile-rail";
+import { ProfileRail } from "./profile-rail";
+import { PROFILE_SECTIONS } from "./sections";
 
 export function ProfilePage(): ReactElement | null {
   const { formatMessage } = useIntl();
   const navigate = useNavigate();
   const { me } = useMe();
-  const [section] = useQueryState("tab", parseAsStringLiteral(PROFILE_SECTIONS).withDefault("account"));
+  const [tab] = useQueryState("tab", parseAsStringLiteral(PROFILE_SECTIONS).withDefault("account"));
+  const plan = useMyPlanQuery();
+  // A plan that did not load keeps its section, which says so and offers to try again.
+  const hasPlan = plan.data ? plan.data.limits_enabled : plan.isError;
+  // Where the account has no limits there is no Plan section, so its address opens the first one.
+  const section = tab === "plan" && !hasPlan && !plan.isLoading ? "account" : tab;
   const [deleteOpen, setDeleteOpen] = useState(false);
 
   // The console shell shows its pages only once `me` is known.
@@ -36,7 +44,7 @@ export function ProfilePage(): ReactElement | null {
       <div className="mx-auto w-full max-w-5xl">
         <ProfileHeading me={me} />
         <div className="flex flex-col gap-6 @3xl/page:flex-row">
-          <ProfileRail section={section} />
+          <ProfileRail section={section} hasPlan={hasPlan} />
           <div className="flex min-w-0 flex-1 flex-col gap-6">
             {section === "account" ? (
               <>
@@ -78,6 +86,7 @@ export function ProfilePage(): ReactElement | null {
                 </Frame>
               </>
             ) : null}
+            {section === "plan" ? <PlanPanel /> : null}
             {section === "access" ? (
               <>
                 <AccessPanel me={me} />

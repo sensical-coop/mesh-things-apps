@@ -1,3 +1,4 @@
+import { playSound } from "@mtt/ui/sound";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
@@ -63,6 +64,8 @@ export function BulkDialog<T>({
       onFinished(failures.map(({ item }) => item));
       if (failures.length === 0) {
         onClose();
+      } else {
+        playSound("error");
       }
     },
   });

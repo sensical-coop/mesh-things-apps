@@ -50,7 +50,7 @@ export function AttentionBell(): ReactElement {
               },
               { count: urgent, failed: String(failed) },
             )}
-            className="relative -me-2 flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-secondary outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset data-popup-open:bg-background-primary-hover"
+            className="relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground-icon-secondary outline-hidden hover:bg-background-primary-hover focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset data-popup-open:bg-background-primary-hover"
           />
         }
       >

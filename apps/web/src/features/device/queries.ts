@@ -22,10 +22,11 @@ function toPage(answer: PaginatedDeviceReadList): { count: number; results: Arra
 }
 
 /** One page of the devices the viewer can read. The previous one stays while another loads. */
-export function useDevicesPageQuery(params: DevicesListParams & { limit: number }) {
+export function useDevicesPageQuery(params: DevicesListParams & { limit: number }, enabled = true) {
   const query = deviceRepository.list(params);
   return useQuery({
     ...query,
+    enabled,
     select: toPage,
     placeholderData: keepWhileLoading(query.queryKey),
     refetchInterval: REFRESH_MS,
@@ -47,6 +48,6 @@ export function useDeviceMeasurementsQuery(deviceUuid: string, enabled = true) {
 }
 
 /** Refreshed like the latest readings: each variant says when its module was last heard. */
-export function useDeviceTelemetryVariantsQuery(deviceUuid: string) {
-  return useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), refetchInterval: REFRESH_MS });
+export function useDeviceTelemetryVariantsQuery(deviceUuid: string, enabled = true) {
+  return useQuery({ ...deviceRepository.telemetryVariants(deviceUuid), enabled, refetchInterval: REFRESH_MS });
 }

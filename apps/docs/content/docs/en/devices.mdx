@@ -33,6 +33,8 @@ Up to three Meshtastic administration keys (`admin_keys_b64`) can be stored on a
 
 When `is_allowed = false` is set, the decoder discards the device's packets. The device remains in the registry and can be allowed again. Public readers cannot view rejected devices.
 
+On an instance that enforces [plans](/accounts#plans), a new node is registered as rejected when the owner's plan has no room for another active device. Allowing it returns 403 until there is room.
+
 ## Identity and location
 
 NodeInfo packets update `name`, `short_name`, `hardware_type`, and `role` until `nodeinfo_overridden` is set. Position packets update latitude and longitude until `location_overridden` is set. Once a flag is set, later packets no longer overwrite the values entered manually.
@@ -47,7 +49,7 @@ NodeInfo packets update `name`, `short_name`, `hardware_type`, and `role` until 
 
 ## Intervals
 
-`reading_interval_seconds` is the expected sampling interval of the sensor. Detectors and blueprint alignment use this value. `publish_interval_seconds` is the expected transmission interval of the radio; the absence detector compares periods of silence against it.
+`reading_interval_seconds` is the expected sampling interval of the sensor. The completeness check and blueprint alignment use this value. `publish_interval_seconds` is the expected transmission interval of the radio; the console uses it to suggest how long a silence alarm should wait.
 
 Both values can be left empty when they are not yet known. The telemetry variant in the catalogue can provide a default reading interval until the device has its own.
 
@@ -55,13 +57,7 @@ Both values can be left empty when they are not yet known. The telemetry variant
 
 The device page lists the telemetry variants (`GET /devices/{id}/telemetry-variants`) and the active channels (`GET /devices/{id}/measurements`). A channel is created when its variant is first received; channels such as `environment_metrics.temperature` are never created manually.
 
-Each channel supports the following settings:
-
-- `enabled_detectors = null` inherits the catalogue default.
-- `enabled_detectors = []` disables detectors on the channel.
-- `valid_min` and `valid_max` are set together for the range detector. When both are empty, the range is not checked. A range only raises alarms while `range` is among the enabled detectors, so the console asks before saving a range with that detector off.
-
-Absence detection is not configured per channel. It is enabled with `absence_detection_enabled` on the device. See [Quality and alarms](/quality).
+Each channel can have several alarms, and so can the device as a whole, for silence. They are listed at `GET /devices/{id}/alarm-rules`. See [Quality and alarms](/quality).
 
 ## Listing devices through the API
 
@@ -82,6 +78,8 @@ Without `limit`, the response is the whole list, and so it is when `limit` is no
 `name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. Devices without a value for the sort key come last in either direction. `archive_enabled` only matches devices on your own meshes, unless you are a superuser, because whether another owner's device is archived is not shown. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
 
 `GET /meshes/{id}/devices` is not paged: it returns every device of the mesh that you can see, for maps, and takes the three `telemetry_variant` filters.
+
+`GET /owners/me/devices?owned=true` returns the devices on every mesh you own, in one request. Without `owned`, it adds those on public meshes, or every device for a superuser.
 
 ## Archive
 

@@ -1,16 +1,18 @@
-import type { Alarm, DeviceRead, MeshDetector } from "@mtt/contracts";
+import type { Alarm, AlarmRule, DeviceRead } from "@mtt/contracts";
 import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
-import { device, mesh, meshDetector, serveConsole } from "./fixtures-data.ts";
+import { alarmRule, device, measurement, mesh, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile, uuidOf } from "./fixtures.ts";
 import { renderApp } from "./render.tsx";
-import { API, record, server } from "./server.ts";
+import { API, problem, record, server } from "./server.ts";
 
 const ME = ownerProfile();
 const OWN = mesh({ owner_id: ME.id });
 const ROOF = device({ uuid: uuidOf(2, 1), mesh_id: OWN.id, name: "Roof sensor" });
+
+const TEMPERATURE = "environment.temperature";
 
 const alarm = (overrides: Partial<Alarm> = {}): Alarm => ({
   time: "2026-05-30T10:00:00Z",
@@ -22,27 +24,31 @@ const alarm = (overrides: Partial<Alarm> = {}): Alarm => ({
   message: "Out of range",
   source: "stream",
   repeat: false,
+  rule_id: null,
+  severity: null,
   ...overrides,
 });
 
 /** Serves one mesh, and returns the searches its events were asked with. */
 function serveAlarms({
   devices = [ROOF],
-  watched = [],
+  rules = [],
   answer = () => ({ alarms: [alarm()], next_before: null }),
 }: {
   devices?: Array<DeviceRead>;
-  watched?: Array<MeshDetector>;
+  rules?: Array<AlarmRule>;
   answer?: (search: URLSearchParams) => { alarms: Array<Alarm>; next_before: string | null };
 } = {}) {
   const asked: Array<Record<string, string>> = [];
   serveConsole({ me: ME, meshes: [OWN] });
   server.use(
     http.get(`${API}/meshes/${OWN.id}/devices`, () => HttpResponse.json(devices)),
-    http.get(`${API}/meshes/${OWN.id}/detectors`, () => HttpResponse.json(watched)),
-    http.get(`${API}/devices/:uuid/measurements`, () => HttpResponse.json(watched)),
+    http.get(`${API}/meshes/${OWN.id}/alarm-rules`, () => HttpResponse.json(rules)),
+    http.get(`${API}/devices/:uuid/alarm-rules`, () => HttpResponse.json(rules)),
+    http.get(`${API}/devices/:uuid/measurements`, () => HttpResponse.json([measurement(TEMPERATURE)])),
     http.get(`${API}/devices/:uuid/telemetry-variants`, () => HttpResponse.json([])),
     http.get(`${API}/devices/${ROOF.uuid}`, () => HttpResponse.json(ROOF)),
+    http.get(`${API}/measurements`, () => HttpResponse.json([measurement(TEMPERATURE).measurement_type])),
     http.get(`${API}/detectors`, () =>
       HttpResponse.json([
         { name: "range", scope: "measurement", requires: [], description: "Outside its limits." },
@@ -71,7 +77,6 @@ function serveAlarms({
 
 test("the alarms of a mesh are listed by device and channel, a node without registration by its id", async () => {
   serveAlarms({
-    watched: [meshDetector(ROOF.uuid, "environment.temperature", ["range"])],
     answer: () => ({
       alarms: [
         alarm(),
@@ -84,7 +89,8 @@ test("the alarms of a mesh are listed by device and channel, a node without regi
 
   const row = await screen.findByRole("row", { name: /Roof sensor/ });
   expect(within(row).getByText("Temperature")).toBeTruthy();
-  expect(within(row).getByText("Read 61.5 °C")).toBeTruthy();
+  // The channel has no alarm left, so its unit cannot come from one.
+  expect(await within(row).findByText("Read 61.5 °C")).toBeTruthy();
   const unregistered = screen.getByRole("row", { name: /!a1b2c3d4/ });
   expect(within(unregistered).getByText("Whole device")).toBeTruthy();
   expect(within(unregistered).getByText(/^Silent for/)).toBeTruthy();
@@ -150,62 +156,260 @@ test("older alarms load from where the last page ended", async () => {
   expect(screen.queryByRole("button", { name: "Load older" })).toBeNull();
 });
 
-test("the configured tab lists the channels watched and the devices watched for silence", async () => {
+test("two alarms that went off on one reading are two rows, each with its name and severity", async () => {
+  const warm = alarmRule(ROOF.uuid, TEMPERATURE, { name: "Getting warm", valid_max: 40 });
+  const hot = alarmRule(ROOF.uuid, TEMPERATURE, { name: "Too hot", severity: "critical", valid_max: 60 });
   serveAlarms({
-    devices: [ROOF, device({ uuid: uuidOf(2, 2), node_id: 102, name: "Cellar", absence_detection_enabled: true })],
-    watched: [{ ...meshDetector(ROOF.uuid, "environment.temperature", ["range"]), valid_min: -10, valid_max: 60 }],
+    rules: [warm, hot],
+    answer: () => ({
+      alarms: [alarm({ rule_id: warm.id, severity: "warning" }), alarm({ rule_id: hot.id, severity: "critical" })],
+      next_before: null,
+    }),
   });
+  renderApp("/console/alarms");
+
+  expect(within(await screen.findByRole("row", { name: /Getting warm/ })).getByText("Warning")).toBeTruthy();
+  expect(within(screen.getByRole("row", { name: /Too hot/ })).getByText("Critical")).toBeTruthy();
+});
+
+test("the configured tab has a row per alarm, which can be paused", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { name: "Greenhouse", valid_min: -10, valid_max: 60 });
+  serveAlarms({ rules: [rule, alarmRule(ROOF.uuid, null, { is_enabled: false })] });
+  const saved = record("put", `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
   renderApp("/console/alarms?tab=configured");
 
-  const roof = await screen.findByRole("row", { name: /Roof sensor/ });
-  expect(within(roof).getByText("-10 – 60 °C")).toBeTruthy();
-  expect(within(roof).getByRole("button", { name: "Edit alarms: Roof sensor, Temperature" })).toBeTruthy();
-  const cellar = screen.getByRole("row", { name: /Cellar/ });
-  expect(within(cellar).getByText("Whole device")).toBeTruthy();
-  expect(within(cellar).getByText("Absence")).toBeTruthy();
+  const range = await screen.findByRole("row", { name: /Greenhouse/ });
+  expect(within(range).getByText("Outside -10 to 60 °C")).toBeTruthy();
+  expect(within(range).getByText("Active")).toBeTruthy();
+  const silence = screen.getByRole("row", { name: /Whole device/ });
+  expect(within(silence).getByText("Silent for 1 h")).toBeTruthy();
+  expect(within(silence).getByText("Paused")).toBeTruthy();
+
+  await user.click(within(range).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Pause" }));
+  await waitFor(() => expect(saved).toEqual([{ is_enabled: false }]));
 });
 
-test("a new alarm on a channel turns its detector on", async () => {
-  const channel = meshDetector(ROOF.uuid, "environment.temperature", []);
-  serveAlarms({ watched: [channel] });
-  const saved = record("put", `/devices/${ROOF.uuid}/measurements/${channel.id}`, () => HttpResponse.json(channel));
+test("an alarm that can't be paused says so above the table", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { valid_max: 60 });
+  serveAlarms({ rules: [rule] });
+  record("put", `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`, () => problem(502, "The change was not published."));
   const user = userEvent.setup();
-  renderApp("/console/alarms");
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /Above 60/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Pause" }));
+  expect(await screen.findByText(/The alarm was not changed\./)).toBeTruthy();
+});
+
+test("an alarm is deleted only once confirmed, by a dialog that tells it from one with the same limits", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { name: "Too hot", severity: "critical", valid_max: 60 });
+  serveAlarms({ rules: [rule, alarmRule(ROOF.uuid, TEMPERATURE, { name: "Getting warm", valid_max: 60 })] });
+  const deleted = record(
+    "delete",
+    `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`,
+    () => new HttpResponse(null, { status: 204 }),
+  );
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /Too hot/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Delete" }));
+  const dialog = await screen.findByRole("alertdialog").catch(() => screen.findByRole("dialog"));
+  expect(within(dialog).getByText(/^Roof sensor, Temperature, Too hot, Above 60 °C, Critical\./)).toBeTruthy();
+  expect(deleted).toHaveLength(0);
+  await user.click(within(dialog).getByRole("button", { name: "Delete alarm" }));
+  await waitFor(() => expect(deleted).toHaveLength(1));
+});
+
+test("editing an alarm's name leaves alone a duration its field can only show rounded", async () => {
+  const rule = alarmRule(ROOF.uuid, null, { duration_seconds: 100 });
+  serveAlarms({ rules: [rule] });
+  const saved = record("put", `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /Whole device/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit alarm" });
+  await user.type(within(dialog).getByRole("textbox", { name: "Name (optional)" }), "Radio down");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
+
+  await waitFor(() => expect(saved).toEqual([{ name: "Radio down", severity: "warning" }]));
+});
+
+test("an alarm whose limits were copied crossed can still be renamed", async () => {
+  const rule = alarmRule(ROOF.uuid, TEMPERATURE, { valid_min: 60, valid_max: 40 });
+  serveAlarms({ rules: [rule] });
+  const saved = record("put", `/devices/${ROOF.uuid}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /Roof sensor/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit alarm" });
+  await user.type(within(dialog).getByRole("textbox", { name: "Name (optional)" }), "Roof");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
+
+  await waitFor(() => expect(saved).toEqual([{ name: "Roof", severity: "warning" }]));
+});
+
+test("an alarm can be changed before its device is in the list of devices", async () => {
+  const unlisted = uuidOf(2, 9);
+  const rule = alarmRule(unlisted, TEMPERATURE, { name: "New node", valid_max: 60 });
+  serveAlarms({ rules: [rule] });
+  const saved = record("put", `/devices/${unlisted}/alarm-rules/${rule.id}`, () => HttpResponse.json(rule));
+  const user = userEvent.setup();
+  renderApp("/console/alarms?tab=configured");
+
+  await user.click(within(await screen.findByRole("row", { name: /New node/ })).getByRole("button"));
+  await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+  const dialog = await screen.findByRole("dialog", { name: "Edit alarm" });
+  await user.type(within(dialog).getByRole("textbox", { name: "Above (°C)" }), "5");
+  await user.click(within(dialog).getByRole("button", { name: "Save alarm" }));
+
+  await waitFor(() => expect(saved).toEqual([expect.objectContaining({ valid_max: 605 })]));
+});
+
+/** Opens "New alarm" and picks what to watch. The mesh's only device comes chosen. */
+async function openNewAlarm(watched: string) {
+  const user = userEvent.setup();
+  const { client } = renderApp("/console/alarms");
   await screen.findByRole("row", { name: /Roof sensor/ });
   await user.click(screen.getByRole("button", { name: "New alarm" }));
-
-  // The mesh's only device comes chosen.
   const dialog = await screen.findByRole("dialog", { name: "New alarm" });
   const watch = within(dialog).getByRole("combobox", { name: "What to watch" });
   await waitFor(() => expect(watch.hasAttribute("disabled")).toBe(false));
   await user.click(watch);
-  await user.click(await screen.findByRole("option", { name: "Temperature" }));
-  await user.click(await within(dialog).findByRole("checkbox", { name: /Range/ }));
-  await user.type(within(dialog).getByRole("textbox", { name: "Min" }), "0");
-  await user.type(within(dialog).getByRole("textbox", { name: "Max" }), "40");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
+  await user.click(await screen.findByRole("option", { name: watched }));
+  return { user, dialog, client };
+}
 
-  await waitFor(() => expect(saved).toEqual([{ enabled_detectors: ["range"], valid_min: 0, valid_max: 40 }]));
-});
+const recordCreated = () =>
+  record("post", `/devices/${ROOF.uuid}/alarm-rules`, () =>
+    HttpResponse.json(alarmRule(ROOF.uuid, TEMPERATURE), { status: 201 }),
+  );
 
-test("a new alarm on a whole device asks how often it publishes, without which it would never go off", async () => {
+test("a new alarm needs one limit, not both", async () => {
   serveAlarms();
-  const saved = record("put", `/devices/${ROOF.uuid}`, () => HttpResponse.json(ROOF));
-  const user = userEvent.setup();
-  renderApp("/console/alarms");
-  await screen.findByRole("row", { name: /Roof sensor/ });
+  const created = recordCreated();
+  const { user, dialog } = await openNewAlarm("Temperature");
+
+  await user.click(await within(dialog).findByRole("button", { name: "Create alarm" }));
+  expect(await within(dialog).findByText("Fill in at least one limit.")).toBeTruthy();
+  expect(created).toEqual([]);
+
+  await user.type(within(dialog).getByRole("textbox", { name: "Above (°C)" }), "0");
+  await user.type(within(dialog).getByRole("textbox", { name: "Below (°C)" }), "5");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  expect(await within(dialog).findByText("This must be higher than the other limit.")).toBeTruthy();
+  expect(created).toEqual([]);
+
+  await user.clear(within(dialog).getByRole("textbox", { name: "Below (°C)" }));
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await waitFor(() =>
+    expect(created).toEqual([
+      { channel: TEMPERATURE, detector: "range", name: "", severity: "warning", valid_min: null, valid_max: 0 },
+    ]),
+  );
+});
+
+test("a new silence alarm suggests three missed messages, and warns of a wait shorter than one", async () => {
+  serveAlarms({ devices: [{ ...ROOF, publish_interval_seconds: 900 }] });
+  const created = recordCreated();
+  const { user, dialog } = await openNewAlarm("The whole device, for silence");
+
+  const wait = await within(dialog).findByRole("textbox", { name: "For at least" });
+  expect((wait as HTMLInputElement).value).toBe("45");
+  await user.clear(wait);
+  await user.type(wait, "5");
+  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  await user.clear(wait);
+  await user.type(wait, "0.5");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  expect(await within(dialog).findByText("Between 1 minute and 30 days.")).toBeTruthy();
+  expect(created).toEqual([]);
+
+  await user.clear(wait);
+  await user.type(wait, "30");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await waitFor(() =>
+    expect(created).toEqual([{ detector: "absence", name: "", severity: "warning", duration_seconds: 1800 }]),
+  );
+});
+
+test("a new alarm waits the time shown, even if the device's settings change meanwhile", async () => {
+  const devices = [{ ...ROOF, publish_interval_seconds: 900 }];
+  serveAlarms({ devices });
+  const created = recordCreated();
+  const { user, dialog, client } = await openNewAlarm("The whole device, for silence");
+  const wait = await within(dialog).findByRole("textbox", { name: "For at least" });
+
+  // 45 minutes is too short for hourly messages, so the warning shows that the change arrived.
+  devices[0] = { ...ROOF, publish_interval_seconds: 3600 };
+  await client.refetchQueries({ type: "active" });
+  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  expect((wait as HTMLInputElement).value).toBe("45");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await waitFor(() => expect(created).toEqual([expect.objectContaining({ duration_seconds: 2700 })]));
+});
+
+/** Leaves a new alarm being saved until the function it returns is called. */
+function holdCreated() {
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  server.use(
+    http.post(`${API}/devices/${ROOF.uuid}/alarm-rules`, async () => {
+      await answered;
+      return HttpResponse.json(alarmRule(ROOF.uuid, TEMPERATURE), { status: 201 });
+    }),
+  );
+  return () => answer();
+}
+
+test("a dialog closed while saving does not close the one opened since", async () => {
+  serveAlarms();
+  const answer = holdCreated();
+  const { user, dialog, client } = await openNewAlarm("Temperature");
+  await user.type(await within(dialog).findByRole("textbox", { name: "Above (°C)" }), "50");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  await user.click(within(dialog).getByRole("button", { name: "Cancel" }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
   await user.click(screen.getByRole("button", { name: "New alarm" }));
+  await screen.findByRole("dialog", { name: "New alarm" });
+  answer();
+  await waitFor(() => expect(client.isMutating()).toBe(0));
+  expect(screen.getByRole("dialog", { name: "New alarm" })).toBeTruthy();
+});
 
-  const dialog = await screen.findByRole("dialog", { name: "New alarm" });
-  const watch = within(dialog).getByRole("combobox", { name: "What to watch" });
-  await waitFor(() => expect(watch.hasAttribute("disabled")).toBe(false));
-  await user.click(watch);
-  await user.click(await screen.findByRole("option", { name: "The whole device, for silence" }));
-  await user.click(await within(dialog).findByRole("button", { name: "Save alarms" }));
-  expect(await within(dialog).findByText(/Say how often this device publishes/)).toBeTruthy();
-  expect(saved).toEqual([]);
+test("what a new alarm watches can't change while it is being saved", async () => {
+  serveAlarms();
+  const answer = holdCreated();
+  const { user, dialog } = await openNewAlarm("Temperature");
+  await user.type(await within(dialog).findByRole("textbox", { name: "Above (°C)" }), "50");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
 
-  await user.type(within(dialog).getByRole("textbox", { name: "Publish interval (s)" }), "300");
-  await user.click(within(dialog).getByRole("button", { name: "Save alarms" }));
-  await waitFor(() => expect(saved).toEqual([{ absence_detection_enabled: true, publish_interval_seconds: 300 }]));
+  await within(dialog).findByRole("button", { name: "Saving" });
+  for (const name of ["Device", "What to watch", "Alert when"]) {
+    expect(within(dialog).getByRole("combobox", { name }).hasAttribute("disabled")).toBe(true);
+  }
+  answer();
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+test("a channel that already has alarms says how many, and what the API refuses is shown", async () => {
+  serveAlarms({ rules: [alarmRule(ROOF.uuid, TEMPERATURE, { valid_max: 40 }), alarmRule(ROOF.uuid, null)] });
+  record("post", `/devices/${ROOF.uuid}/alarm-rules`, () =>
+    HttpResponse.json({ non_field_errors: ["A channel can have at most 10 alarms."] }, { status: 400 }),
+  );
+  const { user, dialog } = await openNewAlarm("Temperature");
+
+  expect(await within(dialog).findByText(/It already has 1 alarm\./)).toBeTruthy();
+  await user.type(within(dialog).getByRole("textbox", { name: "Above (°C)" }), "50");
+  await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
+  expect(await within(dialog).findByText(/A channel can have at most 10 alarms\./)).toBeTruthy();
 });

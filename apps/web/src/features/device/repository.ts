@@ -3,7 +3,6 @@ import {
   getDevicesCreateMutationOptions,
   getDevicesListQueryOptions,
   getDevicesMeasurementsListQueryOptions,
-  getDevicesMeasurementsUpdateMutationOptions,
   getDevicesRetrieveQueryOptions,
   getDevicesTelemetryVariantsListQueryOptions,
   getDevicesUpdateMutationOptions,
@@ -18,7 +17,6 @@ export const deviceRepository = {
   /** One device of a bulk run, outside a mutation of its own. */
   setAllowed: (deviceUuid: string, allowed: boolean) => devicesUpdate(deviceUuid, { is_allowed: allowed }),
   measurements: getDevicesMeasurementsListQueryOptions,
-  measurementUpdate: getDevicesMeasurementsUpdateMutationOptions,
   telemetryVariants: getDevicesTelemetryVariantsListQueryOptions,
   /**
    * Every telemetry variant any device has reported. Needs a signed-in, verified owner. Grows only as

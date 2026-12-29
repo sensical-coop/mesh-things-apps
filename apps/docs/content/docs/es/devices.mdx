@@ -34,6 +34,8 @@ En un dispositivo pueden almacenarse hasta tres claves de administración de Mes
 
 Cuando se establece `is_allowed = false`, el servicio de descifrado descarta los paquetes del dispositivo. El dispositivo permanece en el registro y puede volver a permitirse. Los lectores públicos no pueden consultar los dispositivos rechazados.
 
+En una instancia que aplica los [planes](/accounts#planes), un nodo nuevo se registra como rechazado cuando en el plan del propietario no cabe otro dispositivo activo. Permitirlo devuelve 403 hasta que haya sitio.
+
 ## Identidad y ubicación
 
 Los paquetes NodeInfo actualizan `name`, `short_name`, `hardware_type` y `role` hasta que se establece `nodeinfo_overridden`. Los paquetes de posición actualizan la latitud y la longitud hasta que se establece `location_overridden`. Una vez establecida la marca, los paquetes posteriores dejan de sobrescribir los valores introducidos manualmente.
@@ -48,7 +50,7 @@ Los paquetes NodeInfo actualizan `name`, `short_name`, `hardware_type` y `role` 
 
 ## Intervalos
 
-`reading_interval_seconds` es el intervalo de muestreo esperado del sensor. Los detectores y la alineación de las plantillas utilizan este valor. `publish_interval_seconds` es el intervalo de transmisión esperado de la radio; el detector de ausencia compara con él los periodos sin transmisiones.
+`reading_interval_seconds` es el intervalo de muestreo esperado del sensor. La comprobación de completitud y la alineación de las plantillas utilizan este valor. `publish_interval_seconds` es el intervalo de transmisión esperado de la radio; la consola lo usa para sugerir cuánto debe esperar una alarma de silencio.
 
 Ambos valores pueden dejarse vacíos cuando todavía no se conocen. La variante de telemetría del catálogo puede aportar un intervalo de lectura por defecto hasta que el dispositivo tenga el suyo.
 
@@ -56,13 +58,7 @@ Ambos valores pueden dejarse vacíos cuando todavía no se conocen. La variante 
 
 La página del dispositivo muestra las variantes de telemetría (`GET /devices/{id}/telemetry-variants`) y los canales activos (`GET /devices/{id}/measurements`). Un canal se crea cuando se recibe su variante por primera vez; los canales como `environment_metrics.temperature` nunca se crean manualmente.
 
-Cada canal admite los siguientes ajustes:
-
-- `enabled_detectors = null` hereda el valor por defecto del catálogo.
-- `enabled_detectors = []` desactiva los detectores del canal.
-- `valid_min` y `valid_max` se establecen conjuntamente para el detector de rango. Si ambos están vacíos, el rango no se comprueba. Un rango solo genera alarmas mientras `range` está entre los detectores activados, por lo que la consola pregunta antes de guardar un rango con ese detector desactivado.
-
-La detección de ausencia no se configura por canal. Se activa con `absence_detection_enabled` en el dispositivo. Véase [Calidad y alarmas](/quality).
+Cada canal puede tener varias alarmas, y también el dispositivo en conjunto, para el silencio. Se obtienen en `GET /devices/{id}/alarm-rules`. Véase [Calidad y alarmas](/quality).
 
 ## Listar dispositivos con la API
 
@@ -83,6 +79,8 @@ Sin `limit`, la respuesta es la lista completa, y también cuando `limit` no es 
 `name` ordena por el nombre que muestra la consola: el nombre del dispositivo o, si no tiene, su etiqueta. `last_seen` usa cuándo se descubrió un dispositivo mientras no se haya vuelto a oír. Los dispositivos sin valor para el criterio de orden van al final en ambos sentidos. `archive_enabled` solo encuentra dispositivos de las mallas propias, salvo para un superusuario, porque no se muestra si el dispositivo de otro propietario está archivado. Un identificador mal formado o un orden desconocido se rechazan indicando el parámetro; los parámetros que la lista no conoce se ignoran.
 
 `GET /meshes/{id}/devices` no se pagina: devuelve todos los dispositivos visibles de la malla, para los mapas, y admite los tres filtros `telemetry_variant`.
+
+`GET /owners/me/devices?owned=true` devuelve los dispositivos de todas tus mallas en una sola petición. Sin `owned`, añade los de las mallas públicas, o todos los dispositivos para un superusuario.
 
 ## Archivo
 

@@ -44,7 +44,6 @@ Terms used below:
 - A "last used" column. The readings API cannot write to Postgres, so it would need a second write path.
 - Custom durations, extending a key, renaming a key, emails before expiry, and removing expired rows automatically.
 - A superuser managing other owners' keys.
-- A limit on the number of keys. No other list an owner creates has one, and requests are already limited per owner.
 
 ## Decisions Confirmed at Approval
 
@@ -219,7 +218,9 @@ The creation dialog has two steps in one window. The form asks for a name and an
   - changes the password, since the route tells whether the current password is right;
   - creates a sink (an MQTT login for another service) or issues a new password for one;
   - as a superuser, edits another owner or decides an operator request, since both grant roles.
-- These uses of a temporary key are accepted, because they existed before or end on their own: deleting the account, download links and archive credentials that last up to their own limit after the key expires, and reading secrets the owner can see, such as the shared gateway login.
+- These uses of a temporary key are accepted, because they existed before or end on their own: deleting the account and reading secrets the owner can see, such as the shared gateway login.
+- Archive credentials and download links obtained with a temporary key end when the key does. Archive credentials cannot last less than 15 minutes, so a key with less time left is refused them.
+- An account has at most 20 keys that work. One more is refused with a 409.
 - Changing or resetting the password does not revoke keys, as today.
 
 ### Rollout

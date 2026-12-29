@@ -195,6 +195,20 @@ test("creating a key defaults to 30 days, warns about one that never expires and
   await expect.poll(() => screen.queryByText("brand_new_key")).toBeNull();
 });
 
+test("an account that already has every key it may hold is told so", async () => {
+  serveApiKeys([apiKey()]);
+  const reason = "An account can have up to 20 API keys. Revoke one you no longer use first.";
+  server.use(http.post(`${API}/owners/me/api-keys`, () => HttpResponse.json({ detail: reason }, { status: 409 })));
+  const user = userEvent.setup();
+
+  await user.click(await screen.findByRole("button", { name: "Create key" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  await user.type(dialog.getByLabelText("Name"), "One more");
+  await user.click(dialog.getByRole("button", { name: "Create key" }));
+
+  expect(await dialog.findByText(`The key was not created. Try again. ${reason}`)).toBeTruthy();
+});
+
 test("revoking a key asks first, and a failure says it still works", async () => {
   serveApiKeys([apiKey()]);
   let answer = 500;

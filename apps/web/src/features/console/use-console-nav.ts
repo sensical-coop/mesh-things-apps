@@ -8,14 +8,17 @@ import {
   RiLoginBoxLine,
   RiLogoutBoxRLine,
   RiNodeTree,
+  RiPriceTag3Line,
   RiRouterLine,
   RiUserStarLine,
 } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
+import { useContext } from "react";
 import { useIntl } from "react-intl";
 import { useSuperuserCounts } from "@/features/attention/use-superuser-counts";
 import { useMe } from "@/features/auth/use-me";
 import { routes } from "@/router";
+import { NewsContext } from "./news";
 import { CONSOLE_PAGES } from "./pages";
 import type { ConsolePage, ConsolePageKey } from "./pages";
 
@@ -46,6 +49,7 @@ const ICONS: Record<Exclude<ConsolePageKey, "profile">, RemixiconComponentType> 
   sources: RiLoginBoxLine,
   sinks: RiLogoutBoxRLine,
   operatorRequests: RiUserStarLine,
+  planRequests: RiPriceTag3Line,
   dataDeletions: RiDeleteBin6Line,
 };
 
@@ -58,14 +62,29 @@ export function isOnPage(to: string, pathname: string): boolean {
 export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
   const { me } = useMe();
-  const { pendingRequests, overdueDeletions } = useSuperuserCounts();
+  const { pendingRequests, pendingPlanRequests, overdueDeletions } = useSuperuserCounts();
+  const news = useContext(NewsContext);
+  const newCount = (count = 0) => ({
+    count,
+    countLabel: formatMessage({ id: "console.header.newCount", defaultMessage: "{count} new" }, { count }),
+  });
 
   const counts: Partial<Record<ConsolePageKey, Pick<ConsoleNavItem, "count" | "countLabel">>> = {
+    alarms: newCount(news.alarms),
+    csvDownloads: newCount(news.csvDownloads),
+    archive: newCount(news.archive),
     operatorRequests: {
       count: pendingRequests,
       countLabel: formatMessage(
         { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
         { count: pendingRequests },
+      ),
+    },
+    planRequests: {
+      count: pendingPlanRequests,
+      countLabel: formatMessage(
+        { id: "console.header.planRequestsCount", defaultMessage: "{count} waiting" },
+        { count: pendingPlanRequests },
       ),
     },
     dataDeletions: {
@@ -98,7 +117,7 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
     },
     {
       label: formatMessage({ id: "console.header.management", defaultMessage: "Management" }),
-      items: items(["operatorRequests", "dataDeletions"]),
+      items: items(["operatorRequests", "planRequests", "dataDeletions"]),
     },
   ].filter((section) => section.items.length > 0);
 }

@@ -11,8 +11,8 @@ import { PageTabs } from "@/components/page-tabs";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
 import { ALARM_TABS } from "@/features/alarm/model";
-import { useMeshDetectorsQuery } from "@/features/alarm/queries";
-import { NewAlarmDialog } from "@/features/alarm/ui/new-alarm-dialog";
+import { useMeshAlarmRulesQuery } from "@/features/alarm/queries";
+import { AlarmRuleDialog } from "@/features/alarm/ui/alarm-rule-dialog";
 import { useMe } from "@/features/auth/use-me";
 import { CONSOLE_PAGES } from "@/features/console/pages";
 import { canEditMesh, meshTitle } from "@/features/mesh/model";
@@ -41,7 +41,7 @@ export function AlarmsPage(): ReactElement {
   );
   const current = editableMeshes.find((mesh) => mesh.id === selected) ?? editableMeshes[0];
   const devices = useMeshDevicesQuery(current?.id);
-  const watched = useMeshDetectorsQuery(current?.id);
+  const rules = useMeshAlarmRulesQuery(current?.id);
   const meshesLoading = meshes.isPending || !me;
   const tabLabels = {
     history: formatMessage({ id: "page.alarms.list.tabs.history", defaultMessage: "History" }),
@@ -90,15 +90,17 @@ export function AlarmsPage(): ReactElement {
           tabs={ALARM_TABS.map((value) => ({ value, icon: TAB_ICONS[value], label: tabLabels[value] }))}
         >
           <PageTab value="history" className="mt-6 flex flex-col gap-6">
-            <AlarmHistory key={current.id} meshId={current.id} devices={devices.data} watched={watched.data} />
+            <AlarmHistory key={current.id} meshId={current.id} devices={devices.data} rules={rules.data} />
           </PageTab>
           <PageTab value="configured" className="mt-6">
-            <ConfiguredAlarms key={current.id} devices={devices} watched={watched} />
+            <ConfiguredAlarms key={current.id} devices={devices} rules={rules} />
           </PageTab>
         </PageTabs>
       ) : null}
       <DialogPresence>
-        {creating && devices.data ? <NewAlarmDialog devices={devices.data} onClose={() => setCreating(false)} /> : null}
+        {creating && devices.data ? (
+          <AlarmRuleDialog devices={devices.data} onClose={() => setCreating(false)} />
+        ) : null}
       </DialogPresence>
     </>
   );

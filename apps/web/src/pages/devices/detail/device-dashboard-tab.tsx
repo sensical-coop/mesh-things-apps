@@ -97,8 +97,8 @@ export function DeviceDashboardTab({
                       action={
                         canArchive && device ? (
                           <ChannelActionsMenu device={device} channel={channel} label={label} />
-                        ) : canEdit ? (
-                          <AlarmBellButton deviceUuid={deviceUuid} channel={channel} label={label} />
+                        ) : canEdit && device?.is_allowed ? (
+                          <AlarmBellButton device={device} channel={channel} label={label} />
                         ) : undefined
                       }
                       // How long ago; the detail has the exact time, and a stale card's status already says it.
