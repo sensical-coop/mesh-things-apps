@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
 import { SettingRow } from "@/components/setting-row";
+import { ApiKeysPanel } from "@/features/api-key/ui/api-keys-panel";
 import { AccessPanel } from "@/features/auth/ui/access-panel";
 import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
@@ -93,6 +94,7 @@ export function ProfilePage(): ReactElement | null {
               </>
             ) : null}
             {section === "notifications" ? <NotificationsPanel me={me} /> : null}
+            {section === "api-keys" ? <ApiKeysPanel /> : null}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { RiNotification3Line, RiPriceTag3Line, RiShieldKeyholeLine, RiUserLine } from "@remixicon/react";
+import { RiKey2Line, RiNotification3Line, RiPriceTag3Line, RiShieldKeyholeLine, RiUserLine } from "@remixicon/react";
 import type { RemixiconComponentType } from "@remixicon/react";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -13,6 +13,7 @@ const TITLES: Record<ProfileSection, MessageDescriptor> = defineMessages({
   plan: { id: "feature.plan.panel.title", defaultMessage: "Plan" },
   access: { id: "page.profile.access.title", defaultMessage: "Access" },
   notifications: { id: "page.profile.notifications.title", defaultMessage: "Notifications" },
+  "api-keys": { id: "feature.apiKey.title", defaultMessage: "API keys" },
 });
 
 const ICONS: Record<ProfileSection, RemixiconComponentType> = {
@@ -20,6 +21,7 @@ const ICONS: Record<ProfileSection, RemixiconComponentType> = {
   plan: RiPriceTag3Line,
   access: RiShieldKeyholeLine,
   notifications: RiNotification3Line,
+  "api-keys": RiKey2Line,
 };
 
 /** The profile's sections: beside the content, or in a row above it on a narrow page. */

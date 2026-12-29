@@ -21,14 +21,14 @@ sequenceDiagram
   API-->>Console: Session cookie
 ```
 
-<Callout type="warn" title="The API key is displayed once">
-  The database stores only a SHA-256 hash of the key, so the key cannot be displayed again. Rotating the key invalidates
-  the previous one. If the key is lost, a new one must be generated.
+<Callout type="warn" title="An API key is displayed once">
+  The database stores only a SHA-256 hash of each key, so a key cannot be displayed again. If a key is lost, revoke it
+  and create a new one.
 </Callout>
 
 ## Registration
 
-`POST /owners` creates the account and returns an API key once. The console registration form is available at `/signup`.
+`POST /owners` creates the account and returns an API key once. That key does not expire. The console registration form is available at `/signup`.
 
 When the instance requires acceptance of terms, registration also asks for acceptance of the terms of use and the privacy policy. Account terms do not expire; acceptance is requested again only when the text changes. On instances that do not require acceptance, this step is omitted, `GET /terms` returns 404, and the console hides the corresponding checkboxes.
 
@@ -40,7 +40,27 @@ The console authenticates with a session cookie, using `POST /owners/login` and 
 
 The readings API accepts the same session cookie as the registry API.
 
-Scripts authenticate with the `Authorization: Bearer` header and the API key. The key is rotated with `POST /owners/me/rotate-key`, and the new key is displayed once.
+Scripts authenticate with the `Authorization: Bearer` header and an API key.
+
+## API keys
+
+An owner can hold several API keys, so each script or service can have its own. They are managed from **Profile**, under **API keys**, or through the API:
+
+- `GET /owners/me/api-keys` lists the keys with their name, creation date, and expiry date.
+- `POST /owners/me/api-keys` creates a key and returns it once. `expires_in` is `24h`, `7d`, `30d`, or `never`.
+- `DELETE /owners/me/api-keys/{id}` revokes a key, which stops working immediately.
+
+An account can have up to 20 keys. Expired keys do not count. Creating one more is refused with status 409.
+
+<Callout type="warn" title="A key without an expiry date is risky">
+  Anyone who obtains it can use the account until the key is revoked. Choose an expiry date whenever possible.
+</Callout>
+
+An expired key is refused with status 401 and the message `This API key has expired`.
+
+A key with an expiry date cannot grant access that outlives it. It is refused with status 403 when it creates or revokes API keys, changes the email address or password, creates a sink or its credentials, or changes another owner's role. Archive credentials and download links obtained with it end when the key does, and archive credentials are refused when it has less than 15 minutes left.
+
+## Passwords
 
 A password reset uses a token sent in the request body: `POST /owners/request-password-reset`, followed by `POST /owners/reset-password`. A signed-in owner changes the password with `POST /owners/me/change-password`.
 

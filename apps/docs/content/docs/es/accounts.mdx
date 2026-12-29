@@ -21,14 +21,14 @@ sequenceDiagram
   API-->>Console: Cookie de sesión
 ```
 
-<Callout type="warn" title="La clave de API se muestra una sola vez">
-  La base de datos almacena únicamente un hash SHA-256 de la clave, por lo que no es posible volver a mostrarla. Al
-  rotar la clave, la anterior deja de ser válida. Si la clave se pierde, es necesario generar una nueva.
+<Callout type="warn" title="Una clave de API se muestra una sola vez">
+  La base de datos almacena únicamente un hash SHA-256 de cada clave, por lo que no es posible volver a mostrarla. Si
+  una clave se pierde, es necesario revocarla y crear otra.
 </Callout>
 
 ## Alta
 
-`POST /owners` crea la cuenta y devuelve una clave de API una sola vez. El formulario de alta de la consola está disponible en `/signup`.
+`POST /owners` crea la cuenta y devuelve una clave de API una sola vez. Esa clave no caduca. El formulario de alta de la consola está disponible en `/signup`.
 
 Cuando la instancia exige la aceptación de condiciones, el alta solicita también la aceptación de las condiciones de uso y de la política de privacidad. Las condiciones de la cuenta no caducan; la aceptación solo se solicita de nuevo cuando cambia el texto. En las instancias que no exigen aceptación, este paso se omite, `GET /terms` devuelve 404 y la consola oculta las casillas correspondientes.
 
@@ -40,7 +40,28 @@ La consola se autentica con una cookie de sesión, mediante `POST /owners/login`
 
 La API de lecturas acepta la misma cookie de sesión que la API de registro.
 
-Los scripts se autentican con la cabecera `Authorization: Bearer` y la clave de API. La clave se rota con `POST /owners/me/rotate-key`, y la nueva clave se muestra una sola vez.
+Los scripts se autentican con la cabecera `Authorization: Bearer` y una clave de API.
+
+## Claves de API
+
+Un propietario puede tener varias claves de API, de modo que cada script o servicio use la suya. Se gestionan desde **Perfil**, en **Claves de API**, o mediante la API:
+
+- `GET /owners/me/api-keys` lista las claves con su nombre, fecha de creación y fecha de caducidad.
+- `POST /owners/me/api-keys` crea una clave y la devuelve una sola vez. `expires_in` es `24h`, `7d`, `30d` o `never`.
+- `DELETE /owners/me/api-keys/{id}` revoca una clave, que deja de funcionar inmediatamente.
+
+Una cuenta puede tener hasta 20 claves. Las claves caducadas no cuentan. La creación de una más se rechaza con el estado 409.
+
+<Callout type="warn" title="Una clave sin caducidad es arriesgada">
+  Quien la obtenga puede usar la cuenta hasta que se revoque. Conviene elegir una fecha de caducidad siempre que sea
+  posible.
+</Callout>
+
+Una clave caducada se rechaza con el estado 401 y el mensaje `This API key has expired`.
+
+Una clave con caducidad no puede conceder un acceso que dure más que ella. Se rechaza con el estado 403 al crear o revocar claves de API, cambiar la dirección de correo o la contraseña, crear un destino o sus credenciales, o cambiar el rol de otro propietario. Las credenciales del archivo y los enlaces de descarga obtenidos con ella terminan cuando caduca la clave, y las credenciales del archivo se rechazan si le quedan menos de 15 minutos.
+
+## Contraseñas
 
 El restablecimiento de la contraseña utiliza un token enviado en el cuerpo de la petición: `POST /owners/request-password-reset`, seguido de `POST /owners/reset-password`. Un propietario con la sesión iniciada cambia la contraseña con `POST /owners/me/change-password`.
 
