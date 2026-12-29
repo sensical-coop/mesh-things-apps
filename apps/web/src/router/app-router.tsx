@@ -1,9 +1,16 @@
 import { cx } from "@mtt/ui/utils";
 import { Spinner } from "@mtt/ui/vendor/shadcn/spinner";
-import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from "@tanstack/react-router";
+import {
+  createRootRoute,
+  createRoute,
+  createRouter,
+  lazyRouteComponent,
+  Navigate,
+  Outlet,
+} from "@tanstack/react-router";
 import type { RouterHistory } from "@tanstack/react-router";
 import { NuqsAdapter } from "nuqs/adapters/tanstack-router";
-import type { ReactNode } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { NotFound } from "@/components/not-found";
 import { RouteError } from "@/components/route-error";
 import { focusPage, markNavigation, pageTransition } from "@/lib/page-transition";
@@ -25,6 +32,7 @@ import { meshListPage } from "@/pages/meshes/list/route";
 import { operatorRequestDetailPage } from "@/pages/operator-requests/detail/route";
 import { operatorRequestListPage } from "@/pages/operator-requests/list/route";
 import { overviewPage } from "@/pages/overview/route";
+import { planRequestListPage } from "@/pages/plan-requests/list/route";
 import { profilePage } from "@/pages/profile/route";
 import { authResetPasswordPage } from "@/pages/reset-password/route";
 import { authSignupPage } from "@/pages/signup/route";
@@ -87,11 +95,30 @@ const consoleRoutes = [
   createRoute({ getParentRoute: () => consoleRoute, ...csvDownloadsPage }),
   createRoute({ getParentRoute: () => consoleRoute, ...operatorRequestListPage }),
   createRoute({ getParentRoute: () => consoleRoute, ...operatorRequestDetailPage }),
+  createRoute({ getParentRoute: () => consoleRoute, ...planRequestListPage }),
   createRoute({ getParentRoute: () => consoleRoute, ...dataDeletionListPage }),
   createRoute({ getParentRoute: () => consoleRoute, ...profilePage }),
 ] as const;
 
-const routeTree = rootRoute.addChildren([...publicRoutes, consoleRoute.addChildren(consoleRoutes)]);
+/** Addresses the API's emails link to, whose content is a section of the profile or a list here. */
+const emailedRoutes = [
+  createRoute({ getParentRoute: () => consoleRoute, path: "plan", component: ToPlan }),
+  createRoute({ getParentRoute: () => consoleRoute, path: "plan/request", component: ToPlan }),
+  createRoute({ getParentRoute: () => consoleRoute, path: "plan-requests/$requestId", component: ToPlanRequests }),
+] as const;
+
+function ToPlan(): ReactElement {
+  return <Navigate to={routes.profile} search={{ tab: "plan" }} replace />;
+}
+
+function ToPlanRequests(): ReactElement {
+  return <Navigate to={routes.planRequests} replace />;
+}
+
+const routeTree = rootRoute.addChildren([
+  ...publicRoutes,
+  consoleRoute.addChildren([...consoleRoutes, ...emailedRoutes]),
+]);
 
 /** The app's router; tests pass a memory history. */
 export function createAppRouter(history?: RouterHistory) {

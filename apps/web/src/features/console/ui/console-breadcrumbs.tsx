@@ -4,11 +4,13 @@ import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AttentionBell } from "@/features/attention/ui/attention-bell";
+import { HeaderPlan } from "@/features/plan/ui/header-plan";
 import { routes } from "@/router";
 import { CONSOLE_PAGES } from "../pages";
 import type { BreadcrumbRecord, Crumb } from "../use-breadcrumb-label";
 import { isOnPage, useConsoleNav } from "../use-console-nav";
 import { BreadcrumbTrail } from "./breadcrumb-trail";
+import { ConsoleProfileMenu } from "./console-profile-menu";
 
 export type ConsoleBreadcrumbsProps = {
   /** The record a detail page shows, set by `useBreadcrumbLabel`. */
@@ -54,7 +56,15 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
         // As tall as the crumbs' capitals, so both share a baseline.
         rootMark={<BrandMark className="h-2.5" />}
       />
-      {pending ? null : <AttentionBell />}
+      <div className="flex shrink-0 items-center">
+        <HeaderPlan />
+        {pending ? null : (
+          <>
+            <AttentionBell />
+            <ConsoleProfileMenu />
+          </>
+        )}
+      </div>
     </header>
   );
 }

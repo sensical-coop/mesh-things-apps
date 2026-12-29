@@ -22,10 +22,11 @@ function toPage(answer: PaginatedDeviceReadList): { count: number; results: Arra
 }
 
 /** One page of the devices the viewer can read. The previous one stays while another loads. */
-export function useDevicesPageQuery(params: DevicesListParams & { limit: number }) {
+export function useDevicesPageQuery(params: DevicesListParams & { limit: number }, enabled = true) {
   const query = deviceRepository.list(params);
   return useQuery({
     ...query,
+    enabled,
     select: toPage,
     placeholderData: keepWhileLoading(query.queryKey),
     refetchInterval: REFRESH_MS,

@@ -6,7 +6,7 @@ function initials(name: string): string {
   return ((words[0]?.[0] ?? "") + (words.length > 1 ? (words.at(-1)?.[0] ?? "") : "")).toUpperCase();
 }
 
-/** An owner's initials; empty until the name is known. The name itself always stands next to it. */
+/** An owner's initials; empty until the name is known. Whatever holds it says the name or what it opens. */
 export function OwnerAvatar({ name, size }: { name: string; size?: "lg" }): ReactElement {
   return (
     <Avatar className={size === "lg" ? "size-16" : undefined} aria-hidden>

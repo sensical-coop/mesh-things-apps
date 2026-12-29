@@ -8,6 +8,7 @@ import {
   RiLoginBoxLine,
   RiLogoutBoxRLine,
   RiNodeTree,
+  RiPriceTag3Line,
   RiRouterLine,
   RiUserStarLine,
 } from "@remixicon/react";
@@ -46,6 +47,7 @@ const ICONS: Record<Exclude<ConsolePageKey, "profile">, RemixiconComponentType> 
   sources: RiLoginBoxLine,
   sinks: RiLogoutBoxRLine,
   operatorRequests: RiUserStarLine,
+  planRequests: RiPriceTag3Line,
   dataDeletions: RiDeleteBin6Line,
 };
 
@@ -58,7 +60,7 @@ export function isOnPage(to: string, pathname: string): boolean {
 export function useConsoleNav(): Array<ConsoleNavSection> {
   const { formatMessage } = useIntl();
   const { me } = useMe();
-  const { pendingRequests, overdueDeletions } = useSuperuserCounts();
+  const { pendingRequests, pendingPlanRequests, overdueDeletions } = useSuperuserCounts();
 
   const counts: Partial<Record<ConsolePageKey, Pick<ConsoleNavItem, "count" | "countLabel">>> = {
     operatorRequests: {
@@ -66,6 +68,13 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
       countLabel: formatMessage(
         { id: "console.header.operatorRequestsCount", defaultMessage: "{count} waiting" },
         { count: pendingRequests },
+      ),
+    },
+    planRequests: {
+      count: pendingPlanRequests,
+      countLabel: formatMessage(
+        { id: "console.header.planRequestsCount", defaultMessage: "{count} waiting" },
+        { count: pendingPlanRequests },
       ),
     },
     dataDeletions: {
@@ -98,7 +107,7 @@ export function useConsoleNav(): Array<ConsoleNavSection> {
     },
     {
       label: formatMessage({ id: "console.header.management", defaultMessage: "Management" }),
-      items: items(["operatorRequests", "dataDeletions"]),
+      items: items(["operatorRequests", "planRequests", "dataDeletions"]),
     },
   ].filter((section) => section.items.length > 0);
 }
