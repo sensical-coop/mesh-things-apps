@@ -1,3 +1,4 @@
+import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
 import { cx } from "@mtt/ui/utils";
@@ -5,7 +6,6 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { MeshThingsLogo } from "@/components/mesh-things-logo";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { siteLinkClass } from "@/lib/link-class";
 import { routes } from "@/router";

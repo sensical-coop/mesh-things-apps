@@ -1,9 +1,9 @@
+import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { MeshThingsLogo } from "@/components/mesh-things-logo";
 import { API_REPOSITORY, LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
 

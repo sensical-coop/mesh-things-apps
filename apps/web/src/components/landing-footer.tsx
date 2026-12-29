@@ -1,7 +1,7 @@
+import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
-import { MeshThingsLogo } from "@/components/mesh-things-logo";
 import { API_REPOSITORY, CONTACT_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 

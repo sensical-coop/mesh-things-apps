@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import { THEMES, color, contrast, over } from "./theme-css.mjs";
 
-const LOGO = readFileSync(new URL("../apps/web/public/brand/snscl-w-p-square.svg", import.meta.url), "utf8");
+const LOGO = readFileSync(new URL("../apps/web/public/brand/mesh-things-icon.svg", import.meta.url), "utf8");
 
 const SURFACES = ["background-full", "background-primary-default", "background-secondary-default"];
 const TEXT = [
@@ -50,8 +50,8 @@ for (const [name, resolve] of Object.entries(THEMES)) {
   });
 
   test(`${name} theme paints primary in the logo's coral`, () => {
-    const [, coral] = /\.st0\s*\{\s*fill:\s*(#[\da-f]{6})/i.exec(LOGO);
-    assert.equal(resolve("--color-primary"), coral);
-    assert.equal(resolve("--oa-primary"), coral);
+    const [, coral] = /<rect [^>]*fill="(#[\da-f]{6})"/i.exec(LOGO);
+    assert.equal(resolve("--color-primary"), coral.toLowerCase());
+    assert.equal(resolve("--oa-primary"), coral.toLowerCase());
   });
 }

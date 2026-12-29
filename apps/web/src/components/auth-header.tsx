@@ -1,4 +1,4 @@
-import { BrandMark } from "@mtt/features/brand/ui/brand-mark";
+import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
 import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -10,10 +10,10 @@ export function AuthHeader(): ReactElement {
       <div className="mx-auto flex h-14 w-full max-w-full items-center justify-between px-0 sm:h-16 sm:max-w-4xl sm:px-4">
         <Link
           to={routes.home}
-          aria-label="Sensical"
+          aria-label="Mesh Things"
           className="shrink-0 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
-          <BrandMark />
+          <MeshThingsLogo className="w-32" />
         </Link>
         <LanguageSwitcher />
       </div>
