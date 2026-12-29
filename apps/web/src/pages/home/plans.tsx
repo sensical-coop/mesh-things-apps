@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
-import { LANDING_SECTIONS } from "@/lib/site";
+import { CONTACT_URL, LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
 import { LandingSection } from "./section";
 
@@ -59,14 +59,36 @@ export function LandingPlans(): ReactElement {
           </li>
         ))}
       </ul>
-      <div className="landing-plate landing-plate-padding mt-4 flex flex-wrap items-center justify-between gap-4">
-        <h3 className="landing-h3">{formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}</h3>
-        <p className="landing-text w-full md:w-[calc(66.667%-30px)]">
-          {formatMessage({
-            id: "page.home.plans.custom.text",
-            defaultMessage: "If your network is larger than that, we agree on the limits with you.",
-          })}
-        </p>
+      <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
+        <div className="landing-plate landing-plate-padding min-w-0">
+          <h3 className="landing-h3">
+            {formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}
+          </h3>
+          <p className="landing-text mt-4">
+            {formatMessage({
+              id: "page.home.plans.custom.text",
+              defaultMessage: "If your network is larger than that, we agree on the limits with you.",
+            })}
+          </p>
+        </div>
+        <div className="landing-plate landing-plate-padding min-w-0">
+          <h3 className="landing-h3">
+            {formatMessage({ id: "page.home.plans.educators.name", defaultMessage: "Educators" })}
+          </h3>
+          <p className="landing-text mt-4">
+            <FormattedMessage
+              id="page.home.plans.educators.text"
+              defaultMessage="We offer discounts for educators. <contact>Contact us</contact> and tell us about your class or project."
+              values={{
+                contact: (chunks: ReactNode) => (
+                  <a href={CONTACT_URL} className="landing-inline-link">
+                    {chunks}
+                  </a>
+                ),
+              }}
+            />
+          </p>
+        </div>
       </div>
       <Link to={routes.signup} className="landing-button mt-7 lg:mt-10">
         {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
