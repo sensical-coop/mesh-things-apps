@@ -36,6 +36,8 @@ export function PlanRequestsPage(): ReactElement {
   const [status, setStatus] = useState<PlanRequestStatusFilter>(OperatorRequestStatus.Pending);
   const requests = usePlanRequestsQuery({ status });
   const [deciding, setDeciding] = useState<PlanRequestDeciding | null>(null);
+  // A decision can be saved after its dialog was dismissed, and must not close one opened since.
+  const closeDeciding = () => setDeciding((current) => (current === deciding ? null : current));
   const statusLabels: Record<PlanRequestStatusFilter, string> = {
     [OperatorRequestStatus.Pending]: formatMessage({
       id: "page.planRequests.filter.pending",
@@ -178,7 +180,7 @@ export function PlanRequestsPage(): ReactElement {
         />
       </ListFrame>
       <DialogPresence>
-        {deciding ? <DecidePlanRequestDialog deciding={deciding} onClose={() => setDeciding(null)} /> : null}
+        {deciding ? <DecidePlanRequestDialog deciding={deciding} onClose={closeDeciding} /> : null}
       </DialogPresence>
     </>
   );
