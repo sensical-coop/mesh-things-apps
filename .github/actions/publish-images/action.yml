@@ -1,0 +1,74 @@
+name: Publish images
+description: Builds the web and docs images, scans them and publishes them to GHCR. Run it after checkout.
+
+inputs:
+  branch:
+    description: The branch whose name the images also get, when the run is from it.
+    required: true
+  tag-prefix:
+    description: Goes before the commit in the tag, to tell apart images built for another server.
+    default: ""
+  vite-api-url:
+    description: The API's address, built into the web image.
+    required: true
+  vite-csrf-cookie-name:
+    description: The API's CSRF cookie, when it is not Django's default.
+    default: ""
+  vite-web-url:
+    description: The web app's address, built into the docs image.
+    required: true
+  token:
+    description: A token that may write packages.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+        VITE_API_URL: ${{ inputs.vite-api-url }}
+        VITE_CSRF_COOKIE_NAME: ${{ inputs.vite-csrf-cookie-name }}
+        VITE_WEB_URL: ${{ inputs.vite-web-url }}
+      run: |
+        build() {
+          docker build -f docker/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "ghcr.io/sensical-coop/mesh-things-apps-$1:$TAG" --build-arg "APP=$1" "${@:2}" .
+        }
+        build web --build-arg "VITE_API_URL=$VITE_API_URL" \
+          --build-arg "VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME"
+        build docs --build-arg "VITE_WEB_URL=$VITE_WEB_URL"
+
+    - uses: ./.github/actions/install-trivy
+
+    - name: Scan
+      # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+      run: |
+        for app in web docs; do
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "ghcr.io/sensical-coop/mesh-things-apps-$app:$TAG"
+        done
+
+    - name: Publish
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+        BRANCH: ${{ inputs.branch }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        for app in web docs; do
+          name="ghcr.io/sensical-coop/mesh-things-apps-$app"
+          docker push "$name:$TAG"
+          # A manual run from another branch publishes its commit, but never under this name.
+          if [ "$GITHUB_REF" = "refs/heads/$BRANCH" ]; then
+            docker tag "$name:$TAG" "$name:$BRANCH"
+            docker push "$name:$BRANCH"
+          fi
+        done
+        docker logout ghcr.io
