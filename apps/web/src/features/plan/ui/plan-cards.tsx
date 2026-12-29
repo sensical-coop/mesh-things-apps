@@ -64,7 +64,7 @@ export function PlanCards({
 }): ReactElement {
   const { formatMessage, formatNumber, formatDate } = useIntl();
   const canAsk = request !== undefined && canAskForPlan(request);
-  const requestable = canAsk ? requestablePlans(plans, current) : [];
+  const requestable = new Set(canAsk ? requestablePlans(plans, current) : []);
   const suggested = suggestedPlan(plans, current);
 
   return (
@@ -75,7 +75,7 @@ export function PlanCards({
           const purpose = PURPOSES[plan.code];
           const unset = plan.code === CUSTOM ? "agreed" : "unlimited";
           // Their own plan says so in its usage, above.
-          const shortOf = isCurrent ? [] : PLAN_LIMITS.filter((kind) => fallsShort(plan, current.usage, kind));
+          const shortOf = new Set(isCurrent ? [] : PLAN_LIMITS.filter((kind) => fallsShort(plan, current.usage, kind)));
           return (
             <li
               key={plan.code}
@@ -89,7 +89,7 @@ export function PlanCards({
                 <p className="text-caption-1-regular text-pretty text-text-secondary">
                   {purpose ? formatMessage(purpose) : plan.description}
                 </p>
-                {shortOf.length > 0 ? (
+                {shortOf.size > 0 ? (
                   <p className="text-caption-1-medium text-status-orange-text">
                     {formatMessage({ id: "feature.plan.plans.fallsShort", defaultMessage: "Less than you use" })}
                   </p>
@@ -99,7 +99,7 @@ export function PlanCards({
                 <span
                   className={cx(
                     "text-title-1-medium tabular-nums",
-                    shortOf.includes("active_devices") ? "text-status-orange-text" : "text-text-primary",
+                    shortOf.has("active_devices") ? "text-status-orange-text" : "text-text-primary",
                   )}
                 >
                   {plan.max_active_devices == null
@@ -123,7 +123,7 @@ export function PlanCards({
                 </span>
               </p>
               <div className="flex min-h-8 items-center empty:hidden @2xl:empty:flex">
-                {requestable.includes(plan) ? (
+                {requestable.has(plan) ? (
                   <Button
                     type="button"
                     size="xs"
@@ -168,7 +168,7 @@ export function PlanCards({
                 ) : (
                   INCLUDED_KINDS.map((kind) => {
                     const limit = plan[`max_${kind}`];
-                    const short = shortOf.includes(kind);
+                    const short = shortOf.has(kind);
                     const Icon = short ? RiErrorWarningLine : limit === 0 ? RiSubtractLine : RiCheckLine;
                     return (
                       <li

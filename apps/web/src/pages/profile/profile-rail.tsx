@@ -5,9 +5,8 @@ import type { ReactElement } from "react";
 import { defineMessages, useIntl } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
 import { routes } from "@/router";
-
-export const PROFILE_SECTIONS = ["account", "plan", "access", "notifications"] as const;
-type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+import { PROFILE_SECTIONS } from "./sections";
+import type { ProfileSection } from "./sections";
 
 const TITLES: Record<ProfileSection, MessageDescriptor> = defineMessages({
   account: { id: "page.profile.panel.title", defaultMessage: "Account" },

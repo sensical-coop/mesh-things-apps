@@ -18,7 +18,8 @@ import { PlanPanel } from "@/features/plan/ui/plan-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
 import { routes } from "@/router";
 import { ProfileHeading } from "./profile-heading";
-import { PROFILE_SECTIONS, ProfileRail } from "./profile-rail";
+import { ProfileRail } from "./profile-rail";
+import { PROFILE_SECTIONS } from "./sections";
 
 export function ProfilePage(): ReactElement | null {
   const { formatMessage } = useIntl();
