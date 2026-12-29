@@ -18,7 +18,6 @@ const device = deviceFixture({
   mesh_id: "11111111-1111-4111-8111-111111111111",
   label: "Gateway",
   is_gateway: true,
-  absence_detection_enabled: true,
   admin_keys_b64: [],
   name: "Hill GW",
   short_name: "HGW",

@@ -116,7 +116,8 @@ export function NotificationsPanel({ me }: { me: OwnerRead }): ReactElement {
               <FieldDescription className="text-caption-1-regular text-text-tertiary">
                 {formatMessage({
                   id: "page.profile.alarmCooldownHint",
-                  defaultMessage: "Minimum time between alarm emails. Leave empty for the server default.",
+                  defaultMessage:
+                    "Minimum time between alarm emails of a device. Critical and silence alarms don't wait. Leave empty for the server default.",
                 })}
               </FieldDescription>
             </FieldContent>

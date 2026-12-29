@@ -47,7 +47,7 @@ NodeInfo packets update `name`, `short_name`, `hardware_type`, and `role` until 
 
 ## Intervals
 
-`reading_interval_seconds` is the expected sampling interval of the sensor. Detectors and blueprint alignment use this value. `publish_interval_seconds` is the expected transmission interval of the radio; the absence detector compares periods of silence against it.
+`reading_interval_seconds` is the expected sampling interval of the sensor. The completeness check and blueprint alignment use this value. `publish_interval_seconds` is the expected transmission interval of the radio; the console uses it to suggest how long a silence alarm should wait.
 
 Both values can be left empty when they are not yet known. The telemetry variant in the catalogue can provide a default reading interval until the device has its own.
 
@@ -55,13 +55,7 @@ Both values can be left empty when they are not yet known. The telemetry variant
 
 The device page lists the telemetry variants (`GET /devices/{id}/telemetry-variants`) and the active channels (`GET /devices/{id}/measurements`). A channel is created when its variant is first received; channels such as `environment_metrics.temperature` are never created manually.
 
-Each channel supports the following settings:
-
-- `enabled_detectors = null` inherits the catalogue default.
-- `enabled_detectors = []` disables detectors on the channel.
-- `valid_min` and `valid_max` are set together for the range detector. When both are empty, the range is not checked. A range only raises alarms while `range` is among the enabled detectors, so the console asks before saving a range with that detector off.
-
-Absence detection is not configured per channel. It is enabled with `absence_detection_enabled` on the device. See [Quality and alarms](/quality).
+Each channel can have several alarms, and so can the device as a whole, for silence. They are listed at `GET /devices/{id}/alarm-rules`. See [Quality and alarms](/quality).
 
 ## Listing devices through the API
 
