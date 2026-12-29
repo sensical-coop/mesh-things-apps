@@ -52,7 +52,7 @@ export function MeshOverviewTab({
         {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
       </LoadError>
       {devices.data?.length === 0 ? <MeshNoDevices canEdit={canEdit} /> : null}
-      {hasDevices ? <MeshAttentionPanel attention={attention} onShow={onShow} /> : null}
+      {hasDevices && canEdit ? <MeshAttentionPanel attention={attention} onShow={onShow} /> : null}
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}
       >

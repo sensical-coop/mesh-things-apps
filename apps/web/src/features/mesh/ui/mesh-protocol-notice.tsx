@@ -9,18 +9,17 @@ export type MeshProtocolNoticeProps = {
   mesh: Pick<Mesh, "protocol" | "protocol_status" | "protocol_sunset">;
   /** Devices whose readings are lost or misread under the mesh's version. */
   mismatched: number;
-  /** Only someone who can edit the mesh gets the button. */
-  onChange?: () => void;
+  onChange: () => void;
 };
 
-/** On the mesh page when its protocol needs attention: on its way out, or not what some devices run. */
+/** For whoever can edit the mesh, when its protocol needs attention: on its way out, or not what some devices run. */
 export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolNoticeProps): ReactElement | null {
   const { formatMessage, formatDate } = useIntl();
-  const action = onChange ? (
+  const action = (
     <Button type="button" size="2xs" variant="tonal" onClick={onChange}>
       {formatMessage({ id: "feature.mesh.protocolNotice.change", defaultMessage: "Change protocol" })}
     </Button>
-  ) : undefined;
+  );
   const banners: Array<ReactElement> = [];
   if (mismatched > 0) {
     banners.push(
