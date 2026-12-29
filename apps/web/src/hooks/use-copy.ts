@@ -1,3 +1,4 @@
+import { playSound } from "@mtt/ui/sound";
 import { useEffect, useState } from "react";
 
 /** Writes text to the clipboard; `copied` is true for 2 s afterwards. */
@@ -15,7 +16,10 @@ export function useCopy(): { copied: boolean; copy: (text: string) => void } {
   return {
     copied,
     copy: (text) => {
-      void navigator.clipboard.writeText(text).then(() => setCopied(true));
+      void navigator.clipboard.writeText(text).then(() => {
+        setCopied(true);
+        playSound("copy");
+      });
     },
   };
 }

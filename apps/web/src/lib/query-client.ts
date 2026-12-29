@@ -1,3 +1,4 @@
+import { playSound } from "@mtt/ui/sound";
 import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query";
 import { readApiError } from "@/lib/api-errors";
 
@@ -28,8 +29,16 @@ export function createQueryClient(): QueryClient {
       },
     }),
     mutationCache: new MutationCache({
-      onError: (error, _variables, _context, mutation) =>
-        console.error(`Mutation failed: ${mutation.options.mutationKey?.join("/") ?? "unnamed"}`, error),
+      onError: (error, _variables, _context, mutation) => {
+        console.error(`Mutation failed: ${mutation.options.mutationKey?.join("/") ?? "unnamed"}`, error);
+        playSound("error");
+      },
+      // Orval names every DELETE this way: ["meshesDestroy"].
+      onSuccess: (_data, _variables, _context, mutation) => {
+        if (String(mutation.options.mutationKey?.[0]).endsWith("Destroy")) {
+          playSound("delete");
+        }
+      },
       // A write can change any read on screen (a mesh's protocol flags every device), so each
       // successful one refetches them all. It runs after the mutation's own onSuccess, so a
       // delete has already left its record's page and doesn't refetch the record into a 404.

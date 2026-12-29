@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQueries, useQuery } from "@tanstack/react-query";
 import { REFRESH_MS } from "@/lib/refresh";
 import { alarmRepository } from "./repository";
 
@@ -20,6 +20,18 @@ export function useAlarmEventsQuery(
     ...alarmRepository.events(meshId, { ...range, limit: EVENTS_PAGE, ...(newOnly ? { repeats: "false" } : {}) }),
     enabled: range !== null,
     refetchInterval: REFRESH_MS,
+  });
+}
+
+/** The alarms of the last day on each mesh, in the order given, read again also while the tab is hidden. */
+export function useNewAlarmsQueries(meshIds: ReadonlyArray<string>) {
+  // shortcut: one request a minute per mesh, move to a cross-mesh route when the API has one or an owner nears 100 meshes.
+  return useQueries({
+    queries: meshIds.map((meshId) => ({
+      ...alarmRepository.recent(meshId, { repeats: "false" }),
+      refetchInterval: REFRESH_MS,
+      refetchIntervalInBackground: true,
+    })),
   });
 }
 
