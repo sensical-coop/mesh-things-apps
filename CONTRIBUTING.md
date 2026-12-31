@@ -85,7 +85,7 @@ Then a short check in the browser, if the change is visible there.
 
 ### Staging
 
-A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images with the `staging` environment's variables, scans them with Trivy, publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs` tagged with the commit, and deploys them with `scripts/deploy-apps.sh` on the server. The script moves the staging checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
+A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `latest`. It then deploys them with `scripts/deploy-apps.sh` on the server. The script moves the staging checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
 
 To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-apps staging <full commit SHA>`. Commits from before the docs image was published cannot be deployed this way.
 
@@ -93,7 +93,7 @@ The server runs its own copy of the script, so a change to it does not deploy it
 
 ### Production
 
-A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images with production's addresses, scans them, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
+A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images, scans them, checks that they serve, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
 
 Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, the script deploys both images as it does on staging.
 
@@ -110,6 +110,4 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | The root workspace files (`package.json`, `bun.lock`, `turbo.json`)                   | `web` and `docs`                                       |
 | `docker/Caddyfile`                                                                    | nothing: `docker compose up -d --force-recreate caddy` |
 | `SITE_ADDRESS` in `.env`                                                              | nothing: `docker compose up -d caddy`                  |
-
-> **Note**
-> `VITE_API_URL` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.
+| `VITE_API_URL` or `VITE_CSRF_COOKIE_NAME` in `.env`                                   | nothing: `docker compose up -d web`                    |

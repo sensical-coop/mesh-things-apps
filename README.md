@@ -57,9 +57,9 @@ bun install
 bun run dev
 ```
 
-The web app runs on `5173`. `bun run dev` reads `apps/web/.env` automatically and Vite picks up
-`VITE_API_URL` for the browser build. `VITE_API_URL` is baked in at build time, so changing
-it later needs a restart of `bun run dev` (or a rebuild, for Docker).
+The web app runs on `5173`. `bun run dev` reads `apps/web/.env` automatically, so changing
+`VITE_API_URL` needs a restart. In Docker, the container reads it from the repo-root `.env` when it
+starts: `docker compose up -d web` applies a change, with no rebuild.
 
 ### Remote API
 

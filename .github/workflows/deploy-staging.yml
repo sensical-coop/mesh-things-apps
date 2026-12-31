@@ -31,9 +31,7 @@ jobs:
       - uses: ./.github/actions/publish-images
         with:
           branch: develop
-          vite-api-url: ${{ vars.VITE_API_URL }}
-          vite-csrf-cookie-name: ${{ vars.VITE_CSRF_COOKIE_NAME }}
-          vite-web-url: ${{ vars.VITE_WEB_URL }}
+          moving-tag: latest
           token: ${{ github.token }}
 
       - name: Deploy

@@ -24,6 +24,9 @@
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Mesh Things: the data solution for your mesh sensor networks." />
     <meta name="twitter:card" content="summary_large_image" />
+    <!-- Nitro fills these in on every request, from the server's environment. See packages/contracts/src/api-runtime.ts. -->
+    <meta name="api-url" content="{{ process.env.VITE_API_URL || '' }}" />
+    <meta name="csrf-cookie-name" content="{{ process.env.VITE_CSRF_COOKIE_NAME || '' }}" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

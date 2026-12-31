@@ -30,7 +30,7 @@ case "$SERVER" in
     BRANCH=main
     REPO="${APPS_REPO:-$HOME/mesh-things-apps}"
     SITE="${WEB_URL:-https://things.sensical.es/}"
-    # The web image has the API's address built in, so production has images of its own.
+    # Production runs the images built from main, which have a tag of their own.
     TAG="production-$SHA"
     ;;
   *)

@@ -7,6 +7,7 @@ afterEach(() => {
     document.cookie = `${pair.slice(0, pair.indexOf("="))}=; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
   }
   vi.unstubAllEnvs();
+  document.head.replaceChildren();
   vi.resetModules();
 });
 
@@ -40,8 +41,20 @@ test("a renamed CSRF cookie is matched by its exact name, even with regex charac
   expect(await csrfHeaderOfAWrite()).toBe("right");
 });
 
-test("an empty cookie name, as Compose passes an unset one, falls back to csrftoken", async () => {
+test("a build without values takes the API's address and the cookie name from the page", async () => {
+  vi.stubEnv("VITE_API_URL", "");
   vi.stubEnv("VITE_CSRF_COOKIE_NAME", "");
+  document.head.innerHTML = `<meta name="api-url" content="${API}" />
+    <meta name="csrf-cookie-name" content="staging_csrftoken" />`;
+  document.cookie = "staging_csrftoken=staging";
+  document.cookie = "csrftoken=production";
+
+  expect(await csrfHeaderOfAWrite()).toBe("staging");
+});
+
+test("an empty cookie name, as the page has when it is unset, falls back to csrftoken", async () => {
+  vi.stubEnv("VITE_CSRF_COOKIE_NAME", "");
+  document.head.innerHTML = '<meta name="csrf-cookie-name" content="" />';
   document.cookie = "csrftoken=production";
 
   expect(await csrfHeaderOfAWrite()).toBe("production");
