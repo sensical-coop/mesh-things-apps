@@ -81,7 +81,7 @@ export function LoginForm(): ReactElement {
             </FormField>
             <AuthLink
               to={routes.forgotPassword}
-              className="absolute inset-e-0 top-0 text-caption-1-medium text-text-secondary"
+              className="absolute inset-e-0 top-0 text-body-medium text-text-secondary"
             >
               {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
             </AuthLink>

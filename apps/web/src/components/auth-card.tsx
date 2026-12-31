@@ -10,7 +10,7 @@ export function AuthCard({
   children?: ReactNode;
 }): ReactElement {
   return (
-    <div className="flex flex-col gap-7">
+    <div className="flex flex-col gap-7 **:data-[slot=field-label]:text-body-medium">
       <div className="flex flex-col gap-3">
         <h1 className="landing-h2">{title}</h1>
         {intro}
