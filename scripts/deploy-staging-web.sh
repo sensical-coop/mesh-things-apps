@@ -43,9 +43,14 @@ answers() {
     --retry 10 --retry-all-errors --retry-delay 3 --retry-max-time 90 -o /dev/null "$1"
 }
 
-# Moves the checkout to a commit and runs its images, then checks both apps answer.
-run() {
+# Checks a commit may be deployed and gets its images, without changing what runs.
+prepare() {
   local commit=$1 web=$2 docs=$3
+  # Without the image overlay, `up` leaves the old containers there and looks like a success.
+  if ! grep -q '^COMPOSE_FILE=.*docker-compose\.image\.yml' .env; then
+    echo "COMPOSE_FILE in .env leaves out docker-compose.image.yml" >&2
+    return 1
+  fi
   # A rollback to a commit already here does not depend on reaching GitHub.
   git cat-file -e "$commit^{commit}" 2>/dev/null || git fetch --quiet origin || return 1
   # The key deploys reviewed work only, whoever holds it.
@@ -58,10 +63,15 @@ run() {
     echo "$commit has no published docs image; deploy it by hand" >&2
     return 1
   fi
-  # Pulled before anything changes, so a missing image leaves staging as it is. One at a time:
-  # pulling images that share layers in parallel loses containerd's layer lease on staging.
+  # One at a time: pulling images that share layers in parallel loses containerd's layer lease
+  # on staging.
   docker pull --quiet "$web" >/dev/null || return 1
   docker pull --quiet "$docs" >/dev/null || return 1
+}
+
+# Moves the checkout to a commit and runs its images, then checks both apps answer.
+run() {
+  local commit=$1 web=$2 docs=$3
   git checkout --quiet --detach "$commit" || return 1
   set_env WEB_IMAGE "$web" || return 1
   set_env DOCS_IMAGE "$docs" || return 1
@@ -69,13 +79,41 @@ run() {
   answers "$SITE" && answers "${SITE%/}/docs/overview"
 }
 
+# Prints the digest an image can be pulled again by, or fails when it has none.
 digest() {
-  docker inspect --format '{{index .RepoDigests 0}}' "$1"
+  docker inspect --format '{{index .RepoDigests 0}}' "$1" | grep '@sha256:'
 }
 
+# Names the images running now, to go back to them when no release with both apps is recorded.
+# They run with the new commit's compose files, as their own may not take published images.
+running() {
+  local app container
+  for app in web docs; do
+    container=$(docker ps -q --filter "label=com.docker.compose.service=$app" \
+      --filter "label=com.docker.compose.project.working_dir=$PWD")
+    [ -n "$container" ] || return 1
+    docker tag "$(docker inspect --format '{{.Image}}' "$container")" "mesh-things-apps-$app:before-ci" || return 1
+  done
+  echo "$SHA mesh-things-apps-web:before-ci mesh-things-apps-docs:before-ci"
+}
+
+if ! prepare "$SHA" "$WEB:$SHA" "$DOCS:$SHA"; then
+  echo "$SHA was not deployed; staging runs what it ran before" >&2
+  exit 1
+fi
+
+recorded=true
 previous=$(cat "$VERIFIED" 2>/dev/null || true)
+if [ "$(wc -w <<< "$previous")" -ne 3 ]; then
+  recorded=false
+  previous=$(running) || previous=""
+fi
 if run "$SHA" "$WEB:$SHA" "$DOCS:$SHA"; then
-  printf '%s %s %s\n' "$SHA" "$(digest "$WEB:$SHA")" "$(digest "$DOCS:$SHA")" > "$VERIFIED.tmp"
+  if ! web=$(digest "$WEB:$SHA") || ! docs=$(digest "$DOCS:$SHA"); then
+    echo "Staging runs $SHA, but its images have no digest, so it was not recorded" >&2
+    exit 1
+  fi
+  echo "$SHA $web $docs" > "$VERIFIED.tmp"
   mv "$VERIFIED.tmp" "$VERIFIED"
   echo "Staging web and docs run $SHA"
   # Unused staging images only; the last verified ones can be pulled again by their digests.
@@ -86,10 +124,14 @@ fi
 echo "Staging web and docs failed on $SHA" >&2
 if [ -n "$previous" ]; then
   read -r prev_commit prev_web prev_docs <<< "$previous"
-  if run "$prev_commit" "$prev_web" "$prev_docs"; then
-    echo "Back on $prev_commit" >&2
+  # The images named by `running` are only on this server, so there is nothing to get.
+  if { [ "$recorded" = false ] || prepare "$prev_commit" "$prev_web" "$prev_docs"; } &&
+    run "$prev_commit" "$prev_web" "$prev_docs"; then
+    echo "Back on $prev_web and $prev_docs" >&2
   else
     echo "Going back to $prev_commit failed too; staging needs a look" >&2
   fi
+else
+  echo "There is no release to go back to; staging needs a look" >&2
 fi
 exit 1
