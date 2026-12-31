@@ -43,6 +43,21 @@ test("sends the typed credentials and opens the meshes of a verified owner", asy
   expect(sent).toEqual([{ email: "olu@example.test", password: "correct-horse" }]);
 });
 
+test("shows the typed password and hides it again without sending the form", async () => {
+  const sent = acceptLogin(ownerProfile());
+  const user = userEvent.setup();
+  renderApp("/login");
+  const password = await screen.findByLabelText<HTMLInputElement>("Password");
+  await user.type(password, "correct-horse");
+
+  await user.click(screen.getByRole("button", { name: "Show password" }));
+  expect([password.type, password.value]).toEqual(["text", "correct-horse"]);
+
+  await user.click(screen.getByRole("button", { name: "Hide password" }));
+  expect([password.type, password.value]).toEqual(["password", "correct-horse"]);
+  expect(sent).toEqual([]);
+});
+
 test("sends an owner who has not verified the email to the pending page", async () => {
   acceptLogin(ownerProfile({ is_active: false, email_verified_at: null }));
   const { router } = renderApp("/login");

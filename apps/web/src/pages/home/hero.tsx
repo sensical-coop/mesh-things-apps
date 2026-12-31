@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { PixelCanvas } from "@/components/pixel-canvas";
+import { drawHeroBars } from "@/components/pixels";
 import { LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
-import { PixelCanvas } from "./pixel-canvas";
-import { drawHeroBars } from "./pixels";
 
 export function LandingHero(): ReactElement {
   const { formatMessage } = useIntl();

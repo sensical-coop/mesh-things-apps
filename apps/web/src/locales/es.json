@@ -9,6 +9,8 @@
   "common.format.minuteUnit": "min",
   "common.format.secondUnit": "s",
   "common.languageSwitcher.label": "Cambiar idioma",
+  "common.password.show": "Mostrar contraseña",
+  "common.password.hide": "Ocultar contraseña",
   "common.ownerColumn.me": "{name} (yo)",
   "page.devices.list.title": "Dispositivos",
   "page.devices.list.inventory.error": "Los dispositivos no se han cargado.",

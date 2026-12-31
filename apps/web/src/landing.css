@@ -367,6 +367,34 @@
     padding-bottom: max(200px, 33svh);
   }
 
+  /* A form and the bars under it. */
+  .landing-form {
+    padding-block: 32px;
+  }
+
+  .landing-bars {
+    width: 100%;
+    height: 24svh;
+    pointer-events: none;
+  }
+
+  /* Beside the form the bars climb the page, and the space below it holds the low ones on the left. */
+  @media (width >= 1024px) {
+    .landing-form {
+      padding-block: 16px 16svh;
+    }
+
+    .landing-form h1 {
+      font-size: 2rem;
+    }
+
+    .landing-bars {
+      position: absolute;
+      bottom: 0;
+      height: 84svh;
+    }
+  }
+
   /* Map: the land is a grid of squares, painted by a pattern. */
   .landing-map {
     /* The drawing's viewBox, so no node is cut. */

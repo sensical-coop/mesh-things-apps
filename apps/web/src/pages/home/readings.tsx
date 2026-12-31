@@ -1,9 +1,9 @@
 import { cx } from "@mtt/ui/utils";
 import type { ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
+import { PixelCanvas } from "@/components/pixel-canvas";
+import { CO2, CO2_LIMIT, drawCo2 } from "@/components/pixels";
 import { LANDING_SECTIONS } from "@/lib/site";
-import { PixelCanvas } from "./pixel-canvas";
-import { CO2, CO2_LIMIT, drawCo2 } from "./pixels";
 import { LandingSection } from "./section";
 
 // Sample readings of the last 24 hours. In all three cards, solid coral is what Mesh Things points out.

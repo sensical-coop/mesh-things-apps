@@ -9,6 +9,8 @@
   "common.format.minuteUnit": "min",
   "common.format.secondUnit": "s",
   "common.languageSwitcher.label": "Change language",
+  "common.password.show": "Show password",
+  "common.password.hide": "Hide password",
   "common.ownerColumn.me": "{name} (me)",
   "page.devices.list.title": "Devices",
   "page.devices.list.inventory.error": "Devices didn't load.",

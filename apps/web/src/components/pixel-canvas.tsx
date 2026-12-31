@@ -3,12 +3,12 @@ import { useEffect, useRef } from "react";
 import type { ReactElement } from "react";
 import type { Surface } from "./pixels";
 
-const FRAME_MS = 66;
+const FRAME_MS = 33;
 /** Motion that starts by itself and lasts longer needs a way to pause it (WCAG 2.2.2). */
 const ANIMATION_MS = 5000;
 
 export type PixelCanvasProps = {
-  /** Paints one frame. Declare it outside the component: a new function restarts the canvas. */
+  /** Paints the frame `seconds` into the motion. Declare it outside the component: a new function restarts the canvas. */
   draw: (surface: Surface, seconds: number) => void;
   animated?: boolean;
   /** Describes the drawing. Left out, the canvas is decoration. */
@@ -18,7 +18,7 @@ export type PixelCanvasProps = {
 
 /**
  * A canvas in the brand's coral that follows its box. An animated one moves for a few seconds and stays on its
- * last frame; it holds still under reduced motion.
+ * last frame, the only one a still canvas and reduced motion show.
  */
 export function PixelCanvas({ draw, animated = false, label, className }: PixelCanvasProps): ReactElement {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -32,7 +32,7 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let startedAt = 0;
-    let paintedAt = 0;
+    let elapsed = ANIMATION_MS;
 
     const paint = () => {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -45,15 +45,15 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       context.clearRect(0, 0, width, height);
       context.fillStyle = getComputedStyle(canvas).color;
-      draw({ context, width, height }, paintedAt / 1000);
+      draw({ context, width, height }, elapsed / 1000);
     };
     const tick = (now: number) => {
-      if (now - startedAt >= ANIMATION_MS) {
-        return;
+      const next = Math.min(ANIMATION_MS, Math.max(0, now - startedAt));
+      if (next < ANIMATION_MS) {
+        frame = requestAnimationFrame(tick);
       }
-      frame = requestAnimationFrame(tick);
-      if (now - paintedAt >= FRAME_MS && canvas.getBoundingClientRect().bottom > 0) {
-        paintedAt = now;
+      if (next === ANIMATION_MS || (next - elapsed >= FRAME_MS && canvas.getBoundingClientRect().bottom > 0)) {
+        elapsed = next;
         paint();
       }
     };
@@ -61,12 +61,16 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
       cancelAnimationFrame(frame);
       if (animated && !still.matches) {
         startedAt = performance.now();
+        elapsed = 0;
         frame = requestAnimationFrame(tick);
+      } else {
+        elapsed = ANIMATION_MS;
+        paint();
       }
     };
 
     start();
-    // Its first call paints the first frame.
+    // Repaints on every resize, and once when it starts.
     const observer = new ResizeObserver(paint);
     observer.observe(canvas);
     still.addEventListener("change", start);

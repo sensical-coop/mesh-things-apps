@@ -71,16 +71,22 @@ export function LoginForm(): ReactElement {
           <FormField id="login-email" label={formatMessage({ id: "page.login.form.email", defaultMessage: "Email" })}>
             <AuthInput id="login-email" name="email" type="email" required autoComplete="username" />
           </FormField>
-          <FormField
-            id="login-password"
-            label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
-          >
-            <AuthInput id="login-password" name="password" type="password" required autoComplete="current-password" />
-          </FormField>
+          {/* Last in the tab order, so Tab goes from the email to the password. */}
+          <div className="relative">
+            <FormField
+              id="login-password"
+              label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
+            >
+              <AuthInput id="login-password" name="password" type="password" required autoComplete="current-password" />
+            </FormField>
+            <AuthLink
+              to={routes.forgotPassword}
+              className="absolute inset-e-0 top-0 text-caption-1-medium text-text-secondary"
+            >
+              {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
+            </AuthLink>
+          </div>
         </FieldGroup>
-        <AuthLink to={routes.forgotPassword} className="self-end text-body-regular text-text-secondary">
-          {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
-        </AuthLink>
         {login.error ? (
           <StatusCopy>{loginErrorMessage(readApiError(login.error).status, formatMessage)}</StatusCopy>
         ) : null}

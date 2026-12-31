@@ -36,30 +36,54 @@ function drawColumn({ context, height }: Surface, { x, column, top, width, cell,
   }
 }
 
-/** An invented signal with a daily rhythm; one day spans `day` 0 to 1, and the result stays under 1. */
-function sampleReading(day: number): number {
+/**
+ * An invented signal with a daily rhythm; one day spans `day` 0 to 1, and the result stays under 1. `drift` moves
+ * the ripples and leaves the day in place.
+ */
+function sampleReading(day: number, drift = 0): number {
   const daylight = 0.5 - 0.5 * Math.cos(Math.PI * 2 * day);
+  const ripple = day + drift;
   return (
     0.13 +
     0.66 * daylight ** 1.3 +
-    0.13 * daylight * Math.sin(day * 17 + 1) +
-    0.03 * Math.sin(day * 41) +
-    0.02 * Math.sin(day * 97)
+    0.13 * daylight * Math.sin(ripple * 17 + 1) +
+    0.03 * Math.sin(ripple * 41) +
+    0.02 * Math.sin(ripple * 97)
   );
 }
 
-export function drawHeroBars(surface: Surface, seconds: number): void {
+/** Bars across the whole surface; `readingAt` gives the reading of a column. */
+function drawBars(surface: Surface, peak: number, depth: number, readingAt: (column: number) => number): void {
   const cell = 6;
   const columns = Math.ceil(surface.width / cell);
-  const rows = Math.ceil(surface.height / cell);
-  // Narrow screens keep the bars low, clear of the text.
-  const peak = rows * (0.26 + 0.11 * smoothstep(0.6, 1.4, columns / rows));
   for (let left = 0; left < columns; left += 3) {
-    const top = Math.floor(sampleReading(((left + seconds * 2) / 170) * 0.62 + 0.13) * peak);
+    const top = Math.floor(readingAt(left) * (peak / cell));
     for (const column of [left, left + 1]) {
-      drawColumn(surface, { x: column * cell, column, top, width: cell, cell, depth: rows * 0.4 });
+      drawColumn(surface, { x: column * cell, column, top, width: cell, cell, depth: depth / cell });
     }
   }
+}
+
+export function drawHeroBars(surface: Surface, seconds: number): void {
+  const { width, height } = surface;
+  // Narrow screens keep the bars low, clear of the text.
+  const peak = height * (0.26 + 0.11 * smoothstep(0.6, 1.4, width / height));
+  drawBars(surface, peak, height * 0.4, (left) => sampleReading(((left + seconds * 2) / 170) * 0.62 + 0.13));
+}
+
+/**
+ * The same signal from dawn to noon: the bars rise from left to right, then ripple until they settle at 5 seconds.
+ * On a wide surface the climb waits until the bars are past the form on the left.
+ */
+export function drawMorningBars(surface: Surface, seconds: number): void {
+  const { width, height } = surface;
+  const dayAt = width < 1024 ? (x: number) => 0.13 + 0.42 * x : (x: number) => 0.56 * x ** 2;
+  const drift = 0.07 * seconds * (1 - seconds / 10);
+  drawBars(surface, height, height, (left) => {
+    const x = (left * 6) / width;
+    const rest = Math.min(1, Math.max(0, 1 - (seconds - 0.5 * x) / 0.9));
+    return (1 - rest ** 3) * sampleReading(dayAt(x), drift);
+  });
 }
 
 /** One bar per hour, on a scale that starts at 0. The ones over the limit are solid coral, the others faint. */
