@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { LegalDocument } from "@/components/legal-document";
 import { LegalSection } from "@/components/legal-section";
+import { routes } from "@/router";
 
 type Message = { id: string; defaultMessage: string };
 type Section = { id: string; heading: Message; paragraphs: Array<Message> };
@@ -62,7 +63,7 @@ const sections: Array<Section> = [
       {
         id: "page.dpa.instructions.sinks",
         defaultMessage:
-          "When you attach meshes or devices to a sink, Sensical publishes their readings, derived metrics and alarms, in the streams you choose, on its own broker, where whoever holds that sink's credentials can subscribe to them. The recipients of a sink are yours, not Sensical's sub-processors: you choose them and give them the credentials, and you are responsible for their use of the data, including any transfer outside the European Economic Area. A sink keeps data only for 24h to provide a session backup in case of disconnect, but beyond 24h, it doesn't keep any data of its own. Deleting it or detaching its meshes and devices stops the forwarding.",
+          "When you attach meshes or devices to a sink, Sensical publishes their readings, derived metrics and alarms, in the streams you choose, on its own broker, where whoever holds that sink's credentials can subscribe to them. The recipients of a sink are yours, not Sensical's sub-processors: you choose them and give them the credentials, and you are responsible for their use of the data, including any transfer outside the European Economic Area. A sink keeps no data of its own, except messages its subscriber has yet to receive: if the subscriber disconnects, the broker holds them for up to 24 hours and then discards them. Deleting the sink or detaching its meshes and devices stops the forwarding.",
       },
       {
         id: "page.dpa.instructions.p3",
@@ -207,7 +208,7 @@ const sections: Array<Section> = [
       {
         id: "page.dpa.changes.p2",
         defaultMessage:
-          "On data protection, this DPA prevails over the Terms of Use. It is governed by Spanish law and the courts of Barcelona have jurisdiction, except where mandatory law provides otherwise. Should any provision be invalid, the rest remain in force.",
+          "On data protection, this DPA prevails over the Terms of Use. It is governed by Spanish law and the courts of Barcelona have jurisdiction, except where mandatory law provides otherwise. If any provision is invalid, the rest remain in force.",
       },
     ],
   },
@@ -473,7 +474,7 @@ const securityMeasures: Array<AnnexGroup> = [
       {
         id: "page.dpa.annex2.organisation.li1",
         defaultMessage:
-          "Access to the production deployment is limited to the Sensical staff who run the service, bound by confidentiality.",
+          "Access to production is limited to the Sensical staff who run the service, bound by confidentiality.",
       },
       {
         id: "page.dpa.annex2.organisation.li2",
@@ -549,8 +550,13 @@ export function DpaPage(): ReactElement {
   return (
     <LegalDocument
       title={formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
+      description={formatMessage({
+        id: "page.dpa.meta.description",
+        defaultMessage: "How Sensical SCCL processes the data you bring into Mesh Things, under Article 28 GDPR.",
+      })}
+      path={routes.dpa}
       intro={[
-        formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.3. Last updated 2026-12-27." }),
+        formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.4. Last updated 2026-12-31." }),
         formatMessage({
           id: "page.dpa.intro",
           defaultMessage:

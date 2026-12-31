@@ -1,6 +1,7 @@
 import type { ReactElement, ReactNode } from "react";
 import { LandingFooter } from "@/components/landing-footer";
 import { SiteHeader } from "@/components/site-header";
+import { usePageMeta } from "@/lib/use-page-meta";
 
 type LegalTocEntry = { href: string; label: string; children?: ReadonlyArray<{ href: string; label: string }> };
 
@@ -9,17 +10,23 @@ const tocHeadingClass = "text-body-regular text-accent-600 underline underline-o
 
 export function LegalDocument({
   title,
+  description,
+  path,
   intro,
   tocLabel,
   toc,
   children,
 }: {
   title: string;
+  /** What search engines show under the title. */
+  description: string;
+  path: string;
   intro: ReadonlyArray<string>;
   tocLabel: string;
   toc: ReadonlyArray<LegalTocEntry>;
   children: ReactNode;
 }): ReactElement {
+  usePageMeta({ title: `${title} · Mesh Things`, description, path });
   return (
     <div className="flex min-h-svh flex-col bg-background-full">
       <SiteHeader />

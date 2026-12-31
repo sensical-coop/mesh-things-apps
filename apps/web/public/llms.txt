@@ -1,0 +1,42 @@
+# Mesh Things
+
+> Mesh Things is an open source data platform for Meshtastic sensor networks. It receives telemetry over MQTT, decrypts it, stores it and processes it, and gives access to it through a web console, a REST API, CSV files and an S3 archive. It is a project by Sensical SCCL, a cooperative in Barcelona.
+
+Mesh Things is available as a hosted service at https://things.sensical.es, and it can be self-hosted for free under the AGPL-3.0 licence. It is not affiliated with or endorsed by the Meshtastic project.
+
+What it does:
+
+- Stores the readings of every device on a mesh, and shows them in charts, tables and maps.
+- Calibrates sensors remotely and processes raw readings into new values.
+- Checks data quality and sends alarms by email.
+- Receives data from external MQTT brokers (sources) and forwards it in real time over MQTT (sinks).
+
+## Plans of the hosted service
+
+Prices are per month and do not include VAT. Paying yearly gives two months free.
+
+- Free: €0, 1 mesh and 5 devices. Data is kept for 180 days.
+- Medium: €25, or €250 per year. 3 meshes and 50 devices.
+- Large: €149, or €1,490 per year. 10 meshes and 250 devices.
+- Custom: for larger networks, by agreement.
+- Real-time data connectors: €49, for operators on the Medium and Large plans.
+
+There are discounts for education and research, and white-label deployments for manufacturers.
+
+## Documentation
+
+- [Overview](https://things.sensical.es/docs/overview): what the platform does and how its parts fit together
+- [Concepts](https://things.sensical.es/docs/concepts): meshes, devices, gateways, channels and readings
+- [Accounts](https://things.sensical.es/docs/accounts): sign-up, roles, API keys and plans
+- [Devices](https://things.sensical.es/docs/devices): registering and managing devices
+- [Readings](https://things.sensical.es/docs/readings): querying and downloading data
+- [Sources](https://things.sensical.es/docs/sources): importing data from other MQTT brokers
+- [Sinks](https://things.sensical.es/docs/sinks): forwarding data over MQTT
+- [Archive](https://things.sensical.es/docs/archive): long-term storage in S3 as Parquet files
+
+## Links
+
+- [Platform source code](https://github.com/sensical-coop/mesh-things)
+- [Console source code](https://github.com/sensical-coop/mesh-things-apps)
+- [Terms and privacy policy](https://things.sensical.es/terms)
+- [Contact](https://things.sensical.es/#contact)

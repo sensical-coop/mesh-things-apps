@@ -6,7 +6,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import type { QueryClient } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import type { AnyRouter } from "@tanstack/react-router";
-import { Suspense } from "react";
+import { Suspense, useDeferredValue } from "react";
 import type { ReactElement } from "react";
 import { z } from "zod";
 import { en, es } from "zod/locales";
@@ -23,10 +23,11 @@ globalThis.addEventListener(LOCALE_EVENT, applyZodLocale);
 
 /** The whole app: cache, language, tooltips and the router. Tests render it too. */
 export function Layout({ router, queryClient }: { router: AnyRouter; queryClient: QueryClient }): ReactElement {
-  const [locale] = useLocale();
+  // Deferred: the page stays as it was until the other language has downloaded, instead of going blank.
+  const locale = useDeferredValue(useLocale()[0]);
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Blank until the language's catalog arrives: on first load, and once after switching language. */}
+      {/* Blank until the first language's catalog arrives. */}
       <Suspense fallback={null}>
         <LocaleProvider locale={locale}>
           <TooltipProvider>

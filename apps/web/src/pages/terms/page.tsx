@@ -20,7 +20,7 @@ const termsOfUse = [
     headingDefault: "2. Accepting these Terms",
     bodyId: "page.terms.tou.accepting.body",
     bodyDefault:
-      "These Terms apply to anyone who uses the Platform. You accept them when you create an owner account, and each mesh, source or sink you create asks you to accept its own data terms, which include the Data Processing Agreement. Browsing the public pages doesn't require an account. If you don't agree with these Terms, don't create an account.",
+      "These Terms apply to anyone who uses the Platform. You accept them when you create an owner account, and each mesh, source or sink you create asks you to accept its own data terms, which include the Data Processing Agreement. Browsing the public pages doesn't require an account. If you don't agree with these Terms, you shouldn't create an account.",
   },
   {
     id: "changes-terms",
@@ -36,7 +36,7 @@ const termsOfUse = [
     headingDefault: "4. The Mesh Things Platform",
     bodyId: "page.terms.tou.platform.body",
     bodyDefault:
-      "Mesh Things is a storage and console layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware. You're responsible for the Meshtastic devices and networks you connect to it. api.sensical.es and things.sensical.es are a demo instance of Mesh Things.",
+      "Mesh Things is a storage and management layer for Meshtastic networks: it lets you register meshes and devices, ingest telemetry, and configure alarms and blueprints through the console. Sensical doesn't manufacture or sell hardware (yet). You're responsible for the Meshtastic devices and networks you connect to it.",
   },
   {
     id: "account",
@@ -76,7 +76,7 @@ const termsOfUse = [
     headingDefault: "9. Termination",
     bodyId: "page.terms.tou.termination.body",
     bodyDefault:
-      "You may delete your account at any time from the console profile page. Your account and its access are removed at once. The data of your meshes and sources is deleted 30 days later and removed from backups within a further 7 days, so export anything you want to keep first. Sensical keeps a record of the terms you accepted and the archive and sink instructions you gave, with your name and email address, for 5 years after your account is deleted, to show that it processed data as you instructed. Sensical may suspend or close accounts that violate these Terms or otherwise abuse the service, and will try to notify you by email beforehand where practical; the same deletion periods then apply.",
+      "You may delete your account at any time from the console profile page. Your account and its access are removed at once. The data of your meshes and sources is deleted 30 days later and removed from backups within a further 7 days. Export any data you want to keep before deleting your account. Sensical keeps a record of the terms you accepted and the archive and sink instructions you gave, with your name and email address, for 5 years after your account is deleted, to show that it processed data as you instructed. Sensical may suspend or close accounts that violate these Terms or otherwise abuse the service, and will try to notify you by email beforehand where practical; the same deletion periods then apply.",
   },
   {
     id: "third-party",
@@ -143,7 +143,7 @@ const privacyPolicy = [
     headingDefault: "3. Personal data Sensical processes",
     bodyId: "page.terms.privacy.dataProcessed.body",
     bodyDefault:
-      "Your name and email address; your password, stored only as a salted hash; your settings; your API keys, stored only as hashes; a session cookie while you're signed in; a record of each set of terms you accept, with its version, the time and your name and email address; the archive and sink instructions you give, with the same details; and what you write to Sensical when you ask for support. Your name, email address and password are needed to create an account; without them Sensical can't provide one.",
+      "Your name and email address; your password (stored only as hashes); your settings; your API keys (stored only as hashes); a session cookie while you're signed in; a record of each set of terms you accept, with its version, the time and your name and email address; the archive and sink instructions you give, with the same details; and what you write to Sensical when you ask for support. Your name, email address and password are needed to create an account; without them Sensical can't provide one.",
   },
   {
     id: "processing-purposes",
@@ -230,6 +230,11 @@ export function TermsPage(): ReactElement {
   return (
     <LegalDocument
       title={formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
+      description={formatMessage({
+        id: "page.terms.meta.description",
+        defaultMessage: "The Terms of Use and the Privacy Policy of Mesh Things, by Sensical SCCL.",
+      })}
+      path={routes.terms}
       intro={[formatMessage({ id: "page.terms.lastUpdated", defaultMessage: "Last updated 2026-10-01." })]}
       tocLabel={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
       toc={[
