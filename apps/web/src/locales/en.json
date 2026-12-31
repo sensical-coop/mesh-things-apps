@@ -811,6 +811,7 @@
   "page.home.plans.lead": "Mesh Things is available as a hosted solution under these plans. We keep our plans at minimum cost to cover for development time and infrastructure. Consider supporting our work with the plans below. Being an open source solution, self-hosted will always be available for free.",
   "page.home.plans.medium.name": "Medium",
   "page.home.plans.medium.text": "Connect up to 3 meshes. No limit on data storage.",
+  "page.home.plans.monthsFree": "{months,plural,one{# month free} other{# months free}}",
   "page.home.plans.perMonth": "per month",
   "page.home.plans.perYear": "per year",
   "page.home.plans.start": "Start for free",

@@ -811,6 +811,7 @@
   "page.home.plans.lead": "Mesh Things está disponible como solución <em>hosted</em> con estos planes. Mantenemos los precios al mínimo posible para cubrir el tiempo de desarrollo y el coste de la infraestructura. Apoya nuestro trabajo con uno de los planes que ofertamos. Al ser una solución de código abierto, siempre podrás alojarla gratis en tu propio servidor.",
   "page.home.plans.medium.name": "Medium",
   "page.home.plans.medium.text": "Conecta hasta 3 mallas. Sin límite de almacenamiento de datos.",
+  "page.home.plans.monthsFree": "{months,plural,one{# mes gratis} other{# meses gratis}}",
   "page.home.plans.perMonth": "al mes",
   "page.home.plans.perYear": "al año",
   "page.home.plans.start": "Empieza gratis",

@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { renderApp } from "./render";
 
@@ -50,4 +50,22 @@ it("gives llms.txt the same prices as the plans", async () => {
   expect(yearly).toEqual(["€250", "€1,490"]);
   expect([...llms.matchAll(/(€[\d,]+) per year/g)].map(([, price]) => price)).toEqual(yearly);
   expect([...llms.matchAll(/^- .*: (€\d+),/gm)].map(([, price]) => price)).toEqual(monthly);
+});
+
+it("keeps the address on the section being read, without adding to the browser's history", async () => {
+  const { container, router } = renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+  const entries = router.history.length;
+  const tops: Record<string, number> = { readings: -900, features: 100, plans: 1500, faq: 3000 };
+  for (const [id, top] of Object.entries(tops)) {
+    const section = container.querySelector(`section#${id}`);
+    if (section) {
+      section.getBoundingClientRect = () => new DOMRect(0, top, 100, 100);
+    }
+  }
+
+  window.dispatchEvent(new Event("scroll"));
+
+  await waitFor(() => expect(router.state.location.hash).toBe("features"));
+  expect(router.history.length).toBe(entries);
 });

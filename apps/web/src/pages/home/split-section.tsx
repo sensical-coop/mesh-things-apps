@@ -16,8 +16,8 @@ export function LandingSplitSection({
   return (
     <section id={id} className={cx("landing-wrap landing-section", className)}>
       <div className="flex flex-wrap gap-x-14 gap-y-8">
-        <h2 className="landing-h2 min-w-0 flex-[1_1_380px]">{heading}</h2>
-        <div className="min-w-0 flex-[1_1_560px] lg:max-w-150">{children}</div>
+        <h2 className="landing-h2 min-w-0 flex-[1_1_300px]">{heading}</h2>
+        <div className="min-w-0 flex-[3_1_560px]">{children}</div>
       </div>
     </section>
   );

@@ -27,11 +27,12 @@ const messages = defineMessages({
 });
 
 // `devices` is the API's limit per plan (its `registry` plans); change it there first.
-// `price` is in euros per month and `yearly` per year, without VAT. A year costs ten months: two are free.
+// `price` is in euros per month, without VAT. `monthsFree` is what paying yearly saves; 0 shows no offer.
+const MONTHS_FREE = 2;
 const plans = [
-  { name: messages.free, devices: 5, price: 0, yearly: 0, text: messages.freeText },
-  { name: messages.medium, devices: 50, price: 25, yearly: 250, text: messages.mediumText },
-  { name: messages.large, devices: 250, price: 149, yearly: 1490, text: messages.largeText },
+  { name: messages.free, devices: 5, price: 0, monthsFree: 0, text: messages.freeText },
+  { name: messages.medium, devices: 50, price: 25, monthsFree: MONTHS_FREE, text: messages.mediumText },
+  { name: messages.large, devices: 250, price: 149, monthsFree: MONTHS_FREE, text: messages.largeText },
 ];
 
 /** In euros per month, without VAT. */
@@ -95,7 +96,7 @@ export function LandingPlans(): ReactElement {
         }}
       />
       <ul className="landing-columns gap-4" style={{ "--column": "230px" }}>
-        {plans.map(({ name, devices, price, yearly, text }) => (
+        {plans.map(({ name, devices, price, monthsFree, text }) => (
           <li
             key={name.id}
             className="landing-plate landing-plate-padding row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0"
@@ -118,12 +119,12 @@ export function LandingPlans(): ReactElement {
               {price > 0 ? (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p className="flex items-baseline gap-2">
-                    <span className="landing-label">{euros(yearly)}</span>
+                    <span className="landing-label">{euros(price * (12 - monthsFree))}</span>
                     <span className="landing-note text-text-secondary">
                       {formatMessage({ id: "page.home.plans.perYear", defaultMessage: "per year" })}
                     </span>
                   </p>
-                  {yearly < price * 12 ? (
+                  {monthsFree > 0 ? (
                     <p className="flex items-center gap-2">
                       <span className="sr-only">
                         {formatMessage({
@@ -133,7 +134,13 @@ export function LandingPlans(): ReactElement {
                       </span>
                       <s className="landing-note text-text-secondary">{euros(price * 12)}</s>
                       <span className="landing-discount">
-                        {formatNumber(yearly / (price * 12) - 1, { style: "percent" })}
+                        {formatMessage(
+                          {
+                            id: "page.home.plans.monthsFree",
+                            defaultMessage: "{months, plural, one {# month free} other {# months free}}",
+                          },
+                          { months: monthsFree },
+                        )}
                       </span>
                     </p>
                   ) : null}

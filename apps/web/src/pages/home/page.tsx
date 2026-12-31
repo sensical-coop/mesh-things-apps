@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
 import { usePageMeta } from "@/lib/use-page-meta";
+import { useSectionHash } from "@/lib/use-section-hash";
 import { routes } from "@/router";
 import { LandingContact } from "./contact";
 import { LandingFaq } from "./faq";
@@ -15,6 +16,7 @@ import { LandingReadings } from "./readings";
 
 export function LandingPage(): ReactElement {
   const { formatMessage } = useIntl();
+  useSectionHash();
   usePageMeta({
     title: formatMessage({
       id: "page.home.meta.title",
