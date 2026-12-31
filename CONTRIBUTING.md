@@ -89,7 +89,7 @@ A merge into `develop` runs the Deploy staging workflow. It builds the web and d
 
 To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-apps staging <full commit SHA>`. Commits from before the docs image was published cannot be deployed this way.
 
-The server runs its own copy of the script, so a change to it does not deploy itself. The top of the script says how to install it. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-staging-web.lock …`, or `~/.deploy-production-web.lock` on production), so that a deploy does not move the checkout halfway.
+The server runs its own copy of the script, so a change to it does not deploy itself. On staging, [infra](https://github.com/sensical-coop/infra) installs it and writes `.env`, so a change made on the server is lost. On production, the top of the script says how to install it. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-staging-web.lock …`, or `~/.deploy-production-web.lock` on production), so that a deploy does not move the checkout halfway.
 
 ### Production
 
