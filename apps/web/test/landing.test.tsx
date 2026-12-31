@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
-import { screen, waitFor } from "@testing-library/react";
-import { expect, it } from "vitest";
+import { setLocale } from "@mtt/features/locale/locale";
+import { act, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { loadMessages } from "@/lib/messages";
 import { renderApp } from "./render";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  act(() => setLocale("en"));
+});
 
 it("links the landing's hero, header and footer to sections that exist", async () => {
   const { container } = renderApp("/");
@@ -68,6 +75,20 @@ it("keeps the address on the section being read, without adding to the browser's
 
   await waitFor(() => expect(router.state.location.hash).toBe("features"));
   expect(router.history.length).toBe(entries);
+});
+
+it("leaves the page where it is when the language changes", async () => {
+  await loadMessages("es");
+  const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+  renderApp("/");
+  const heading = await screen.findByRole("heading", { level: 1 });
+  await waitFor(() => expect(scrollTo).toHaveBeenCalled());
+  scrollTo.mockClear();
+
+  act(() => setLocale("es"));
+  await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).not.toBe(heading));
+
+  expect(scrollTo).not.toHaveBeenCalled();
 });
 
 it("writes to Sensical from the contact section, with a subject", async () => {
