@@ -32,7 +32,7 @@ export function LandingReadings(): ReactElement {
       lead={
         <FormattedMessage
           id="page.home.readings.lead"
-          defaultMessage="Calibrate your sensors remotely, process raw readings with your own functions and get an alarm when something fails."
+          defaultMessage="Calibrate your sensors remotely, process raw readings with your own functions and get an alarm when something fails. The figures below are sample data."
         />
       }
     >
@@ -129,12 +129,6 @@ export function LandingReadings(): ReactElement {
           </div>
         </Reading>
       </ul>
-      <p className="landing-note mt-5 text-text-secondary">
-        {formatMessage(
-          { id: "page.home.readings.sample", defaultMessage: "Sample data: {device}, {seen}" },
-          { device: "valencia-12", seen: formatRelativeTime(-2, "minute") },
-        )}
-      </p>
     </LandingSection>
   );
 }

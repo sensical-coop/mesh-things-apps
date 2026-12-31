@@ -1,7 +1,5 @@
-import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
-import { NewTabLink } from "@/components/new-tab-link";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -50,18 +48,6 @@ const rows = [
   { name: messages.format, meshtastic: messages.formatMeshtastic, lorawan: messages.formatLorawan },
 ];
 
-type LogoProps = { file: "meshtastic" | "lorawan"; alt: string; width: number; height: number; className: string };
-
-/** Another project's logo, in its own version for each theme: their rules allow no other colours. */
-function Logo({ file, alt, className, ...size }: LogoProps): ReactElement {
-  return (
-    <>
-      <img {...size} alt={alt} src={`/brand/${file}-b.svg`} className={cx("w-auto dark:hidden", className)} />
-      <img {...size} alt={alt} src={`/brand/${file}-w.svg`} className={cx("hidden w-auto dark:block", className)} />
-    </>
-  );
-}
-
 export function LandingMeshtastic(): ReactElement {
   const { formatMessage } = useIntl();
   return (
@@ -90,17 +76,8 @@ export function LandingMeshtastic(): ReactElement {
         <thead>
           <tr>
             <td />
-            <th scope="col">
-              <NewTabLink href="https://meshtastic.org" className="inline-flex h-9 items-center gap-2.5">
-                <Logo file="meshtastic" alt="" width={100} height={55} className="h-5" />
-                {"Meshtastic®"}
-              </NewTabLink>
-            </th>
-            <th scope="col">
-              <NewTabLink href="https://lora-alliance.org" className="inline-flex h-9 items-center">
-                <Logo file="lorawan" alt={"LoRaWAN"} width={514} height={166} className="h-9" />
-              </NewTabLink>
-            </th>
+            <th scope="col">{"Meshtastic®"}</th>
+            <th scope="col">{"LoRaWAN®"}</th>
           </tr>
         </thead>
         <tbody>

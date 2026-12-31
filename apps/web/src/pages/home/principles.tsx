@@ -19,7 +19,7 @@ export function LandingPrinciples(): ReactElement {
   return (
     <LandingSection
       split
-      heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules" />}
+      heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules." />}
       lead={
         <FormattedMessage
           id="page.home.principles.lead"

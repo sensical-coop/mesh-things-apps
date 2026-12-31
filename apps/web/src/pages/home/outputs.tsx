@@ -41,7 +41,7 @@ export function LandingOutputs(): ReactElement {
       }
     >
       <ConsoleShot />
-      <div className="landing-block">
+      <div className="mt-4">
         <LandingPoints
           points={outputs.map(({ title, text }) => ({ title: formatMessage(title), text: formatMessage(text) }))}
         />

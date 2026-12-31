@@ -18,7 +18,7 @@ it("links the landing's hero, header, sections and footer to sections that exist
   const anchors = [
     ...container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#main-content"]), a[href^="/#"]'),
   ].map((link) => link.hash.slice(1));
-  expect(anchors).toHaveLength(12);
+  expect(anchors).toHaveLength(13);
   expect(anchors.filter((id) => !container.querySelector(`section#${id}`))).toEqual([]);
   expect(container.querySelector("main#main-content")).not.toBeNull();
 });
@@ -38,12 +38,12 @@ it("opens a menu that closes when a link to a section is followed", async () => 
   expect(document.activeElement).not.toBe(screen.getByRole("button", { name: "Menu" }));
 });
 
-it("leads from every plan to the sign-up page", async () => {
+it("leads from every plan to the sign-up page, and from a custom one to the contact section", async () => {
   const { container } = renderApp("/");
   await screen.findByRole("heading", { level: 1 });
 
   const links = [...container.querySelectorAll("#plans .landing-button")].map((link) => link.getAttribute("href"));
-  expect(links).toEqual(["/signup", "/signup", "/signup"]);
+  expect(links).toEqual(["/signup", "/signup", "/signup", "#contact"]);
 });
 
 it("opens the docs and other sites in a new tab that can't reach this one", async () => {
@@ -76,9 +76,9 @@ it("gives llms.txt the same prices as the plans", async () => {
 
   const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   const plans = container.querySelector("#plans")?.textContent ?? "";
-  const monthly = [...plans.matchAll(/(€\d+)(?:per month| a month)/g)].map(([, price]) => price);
+  const monthly = [...plans.matchAll(/(€\d+)per month/g)].map(([, price]) => price);
   expect(monthly).toHaveLength(4);
-  const yearly = [...plans.matchAll(/(€[\d,]+)per year/g)].map(([, price]) => price);
+  const yearly = [...plans.matchAll(/(€[\d,]+) per year/g)].map(([, price]) => price);
   expect(yearly).toEqual(["€250", "€1,490"]);
   expect([...llms.matchAll(/(€[\d,]+) per year/g)].map(([, price]) => price)).toEqual(yearly);
   expect([...llms.matchAll(/^- .*: (€\d+),/gm)].map(([, price]) => price)).toEqual(monthly);
