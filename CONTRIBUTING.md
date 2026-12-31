@@ -10,7 +10,7 @@ Before your first pull request can be merged, you sign the [Contributor License 
 
 Each pull request has its own branch, created from `develop` with `git switch -c` in this checkout, and opened against `develop`. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
 
-`develop` is the default branch. Every merge into it deploys the web app to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
+`develop` is the default branch. Every merge into it deploys the web and docs apps to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
 
 ## Commits
 
@@ -85,15 +85,11 @@ Then a short check in the browser, if the change is visible there.
 
 ### Staging
 
-A merge into `develop` runs the Deploy staging workflow. It builds the web image with the `staging` environment's variables, scans it with Trivy, publishes it to `ghcr.io/sensical-coop/mesh-things-apps-web` tagged with the commit, and deploys it with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs the image, checks that the site answers, and goes back to the previous image if it does not.
+A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images with the `staging` environment's variables, scans them with Trivy, publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs` tagged with the commit, and deploys them with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
 
-To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before CI deploys cannot be deployed this way. If a deploy fails its site check, the script goes back to the last release that passed it. The first CI deploy has no such release yet. If it fails, go back to building on the server: remove `docker-compose.image.yml` from `COMPOSE_FILE` in `.env`, then run `git checkout main && docker compose build web && docker compose up -d web`.
+To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before the docs image was published cannot be deployed this way.
 
-The docs app is still built on the server, in the checkout, which sits at the deployed commit. Take the deploy lock, so a web deploy does not move the checkout halfway:
-
-```
-flock ~/.deploy-staging-web.lock sh -c 'docker compose build docs && docker compose up -d docs'
-```
+The server runs its own copy of the script, so a change to it does not deploy itself. Install it with `install -m 755 scripts/deploy-staging-web.sh ~/bin/deploy-staging-web`. Before running Compose by hand on staging, take the deploy lock (`flock ~/.deploy-staging-web.lock …`), so that a deploy does not move the checkout halfway.
 
 ### Production
 

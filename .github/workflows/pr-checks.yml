@@ -65,7 +65,7 @@ jobs:
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh
 
-  # Staging runs the web image built from develop, and production builds both itself, from a
+  # Staging runs both images built from develop, and production builds both itself, from a
   # base image Dependabot moves, so a Dockerfile that only fails under Docker (Node 26
   # dropping corepack) stops here first.
   images:
