@@ -6,29 +6,34 @@ export type LandingSectionProps = {
   heading: ReactNode;
   /** Sits under the heading. */
   lead?: ReactNode;
-  /** Lets a long lead run as wide as the heading. */
-  wideLead?: boolean;
-  /** A full-width band in the opposite theme. */
-  band?: boolean;
-  className?: string;
+  /** Puts the content beside the heading, or under it where there is no room. */
+  split?: boolean;
+  /** A full-width band: `inverse` is in the opposite theme, `stage` in the plates' grey. */
+  band?: "inverse" | "stage";
+  /** On a desktop it scrolls away slower than the page, so the next section slides over it. */
+  parallax?: boolean;
   children: ReactNode;
 };
+
+const bandClass = { inverse: "landing-band theme-inverse", stage: "landing-stage" };
 
 export function LandingSection({
   id,
   heading,
   lead,
-  wideLead,
+  split,
   band,
-  className,
+  parallax,
   children,
 }: LandingSectionProps): ReactElement {
   return (
-    <section id={id} className={cx(band && "landing-band theme-inverse", className)}>
-      <div className="landing-wrap landing-section">
-        <h2 className="landing-h2 max-w-275">{heading}</h2>
-        {lead ? <p className={cx("landing-lead mt-5 lg:mt-6", wideLead ? "max-w-275" : "max-w-200")}>{lead}</p> : null}
-        <div className="landing-block">{children}</div>
+    <section id={id} className={cx(band && bandClass[band], parallax && "landing-parallax")}>
+      <div className={cx("landing-wrap landing-section", split && "flex flex-wrap items-center gap-x-16 gap-y-10")}>
+        <div className={cx("min-w-0", split && "flex-[1_1_360px] self-start")}>
+          <h2 className="landing-h2 max-w-200">{heading}</h2>
+          {lead ? <p className="landing-lead mt-4 max-w-160 text-text-secondary">{lead}</p> : null}
+        </div>
+        <div className={split ? "min-w-0 flex-[1.7_1_560px]" : "landing-block"}>{children}</div>
       </div>
     </section>
   );

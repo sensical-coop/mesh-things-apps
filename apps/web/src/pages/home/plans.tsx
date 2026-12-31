@@ -6,6 +6,7 @@ import { StructuredData } from "@/components/structured-data";
 import { APP_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 import { contactLink } from "./contact-link";
+import { LandingPoints } from "./points";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -50,7 +51,7 @@ export function LandingPlans(): ReactElement {
   return (
     <LandingSection
       id={LANDING_SECTIONS.plans}
-      className="landing-section-end"
+      band="stage"
       heading={<FormattedMessage id="page.home.plans.heading" defaultMessage="There is a plan for your network." />}
       lead={
         <FormattedMessage
@@ -58,7 +59,6 @@ export function LandingPlans(): ReactElement {
           defaultMessage="We host Mesh Things for you on these plans, priced to cover its development and infrastructure. It is open source, so hosting it on your own server is always free."
         />
       }
-      wideLead
     >
       <StructuredData
         data={{
@@ -100,7 +100,7 @@ export function LandingPlans(): ReactElement {
             <div>
               <h3 className="landing-h3">{formatMessage(name)}</h3>
               <p className="mt-6 flex flex-wrap items-baseline gap-x-2.5">
-                <span className="landing-h2">{euros(price)}</span>
+                <span className="landing-price">{euros(price)}</span>
                 <span className="landing-note text-text-secondary">
                   {formatMessage({ id: "page.home.plans.perMonth", defaultMessage: "per month" })}
                 </span>
@@ -122,7 +122,7 @@ export function LandingPlans(): ReactElement {
                         })}
                       </span>
                       <s className="landing-note text-text-secondary">{euros(price * 12)}</s>
-                      <span className="landing-discount">
+                      <span className="landing-chip">
                         {formatMessage(
                           {
                             id: "page.home.plans.monthsFree",
@@ -136,7 +136,7 @@ export function LandingPlans(): ReactElement {
                 </div>
               ) : null}
             </div>
-            <div className="mt-7 border-t pt-5">
+            <div className="mt-7">
               <p className="landing-label">
                 {formatMessage(
                   {
@@ -146,13 +146,13 @@ export function LandingPlans(): ReactElement {
                   { devices },
                 )}
               </p>
-              <p className="landing-text mt-3">{formatMessage(text)}</p>
+              <p className="landing-text mt-1 text-text-secondary">{formatMessage(text)}</p>
             </div>
             <Link
               to={routes.signup}
               className={cx(
                 "landing-button mt-7 text-center",
-                price > 0 ? "landing-button-outline" : "landing-button-coral",
+                price > 0 ? "landing-button-quiet" : "landing-button-coral",
               )}
             >
               {price > 0
@@ -169,51 +169,44 @@ export function LandingPlans(): ReactElement {
             "Every account starts on the Free plan: request Medium or Large from your profile. Prices do not include VAT.",
         })}
       </p>
-      <div className="theme-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
-        <div>
-          <h3 className="landing-h3">
-            {formatMessage({ id: "page.home.plans.connectors.name", defaultMessage: "Need your data somewhere else?" })}
-          </h3>
-          <p className="landing-text mt-4">
-            {formatMessage(
-              {
-                id: "page.home.plans.connectors.text",
-                defaultMessage:
-                  "Operators on the Medium and Large plans can add real-time data connectors for {price} a month.",
-              },
-              { price: euros(connectorsPrice) },
-            )}
-          </p>
-        </div>
-        <a href={`#${LANDING_SECTIONS.contact}`} className="landing-button landing-button-outline">
-          {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
-        </a>
-      </div>
-      <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
-        <div className="landing-plate landing-plate-padding min-w-0">
-          <h3 className="landing-h3">
-            {formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}
-          </h3>
-          <p className="landing-text mt-4">
-            <FormattedMessage
-              id="page.home.plans.custom.text"
-              defaultMessage="If your network is larger than that, <contact>contact us</contact>!"
-              values={contactLink}
-            />
-          </p>
-        </div>
-        <div className="landing-plate landing-plate-padding min-w-0">
-          <h3 className="landing-h3">
-            {formatMessage({ id: "page.home.plans.educators.name", defaultMessage: "Education and research" })}
-          </h3>
-          <p className="landing-text mt-4">
-            <FormattedMessage
-              id="page.home.plans.educators.text"
-              defaultMessage="We offer discounts for education and research. <contact>Contact us</contact> and tell us about your project."
-              values={contactLink}
-            />
-          </p>
-        </div>
+      <div className="landing-block">
+        <LandingPoints
+          points={[
+            {
+              title: formatMessage({
+                id: "page.home.plans.connectors.name",
+                defaultMessage: "Need your data somewhere else?",
+              }),
+              text: (
+                <FormattedMessage
+                  id="page.home.plans.connectors.text"
+                  defaultMessage="Operators on the Medium and Large plans can add real-time data connectors for {price} a month. <contact>Contact us</contact>."
+                  values={{ ...contactLink, price: euros(connectorsPrice) }}
+                />
+              ),
+            },
+            {
+              title: formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" }),
+              text: (
+                <FormattedMessage
+                  id="page.home.plans.custom.text"
+                  defaultMessage="If your network is larger than that, <contact>contact us</contact>!"
+                  values={contactLink}
+                />
+              ),
+            },
+            {
+              title: formatMessage({ id: "page.home.plans.educators.name", defaultMessage: "Education and research" }),
+              text: (
+                <FormattedMessage
+                  id="page.home.plans.educators.text"
+                  defaultMessage="We offer discounts for education and research. <contact>Contact us</contact> and tell us about your project."
+                  values={contactLink}
+                />
+              ),
+            },
+          ]}
+        />
       </div>
     </LandingSection>
   );

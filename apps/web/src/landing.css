@@ -1,6 +1,7 @@
 /*
- * The landing page's look: the app's themes (oa.css) in ink, white and coral, with bands in the opposite one
- * (`.theme-inverse`). Coral marks the way to sign up; the monospace is for what a device sends.
+ * The landing page's look: the app's themes (oa.css) in ink, white and coral. A band changes the background only
+ * where the page changes subject: the opposite theme (`.theme-inverse`) for the readings, the stage for the plans and
+ * coral for contact. Coral marks the way to sign up and what a reading flags; the monospace is for what a device sends.
  */
 
 /* A plate has to stand out from the page: on light it is the grey stage, on dark the lighter surface. */
@@ -38,24 +39,19 @@
     color: var(--color-text-primary);
   }
 
-  .landing-band,
-  .landing-section-end {
-    padding-bottom: clamp(48px, 4vw, 72px);
+  /* The plates' own background, so the plates on it take the page's. */
+  .landing-stage {
+    background: var(--landing-plate);
   }
 
   /* The same in both themes: ink on coral. */
   .landing-coral {
     --color-text-primary: #1b1c1f;
     --color-text-secondary: rgb(27 28 31 / 72%);
-    --color-separator-border: transparent;
     --color-border-focus-ring: #1b1c1f;
 
     background: var(--oa-primary);
     color: var(--color-text-primary);
-  }
-
-  .landing-contact {
-    padding-block: clamp(44px, 3.5vw, 56px);
   }
 
   .landing-wrap {
@@ -66,21 +62,24 @@
   }
 
   .landing-section {
-    padding-top: clamp(48px, 4vw, 72px);
+    padding-block: clamp(56px, 5.5vw, 80px);
   }
 
   .landing-block {
-    margin-top: clamp(32px, 3vw, 48px);
+    margin-top: clamp(32px, 3vw, 44px);
   }
 
   .landing-plate {
-    border: 1px solid var(--color-separator-border);
-    border-radius: 24px;
+    border-radius: 20px;
     background: var(--landing-plate);
   }
 
+  .landing-stage .landing-plate {
+    background: var(--color-background-full);
+  }
+
   .landing-plate-padding {
-    padding: clamp(22px, 2.6vw, 36px);
+    padding: clamp(20px, 2.2vw, 32px);
   }
 
   /* As many equal columns as fit, each at least `--column` wide. */
@@ -91,58 +90,58 @@
 
   /* Type. Line heights stay above 1: these headings wrap. */
   .landing-h1 {
-    font-size: clamp(2.75rem, min(6.6vw, 10svh), 7rem);
+    font-size: clamp(2.5rem, min(5.2vw, 9svh), 4.75rem);
     font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -0.045em;
+    line-height: 1.06;
+    letter-spacing: -0.04em;
     text-wrap: balance;
   }
 
   .landing-h2 {
-    font-size: clamp(2.3125rem, 5.4vw, 4.875rem);
+    font-size: clamp(1.75rem, 3vw, 2.75rem);
     font-weight: 500;
-    line-height: 1.06;
-    letter-spacing: -0.045em;
+    line-height: 1.12;
+    letter-spacing: -0.03em;
     text-wrap: balance;
   }
 
   .landing-h3 {
-    font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+    font-size: 1.25rem;
     font-weight: 500;
-    line-height: 1.05;
-    letter-spacing: -0.035em;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
   }
 
   .landing-label {
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 500;
-    line-height: 1.2;
+    line-height: 1.3;
   }
 
   .landing-text {
-    font-size: clamp(1.125rem, 1.5vw, 1.625rem);
-    line-height: 1.45;
+    font-size: 1.0625rem;
+    line-height: 1.5;
     text-wrap: pretty;
   }
 
   .landing-lead {
-    font-size: clamp(1.25rem, 1.8vw, 1.75rem);
-    line-height: 1.4;
+    font-size: clamp(1.125rem, 1.4vw, 1.25rem);
+    line-height: 1.5;
     text-wrap: pretty;
   }
 
   .landing-note {
-    font-size: 1rem;
+    font-size: 0.9375rem;
     line-height: 1.45;
   }
 
   /* Ink in both themes: white on the coral is under AA for text. */
-  .landing-discount {
+  .landing-chip {
     padding: 2px 10px;
     border-radius: 8px;
     background: var(--oa-primary);
     color: #1b1c1f;
-    font-size: 1rem;
+    font-size: 0.9375rem;
     font-weight: 500;
     line-height: 1.5;
   }
@@ -152,38 +151,25 @@
     line-height: 1.5;
   }
 
+  .landing-price {
+    font-size: clamp(2.25rem, 3.4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
   .landing-figure {
     font-family: var(--font-mono);
-    font-size: clamp(2.75rem, 4.4vw, 4rem);
+    font-size: clamp(2.5rem, 3.6vw, 3.25rem);
     font-weight: 500;
     line-height: 1;
     letter-spacing: -0.05em;
-  }
-
-  .landing-reading .landing-figure {
-    margin-top: 20px;
   }
 
   .landing-figure-unit {
     margin-inline-start: 0.3em;
     font-size: 0.5em;
     letter-spacing: -0.02em;
-  }
-
-  .landing-figure-huge {
-    display: flex;
-    gap: 0.2em;
-    font-family: var(--font-mono);
-    font-size: clamp(4.25rem, 10.5vw, 10rem);
-    font-weight: 500;
-    line-height: 0.9;
-    letter-spacing: -0.06em;
-    white-space: nowrap;
-  }
-
-  /* A monospaced decimal mark takes a whole cell; at this size it reads as a gap. */
-  .landing-decimal {
-    margin-inline: -0.16em;
   }
 
   /* The header keeps its height in the page, and only the bar inside it shrinks, so the content does not jump. */
@@ -276,11 +262,11 @@
 
   .landing-button {
     display: inline-block;
-    padding: 16px 28px;
+    padding: 14px 24px;
     border-radius: 10px;
     background: var(--color-text-primary);
     color: var(--color-background-full);
-    font-size: 1.25rem;
+    font-size: 1.125rem;
     font-weight: 500;
     line-height: 1.2;
     transition:
@@ -298,10 +284,9 @@
     color: #fff;
   }
 
-  .landing-button-outline {
-    background: transparent;
+  .landing-button-quiet {
+    background: color-mix(in srgb, currentcolor 8%, transparent);
     color: var(--color-text-primary);
-    box-shadow: inset 0 0 0 2px currentcolor;
   }
 
   .landing-button-small {
@@ -366,10 +351,6 @@
       color: #fff;
     }
 
-    .landing-button-outline:hover {
-      box-shadow: none;
-    }
-
     .landing-button-coral:hover {
       background: var(--color-text-primary);
       color: var(--color-background-full);
@@ -392,13 +373,10 @@
     padding-bottom: max(200px, 33svh);
   }
 
-  .landing-chart {
-    height: clamp(140px, 11.5vw, 180px);
-  }
-
   /* Map: the land is a grid of squares, painted by a pattern. */
   .landing-map {
-    height: clamp(370px, 30.5vw, 424px);
+    /* The drawing's viewBox, so no node is cut. */
+    aspect-ratio: 1080 / 560;
   }
 
   .landing-map-name {
@@ -409,12 +387,10 @@
     stroke-linejoin: round;
   }
 
+  /* The console stands on a plate, cut by its lower edge. */
   .landing-shot {
-    border: 1px solid var(--color-separator-border);
-    border-radius: 24px;
-    aspect-ratio: 1280 / 400;
-    object-fit: cover;
-    object-position: top;
+    border-radius: 12px 12px 0 0;
+    box-shadow: 0 8px 32px rgb(0 0 0 / 10%);
   }
 
   /* Meshtastic beside LoRaWAN. A grid per row, so a phone can put the row's name above its two cells. */
@@ -425,9 +401,13 @@
 
   .landing-compare tr {
     display: grid;
-    grid-template-columns: minmax(0, 0.3fr) minmax(0, 1fr) minmax(0, 1fr);
-    gap: 4px 40px;
-    padding: 17px clamp(18px, 2.4vw, 36px);
+    grid-template-columns: minmax(0, 0.45fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 4px 32px;
+    padding-block: 16px;
+  }
+
+  .landing-compare thead tr {
+    padding-top: 0;
   }
 
   .landing-compare tbody tr {
@@ -436,27 +416,51 @@
 
   .landing-compare :is(th, td) {
     padding: 0;
-    font-size: clamp(1.0625rem, 1.4vw, 1.25rem);
+    font-size: 1.0625rem;
     font-weight: 400;
-    line-height: 1.4;
+    line-height: 1.45;
     text-align: start;
   }
 
   .landing-compare thead th {
-    font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+    font-size: 1.25rem;
     font-weight: 500;
-    letter-spacing: -0.03em;
+    letter-spacing: -0.015em;
+  }
+
+  /*
+   * The content lags behind the page once all of it has been seen, and its section cuts it, so the next one seems to
+   * slide over it. Where the browser has no scroll timelines, the page just scrolls.
+   */
+  @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .landing-parallax {
+        overflow: clip;
+      }
+
+      .landing-parallax > * {
+        animation: landing-parallax linear both;
+        animation-timeline: view();
+        animation-range: exit;
+      }
+    }
+  }
+
+  @keyframes landing-parallax {
+    to {
+      transform: translateY(45%);
+    }
   }
 
   .landing-question {
     display: flex;
     justify-content: space-between;
     gap: 24px;
-    padding-block: 22px;
-    font-size: clamp(1.25rem, 1.8vw, 1.75rem);
+    padding-block: 18px;
+    font-size: 1.25rem;
     font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    line-height: 1.3;
+    letter-spacing: -0.015em;
     list-style: none;
     cursor: pointer;
   }
@@ -486,6 +490,7 @@
   @media (width <= 600px) {
     .landing-map {
       height: 350px;
+      aspect-ratio: auto;
     }
 
     .landing-map-name {
@@ -501,11 +506,6 @@
       transform: translate(-26px, -32px);
     }
 
-    .landing-shot {
-      height: 400px;
-      aspect-ratio: auto;
-    }
-
     .landing-compare tr {
       grid-template-columns: 1fr 1fr;
       gap: 6px 16px;
@@ -517,19 +517,6 @@
 
     .landing-compare thead td {
       display: none;
-    }
-
-    /* A reading's value moves beside its name. */
-    .landing-reading {
-      position: relative;
-    }
-
-    .landing-reading .landing-figure {
-      position: absolute;
-      top: 18px;
-      right: 20px;
-      margin-top: 0;
-      font-size: 2.125rem;
     }
   }
 }

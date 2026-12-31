@@ -1,11 +1,12 @@
 /** Square pixels on a canvas, in the ordered dither of the sign-in backdrop. Sizes are CSS pixels. */
 export type Surface = { context: CanvasRenderingContext2D; width: number; height: number };
 
-/** 24 hourly temperatures, the sample day of the landing's chart. */
-export const TEMPERATURES: ReadonlyArray<number> = [
-  17.2, 16.4, 15.8, 15.1, 14.6, 14.1, 14.3, 15.6, 17.9, 20.2, 22.1, 23.8, 25.2, 26.4, 27.1, 27.3, 26.8, 25.9, 24.9,
-  24.2, 23.6, 23.1, 22.7, 22.4,
+/** 24 hourly CO₂ readings in ppm, the sample day of the landing's chart. */
+export const CO2: ReadonlyArray<number> = [
+  455, 450, 448, 452, 460, 480, 540, 610, 690, 720, 705, 660, 640, 668, 702, 731, 718, 690, 710, 780, 880, 1020, 1110,
+  1180,
 ];
+export const CO2_LIMIT = 1000;
 
 function bayer2(x: number, y: number): number {
   const value = Math.floor(x) / 2 + Math.floor(y) ** 2 * 0.75;
@@ -61,16 +62,17 @@ export function drawHeroBars(surface: Surface, seconds: number): void {
   }
 }
 
-/** One bar per hour, on a scale that starts at 0 °C. */
-export function drawTemperatures(surface: Surface): void {
-  const { width, height } = surface;
+/** One bar per hour, on a scale that starts at 0. The ones over the limit are solid coral, the others faint. */
+export function drawCo2(surface: Surface): void {
+  const { context, width, height } = surface;
   const [cell, gap] = width < 700 ? [3, 1] : [6, 2];
-  const count = TEMPERATURES.length;
+  const count = CO2.length;
   const wide = Math.max(2, Math.floor((width / cell + gap) / count) - gap);
   const step = (width - wide * cell) / (count - 1);
-  const highest = Math.max(...TEMPERATURES);
-  for (const [hour, value] of TEMPERATURES.entries()) {
+  const highest = Math.max(...CO2);
+  for (const [hour, value] of CO2.entries()) {
     const top = Math.round(((value / highest) * height) / cell) - 1;
+    context.globalAlpha = value > CO2_LIMIT ? 1 : 0.4;
     for (let i = 0; i < wide; i++) {
       const x = Math.round(hour * step) + i * cell;
       drawColumn(surface, { x, column: hour * 9 + i, top, width: cell, cell, depth: height / cell });

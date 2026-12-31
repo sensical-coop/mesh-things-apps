@@ -6,7 +6,7 @@ import { StructuredData } from "@/components/structured-data";
 import { LANDING_SECTIONS } from "@/lib/site";
 import { contactLink } from "./contact-link";
 import { repositoryLinks } from "./repository-links";
-import { LandingSplitSection } from "./split-section";
+import { LandingSection } from "./section";
 
 const messages = defineMessages({
   whatQuestion: { id: "page.home.faq.what.q", defaultMessage: "What is Mesh Things?" },
@@ -71,9 +71,9 @@ const withoutLinks = { platform: plain, apps: plain, contact: plain };
 export function LandingFaq(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <LandingSplitSection
+    <LandingSection
       id={LANDING_SECTIONS.faq}
-      className="landing-section-end"
+      split
       heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
       <StructuredData
@@ -87,11 +87,11 @@ export function LandingFaq(): ReactElement {
         }}
       />
       {faqs.map(({ question, answer }) => (
-        <details key={question.id} className="landing-faq group border-t">
+        <details key={question.id} className="landing-faq group border-t first-of-type:border-t-0">
           <summary className="landing-question">
             <FormattedMessage {...question} />
-            <RiAddLine aria-hidden className="size-7 shrink-0 group-open:hidden" />
-            <RiSubtractLine aria-hidden className="hidden size-7 shrink-0 group-open:block" />
+            <RiAddLine aria-hidden className="size-6 shrink-0 group-open:hidden" />
+            <RiSubtractLine aria-hidden className="hidden size-6 shrink-0 group-open:block" />
           </summary>
           <div className="overflow-hidden">
             <p className="landing-text pr-12 pb-7 text-text-secondary">
@@ -100,6 +100,6 @@ export function LandingFaq(): ReactElement {
           </div>
         </details>
       ))}
-    </LandingSplitSection>
+    </LandingSection>
   );
 }

@@ -11,6 +11,7 @@ import { LandingFeatures } from "./features";
 import { LandingHeader } from "./header";
 import { LandingHero } from "./hero";
 import { LandingMeshtastic } from "./meshtastic";
+import { LandingOutputs } from "./outputs";
 import { LandingPlans } from "./plans";
 import { LandingPrinciples } from "./principles";
 import { LandingReadings } from "./readings";
@@ -36,8 +37,10 @@ export function LandingPage(): ReactElement {
       <LandingHeader />
       <main id="main-content" tabIndex={-1} className="outline-hidden">
         <LandingHero />
-        <LandingReadings />
+        {/* The journey of a reading: the mesh, what Mesh Things does with it, and where it goes. */}
         <LandingFeatures />
+        <LandingReadings />
+        <LandingOutputs />
         <LandingMeshtastic />
         <LandingPlans />
         <LandingPrinciples />

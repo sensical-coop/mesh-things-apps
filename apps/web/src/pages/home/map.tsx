@@ -34,7 +34,7 @@ export function LandingMap(): ReactElement {
   return (
     <div className="landing-plate relative overflow-hidden">
       <svg
-        viewBox="0 0 1440 680"
+        viewBox="180 60 1080 560"
         preserveAspectRatio="xMidYMid slice"
         role="img"
         aria-label={formatMessage({
@@ -72,7 +72,7 @@ export function LandingMap(): ReactElement {
           </g>
         ))}
       </svg>
-      <ul className="landing-note absolute bottom-4 left-4 flex gap-5 rounded-lg border bg-background-full px-4 py-3">
+      <ul className="landing-note absolute right-4 bottom-4 flex gap-5 rounded-lg bg-background-full px-4 py-2.5">
         <li className="flex items-center gap-2.5">
           {/* oxlint-disable-next-line shadcn/no-raw-colors, better-tailwindcss/no-restricted-classes -- the fixed gateway cyan of DeviceDot. */}
           <span aria-hidden className="size-4 border border-text-primary bg-cyan-200" />

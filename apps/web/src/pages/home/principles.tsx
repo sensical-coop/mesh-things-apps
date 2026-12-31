@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
-import { FormattedMessage } from "react-intl";
+import { FormattedMessage, useIntl } from "react-intl";
 import { routes } from "@/router";
+import { LandingPoints } from "./points";
 import { repositoryLinks } from "./repository-links";
 import { LandingSection } from "./section";
-
-const plateClass = "landing-plate landing-plate-padding min-w-0";
 
 const privacyLink = {
   privacy: (chunks: ReactNode) => (
@@ -16,9 +15,10 @@ const privacyLink = {
 };
 
 export function LandingPrinciples(): ReactElement {
+  const { formatMessage } = useIntl();
   return (
     <LandingSection
-      band
+      split
       heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules" />}
       lead={
         <FormattedMessage
@@ -26,34 +26,34 @@ export function LandingPrinciples(): ReactElement {
           defaultMessage="Mesh Things respects your privacy, and its code is open for anyone to use."
         />
       }
-      wideLead
     >
-      <div className="landing-columns gap-4" style={{ "--column": "440px" }}>
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.privacy.title" defaultMessage="Your data is always yours" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.privacy.text"
-              defaultMessage="GDPR friendly, no hidden cookies or analytics. Check our <privacy>Privacy Policy</privacy> for more details. Erase your data anytime."
-              values={privacyLink}
-            />
-          </p>
-        </div>
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.code.title" defaultMessage="Open source" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.code.text"
-              defaultMessage="Check <platform>the platform</platform> and <apps>the console</apps> source code on GitHub."
-              values={repositoryLinks}
-            />
-          </p>
-        </div>
-      </div>
+      <LandingPoints
+        points={[
+          {
+            title: formatMessage({
+              id: "page.home.principles.privacy.title",
+              defaultMessage: "Your data is always yours",
+            }),
+            text: (
+              <FormattedMessage
+                id="page.home.principles.privacy.text"
+                defaultMessage="GDPR friendly, no hidden cookies or analytics. Check our <privacy>Privacy Policy</privacy> for more details. Erase your data anytime."
+                values={privacyLink}
+              />
+            ),
+          },
+          {
+            title: formatMessage({ id: "page.home.principles.code.title", defaultMessage: "Open source" }),
+            text: (
+              <FormattedMessage
+                id="page.home.principles.code.text"
+                defaultMessage="Check <platform>the platform</platform> and <apps>the console</apps> source code on GitHub."
+                values={repositoryLinks}
+              />
+            ),
+          },
+        ]}
+      />
     </LandingSection>
   );
 }
