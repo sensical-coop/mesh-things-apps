@@ -1,4 +1,4 @@
-import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
+import { MeshThingsWordmark } from "@mtt/features/brand/ui/mesh-things-wordmark";
 import { RiSideBarLine } from "@remixicon/react";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -53,7 +53,7 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
       </button>
       <BreadcrumbTrail
         crumbs={[{ to: routes.console, label: "Mesh Things" }, ...crumbs]}
-        rootMark={<MeshThingsLogo className="h-3.5" />}
+        rootMark={<MeshThingsWordmark className="h-4 translate-y-px" />}
       />
       <div className="flex shrink-0 items-center">
         <HeaderPlan />
