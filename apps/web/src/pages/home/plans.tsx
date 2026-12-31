@@ -28,8 +28,8 @@ const messages = defineMessages({
 // `price` is in euros per month, without VAT. `discount` is the percentage off twelve months when paid yearly; 0 shows none.
 const plans = [
   { name: messages.free, devices: 5, price: 0, discount: 0, text: messages.freeText },
-  { name: messages.medium, devices: 50, price: 10, discount: 20, text: messages.mediumText },
-  { name: messages.large, devices: 250, price: 40, discount: 20, text: messages.largeText },
+  { name: messages.medium, devices: 50, price: 25, discount: 15, text: messages.mediumText },
+  { name: messages.large, devices: 250, price: 149, discount: 20, text: messages.largeText },
 ];
 
 /** For the English words a translation keeps. */

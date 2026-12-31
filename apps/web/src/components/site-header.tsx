@@ -26,7 +26,7 @@ export function SiteHeader(): ReactElement {
           aria-label="Mesh Things"
           className="shrink-0 rounded-full outline-hidden focus-visible:ring-2 focus-visible:ring-border-focus-ring"
         >
-          <MeshThingsLogo className="w-32" />
+          <MeshThingsLogo className="w-20 min-[375px]:w-32" />
         </Link>
         <div className="flex items-center gap-2">
           <NewTabLink href={routes.docs} className={cx("p-2", siteLinkClass)}>

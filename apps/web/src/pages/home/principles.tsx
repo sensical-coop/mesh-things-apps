@@ -28,7 +28,7 @@ export function LandingPrinciples(): ReactElement {
       }
       wideLead
     >
-      <div className="landing-columns w-full gap-4">
+      <div className="grid gap-4">
         <div className={plateClass}>
           <h3 className="landing-h3">
             <FormattedMessage id="page.home.principles.privacy.title" defaultMessage="Your data is always yours" />
