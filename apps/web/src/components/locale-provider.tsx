@@ -9,7 +9,7 @@ import { loadedMessages, loadMessages } from "@/lib/messages";
 export function LocaleProvider({ locale, children }: { locale: Locale; children: ReactNode }): ReactElement {
   const messages = loadedMessages(locale) ?? use(loadMessages(locale));
   return (
-    <IntlProvider key={locale} locale={locale} defaultLocale={DEFAULT_LOCALE} messages={messages}>
+    <IntlProvider locale={locale} defaultLocale={DEFAULT_LOCALE} messages={messages}>
       {children}
     </IntlProvider>
   );

@@ -122,15 +122,12 @@ const routeTree = rootRoute.addChildren([
 
 /** The app's router; tests pass a memory history. */
 export function createAppRouter(history?: RouterHistory) {
-  // Changing the language draws the same page again without loading anything. The router would then scroll to where
-  // it last saved the window, or to the address's section, and not to where the reader is.
-  let loaded = true;
   const appRouter = createRouter({
     routeTree,
     history,
     // On md+ the console scrolls inside its card, not the window.
     scrollToTopSelectors: ["#console-scroll"],
-    scrollRestoration: () => loaded,
+    scrollRestoration: true,
     defaultViewTransition: pageTransition,
     // Each page is its own chunk (`lazyRouteComponent` in its route.ts): hovering, focusing or
     // touching a link starts downloading it. Data stays with React Query, so nothing else preloads.
@@ -145,12 +142,6 @@ export function createAppRouter(history?: RouterHistory) {
     InnerWrap: function InnerWrap({ children }: { children: ReactNode }) {
       return <NuqsAdapter>{children}</NuqsAdapter>;
     },
-  });
-  appRouter.subscribe("onBeforeLoad", () => {
-    loaded = true;
-  });
-  appRouter.subscribe("onRendered", () => {
-    loaded = false;
   });
   appRouter.subscribe("onBeforeNavigate", markNavigation);
   appRouter.subscribe("onRendered", focusPage);

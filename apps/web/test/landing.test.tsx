@@ -60,7 +60,7 @@ it("gives llms.txt the same prices as the plans", async () => {
 });
 
 it("keeps the address on the section being read, without adding to the browser's history", async () => {
-  const { container, router } = renderApp("/");
+  const { container, router } = renderApp("/?utm_source=x");
   await screen.findByRole("heading", { level: 1 });
   const entries = router.history.length;
   const tops: Record<string, number> = { readings: -900, features: 100, plans: 1500, faq: 3000, contact: 4500 };
@@ -74,20 +74,24 @@ it("keeps the address on the section being read, without adding to the browser's
   window.dispatchEvent(new Event("scroll"));
 
   await waitFor(() => expect(router.state.location.hash).toBe("features"));
+  expect(router.state.location.searchStr).toBe("?utm_source=x");
   expect(router.history.length).toBe(entries);
 });
 
-it("leaves the page where it is when the language changes", async () => {
+it("changes only the text when the language changes", async () => {
   await loadMessages("es");
   const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
   renderApp("/");
   const heading = await screen.findByRole("heading", { level: 1 });
+  const english = heading.textContent;
   await waitFor(() => expect(scrollTo).toHaveBeenCalled());
   scrollTo.mockClear();
 
   act(() => setLocale("es"));
-  await waitFor(() => expect(screen.getByRole("heading", { level: 1 })).not.toBe(heading));
 
+  await waitFor(() => expect(heading.textContent).not.toBe(english));
+  // The same element: a page drawn again from nothing flashes and loses its place.
+  expect(screen.getByRole("heading", { level: 1 })).toBe(heading);
   expect(scrollTo).not.toHaveBeenCalled();
 });
 
