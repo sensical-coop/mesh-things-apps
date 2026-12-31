@@ -11,7 +11,7 @@ export function AuthShell({ children }: { children: ReactNode }): ReactElement {
       <main className="landing-wrap landing-form flex w-full grow justify-center sm:items-center">
         <div className="w-full max-w-md lg:me-auto">{children}</div>
       </main>
-      <PixelCanvas draw={drawMorningBars} animated className="landing-bars" />
+      <PixelCanvas draw={drawMorningBars} animated className="landing-bars pointer-events-none w-full" />
     </div>
   );
 }

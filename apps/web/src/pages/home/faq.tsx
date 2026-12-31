@@ -88,7 +88,7 @@ export function LandingFaq(): ReactElement {
       />
       {faqs.map(({ question, answer }) => (
         <details key={question.id} className="landing-faq group border-t first-of-type:border-t-0">
-          <summary className="landing-question">
+          <summary className="landing-h3 landing-question">
             <FormattedMessage {...question} />
             <RiAddLine aria-hidden className="size-6 shrink-0 group-open:hidden" />
             <RiSubtractLine aria-hidden className="hidden size-6 shrink-0 group-open:block" />

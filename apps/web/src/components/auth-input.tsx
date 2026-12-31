@@ -23,11 +23,11 @@ function PasswordInput(props: AuthInputProps): ReactElement {
         type={shown ? "text" : "password"}
         spellCheck={false}
         autoCapitalize="none"
-        className="h-11 pe-11"
+        className="h-11 pr-12"
       />
       <button
         type="button"
-        className="absolute inset-y-0 inset-e-0 grid w-11 place-items-center rounded-lg text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset"
+        className="absolute inset-y-0 inset-e-0 flex w-11 items-center justify-center rounded-lg text-text-secondary outline-hidden hover:text-text-primary focus-visible:ring-2 focus-visible:ring-border-focus-ring focus-visible:ring-inset"
         aria-controls={props.id}
         aria-label={
           shown
