@@ -89,7 +89,7 @@
 
   /* Type. Line heights stay above 1: these headings wrap. */
   .landing-h1 {
-    font-size: clamp(2.5rem, min(5.2vw, 9svh), 4.75rem);
+    font-size: clamp(2.625rem, min(5.8vw, 9.5svh), 5.75rem);
     font-weight: 500;
     line-height: 1.06;
     letter-spacing: -0.04em;
@@ -145,8 +145,9 @@
     line-height: 1.5;
   }
 
-  .landing-price {
-    font-size: clamp(2.25rem, 3.4vw, 3rem);
+  .landing-plan-figure {
+    margin-inline-end: 0.08em;
+    font-size: clamp(2.5rem, 3.9vw, 3.5rem);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.03em;

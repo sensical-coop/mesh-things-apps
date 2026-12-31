@@ -4,13 +4,15 @@ import type { ReactElement } from "react";
 import type { Surface } from "./pixels";
 
 const FRAME_MS = 33;
-/** Motion that starts by itself and lasts longer needs a way to pause it (WCAG 2.2.2). */
+/** Motion that starts by itself and lasts longer needs a way to pause it (WCAG 2.2.2). `endless` is a chosen exception. */
 const ANIMATION_MS = 5000;
 
 export type PixelCanvasProps = {
   /** Paints the frame `seconds` into the motion. Declare it outside the component: a new function restarts the canvas. */
   draw: (surface: Surface, seconds: number) => void;
   animated?: boolean;
+  /** Keeps an animated canvas moving, instead of stopping it after a few seconds. */
+  endless?: boolean;
   /** Describes the drawing. Left out, the canvas is decoration. */
   label?: string;
   className?: string;
@@ -18,9 +20,15 @@ export type PixelCanvasProps = {
 
 /**
  * A canvas in the brand's coral that follows its box. An animated one moves for a few seconds and stays on its
- * last frame, the only one a still canvas and reduced motion show.
+ * last frame, the only one a still canvas and reduced motion show. An endless one goes on, and rests off screen.
  */
-export function PixelCanvas({ draw, animated = false, label, className }: PixelCanvasProps): ReactElement {
+export function PixelCanvas({
+  draw,
+  animated = false,
+  endless = false,
+  label,
+  className,
+}: PixelCanvasProps): ReactElement {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -33,6 +41,7 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
     let frame = 0;
     let startedAt = 0;
     let elapsed = ANIMATION_MS;
+    const end = endless ? Infinity : ANIMATION_MS;
 
     const paint = () => {
       const ratio = Math.min(2, window.devicePixelRatio || 1);
@@ -48,11 +57,11 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
       draw({ context, width, height }, elapsed / 1000);
     };
     const tick = (now: number) => {
-      const next = Math.min(ANIMATION_MS, Math.max(0, now - startedAt));
-      if (next < ANIMATION_MS) {
+      const next = Math.min(end, Math.max(0, now - startedAt));
+      if (next < end) {
         frame = requestAnimationFrame(tick);
       }
-      if (next === ANIMATION_MS || (next - elapsed >= FRAME_MS && canvas.getBoundingClientRect().bottom > 0)) {
+      if (next === end || (next - elapsed >= FRAME_MS && canvas.getBoundingClientRect().bottom > 0)) {
         elapsed = next;
         paint();
       }
@@ -79,7 +88,7 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
       observer.disconnect();
       still.removeEventListener("change", start);
     };
-  }, [draw, animated]);
+  }, [draw, animated, endless]);
 
   return (
     <canvas

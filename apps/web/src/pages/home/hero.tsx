@@ -10,9 +10,9 @@ export function LandingHero(): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <section className="landing-hero relative -mt-21 overflow-hidden pt-21">
-      <PixelCanvas draw={drawHeroBars} animated className="absolute inset-0 size-full" />
+      <PixelCanvas draw={drawHeroBars} animated endless className="absolute inset-0 size-full" />
       <div className="landing-hero-body landing-wrap relative">
-        <h1 className="landing-h1 max-w-220">
+        <h1 className="landing-h1 max-w-300">
           {formatMessage({
             id: "page.home.hero.title",
             defaultMessage: "The data solution for your mesh sensor networks.",

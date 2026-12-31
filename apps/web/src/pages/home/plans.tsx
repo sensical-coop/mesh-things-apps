@@ -39,6 +39,9 @@ const MONTHS_FREE = 2;
 /** In euros per month, without VAT. */
 const connectorsPrice = 49;
 
+/** Sets a plan's number of devices as its largest text. */
+const figure = { figure: (chunks: ReactNode) => <span className="landing-plan-figure">{chunks}</span> };
+
 /** For the English words a translation keeps. */
 const emphasis = { em: (chunks: ReactNode) => <em lang="en">{chunks}</em> };
 
@@ -108,10 +111,13 @@ export function LandingPlans(): ReactElement {
                   )
                 : undefined
             }
-            devices={formatMessage(
-              { id: "page.home.plans.devices", defaultMessage: "{devices, plural, one {# device} other {# devices}}" },
-              { devices: plan.devices },
-            )}
+            devices={
+              <FormattedMessage
+                id="page.home.plans.devices"
+                defaultMessage="{devices, plural, one {<figure>#</figure> device} other {<figure>#</figure> devices}}"
+                values={{ ...figure, devices: plan.devices }}
+              />
+            }
             text={formatMessage(plan.text)}
           >
             {plan.price > 0 ? (
@@ -128,6 +134,13 @@ export function LandingPlans(): ReactElement {
         <PlanCard
           name={formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}
           price={formatMessage({ id: "page.home.plans.custom.price", defaultMessage: "Let’s talk" })}
+          devices={
+            <FormattedMessage
+              id="page.home.plans.custom.devices"
+              defaultMessage="<figure>{devices, number}+</figure> devices"
+              values={{ ...figure, devices: Math.max(...plans.map((plan) => plan.devices)) }}
+            />
+          }
           text={
             <FormattedMessage
               id="page.home.plans.custom.text"
@@ -187,7 +200,7 @@ type PlanCardProps = {
   /** What paying yearly costs. */
   offer?: string;
   /** What sets the plans apart. */
-  devices?: string;
+  devices: ReactNode;
   text: ReactNode;
   /** The button. */
   children: ReactNode;
@@ -199,15 +212,15 @@ function PlanCard({ name, price, unit, offer, devices, text, children }: PlanCar
     <li className="landing-plate landing-plate-padding row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0">
       <div>
         <h3 className="landing-h3">{name}</h3>
-        <p className="mt-5 flex flex-wrap items-baseline gap-x-2">
-          <span className="landing-price">{price}</span>
+        <p className="landing-text mt-5 font-medium">{devices}</p>
+        <p className="landing-text mt-4 text-text-secondary">{text}</p>
+      </div>
+      <div className="mt-7">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="landing-h3">{price}</span>
           {unit ? <span className="landing-note text-text-secondary">{unit}</span> : null}
         </p>
-        {offer ? <p className="landing-note mt-2 text-text-secondary">{offer}</p> : null}
-      </div>
-      <div className="landing-text mt-7 grid content-start gap-1 text-text-secondary">
-        {devices ? <p className="font-medium text-text-primary">{devices}</p> : null}
-        <p>{text}</p>
+        {offer ? <p className="landing-note mt-1 text-text-secondary">{offer}</p> : null}
       </div>
       {children}
     </li>
