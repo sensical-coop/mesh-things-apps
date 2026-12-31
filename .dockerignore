@@ -5,3 +5,5 @@ node_modules
 .git
 .tmp
 **/.turbo
+# Vite would compile a developer's values into the image, and they win over the server's.
+**/.env*

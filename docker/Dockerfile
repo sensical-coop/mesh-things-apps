@@ -1,7 +1,6 @@
 # One image per app (APP=web or docs), built by Nitro's Node server. From repo root:
-#   docker build -f docker/Dockerfile --build-arg APP=web --build-arg VITE_API_URL=http://localhost \
-#     -t mtt-web-local .
-#   docker run --rm -p 5174:80 mtt-web-local
+#   docker build -f docker/Dockerfile --build-arg APP=web -t mtt-web-local .
+#   docker run --rm -p 5174:80 -e VITE_API_URL=http://localhost mtt-web-local
 FROM node:26-bookworm-slim AS build
 ARG APP=web
 WORKDIR /app
@@ -13,13 +12,6 @@ COPY apps/${APP} ./apps/${APP}
 COPY packages ./packages
 # The `prepare` script reports that there is no Git repository for its hooks, and goes on.
 RUN bun install --frozen-lockfile
-# Each app reads only its own: web the first two, docs the last.
-ARG VITE_API_URL
-ENV VITE_API_URL=$VITE_API_URL
-ARG VITE_CSRF_COOKIE_NAME
-ENV VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME
-ARG VITE_WEB_URL
-ENV VITE_WEB_URL=$VITE_WEB_URL
 RUN bun run --filter ${APP} build
 
 FROM node:26-alpine

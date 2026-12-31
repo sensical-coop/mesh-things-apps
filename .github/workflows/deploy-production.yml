@@ -1,8 +1,7 @@
 name: Deploy production
 
-# Every merge into main, a release, builds the web and docs images with production's addresses,
-# scans them and publishes them. The deploy job then waits for a reviewer of the production
-# environment to approve it.
+# Every merge into main, a release, builds the web and docs images, scans them and publishes them.
+# The deploy job then waits for a reviewer of the production environment to approve it.
 on:
   push:
     branches: [main]
@@ -30,14 +29,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # The addresses are written here because reading them from the production environment
-      # would make the build wait for the approval as well.
       - uses: ./.github/actions/publish-images
         with:
           branch: main
+          moving-tag: main
           tag-prefix: production-
-          vite-api-url: https://api.things.sensical.es
-          vite-web-url: https://things.sensical.es
           token: ${{ github.token }}
 
   deploy:

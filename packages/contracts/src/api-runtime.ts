@@ -1,10 +1,15 @@
 import type { ZodType } from "zod";
 
-/** Where requests go. Vite inlines `VITE_API_URL` at build; local dev falls back to the local backend behind Caddy. */
-export const API_URL: string = import.meta.env.VITE_API_URL ?? "http://localhost";
+/** What the web's server put in the page, so that one image works against any API. */
+function readMeta(name: string): string | undefined {
+  return document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content;
+}
+
+/** Where requests go. Vite inlines `VITE_API_URL` in development; local dev falls back to the backend behind Caddy. */
+export const API_URL: string = import.meta.env.VITE_API_URL || readMeta("api-url") || "http://localhost";
 
 /** Matches the API's CSRF cookie name; a staging API on the same parent domain uses its own. */
-const CSRF_COOKIE_NAME: string = import.meta.env.VITE_CSRF_COOKIE_NAME || "csrftoken";
+const CSRF_COOKIE_NAME: string = import.meta.env.VITE_CSRF_COOKIE_NAME || readMeta("csrf-cookie-name") || "csrftoken";
 const CSRF_HEADER_NAME = "X-CSRFToken";
 const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS", "TRACE"]);
 
