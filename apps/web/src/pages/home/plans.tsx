@@ -2,8 +2,10 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { NewTabLink } from "@/components/new-tab-link";
-import { CONTACT_URL, LANDING_SECTIONS } from "@/lib/site";
+import { StructuredData } from "@/components/structured-data";
+import { APP_URL, CONTACT_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
+import { contactLink } from "./contact-link";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -25,23 +27,18 @@ const messages = defineMessages({
 });
 
 // `devices` is the API's limit per plan (its `registry` plans); change it there first.
-// `price` is in euros per month, without VAT. `discount` is the percentage off twelve months when paid yearly; 0 shows none.
+// `price` is in euros per month and `yearly` per year, without VAT. A year costs ten months: two are free.
 const plans = [
-  { name: messages.free, devices: 5, price: 0, discount: 0, text: messages.freeText },
-  { name: messages.medium, devices: 50, price: 25, discount: 15, text: messages.mediumText },
-  { name: messages.large, devices: 250, price: 149, discount: 20, text: messages.largeText },
+  { name: messages.free, devices: 5, price: 0, yearly: 0, text: messages.freeText },
+  { name: messages.medium, devices: 50, price: 25, yearly: 250, text: messages.mediumText },
+  { name: messages.large, devices: 250, price: 149, yearly: 1490, text: messages.largeText },
 ];
+
+/** In euros per month, without VAT. */
+const connectorsPrice = 49;
 
 /** For the English words a translation keeps. */
 const emphasis = { em: (chunks: ReactNode) => <em lang="en">{chunks}</em> };
-
-const contactLink = {
-  contact: (chunks: ReactNode) => (
-    <NewTabLink href={CONTACT_URL} className="landing-inline-link">
-      {chunks}
-    </NewTabLink>
-  ),
-};
 
 export function LandingPlans(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
@@ -66,8 +63,39 @@ export function LandingPlans(): ReactElement {
       }
       wideLead
     >
+      <StructuredData
+        data={{
+          "@type": "SoftwareApplication",
+          name: "Mesh Things",
+          url: APP_URL,
+          image: `${APP_URL}/social-preview.png`,
+          applicationCategory: "BusinessApplication",
+          operatingSystem: "Web",
+          description: formatMessage({
+            id: "page.home.meta.description",
+            defaultMessage:
+              "Store, process and share the data from your Meshtastic sensor network. Open source, with a hosted service that is free for up to 5 devices.",
+          }),
+          license: "https://www.gnu.org/licenses/agpl-3.0.html",
+          publisher: { "@type": "Organization", name: "Sensical SCCL", url: SITE },
+          offers: plans.map(({ name, price, text }) => ({
+            "@type": "Offer",
+            name: formatMessage(name),
+            description: formatMessage(text),
+            price,
+            priceCurrency: "EUR",
+            priceSpecification: {
+              "@type": "UnitPriceSpecification",
+              price,
+              priceCurrency: "EUR",
+              unitCode: "MON",
+              valueAddedTaxIncluded: false,
+            },
+          })),
+        }}
+      />
       <ul className="landing-columns gap-4" style={{ "--column": "230px" }}>
-        {plans.map(({ name, devices, price, discount, text }) => (
+        {plans.map(({ name, devices, price, yearly, text }) => (
           <li
             key={name.id}
             className="landing-plate landing-plate-padding row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0"
@@ -90,12 +118,12 @@ export function LandingPlans(): ReactElement {
               {price > 0 ? (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
                   <p className="flex items-baseline gap-2">
-                    <span className="landing-label">{euros((price * 12 * (100 - discount)) / 100)}</span>
+                    <span className="landing-label">{euros(yearly)}</span>
                     <span className="landing-note text-text-secondary">
                       {formatMessage({ id: "page.home.plans.perYear", defaultMessage: "per year" })}
                     </span>
                   </p>
-                  {discount > 0 ? (
+                  {yearly < price * 12 ? (
                     <p className="flex items-center gap-2">
                       <span className="sr-only">
                         {formatMessage({
@@ -104,7 +132,9 @@ export function LandingPlans(): ReactElement {
                         })}
                       </span>
                       <s className="landing-note text-text-secondary">{euros(price * 12)}</s>
-                      <span className="landing-discount">{formatNumber(-discount / 100, { style: "percent" })}</span>
+                      <span className="landing-discount">
+                        {formatNumber(yearly / (price * 12) - 1, { style: "percent" })}
+                      </span>
                     </p>
                   ) : null}
                 </div>
@@ -116,7 +146,27 @@ export function LandingPlans(): ReactElement {
       <p className="landing-note mt-4 text-text-secondary">
         {formatMessage({ id: "page.home.plans.vat", defaultMessage: "VAT is not included in the prices." })}
       </p>
-      <div className="landing-columns mt-6 gap-4" style={{ "--column": "440px" }}>
+      <div className="landing-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
+        <div>
+          <h3 className="landing-h3">
+            {formatMessage({ id: "page.home.plans.connectors.name", defaultMessage: "Need your data somewhere else?" })}
+          </h3>
+          <p className="landing-text mt-4">
+            {formatMessage(
+              {
+                id: "page.home.plans.connectors.text",
+                defaultMessage:
+                  "Operators on the Medium and Large plans can add real-time data connectors for {price} a month.",
+              },
+              { price: euros(connectorsPrice) },
+            )}
+          </p>
+        </div>
+        <NewTabLink href={CONTACT_URL} className="landing-button landing-button-outline">
+          {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
+        </NewTabLink>
+      </div>
+      <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
         <div className="landing-plate landing-plate-padding min-w-0">
           <h3 className="landing-h3">
             {formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}

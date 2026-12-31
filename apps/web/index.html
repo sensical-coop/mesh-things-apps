@@ -7,6 +7,23 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
     />
     <title>Mesh Things</title>
+    <meta
+      name="description"
+      content="Store, process and share the data from your Meshtastic sensor network. Open source, with a hosted service that is free for up to 5 devices."
+    />
+    <!-- Link previews don't run scripts, so these are the same on every page. Their image needs a full address. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Mesh Things" />
+    <meta property="og:title" content="Mesh Things: data platform for Meshtastic sensor networks" />
+    <meta
+      property="og:description"
+      content="Store, process and share the data from your Meshtastic sensor network. Open source, with a hosted service that is free for up to 5 devices."
+    />
+    <meta property="og:image" content="https://things.sensical.es/social-preview.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Mesh Things: the data solution for your mesh sensor networks." />
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -14,6 +31,18 @@
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <h1>Mesh Things</h1>
+      <p>
+        Mesh Things is an open source data platform for Meshtastic sensor networks. It receives telemetry over MQTT,
+        stores it and processes it, and it offers a REST API and S3 storage. This page needs JavaScript.
+      </p>
+      <p>
+        <a href="/docs/overview">Documentation</a>, <a href="/llms.txt">summary with plans and prices</a>,
+        <a href="https://github.com/sensical-coop/mesh-things">source code</a> and
+        <a href="https://sensical.es/contact">contact</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

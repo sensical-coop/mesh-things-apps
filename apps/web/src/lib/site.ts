@@ -1,3 +1,5 @@
+/** The hosted service, whose pages search engines should list. */
+export const APP_URL = "https://things.sensical.es";
 export const SITE = "https://sensical.es";
 export const CONTACT_URL = `${SITE}/contact`;
 export const COPYRIGHT = "© 2026 Sensical SCCL";

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { screen } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { renderApp } from "./render";
@@ -20,4 +21,33 @@ it("opens the docs and other sites in a new tab that can't reach this one", asyn
   const links = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="http"], a[href="/docs"]')];
   expect(links.length).toBeGreaterThan(0);
   expect(links.filter((link) => link.target !== "_blank" || link.rel !== "noopener noreferrer")).toEqual([]);
+});
+
+it("describes the page to search engines, and only while it is open", async () => {
+  const { container, unmount } = renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+
+  expect(document.title).toMatch(/^Mesh Things: /);
+  expect(document.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe("https://things.sensical.es/");
+  const types = [...container.querySelectorAll('script[type="application/ld+json"]')].map(
+    (script) => (JSON.parse(script.textContent) as { "@type": string })["@type"],
+  );
+  expect(types).toEqual(["SoftwareApplication", "FAQPage"]);
+
+  unmount();
+  expect(document.querySelector('link[rel="canonical"]')).toBeNull();
+});
+
+it("gives llms.txt the same prices as the plans", async () => {
+  const { container } = renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+
+  const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
+  const plans = container.querySelector("#plans")?.textContent ?? "";
+  const monthly = [...plans.matchAll(/(€\d+)(?:per month| a month)/g)].map(([, price]) => price);
+  expect(monthly).toHaveLength(4);
+  const yearly = [...plans.matchAll(/(€[\d,]+)per year/g)].map(([, price]) => price);
+  expect(yearly).toEqual(["€250", "€1,490"]);
+  expect([...llms.matchAll(/(€[\d,]+) per year/g)].map(([, price]) => price)).toEqual(yearly);
+  expect([...llms.matchAll(/^- .*: (€\d+),/gm)].map(([, price]) => price)).toEqual(monthly);
 });

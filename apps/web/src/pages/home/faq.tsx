@@ -1,8 +1,10 @@
 import { RiAddLine, RiSubtractLine } from "@remixicon/react";
 import type { ReactElement } from "react";
-import { defineMessages, FormattedMessage } from "react-intl";
+import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import type { MessageDescriptor } from "react-intl";
+import { StructuredData } from "@/components/structured-data";
 import { LANDING_SECTIONS } from "@/lib/site";
+import { contactLink } from "./contact-link";
 import { repositoryLinks } from "./repository-links";
 import { LandingSplitSection } from "./split-section";
 
@@ -25,6 +27,18 @@ const messages = defineMessages({
     defaultMessage:
       "You can start on the Free plan and request a larger one from your user profile in the console. Plan requests are reviewed by people and can take a few hours.",
   },
+  connectorsQuestion: { id: "page.home.faq.connectors.q", defaultMessage: "How can I request a data connector?" },
+  connectorsAnswer: {
+    id: "page.home.faq.connectors.a",
+    defaultMessage:
+      "Data connectors are an add-on to the Medium and Large plans, and they are managed by operators. Request the operator role from your user profile in the console, and tell us where you need your data. Requests are reviewed by people and can take a few hours.",
+  },
+  manufacturersQuestion: { id: "page.home.faq.manufacturers.q", defaultMessage: "Do you work with manufacturers?" },
+  manufacturersAnswer: {
+    id: "page.home.faq.manufacturers.a",
+    defaultMessage:
+      "Yes, we offer white-label deployments for manufacturers who want to give their customers a data platform under their own brand. <contact>Contact us</contact> and tell us about your devices.",
+  },
   openQuestion: { id: "page.home.faq.open.q", defaultMessage: "Is the platform open source?" },
   openAnswer: {
     id: "page.home.faq.open.a",
@@ -43,17 +57,35 @@ const faqs: ReadonlyArray<{ question: MessageDescriptor; answer: MessageDescript
   { question: messages.whatQuestion, answer: messages.whatAnswer },
   { question: messages.whyQuestion, answer: messages.whyAnswer },
   { question: messages.plansQuestion, answer: messages.plansAnswer },
+  { question: messages.connectorsQuestion, answer: messages.connectorsAnswer },
+  { question: messages.manufacturersQuestion, answer: messages.manufacturersAnswer },
   { question: messages.openQuestion, answer: messages.openAnswer },
   { question: messages.signInQuestion, answer: messages.signInAnswer },
 ];
 
+const links = { ...repositoryLinks, ...contactLink };
+
+const plain = (chunks: Array<string>) => chunks.join("");
+const withoutLinks = { platform: plain, apps: plain, contact: plain };
+
 export function LandingFaq(): ReactElement {
+  const { formatMessage } = useIntl();
   return (
     <LandingSplitSection
       id={LANDING_SECTIONS.faq}
       className="landing-section-end"
       heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
+      <StructuredData
+        data={{
+          "@type": "FAQPage",
+          mainEntity: faqs.map(({ question, answer }) => ({
+            "@type": "Question",
+            name: formatMessage(question),
+            acceptedAnswer: { "@type": "Answer", text: formatMessage(answer, withoutLinks) },
+          })),
+        }}
+      />
       {faqs.map(({ question, answer }) => (
         <details key={question.id} className="landing-faq group border-t">
           <summary className="landing-question">
@@ -63,7 +95,7 @@ export function LandingFaq(): ReactElement {
           </summary>
           <div className="overflow-hidden">
             <p className="landing-text pr-12 pb-7 text-text-secondary">
-              <FormattedMessage {...answer} values={repositoryLinks} />
+              <FormattedMessage {...answer} values={links} />
             </p>
           </div>
         </details>

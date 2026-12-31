@@ -230,6 +230,11 @@ export function TermsPage(): ReactElement {
   return (
     <LegalDocument
       title={formatMessage({ id: "page.terms.title", defaultMessage: "Terms and Conditions" })}
+      description={formatMessage({
+        id: "page.terms.meta.description",
+        defaultMessage: "The Terms of Use and the Privacy Policy of Mesh Things, by Sensical SCCL.",
+      })}
+      path={routes.terms}
       intro={[formatMessage({ id: "page.terms.lastUpdated", defaultMessage: "Last updated 2026-10-01." })]}
       tocLabel={formatMessage({ id: "page.terms.toc.heading", defaultMessage: "Contents" })}
       toc={[

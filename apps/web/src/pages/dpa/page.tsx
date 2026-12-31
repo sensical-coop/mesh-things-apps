@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { LegalDocument } from "@/components/legal-document";
 import { LegalSection } from "@/components/legal-section";
+import { routes } from "@/router";
 
 type Message = { id: string; defaultMessage: string };
 type Section = { id: string; heading: Message; paragraphs: Array<Message> };
@@ -549,6 +550,11 @@ export function DpaPage(): ReactElement {
   return (
     <LegalDocument
       title={formatMessage({ id: "page.dpa.title", defaultMessage: "Data Processing Agreement" })}
+      description={formatMessage({
+        id: "page.dpa.meta.description",
+        defaultMessage: "How Sensical SCCL processes the data you bring into Mesh Things, under Article 28 GDPR.",
+      })}
+      path={routes.dpa}
       intro={[
         formatMessage({ id: "page.dpa.lastUpdated", defaultMessage: "Version 1.3. Last updated 2026-12-27." }),
         formatMessage({
