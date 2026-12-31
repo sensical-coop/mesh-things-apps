@@ -11,9 +11,10 @@ export function useSectionHash(): void {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const update = () => {
       const line = window.innerHeight / 3;
-      const passed = [...document.querySelectorAll("main > section[id]")].filter(
-        (section) => section.getBoundingClientRect().top <= line,
-      );
+      const sections = [...document.querySelectorAll("main > section[id]")];
+      // The last section is too short to reach the line: the page ends first.
+      const atEnd = window.scrollY > 0 && window.scrollY + window.innerHeight >= document.body.scrollHeight - 2;
+      const passed = atEnd ? sections : sections.filter((section) => section.getBoundingClientRect().top <= line);
       const hash = passed.at(-1)?.id ?? "";
       if (hash !== router.state.location.hash) {
         // The page is already there: the router must not scroll to the section's start, now or when it renders again.
@@ -25,7 +26,18 @@ export function useSectionHash(): void {
       timer = setTimeout(update, SETTLED_MS);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    let open = true;
+    const { hash: target, state } = router.state.location;
+    // Opened at a section: the text takes another height once its font arrives, and the first scroll misses.
+    if (target && state.__hashScrollIntoViewOptions !== false) {
+      void document.fonts?.ready.then(() => {
+        if (open && router.state.location.hash === target) {
+          document.getElementById(target)?.scrollIntoView();
+        }
+      });
+    }
     return () => {
+      open = false;
       clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
     };

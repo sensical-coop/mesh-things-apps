@@ -10,7 +10,7 @@ it("links the landing's hero, header and footer to sections that exist", async (
   const anchors = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]')].map((link) =>
     link.hash.slice(1),
   );
-  expect(anchors).toHaveLength(7);
+  expect(anchors).toHaveLength(12);
   expect(anchors.filter((id) => !container.querySelector(`section#${id}`))).toEqual([]);
 });
 
@@ -56,7 +56,7 @@ it("keeps the address on the section being read, without adding to the browser's
   const { container, router } = renderApp("/");
   await screen.findByRole("heading", { level: 1 });
   const entries = router.history.length;
-  const tops: Record<string, number> = { readings: -900, features: 100, plans: 1500, faq: 3000 };
+  const tops: Record<string, number> = { readings: -900, features: 100, plans: 1500, faq: 3000, contact: 4500 };
   for (const [id, top] of Object.entries(tops)) {
     const section = container.querySelector(`section#${id}`);
     if (section) {
@@ -68,4 +68,13 @@ it("keeps the address on the section being read, without adding to the browser's
 
   await waitFor(() => expect(router.state.location.hash).toBe("features"));
   expect(router.history.length).toBe(entries);
+});
+
+it("writes to Sensical from the contact section, with a subject", async () => {
+  const { container } = renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+
+  expect(container.querySelector("#contact a")?.getAttribute("href")).toBe(
+    "mailto:info@sensical.es?subject=Question%20about%20Mesh%20Things%20plans",
+  );
 });

@@ -39,4 +39,4 @@ There are discounts for education and research, and white-label deployments for 
 - [Platform source code](https://github.com/sensical-coop/mesh-things)
 - [Console source code](https://github.com/sensical-coop/mesh-things-apps)
 - [Terms and privacy policy](https://things.sensical.es/terms)
-- [Contact](https://sensical.es/contact)
+- [Contact](https://things.sensical.es/#contact)

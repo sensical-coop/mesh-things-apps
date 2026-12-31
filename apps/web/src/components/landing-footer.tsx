@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { NewTabLink } from "@/components/new-tab-link";
-import { API_REPOSITORY, CONTACT_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
+import { API_REPOSITORY, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 
 const columnClass = "flex flex-col items-start";
@@ -68,9 +68,9 @@ export function LandingFooter(): ReactElement {
             <NewTabLink href={SITE} className={linkClass}>
               {formatMessage({ id: "page.home.footer.website", defaultMessage: "Website" })}
             </NewTabLink>
-            <NewTabLink href={CONTACT_URL} className={linkClass}>
+            <a href={`/#${LANDING_SECTIONS.contact}`} className={linkClass}>
               {formatMessage({ id: "page.home.footer.contact", defaultMessage: "Contact" })}
-            </NewTabLink>
+            </a>
             <Link to={routes.terms} className={linkClass}>
               {formatMessage({ id: "page.home.header.terms", defaultMessage: "Terms" })}
             </Link>

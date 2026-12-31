@@ -1,9 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
-import { NewTabLink } from "@/components/new-tab-link";
 import { StructuredData } from "@/components/structured-data";
-import { APP_URL, CONTACT_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
+import { APP_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 import { contactLink } from "./contact-link";
 import { LandingSection } from "./section";
@@ -150,9 +149,6 @@ export function LandingPlans(): ReactElement {
           </li>
         ))}
       </ul>
-      <p className="landing-note mt-4 text-text-secondary">
-        {formatMessage({ id: "page.home.plans.vat", defaultMessage: "VAT is not included in the prices." })}
-      </p>
       <div className="landing-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
         <div>
           <h3 className="landing-h3">
@@ -169,10 +165,13 @@ export function LandingPlans(): ReactElement {
             )}
           </p>
         </div>
-        <NewTabLink href={CONTACT_URL} className="landing-button landing-button-outline">
+        <a href={`#${LANDING_SECTIONS.contact}`} className="landing-button landing-button-outline">
           {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
-        </NewTabLink>
+        </a>
       </div>
+      <p className="landing-note mt-4 text-text-secondary">
+        {formatMessage({ id: "page.home.plans.vat", defaultMessage: "* VAT not included." })}
+      </p>
       <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
         <div className="landing-plate landing-plate-padding min-w-0">
           <h3 className="landing-h3">
