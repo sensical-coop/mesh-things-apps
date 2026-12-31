@@ -10,7 +10,7 @@
   --table-cell-y: 4px;
 
   /*
-   * --oa-primary is the coral of the Sensical logo, rgb(255, 73, 95), in both themes: every primary fill, charts,
+   * --oa-primary is the coral of the Mesh Things logo, rgb(255, 73, 95), in both themes: every primary fill, charts,
    * focus ring, dots and tints. Its white label is 3.26:1, under AA for text: a brand decision, which
    * tests/contrast.test.mjs allows for that pair only. Coral text is --oa-primary-text (4.5:1 on the coral tints).
    */

@@ -5,6 +5,7 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
 import { useIntl } from "react-intl";
 import { FormCheckbox } from "@/components/form/form-checkbox";
+import { NewTabLink } from "@/components/new-tab-link";
 import { splitLinks } from "@/features/terms/text-links";
 import { routes } from "@/router";
 
@@ -36,16 +37,14 @@ export function TermsChecklist({ terms, kind, accepted, onToggle, idPrefix }: Te
               <span>
                 {splitLinks(statement.text).map((segment, index) =>
                   segment.href ? (
-                    <a
+                    <NewTabLink
                       // react-doctor-disable-next-line react-doctor/no-array-index-as-key -- segments of a fixed string never reorder
                       key={index}
                       href={segment.href}
-                      target="_blank"
-                      rel="noreferrer"
                       className={linkClass}
                     >
                       {segment.text}
-                    </a>
+                    </NewTabLink>
                   ) : (
                     segment.text
                   ),

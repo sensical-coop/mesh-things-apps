@@ -1,115 +1,61 @@
 import type { ReactElement } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
+import { defineMessages, FormattedMessage } from "react-intl";
 import { LANDING_SECTIONS } from "@/lib/site";
-import { LandingCard } from "./card";
-import { LandingPacketFeed } from "./packet-feed";
-import { richTextValues } from "./rich-text";
+import { ConsoleShot } from "./console-shot";
+import { LandingMap } from "./map";
+import { LandingPoints } from "./points";
 import { LandingSection } from "./section";
 
-const gateways = [
-  {
-    id: "barcelona",
-    nameId: "page.home.features.gateways.barcelona",
-    nameDefault: "Barcelona gateway",
-    stateId: "page.home.features.gateways.allowed",
-    stateDefault: "Allowed",
+const messages = defineMessages({
+  sourcesTitle: { id: "page.home.features.sources.title", defaultMessage: "Connect your own broker" },
+  sourcesText: {
+    id: "page.home.features.sources.text",
+    defaultMessage: "Receive traffic from your own MQTT broker and avoid changing your fleet.",
   },
-  {
-    id: "madrid",
-    nameId: "page.home.features.gateways.madrid",
-    nameDefault: "Madrid gateway",
-    stateId: "page.home.features.gateways.allowed",
-    stateDefault: "Allowed",
+  processTitle: { id: "page.home.features.process.title", defaultMessage: "Process your data" },
+  processText: {
+    id: "page.home.features.process.text",
+    defaultMessage: "Process and correct raw readings with custom defined functions and algorithms.",
   },
-  {
-    id: "valencia",
-    nameId: "page.home.features.gateways.valencia",
-    nameDefault: "Valencia node",
-    stateId: "page.home.features.gateways.node",
-    stateDefault: "Node",
+  sinksTitle: { id: "page.home.features.sinks.title", defaultMessage: "Publish to your sinks" },
+  sinksText: {
+    id: "page.home.features.sinks.text",
+    defaultMessage: "Privately share real-time data from your mesh over MQTT.",
   },
-  {
-    id: "fieldKit",
-    nameId: "page.home.features.gateways.fieldKit",
-    nameDefault: "Field kit",
-    stateId: "page.home.features.gateways.blocked",
-    stateDefault: "Blocked",
+  archiveTitle: { id: "page.home.features.archive.title", defaultMessage: "Long-term S3 archive" },
+  archiveText: {
+    id: "page.home.features.archive.text",
+    defaultMessage: "Store a long-term copy of your readings as Parquet files to avoid REST API delays.",
   },
-] as const;
+});
 
-const bars = [40, 55, 48, 62, 70, 64, 80, 72, 68, 74, 90, 84] as const;
+/** In the order the data travels. */
+const flow = [
+  { title: messages.sourcesTitle, text: messages.sourcesText },
+  { title: messages.processTitle, text: messages.processText },
+  { title: messages.sinksTitle, text: messages.sinksText },
+  { title: messages.archiveTitle, text: messages.archiveText },
+];
 
 export function LandingFeatures(): ReactElement {
-  const { formatMessage } = useIntl();
   return (
     <LandingSection
       id={LANDING_SECTIONS.features}
+      className="landing-section-end"
       heading={
         <FormattedMessage
-          id="page.home.features.heading"
-          defaultMessage="Control your mesh, your devices, and <secondary>the data they send.</secondary>"
-          values={richTextValues}
+          id="page.home.map.heading"
+          defaultMessage="Decode, process and forward data where you need it."
         />
       }
     >
-      <ul className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.inventory.title", defaultMessage: "Real-time inventory" })}
-          description={formatMessage({
-            id: "page.home.features.inventory.description",
-            defaultMessage: "Verify that your devices are working properly.",
-          })}
-          panelClass="h-44 overflow-hidden mask-b-from-72% p-0"
-        >
-          <LandingPacketFeed />
-        </LandingCard>
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.gateways.title", defaultMessage: "Control your data" })}
-          description={formatMessage({
-            id: "page.home.features.gateways.description",
-            defaultMessage: "Add uplinks and control what gets stored.",
-          })}
-          panelClass="flex h-44 flex-col justify-center p-0"
-        >
-          <ul className="flex flex-col" aria-hidden>
-            {gateways.map((row) => (
-              <li key={row.id} className="flex h-8 items-center justify-between gap-3 px-3">
-                <span className="min-w-0 truncate text-body-medium text-text-primary">
-                  {formatMessage({ id: row.nameId, defaultMessage: row.nameDefault })}
-                </span>
-                <span className="shrink-0 text-body-regular text-text-secondary">
-                  {formatMessage({ id: row.stateId, defaultMessage: row.stateDefault })}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </LandingCard>
-        <LandingCard
-          title={formatMessage({ id: "page.home.features.channels.title", defaultMessage: "Channels and charts" })}
-          description={formatMessage({
-            id: "page.home.features.channels.description",
-            defaultMessage: "Charts per channel, at resolutions from 1 minute to 1 day.",
-          })}
-          panelClass="flex h-44 flex-col justify-end gap-3"
-        >
-          <p className="font-mono text-title-1-medium text-text-primary tabular-nums">22.4 °C</p>
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "page.home.features.channels.sample",
-              defaultMessage: "temperature · last 24 hours · avg",
-            })}
-          </p>
-          <div className="flex h-16 items-end gap-1" aria-hidden>
-            {bars.map((h, i) => (
-              <span
-                key={`${h}-${i}`}
-                className="h-(--fill) min-w-0 flex-1 rounded-sm bg-accent-500/80"
-                style={{ "--fill": `${h}%` }}
-              />
-            ))}
-          </div>
-        </LandingCard>
-      </ul>
+      <LandingMap />
+      <div className="landing-block">
+        <LandingPoints points={flow} wide />
+      </div>
+      <div className="landing-block">
+        <ConsoleShot />
+      </div>
     </LandingSection>
   );
 }

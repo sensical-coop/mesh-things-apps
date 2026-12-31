@@ -91,9 +91,6 @@ export default defineConfig({
     },
     dedupe: ["react", "react-dom", "@tanstack/react-router"],
   },
-  optimizeDeps: {
-    include: ["cobe"],
-  },
   // scripts/check-bundle.ts reads it to measure what a cold visit downloads.
   build: { manifest: true },
   // MapLibre starts its worker as a module worker, from the app's own bundle.
