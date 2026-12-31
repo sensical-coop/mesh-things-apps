@@ -44,7 +44,7 @@ export function VerifyPendingPage(): ReactElement {
           <ResendVerificationButton sentAt={me.data.email_verification_sent_at} />
           <Button
             type="button"
-            size="xs"
+            className="h-11"
             variant="secondary"
             disabled={logout.isPending}
             onClick={() => logout.mutate()}

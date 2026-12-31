@@ -1,13 +1,14 @@
 import type { ReactElement, ReactNode } from "react";
 import { AuthHeader } from "@/components/auth-header";
-import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
 
+/** The landing's page around one card. */
 export function AuthShell({ children }: { children: ReactNode }): ReactElement {
   return (
-    <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">
-      <ShaderBackdrop />
+    <div className="landing flex min-h-svh flex-col">
       <AuthHeader />
-      <div className="relative w-full max-w-md">{children}</div>
-    </main>
+      <main className="landing-wrap flex w-full grow items-center justify-center py-8">
+        <div className="w-full max-w-md">{children}</div>
+      </main>
+    </div>
   );
 }

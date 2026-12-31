@@ -1,12 +1,12 @@
 import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import type { FormEvent, ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { AuthCard } from "@/components/auth-card";
+import { AuthInput } from "@/components/auth-input";
 import { FormField } from "@/components/form/form-field";
 import { StatusCopy } from "@/components/status-copy";
 import { passwordProblem } from "@/features/auth/password-rules";
@@ -102,7 +102,7 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
             id="reset-password-new"
             label={formatMessage({ id: "page.resetPassword.form.newPassword", defaultMessage: "New password" })}
           >
-            <Input
+            <AuthInput
               id="reset-password-new"
               name="new_password"
               type="password"
@@ -118,7 +118,7 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
               defaultMessage: "Confirm password",
             })}
           >
-            <Input
+            <AuthInput
               id="reset-password-confirm"
               name="confirm_password"
               type="password"
@@ -129,7 +129,7 @@ function NewPasswordForm({ token }: { token: string }): ReactElement {
           </FormField>
         </FieldGroup>
         {message ? <StatusCopy>{message}</StatusCopy> : null}
-        <Button type="submit" size="xs" disabled={resetPassword.isPending} className="mt-1">
+        <Button type="submit" disabled={resetPassword.isPending} className="mt-1 h-11">
           {resetPassword.isPending
             ? formatMessage({ id: "page.resetPassword.form.submitting", defaultMessage: "Resetting" })
             : formatMessage({ id: "page.resetPassword.form.submit", defaultMessage: "Reset password" })}

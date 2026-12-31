@@ -1,4 +1,4 @@
-/** Square pixels on a canvas, in the ordered dither of the sign-in backdrop. Sizes are CSS pixels. */
+/** Square pixels on a canvas, in an ordered dither. Sizes are CSS pixels. */
 export type Surface = { context: CanvasRenderingContext2D; width: number; height: number };
 
 /** 24 hourly CO₂ readings in ppm, the sample day of the landing's chart. */
