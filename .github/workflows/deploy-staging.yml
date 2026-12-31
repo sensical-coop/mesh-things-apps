@@ -1,7 +1,7 @@
 name: Deploy staging
 
 # Every merge into develop builds the web and docs images, scans them, publishes them to GHCR
-# and deploys both to staging. Production stays a manual deploy.
+# and deploys both to staging.
 on:
   push:
     branches: [develop]
@@ -12,10 +12,6 @@ permissions: {}
 concurrency:
   group: deploy-staging
   cancel-in-progress: false
-
-env:
-  WEB_IMAGE: ghcr.io/sensical-coop/mesh-things-apps-web
-  DOCS_IMAGE: ghcr.io/sensical-coop/mesh-things-apps-docs
 
 jobs:
   apps:
@@ -32,47 +28,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Build
-        env:
-          VITE_API_URL: ${{ vars.VITE_API_URL }}
-          VITE_CSRF_COOKIE_NAME: ${{ vars.VITE_CSRF_COOKIE_NAME }}
-          VITE_WEB_URL: ${{ vars.VITE_WEB_URL }}
-        run: |
-          build() {
-            docker build -f docker/Dockerfile \
-              --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-              "$@" .
-          }
-          build -t "$WEB_IMAGE:$GITHUB_SHA" --build-arg APP=web \
-            --build-arg "VITE_API_URL=$VITE_API_URL" \
-            --build-arg "VITE_CSRF_COOKIE_NAME=$VITE_CSRF_COOKIE_NAME"
-          build -t "$DOCS_IMAGE:$GITHUB_SHA" --build-arg APP=docs \
-            --build-arg "VITE_WEB_URL=$VITE_WEB_URL"
-
-      - uses: ./.github/actions/install-trivy
-
-      - name: Scan the images
-        # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.
-        run: |
-          for name in "$WEB_IMAGE" "$DOCS_IMAGE"; do
-            trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "$name:$GITHUB_SHA"
-          done
-
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          for name in "$WEB_IMAGE" "$DOCS_IMAGE"; do
-            docker push "$name:$GITHUB_SHA"
-            # A manual run from another branch publishes its commit, but never as develop.
-            if [ "$GITHUB_REF" = refs/heads/develop ]; then
-              docker tag "$name:$GITHUB_SHA" "$name:develop"
-              docker push "$name:develop"
-            fi
-          done
-          docker logout ghcr.io
+      - uses: ./.github/actions/publish-images
+        with:
+          branch: develop
+          vite-api-url: ${{ vars.VITE_API_URL }}
+          vite-csrf-cookie-name: ${{ vars.VITE_CSRF_COOKIE_NAME }}
+          vite-web-url: ${{ vars.VITE_WEB_URL }}
+          token: ${{ github.token }}
 
       - name: Deploy
         # The key can only run the deploy script on the server, which takes the commit to deploy,
