@@ -1,15 +1,19 @@
 ---
 title: Visión general
-description: Alcance de la plataforma, usuarios previstos y recorrido de un paquete de radio hasta convertirse en una lectura almacenada.
+description: Alcance de la plataforma y componentes principales.
 ---
 
-Mesh Things gestiona una malla LoRa de [Meshtastic](https://meshtastic.org/) como una flota de dispositivos registrados. Las pasarelas publican paquetes protobuf en un broker MQTT. La plataforma descifra esos paquetes con la clave de la malla, almacena las lecturas resultantes y permite consultarlas mediante una API HTTP y la consola.
+![Ilustración de una red en malla](../assets/mesh-grid.svg)
 
-{/* Las imágenes viven en content/docs/assets y se referencian con una ruta relativa a este fichero. Vite las empaqueta al compilar; ambos idiomas comparten el mismo fichero. */}
+Mesh Things es un sistema para recoger datos de sensores en redes de malla de proyectos como [Meshtastic](https://meshtastic.org/), que permite a cualquiera almacenarlos, visualizarlos, procesarlos y descargarlos. Ofrece una solución de datos completa y a la vez modular, que se adapta a distintos casos de uso.
 
-![Ilustración de una red en malla: nodos de radio enlazados entre sí, tres pasarelas destacadas y la ruta de un paquete hacia una de ellas.](../assets/mesh-grid.svg)
+La plataforma gestiona la ingesta de los paquetes [protobuf](../concepts#protobuf) compatibles que llegan de las mallas registradas, los descifra con su [PSK](../concepts#psk) y realiza [procesamiento de datos configurable por el usuario](../blueprints), [alarmas](../alarms) y [controles de calidad](../quality). El acceso se ofrece mediante una API HTTP, la consola y un [almacenamiento de datos en S3](../archive) a largo plazo para el acceso avanzado a los datos.
 
-El bus de mensajes transporta los paquetes en bruto, PostgreSQL contiene el registro de dispositivos e InfluxDB contiene las mediciones.
+<Callout type="info" title="Varios firmwares">
+  Mesh Things es compatible con varias versiones de protobuf, a medida que se publican en el repositorio oficial.
+</Callout>
+
+A continuación se muestra un esquema de la arquitectura del sistema:
 
 ```mermaid
 flowchart TD

@@ -1,15 +1,19 @@
 ---
 title: Overview
-description: Scope of the platform, intended users, and the processing path from radio packet to stored reading.
+description: Scope of the platform and main components.
 ---
 
-Mesh Things manages a [Meshtastic](https://meshtastic.org/) LoRa mesh as a fleet of registered devices. Gateways publish protobuf packets to an MQTT broker. The platform decrypts those packets with the mesh key, stores the resulting readings, and provides access to them through an HTTP API and the console.
+![Illustration of a mesh network](../assets/mesh-grid.svg)
 
-{/* Images live in content/docs/assets and are referenced with a path relative to this file. Vite bundles them at build time; both languages share the same file. */}
+Mesh Things is a system for ingesting mesh network sensor data from projects like as [Meshtastic](https://meshtastic.org/), allowing anyone to store, visualise, process and download it. It provides a complete, yet modular, data solution, that can be adapted to various use cases.
 
-![Illustration of a mesh network: radio nodes linked to each other, three gateways highlighted, and the route of a packet towards one of them.](../assets/mesh-grid.svg)
+The platform manages the ingestion of compatible [protobuf](../concepts#protobuf) packets coming from registered meshes, decrypts them with their [PSK](../concepts#psk), and performs [user-configurable data processing](../blueprints), [alarms](../alarms) and [quality checks](../quality). Access is provided through an HTTP API, the console and a long-term [S3 data storage](../archive) for advanced data access.
 
-The message bus carries the raw packets, PostgreSQL holds the device registry, and InfluxDB holds the measurements.
+<Callout type="info" title="Multiple firmwares">
+  Mesh Things is compatible with multiple protobuf versions as they are released in the official repository.
+</Callout>
+
+An overview of the system architecture is shown below:
 
 ```mermaid
 flowchart TD

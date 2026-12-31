@@ -48,6 +48,14 @@ A channel has two meanings.
 
 A **telemetry variant** is either a protobuf message type, such as `telemetry:environment_metrics`, or a fixed type such as `device:position`. The catalogue lists the quantities each variant can produce. When a device first reports a variant, the platform creates the corresponding channels for that device.
 
+## PSK
+
+PSK (Pre-Shared Key) is secret code or passphrase used in Meshtastic channels for encryption, ensuring that only devices with the matching PSK can communicate within that specific channel (read more in the official [Meshtastic documentation](https://meshtastic.org/docs/terms/#psk)). In Mesh Things, PSKs are user-provided secrets used to decrypt mesh network data.
+
+## Protobuf
+
+[Protocol Buffers](https://meshtastic.org/docs/terms/#protobuf), commonly referred to as Protobufs, are a language-neutral, platform-neutral, extensible mechanism for serializing structured data. They are used by Meshtastic software for encoding and transmitting data between the App and Device, as well as for Device-to-Device communication. Read more about protobufs in the official [Meshtastic documentation](https://meshtastic.org/docs/development/reference/protobufs/).
+
 ## Reading
 
 A reading is a single numeric sample, stored in InfluxDB with the mesh identifier and the node identifier. Derived channels, quality metrics, and alarms are also stored as readings, under their own measurement names. See [Data stores](/data).

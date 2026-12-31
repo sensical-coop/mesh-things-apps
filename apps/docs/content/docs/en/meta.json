@@ -8,6 +8,7 @@
     "devices",
     "readings",
     "quality",
+    "alarms",
     "blueprints",
     "---Data---",
     "sources",
