@@ -522,6 +522,25 @@
   }
 
   @media (width <= 600px) {
+    /* The headline, both buttons and the bars fit in one phone screen, browser bars included. */
+    .landing-hero .landing-h1 {
+      font-size: clamp(34px, 10.6vw, 44px);
+    }
+
+    .landing-hero .landing-lead {
+      font-size: 18px;
+    }
+
+    .landing-hero .landing-button {
+      padding: 14px 20px;
+      font-size: 18px;
+    }
+
+    .landing-hero-body {
+      padding-top: clamp(16px, 4svh, 32px);
+      padding-bottom: max(160px, 27svh);
+    }
+
     .landing-map {
       height: 350px;
     }
