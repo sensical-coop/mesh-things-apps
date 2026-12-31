@@ -1,6 +1,7 @@
 import { RiBattery2Line, RiCloudLine, RiDropLine, RiTempColdLine } from "@remixicon/react";
 import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
+import { LANDING_SECTIONS } from "@/lib/site";
 import { PixelCanvas } from "./pixel-canvas";
 import { drawTemperatures, TEMPERATURES } from "./pixels";
 import { LandingPoints } from "./points";
@@ -11,18 +12,17 @@ const messages = defineMessages({
   trustTitle: { id: "page.home.readings.trust.title", defaultMessage: "Trust your readings" },
   trustText: {
     id: "page.home.readings.trust.text",
-    defaultMessage: "Calibrate your sensors, run quality checks and get an email when a value leaves its valid range.",
+    defaultMessage: "Calibrate your sensors remotely, run real-time data quality checks and trigger alarms.",
   },
   useTitle: { id: "page.home.readings.use.title", defaultMessage: "Put your data to use" },
   useText: {
     id: "page.home.readings.use.text",
-    defaultMessage: "Follow your data in charts, share it over MQTT and connect your own tools through the REST API.",
+    defaultMessage: "Visualize your data, forward it or create your own tools with the REST API.",
   },
   keepUpTitle: { id: "page.home.readings.keepUp.title", defaultMessage: "Keep up with Meshtastic" },
   keepUpText: {
     id: "page.home.readings.keepUp.text",
-    defaultMessage:
-      "Meshtastic changes fast, and Mesh Things follows it for you. It works with different versions and tells you when a device needs a newer one.",
+    defaultMessage: "Meshtastic changes fast, and Mesh Things follows it for you. Let us take care of it.",
   },
   humidity: { id: "page.home.readings.humidity", defaultMessage: "Humidity" },
   co2: { id: "page.home.readings.co2", defaultMessage: "CO₂" },
@@ -66,17 +66,12 @@ export function LandingReadings(): ReactElement {
   const seen = formatRelativeTime(-2, "minute");
   return (
     <LandingSection
+      id={LANDING_SECTIONS.readings}
       band
       heading={
         <FormattedMessage
           id="page.home.readings.heading"
           defaultMessage="Turn your mesh into a professional data system."
-        />
-      }
-      lead={
-        <FormattedMessage
-          id="page.home.readings.lead"
-          defaultMessage="Mesh Things collects, checks and stores the readings of your whole network, and it brings them to the people and tools that need them."
         />
       }
     >

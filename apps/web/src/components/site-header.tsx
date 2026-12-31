@@ -3,23 +3,17 @@ import { LanguageSwitcher } from "@mtt/features/locale/ui/language-switcher";
 import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
 import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { NewTabLink } from "@/components/new-tab-link";
 import { RouterButtonLink } from "@/components/router-button-link";
 import { siteLinkClass } from "@/lib/link-class";
+import { useScrolled } from "@/lib/use-scrolled";
 import { routes } from "@/router";
 
 export function SiteHeader(): ReactElement {
   const { formatMessage } = useIntl();
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const scrolled = useScrolled();
 
   return (
     <header
@@ -35,9 +29,9 @@ export function SiteHeader(): ReactElement {
           <MeshThingsLogo className="w-32" />
         </Link>
         <div className="flex items-center gap-2">
-          <a href={routes.docs} className={cx("p-2", siteLinkClass)}>
+          <NewTabLink href={routes.docs} className={cx("p-2", siteLinkClass)}>
             {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
-          </a>
+          </NewTabLink>
           <LanguageSwitcher />
           <ThemeToggleButton />
           <RouterButtonLink to={routes.login} size="xs">

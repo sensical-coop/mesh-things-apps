@@ -1,6 +1,7 @@
 import { API_URL } from "@mtt/contracts/runtime";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { NewTabLink } from "@/components/new-tab-link";
 import { API_REPOSITORY, CONTACT_URL, COPYRIGHT, SITE } from "@/lib/site";
 
 const footerLinkClass =
@@ -16,15 +17,15 @@ export function Footer(): ReactElement {
   ];
   return (
     <footer className="mt-auto flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-separator-border pt-4 pb-footer text-caption-1-regular text-text-secondary">
-      <a href={SITE} className={footerLinkClass}>
+      <NewTabLink href={SITE} className={footerLinkClass}>
         {COPYRIGHT}
-      </a>
+      </NewTabLink>
       <ul className="flex flex-wrap gap-x-5 gap-y-2">
         {links.map((link) => (
           <li key={link.href}>
-            <a href={link.href} className={footerLinkClass}>
+            <NewTabLink href={link.href} className={footerLinkClass}>
               {link.label}
-            </a>
+            </NewTabLink>
           </li>
         ))}
       </ul>

@@ -1,6 +1,5 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
-import { MESHTASTIC_URL } from "@/lib/site";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -16,7 +15,7 @@ const messages = defineMessages({
   firmware: { id: "page.home.meshtastic.firmware.name", defaultMessage: "Firmware" },
   firmwareMeshtastic: {
     id: "page.home.meshtastic.firmware.meshtastic",
-    defaultMessage: "One open source firmware runs on over 90 device models.",
+    defaultMessage: "One open source firmware compatible with more than 90 devices.",
   },
   firmwareLorawan: {
     id: "page.home.meshtastic.firmware.lorawan",
@@ -25,7 +24,7 @@ const messages = defineMessages({
   sensors: { id: "page.home.meshtastic.sensors.name", defaultMessage: "Sensors" },
   sensorsMeshtastic: {
     id: "page.home.meshtastic.sensors.meshtastic",
-    defaultMessage: "The firmware detects over 40 types of sensor.",
+    defaultMessage: "The firmware detects over 40 types of sensors.",
   },
   sensorsLorawan: {
     id: "page.home.meshtastic.sensors.lorawan",
@@ -57,20 +56,7 @@ export function LandingMeshtastic(): ReactElement {
       heading={
         <FormattedMessage
           id="page.home.meshtastic.heading"
-          defaultMessage="LoRa mesh networks can do more than most people know."
-        />
-      }
-      lead={
-        <FormattedMessage
-          id="page.home.meshtastic.lead"
-          defaultMessage="We build on <meshtastic>Meshtastic</meshtastic> because we think its open source ecosystem makes better sensor networks than the usual Internet of Things tools."
-          values={{
-            meshtastic: (chunks: ReactNode) => (
-              <a href={MESHTASTIC_URL} className="landing-inline-link">
-                {chunks}
-              </a>
-            ),
-          }}
+          defaultMessage="LoRa mesh networks can do way more than most people think."
         />
       }
     >

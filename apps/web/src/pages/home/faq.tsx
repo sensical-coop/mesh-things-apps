@@ -11,12 +11,19 @@ const messages = defineMessages({
   whatAnswer: {
     id: "page.home.faq.what.a",
     defaultMessage:
-      "Mesh Things is a storage and data layer for Meshtastic networks. It receives telemetry over MQTT, stores it and processes it, and you can deploy it locally on a Raspberry Pi or on a cloud server.",
+      "Mesh Things is a data platform for Meshtastic networks. It ingests telemetry over MQTT, stores it and processes it. It can receive data from an external MQTT broker, or from mqtt.sensical.es, and forward data in real time. It offers a REST API and S3 storage for advanced data solutions.",
   },
-  shareQuestion: { id: "page.home.faq.share.q", defaultMessage: "Can data be shared across instances?" },
-  shareAnswer: {
-    id: "page.home.faq.share.a",
-    defaultMessage: "Yes, you can keep your data local or send it to a cloud server.",
+  whyQuestion: { id: "page.home.faq.why.q", defaultMessage: "Why Mesh Things?" },
+  whyAnswer: {
+    id: "page.home.faq.why.a",
+    defaultMessage:
+      "Mesh networks offer incredible features and their popularity is on the rise. Mesh Things exists to provide professional data solutions open for anyone to use. When anyone can make an app with AI in 5 minutes, we think that details are what matter.",
+  },
+  plansQuestion: { id: "page.home.faq.plans.q", defaultMessage: "How can I request a plan?" },
+  plansAnswer: {
+    id: "page.home.faq.plans.a",
+    defaultMessage:
+      "You can start on the Free plan and request a larger one from your user profile in the console. Plan requests are reviewed by people and can take a few hours.",
   },
   openQuestion: { id: "page.home.faq.open.q", defaultMessage: "Is the platform open source?" },
   openAnswer: {
@@ -34,7 +41,8 @@ const messages = defineMessages({
 
 const faqs: ReadonlyArray<{ question: MessageDescriptor; answer: MessageDescriptor }> = [
   { question: messages.whatQuestion, answer: messages.whatAnswer },
-  { question: messages.shareQuestion, answer: messages.shareAnswer },
+  { question: messages.whyQuestion, answer: messages.whyAnswer },
+  { question: messages.plansQuestion, answer: messages.plansAnswer },
   { question: messages.openQuestion, answer: messages.openAnswer },
   { question: messages.signInQuestion, answer: messages.signInAnswer },
 ];
@@ -47,15 +55,17 @@ export function LandingFaq(): ReactElement {
       heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
       {faqs.map(({ question, answer }) => (
-        <details key={question.id} className="group border-t">
+        <details key={question.id} className="landing-faq group border-t">
           <summary className="landing-question">
             <FormattedMessage {...question} />
             <RiAddLine aria-hidden className="size-7 shrink-0 group-open:hidden" />
             <RiSubtractLine aria-hidden className="hidden size-7 shrink-0 group-open:block" />
           </summary>
-          <p className="landing-text pr-12 pb-7 text-text-secondary">
-            <FormattedMessage {...answer} values={repositoryLinks} />
-          </p>
+          <div className="overflow-hidden">
+            <p className="landing-text pr-12 pb-7 text-text-secondary">
+              <FormattedMessage {...answer} values={repositoryLinks} />
+            </p>
+          </div>
         </details>
       ))}
     </LandingSplitSection>

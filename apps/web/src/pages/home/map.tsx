@@ -1,8 +1,7 @@
 import { cx } from "@mtt/ui/utils";
 import type { ReactElement } from "react";
-import { FormattedMessage, useIntl } from "react-intl";
+import { useIntl } from "react-intl";
 import { LAND_PATH } from "./land";
-import { LandingSection } from "./section";
 
 type Place = { name: string; x: number; y: number; nameSide: "start" | "end" };
 
@@ -33,68 +32,55 @@ function namePosition({ x, y, nameSide }: Place, gap: number) {
 export function LandingMap(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <LandingSection
-      heading={<FormattedMessage id="page.home.map.heading" defaultMessage="Map your nodes automatically." />}
-      lead={
-        <FormattedMessage
-          id="page.home.map.lead"
-          defaultMessage="Mesh Things finds each gateway and the nodes under it from the traffic they send."
-        />
-      }
-    >
-      <div className="landing-plate relative overflow-hidden">
-        <svg
-          viewBox="0 0 1440 680"
-          preserveAspectRatio="xMidYMid slice"
-          role="img"
-          aria-label={formatMessage({
-            id: "page.home.map.label",
-            defaultMessage:
-              "Sample map: two gateways, in Barcelona and Madrid, linked to eight nodes across Spain, Portugal and southern France",
-          })}
-          className="landing-map block w-full"
-        >
-          <pattern id="landing-land" width="10" height="10" patternUnits="userSpaceOnUse">
-            <rect width="8" height="8" className="fill-(--landing-land)" />
-          </pattern>
-          <path d={LAND_PATH} fill="url(#landing-land)" />
-          <path d={LINKS_PATH} strokeWidth="2" className="fill-none stroke-accent-500" />
-          {[barcelona, madrid].map((gateway) => (
-            <g key={gateway.name}>
-              <rect {...square(gateway, 36)} className="fill-background-full" />
-              <rect {...square(gateway, 28)} className="fill-accent-500" />
-              <text
-                {...namePosition(gateway, 26)}
-                className={cx(
-                  "landing-map-name fill-text-primary",
-                  gateway === barcelona && "landing-map-gateway-east",
-                )}
-              >
-                {gateway.name}
-              </text>
-            </g>
-          ))}
-          {nodes.map((node) => (
-            <g key={node.name}>
-              <rect {...square(node, 22)} className="fill-background-full" />
-              <rect {...square(node, 14)} className="fill-text-primary" />
-              <text {...namePosition(node, 19)} className="landing-map-name landing-map-node fill-text-primary">
-                {node.name}
-              </text>
-            </g>
-          ))}
-        </svg>
-        <ul className="landing-note absolute bottom-4 left-4 flex gap-5 rounded-lg border bg-background-full px-4 py-3">
-          <li className="flex items-center gap-2.5">
-            <span aria-hidden className="size-4 bg-accent-500" />
-            {formatMessage({ id: "page.home.map.gateway", defaultMessage: "Gateway" })}
-          </li>
-          <li className="flex items-center gap-2.5">
-            <span aria-hidden className="size-3 bg-text-primary" />
-            {formatMessage({ id: "page.home.map.node", defaultMessage: "Node" })}
-          </li>
-        </ul>
-      </div>
-    </LandingSection>
+    <div className="landing-plate relative overflow-hidden">
+      <svg
+        viewBox="0 0 1440 680"
+        preserveAspectRatio="xMidYMid slice"
+        role="img"
+        aria-label={formatMessage({
+          id: "page.home.map.label",
+          defaultMessage:
+            "Sample map: two gateways, in Barcelona and Madrid, linked to eight nodes across Spain, Portugal and southern France",
+        })}
+        className="landing-map block w-full"
+      >
+        <pattern id="landing-land" width="10" height="10" patternUnits="userSpaceOnUse">
+          <rect width="8" height="8" className="fill-(--landing-land)" />
+        </pattern>
+        <path d={LAND_PATH} fill="url(#landing-land)" />
+        <path d={LINKS_PATH} strokeWidth="2" className="fill-none stroke-accent-500" />
+        {[barcelona, madrid].map((gateway) => (
+          <g key={gateway.name}>
+            <rect {...square(gateway, 36)} className="fill-background-full" />
+            <rect {...square(gateway, 28)} className="fill-accent-500" />
+            <text
+              {...namePosition(gateway, 26)}
+              className={cx("landing-map-name fill-text-primary", gateway === barcelona && "landing-map-gateway-east")}
+            >
+              {gateway.name}
+            </text>
+          </g>
+        ))}
+        {nodes.map((node) => (
+          <g key={node.name}>
+            <rect {...square(node, 22)} className="fill-background-full" />
+            <rect {...square(node, 14)} className="fill-text-primary" />
+            <text {...namePosition(node, 19)} className="landing-map-name landing-map-node fill-text-primary">
+              {node.name}
+            </text>
+          </g>
+        ))}
+      </svg>
+      <ul className="landing-note absolute bottom-4 left-4 flex gap-5 rounded-lg border bg-background-full px-4 py-3">
+        <li className="flex items-center gap-2.5">
+          <span aria-hidden className="size-4 bg-accent-500" />
+          {formatMessage({ id: "page.home.map.gateway", defaultMessage: "Gateway" })}
+        </li>
+        <li className="flex items-center gap-2.5">
+          <span aria-hidden className="size-3 bg-text-primary" />
+          {formatMessage({ id: "page.home.map.node", defaultMessage: "Node" })}
+        </li>
+      </ul>
+    </div>
   );
 }

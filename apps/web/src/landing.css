@@ -27,6 +27,17 @@
   background: var(--color-background-full);
 }
 
+/* Anchors stop below the header, which stays on screen. */
+:root:has(.landing) {
+  scroll-padding-top: 60px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(.landing) {
+    scroll-behavior: smooth;
+  }
+}
+
 /* Outside the layers, over the size the shared theme button gives its icon. */
 .landing-control svg {
   width: 22px;
@@ -45,13 +56,20 @@
     padding-bottom: clamp(48px, 4vw, 72px);
   }
 
+  /* The same in both themes: ink on coral, with white plates. */
   .landing-coral {
+    --color-background-secondary-default: #fff;
     --color-text-primary: #1b1c1f;
+    --color-text-secondary: rgb(27 28 31 / 72%);
+    --color-separator-border: transparent;
     --color-border-focus-ring: #1b1c1f;
 
-    padding-block: clamp(44px, 3.5vw, 56px);
     background: var(--oa-primary);
     color: var(--color-text-primary);
+  }
+
+  .landing-contact {
+    padding-block: clamp(44px, 3.5vw, 56px);
   }
 
   .landing-wrap {
@@ -87,7 +105,7 @@
 
   /* Type. Line heights stay above 1: these headings wrap. */
   .landing-h1 {
-    font-size: clamp(47px, 7.8vw, 112px);
+    font-size: clamp(44px, min(6.6vw, 10svh), 112px);
     font-weight: 500;
     line-height: 1.04;
     letter-spacing: -0.045em;
@@ -102,7 +120,7 @@
     text-wrap: balance;
   }
 
-  .landing-coral .landing-h2 {
+  .landing-contact .landing-h2 {
     font-size: clamp(48px, 7.2vw, 104px);
   }
 
@@ -127,14 +145,30 @@
   }
 
   .landing-text {
-    font-size: clamp(18px, 1.5vw, 21px);
+    font-size: clamp(18px, 1.5vw, 26px);
     line-height: 1.45;
+    text-wrap: pretty;
+  }
+
+  .landing-lead {
+    font-size: clamp(20px, 1.8vw, 28px);
+    line-height: 1.4;
     text-wrap: pretty;
   }
 
   .landing-note {
     font-size: 16px;
     line-height: 1.45;
+  }
+
+  .landing-discount {
+    padding: 2px 10px;
+    border-radius: 8px;
+    background: var(--oa-primary);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
   }
 
   .landing-legal {
@@ -184,8 +218,59 @@
     margin-inline: -0.16em;
   }
 
+  /* The header keeps its height in the page, and only the bar inside it shrinks, so the content does not jump. */
+  .landing-header {
+    pointer-events: none;
+  }
+
+  .landing-header-bar {
+    height: 84px;
+    border-bottom: 1px solid transparent;
+    pointer-events: auto;
+    transition:
+      height 250ms ease,
+      background-color 250ms ease,
+      border-color 250ms ease;
+  }
+
+  .landing-header[data-scrolled="true"] .landing-header-bar {
+    height: 60px;
+    border-color: var(--color-separator-border);
+    background: var(--color-background-full);
+  }
+
+  .landing-logo {
+    position: relative;
+    display: block;
+    flex-shrink: 1;
+    width: clamp(120px, 14vw, 184px);
+    min-width: 0;
+    transition: width 250ms ease;
+  }
+
+  .landing-header[data-scrolled="true"] .landing-logo {
+    width: clamp(112px, 11vw, 144px);
+  }
+
+  /* The logo in coral, over the black or white one. */
+  .landing-logo::after {
+    position: absolute;
+    inset: 0;
+    background: var(--oa-primary);
+    mask: url("/brand/mesh-things-b.svg") center / 100% 100% no-repeat;
+    opacity: 0;
+    content: "";
+  }
+
+  .landing-logo::after,
+  .landing-logo img {
+    transition: opacity 500ms ease;
+  }
+
   /* Controls */
   .landing-link {
+    --line-inset: 9px;
+
     padding-block: 12px;
     font-size: 18px;
     font-weight: 500;
@@ -193,14 +278,32 @@
   }
 
   .landing-link-small {
-    padding-block: 12px;
+    --line-inset: 4px;
+
+    padding-block: 6px;
     font-size: 16px;
     line-height: 24px;
   }
 
+  /* A coral line grows under the link from its start. */
+  .landing-link,
+  .landing-link-small {
+    background: linear-gradient(var(--oa-primary), var(--oa-primary)) 0 calc(100% - var(--line-inset)) / 0 2px no-repeat;
+    transition: background-size 250ms ease;
+  }
+
   .landing-inline-link {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 0.15em;
+    transition: text-decoration-color 200ms ease;
+  }
+
+  .landing-footer-heading {
+    margin-bottom: 6px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
   }
 
   .landing-button {
@@ -212,6 +315,37 @@
     font-size: 20px;
     font-weight: 500;
     line-height: 24px;
+    transition:
+      background-color 200ms ease,
+      color 200ms ease,
+      scale 200ms ease;
+  }
+
+  .landing-button:active {
+    scale: 0.97;
+  }
+
+  .landing-button-coral {
+    background: var(--oa-primary);
+    color: #fff;
+  }
+
+  .landing-button-outline {
+    background: transparent;
+    color: var(--color-text-primary);
+    box-shadow: inset 0 0 0 2px currentcolor;
+  }
+
+  .landing-button-small {
+    padding: 8px 18px;
+    font-size: 18px;
+  }
+
+  .landing-button-large {
+    padding: 22px 44px;
+    border-radius: 14px;
+    font-size: clamp(24px, 2vw, 28px);
+    line-height: 32px;
   }
 
   .landing-coral .landing-button {
@@ -226,9 +360,11 @@
     font-size: 18px;
     font-weight: 500;
     cursor: pointer;
+    transition: color 200ms ease;
   }
 
   :is(
+    .landing-logo,
     .landing-link,
     .landing-link-small,
     .landing-inline-link,
@@ -241,20 +377,57 @@
   }
 
   @media (hover: hover) {
-    :is(.landing-link, .landing-link-small, .landing-inline-link, .landing-button, .landing-control):hover {
-      opacity: 0.7;
+    .landing-logo:hover::after {
+      opacity: 1;
+    }
+
+    .landing-logo:hover img {
+      opacity: 0;
+    }
+
+    :is(.landing-link, .landing-link-small):hover {
+      background-size: 100% 2px;
+    }
+
+    .landing-inline-link:hover {
+      text-decoration-color: var(--oa-primary);
+      text-decoration-thickness: 2px;
+    }
+
+    .landing-control:hover,
+    .landing-question:hover svg {
+      color: var(--color-accent-600);
+    }
+
+    .landing-button:hover {
+      background: var(--oa-primary);
+      color: #fff;
+    }
+
+    .landing-button-outline:hover {
+      box-shadow: none;
+    }
+
+    .landing-button-coral:hover {
+      background: var(--color-text-primary);
+      color: var(--color-background-full);
+    }
+
+    .landing-coral .landing-button:hover {
+      background: #fff;
+      color: #1b1c1f;
     }
   }
 
   /* Hero */
   .landing-hero {
-    min-height: clamp(710px, 56vw, 1000px);
+    min-height: 100svh;
   }
 
   /* The space below holds the tallest bars pixels.ts draws, so a longer headline makes the hero grow instead of meeting them. */
   .landing-hero-body {
-    padding-top: clamp(48px, 5vw, 72px);
-    padding-bottom: clamp(190px, 100px + 19vw, max(270px, 21vw));
+    padding-top: clamp(32px, 5svh, 72px);
+    padding-bottom: max(200px, 33svh);
   }
 
   .landing-chart {
@@ -272,24 +445,6 @@
     stroke: var(--color-background-secondary-default);
     stroke-width: 6px;
     stroke-linejoin: round;
-  }
-
-  .landing-packet {
-    display: grid;
-    grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) 7em;
-    align-items: baseline;
-    gap: 16px;
-    padding: clamp(16px, 1.3vw, 20px) clamp(18px, 2.4vw, 36px);
-    font-size: clamp(17px, 1.5vw, 21px);
-    line-height: 1.4;
-  }
-
-  .landing-packet-value {
-    font-family: var(--font-mono);
-    font-size: clamp(30px, 3.6vw, 50px);
-    font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -0.05em;
   }
 
   .landing-shot {
@@ -348,6 +503,24 @@
     display: none;
   }
 
+  /* The answer slides open and shut: a grid row can grow to its content's height in every browser. */
+  @media (prefers-reduced-motion: no-preference) {
+    .landing-faq::details-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition:
+        grid-template-rows 300ms ease,
+        opacity 300ms ease,
+        content-visibility 300ms allow-discrete;
+    }
+
+    .landing-faq[open]::details-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+  }
+
   @media (width <= 600px) {
     .landing-map {
       height: 350px;
@@ -364,16 +537,6 @@
     .landing-map-gateway-east {
       text-anchor: middle;
       transform: translate(-26px, -32px);
-    }
-
-    .landing-packet {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: 6px;
-    }
-
-    .landing-packet-text {
-      grid-row: 2;
-      grid-column: 1 / -1;
     }
 
     .landing-shot {
