@@ -43,13 +43,13 @@ const messages = defineMessages({
   openAnswer: {
     id: "page.home.faq.open.a",
     defaultMessage:
-      "Yes, the code for <platform>the platform</platform> and for <apps>the console</apps> is on GitHub under the AGPL-3.0 licence.",
+      "Yes, the code for <platform>the platform</platform> and for <apps>its front-end application</apps> is on GitHub under the AGPL-3.0 licence.",
   },
-  signInQuestion: { id: "page.home.faq.signIn.q", defaultMessage: "Who can create an account?" },
+  signInQuestion: { id: "page.home.faq.signIn.q", defaultMessage: "Who can sign in?" },
   signInAnswer: {
     id: "page.home.faq.signIn.a",
     defaultMessage:
-      "Anyone can register an account and start on the Free plan. <contact>Contact us</contact> for more information and deployment options.",
+      "Anyone can register an account and start on the Free plan. Contact us for more information and deployment options.",
   },
 });
 

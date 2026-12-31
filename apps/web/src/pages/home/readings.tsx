@@ -28,18 +28,18 @@ export function LandingReadings(): ReactElement {
       id={LANDING_SECTIONS.readings}
       band="inverse"
       parallax
-      heading={<FormattedMessage id="page.home.readings.heading" defaultMessage="Trust your readings." />}
+      heading={<FormattedMessage id="page.home.readings.trust.title" defaultMessage="Trust your readings" />}
       lead={
         <FormattedMessage
-          id="page.home.readings.lead"
-          defaultMessage="Calibrate your sensors remotely, process raw readings with your own functions and get an alarm when something fails. The figures below are sample data."
+          id="page.home.readings.trust.text"
+          defaultMessage="Calibrate your sensors remotely, run real-time data quality checks and trigger alarms."
         />
       }
     >
       <ul className="grid gap-4 lg:grid-cols-[1.5fr_1fr]">
         <Reading
           className="lg:row-span-2"
-          name={formatMessage({ id: "page.home.readings.co2.name", defaultMessage: "CO₂ out of range" })}
+          name={formatMessage({ id: "page.home.readings.co2", defaultMessage: "CO₂" })}
           flag={formatMessage({ id: "page.home.readings.co2.flag", defaultMessage: "Alarm" })}
           value={formatNumber(CO2.at(-1) ?? 0)}
           unit="ppm"
@@ -84,7 +84,7 @@ export function LandingReadings(): ReactElement {
           </p>
         </Reading>
         <Reading
-          name={formatMessage({ id: "page.home.readings.temperature.name", defaultMessage: "Calibrated temperature" })}
+          name={formatMessage({ id: "page.home.readings.temperature", defaultMessage: "Temperature" })}
           value={formatNumber(temperature)}
           unit="°C"
           text={formatMessage(

@@ -61,8 +61,8 @@ export function LandingMeshtastic(): ReactElement {
       }
       lead={
         <FormattedMessage
-          id="page.home.meshtastic.lead"
-          defaultMessage="Meshtastic changes fast, and Mesh Things follows it for you."
+          id="page.home.readings.keepUp.text"
+          defaultMessage="Meshtastic changes fast, and Mesh Things follows it for you. Let us take care of it."
         />
       }
     >
@@ -76,8 +76,8 @@ export function LandingMeshtastic(): ReactElement {
         <thead>
           <tr>
             <td />
-            <th scope="col">{"Meshtastic®"}</th>
-            <th scope="col">{"LoRaWAN®"}</th>
+            <th scope="col">{"Meshtastic"}</th>
+            <th scope="col">{"LoRaWAN"}</th>
           </tr>
         </thead>
         <tbody>

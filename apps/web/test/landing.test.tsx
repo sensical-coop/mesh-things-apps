@@ -76,7 +76,7 @@ it("gives llms.txt the same prices as the plans", async () => {
 
   const llms = readFileSync(new URL("../public/llms.txt", import.meta.url), "utf8");
   const plans = container.querySelector("#plans")?.textContent ?? "";
-  const monthly = [...plans.matchAll(/(€\d+)per month/g)].map(([, price]) => price);
+  const monthly = [...plans.matchAll(/(€\d+)(?:per month| a month)/g)].map(([, price]) => price);
   expect(monthly).toHaveLength(4);
   const yearly = [...plans.matchAll(/(€[\d,]+) per year/g)].map(([, price]) => price);
   expect(yearly).toEqual(["€250", "€1,490"]);

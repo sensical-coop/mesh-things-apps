@@ -23,12 +23,12 @@ export function LandingHero(): ReactElement {
             {formatMessage({
               id: "page.home.hero.subtitle",
               defaultMessage:
-                "Receive, check and share the readings of your Meshtastic® network. Open source, and free for up to 5 devices.",
+                "Mesh Things is an open data solution for your Meshtastic® sensor network. Carefully designed for anyone to use, because details do matter.",
             })}
           </p>
           <div className="flex flex-wrap gap-3">
             <Link to={routes.signup} className="landing-button landing-button-coral">
-              {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
+              {formatMessage({ id: "page.home.hero.getStarted", defaultMessage: "Get started" })}
             </Link>
             <a href={`#${LANDING_SECTIONS.features}`} className="landing-button landing-button-quiet">
               {formatMessage({ id: "page.home.hero.howItWorks", defaultMessage: "See how it works" })}

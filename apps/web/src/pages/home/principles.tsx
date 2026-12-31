@@ -19,11 +19,11 @@ export function LandingPrinciples(): ReactElement {
   return (
     <LandingSection
       split
-      heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules." />}
+      heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules" />}
       lead={
         <FormattedMessage
           id="page.home.principles.lead"
-          defaultMessage="Mesh Things respects your privacy, and its code is open for anyone to use."
+          defaultMessage="Mesh things respects your privacy and it's open for anyone to use."
         />
       }
     >
@@ -51,6 +51,13 @@ export function LandingPrinciples(): ReactElement {
                 values={repositoryLinks}
               />
             ),
+          },
+          {
+            title: formatMessage({ id: "page.home.principles.design.title", defaultMessage: "Carefully designed" }),
+            text: formatMessage({
+              id: "page.home.principles.design.text",
+              defaultMessage: "We've been doing this for quite some time, and we pay great attention to detail.",
+            }),
           },
         ]}
       />
