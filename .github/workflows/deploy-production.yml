@@ -1,0 +1,65 @@
+name: Deploy production
+
+# Every merge into main, a release, builds the web and docs images with production's addresses,
+# scans them and publishes them. The deploy job then waits for a reviewer of the production
+# environment to approve it.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build and publish
+    # The deploy script refuses commits that are not on main, so other branches stop here.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The addresses are written here because reading them from the production environment
+      # would make the build wait for the approval as well.
+      - uses: ./.github/actions/publish-images
+        with:
+          branch: main
+          tag-prefix: production-
+          vite-api-url: https://api.things.sensical.es
+          vite-web-url: https://things.sensical.es
+          token: ${{ github.token }}
+
+  deploy:
+    name: Web and docs to production
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://things.sensical.es/console
+    steps:
+      - name: Deploy
+        # The key can only run the deploy script on the server, which takes the commit to deploy,
+        # checks both apps answer, and goes back to the previous images if they do not.
+        env:
+          SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.PRODUCTION_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.PRODUCTION_HOST }}
+          DEPLOY_USER: ${{ secrets.PRODUCTION_USER }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/production
+          chmod 600 ~/.ssh/production
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/production -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$DEPLOY_USER@$DEPLOY_HOST" "$GITHUB_SHA"
