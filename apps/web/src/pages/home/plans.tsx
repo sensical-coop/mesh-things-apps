@@ -1,5 +1,6 @@
+import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { StructuredData } from "@/components/structured-data";
 import { APP_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
@@ -21,7 +22,7 @@ const messages = defineMessages({
   large: { id: "page.home.plans.large.name", defaultMessage: "Large" },
   largeText: {
     id: "page.home.plans.large.text",
-    defaultMessage: "Same as medium, but up to 10 meshes.",
+    defaultMessage: "Same as Medium, with up to 10 meshes.",
   },
 });
 
@@ -36,9 +37,6 @@ const plans = [
 
 /** In euros per month, without VAT. */
 const connectorsPrice = 49;
-
-/** For the English words a translation keeps. */
-const emphasis = { em: (chunks: ReactNode) => <em lang="en">{chunks}</em> };
 
 export function LandingPlans(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
@@ -57,8 +55,7 @@ export function LandingPlans(): ReactElement {
       lead={
         <FormattedMessage
           id="page.home.plans.lead"
-          defaultMessage="Mesh Things is available as a hosted solution under these plans. We keep our plans at minimum cost to cover for development time and infrastructure. Consider supporting our work with the plans below. Being an open source solution, self-hosted will always be available for free."
-          values={emphasis}
+          defaultMessage="We host Mesh Things for you on these plans, priced to cover its development and infrastructure. It is open source, so hosting it on your own server is always free."
         />
       }
       wideLead
@@ -94,23 +91,16 @@ export function LandingPlans(): ReactElement {
           })),
         }}
       />
-      <ul className="landing-columns gap-4" style={{ "--column": "230px" }}>
+      <ul className="landing-columns gap-4" style={{ "--column": "250px" }}>
         {plans.map(({ name, devices, price, monthsFree, text }) => (
           <li
             key={name.id}
-            className="landing-plate landing-plate-padding row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0"
+            className="landing-plate landing-plate-padding row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0"
           >
             <div>
               <h3 className="landing-h3">{formatMessage(name)}</h3>
-              <p className="landing-figure-large mt-6 lg:mt-10">{formatNumber(devices)}</p>
-              <p className="landing-note mt-3.5 text-text-secondary">
-                {formatMessage({ id: "page.home.plans.activeDevices", defaultMessage: "devices" })}
-              </p>
-              <p className="landing-text mt-6 mb-7">{formatMessage(text)}</p>
-            </div>
-            <div className="border-t pt-5">
-              <p className="flex items-baseline gap-2">
-                <span className="landing-h3">{euros(price)}</span>
+              <p className="mt-6 flex flex-wrap items-baseline gap-x-2.5">
+                <span className="landing-h2">{euros(price)}</span>
                 <span className="landing-note text-text-secondary">
                   {formatMessage({ id: "page.home.plans.perMonth", defaultMessage: "per month" })}
                 </span>
@@ -146,10 +136,40 @@ export function LandingPlans(): ReactElement {
                 </div>
               ) : null}
             </div>
+            <div className="mt-7 border-t pt-5">
+              <p className="landing-label">
+                {formatMessage(
+                  {
+                    id: "page.home.plans.devices",
+                    defaultMessage: "{devices, plural, one {# device} other {# devices}}",
+                  },
+                  { devices },
+                )}
+              </p>
+              <p className="landing-text mt-3">{formatMessage(text)}</p>
+            </div>
+            <Link
+              to={routes.signup}
+              className={cx(
+                "landing-button mt-7 text-center",
+                price > 0 ? "landing-button-outline" : "landing-button-coral",
+              )}
+            >
+              {price > 0
+                ? formatMessage({ id: "page.home.plans.createAccount", defaultMessage: "Create an account" })
+                : formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
+            </Link>
           </li>
         ))}
       </ul>
-      <div className="landing-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
+      <p className="landing-note mt-4 text-text-secondary">
+        {formatMessage({
+          id: "page.home.plans.note",
+          defaultMessage:
+            "Every account starts on the Free plan: request Medium or Large from your profile. Prices do not include VAT.",
+        })}
+      </p>
+      <div className="theme-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
         <div>
           <h3 className="landing-h3">
             {formatMessage({ id: "page.home.plans.connectors.name", defaultMessage: "Need your data somewhere else?" })}
@@ -169,9 +189,6 @@ export function LandingPlans(): ReactElement {
           {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
         </a>
       </div>
-      <p className="landing-note mt-4 text-text-secondary">
-        {formatMessage({ id: "page.home.plans.vat", defaultMessage: "* VAT not included." })}
-      </p>
       <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
         <div className="landing-plate landing-plate-padding min-w-0">
           <h3 className="landing-h3">
@@ -197,11 +214,6 @@ export function LandingPlans(): ReactElement {
             />
           </p>
         </div>
-      </div>
-      <div className="mt-9 text-center lg:mt-14">
-        <Link to={routes.signup} className="landing-button landing-button-large">
-          {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
-        </Link>
       </div>
     </LandingSection>
   );

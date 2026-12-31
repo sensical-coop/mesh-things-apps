@@ -2,6 +2,7 @@ import { RiBattery2Line, RiCloudLine, RiDropLine, RiTempColdLine } from "@remixi
 import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage, useIntl } from "react-intl";
 import { LANDING_SECTIONS } from "@/lib/site";
+import { ConsoleShot } from "./console-shot";
 import { PixelCanvas } from "./pixel-canvas";
 import { drawTemperatures, TEMPERATURES } from "./pixels";
 import { LandingPoints } from "./points";
@@ -75,14 +76,22 @@ export function LandingReadings(): ReactElement {
         />
       }
     >
-      <LandingPoints points={points} />
+      <ConsoleShot />
+      <div className="landing-block">
+        <LandingPoints points={points} />
+      </div>
       <div className="landing-block landing-plate landing-plate-padding">
         <div className="flex flex-wrap justify-between gap-x-6 gap-y-1.5">
           <h3 className="landing-label flex items-center gap-2.5">
             <RiTempColdLine aria-hidden className="size-6 shrink-0" />
             {formatMessage({ id: "page.home.readings.temperature", defaultMessage: "Temperature" })}
           </h3>
-          <span className="landing-note text-text-secondary">{`valencia-12, ${seen}`}</span>
+          <span className="landing-note text-text-secondary">
+            {formatMessage(
+              { id: "page.home.readings.sample", defaultMessage: "Sample data: {device}, {seen}" },
+              { device: "valencia-12", seen },
+            )}
+          </span>
         </div>
         <p className="landing-figure-huge mt-7 sm:mt-11">
           <span>

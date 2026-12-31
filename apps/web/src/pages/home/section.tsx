@@ -24,7 +24,7 @@ export function LandingSection({
   children,
 }: LandingSectionProps): ReactElement {
   return (
-    <section id={id} className={cx(band && "landing-band landing-inverse", className)}>
+    <section id={id} className={cx(band && "landing-band theme-inverse", className)}>
       <div className="landing-wrap landing-section">
         <h2 className="landing-h2 max-w-275">{heading}</h2>
         {lead ? <p className={cx("landing-lead mt-5 lg:mt-6", wideLead ? "max-w-275" : "max-w-200")}>{lead}</p> : null}

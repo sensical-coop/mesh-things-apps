@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { setLocale } from "@mtt/features/locale/locale";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import { loadMessages } from "@/lib/messages";
 import { renderApp } from "./render";
@@ -10,15 +11,39 @@ afterEach(() => {
   act(() => setLocale("en"));
 });
 
-it("links the landing's hero, header and footer to sections that exist", async () => {
+it("links the landing's hero, header, sections and footer to sections that exist", async () => {
   const { container } = renderApp("/");
   await screen.findByRole("heading", { level: 1 });
 
-  const anchors = [...container.querySelectorAll<HTMLAnchorElement>('a[href^="#"], a[href^="/#"]')].map((link) =>
-    link.hash.slice(1),
-  );
+  const anchors = [
+    ...container.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not([href="#main-content"]), a[href^="/#"]'),
+  ].map((link) => link.hash.slice(1));
   expect(anchors).toHaveLength(12);
   expect(anchors.filter((id) => !container.querySelector(`section#${id}`))).toEqual([]);
+  expect(container.querySelector("main#main-content")).not.toBeNull();
+});
+
+it("opens a menu that closes when a link to a section is followed", async () => {
+  const user = userEvent.setup();
+  const { container } = renderApp("/");
+  await user.click(await screen.findByRole("button", { name: "Menu" }));
+
+  const menu = within(await screen.findByRole("dialog", { name: "Menu" }));
+  expect(menu.getByRole("link", { name: "Sign in" }).getAttribute("href")).toBe("/login");
+  const plans = menu.getByRole<HTMLAnchorElement>("link", { name: "Plans" });
+  expect(container.querySelector(`section${plans.hash}`)).not.toBeNull();
+  await user.click(plans);
+
+  await waitFor(() => expect(screen.queryByRole("dialog", { name: "Menu" })).toBeNull());
+  expect(document.activeElement).not.toBe(screen.getByRole("button", { name: "Menu" }));
+});
+
+it("leads from every plan to the sign-up page", async () => {
+  const { container } = renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+
+  const links = [...container.querySelectorAll("#plans li a")].map((link) => link.getAttribute("href"));
+  expect(links).toEqual(["/signup", "/signup", "/signup"]);
 });
 
 it("opens the docs and other sites in a new tab that can't reach this one", async () => {

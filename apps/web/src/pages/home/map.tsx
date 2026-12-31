@@ -6,7 +6,7 @@ import { LAND_PATH } from "./land";
 type Place = { name: string; x: number; y: number; nameSide: "start" | "end" };
 
 const barcelona: Place = { name: "gw-barcelona", x: 914, y: 284, nameSide: "start" };
-const madrid: Place = { name: "madrid-gw", x: 604, y: 354, nameSide: "end" };
+const madrid: Place = { name: "gw-madrid", x: 604, y: 354, nameSide: "end" };
 const nodes: ReadonlyArray<Place> = [
   { name: "valencia-12", x: 774, y: 414, nameSide: "start" },
   { name: "zaragoza-4", x: 754, y: 264, nameSide: "end" },
@@ -45,14 +45,15 @@ export function LandingMap(): ReactElement {
         className="landing-map block w-full"
       >
         <pattern id="landing-land" width="10" height="10" patternUnits="userSpaceOnUse">
-          <rect width="8" height="8" className="fill-(--landing-land)" />
+          <rect width="8" height="8" className="fill-separator-border-strong" />
         </pattern>
         <path d={LAND_PATH} fill="url(#landing-land)" />
         <path d={LINKS_PATH} strokeWidth="2" className="fill-none stroke-accent-500" />
         {[barcelona, madrid].map((gateway) => (
           <g key={gateway.name}>
             <rect {...square(gateway, 36)} className="fill-background-full" />
-            <rect {...square(gateway, 28)} className="fill-accent-500" />
+            {/* oxlint-disable-next-line shadcn/no-raw-colors, better-tailwindcss/no-restricted-classes -- the fixed gateway cyan of DeviceDot. */}
+            <rect {...square(gateway, 26)} strokeWidth="2" className="fill-cyan-200 stroke-text-primary" />
             <text
               {...namePosition(gateway, 26)}
               className={cx("landing-map-name fill-text-primary", gateway === barcelona && "landing-map-gateway-east")}
@@ -64,7 +65,7 @@ export function LandingMap(): ReactElement {
         {nodes.map((node) => (
           <g key={node.name}>
             <rect {...square(node, 22)} className="fill-background-full" />
-            <rect {...square(node, 14)} className="fill-text-primary" />
+            <rect {...square(node, 14)} className="fill-accent-500" />
             <text {...namePosition(node, 19)} className="landing-map-name landing-map-node fill-text-primary">
               {node.name}
             </text>
@@ -73,11 +74,12 @@ export function LandingMap(): ReactElement {
       </svg>
       <ul className="landing-note absolute bottom-4 left-4 flex gap-5 rounded-lg border bg-background-full px-4 py-3">
         <li className="flex items-center gap-2.5">
-          <span aria-hidden className="size-4 bg-accent-500" />
+          {/* oxlint-disable-next-line shadcn/no-raw-colors, better-tailwindcss/no-restricted-classes -- the fixed gateway cyan of DeviceDot. */}
+          <span aria-hidden className="size-4 border border-text-primary bg-cyan-200" />
           {formatMessage({ id: "page.home.map.gateway", defaultMessage: "Gateway" })}
         </li>
         <li className="flex items-center gap-2.5">
-          <span aria-hidden className="size-3 bg-text-primary" />
+          <span aria-hidden className="size-3 bg-accent-500" />
           {formatMessage({ id: "page.home.map.node", defaultMessage: "Node" })}
         </li>
       </ul>

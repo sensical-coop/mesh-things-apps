@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
+import { SkipLink } from "@/components/skip-link";
 import { usePageMeta } from "@/lib/use-page-meta";
 import { useSectionHash } from "@/lib/use-section-hash";
 import { routes } from "@/router";
@@ -31,8 +32,9 @@ export function LandingPage(): ReactElement {
   });
   return (
     <div className="landing min-h-svh overflow-x-clip">
+      <SkipLink />
       <LandingHeader />
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-hidden">
         <LandingHero />
         <LandingReadings />
         <LandingFeatures />

@@ -4,6 +4,8 @@ import type { ReactElement } from "react";
 import type { Surface } from "./pixels";
 
 const FRAME_MS = 66;
+/** Motion that starts by itself and lasts longer needs a way to pause it (WCAG 2.2.2). */
+const ANIMATION_MS = 5000;
 
 export type PixelCanvasProps = {
   /** Paints one frame. Declare it outside the component: a new function restarts the canvas. */
@@ -14,7 +16,10 @@ export type PixelCanvasProps = {
   className?: string;
 };
 
-/** A canvas in the brand's coral that follows its box. It holds still under reduced motion and rests off screen. */
+/**
+ * A canvas in the brand's coral that follows its box. An animated one moves for a few seconds and stays on its
+ * last frame; it holds still under reduced motion.
+ */
 export function PixelCanvas({ draw, animated = false, label, className }: PixelCanvasProps): ReactElement {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -26,6 +31,7 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
     }
     const still = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
+    let startedAt = 0;
     let paintedAt = 0;
 
     const paint = () => {
@@ -42,6 +48,9 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
       draw({ context, width, height }, paintedAt / 1000);
     };
     const tick = (now: number) => {
+      if (now - startedAt >= ANIMATION_MS) {
+        return;
+      }
       frame = requestAnimationFrame(tick);
       if (now - paintedAt >= FRAME_MS && canvas.getBoundingClientRect().bottom > 0) {
         paintedAt = now;
@@ -51,6 +60,7 @@ export function PixelCanvas({ draw, animated = false, label, className }: PixelC
     const start = () => {
       cancelAnimationFrame(frame);
       if (animated && !still.matches) {
+        startedAt = performance.now();
         frame = requestAnimationFrame(tick);
       }
     };

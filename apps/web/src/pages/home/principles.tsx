@@ -23,12 +23,12 @@ export function LandingPrinciples(): ReactElement {
       lead={
         <FormattedMessage
           id="page.home.principles.lead"
-          defaultMessage="Mesh things respects your privacy and it's open for anyone to use."
+          defaultMessage="Mesh Things respects your privacy, and its code is open for anyone to use."
         />
       }
       wideLead
     >
-      <div className="grid gap-4">
+      <div className="landing-columns gap-4" style={{ "--column": "440px" }}>
         <div className={plateClass}>
           <h3 className="landing-h3">
             <FormattedMessage id="page.home.principles.privacy.title" defaultMessage="Your data is always yours" />
@@ -50,17 +50,6 @@ export function LandingPrinciples(): ReactElement {
               id="page.home.principles.code.text"
               defaultMessage="Check <platform>the platform</platform> and <apps>the console</apps> source code on GitHub."
               values={repositoryLinks}
-            />
-          </p>
-        </div>
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.design.title" defaultMessage="Carefully designed" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.design.text"
-              defaultMessage="We've been doing this for quite some time, and we pay great attention to detail."
             />
           </p>
         </div>

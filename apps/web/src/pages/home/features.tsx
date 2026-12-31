@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import { defineMessages, FormattedMessage } from "react-intl";
 import { LANDING_SECTIONS } from "@/lib/site";
-import { ConsoleShot } from "./console-shot";
 import { LandingMap } from "./map";
 import { LandingPoints } from "./points";
 import { LandingSection } from "./section";
@@ -15,7 +14,7 @@ const messages = defineMessages({
   processTitle: { id: "page.home.features.process.title", defaultMessage: "Process your data" },
   processText: {
     id: "page.home.features.process.text",
-    defaultMessage: "Process and correct raw readings with custom defined functions and algorithms.",
+    defaultMessage: "Process and correct raw readings with functions and algorithms you define.",
   },
   sinksTitle: { id: "page.home.features.sinks.title", defaultMessage: "Publish to your sinks" },
   sinksText: {
@@ -52,9 +51,6 @@ export function LandingFeatures(): ReactElement {
       <LandingMap />
       <div className="landing-block">
         <LandingPoints points={flow} wide />
-      </div>
-      <div className="landing-block">
-        <ConsoleShot />
       </div>
     </LandingSection>
   );

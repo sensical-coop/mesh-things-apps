@@ -60,7 +60,7 @@ export function LandingFooter(): ReactElement {
               {formatMessage({ id: "page.home.header.signIn", defaultMessage: "Sign in" })}
             </Link>
             <Link to={routes.signup} className={linkClass}>
-              {formatMessage({ id: "page.home.header.signUp", defaultMessage: "Sign up" })}
+              {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
             </Link>
           </div>
           <div className={columnClass}>

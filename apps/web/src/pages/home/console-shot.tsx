@@ -2,15 +2,20 @@ import { useTheme } from "@mtt/ui/hooks/use-theme";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
-/** The console's device list with sample data, in the page's theme and at the screen's size. */
+/** The console's device list with sample data, in the page's language and theme and at the screen's size. */
 export function ConsoleShot(): ReactElement {
-  const { formatMessage } = useIntl();
+  const { formatMessage, locale } = useIntl();
   const theme = useTheme();
   return (
     <picture>
-      <source media="(width <= 600px)" srcSet={`/landing/console-390-${theme}.webp`} width={780} height={1000} />
+      <source
+        media="(width <= 600px)"
+        srcSet={`/landing/console-390-${locale}-${theme}.webp`}
+        width={780}
+        height={1000}
+      />
       <img
-        src={`/landing/console-1280-${theme}.webp`}
+        src={`/landing/console-1280-${locale}-${theme}.webp`}
         width={2560}
         height={1040}
         loading="lazy"

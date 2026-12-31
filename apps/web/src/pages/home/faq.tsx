@@ -43,9 +43,9 @@ const messages = defineMessages({
   openAnswer: {
     id: "page.home.faq.open.a",
     defaultMessage:
-      "Yes, the code for <platform>the platform</platform> and for <apps>its front-end application</apps> is on GitHub under the AGPL-3.0 licence.",
+      "Yes, the code for <platform>the platform</platform> and for <apps>the console</apps> is on GitHub under the AGPL-3.0 licence.",
   },
-  signInQuestion: { id: "page.home.faq.signIn.q", defaultMessage: "Who can sign in?" },
+  signInQuestion: { id: "page.home.faq.signIn.q", defaultMessage: "Who can create an account?" },
   signInAnswer: {
     id: "page.home.faq.signIn.a",
     defaultMessage:

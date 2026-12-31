@@ -27,8 +27,8 @@ export function LandingHero(): ReactElement {
             })}
           </p>
           <div className="flex flex-wrap gap-3">
-            <Link to={routes.signup} className="landing-button">
-              {formatMessage({ id: "page.home.hero.getStarted", defaultMessage: "Get started" })}
+            <Link to={routes.signup} className="landing-button landing-button-coral">
+              {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
             </Link>
             <a href={`#${LANDING_SECTIONS.readings}`} className="landing-button landing-button-outline">
               {formatMessage({ id: "page.home.hero.howItWorks", defaultMessage: "See how it works" })}
