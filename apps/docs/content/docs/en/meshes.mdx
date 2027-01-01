@@ -1,74 +1,75 @@
 ---
 title: Meshes
-description: Registration of a network, the origin of its traffic, and read access.
+description: Registering a Meshtastic network, sharing it, and deleting it.
 ---
 
-A mesh is registered with `POST /meshes`, providing a channel identifier, a PSK, and an optional label. The key is distributed to the decoders, so packets are decrypted without querying the API for each one.
+A mesh is one Meshtastic network: a radio channel, its key, and the devices that use them. When you register it, Mesh Things can decode the packets that its gateways publish and store their readings.
 
-The origin of the traffic determines which terms apply and what happens when those terms expire.
+Only you and the administrators can see the channel key. The people who can read a public mesh never see it.
 
-```mermaid
-flowchart TD
-  create["Mesh registration"] --> origin{"Traffic origin"}
-  origin -->|Instance broker| own["Default broker"]
-  origin -->|Remote broker| source["Operator source"]
-  own --> meshTerms["Mesh terms accepted by the owner"]
-  source --> sourceTerms["Source terms already accepted"]
-  meshTerms --> lapsedMesh["On expiry, gateways are deregistered"]
-  sourceTerms --> lapsedSource["On expiry, the bridge is removed"]
-```
+## Plans
 
-<Callout type="warn" title="Public access is read-only">
-  `is_public` allows other owners and unauthenticated API clients to read devices and history. It does not allow them to
-  modify the mesh, view the PSK, or view rejected nodes.
-</Callout>
+Every plan includes meshes: 1 on Free, 3 on Medium, and 10 on Large. Assigning a mesh to a [source](/sources) needs the operator role. See [Accounts](/accounts#plans).
 
-The console lists the owner's meshes at `/console/meshes`. The detail page of a mesh shows its gateways and nodes together.
+## Configuration
 
-## Access control
+Select **Create mesh** in **Meshes**, and fill in:
 
-| Action                                    | Permitted for                                                                                                            |
-| ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| Read devices and readings                 | The owner, a superuser, and any client when `is_public` is set. Unauthenticated API clients can read public meshes only. |
-| View the PSK                              | The owner and a superuser. Staff and public readers cannot view it.                                                      |
-| View rejected nodes                       | The owner and a superuser.                                                                                               |
-| Edit or delete the mesh, register devices | The owner and a superuser.                                                                                               |
+| Field                      | Use                                                                                                                                          |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Label                      | The name you see in the console.                                                                                                             |
+| Channel ID                 | The name of the channel, exactly as in the Meshtastic app. If the channel has no name, use the name of its modem preset, such as `LongFast`. |
+| Channel key (PSK)          | The key of the channel, in base64.                                                                                                           |
+| Meshtastic protocol        | The version your devices run, 2.7 or 2.8.                                                                                                    |
+| Source                     | Where the packets arrive. Use the default broker unless you are an operator with a [source](/sources) of your own.                           |
+| Add gateways automatically | Registers every gateway whose packets can be decrypted with this channel and key. If you leave it off, you register each gateway yourself.   |
+| Make this mesh public      | Lets anyone see its devices and readings.                                                                                                    |
 
-## Traffic origin
+You can change these fields later from **Edit mesh**, in the menu of the mesh. See [Connect a gateway](/guides/connect-a-gateway) for the whole process, including the settings of the node.
 
-`source` is null when packets arrive on the instance's own broker. An operator can assign the mesh to one of their [sources](/sources) instead. Removing a mesh from a source, or deleting the mesh, schedules the deletion of its stored readings, alarms and traffic statistics after a grace period.
+### Gateways
 
-On the default broker, the mesh terms apply, and the owner acts as data controller for that traffic. On a source, the source terms apply and the mesh form does not request acceptance again. When the terms expire:
+A mesh receives readings once it has a gateway. The gateway is the device that publishes the packets to the broker, and the other devices are registered as their packets arrive.
 
-- On the default broker, the mesh is paused and its gateways are deregistered until the owner renews the terms.
-- On a source, the bridge for that source is removed until the operator renews the terms.
+Automatic registration adds up to about 50 gateways per minute on the whole instance, so a large network can take a few minutes to appear. Use a private channel with a key of your own: if two meshes have the same channel and key, their gateways are not added automatically, and you have to register them by hand.
 
-The status column in the console lists the most urgent states first: scheduled for deletion, source paused, source disconnected, terms changed, renewal due, terms not yet accepted, source status unknown, and active. On instances that do not require acceptance of terms, meshes are shown as active unless the bridge itself is unhealthy.
+### Protocol version
 
-## Gateway discovery
+Packets are decoded with the version you choose. Readings keep the same names and units in every version.
 
-`discover_gateways` allows the platform to register gateways whose packets decrypt with the channel and PSK of this mesh, without the owner adding each gateway manually. Discovery is rate-limited to approximately 50 gateways per minute, so that a busy broker cannot overload the registry. Nodes behind a discovered gateway are registered as their packets are decoded.
+The mesh page tells you when the version is no longer recommended, and when some devices run a version that is decoded differently. Some readings of those devices are lost or wrong until you update their firmware, or change the version of the mesh. A change applies to the packets received from then on. Readings that are already stored stay as they are.
 
-A device registered in this way has `discovered_at` set, and it can be rejected like any other device. When the owner's [plan](/accounts#plans) has no room for another active device, it is registered as rejected.
+### Public meshes
 
-## Protocol
+Anyone can see the devices and the readings of a public mesh. Nobody else can change it, see its key, or see its blocked devices.
 
-`protocol` is the Meshtastic version the mesh's devices run, `2.7` or `2.8`. Packets are decoded with that version, and readings keep the same units and channel names whatever the version. A new mesh is declared on the default version, `2.8`. `GET /protocols` lists every version with its status: current, supported, deprecated or sunset.
+| Action                                 | Who                                                     |
+| -------------------------------------- | ------------------------------------------------------- |
+| See the devices and readings           | You and the administrators, or everyone if it is public |
+| See the channel key                    | You and the administrators                              |
+| See the blocked devices                | You and the administrators                              |
+| Change the mesh, or register a gateway | You and the administrators                              |
 
-The mesh page shows the version next to the mesh name. It tells you when the version is deprecated or past its sunset, and when some devices on the mesh send packets or run firmware that its version decodes differently. Those devices have `protocol_mismatch` set, and some of their readings are lost or misread until you update their firmware or change the mesh's protocol. A device on another version is not flagged when all of its readings decode the same way. A version past its sunset can no longer be chosen, but a mesh already on it keeps decoding.
+### Terms
 
-Changing the protocol applies to packets received afterwards. Readings already stored stay as they are.
+Some instances ask you to accept terms for the data of each mesh, and to renew them from time to time. You receive a reminder, and the button to renew them is on the mesh page.
 
-## Device counts
+If the terms of a mesh expire, the mesh is paused and its gateways are deregistered until you renew them. Meshes on a source follow the terms of the source instead.
 
-Every mesh returned by the API includes `device_count`, the devices registered on it, so a client does not have to load the device list to count them. Rejected registrations count only for the mesh's owner and superusers. The owner and superusers also get `archived_device_count`, the devices with archiving enabled.
+### Delete a mesh
 
-## Public meshes
+Use **Delete mesh** in the menu of the mesh. Its readings, alarms and statistics are not removed at once: they are scheduled for deletion after a grace period, which the console shows. The same happens when you remove a mesh from its source, and assigning it to the same source again before the date cancels the deletion.
 
-`is_public` should be enabled when viewers need read access to the fleet and its history. Public readers cannot modify the mesh, view the PSK, or view rejected devices.
+## In the console
 
-## Deleting a mesh
+**Meshes** lists your meshes and their status. Problems come first, such as a mesh that is about to be deleted, or terms that need renewal.
 
-Deleting a mesh does not remove its readings in the same request. A data deletion job is scheduled with the reason `mesh_deleted` and runs after `delete_after`. A job is also scheduled when a mesh is removed from its source (`source_detached`) or when the source terms expire (`terms_lapsed`). Renewing the terms, or assigning the mesh to the same source again, can cancel a pending job.
+![The list of meshes](../assets/screens/en/meshes.webp)
 
-When the data has to go sooner, for example because the owner asks for it, a superuser can run a pending deletion with `POST /data-deletions/{id}/run`. The readings are deleted within about a minute. A move to a [plan](/accounts#readings-a-plan-keeps) that keeps readings for less time schedules a deletion too (`plan_retention`).
+Select a mesh to see its devices on a map and in a list. The **Traffic** and **Topology** tabs are described in [Mesh network](/network).
+
+![The page of a mesh, with its map and its devices](../assets/screens/en/mesh.webp)
+
+## For developers
+
+See [Meshes in the developer documentation](/developers/meshes) for creating and updating meshes through the API.

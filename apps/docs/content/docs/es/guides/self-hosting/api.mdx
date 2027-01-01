@@ -1,0 +1,191 @@
+---
+title: API
+description: Ajustes, primer arranque y primera cuenta de la API. Para los dos niveles.
+---
+
+En esta página se instala la API y todo lo que necesita en `api.yourdomain.com`, un servidor [preparado](/guides/self-hosting/server) como en el primer paso.
+
+## Apuntar el dominio al servidor
+
+Añade un registro `A` para `api.yourdomain.com` con la dirección del servidor, y espera a que responda:
+
+```bash
+dig +short api.yourdomain.com
+```
+
+Hazlo antes de arrancar la API. Al arrancar pide su certificado, y Let's Encrypt limita cuántas veces puedes intentarlo cada semana.
+
+## Obtener el código
+
+```bash
+git clone --branch main https://github.com/sensical-coop/mesh-things.git
+cd mesh-things
+cp env.example .env && chmod 600 .env
+```
+
+## Ajustes
+
+Abre `.env` y **elimina la línea `COMPOSE_FILE`**. Es para desarrollo, y dejaría las bases de datos abiertas a internet.
+
+Después cambia estos valores. El propio fichero explica los demás.
+
+### Nivel y dirección
+
+```bash
+COMPOSE_PROFILES=lite        # or full
+CADDY_SITE_ADDRESS=api.yourdomain.com
+GATEWAY__PUBLIC_URL=https://api.yourdomain.com
+REGISTRY__PUBLIC_BASE_URL=https://api.yourdomain.com
+REGISTRY__PUBLIC_FRONTEND_URL=https://app.yourdomain.com
+REGISTRY__COOKIE_DOMAIN=.yourdomain.com
+
+REGISTRY__ALLOWED_HOSTS=localhost,127.0.0.1,api.yourdomain.com
+READINGS__ALLOWED_HOSTS=localhost,127.0.0.1,api.yourdomain.com
+REGISTRY__CORS_ORIGINS=https://app.yourdomain.com
+READINGS__CORS_ORIGINS=https://app.yourdomain.com
+REGISTRY__BEHIND_TLS=true
+READINGS__BEHIND_TLS=true
+```
+
+`CADDY_SITE_ADDRESS` va sin `https://`, y los `CORS_ORIGINS` con él y sin barra al final. Conserva `localhost` en los hosts permitidos, porque los contenedores lo usan para comprobar su propio estado.
+
+### Claves
+
+Genera una clave y usa **la misma** en los dos valores. Con dos claves distintas, la consola no puede leer tus datos:
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+```bash
+REGISTRY__SECRET_KEY=the-key
+READINGS__SECRET_KEY=the-key
+```
+
+Elige dos contraseñas para la base de datos. Cada una aparece en dos sitios, y tienen que coincidir:
+
+```bash
+POSTGRES_PASSWORD=first-password
+REGISTRY__DB_DSN=postgresql://meshtastic:first-password@postgres:5432/meshtastic_keys
+
+READINGS__DB_PASSWORD=second-password
+READINGS__DB_DSN=postgresql://readings_ro:second-password@postgres:5432/meshtastic_keys
+```
+
+### Broker
+
+```bash
+MQTT_BRIDGE__BROKER=mqtt.yourdomain.com
+MQTT_BRIDGE__PORT=8883
+MQTT_BRIDGE__SSL=true
+MQTT_BRIDGE__USER=mesh-things
+MQTT_BRIDGE__PASS=the-password-of-the-api
+MQTT_BRIDGE__TOPIC=msh/#
+
+REGISTRY__GATEWAY_BROKER_USERNAME=gateways
+REGISTRY__GATEWAY_BROKER_PASSWORD=the-password-of-the-gateways
+```
+
+Los dos últimos son el usuario y la contraseña que reciben los propietarios de una malla [para conectar sus pasarelas](/guides/connect-a-gateway). Déjalos vacíos si tu broker no es para pasarelas.
+
+### Correo
+
+```bash
+REGISTRY__EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+REGISTRY__EMAIL_HOST=smtp.yourprovider.com
+REGISTRY__EMAIL_PORT=587
+REGISTRY__EMAIL_HOST_USER=your-user
+REGISTRY__EMAIL_HOST_PASSWORD=your-password
+REGISTRY__EMAIL_USE_TLS=true
+REGISTRY__DEFAULT_FROM_EMAIL=noreply@yourdomain.com
+```
+
+### Cuentas
+
+En una instancia para ti o para tu organización, desactiva las condiciones. Los planes están desactivados salvo que los actives:
+
+```bash
+REGISTRY__TERMS_ENFORCED=false
+REGISTRY__PLAN_LIMITS_ENABLED=
+```
+
+Con `REGISTRY__PLAN_LIMITS_ENABLED=true`, cada cuenta queda limitada por su [plan](/accounts#planes), y tú apruebas las solicitudes en la consola.
+
+## Primer arranque
+
+Arranca primero las bases de datos y crea el almacenamiento de las lecturas:
+
+```bash
+docker compose up -d kafka postgres redis influxdb
+
+docker compose exec influxdb influx setup \
+  --org yourorg --bucket telemetry \
+  --username admin --password "a-long-password" \
+  --retention 0 --force
+
+docker compose exec influxdb influx auth list
+```
+
+Copia el token del último comando en `.env`, con la misma organización:
+
+```bash
+INFLUX__TOKEN=the-token
+INFLUX__ORG=yourorg
+INFLUX__BUCKET=telemetry
+```
+
+Construye y arranca todo. La primera vez tarda varios minutos:
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps -a
+```
+
+Todos los servicios deben estar en marcha, salvo `influx_init` y `kafka-topics-init`, que terminan con `Exited (0)`.
+
+## Primera cuenta
+
+Crea el administrador. El comando pide una contraseña, y muestra una clave de API una sola vez:
+
+```bash
+docker compose exec registry_api python manage.py createsuperuser \
+  --email you@yourdomain.com --name "Your Name"
+```
+
+Guarda la clave en un lugar seguro. En el nivel full, añádela a `.env` para las comprobaciones diarias de calidad, y arráncalas:
+
+```bash
+QUALITY_WORKER__REGISTRY_API_KEY=the-key
+```
+
+```bash
+docker compose up -d quality_worker quality_worker_beat
+```
+
+## Comprobarlo
+
+Desde tu ordenador:
+
+```bash
+curl https://api.yourdomain.com/health
+```
+
+En el servidor, comprueba que solo son públicos los puertos 80 y 443. Todas las demás líneas tienen que empezar por `127.0.0.1`:
+
+```bash
+docker ps --format '{{.Names}}\t{{.Ports}}'
+```
+
+No se guarda ninguna lectura hasta que una malla tiene una pasarela. [Instala la consola](/guides/self-hosting/console) para crear la primera.
+
+## Si algo falla
+
+| Síntoma                                         | Qué comprobar                                                                                        |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| El navegador no confía en el certificado        | El registro `A`, el puerto 80 y `docker compose logs caddy`.                                         |
+| `registry_api` no está _healthy_                | `localhost` en `REGISTRY__ALLOWED_HOSTS`.                                                            |
+| `password authentication failed`                | La contraseña del `DSN`. Cambiar `POSTGRES_PASSWORD` después del primer arranque no tiene efecto.    |
+| La consola inicia sesión, pero no muestra datos | `REGISTRY__SECRET_KEY` y `READINGS__SECRET_KEY` no son iguales.                                      |
+| La consola no puede iniciar sesión              | `REGISTRY__COOKIE_DOMAIN` y los `CORS_ORIGINS`.                                                      |
+| No se guarda nada                               | La malla necesita una pasarela permitida. Después, consulta `docker compose logs mqtt_kafka_bridge`. |

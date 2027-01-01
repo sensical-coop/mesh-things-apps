@@ -1,0 +1,89 @@
+---
+title: Lecturas
+description: Últimos valores, series temporales y exportaciones CSV con la API.
+---
+
+Consulta [Lecturas](/readings) para ver las gráficas y las descargas de la consola.
+
+## Peticiones REST
+
+Obtén el último valor de cada canal de un dispositivo:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/latest" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Obtén un canal durante la última semana, con la media de cada hora:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID?channel=environment_metrics.temperature&start=-7d&window=1h&agg=mean" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Pide una exportación CSV de una malla, y después consulta su estado hasta que sea `ready`:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"format": "csv", "start": "2026-10-01", "stop": "2026-10-07"}'
+
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports/$EXPORT_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Datos                                | Petición                               |
+| ------------------------------------ | -------------------------------------- |
+| Series de un dispositivo             | `GET /readings/devices/{uuid}`         |
+| Último valor de cada canal           | `GET /readings/devices/{uuid}/latest`  |
+| Calidad                              | `GET /readings/devices/{uuid}/quality` |
+| Paquetes enviados por un dispositivo | `GET /readings/devices/{uuid}/traffic` |
+| Exportaciones de una malla           | `GET /readings/meshes/{id}/exports`    |
+| Todas tus exportaciones              | `GET /readings/exports`                |
+
+Las cuatro primeras funcionan también con la malla y el número de nodo, como en `GET /readings/meshes/{id}/nodes/{node}/latest`. Así puedes leer también nodos que no están registrados.
+
+## Paquete de Python
+
+```python
+temperature = api.readings.devices_get(
+    device_uuid, channel="environment_metrics.temperature", start="-7d", window="1h", agg="mean"
+)
+
+export = api.readings.meshes_exports_create(
+    mesh_id, body={"format": "csv", "start": "2026-10-01", "stop": "2026-10-07"}
+)
+export = api.wait_for_export(mesh_id, export["id"], timeout=600)
+api.download(export["url"], "readings.zip")
+```
+
+Con el extra `pandas`, `mesh_things.pandas.to_dataframe` convierte cualquiera de estas respuestas en un DataFrame, y `read_export` hace lo mismo con un fichero descargado.
+
+Ejemplos: [`get_latest_readings.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_latest_readings.py), [`readings.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/readings.py) y [`export_download.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/export_download.py).
+
+## Parámetros de una serie
+
+| Parámetro       | Uso                                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `channel`       | Un canal, como `environment_metrics.temperature`.                                                         |
+| `payload_kind`  | Todos los canales de un tipo, como `telemetry:environment_metrics`. Hace falta si no se indica `channel`. |
+| `start`, `stop` | El intervalo. Por defecto, la última hora.                                                                |
+| `window`        | El tamaño de cada grupo, como `6h`. Sin él, recibes todas las lecturas.                                   |
+| `agg`           | `mean`, `max`, `min`, `last`, `first`, `sum` o `count`, para cada grupo. Por defecto, `mean`.             |
+
+Los valores de texto se omiten cuando usas `window`. `latest` busca en los últimos 30 días, salvo que envíes otro `lookback`.
+
+`GET /measurements` muestra todos los canales que existen, con su unidad. Fíltralos con `kind` (`telemetry`, `device` o `computed`), `payload_kind` o `field_name`. Los canales que calculan las plantillas están en `computed:derived`, y las cifras de calidad en `computed:quality`.
+
+## Exportaciones
+
+Una exportación CSV es un ZIP con un fichero por medición y día, y un `channels.csv` con las unidades. Usa `node_ids` para incluir solo algunos dispositivos.
+
+| Estado              | Significado                                                                            |
+| ------------------- | -------------------------------------------------------------------------------------- |
+| `queued`, `running` | En preparación, con el número de días completados.                                     |
+| `ready`             | Descárgala de `url` hasta `expires_at`, 24 horas después. El enlace no necesita clave. |
+| `failed`            | Con el motivo en la respuesta.                                                         |
+| `expired`           | El fichero se ha eliminado. Pídela de nuevo.                                           |
+
+Solo el propietario de la malla y los administradores pueden exportarla. `start` y `stop` están incluidos, con un máximo de 366 días. Puedes tener una exportación en preparación, y pedir otra distinta devuelve 429.

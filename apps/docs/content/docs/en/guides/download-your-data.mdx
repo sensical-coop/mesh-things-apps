@@ -1,0 +1,67 @@
+---
+title: Download your data
+description: Choosing between CSV files, the archive and the API, and the steps for each one.
+---
+
+There are three ways to take your readings out of Mesh Things. They contain the same values, so choose by how you are going to use them.
+
+| Way                     | Use it for                                                         | Who can use it                                   |
+| ----------------------- | ------------------------------------------------------------------ | ------------------------------------------------ |
+| [CSV](#csv-files)       | A spreadsheet, a report, or sharing a few months of data.          | The owner of the mesh                            |
+| [Archive](#the-archive) | Years of readings, or many devices, in data analysis tools.        | Owners with the [operator role](/accounts#roles) |
+| [API](#from-a-script)   | A script that runs again every day, or an application of your own. | Owners, and anyone for a public mesh             |
+
+To receive readings as they arrive, without asking for them, use a [sink](/sinks).
+
+## CSV files
+
+For a single device, open its page and select **Download CSV**. For a whole mesh:
+
+1. Open **Data → CSV downloads**.
+2. Choose the mesh, and then **Every device of the mesh** or only some of them.
+3. Choose the first and the last day, in UTC. One download covers up to 366 days.
+4. Select **Prepare CSV**.
+
+![The CSV downloads page](../../assets/screens/en/csv.webp)
+
+You can close the page. An email tells you when the file is ready, and the link works for 24 hours. Downloads are prepared one at a time.
+
+The ZIP file has one CSV file for each measurement and day, with a column for each quantity, and a `channels.csv` file with the units. To work in a spreadsheet, unzip it and open the files you need. To join all the days, the [Python package](/developers#python-package) does it for you:
+
+```python
+from mesh_things.pandas import read_export
+
+tables = read_export("readings.zip")
+tables["environment_metrics"].describe()
+```
+
+For periods longer than a year, prepare one download for each year.
+
+## The archive
+
+The [archive](/archive) has one Parquet file for each mesh and hour. It only has the readings received after you turned it on for each device, so turn it on as soon as you know you will need it.
+
+Open **Data → Archive**, select the mesh, and then:
+
+- **Export as ZIP** to download a range of days, or
+- **Query** to read the files where they are, without downloading them. Select **Issue credentials** and copy the command for DuckDB.
+
+![The archive of a mesh](../../assets/screens/en/archive.webp)
+
+## From a script
+
+With the Python package, you can read a channel and turn it into a DataFrame:
+
+```python
+from mesh_things.client import MeshThings
+from mesh_things.pandas import to_dataframe
+
+api = MeshThings()  # reads MESH_THINGS_URL and MESH_THINGS_API_KEY
+
+temperature = api.readings.devices_get(
+    device_uuid, channel="environment_metrics.temperature", start="-7d", window="1h", agg="mean"
+)
+frame = to_dataframe(temperature)
+```
+
+See [Readings in the developer documentation](/developers/readings) for the other requests, and [Archive](/developers/archive) for opening the Parquet files from Python.

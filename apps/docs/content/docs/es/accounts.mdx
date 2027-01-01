@@ -1,138 +1,103 @@
 ---
 title: Cuentas
-description: Alta, autenticación, roles, planes, claves de API y condiciones aplicables a una cuenta.
+description: Alta, roles, planes, claves de API y avisos por correo.
 ---
 
-Una cuenta es un **propietario**. La dirección de correo electrónico es el nombre de usuario. `is_active` indica que la dirección de correo se ha verificado.
+Una cuenta te da tus propias mallas, dispositivos, alarmas y plantillas. Inicias sesión con tu dirección de correo, y todo lo que registras pertenece a tu cuenta.
 
-El alta y la autenticación son operaciones independientes. Los scripts se autentican con una clave de API; la consola se autentica con una cookie de sesión. Ninguna de las dos credenciales se guarda en el navegador para reutilizarla manualmente.
-
-```mermaid
-sequenceDiagram
-  participant User as Usuario
-  participant Console as Consola
-  participant API
-  User->>Console: Alta
-  Console->>API: POST /owners
-  API-->>Console: Cookie de sesión
-  API->>User: Correo de verificación
-  User->>Console: Abre el enlace de verificación
-  Console->>API: GET /owners/verify-email
-  User->>Console: Crea una clave de API en Perfil
-  Console->>API: POST /owners/me/api-keys
-  API-->>User: Clave de API, mostrada una vez
-```
-
-<Callout type="warn" title="Una clave de API se muestra una sola vez">
-  La base de datos almacena únicamente un hash SHA-256 de cada clave, por lo que no es posible volver a mostrarla. Si
-  una clave se pierde, es necesario revocarla y crear otra.
-</Callout>
-
-## Alta
-
-`POST /owners` crea la cuenta e inicia la sesión con una cookie. No devuelve una clave de API: la primera clave se crea desde **Perfil** una vez verificada la dirección de correo. El formulario de alta de la consola está disponible en `/signup`.
-
-Cuando la instancia exige la aceptación de condiciones, el alta solicita también la aceptación de las condiciones de uso y de la política de privacidad. Las condiciones de la cuenta no caducan; la aceptación solo se solicita de nuevo cuando cambia el texto. En las instancias que no exigen aceptación, este paso se omite, `GET /terms` devuelve 404 y la consola oculta las casillas correspondientes.
-
-Una cuenta no supera las comprobaciones de acceso habituales hasta que se verifica su dirección de correo. El enlace de verificación llama a `GET /owners/verify-email`. Se puede solicitar un nuevo mensaje de verificación con `POST /owners/me/resend-verification`.
-
-## Autenticación
-
-La consola se autentica con una cookie de sesión, mediante `POST /owners/login` y `POST /owners/logout`. Los propietarios sin verificar pueden iniciar sesión para completar la verificación. Los intentos de inicio de sesión están limitados por dirección IP de cliente y por dirección de correo. Los intentos fallidos caducan.
-
-La API de lecturas acepta la misma cookie de sesión que la API de registro.
-
-Los scripts se autentican con la cabecera `Authorization: Bearer` y una clave de API.
-
-## Claves de API
-
-Un propietario puede tener varias claves de API, de modo que cada script o servicio use la suya. Se gestionan desde **Perfil**, en **Claves de API**, o mediante la API:
-
-- `GET /owners/me/api-keys` lista las claves con su nombre, fecha de creación y fecha de caducidad.
-- `POST /owners/me/api-keys` crea una clave y la devuelve una sola vez. `expires_in` es `24h`, `7d`, `30d` o `never`.
-- `DELETE /owners/me/api-keys/{id}` revoca una clave, que deja de funcionar inmediatamente.
-
-Una cuenta puede tener hasta 20 claves. Las claves caducadas no cuentan. La creación de una más se rechaza con el estado 409.
-
-<Callout type="warn" title="Una clave sin caducidad es arriesgada">
-  Quien la obtenga puede usar la cuenta hasta que se revoque. Conviene elegir una fecha de caducidad siempre que sea
-  posible.
-</Callout>
-
-Una clave caducada se rechaza con el estado 401 y el mensaje `This API key has expired`.
-
-Una clave con caducidad no puede conceder un acceso que dure más que ella. Se rechaza con el estado 403 al crear o revocar claves de API, cambiar la dirección de correo o la contraseña, crear un destino o sus credenciales, o cambiar el rol de otro propietario. Las credenciales del archivo y los enlaces de descarga obtenidos con ella terminan cuando caduca la clave, y las credenciales del archivo se rechazan si le quedan menos de 15 minutos.
-
-## Contraseñas
-
-El restablecimiento de la contraseña utiliza un token enviado en el cuerpo de la petición: `POST /owners/request-password-reset`, seguido de `POST /owners/reset-password`. Un propietario con la sesión iniciada cambia la contraseña con `POST /owners/me/change-password`.
-
-## Roles
-
-| Rol          | Asignación                                      | Permisos adicionales                                        |
-| ------------ | ----------------------------------------------- | ----------------------------------------------------------- |
-| Miembro      | Alta                                            | Mallas, dispositivos y plantillas propios                   |
-| Operador     | Aprobación de una solicitud por un superusuario | Fuentes, destinos y el archivo                              |
-| Staff        | Asignado por la administración de la instancia  | Lectura del catálogo, sin secretos ni permisos de escritura |
-| Superusuario | Asignado por la administración de la instancia  | Acceso a todas las mallas y todas las claves                |
-
-El rol de operador se solicita desde **Perfil** con **Solicitar rol de operador**. Cada propietario puede tener una sola solicitud pendiente. Una solicitud rechazada puede presentarse de nuevo. Cuando se aprueba una solicitud, el `role` del propietario pasa a ser `operator`.
+Necesitas una cuenta para registrar una malla o para usar la consola. Las lecturas de las mallas públicas también se pueden descargar con la API sin tener una.
 
 ## Planes
 
-Cada cuenta tiene un plan, que limita lo que puede contener. Una cuenta a la que no se ha concedido ninguno está en Free. `GET /plans` lista los planes de la instancia, que de partida son los siguientes:
+Tu cuenta tiene un plan, que limita lo que puede contener. Las cuentas nuevas empiezan en Free.
 
-| Plan   | Mallas     | Dispositivos activos | Fuentes    | Destinos   | Lecturas conservadas  |
-| ------ | ---------- | -------------------- | ---------- | ---------- | --------------------- |
-| Free   | 1          | 5                    | 0          | 0          | 180 días              |
-| Medium | 3          | 50                   | 1          | 2          | Según las condiciones |
-| Large  | 10         | 250                  | 1          | 2          | Según las condiciones |
-| Custom | Ilimitadas | Ilimitados           | Ilimitadas | Ilimitados | Según las condiciones |
+| Plan   | Mallas        | Dispositivos activos | Fuentes       | Destinos      | Lecturas conservadas  |
+| ------ | ------------- | -------------------- | ------------- | ------------- | --------------------- |
+| Free   | 1             | 5                    | 0             | 0             | 180 días              |
+| Medium | 3             | 50                   | 1             | 2             | Según las condiciones |
+| Large  | 10            | 250                  | 1             | 2             | Según las condiciones |
+| Custom | Según acuerdo | Según acuerdo        | Según acuerdo | Según acuerdo | Según las condiciones |
 
-Un dispositivo activo es uno permitido que se ha oído, o se ha registrado, en los últimos 30 días, así que un nodo que deja de transmitir libera su plaza sin necesidad de eliminarlo. Un superusuario puede acordar otros límites para una cuenta concreta. Los superusuarios nunca tienen límites.
+Un **dispositivo activo** es un dispositivo permitido que se ha oído, o se ha registrado, en los últimos 30 días. Un nodo que deja de transmitir libera su plaza, y no hace falta que lo elimines.
 
-Las fuentes y los destinos requieren además el rol de operador. El plan no lo concede. En things.sensical.es son un complemento de pago de los planes Medium y Large, que figura junto a [los precios de los planes](https://things.sensical.es/#plans).
+En things.sensical.es, las fuentes y los destinos son un complemento de pago de los planes Medium y Large. También requieren el [rol de operador](#roles). Consulta [los precios de los planes](https://things.sensical.es/#plans).
 
 <Callout type="info" title="Instancias sin límites">
-  Cada instancia decide si aplica los planes. Donde no se aplican, `limits_enabled` es falso en `GET /owners/me/plan`,
-  no se limita nada y la consola no muestra los planes.
+  Cada instancia decide si aplica los planes. Donde no se aplican, no se limita nada y la consola no muestra los planes.
 </Callout>
 
 ### Al alcanzar un límite
 
-Crear una malla, un dispositivo, una fuente o un destino más devuelve 403 con `"code": "plan_limit"`, junto con el límite alcanzado (`limit`), su valor (`max`) y el plan (`plan`). Un nodo nuevo que se oye por radio se registra como rechazado, y puedes permitirlo cuando haya sitio. No se elimina nada de lo que la cuenta ya tiene, y todo sigue funcionando.
+Cuando alcanzas un límite, no puedes crear una malla, un dispositivo, una fuente o un destino más. Los nodos nuevos que oyen tus pasarelas se registran como bloqueados, y puedes permitirlos cuando haya sitio. Todo lo que ya tienes sigue funcionando, y no se elimina nada.
 
-La primera vez que una cuenta alcanza cada límite de su plan, su propietario recibe un correo sobre los planes superiores.
+Recibes un correo la primera vez que alcanzas cada límite.
 
 ### Solicitar un plan
 
-1. Solicita un plan desde **Perfil**, de 1 a 36 meses, e indica para qué lo necesitas. Solo puede haber una solicitud abierta a la vez, y una cuenta puede enviar tres al día.
-2. Un superusuario la aprueba o la rechaza, y recibes la decisión por correo. Puede aprobar un número de meses distinto. Si el plan tiene precio, la facturación se acuerda con la cooperativa.
-3. Inicia el plan desde **Perfil** cuando quieras. Los meses cuentan desde ese momento, y un plan iniciado no se puede pausar.
+1. Abre **Perfil** y solicita un plan, de 1 a 36 meses. Indica para qué lo necesitas.
+2. Un administrador revisa la solicitud, y recibes la decisión por correo. Puede aprobar un número de meses distinto. Si el plan tiene precio, la facturación se acuerda con la cooperativa.
+3. Selecciona **Iniciar plan** cuando quieras empezar. Los meses cuentan desde ese momento, y un plan iniciado no se puede pausar.
 
-El plan no permite por sí solo los nodos que se rechazaron antes de iniciarlo. Permite los que quieras desde la lista de dispositivos.
+Puedes tener una solicitud abierta a la vez, y enviar hasta tres al día. Al iniciar un plan se sustituye el actual, y se pierde el tiempo que le quedara.
 
-Recibes un correo 14 días antes de que termine un plan. Después la cuenta vuelve a Free, salvo que solicites de nuevo el mismo plan y lo inicies. Iniciar un plan sustituye al actual, y el tiempo que le quedara se pierde.
+Un plan nuevo no permite los nodos que se bloquearon antes de iniciarlo. Permite los que quieras desde la lista de dispositivos.
+
+Recibes un correo 14 días antes de que termine un plan. Después, tu cuenta vuelve a Free, salvo que solicites de nuevo el plan y lo inicies.
 
 ### Lecturas que conserva un plan
 
-Las lecturas más antiguas de lo que conserva el plan se eliminan cada día, de las gráficas y del archivo. Cuando una cuenta pasa a un plan que conserva menos, la eliminación de las lecturas que ya no caben se programa tras un periodo de gracia de 30 días, y el propietario recibe la fecha por correo. Si antes de esa fecha se inicia un plan que conserva todas las lecturas, la eliminación se cancela.
+Las lecturas más antiguas de lo que conserva tu plan se eliminan cada día, de las gráficas y del archivo.
 
-### Gestionar los planes
+Si pasas a un plan que conserva menos, las lecturas más antiguas se eliminan al cabo de 30 días, y un correo te indica la fecha. Si antes de esa fecha inicias un plan que conserva todas las lecturas, la eliminación se cancela.
 
-Los superusuarios revisan las solicitudes en **Solicitudes de plan** (`/console/plan-requests`). Con la API también pueden conceder o revocar un plan (`PUT` y `DELETE /owners/{id}/plan`), cambiar los límites de un plan (`PATCH /plans/{code}`) y listar las cuentas que han alcanzado un límite (`GET /plan-limit-hits`).
+## Configuración
 
-## Visibilidad
+### Alta
 
-Un propietario verificado puede leer sus propias mallas y cualquier malla marcada como pública. Un superusuario puede leer todas las mallas. La marca de malla pública nunca concede permisos de escritura.
+Crea tu cuenta con un nombre, una dirección de correo y una contraseña, y abre el enlace del correo de verificación. No puedes registrar mallas ni dispositivos hasta que se verifique tu dirección. Puedes pedir otro correo de verificación desde la consola.
 
-El staff puede leer el catálogo, pero no puede consultar las PSK. Los operadores solo pueden consultar las fuentes y los destinos que han creado; los superusuarios pueden consultar todos.
+Algunas instancias te piden también que aceptes las condiciones de uso y la política de privacidad. Solo se te vuelve a preguntar si cambia el texto.
 
-## Avisos de alarma
+### Claves de API
 
-`alarm_email_cooldown_seconds` en `PUT /owners/me` sustituye el valor por defecto de la instancia para el periodo durante el que se retienen los avisos de un dispositivo antes de enviar un correo de resumen. Las alarmas críticas y las de silencio no se retienen. Un valor nulo aplica el valor por defecto de la instancia. Véase [Calidad y alarmas](/quality).
+Los scripts y los servicios usan una clave de API en lugar de tu contraseña. Crea las claves en **Perfil → Claves de API**, una para cada script o servicio, de modo que puedas revocarla sin afectar a las demás.
 
-Otros dos ajustes se refieren a la infraestructura y no a las alarmas de sensores:
+Elige cuándo caduca la clave: en 24 horas, 7 días, 30 días o nunca. Puedes tener hasta 20 claves.
 
-- `status_alerts_enabled` envía un correo cuando una fuente o un destino creados por el propietario permanecen desconectados o sin uso, o cuando un dispositivo de una de sus mallas usa un protocolo más reciente que el que declara la malla. Cualquier propietario puede activarlo.
-- `source_rate_alerts_enabled` envía un correo cuando una fuente creada por el propietario se mantiene por encima de la tasa de mensajes permitida por la instancia.
+<Callout type="warn" title="Una clave de API se muestra una sola vez">
+  Copia la clave cuando la crees, porque no se puede volver a mostrar. Quien la tenga puede usar tu cuenta, así que
+  elige una fecha de caducidad siempre que sea posible. Si pierdes una clave, revócala y crea otra.
+</Callout>
+
+### Notificaciones
+
+En **Perfil → Notificaciones** puedes elegir:
+
+- cuánto tiempo se retienen los avisos de un mismo dispositivo antes de enviarse juntos. Consulta [Alarmas](/alarms#correos).
+- si recibes un correo cuando una de tus fuentes o destinos sigue desconectado, o cuando un dispositivo usa una versión de Meshtastic más reciente que la de su malla.
+- si recibes un correo cuando una de tus fuentes se mantiene por encima de la tasa de mensajes de la instancia.
+
+## Roles
+
+| Rol           | Cómo se obtiene                        | Qué añade                                                               |
+| ------------- | -------------------------------------- | ----------------------------------------------------------------------- |
+| Miembro       | Al crear la cuenta                     | Tus propias mallas, dispositivos, alarmas y plantillas                  |
+| Operador      | Con una solicitud, desde tu **Perfil** | [Fuentes](/sources), [destinos](/sinks) y el [archivo](/archive)        |
+| Staff         | Lo asigna el administrador             | Lectura del catálogo, sin las claves de los canales y sin hacer cambios |
+| Administrador | Lo asigna el administrador del sitio   | Todas las mallas, sus claves y las solicitudes de las demás cuentas     |
+
+Para ser operador, selecciona **Solicitar rol de operador** en tu **Perfil** e indica para qué lo necesitas. Puedes tener una solicitud abierta a la vez, y enviar otra si se rechaza.
+
+## En la consola
+
+Todo lo relativo a tu cuenta está en **Perfil**, en el menú que lleva tu nombre.
+
+![La página de perfil, con los datos de la cuenta y el plan](../assets/screens/en/profile.webp)
+
+La sección **Plan** muestra tu plan actual, cuánto usas de él y los planes que puedes solicitar.
+
+![La sección del plan, con el uso de cada límite](../assets/screens/en/plan.webp)
+
+## Para desarrolladores
+
+Consulta [Cuentas en la documentación para desarrolladores](/developers/accounts) para iniciar sesión desde un script, gestionar las claves de API y solicitar planes con la API.

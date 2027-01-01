@@ -1,0 +1,94 @@
+---
+title: Introduction
+description: First requests to the API, over HTTP and from Python.
+---
+
+Everything in the console is also available through an HTTP API, which accepts and returns JSON. You can call it with any HTTP client, or use the Python package, which has a method for each operation.
+
+The pages of this section follow the ones of the general documentation: the same elements, with their requests and a Python example. The complete reference, with every field, is at `/docs` on the address of your API, for example `https://api.yourdomain.com/docs`. Its OpenAPI document is at `/schema`.
+
+## Before you start
+
+You need the address of the API and an API key. Create the key in the console, in **Profile → API keys**. Reading a public mesh does not need one.
+
+The examples take both from your environment:
+
+```bash
+export MESH_THINGS_URL=https://api.yourdomain.com
+export MESH_THINGS_API_KEY=your-api-key
+```
+
+## REST requests
+
+Send the key in the `Authorization` header:
+
+```bash
+curl "$MESH_THINGS_URL/meshes?owned=true" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+To create or change something, send the fields as JSON:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"label": "Rooftop mesh"}'
+```
+
+`--json` needs curl 7.82 or newer. With an older one, use `-H "Content-Type: application/json" -d '…'`. In a `PUT`, the fields you leave out keep their value.
+
+## Python package
+
+The `mesh-things` package needs Python 3.10 or newer:
+
+```bash
+pip install mesh-things
+pip install "mesh-things[pandas,archive]"   # DataFrames and the Parquet archive
+```
+
+```python
+from mesh_things.client import MeshThings
+
+api = MeshThings()  # reads MESH_THINGS_URL and MESH_THINGS_API_KEY
+
+for mesh in api.meshes.list(owned=True):
+    print(mesh["id"], mesh["label"])
+```
+
+Methods are grouped like the API. `GET /meshes/{mesh_id}/traceroutes` is `api.meshes.traceroutes_list(mesh_id)`, and `PUT /devices/{device_uuid}` is `api.devices.update(device_uuid, body={…})`. `help()` on any method shows its parameters. `AsyncMeshThings` has the same methods for `asyncio`.
+
+Each page of this section links to a script that you can run as it is. All of them, with their instructions, are in [the examples of the package](https://github.com/sensical-coop/mesh-things/tree/main/server/mesh_things/examples). [`get_started.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_started.py) is a good first one: it prints your account, your meshes, their devices, and their latest readings.
+
+## Conventions
+
+- **Identifiers** are UUIDs. A device also has its Meshtastic node number, which some addresses accept in decimal or as `!7efeee00`.
+- **Times** are in UTC. Ranges accept a duration such as `-24h`, a date such as `2026-09-01`, or a timestamp such as `2026-09-01T13:45:00Z`.
+- **Channels** are named `measurement.field`, such as `environment_metrics.temperature`.
+- **Protocol versions** of Meshtastic do not change the names or the units of the readings.
+
+## Errors
+
+| Status | Meaning                                                                          | Python exception   |
+| ------ | -------------------------------------------------------------------------------- | ------------------ |
+| 400    | A field is missing or not valid. The body lists the messages of each field.      | `ValidationFailed` |
+| 401    | The key is missing, expired or not valid.                                        | `Unauthorized`     |
+| 403    | You do not have access, or your [plan](/accounts#at-a-limit) has no room.        | `Forbidden`        |
+| 404    | It does not exist, you cannot see it, or the instance does not have the feature. | `NotFound`         |
+| 409    | The change clashes with something that exists.                                   | `Conflict`         |
+| 429    | Too many requests. `Retry-After` says how many seconds to wait.                  | `Throttled`        |
+| 502    | The MQTT broker did not accept the change, and nothing was saved.                | `ServerError`      |
+
+Requests to read data are limited for each account. Administrators are not limited.
+
+## Terms
+
+Some instances ask you to accept terms when you create an account, a mesh, a source or a sink. Get the current ones, and send their `version` as `terms_version` when you create the element. Where there are no terms, the request for them returns 404 and the field is not needed.
+
+| To create | Terms at             |
+| --------- | -------------------- |
+| Account   | `GET /terms`         |
+| Mesh      | `GET /meshes/terms`  |
+| Source    | `GET /sources/terms` |
+| Sink      | `GET /sinks/terms`   |
+
+In Python, `api.get_terms("meshes")` returns the terms, or nothing when there are none, and `terms_fields(terms)` gives the fields to add to the body.

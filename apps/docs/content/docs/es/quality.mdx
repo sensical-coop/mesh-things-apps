@@ -1,61 +1,45 @@
 ---
-title: Calidad y alarmas
-description: Los cuatro detectores, sus requisitos y la agrupación de los correos de alarma.
+title: Calidad
+description: Cómo de completas y de verosímiles son las lecturas de un dispositivo.
 ---
 
-Una alarma es una regla de un dispositivo. Indica un detector y qué vigila: un canal, o todo el dispositivo en el caso del silencio. Cada una tiene sus propios ajustes, un nombre opcional y una gravedad (`warning` o `critical`), y puede pausarse. Un canal puede tener varias, por ejemplo un aviso por encima de 40 °C y una crítica por encima de 60 °C, hasta 10. No se vigila nada hasta que añades una alarma. Se gestionan en `/devices/{id}/alarm-rules`, las de una malla se obtienen en `/meshes/{id}/alarm-rules` y `GET /detectors` describe los detectores.
+Las cifras de calidad te indican si puedes fiarte de las lecturas de un dispositivo: cuántas han llegado, cuántas se esperaban y si sus valores eran verosímiles.
 
-Los eventos de alarma y los avisos de alarma se gestionan por separado. Cada evento se almacena primero; los avisos por correo se envían después y de forma agrupada.
+| Cifra        | Significado                                                                                                        |
+| ------------ | ------------------------------------------------------------------------------------------------------------------ |
+| Completitud  | Las lecturas que han llegado, respecto a las esperadas según el intervalo de lectura del dispositivo.              |
+| Puntos       | El número de lecturas guardadas.                                                                                   |
+| En rango     | Las horas en las que ningún valor pasó de los límites de una [alarma](/alarms), respecto a las horas con lecturas. |
+| Alarmas      | Las alarmas que han saltado.                                                                                       |
+| Mayor brecha | El tiempo más largo sin lecturas, para cada canal.                                                                 |
 
-```mermaid
-sequenceDiagram
-  participant Detector
-  participant Store as InfluxDB
-  participant Notifier as Avisos
-  participant Owner as Propietario
-  Detector->>Store: Evento de alarma
-  Detector->>Notifier: Evento de alarma
-  Notifier->>Owner: Correo de la primera alarma
-  Notifier->>Owner: Resumen al terminar el periodo de espera
-```
+Estas cifras describen los datos, y no los modifican. Las lecturas fuera de rango se guardan como las demás.
 
-<Callout type="info" title="Detectores en flujo">
-  `flat_value` y `range` evalúan las lecturas a medida que llegan, y `absence` se comprueba cada minuto. Los tres
-  funcionan en todas las instancias. Las plantillas también se aplican a las lecturas a medida que llegan; las
-  comprobaciones de completitud y los recálculos de las plantillas se ejecutan como trabajos programados.
+## Planes
+
+Todos los planes incluyen las cifras de calidad.
+
+En algunas instancias pequeñas no se comprueba la completitud. En ese caso, la cifra queda vacía.
+
+## Configuración
+
+La **completitud** necesita saber cada cuánto toma una lectura el dispositivo. Indica el **Intervalo de lectura** en los ajustes del [dispositivo](/devices#configuración). Sin él, se usa el intervalo por defecto de cada tipo de telemetría, si lo tiene.
+
+La cifra **En rango** necesita unos límites. Añade una [alarma](/alarms) del tipo "Pase de un límite" a los canales que quieras comprobar.
+
+<Callout type="info" title="Dispositivos que envían varias lecturas juntas">
+  El intervalo de lectura y el de publicación pueden ser distintos. Un dispositivo que toma una lectura cada 5 minutos y
+  las envía cada hora está completo, aunque pase en silencio la mayor parte del tiempo.
 </Callout>
 
-| Detector       | Ámbito      | Evaluación  | Avisa cuando                                                                                                |
-| -------------- | ----------- | ----------- | ----------------------------------------------------------------------------------------------------------- |
-| `flat_value`   | Canal       | En flujo    | El valor se mantiene igual durante `duration_seconds`, con al menos tres lecturas.                          |
-| `range`        | Canal       | En flujo    | Varias lecturas seguidas quedan por debajo de `valid_min` o por encima de `valid_max`. Basta con un límite. |
-| `absence`      | Dispositivo | Cada minuto | El dispositivo no envía nada durante `duration_seconds`.                                                    |
-| `completeness` | Canal       | Programada  | Llegan pocas lecturas o hay un hueco largo. Necesita un intervalo de lectura para saber cuántas esperar.    |
+Para recibir un correo cuando algo va mal, añade [alarmas](/alarms) por falta de lecturas, por valores que no cambian o por silencio.
 
-Una duración va de un minuto a 30 días. Para el silencio, deja varios intervalos de publicación: con menos de uno, la alarma saltaría entre dos mensajes normales.
+## En la consola
 
-Los eventos de alarma se almacenan en la medición `alarms`, etiquetados con el detector, la malla, el nodo, un canal opcional, `source` (`stream` o `batch`) y la regla que los generó (`rule_id`). Cada uno lleva también su gravedad. Los eventos almacenados antes de que las alarmas tuvieran reglas no llevan ninguna de las dos, así que una consulta por `rule_id` o `severity` los deja fuera.
+**Salud del dispositivo**, en la parte superior de la página de un dispositivo, muestra las cifras de las últimas 24 horas. Más abajo, la tabla **Calidad** las muestra para cada canal.
 
-## Avisos por correo
+![La salud de un dispositivo en las últimas 24 horas](../assets/screens/en/device.webp)
 
-La primera alarma de un dispositivo envía un correo al propietario de la malla de forma inmediata. Los avisos posteriores del mismo dispositivo se retienen durante `alarm_email_cooldown_seconds`, y un único correo de resumen los enumera al terminar ese periodo. Las alarmas críticas no esperan: cada una se envía al momento la primera vez que salta en ese periodo, y sus repeticiones van en el resumen. Las de silencio tampoco esperan. Un periodo de 0 envía un correo por cada alarma. Una alarma pausada o eliminada antes de que salga su correo no envía ninguno.
+## Para desarrolladores
 
-Si un correo de alarma no se puede enviar, por ejemplo mientras el proveedor de correo no funciona, la alarma se retiene y se incluye en un resumen cuando el envío vuelve a funcionar. Recibes como máximo 20 correos de alarma en 24 horas, incluidos los recordatorios y los resúmenes. A partir de 15, solo se envían las alarmas críticas, de modo que los cinco últimos quedan reservados para ellas. El correo que alcanza cualquiera de los dos números lo indica y dice hasta cuándo, y las alarmas retenidas mientras tanto llegan juntas en un resumen. La consola muestra todas las alarmas en todo momento. El asunto de un correo que informa de una alarma crítica, también el de un resumen, empieza por «Critical:».
-
-El propietario puede sustituir el valor por defecto de la instancia desde la página de perfil. Los correos incluyen enlaces a la consola. Los propietarios reciben además un recordatorio diario mientras haya alarmas activas.
-
-Cuando un dispositivo cuyo silencio se notificó por correo vuelve a publicar, el propietario recibe un correo más que lo indica, con cuánto tiempo estuvo en silencio. Se envían como máximo tres de estos correos por dispositivo en 24 horas.
-
-Cada alarma de silencio se notifica por correo como máximo una vez en 24 horas, salvo que entretanto se haya avisado al propietario de que el dispositivo volvía a publicar.
-
-## Vistas de la consola
-
-**Automatización → Alarmas** muestra una malla cada vez, en dos pestañas. **Historial** tiene un calendario con el número de alarmas de cada día del último año, en UTC, y una tabla con las propias alarmas. Elige un día o un intervalo en el calendario para ver sus alarmas. Cada alarma se guarda durante 30 días; de los días anteriores solo queda el recuento.
-
-**Configuradas** tiene una fila por alarma, con su condición, su gravedad y su estado, y un menú para editarla, pausarla o eliminarla. **Nueva alarma** añade otra, igual que la campana de un canal en la página del dispositivo. Lo que vigila una alarma no se puede cambiar después: crea otra. Las gráficas marcan los límites más estrictos de las alarmas de rango activas del canal.
-
-### Sonidos
-
-El botón del altavoz, al pie de la navegación, activa los sonidos a volumen bajo o alto. Están desactivados por defecto y la elección se guarda en el navegador. Mientras están activos, la consola consulta tus mallas cada minuto desde cualquier página: suena una campana con una alarma nueva, dos toques cortos con un dispositivo que ha dejado de emitir, y la página muestra en la navegación cuántas han llegado. También tienen sonido propio una exportación o un recálculo que termina, un cambio que falla, un borrado y copiar texto.
-
-Un recálculo solo se sigue mientras su diálogo está abierto. Tras recargar la página, el navegador mantiene la consola en silencio hasta el primer clic o la primera tecla. Los sonidos no sustituyen a los correos de alarma, porque necesitan la consola abierta.
+Consulta [Alarmas y calidad en la documentación para desarrolladores](/developers/alarms) para leer las cifras de calidad en cualquier intervalo.

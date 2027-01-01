@@ -1,0 +1,116 @@
+---
+title: Blueprints
+description: Creating blueprints, attaching them to devices and calibrating them through the API.
+---
+
+See [Blueprints](/blueprints) for how they work. In the API, a blueprint attached to a device is a _postprocessing_.
+
+## REST requests
+
+See the algorithms you can use, with their inputs, outputs and parameters:
+
+```bash
+curl "$MESH_THINGS_URL/algorithms" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Create a blueprint. This one calculates the dew point, and then corrects it with the temperature:
+
+```bash
+curl "$MESH_THINGS_URL/postprocessing-blueprints" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "name": "Dew point",
+    "inputs": [
+      {"slot": "temperature", "default_channel": "environment_metrics.temperature"},
+      {"slot": "humidity", "default_channel": "environment_metrics.relative_humidity"}
+    ],
+    "steps": [
+      {
+        "key": "dew",
+        "order": 0,
+        "function_name": "dew_point",
+        "inputs": {"temperature": "slot:temperature", "relative_humidity": "slot:humidity"},
+        "outputs": {"dew_point": "dew_point"}
+      },
+      {
+        "key": "corrected",
+        "order": 1,
+        "function_name": "linear_temperature_correction",
+        "inputs": {"value": "step:dew.dew_point", "temperature": "slot:temperature"},
+        "params": {"reference_temperature": 20.0},
+        "outputs": {"corrected": "dew_point_corrected"}
+      }
+    ]
+  }'
+```
+
+Attach it to a device, record the calibration, and start it:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"blueprint_id": "'$BLUEPRINT_ID'"}'
+
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID/calibrations" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"step_key": "corrected", "params": {"coefficient": 0.002}, "valid_from": "2026-09-01T00:00:00Z"}'
+
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_enabled": true}'
+```
+
+Apply it to the readings already stored:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID/backfills" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"start": "2026-09-01T00:00:00Z"}'
+```
+
+## Python package
+
+```python
+attached = api.devices.postprocessings_create(device_uuid, body={"blueprint_id": blueprint_id})
+
+api.devices.postprocessings_calibrations_create(
+    device_uuid, attached["id"], body={"step_key": "corrected", "params": {"coefficient": 0.002}}
+)
+api.devices.postprocessings_update(device_uuid, attached["id"], body={"is_enabled": True})
+```
+
+Examples: [`registry_manage_blueprint.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_manage_blueprint.py) creates a blueprint and its versions, and [`registry_device_postprocessing.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_postprocessing.py) attaches, calibrates, starts and recomputes one.
+
+## Steps
+
+| Field           | Content                                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `key`, `order`  | A name and a position, each one unique in the version.                                                            |
+| `function_name` | An algorithm of `GET /algorithms`.                                                                                |
+| `inputs`        | For each input of the algorithm, `slot:<name>` for an input of the blueprint, or `step:<key>.<output>`.           |
+| `params`        | The configuration. Parameters marked as calibration are not set here, but on each device.                         |
+| `outputs`       | For each output of the algorithm, the name of the new channel. It is stored in `derived`, as `derived.dew_point`. |
+
+## Versions
+
+A change to the name, the description or `is_public` applies to the blueprint itself. A change to the inputs or the steps is a new version: send them to `POST /postprocessing-blueprints/{id}/versions`. A version never changes once it exists. To move a device to another one, send its number as `blueprint_version`.
+
+## On a device
+
+| Field               | Content                                                                                             |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| `input_bindings`    | The channel for each input, by its measurement id. The ones you leave out use the default channel.  |
+| `output_prefix`     | Goes before the name of each new channel.                                                           |
+| `tolerance_seconds` | The time allowed between the readings of two inputs. With null, it is half of the reading interval. |
+| `is_enabled`        | Starts and stops it. Off when you attach it.                                                        |
+| `problems`          | What is missing before it can start, such as a calibration.                                         |
+
+The new channels exist as soon as you attach the blueprint, so you can add alarms to them before the first reading. In `GET /devices/{uuid}/measurements`, their `produced_by` says which postprocessing calculates them. You cannot remove a postprocessing while another one uses its channels.
+
+## Calibrations
+
+A calibration applies from its `valid_from`, which is the current time unless you send it, until the next one. Each step has its own. If you replace the algorithm of a step, its earlier calibrations no longer apply.
+
+## Recomputing
+
+A backfill covers up to 90 days, from `start` to `stop`, which is the current time unless you send it. With `include_dependants`, the postprocessings that use its channels run afterwards. Follow its `status` with a `GET` on the same address: `pending`, `running`, `done` or `failed`.

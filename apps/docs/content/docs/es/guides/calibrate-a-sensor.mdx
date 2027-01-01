@@ -1,0 +1,49 @@
+---
+title: Calibrar un sensor
+description: Corregir las lecturas de un sensor con una plantilla y una calibración con fecha.
+---
+
+En esta guía corriges la temperatura de un sensor que siempre marca 0,8 °C de más. Los valores corregidos van a un canal nuevo, y las lecturas originales se quedan como están.
+
+Los mismos pasos sirven para cualquier canal, y la misma [plantilla](/blueprints) sirve para todos tus dispositivos, cada uno con su propia calibración.
+
+## Compararlo con una referencia
+
+Deja el sensor junto a una referencia fiable durante unas horas, y compara los dos. La corrección tiene dos números:
+
+- la **escala**, que multiplica la lectura;
+- el **desplazamiento**, que se suma después, en la unidad del canal.
+
+Si la diferencia es siempre la misma, la escala es 1 y el desplazamiento es esa diferencia con el signo contrario. Aquí es -0,8. Si la diferencia crece con el valor, ajusta una recta a tus medidas y usa su pendiente y su ordenada en el origen. Para una curva, usa el algoritmo **Tabla de consulta**, que acepta una lista de pares.
+
+## Crear la plantilla
+
+1. Abre **Automatización → Plantillas** y selecciona **Nueva plantilla**. Llámala, por ejemplo, "Corrección de temperatura".
+2. Selecciona **Añadir entrada**, llámala `temperature` y elige `environment_metrics.temperature` como canal por defecto.
+3. Selecciona **Añadir un paso**, y elige el algoritmo **Desplazamiento y escala** con la entrada `temperature`.
+4. En **Salidas**, pon nombre al resultado, por ejemplo `temperature_corrected`. Se guarda como `derived.temperature_corrected`.
+5. Selecciona **Crear plantilla**.
+
+![La página de una plantilla](../../assets/screens/en/blueprint.webp)
+
+## Vincularla al dispositivo
+
+1. En la página del dispositivo, abre **Procesado** y selecciona **Vincular plantilla**.
+2. Elige tu plantilla. La entrada ya está enlazada con la temperatura del dispositivo.
+3. Abre **Calibración**, en el menú de la plantilla, e introduce la escala y el desplazamiento.
+4. En **Se aplica desde**, indica la fecha a partir de la cual es válida la corrección. Déjalo vacío para usar el momento actual. Después selecciona **Registrar calibración**.
+5. Selecciona **Poner en marcha**.
+
+![Una plantilla vinculada a un dispositivo](../../assets/screens/en/device-blueprints.webp)
+
+El canal nuevo aparece en la página del dispositivo con la siguiente lectura.
+
+## Corregir las lecturas anteriores
+
+Una plantilla funciona desde el momento en que la pones en marcha. Para corregir las lecturas que ya tienes, selecciona **Recalcular histórico** en su menú, elige hasta 90 días y selecciona **Recalcular**. Cada lectura usa la calibración de su propia fecha. Las lecturas anteriores a la primera calibración se copian sin corregir, así que dale una fecha lo bastante temprana.
+
+## Volver a calibrarlo
+
+Cuando vuelvas a comprobar el sensor, registra otra calibración con su fecha. No elimines la anterior: las lecturas previas a esa fecha la siguen necesitando, y el historial muestra cómo ha cambiado el sensor.
+
+Si el cambio afecta también a lecturas que ya están guardadas, recalcúlalas desde esa fecha.

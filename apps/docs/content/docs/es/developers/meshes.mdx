@@ -1,0 +1,91 @@
+---
+title: Mallas
+description: Registrar y modificar mallas con la API.
+---
+
+Consulta [Mallas](/meshes) para ver qué hace cada ajuste.
+
+## Peticiones REST
+
+Obtén la lista de tus mallas. Sin `owned`, la lista incluye también las mallas públicas de otras personas, y sin clave contiene solo las públicas:
+
+```bash
+curl "$MESH_THINGS_URL/meshes?owned=true" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Registra una malla. `terms_version` solo hace falta donde hay [condiciones](/developers#condiciones):
+
+```bash
+curl "$MESH_THINGS_URL/meshes" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "channel_id": "MyChannel",
+    "psk_b64": "your-channel-key-in-base64",
+    "label": "Valley air quality",
+    "protocol": "2.8",
+    "terms_version": "the-version-of-the-terms"
+  }'
+```
+
+Hazla pública, y deja que registre sus pasarelas por sí sola:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_public": true, "discover_gateways": true}'
+```
+
+Elimínala, con todos los dispositivos registrados en ella:
+
+```bash
+curl -X DELETE "$MESH_THINGS_URL/meshes/$MESH_ID" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Paquete de Python
+
+```python
+from mesh_things.client import terms_fields
+
+terms = api.get_terms("meshes")
+mesh = api.meshes.create(
+    body={"channel_id": "MyChannel", "psk_b64": "…", "label": "Valley air quality", **terms_fields(terms)}
+)
+api.meshes.update(mesh["id"], body={"is_public": True})
+```
+
+Ejemplos: [`registry_create_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_mesh.py), [`registry_update_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_update_mesh.py), [`registry_publish_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_publish_mesh.py) y [`registry_discover_gateways.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_discover_gateways.py). [`get_public_meshes.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_public_meshes.py) lee mallas públicas sin clave.
+
+## Campos
+
+| Campo                   | Contenido                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `channel_id`, `psk_b64` | El nombre y la clave del canal de Meshtastic. Solo el propietario y los administradores pueden leer la clave.                       |
+| `source_id`             | La [fuente](/developers/sources) de la que proceden los paquetes, o null para el broker de la instancia.                            |
+| `discover_gateways`     | Registrar las pasarelas cuyos paquetes se pueden leer con la clave de esta malla. Desactivado por defecto.                          |
+| `protocol`              | La versión de Meshtastic de sus dispositivos. `GET /protocols` las muestra, cada una con su estado.                                 |
+| `protocol_status`       | `current`, `supported`, `deprecated` o `sunset`. Una versión en `sunset` ya no se puede elegir.                                     |
+| `device_count`          | El número de dispositivos. Los bloqueados solo cuentan para el propietario.                                                         |
+| `live_device_count`     | Los dispositivos que se han oído recientemente.                                                                                     |
+| `archived_device_count` | Los dispositivos con el archivo activado. Solo para el propietario.                                                                 |
+| `paused_at`             | Indica desde cuándo está pausada la malla porque han caducado sus condiciones. Renuévalas con `POST /meshes/{id}/terms-acceptance`. |
+
+Un cambio en el canal, la clave, la fuente o el protocolo se envía a todas las pasarelas de la malla. Si eso falla, no se cambia nada.
+
+## Pasarelas automáticas
+
+Una pasarela no se registra automáticamente cuando otra malla tiene la misma fuente, el mismo canal y la misma clave, cuando ya está registrada en otra malla, o cuando la has bloqueado en esta. Se registran como máximo unas 50 pasarelas por minuto.
+
+Solo un operador puede activarlo en una malla con una clave vacía o por defecto, porque muchas redes comparten esas claves.
+
+## Datos eliminados
+
+Al eliminar una malla se programa la eliminación de sus lecturas. `GET /data-deletions` muestra las eliminaciones programadas, con su motivo en `reason` y su fecha en `delete_after`:
+
+| Motivo            | Cuándo                                                           |
+| ----------------- | ---------------------------------------------------------------- |
+| `mesh_deleted`    | Se eliminó la malla.                                             |
+| `source_detached` | La malla se quitó de su fuente.                                  |
+| `terms_lapsed`    | Caducaron sus condiciones, o las de su fuente.                   |
+| `plan_retention`  | La cuenta pasó a un plan que conserva las lecturas menos tiempo. |
+
+Si antes de esa fecha devuelves la malla a su fuente, o renuevas las condiciones, la eliminación se cancela. Los administradores pueden adelantarla con `POST /data-deletions/{id}/run`, que tarda un minuto aproximadamente.

@@ -1,0 +1,88 @@
+---
+title: Consola
+description: La consola y la documentación, en el servidor de la API o en otro. Para los dos niveles.
+---
+
+La consola es un proyecto aparte, e incluye esta documentación en `/docs`. Solo necesita saber la dirección de la API, y la API solo la acepta si su dirección está en los `CORS_ORIGINS` de los [ajustes](/guides/self-hosting/api#nivel-y-dirección).
+
+Construirla requiere unos 2 GB de memoria durante unos minutos. Ejecutarla requiere muy poco.
+
+Primero, añade un registro DNS para `app.yourdomain.com` y obtén el código:
+
+```bash
+git clone --branch main https://github.com/sensical-coop/mesh-things-apps.git
+cd mesh-things-apps
+cp .env.example .env
+```
+
+## En el servidor de la API
+
+El Caddy de la API sirve las dos, cada una con su certificado:
+
+```mermaid
+flowchart LR
+  browser["Tu navegador"] --> caddy["Caddy, puertos 80 y 443"]
+  caddy -->|api.yourdomain.com| api["API"]
+  caddy -->|app.yourdomain.com| web["Consola"]
+  caddy -->|app.yourdomain.com/docs| docs["Documentación"]
+```
+
+1. Crea la red que comparten:
+
+   ```bash
+   docker network create edge
+   ```
+
+2. En el `.env` de la consola:
+
+   ```bash
+   VITE_API_URL=https://api.yourdomain.com
+   SITE_ADDRESS=app.yourdomain.com
+   COMPOSE_FILE=docker-compose.yml:docker-compose.edge.yml
+   ```
+
+3. Constrúyela y arráncala:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+4. En la carpeta de la API, añade esta línea a `.env`:
+
+   ```bash
+   COMPOSE_FILE=docker-compose.yml:compose/edge.yml
+   ```
+
+5. Indica a Caddy el nuevo sitio:
+
+   ```bash
+   cp caddy/sites/apps.caddy.example caddy/sites/apps.caddy
+   ```
+
+   En ese fichero, cambia el dominio por `app.yourdomain.com`. Quita también la línea `X-Robots-Tag` si quieres que aparezca en los buscadores.
+
+6. Aplica los cambios:
+
+   ```bash
+   docker compose up -d
+   docker compose restart caddy
+   ```
+
+## En otro servidor
+
+La consola tiene un Caddy propio. Puede funcionar en un servidor con 1 CPU y 1 GB de memoria, con memoria de intercambio para construirla. En `.env`:
+
+```bash
+VITE_API_URL=https://api.yourdomain.com
+SITE_ADDRESS=app.yourdomain.com
+```
+
+```bash
+docker compose up -d --build
+```
+
+## Comprobarlo
+
+Abre `https://app.yourdomain.com` e inicia sesión con el administrador que has creado. Después, [conecta tu primera pasarela](/guides/connect-a-gateway).
+
+Si cambias `VITE_API_URL` más adelante, ejecuta `docker compose up -d`. La dirección se lee cuando arranca el contenedor, y no hace falta construirla de nuevo.

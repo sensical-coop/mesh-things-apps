@@ -1,137 +1,104 @@
 ---
 title: Accounts
-description: Registration, authentication, roles, plans, API keys, and the terms that apply to an account.
+description: Sign-up, roles, plans, API keys, and email notifications.
 ---
 
-An account is an **owner**. The email address is the username. `is_active` indicates that the email address has been verified.
+An account gives you your own meshes, devices, alarms and blueprints. You sign in with your email address, and everything you register belongs to your account.
 
-Registration and authentication are separate operations. Scripts authenticate with an API key; the console authenticates with a session cookie. Neither credential is stored in the browser for manual reuse.
-
-```mermaid
-sequenceDiagram
-  participant User
-  participant Console
-  participant API
-  User->>Console: Sign up
-  Console->>API: POST /owners
-  API-->>Console: Session cookie
-  API->>User: Verification email
-  User->>Console: Open the verification link
-  Console->>API: GET /owners/verify-email
-  User->>Console: Create an API key in Profile
-  Console->>API: POST /owners/me/api-keys
-  API-->>User: API key, displayed once
-```
-
-<Callout type="warn" title="An API key is displayed once">
-  The database stores only a SHA-256 hash of each key, so a key cannot be displayed again. If a key is lost, revoke it
-  and create a new one.
-</Callout>
-
-## Registration
-
-`POST /owners` creates the account and signs it in with a session cookie. It does not return an API key: the first key is created from **Profile** once the email address is verified. The console registration form is available at `/signup`.
-
-When the instance requires acceptance of terms, registration also asks for acceptance of the terms of use and the privacy policy. Account terms do not expire; acceptance is requested again only when the text changes. On instances that do not require acceptance, this step is omitted, `GET /terms` returns 404, and the console hides the corresponding checkboxes.
-
-An account cannot pass the standard access checks until its email address is verified. The verification link calls `GET /owners/verify-email`. A new verification message can be requested with `POST /owners/me/resend-verification`.
-
-## Authentication
-
-The console authenticates with a session cookie, using `POST /owners/login` and `POST /owners/logout`. Unverified owners can sign in to complete verification. Sign-in attempts are rate-limited per client IP address and per email address. Failed attempts expire.
-
-The readings API accepts the same session cookie as the registry API.
-
-Scripts authenticate with the `Authorization: Bearer` header and an API key.
-
-## API keys
-
-An owner can hold several API keys, so each script or service can have its own. They are managed from **Profile**, under **API keys**, or through the API:
-
-- `GET /owners/me/api-keys` lists the keys with their name, creation date, and expiry date.
-- `POST /owners/me/api-keys` creates a key and returns it once. `expires_in` is `24h`, `7d`, `30d`, or `never`.
-- `DELETE /owners/me/api-keys/{id}` revokes a key, which stops working immediately.
-
-An account can have up to 20 keys. Expired keys do not count. Creating one more is refused with status 409.
-
-<Callout type="warn" title="A key without an expiry date is risky">
-  Anyone who obtains it can use the account until the key is revoked. Choose an expiry date whenever possible.
-</Callout>
-
-An expired key is refused with status 401 and the message `This API key has expired`.
-
-A key with an expiry date cannot grant access that outlives it. It is refused with status 403 when it creates or revokes API keys, changes the email address or password, creates a sink or its credentials, or changes another owner's role. Archive credentials and download links obtained with it end when the key does, and archive credentials are refused when it has less than 15 minutes left.
-
-## Passwords
-
-A password reset uses a token sent in the request body: `POST /owners/request-password-reset`, followed by `POST /owners/reset-password`. A signed-in owner changes the password with `POST /owners/me/change-password`.
-
-## Roles
-
-| Role      | Assignment                             | Additional permissions                                        |
-| --------- | -------------------------------------- | ------------------------------------------------------------- |
-| Member    | Registration                           | Owned meshes, devices, and blueprints                         |
-| Operator  | Approval of a request by a superuser   | Sources, sinks, and the archive                               |
-| Staff     | Assigned by the instance administrator | Read access to the catalogue, without secrets or write access |
-| Superuser | Assigned by the instance administrator | Access to every mesh and every key                            |
-
-The operator role is requested from **Profile** with **Request operator role**. Each owner may have one pending request at a time. A rejected request may be submitted again. Once a request is approved, the owner's `role` becomes `operator`.
+You need an account to register a mesh or to use the console. Readings of public meshes can also be downloaded through the API without one.
 
 ## Plans
 
-Each account is on a plan, which limits what it can hold. An account without one granted is on Free. `GET /plans` lists the plans of the instance, which start as follows:
+Your account is on a plan, which limits what it can hold. New accounts start on Free.
 
 | Plan   | Meshes    | Active devices | Sources   | Sinks     | Readings kept   |
 | ------ | --------- | -------------- | --------- | --------- | --------------- |
 | Free   | 1         | 5              | 0         | 0         | 180 days        |
 | Medium | 3         | 50             | 1         | 2         | As in the terms |
 | Large  | 10        | 250            | 1         | 2         | As in the terms |
-| Custom | Unlimited | Unlimited      | Unlimited | Unlimited | As in the terms |
+| Custom | As agreed | As agreed      | As agreed | As agreed | As in the terms |
 
-An active device is an allowed one that was heard, or registered, in the last 30 days, so a node that stops transmitting frees its place without being deleted. A superuser can agree other limits for a single account. Superusers are never limited.
+An **active device** is an allowed device that was heard, or registered, in the last 30 days. A node that stops transmitting frees its place, and you do not need to delete it.
 
-Sources and sinks also need the operator role. A plan does not grant it. On things.sensical.es they are a paid add-on to the Medium and Large plans, listed with [the prices of the plans](https://things.sensical.es/#plans).
+On things.sensical.es, sources and sinks are a paid add-on to the Medium and Large plans. They also need the [operator role](#roles). See [the prices of the plans](https://things.sensical.es/#plans).
 
 <Callout type="info" title="Instances without limits">
-  Each instance decides whether to enforce plans. Where it does not, `limits_enabled` is false in `GET /owners/me/plan`,
-  nothing is limited, and the console does not show plans.
+  Each instance decides whether to apply plans. Where it does not, nothing is limited and the console does not show
+  plans.
 </Callout>
 
 ### At a limit
 
-Creating one more mesh, device, source or sink returns 403 with `"code": "plan_limit"`, together with the limit reached (`limit`), its value (`max`) and the plan (`plan`). A new node heard on the air is registered as rejected, and you can allow it once there is room. Nothing the account already holds is removed, and it all keeps working.
+When you reach a limit, you cannot create one more mesh, device, source or sink. New nodes heard by your gateways are registered as blocked, and you can allow them once there is room. Everything you already have keeps working, and nothing is removed.
 
-The first time an account reaches each limit of its plan, its owner is emailed about the higher plans.
+You receive an email the first time you reach each limit.
 
-### Requesting a plan
+### Request a plan
 
-1. Request a plan from **Profile**, for 1 to 36 months, and say what you need it for. Only one request can be open at a time, and an account can send three a day.
-2. A superuser approves or rejects it, and you are emailed the decision. They can approve a different number of months. If the plan has a price, billing is arranged with the cooperative.
-3. Start the plan from **Profile** when you are ready. The months count from then, and a plan that has started cannot be paused.
+1. Open **Profile** and request a plan, for 1 to 36 months. Say what you need it for.
+2. An administrator reviews the request, and you receive the decision by email. They can approve a different number of months. If the plan has a price, billing is arranged with the cooperative.
+3. Select **Start plan** when you are ready. The months count from then, and a plan that has started cannot be paused.
 
-A plan does not allow the nodes that were rejected before it started. Allow the ones you want from the device list.
+You can have one open request at a time, and send up to three a day. Starting a plan replaces the current one, and any time left on it is lost.
 
-You are emailed 14 days before a plan ends. The account then returns to Free, unless you request the same plan again and start it. Starting a plan replaces the current one, and any time left on it is lost.
+A new plan does not allow the nodes that were blocked before it started. Allow the ones you want from the device list.
+
+You receive an email 14 days before a plan ends. Your account then returns to Free, unless you request the plan again and start it.
 
 ### Readings a plan keeps
 
-Readings older than the plan keeps are deleted every day, from the charts and from the archive. When an account moves to a plan that keeps less, the readings that no longer fit are scheduled for deletion after a grace period of 30 days, and the owner is emailed the date. Starting a plan that keeps every reading before that date cancels the deletion.
+Readings older than your plan keeps are deleted every day, from the charts and from the archive.
 
-### Managing plans
+If you move to a plan that keeps less, the older readings are deleted after 30 days, and an email tells you the date. Starting a plan that keeps every reading before that date cancels the deletion.
 
-Superusers review the requests in **Plan requests** (`/console/plan-requests`). Through the API they can also grant or revoke a plan (`PUT` and `DELETE /owners/{id}/plan`), change the limits of a plan (`PATCH /plans/{code}`), and list the accounts that have reached a limit (`GET /plan-limit-hits`).
+## Configuration
 
-## Visibility
+### Sign up
 
-A verified owner can read their own meshes and any mesh marked as public. A superuser can read every mesh. The public flag never grants write access.
+Create your account with a name, an email address and a password, then open the link in the verification email. You cannot register meshes or devices until your address is verified. You can request another verification email from the console.
 
-Staff can read the catalogue but cannot view PSKs. Operators can view only the sources and sinks they created; superusers can view all of them.
+Some instances also ask you to accept the terms of use and the privacy policy. You are asked again only if the text changes.
 
-## Alarm notifications
+### API keys
 
-`alarm_email_cooldown_seconds` on `PUT /owners/me` overrides the instance default for the period during which warnings on a device are held before a summary email is sent. Critical and silence alarms are not held. A null value applies the instance default. See [Quality and alarms](/quality).
+Scripts and services use an API key instead of your password. Create one in **Profile → API keys**, one for each script or service, so that you can revoke it without affecting the others.
 
-Two further settings concern infrastructure rather than sensor alarms:
+Choose when the key expires: in 24 hours, 7 days, 30 days, or never. You can have up to 20 keys.
 
-- `status_alerts_enabled` sends an email when a source or sink created by the owner remains disconnected or unused, or when a device on one of the owner's meshes runs a newer protocol than the mesh declares. Every owner can turn it on.
-- `source_rate_alerts_enabled` sends an email when a source created by the owner remains above the message rate allowed by the instance.
+<Callout type="warn" title="An API key is displayed once">
+  Copy the key when you create it, since it cannot be displayed again. Anyone who has it can use your account, so choose
+  an expiry date whenever possible. If you lose a key, revoke it and create another.
+</Callout>
+
+### Notifications
+
+In **Profile → Notifications** you can choose:
+
+- how long warnings on the same device are held before they are sent together. See [Alarms](/alarms#emails).
+- whether you receive an email when one of your sources or sinks stays disconnected, or when a device runs a newer version of Meshtastic than its mesh.
+- whether you receive an email when one of your sources stays above the message rate of the instance.
+
+## Roles
+
+| Role          | How you get it                         | What it adds                                                     |
+| ------------- | -------------------------------------- | ---------------------------------------------------------------- |
+| Member        | By signing up                          | Your own meshes, devices, alarms and blueprints                  |
+| Operator      | On request, from your **Profile**      | [Sources](/sources), [sinks](/sinks) and the [archive](/archive) |
+| Staff         | Given by the administrator             | Reading the catalogue, without channel keys or changes           |
+| Administrator | Given by the administrator of the site | Every mesh, its key, and the requests of other accounts          |
+
+To become an operator, select **Request operator role** in your **Profile** and say what you need it for. You can have one request open at a time, and send another if it is rejected.
+
+## In the console
+
+Everything about your account is in **Profile**, in the menu with your name.
+
+![The profile page, with the account details and the plan](../assets/screens/en/profile.webp)
+
+The **Plan** section shows your current plan, how much of it you use, and the plans you can request.
+
+![The plan section, with the use of each limit](../assets/screens/en/plan.webp)
+
+## For developers
+
+See [Accounts in the developer documentation](/developers/accounts) for signing in from a script, API keys, and plan requests through the API.

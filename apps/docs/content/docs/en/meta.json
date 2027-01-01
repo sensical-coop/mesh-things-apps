@@ -2,6 +2,7 @@
   "pages": [
     "overview",
     "concepts",
+    "guides",
     "---Console---",
     "accounts",
     "meshes",
@@ -17,6 +18,7 @@
     "network",
     "---Platform---",
     "architecture",
-    "data"
+    "data",
+    "developers"
   ]
 }

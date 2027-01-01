@@ -1,63 +1,54 @@
 ---
 title: Lecturas
-description: Últimos valores, series históricas y descargas CSV.
+description: Últimos valores, gráficas y descargas CSV.
 ---
 
-Las lecturas se almacenan en InfluxDB. La API de lecturas nunca devuelve la PSK de la malla. Un dispositivo puede consultarse por su identificador de registro, o por el identificador de la malla junto con el número de nodo de Meshtastic.
+Una lectura es un valor de un canal en un momento, como 21,4 °C a las 10:15. Mesh Things guarda todas las lecturas que envían tus dispositivos, y puedes verlas en las gráficas o descargarlas.
 
-La API de lecturas ofrece varios endpoints sobre el mismo almacén. El endpoint adecuado depende de los datos que se necesitan.
+Los canales derivados de tus [plantillas](/blueprints) también se guardan como lecturas, junto a los originales.
 
-```mermaid
-flowchart LR
-  device["Un dispositivo"] --> series["Serie histórica"]
-  device --> latest["Último valor por canal"]
-  device --> quality["Serie de calidad"]
-  device --> traffic["Tráfico de paquetes"]
-  mesh["Malla completa"] --> stats["Estadísticas de la malla"]
-  mesh --> csv["Exportación CSV"]
-```
+## Planes
 
-<Callout type="info" title="Una exportación a la vez">
-  Una nueva exportación solicitada mientras otra se está preparando devuelve 429. El enlace de descarga es válido
-  durante 24 horas; transcurrido ese plazo, el fichero se elimina y la exportación debe solicitarse de nuevo.
-</Callout>
+Todos los planes incluyen las gráficas y las descargas CSV. En Free, las lecturas se conservan durante 180 días. Consulta [Cuentas](/accounts#lecturas-que-conserva-un-plan).
 
-| Datos                            | Endpoint                                                                     |
-| -------------------------------- | ---------------------------------------------------------------------------- |
-| Muestras históricas              | `GET /readings/devices/{uuid}` o `GET /readings/meshes/{mesh}/nodes/{node}`  |
-| Último valor por canal           | `.../latest`                                                                 |
-| Serie de calidad                 | `.../quality`                                                                |
-| Tráfico de paquetes de un nodo   | `.../traffic`                                                                |
-| Tráfico de toda la malla         | `GET /readings/meshes/{mesh}/stats`                                          |
-| Horas con señal por día          | `GET /readings/meshes/{mesh}/uptime`                                         |
-| Alarmas, de más a menos reciente | `GET /readings/meshes/{mesh}/alarms` o `GET /readings/devices/{uuid}/alarms` |
-| Alarmas por día                  | `GET /readings/meshes/{mesh}/alarms/daily`                                   |
+## Configuración
 
-Una serie se consulta con los parámetros `channel`, `start`, `stop`, `window` y `agg`. Por defecto, la página del dispositivo muestra las últimas 24 horas, agregadas como media en ventanas de una hora, y selecciona `environment_metrics.temperature` cuando ese canal existe.
+Las lecturas no necesitan configuración. Se guardan desde el momento en que se permite una [pasarela](/devices) de tu malla, y las que se enviaron antes no se recuperan.
 
-`start` y `stop` admiten un instante absoluto o un valor relativo como `-24h`. `window` establece el tamaño de cada ventana de agregación. `agg` establece la función de agregación aplicada en cada ventana: `mean` o cualquiera de las demás funciones que indica la API.
+Si quieres convertir las unidades o corregir los valores de un canal, usa una [plantilla](/blueprints). La lectura original se conserva siempre.
 
-Los últimos valores aparecen como tarjetas en la parte superior de la página del dispositivo, con el valor, la unidad, el tipo de magnitud y la hora. Cuando no existe ningún valor en el periodo consultado, la tarjeta muestra un estado vacío en lugar de cero.
+## En la consola
 
-Las alarmas se listan una a una durante 30 días, de 100 en 100 salvo que indiques `limit`, hasta 500. Pasa el `next_before` de una página como `before` para leer más atrás, y `repeats=false` para omitir las alarmas que se repiten mientras se mantiene la misma condición. El recuento por día abarca los últimos 371 días, en UTC. Los días sin alarmas no aparecen: a partir de `listed_since`, un día que falta no tuvo ninguna; antes, no tuvo ninguna o no se contó.
+### Gráficas
 
-## Descargas CSV
+La página de un dispositivo muestra el último valor de cada canal, con su unidad y su hora. Selecciona un canal para abrir su gráfica.
 
-Los propietarios de mallas y los superusuarios pueden exportar lecturas en CSV. La página del dispositivo ofrece **Descargar CSV** para un único dispositivo. **Datos → Descargas CSV** (`/console/csv-downloads`) abarca una malla completa o una selección de sus dispositivos.
+La gráfica muestra las últimas 24 horas con la media de cada hora. Puedes elegir otro intervalo, otra resolución, y el mínimo o el máximo en lugar de la media.
 
-Cada exportación es un fichero ZIP que se prepara en segundo plano.
+![Las últimas lecturas de un dispositivo](../assets/screens/en/device.webp)
 
-| Límite                       | Valor                                                          |
-| ---------------------------- | -------------------------------------------------------------- |
-| Rango máximo                 | 366 días                                                       |
-| Exportaciones en preparación | Una cada vez. Una segunda solicitud devuelve 429.              |
-| Validez del enlace           | 24 horas. Se envía un correo cuando la exportación está lista. |
-| Historial de exportaciones   | 30 días, para poder solicitar de nuevo una exportación         |
+### Descargas CSV
 
-Los estados de una exportación son `queued`, `running` (con el número de días procesados sobre el total), `ready` (con una URL firmada válida hasta `expires_at`), `failed` (con un mensaje de error) y `expired` (el fichero se ha eliminado y debe solicitarse de nuevo).
+Puedes descargar las lecturas de tus propias mallas como ficheros CSV:
 
-Las exportaciones Parquet del archivo utilizan el mismo mecanismo con `format: parquet`. Véase [Archivo](/archive).
+- **Descargar CSV**, en la página de un dispositivo, descarga ese dispositivo.
+- **Datos → Descargas CSV** descarga una malla entera, o los dispositivos que elijas.
 
-## Límites de uso
+![La página de descargas CSV](../assets/screens/en/csv.webp)
 
-Las peticiones a la API de lecturas están limitadas por propietario. Los superusuarios no están sujetos a estos límites.
+No todas las instancias ofrecen descargas CSV, porque necesitan un [archivo](/archive). La consola te indica cuándo no están disponibles.
+
+El fichero se prepara en segundo plano, y un correo te avisa cuando está listo. Recibes un fichero ZIP con un CSV por cada medición y día, y un fichero `channels.csv` con las unidades.
+
+| Límite    | Valor                                                        |
+| --------- | ------------------------------------------------------------ |
+| Intervalo | Hasta 366 días en cada descarga                              |
+| A la vez  | Una descarga. Espera a que esté lista para preparar otra.    |
+| Enlace    | Válido durante 24 horas                                      |
+| Historial | 30 días, para que puedas volver a preparar la misma descarga |
+
+Consulta [Descargar tus datos](/guides/download-your-data) para ver los pasos y cómo elegir entre CSV, el archivo y la API.
+
+## Para desarrolladores
+
+Consulta [Lecturas en la documentación para desarrolladores](/developers/readings) para leer series, últimos valores y exportaciones con la API o desde Python.

@@ -37,7 +37,7 @@ flowchart TD
 ## Packet processing
 
 1. **Ingestion.** Traffic from the MQTT broker is copied into the platform as raw packets. The broker can be the instance's own broker or a remote broker registered as a [source](/sources).
-2. **Decoding.** The decoder decrypts each packet with the mesh pre-shared key and converts it to structured data. Packets from unknown gateways or rejected nodes are discarded.
+2. **Decoding.** The decoder decrypts each packet with the mesh pre-shared key and converts it to structured data. Packets from unknown gateways or blocked nodes are discarded.
 3. **Cataloguing.** Each packet updates the registry: devices, telemetry variants, and measurement channels are created or refreshed in PostgreSQL.
 4. **Storage.** Decoded readings are written to InfluxDB. Devices that opt in are also archived as hourly Parquet files.
 5. **Processing.** Detectors evaluate incoming readings, and scheduled jobs apply blueprints and completeness checks to stored history.
@@ -51,7 +51,7 @@ flowchart TD
 | Telemetry, positions, node information, derived channels, quality metrics, alarms | InfluxDB                                 |
 | Archived decoded events, for devices that opt in                                  | S3-compatible object storage, as Parquet |
 
-The HTTP contract is published as an OpenAPI document at `/schema` on the API host, with an interactive Swagger UI. That reference is maintained separately from this guide.
+The HTTP contract is published as an OpenAPI document at `/schema` on the API host, with an interactive Swagger UI. The [developer documentation](/developers) explains how to use it, from HTTP or from Python.
 
 ## Related pages
 
@@ -63,5 +63,11 @@ The HTTP contract is published as an OpenAPI document at `/schema` on the API ho
     href="/architecture"
     description="Platform components and the flow of data between them."
   />
+  <Card
+    title="Guides"
+    href="/guides/connect-a-gateway"
+    description="Connect a gateway, calibrate a sensor, or host your own instance."
+  />
+  <Card title="Developers" href="/developers" description="The HTTP API and the Python package." />
   <Card title="Data stores" href="/data" description="Contents of PostgreSQL, InfluxDB, and the Parquet archive." />
 </Cards>

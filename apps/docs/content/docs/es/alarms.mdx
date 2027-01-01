@@ -7,6 +7,10 @@ Una alarma vigila un canal de un dispositivo, o el dispositivo entero, y te avis
 
 Por defecto no hay ninguna alarma. Puedes añadirlas a los dispositivos de tus propias mallas, y cada canal puede tener hasta 10.
 
+## Planes
+
+Todos los planes incluyen alarmas, y no hay límite en el número de dispositivos que puedes vigilar.
+
 ## Añadir una alarma
 
 1. Abre **Automatización → Alarmas** y elige una malla.
@@ -51,12 +55,20 @@ Recibes como máximo 20 correos de alarma en 24 horas, y los cinco últimos se r
 
 La pestaña **Historial** tiene un calendario con el número de alarmas por día durante el último año. Elige un día o un intervalo para ver sus alarmas. Los detalles de cada alarma se guardan durante 30 días, y después solo queda el recuento diario.
 
+![El historial de las alarmas de una malla](../assets/screens/en/alarms.webp)
+
 ## Pausar, editar o eliminar una alarma
 
 La pestaña **Configuradas** muestra las alarmas de la malla. Usa el menú de una alarma para editarla, pausarla o eliminarla. Pausarla es útil durante un mantenimiento, porque la alarma conserva sus ajustes hasta que la reanudas.
 
 No se puede cambiar lo que vigila una alarma después de crearla. Para vigilar otra cosa, crea una alarma nueva. Al eliminar una alarma, lo que ya había registrado se conserva en el historial.
 
-## Más detalles
+![Las alarmas configuradas en una malla](../assets/screens/en/alarms-configured.webp)
 
-Consulta [Calidad y alarmas](/quality) para conocer los detectores de cada tipo de alarma, las reglas exactas de los correos, los endpoints de la API y los sonidos de la consola.
+## Sonidos
+
+El botón del altavoz, en la parte inferior del menú, activa los sonidos de la consola, a volumen bajo o alto. Suena una campana con cada alarma nueva, y dos toques cortos cuando un dispositivo deja de emitir. Los sonidos están desactivados por defecto y necesitan la consola abierta, así que no sustituyen a los correos.
+
+## Para desarrolladores
+
+Consulta [Alarmas y calidad en la documentación para desarrolladores](/developers/alarms) para gestionar las alarmas y leer su historial con la API, y para conocer las reglas exactas de cada tipo.

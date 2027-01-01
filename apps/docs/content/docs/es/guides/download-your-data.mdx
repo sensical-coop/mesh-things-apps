@@ -1,0 +1,67 @@
+---
+title: Descargar tus datos
+description: Cómo elegir entre los ficheros CSV, el archivo y la API, y los pasos de cada uno.
+---
+
+Hay tres maneras de sacar tus lecturas de Mesh Things. Contienen los mismos valores, así que elige según cómo los vayas a usar.
+
+| Manera                  | Úsala para                                                            | Quién puede usarla                                     |
+| ----------------------- | --------------------------------------------------------------------- | ------------------------------------------------------ |
+| [CSV](#ficheros-csv)    | Una hoja de cálculo, un informe o compartir unos meses de datos.      | El propietario de la malla                             |
+| [Archivo](#el-archivo)  | Años de lecturas, o muchos dispositivos, en herramientas de análisis. | Propietarios con el [rol de operador](/accounts#roles) |
+| [API](#desde-un-script) | Un script que se ejecuta cada día, o una aplicación propia.           | Propietarios, y cualquiera en una malla pública        |
+
+Para recibir las lecturas a medida que llegan, sin tener que pedirlas, usa un [destino](/sinks).
+
+## Ficheros CSV
+
+Para un solo dispositivo, abre su página y selecciona **Descargar CSV**. Para una malla entera:
+
+1. Abre **Datos → Descargas CSV**.
+2. Elige la malla, y después **Todos los dispositivos de la malla** o solo algunos.
+3. Elige el primer día y el último, en UTC. Una descarga abarca hasta 366 días.
+4. Selecciona **Preparar CSV**.
+
+![La página de descargas CSV](../../assets/screens/en/csv.webp)
+
+Puedes cerrar la página. Un correo te avisa cuando el fichero está listo, y el enlace funciona durante 24 horas. Las descargas se preparan de una en una.
+
+El fichero ZIP tiene un CSV por cada medición y día, con una columna por magnitud, y un fichero `channels.csv` con las unidades. Para trabajar en una hoja de cálculo, descomprímelo y abre los ficheros que necesites. Si quieres unir todos los días, el [paquete de Python](/developers#paquete-de-python) lo hace por ti:
+
+```python
+from mesh_things.pandas import read_export
+
+tables = read_export("readings.zip")
+tables["environment_metrics"].describe()
+```
+
+Para periodos de más de un año, prepara una descarga por cada año.
+
+## El archivo
+
+El [archivo](/archive) tiene un fichero Parquet por malla y hora. Solo contiene las lecturas recibidas después de activarlo en cada dispositivo, así que actívalo en cuanto sepas que lo vas a necesitar.
+
+Abre **Datos → Archivo**, selecciona la malla, y después:
+
+- **Exportar como ZIP** para descargar un intervalo de días, o
+- **Consultar** para leer los ficheros donde están, sin descargarlos. Selecciona **Emitir credenciales** y copia el comando para DuckDB.
+
+![El archivo de una malla](../../assets/screens/en/archive.webp)
+
+## Desde un script
+
+Con el paquete de Python puedes leer un canal y convertirlo en un DataFrame:
+
+```python
+from mesh_things.client import MeshThings
+from mesh_things.pandas import to_dataframe
+
+api = MeshThings()  # reads MESH_THINGS_URL and MESH_THINGS_API_KEY
+
+temperature = api.readings.devices_get(
+    device_uuid, channel="environment_metrics.temperature", start="-7d", window="1h", agg="mean"
+)
+frame = to_dataframe(temperature)
+```
+
+Consulta [Lecturas en la documentación para desarrolladores](/developers/readings) para ver las demás peticiones, y [Archivo](/developers/archive) para abrir los ficheros Parquet desde Python.

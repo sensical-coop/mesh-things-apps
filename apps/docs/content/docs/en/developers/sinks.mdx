@@ -1,0 +1,76 @@
+---
+title: Sinks
+description: Publishing readings over MQTT through the API, and subscribing to them.
+---
+
+See [Sinks](/sinks) for what they are. These requests need the operator role. On an instance without sinks, they return 404.
+
+## REST requests
+
+Create a sink with the readings and the alarms of a mesh. The response has the password, which is displayed only once:
+
+```bash
+curl "$MESH_THINGS_URL/sinks" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "label": "Partner",
+    "streams": ["decoded", "alarms"],
+    "mesh_ids": ["'$MESH_ID'"],
+    "terms_version": "the-version-of-the-terms"
+  }'
+```
+
+Send only some devices instead of the whole mesh:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/sinks/$SINK_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"mesh_ids": [], "device_ids": ["'$DEVICE_ID'"]}'
+```
+
+Issue a new password. This disconnects everyone who uses the earlier one:
+
+```bash
+curl -X POST "$MESH_THINGS_URL/sinks/$SINK_ID/credentials" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Python package
+
+```python
+from mesh_things.client import terms_fields
+
+sink = api.sinks.create(
+    body={
+        "label": "Partner",
+        "streams": ["decoded", "alarms"],
+        "mesh_ids": [mesh_id],
+        **terms_fields(api.get_terms("sinks")),
+    }
+)
+print(sink["broker"], sink["username"], sink["password"], sink["topic_filter"])
+```
+
+Example: [`registry_create_sink.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_sink.py) creates a sink and prints the command to subscribe to it.
+
+## Subscribe
+
+The person who receives the readings needs no account. They connect over TLS with any MQTT client, using the `broker`, `username`, `password` and `topic_filter` of the response:
+
+```bash
+mosquitto_sub -h mqtt.yourdomain.com -p 8884 --capath /etc/ssl/certs \
+  -u "$SINK_USERNAME" -P "$SINK_PASSWORD" -t "$SINK_TOPIC_FILTER" -v
+```
+
+Each message is one reading or one alarm, in JSON. To receive what was published during a short disconnection, keep the session open on the broker with a client name of your own: `-i my-client -c -q 1`.
+
+## Fields
+
+| Field                    | Content                                                                                      |
+| ------------------------ | -------------------------------------------------------------------------------------------- |
+| `streams`                | Any of `decoded`, `derived` (the results of blueprints) and `alarms`. Defaults to `decoded`. |
+| `mesh_ids`, `device_ids` | What it publishes: whole meshes, with the nodes added later, or separate devices.            |
+| `connections`            | The number of clients connected, or null when the broker does not answer.                    |
+| `paused_at`              | Set when the terms expired. Nothing is published until you renew them.                       |
+
+In a `PUT`, the list you send replaces the current one, and the password does not change. A sink with meshes or devices cannot be deleted, and returns 409: send empty lists first.

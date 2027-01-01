@@ -1,0 +1,109 @@
+---
+title: Conectar una pasarela
+description: De un nodo Meshtastic a sus primeras lecturas en Mesh Things.
+---
+
+En esta guía registras una malla y configuras uno de sus nodos como pasarela (_gateway_), para que las lecturas de toda la malla lleguen a Mesh Things.
+
+Necesitas una [cuenta](/accounts) con la dirección de correo verificada, un nodo Meshtastic que pueda conectarse a internet y la aplicación de Meshtastic. Los nombres de los menús pueden cambiar según la versión de la aplicación y del firmware.
+
+## Elegir el canal
+
+Usa un canal privado para los nodos que quieras guardar, con un nombre y una clave propios:
+
+- Un nombre corto y sin espacios, como `MyChannel`.
+- Una clave de 256 bits, generada en la aplicación. Tiene 44 caracteres y termina en `=`.
+
+Todos los nodos de la malla necesitan el mismo canal, con el mismo nombre y la misma clave. Compártelo desde la aplicación con su código QR o su enlace.
+
+<Callout type="warn" title="Evita el canal público">
+  Cualquiera puede leer el canal por defecto `LongFast`, cuya clave es `AQ==`. Sus pasarelas tampoco se registran
+  automáticamente, porque muchas redes comparten la misma clave.
+</Callout>
+
+## Crear la malla
+
+En **Mallas**, selecciona **Crear malla** y copia los valores de la aplicación. Tienen que coincidir exactamente, o los paquetes no se podrán descifrar.
+
+| Campo                           | Valor                                                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Etiqueta                        | Cualquier nombre. Solo lo muestra la consola.                                                                               |
+| ID del canal                    | El nombre del canal, con las mismas mayúsculas. Si está vacío en la aplicación, usa el preajuste de módem, como `LongFast`. |
+| Clave del canal (PSK)           | La clave del canal, en base64.                                                                                              |
+| Fuente                          | **Broker por defecto**.                                                                                                     |
+| Añadir gateways automáticamente | Activado. Si no, tienes que registrar cada pasarela a mano.                                                                 |
+
+## Obtener la dirección del broker
+
+Las pasarelas publican en el broker MQTT de la instancia, con un usuario que solo puede publicar. Pide sus datos a la API con una [clave de API](/accounts#claves-de-api) tuya:
+
+```bash
+export MESH_THINGS_URL=https://api.yourdomain.com
+export MESH_THINGS_API_KEY=your-api-key
+
+curl "$MESH_THINGS_URL/owners/me/gateway-broker" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+La respuesta contiene el servidor, el puerto, el usuario y la contraseña, y si hay que usar TLS. Si es un 404, la instancia no ofrece un broker para pasarelas: pregunta a quien la administra.
+
+## Configurar el nodo
+
+### Canal
+
+Abre el canal en la aplicación y ajusta:
+
+- **Uplink enabled**: activado.
+- **Downlink enabled**: desactivado. Mesh Things nunca envía nada a tus nodos.
+
+### LoRa
+
+Activa **OK to MQTT** en los ajustes de LoRa, en la pasarela y en todos los demás nodos. Sin esta opción, un nodo pide a las pasarelas que no publiquen sus paquetes, y solo recibes las lecturas de la propia pasarela.
+
+### Conexión a internet
+
+| Nodo                                                   | Conexión                                                                                                                                             |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Con Wi-Fi (ESP32), como Heltec V3, T-Beam o Station G2 | Activa el Wi-Fi en los ajustes de red, con una red de 2,4 GHz. Muchos nodos desactivan entonces el Bluetooth, y accedes a ellos por su dirección IP. |
+| Con Ethernet, como un RAK4631 con el módulo RAK13800   | Activa Ethernet en los ajustes de red.                                                                                                               |
+| Sin ninguno de los dos, como T-Echo o Wio Tracker L1   | Activa **MQTT Client Proxy** en el módulo MQTT, y el teléfono conectado al nodo publicará los paquetes por él.                                       |
+
+El teléfono deja de publicar cuando se aleja o cierra la aplicación, así que úsalo solo para hacer pruebas. Para tener una pasarela permanente, añade a la malla un nodo con Wi-Fi.
+
+### Módulo MQTT
+
+| Ajuste             | Valor                                                      |
+| ------------------ | ---------------------------------------------------------- |
+| MQTT enabled       | Activado                                                   |
+| Address            | El servidor y el puerto del broker, como `host:port`       |
+| Username, password | Los del broker                                             |
+| TLS enabled        | Según indique el broker. Está activado con el puerto 8883. |
+| Encryption enabled | Activado                                                   |
+| JSON enabled       | Desactivado                                                |
+| Root topic         | El que propone la aplicación, que empieza por `msh/`       |
+
+## Comprobar que funciona
+
+La pasarela aparece en la página de tu malla uno o dos minutos después de conectarse. Los demás nodos aparecen a medida que llegan sus paquetes.
+
+![La página de una malla, con su mapa y sus dispositivos](../../assets/screens/en/mesh.webp)
+
+Si no aparece nada:
+
+1. Compara el nombre y la clave del canal con los de la malla. Basta un espacio o una mayúscula para que no coincidan.
+2. Comprueba que la aplicación muestra MQTT como conectado. Si no es así, revisa la dirección, el usuario, la contraseña y el TLS.
+3. Comprueba que **Uplink enabled** está activado en ese canal.
+4. Comprueba que ninguna otra malla tiene el mismo canal y la misma clave. En ese caso las pasarelas no se añaden automáticamente: selecciona **Registrar gateway** en la página de la malla e introduce el ID de nodo.
+
+Si la pasarela aparece y los demás nodos no, revisa **OK to MQTT** en esos nodos.
+
+## Añadir un sensor
+
+Meshtastic reconoce por sí solo muchos sensores I2C, como BME280, BME680, SHT31, SHTC3, AHT20, INA219 o BH1750. La lista completa está en [su documentación](https://meshtastic.org/docs/configuration/module/telemetry/).
+
+1. Apaga el nodo, conecta el sensor a 3,3 V y vuelve a encender el nodo.
+2. En la aplicación, abre el módulo de telemetría y activa las métricas ambientales, con un intervalo como 300 segundos.
+
+Las lecturas aparecen en la página del dispositivo, en canales como `environment_metrics.temperature`.
+
+Después puedes añadir una [alarma](/alarms) para cuando el dispositivo deje de emitir, o [calibrar el sensor](/guides/calibrate-a-sensor).

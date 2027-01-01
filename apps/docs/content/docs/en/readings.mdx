@@ -1,63 +1,54 @@
 ---
 title: Readings
-description: Latest values, historical series, and CSV downloads.
+description: Latest values, charts, and CSV downloads.
 ---
 
-Readings are stored in InfluxDB. The readings API never returns the mesh PSK. A device can be queried by its registration identifier, or by the mesh identifier together with the Meshtastic node number.
+A reading is one value of one channel at one moment, such as 21.4 °C at 10:15. Mesh Things stores every reading that your devices send, and you can see it in the charts or download it.
 
-The readings API exposes several endpoints over the same store. The appropriate endpoint depends on the data required.
+Derived channels from your [blueprints](/blueprints) are stored as readings too, next to the original ones.
 
-```mermaid
-flowchart LR
-  device["Single device"] --> series["Historical series"]
-  device --> latest["Latest value per channel"]
-  device --> quality["Quality series"]
-  device --> traffic["Packet traffic"]
-  mesh["Whole mesh"] --> stats["Mesh statistics"]
-  mesh --> csv["CSV export"]
-```
+## Plans
 
-<Callout type="info" title="One export at a time">
-  A new export requested while another is still being prepared returns 429. The download link remains valid for 24
-  hours; after that period, the file is deleted and the export must be requested again.
-</Callout>
+Every plan includes the charts and the CSV downloads. On Free, readings are kept for 180 days. See [Accounts](/accounts#readings-a-plan-keeps).
 
-| Data                        | Endpoint                                                                      |
-| --------------------------- | ----------------------------------------------------------------------------- |
-| Historical samples          | `GET /readings/devices/{uuid}` or `GET /readings/meshes/{mesh}/nodes/{node}`  |
-| Latest value per channel    | `.../latest`                                                                  |
-| Quality series              | `.../quality`                                                                 |
-| Packet traffic for one node | `.../traffic`                                                                 |
-| Traffic for the whole mesh  | `GET /readings/meshes/{mesh}/stats`                                           |
-| Hours heard per day         | `GET /readings/meshes/{mesh}/uptime`                                          |
-| Alarms, newest first        | `GET /readings/meshes/{mesh}/alarms` or `GET /readings/devices/{uuid}/alarms` |
-| Alarms per day              | `GET /readings/meshes/{mesh}/alarms/daily`                                    |
+## Configuration
 
-A series is queried with the parameters `channel`, `start`, `stop`, `window`, and `agg`. By default, the device page shows the last 24 hours, aggregated as the mean over one-hour windows, and selects `environment_metrics.temperature` when that channel exists.
+Readings need no configuration. They are stored from the moment a [gateway](/devices) of your mesh is allowed, and the readings sent before that moment are not recovered.
 
-`start` and `stop` accept an absolute time or a relative value such as `-24h`. `window` sets the size of each aggregation window. `agg` sets the aggregation function applied within each window: `mean`, or any of the other functions listed by the API.
+If you want the units or the values of a channel converted or corrected, use a [blueprint](/blueprints). The original reading is always kept.
 
-Latest values appear as cards at the top of the device page, with the value, unit, quantity kind, and time. When no value exists within the lookback period, the card shows an empty state rather than zero.
+## In the console
 
-Alarms are listed one by one for 30 days, 100 at a time unless you set `limit`, up to 500. Pass the `next_before` of a page as `before` to read further back, and `repeats=false` to leave out the alarms raised again while the same condition held. The count per day covers the last 371 days, in UTC. Days without alarms are left out: from `listed_since` on, a missing day had none; before it, the day had none or was not counted.
+### Charts
 
-## CSV downloads
+The page of a device shows the latest value of each channel, with its unit and its time. Select a channel to open its chart.
 
-Mesh owners and superusers can export readings as CSV. The device page provides **Download CSV** for a single device. **Data → CSV downloads** (`/console/csv-downloads`) covers a whole mesh or a selection of its devices.
+The chart shows the last 24 hours with the mean of each hour. You can choose another range, another resolution, and the minimum or the maximum instead of the mean.
 
-Each export is a ZIP file, prepared in the background.
+![The latest readings of a device](../assets/screens/en/device.webp)
 
-| Limit                  | Value                                                |
-| ---------------------- | ---------------------------------------------------- |
-| Maximum range          | 366 days                                             |
-| Exports in preparation | One at a time. A second request returns 429.         |
-| Link validity          | 24 hours. An email is sent when the export is ready. |
-| Export history         | 30 days, so that an export can be requested again    |
+### CSV downloads
 
-The export states are `queued`, `running` (with the number of days processed out of the total), `ready` (with a signed URL valid until `expires_at`), `failed` (with an error message), and `expired` (the file has been deleted and must be requested again).
+You can download the readings of your own meshes as CSV files:
 
-Parquet exports from the archive use the same mechanism with `format: parquet`. See [Archive](/archive).
+- **Download CSV**, on the page of a device, downloads that device.
+- **Data → CSV downloads** downloads a whole mesh, or the devices you choose.
 
-## Rate limits
+![The CSV downloads page](../assets/screens/en/csv.webp)
 
-Requests to the readings API are rate-limited per owner. Superusers are not subject to rate limits.
+Not every instance offers CSV downloads, since they need an [archive](/archive). The console tells you when they are not available.
+
+The file is prepared in the background, and an email tells you when it is ready. You receive a ZIP file with one CSV file for each measurement and day, and a `channels.csv` file with the units.
+
+| Limit            | Value                                                    |
+| ---------------- | -------------------------------------------------------- |
+| Range            | Up to 366 days in each download                          |
+| At the same time | One download. Wait until it is ready to prepare another. |
+| Link             | Valid for 24 hours                                       |
+| History          | 30 days, so that you can prepare the same download again |
+
+See [Download your data](/guides/download-your-data) for the steps, and for how to choose between CSV, the archive, and the API.
+
+## For developers
+
+See [Readings in the developer documentation](/developers/readings) for reading series, latest values and exports through the API or from Python.

@@ -1,0 +1,84 @@
+---
+title: Mesh network
+description: Radio links, traceroutes and traffic statistics through the API.
+---
+
+See [Mesh network](/network) for the same information in the console.
+
+## REST requests
+
+Get the links heard during the last day, and the latest traceroutes of a node:
+
+```bash
+curl "$MESH_THINGS_URL/meshes/$MESH_ID/links?since=24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl "$MESH_THINGS_URL/meshes/$MESH_ID/traceroutes?node_id=!7efeee00" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Get the traffic of a mesh, and the traffic of one device:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/stats?range=7d" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/traffic?range=24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Get the hours with traffic of each of the last 90 days:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/uptime" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Python package
+
+```python
+for link in api.meshes.links_list(mesh_id, since="24h"):
+    print(link["from_node"], "→", link["to_node"], link["snr_mean"])
+
+# Every page of the traceroutes of a node
+for route in api.traceroutes(mesh_id, node_id="!7efeee00"):
+    print(route["heard_at"], route["towards"], route["complete"])
+
+stats = api.readings.meshes_stats_get(mesh_id, range="7d")
+```
+
+Examples: [`registry_mesh_topology.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_mesh_topology.py), [`mesh_stats.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_stats.py) and [`mesh_uptime.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_uptime.py).
+
+## Links
+
+A link goes in one direction: `from_node` sent the packet, and `to_node` measured its signal. `since` is `24h`, `7d` (the default) or `30d`.
+
+| Field                      | Content                                                                                                   |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `source`                   | `traceroute`, `neighborinfo` (a neighbour report) or `direct` (received directly from the sender).        |
+| `samples`                  | How many times it was heard.                                                                              |
+| `snr_mean`, `last_snr`     | The signal-to-noise ratio in dB, or null when the packet did not have it.                                 |
+| `from_device`, `to_device` | The registered device at each end, with its name and position. Null when it is not registered or blocked. |
+| `distance_km`              | The distance, when both ends have a position.                                                             |
+
+## Traceroutes
+
+Each traceroute appears once, even when several gateways heard it. You get 50 by default and 500 at most. For the next page, send the `heard_at` of the last one as `before`.
+
+| Field                     | Content                                                  |
+| ------------------------- | -------------------------------------------------------- |
+| `origin`, `target`        | The node that started it, and the node it was sent to.   |
+| `towards`, `back`         | The nodes on the way to the target, and on the way back. |
+| `snr_towards`, `snr_back` | The signal at each hop.                                  |
+| `complete`                | True when it reached the target.                         |
+| `gateway_ids`             | The gateways that received it.                           |
+
+`from_node` and `to_node` are the ones of the packet itself. In a reply they are reversed, so use `origin` and `target`.
+
+## Traffic
+
+Every packet that a registered gateway receives is counted, whether it has readings or not. `range` is `1h`, `24h` (the default), `7d` or `30d`, and the hourly figures start at a whole hour, so they can cover up to an hour more.
+
+- The statistics of a mesh include its nodes, gateways, signal, relays and activity. `silences` lists the hours without any packet. In those, `server_receiving` is true when the server was receiving other meshes, which points to a problem in yours.
+- The uptime gives, for each day, the hours with at least one packet in `hours_heard`, out of `hours`.
+- The traffic of a device has the packets it sent by type, and the `gateways` that heard it with their signal.

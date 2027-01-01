@@ -1,0 +1,49 @@
+---
+title: Calibrate a sensor
+description: Correcting the readings of a sensor with a blueprint and a dated calibration.
+---
+
+In this guide you correct the temperature of a sensor that always reads 0.8 °C too high. The corrected values go to a new channel, and the original readings stay as they are.
+
+The same steps work for any channel, and the same [blueprint](/blueprints) works for all your devices, each with its own calibration.
+
+## Compare it with a reference
+
+Leave the sensor next to a reference you trust, for some hours, and compare both. The correction has two numbers:
+
+- **scale**, which multiplies the reading;
+- **offset**, which is added afterwards, in the unit of the channel.
+
+If the difference is always the same, the scale is 1 and the offset is that difference with the opposite sign. Here it is -0.8. If the difference grows with the value, fit a line to your measurements and use its slope and its intercept. For a curve, use the **Lookup table** algorithm instead, which takes a list of pairs.
+
+## Create the blueprint
+
+1. Open **Automation → Blueprints** and select **New blueprint**. Name it, for example, "Temperature correction".
+2. Select **Add input**, name it `temperature`, and choose `environment_metrics.temperature` as its default channel.
+3. Select **Add a step**, and choose the algorithm **Offset and scale** with the input `temperature`.
+4. In **Outputs**, name the result, for example `temperature_corrected`. It is stored as `derived.temperature_corrected`.
+5. Select **Create blueprint**.
+
+![The page of a blueprint](../../assets/screens/en/blueprint.webp)
+
+## Attach it to the device
+
+1. On the page of the device, open **Processing** and select **Attach blueprint**.
+2. Choose your blueprint. The input is already linked to the temperature of the device.
+3. Open **Calibration**, in the menu of the blueprint, and enter the scale and the offset.
+4. In **Applies from**, enter the date from which the correction is valid. Leave it blank to use the current time. Then select **Record calibration**.
+5. Select **Start**.
+
+![A blueprint attached to a device](../../assets/screens/en/device-blueprints.webp)
+
+The new channel appears on the page of the device with the next reading.
+
+## Correct the earlier readings
+
+A blueprint works from the moment you start it. To correct the readings you already have, select **Recompute history** in its menu, choose up to 90 days, and select **Recompute**. Each reading uses the calibration of its own date. Readings from before the first one are copied without a correction, so give the first calibration an early enough date.
+
+## Calibrate it again
+
+When you check the sensor again, record another calibration with its own date. Do not remove the earlier one: the readings from before that date still need it, and the history shows how the sensor has changed.
+
+If the change also applies to readings that are already stored, recompute them from that date.

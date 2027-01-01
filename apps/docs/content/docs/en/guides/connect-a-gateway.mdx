@@ -1,0 +1,109 @@
+---
+title: Connect a gateway
+description: From a Meshtastic node to its first readings in Mesh Things.
+---
+
+In this guide you register a mesh, and set up one of its nodes as a gateway, so that the readings of the whole mesh reach Mesh Things.
+
+You need an [account](/accounts) with a verified email address, a Meshtastic node that can reach the internet, and the Meshtastic app. The names of the menus can change with the version of the app and the firmware.
+
+## Choose the channel
+
+Use a private channel for the nodes you want to store, with a name and a key of its own:
+
+- A short name without spaces, such as `MyChannel`.
+- A key of 256 bits, generated in the app. It has 44 characters and ends in `=`.
+
+Every node of the mesh needs the same channel, with the same name and the same key. Share it from the app with its QR code or its link.
+
+<Callout type="warn" title="Avoid the public channel">
+  Anyone can read the default `LongFast` channel, whose key is `AQ==`. Its gateways are not registered automatically
+  either, because many networks share the same key.
+</Callout>
+
+## Create the mesh
+
+In **Meshes**, select **Create mesh** and copy the values from the app. They have to match exactly, or the packets cannot be decrypted.
+
+| Field                      | Value                                                                                                                 |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Label                      | Any name. Only the console shows it.                                                                                  |
+| Channel ID                 | The name of the channel, with the same capitals. If it is empty in the app, use the modem preset, such as `LongFast`. |
+| Channel key (PSK)          | The key of the channel, in base64.                                                                                    |
+| Source                     | **Default broker**.                                                                                                   |
+| Add gateways automatically | On. Otherwise you have to register each gateway yourself.                                                             |
+
+## Get the address of the broker
+
+Gateways publish to the MQTT broker of the instance, with a login that can only publish. Ask the API for it, with an [API key](/accounts#api-keys) of yours:
+
+```bash
+export MESH_THINGS_URL=https://api.yourdomain.com
+export MESH_THINGS_API_KEY=your-api-key
+
+curl "$MESH_THINGS_URL/owners/me/gateway-broker" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+The answer has the host, the port, the username and the password, and whether to use TLS. If it is a 404, the instance does not offer a broker for gateways: ask its administrator.
+
+## Set up the node
+
+### Channel
+
+Open the channel in the app and set:
+
+- **Uplink enabled**: on.
+- **Downlink enabled**: off. Mesh Things never sends anything to your nodes.
+
+### LoRa
+
+Turn on **OK to MQTT** in the LoRa settings, on the gateway and on every other node. Without it, a node asks the gateways not to publish its packets, and you only receive the readings of the gateway itself.
+
+### Internet connection
+
+| Node                                                        | Connection                                                                                                                                       |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| With Wi-Fi (ESP32), such as Heltec V3, T-Beam or Station G2 | Turn on Wi-Fi in the network settings, with a 2.4 GHz network. Many nodes turn Bluetooth off afterwards, and you reach them by their IP address. |
+| With Ethernet, such as a RAK4631 with the RAK13800 module   | Turn on Ethernet in the network settings.                                                                                                        |
+| With neither, such as T-Echo or Wio Tracker L1              | Turn on **MQTT Client Proxy** in the MQTT module, and the phone connected to the node publishes the packets for it.                              |
+
+The phone stops publishing when it moves away or closes the app, so use it only for tests. For a permanent gateway, add a node with Wi-Fi to the mesh.
+
+### MQTT module
+
+| Setting            | Value                                               |
+| ------------------ | --------------------------------------------------- |
+| MQTT enabled       | On                                                  |
+| Address            | The host and the port of the broker, as `host:port` |
+| Username, password | The ones of the broker                              |
+| TLS enabled        | As the broker says. It is on with port 8883.        |
+| Encryption enabled | On                                                  |
+| JSON enabled       | Off                                                 |
+| Root topic         | The one the app suggests, which starts with `msh/`  |
+
+## Check that it works
+
+The gateway appears in the page of your mesh one or two minutes after it connects. The other nodes appear as their packets arrive.
+
+![The page of a mesh, with its map and its devices](../../assets/screens/en/mesh.webp)
+
+If nothing appears:
+
+1. Compare the name and the key of the channel with the ones of the mesh. A space or a capital is enough to make them different.
+2. Check that the app shows MQTT as connected. If it does not, check the address, the login and TLS.
+3. Check that **Uplink enabled** is on for that channel.
+4. Check that no other mesh has the same channel and key. In that case gateways are not added automatically: select **Register gateway** in the page of the mesh, and enter the node ID.
+
+If the gateway appears and the other nodes do not, check **OK to MQTT** on those nodes.
+
+## Add a sensor
+
+Meshtastic recognises many I2C sensors by itself, such as BME280, BME680, SHT31, SHTC3, AHT20, INA219 or BH1750. The complete list is in [its documentation](https://meshtastic.org/docs/configuration/module/telemetry/).
+
+1. Turn the node off, connect the sensor at 3.3 V, and turn the node on again.
+2. In the app, open the telemetry module and turn on the environment metrics, with an interval such as 300 seconds.
+
+The readings appear in the page of the device, in channels such as `environment_metrics.temperature`.
+
+Next, you can add an [alarm](/alarms) for when the device stops transmitting, or [calibrate the sensor](/guides/calibrate-a-sensor).

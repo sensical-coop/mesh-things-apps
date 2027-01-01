@@ -1,0 +1,92 @@
+---
+title: Servidor
+description: Un usuario, un cortafuegos, memoria de intercambio y Docker en un servidor nuevo. Para los dos niveles.
+---
+
+Sigue estos pasos en cada servidor antes de instalar nada. Son los mismos para los dos niveles y para el broker.
+
+## Crear un usuario
+
+Conéctate como `root` y crea un usuario para todo lo demás:
+
+```bash
+adduser --gecos "" deploy
+usermod -aG sudo deploy
+rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy/
+```
+
+Abre un segundo terminal y comprueba que `ssh deploy@api.yourdomain.com` funciona. Solo entonces, desactiva el acceso de `root` y las contraseñas, en `/etc/ssh/sshd_config`:
+
+```text
+PermitRootLogin no
+PasswordAuthentication no
+```
+
+```bash
+sudo systemctl restart ssh
+```
+
+Haz que el sistema se actualice solo:
+
+```bash
+sudo apt update && sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure --priority=low unattended-upgrades
+```
+
+## Añadir memoria de intercambio
+
+Construir las imágenes requiere, durante unos minutos, más memoria que ejecutarlas:
+
+```bash
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl --system
+```
+
+## Activar el cortafuegos
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+
+El puerto 80 hace falta para los certificados. En el servidor del broker, permite también el 8883; el 443 no es necesario.
+
+<Callout type="warn" title="Docker no sigue las reglas de ufw">
+  Un puerto que publica un contenedor queda abierto a internet, aunque `ufw` lo deniegue. Los ficheros de esta guía solo
+  publican lo que tiene que ser público, y todo lo demás escucha en `127.0.0.1`. Si tu proveedor ofrece un cortafuegos,
+  úsalo también: ese sí se aplica a Docker.
+</Callout>
+
+## Instalar Docker
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker deploy
+```
+
+Cierra la sesión, ábrela de nuevo y comprueba la versión. Compose tiene que ser la 2.24 o posterior:
+
+```bash
+docker compose version
+```
+
+Envía los registros de los contenedores al diario del sistema, para que no llenen el disco:
+
+```bash
+echo '{ "log-driver": "journald" }' | sudo tee /etc/docker/daemon.json
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nMaxRetentionSec=30day\nSystemMaxUse=2G\n' \
+  | sudo tee /etc/systemd/journald.conf.d/retention.conf
+sudo systemctl restart systemd-journald docker
+```
+
+Después, [instala el broker](/guides/self-hosting/broker), o pasa a [la API](/guides/self-hosting/api) si ya tienes uno.

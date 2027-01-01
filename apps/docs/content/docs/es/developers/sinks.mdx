@@ -1,0 +1,76 @@
+---
+title: Destinos
+description: Publicar lecturas por MQTT con la API, y suscribirse a ellas.
+---
+
+Consulta [Destinos](/sinks) para ver qué son. Estas peticiones requieren el rol de operador. En una instancia sin destinos, devuelven 404.
+
+## Peticiones REST
+
+Crea un destino con las lecturas y las alarmas de una malla. La respuesta contiene la contraseña, que se muestra una sola vez:
+
+```bash
+curl "$MESH_THINGS_URL/sinks" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "label": "Partner",
+    "streams": ["decoded", "alarms"],
+    "mesh_ids": ["'$MESH_ID'"],
+    "terms_version": "the-version-of-the-terms"
+  }'
+```
+
+Envía solo algunos dispositivos en lugar de la malla entera:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/sinks/$SINK_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"mesh_ids": [], "device_ids": ["'$DEVICE_ID'"]}'
+```
+
+Emite una contraseña nueva. Esto desconecta a quienes usan la anterior:
+
+```bash
+curl -X POST "$MESH_THINGS_URL/sinks/$SINK_ID/credentials" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Paquete de Python
+
+```python
+from mesh_things.client import terms_fields
+
+sink = api.sinks.create(
+    body={
+        "label": "Partner",
+        "streams": ["decoded", "alarms"],
+        "mesh_ids": [mesh_id],
+        **terms_fields(api.get_terms("sinks")),
+    }
+)
+print(sink["broker"], sink["username"], sink["password"], sink["topic_filter"])
+```
+
+Ejemplo: [`registry_create_sink.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_sink.py) crea un destino y muestra el comando para suscribirse a él.
+
+## Suscribirse
+
+Quien recibe las lecturas no necesita una cuenta. Se conecta por TLS con cualquier cliente MQTT, usando `broker`, `username`, `password` y `topic_filter` de la respuesta:
+
+```bash
+mosquitto_sub -h mqtt.yourdomain.com -p 8884 --capath /etc/ssl/certs \
+  -u "$SINK_USERNAME" -P "$SINK_PASSWORD" -t "$SINK_TOPIC_FILTER" -v
+```
+
+Cada mensaje es una lectura o una alarma, en JSON. Para recibir lo que se publicó durante una desconexión breve, mantén la sesión abierta en el broker con un nombre de cliente propio: `-i my-client -c -q 1`.
+
+## Campos
+
+| Campo                    | Contenido                                                                                                 |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `streams`                | Cualquiera de `decoded`, `derived` (los resultados de las plantillas) y `alarms`. Por defecto, `decoded`. |
+| `mesh_ids`, `device_ids` | Lo que publica: mallas enteras, con los nodos que se añadan después, o dispositivos sueltos.              |
+| `connections`            | El número de clientes conectados, o null cuando el broker no responde.                                    |
+| `paused_at`              | Indica cuándo caducaron las condiciones. No se publica nada hasta que las renuevas.                       |
+
+En un `PUT`, la lista que envías sustituye a la actual, y la contraseña no cambia. Un destino con mallas o dispositivos no se puede eliminar, y devuelve 409: envía antes listas vacías.

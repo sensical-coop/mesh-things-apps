@@ -1,50 +1,56 @@
 ---
 title: Fuentes
-description: Importación de tráfico desde un broker MQTT remoto y asignación de mallas.
+description: Leer los paquetes de otro broker MQTT.
 ---
 
-Una fuente es un broker MQTT remoto junto con un filtro de topic. El broker de la instancia se suscribe a ese filtro y copia en la plataforma el tráfico coincidente. Solo los operadores y los superusuarios gestionan fuentes: un operador puede consultar las fuentes que ha creado, y un superusuario puede consultarlas todas. El resto de usuarios recibe 403, el menú **Datos** no muestra la página y el acceso directo a `/console/sources` redirige a la página de mallas.
+Una fuente es una conexión con otro broker MQTT. Mesh Things se suscribe a los topics que elijas en él, y recibe los paquetes como si tus pasarelas los hubieran enviado aquí.
 
-Una fuente importa datos desde un broker remoto. No se almacena ningún dato hasta que se establece el puente, y el puente se retira cuando caducan las condiciones de la fuente.
+Usa una fuente cuando tus pasarelas ya publican en un broker, como el de tu comunidad, y no quieres cambiar sus ajustes.
 
 ```mermaid
-flowchart TD
-  remote["Broker remoto"] --> bridge["Puente en el broker de la instancia"]
-  bridge --> pipeline["Procesamiento de la plataforma"]
-  pipeline --> meshes["Mallas asignadas a la fuente"]
-  terms["Condiciones de la fuente"] -.->|Al caducar| removed["Puente retirado"]
+flowchart LR
+  gateways["Tus pasarelas"] --> remote["Otro broker"]
+  remote --> source["Fuente"]
+  source --> meshes["Mallas asignadas a la fuente"]
 ```
 
-<Callout type="warn" title="Un puente fallido no almacena nada">
-  Si no es posible crear el puente, la API devuelve 502 y la fuente no se guarda. Al editar, una respuesta 502 indica
-  que la fuente almacenada no ha cambiado.
-</Callout>
+## Planes
 
-Un miembro solicita el rol de operador desde la página de perfil. Véase [Cuentas](/accounts).
+Las fuentes requieren el [rol de operador](/accounts#roles) y un plan con sitio para ellas. Free no incluye ninguna, y Medium y Large incluyen una. En things.sensical.es son un complemento de pago.
 
-## Campos de registro
+## Configuración
 
-| Campo                | Regla                                                             |
-| -------------------- | ----------------------------------------------------------------- |
-| Etiqueta             | Nombre opcional que se muestra en la lista                        |
-| Servidor             | `host:port`                                                       |
-| Topic                | El filtro de topic que se importa. Se rechazan `$share` y `$SYS`. |
-| TLS                  | Activado por defecto                                              |
-| Usuario y contraseña | La contraseña es de solo escritura y nunca se devuelve.           |
-| QoS                  | 0 o 1. El valor por defecto es 1.                                 |
+Abre **Datos → Fuentes**, selecciona **Añadir fuente** y rellena:
 
-Al crear una fuente se aceptan las condiciones de fuente vigentes (`GET /sources/terms`) y se envía `terms_version`. El operador actúa como responsable del tratamiento del tráfico importado, y Sensical como encargado del tratamiento. La aceptación constituye un acuerdo con el operador, se registra con un hash del texto exacto y se solicita en cada creación, pero no al editar. En las instancias que no exigen la aceptación de condiciones, este paso se omite.
+| Campo                | Uso                                                                                                    |
+| -------------------- | ------------------------------------------------------------------------------------------------------ |
+| Etiqueta             | Un nombre para reconocerla. Opcional.                                                                  |
+| Servidor             | La dirección y el puerto del broker, como `mqtt.yourdomain.com:8883`.                                  |
+| Filtro de topic      | Los topics que se leen, como `msh/EU_868/2/e/MyChannel/#`. No se aceptan filtros que lo abarquen todo. |
+| Conectar con TLS     | Activado por defecto. Desactívalo solo si el broker no lo admite.                                      |
+| Usuario y contraseña | El acceso al broker. La contraseña no se vuelve a mostrar.                                             |
+| QoS                  | La calidad de servicio de la suscripción, 0 o 1. Usa 1, salvo que el broker pida otra cosa.            |
 
-## Mallas en una fuente
+Después crea una malla, o edita una, y elige la fuente en su campo **Fuente**. Solo se guardan los paquetes de las mallas asignadas a una fuente.
 
-Al crear o editar una malla, un operador selecciona **Broker por defecto** o una de sus fuentes. `source_id: null` indica el broker por defecto. La lista muestra el nombre de la fuente en las mallas propias del usuario; las mallas de otros usuarios no muestran el identificador de la fuente.
+### Condiciones
 
-No es posible eliminar una fuente mientras tenga mallas asignadas. El diálogo de eliminación enumera esas mallas con un enlace a cada una, y deben reasignarse previamente.
+Algunas instancias te piden que aceptes unas condiciones cada vez que añades una fuente, porque eres responsable de los datos que llegan por ella. Si caducan, la fuente se pausa y sus mallas dejan de recibir datos hasta que las renuevas con **Renovar condiciones**.
 
-## Caducidad y renovación
+### Reiniciar o eliminar una fuente
 
-Las condiciones de una fuente pueden caducar. Al caducar, se informa `paused_at`, se retira el puente y las mallas de la fuente dejan de recibir datos hasta que su creador renueva las condiciones (`POST /sources/{id}/terms-acceptance`). La lista muestra el estado, y la acción **Renovar** está disponible para el creador cuando la fuente está en pausa, próxima a caducar o vinculada a un texto que ha cambiado.
+Si una fuente indica que está conectada pero no llegan paquetes, usa **Reiniciar fuente** en su menú. Se desconecta del broker y se suscribe de nuevo.
 
-Al editar la contraseña, puede mantenerse el valor actual, sustituirse por uno nuevo o eliminarse enviando una cadena vacía. Una respuesta 502 al editar indica que el puente no se ha reconfigurado y que la fuente almacenada no ha cambiado.
+No puedes eliminar una fuente mientras tenga mallas. Pasa esas mallas a otra fuente, o al broker por defecto, y después elimínala.
 
-Cuando una fuente se mantiene por encima de la tasa de mensajes permitida por la instancia, el operador que la creó puede recibir un aviso por correo.
+También puedes recibir un correo cuando una fuente sigue desconectada, o cuando recibe demasiados mensajes. Consulta [Notificaciones](/accounts#notificaciones).
+
+## En la consola
+
+**Datos → Fuentes** muestra tus fuentes, si están conectadas y las mallas que las usan. Los operadores pueden ver esta página.
+
+![La lista de fuentes](../assets/screens/en/sources.webp)
+
+## Para desarrolladores
+
+Consulta [Fuentes en la documentación para desarrolladores](/developers/sources) para gestionar las fuentes con la API.

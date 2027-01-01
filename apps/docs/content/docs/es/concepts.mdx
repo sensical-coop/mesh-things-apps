@@ -24,7 +24,7 @@ flowchart TD
 
 Una malla tiene un nombre de canal y una clave precompartida (PSK). El servicio de descifrado utiliza este par para convertir los paquetes en lecturas. Una vez almacenada, la PSK es de solo escritura en la API. El propietario puede consultarla en la consola, y la API de lecturas no la expone nunca.
 
-Una malla es **pública** cuando cualquier propietario verificado, así como un cliente de la API sin autenticar, puede leer sus dispositivos y lecturas. El acceso público nunca se extiende a las operaciones de escritura. Solo el propietario o un superusuario pueden modificar la malla, rechazar un nodo o consultar los nodos rechazados.
+Una malla es **pública** cuando cualquier propietario verificado, así como un cliente de la API sin autenticar, puede leer sus dispositivos y lecturas. El acceso público nunca se extiende a las operaciones de escritura. Solo el propietario o un administrador pueden modificar la malla, bloquear un nodo o consultar los nodos bloqueados.
 
 El tráfico se recibe en el broker propio de la instancia o a través de una [fuente](/sources): un broker y un topic remotos que importa un operador.
 
@@ -37,7 +37,7 @@ Un **dispositivo** es una radio Meshtastic, registrada como pasarela o como nodo
 
 El número de nodo es el identificador de Meshtastic. La consola lo muestra en el formato hexadecimal que utilizan los clientes de Meshtastic. El identificador de registro, un UUID, es el que utiliza la API para el registro del dispositivo.
 
-Con `is_allowed = false` se rechaza un dispositivo, y el servicio de descifrado descarta sus paquetes. El rechazo no elimina el dispositivo. El registro se conserva para que el dispositivo pueda volver a permitirse.
+Un dispositivo se puede **bloquear**, y entonces se descartan sus paquetes. El bloqueo no elimina el dispositivo ni sus lecturas, y se puede volver a permitir.
 
 ## Canal
 
@@ -67,7 +67,7 @@ Una lectura es una única muestra numérica, almacenada en InfluxDB con el ident
 | Miembro (propietario) | Crear y gestionar mallas y dispositivos propios. Leer mallas públicas. Solicitar el rol de operador.   |
 | Operador              | Todos los permisos de miembro, además de fuentes, destinos y el archivo Parquet en las mallas propias. |
 | Staff                 | Lectura del catálogo. Sin acceso a las PSK y sin permisos de escritura.                                |
-| Superusuario          | Lectura y escritura en todas las mallas, incluidas las claves.                                         |
+| Administrador         | Lectura y escritura en todas las mallas, incluidas las claves.                                         |
 
 Un operador sigue siendo propietario de sus mallas. Los permisos adicionales se refieren a la ingesta compartida y a la publicación de datos para terceros.
 

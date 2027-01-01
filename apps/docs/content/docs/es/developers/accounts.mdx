@@ -1,0 +1,106 @@
+---
+title: Cuentas
+description: Claves de API, planes y ajustes de la cuenta con la API.
+---
+
+Estas peticiones son sobre tu propia cuenta. Consulta [Cuentas](/accounts) para ver los roles y los planes.
+
+## Peticiones REST
+
+Obtén tu cuenta, y lo que permite tu plan:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+curl "$MESH_THINGS_URL/owners/me/plan" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Crea una clave para un script. La clave aparece solo en esta respuesta:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me/api-keys" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"name": "Weekly report", "expires_in": "30d"}'
+```
+
+Cambia cuánto tiempo se retienen los avisos antes de su correo de resumen, en segundos:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/owners/me" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"alarm_email_cooldown_seconds": 3600}'
+```
+
+Solicita un plan para un año, e inícialo cuando esté aprobado:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me/plan-request" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"plan": "medium", "months": 12, "reason": "Three sites of our community network"}'
+
+curl -X POST "$MESH_THINGS_URL/owners/me/plan-request/start" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Petición                           | Uso                                                           |
+| ---------------------------------- | ------------------------------------------------------------- |
+| `GET /owners/me/api-keys`          | Tus claves, con su nombre y sus fechas. Nunca la clave en sí. |
+| `DELETE /owners/me/api-keys/{id}`  | Revocar una clave. Deja de funcionar de inmediato.            |
+| `GET /plans`                       | Los planes de la instancia y sus límites.                     |
+| `GET /owners/me/plan-request`      | El estado de tu última solicitud de plan.                     |
+| `POST /owners/me/operator-request` | Solicitar el rol de operador, con un motivo en `reason`.      |
+| `GET /owners/me/gateway-broker`    | El broker MQTT y el usuario para tus pasarelas.               |
+
+## Paquete de Python
+
+```python
+plan = api.owners.me_plan_get()
+if plan["limits_enabled"]:
+    print(plan["limits"], plan["usage"])
+
+key = api.owners.me_api_keys_create(body={"name": "Weekly report", "expires_in": "30d"})
+print(key["api_key"])  # displayed once
+```
+
+Ejemplos: [`registry_api_keys.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_api_keys.py) muestra, crea y revoca claves, [`registry_plans.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_plans.py) muestra tu plan y solicita otro, y [`registry_request_operator.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_request_operator.py) solicita el rol de operador.
+
+## Claves de API
+
+`expires_in` es `24h`, `7d`, `30d` o `never`. Una cuenta puede tener 20 claves en uso, y crear otra devuelve 409. Una clave caducada devuelve 401 con `This API key has expired`.
+
+Una clave con fecha de caducidad no puede dar acceso a algo que dure más que ella. Recibe un 403 cuando:
+
+- crea o revoca claves;
+- cambia la dirección de correo o la contraseña;
+- crea un destino, o una contraseña nueva para uno;
+- cambia el rol de otra cuenta.
+
+Las credenciales del archivo y los enlaces de descarga que obtienes con ella dejan de funcionar cuando caduca la clave. Las credenciales del archivo se rechazan si a la clave le quedan menos de 15 minutos.
+
+## Sesiones
+
+La consola no usa una clave. Inicia sesión con `POST /owners/login`, y conserva una cookie de sesión que aceptan las dos API. Desde un navegador, llama antes a `GET /owners/csrf-cookie`, y envía el valor de esa cookie en la cabecera `X-CSRFToken` de cada petición que cambie algo.
+
+Tras varios intentos con el mismo correo y la misma dirección, el inicio de sesión devuelve 429 durante un minuto aproximadamente, aunque la contraseña sea correcta.
+
+## Límites del plan
+
+Crear algo que no cabe en tu plan devuelve 403, con un cuerpo que puedes reconocer:
+
+| Campo   | Contenido                                  |
+| ------- | ------------------------------------------ |
+| `code`  | `plan_limit`                               |
+| `limit` | El límite que has alcanzado, como `meshes` |
+| `max`   | El valor de ese límite                     |
+| `plan`  | El plan que tienes                         |
+
+`limits_enabled` es falso en `GET /owners/me/plan` cuando la instancia no aplica planes.
+
+## Administradores
+
+| Petición                                                | Uso                                                                 |
+| ------------------------------------------------------- | ------------------------------------------------------------------- |
+| `GET /plan-requests`, `PUT /plan-requests/{id}`         | Revisar las solicitudes, y aprobarlas o rechazarlas.                |
+| `PUT /owners/{id}/plan`, `DELETE /owners/{id}/plan`     | Conceder o retirar un plan, con límites propios si se han acordado. |
+| `PATCH /plans/{code}`                                   | Cambiar los límites de un plan.                                     |
+| `GET /plan-limit-hits`                                  | Las cuentas que han alcanzado un límite.                            |
+| `GET /operator-requests`, `PUT /operator-requests/{id}` | Revisar las solicitudes del rol de operador.                        |

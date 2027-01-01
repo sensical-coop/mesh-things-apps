@@ -1,0 +1,92 @@
+---
+title: Server
+description: A user, a firewall, swap and Docker on a new server. For both tiers.
+---
+
+Do these steps on each server, before you install anything. They are the same for both tiers, and for the broker.
+
+## Create a user
+
+Connect as `root`, and create a user for everything else:
+
+```bash
+adduser --gecos "" deploy
+usermod -aG sudo deploy
+rsync --archive --chown=deploy:deploy ~/.ssh /home/deploy/
+```
+
+Open a second terminal and check that `ssh deploy@api.yourdomain.com` works. Only then, turn off the access of `root` and the passwords, in `/etc/ssh/sshd_config`:
+
+```text
+PermitRootLogin no
+PasswordAuthentication no
+```
+
+```bash
+sudo systemctl restart ssh
+```
+
+Keep the system updated by itself:
+
+```bash
+sudo apt update && sudo apt install -y unattended-upgrades
+sudo dpkg-reconfigure --priority=low unattended-upgrades
+```
+
+## Add swap
+
+Building the images needs more memory for a few minutes than running them:
+
+```bash
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+echo 'vm.swappiness=10' | sudo tee /etc/sysctl.d/99-swappiness.conf
+sudo sysctl --system
+```
+
+## Turn on the firewall
+
+```bash
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+sudo ufw allow OpenSSH
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+sudo ufw enable
+```
+
+Port 80 is needed for the certificates. On the server of the broker, allow 8883 too, and 443 is not needed.
+
+<Callout type="warn" title="Docker does not follow ufw">
+  A port that a container publishes is open to the internet, even if `ufw` denies it. The files of this guide only
+  publish what has to be public, and everything else listens on `127.0.0.1`. If your provider offers a firewall, use it
+  as well: it also covers Docker.
+</Callout>
+
+## Install Docker
+
+```bash
+curl -fsSL https://get.docker.com | sudo sh
+sudo usermod -aG docker deploy
+```
+
+Log out, log in again, and check the version. Compose has to be 2.24 or later:
+
+```bash
+docker compose version
+```
+
+Send the logs of the containers to the journal of the system, so that they do not fill the disk:
+
+```bash
+echo '{ "log-driver": "journald" }' | sudo tee /etc/docker/daemon.json
+sudo mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=persistent\nMaxRetentionSec=30day\nSystemMaxUse=2G\n' \
+  | sudo tee /etc/systemd/journald.conf.d/retention.conf
+sudo systemctl restart systemd-journald docker
+```
+
+Next, [install the broker](/guides/self-hosting/broker), or go to [the API](/guides/self-hosting/api) if you have one.

@@ -7,6 +7,10 @@ An alarm watches one channel of a device, or the device as a whole, and tells yo
 
 No alarms are set by default. You can add them to the devices of your own meshes, and each channel can have up to 10.
 
+## Plans
+
+Every plan includes alarms, and there is no limit to the number of devices you can watch.
+
 ## Add an alarm
 
 1. Open **Automation → Alarms** and choose a mesh.
@@ -51,12 +55,20 @@ You receive at most 20 alarm emails in 24 hours, and the last five are kept for 
 
 The **History** tab has a calendar with the number of alarms per day during the last year. Choose a day or a range to see its alarms. The details of each alarm are kept for 30 days, and only the daily count remains after that.
 
+![The history of the alarms of a mesh](../assets/screens/en/alarms.webp)
+
 ## Pause, edit or delete an alarm
 
 The **Configured** tab lists the alarms of the mesh. Use the menu of an alarm to edit, pause or delete it. Pausing is useful during maintenance, since the alarm keeps its settings until you resume it.
 
 You cannot change what an alarm watches after creating it. To watch something else, create a new alarm. Deleting an alarm does not remove what it already raised from the history.
 
-## More details
+![The alarms configured in a mesh](../assets/screens/en/alarms-configured.webp)
 
-See [Quality and alarms](/quality) for the detectors behind each type of alarm, the exact rules for the emails, the API endpoints, and the sounds of the console.
+## Sounds
+
+The speaker button at the bottom of the menu turns on the sounds of the console, at low or high volume. A bell plays for each new alarm, and two short taps when a device goes silent. Sounds are off by default, and they need the console open, so they do not replace the emails.
+
+## For developers
+
+See [Alarms and quality in the developer documentation](/developers/alarms) for managing alarms and reading their history through the API, and for the exact rules of each type.

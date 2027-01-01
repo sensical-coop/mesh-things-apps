@@ -1,0 +1,108 @@
+---
+title: Opciones
+description: Fuentes, destinos, archivo y descargas CSV en tu propia instancia.
+---
+
+Estas funciones están desactivadas tras la instalación. Cada una indica el nivel que necesita. Después de cambiar `.env`, aplícalo con `docker compose up -d`. Un `restart` no vuelve a leer el fichero.
+
+## Fuentes y destinos
+
+Para los dos niveles, con un broker EMQX. Mesh Things crea las conexiones y los usuarios a través de la API de EMQX, así que el servidor de la API tiene que llegar al puerto 18084 del broker:
+
+1. En el `compose.yml` del [broker](/guides/self-hosting/broker), cambia `127.0.0.1:18084:18084` por `18084:18084`.
+2. En el cortafuegos de tu proveedor, permite el puerto 18084 solo desde la dirección del servidor de la API. Docker no sigue las reglas de `ufw`, así que una regla allí no es suficiente.
+3. En el panel de EMQX, abre **System → API Key** y crea una con el rol de administrador.
+4. En el `.env` de la API:
+
+   ```bash
+   REGISTRY__EMQX_API_URL=https://mqtt.yourdomain.com:18084/api/v5
+   REGISTRY__EMQX_API_KEY=the-key
+   REGISTRY__EMQX_API_SECRET=the-secret
+   ```
+
+`MQTT_BRIDGE__BROKER` tiene que ser el mismo broker, porque los paquetes de las fuentes llegan allí.
+
+Cada cuenta necesita el [rol de operador](/accounts#roles) para usarlas. Los propietarios lo solicitan en su perfil, y tú lo apruebas en la consola.
+
+### Fuentes
+
+No hace falta nada más. Para limitar qué brokers se pueden usar:
+
+| Ajuste                                    | Uso                                                                       |
+| ----------------------------------------- | ------------------------------------------------------------------------- |
+| `REGISTRY__SOURCES_ALLOW_PRIVATE_BROKERS` | Ponlo a `true` para leer un broker de tu propia red.                      |
+| `REGISTRY__SOURCES_BLOCKED_BROKERS`       | Brokers que no se pueden usar, separados por comas, como `*.example.org`. |
+| `REGISTRY__SOURCES_BLOCKED_TOPICS`        | Filtros de topic que no se pueden usar.                                   |
+
+Para comparar lo que tienen la API y el broker, y reparar las diferencias:
+
+```bash
+docker compose exec registry_api python manage.py sync_sources --check
+docker compose exec registry_api python manage.py sync_sources
+```
+
+### Destinos
+
+Los destinos forman parte del nivel full. En lite, usa `COMPOSE_PROFILES=lite,sinks`.
+
+Una vez por cada broker, deja que Mesh Things decida qué topics puede leer cada destino:
+
+```bash
+docker compose exec registry_api python manage.py sync_sinks --install-authz
+docker compose exec registry_api python manage.py sync_sinks --check
+```
+
+Los receptores se conectan a la misma dirección que las pasarelas. Si les das otra, como un puerto aparte con límites más bajos, indícala en `REGISTRY__SINKS_BROKER`.
+
+## Archivo y descargas CSV
+
+Para el nivel full. Los dos necesitan un bucket en un almacenamiento compatible con S3, como el de tu proveedor, y tres claves con permisos distintos:
+
+| Ajustes               | Permisos                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| `S3_WRITER__*`        | Listar, leer, escribir y eliminar.                                                        |
+| `READINGS__ARCHIVE_*` | Solo listar y leer.                                                                       |
+| `READINGS__EXPORT_*`  | Escribir en `exports/`: `PutObject`, `AbortMultipartUpload` y `ListMultipartUploadParts`. |
+
+```bash
+S3_WRITER__BUCKET=your-bucket
+S3_WRITER__ENDPOINT_URL=https://s3.yourprovider.com
+S3_WRITER__REGION=your-region
+S3_WRITER__ACCESS_KEY=writer-key
+S3_WRITER__SECRET_KEY=writer-secret
+
+READINGS__ARCHIVE_BUCKET=your-bucket
+READINGS__ARCHIVE_ENDPOINT_URL=https://s3.yourprovider.com
+READINGS__ARCHIVE_PUBLIC_ENDPOINT_URL=https://s3.yourprovider.com
+READINGS__ARCHIVE_REGION=your-region
+READINGS__ARCHIVE_ACCESS_KEY=reader-key
+READINGS__ARCHIVE_SECRET_KEY=reader-secret
+
+READINGS__EXPORT_ACCESS_KEY=export-key
+READINGS__EXPORT_SECRET_KEY=export-secret
+```
+
+En AWS, deja vacíos los tres _endpoints_.
+
+Añade al bucket una regla que elimine los ficheros de `exports/` después de un día. Cada descarga se guarda allí hasta que caduca su enlace.
+
+Las credenciales temporales de [la página del archivo](/archive) necesitan un almacenamiento con STS, como AWS. Indica `READINGS__ARCHIVE_STS=aws` y el rol en `READINGS__ARCHIVE_ROLE_ARN`. Sin STS, déjalos vacíos: la lista de ficheros y las descargas siguen funcionando.
+
+En el nivel lite, deja vacíos todos los `BUCKET`.
+
+## Enviar una malla a otra instancia
+
+Para los dos niveles. Una instancia pequeña, como una en la red de tu oficina, puede enviar una copia de sus paquetes a otra más grande. Las pasarelas publican en un broker [Mosquitto](https://mosquitto.org/) local, y Mosquitto los reenvía:
+
+```text
+connection other-instance
+address mqtt.yourdomain.com:8883
+bridge_protocol_version mqttv311
+bridge_capath /etc/ssl/certs
+remote_username your-user
+remote_password your-password
+cleansession false
+topic msh/EU_868/2/e/MyChannel/# out 1
+```
+
+El usuario necesita permiso para publicar los paquetes de otras pasarelas, así que pide uno a quien administra la otra instancia. Registra allí también la malla y sus pasarelas, porque cada instancia tiene sus propias cuentas.
