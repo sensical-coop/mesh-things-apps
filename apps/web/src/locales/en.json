@@ -746,7 +746,7 @@
   "page.home.faq.open.q": "Is the platform open source?",
   "page.home.faq.plans.a": "You can start on the Free plan and request a larger one from your user profile in the console. Plan requests are reviewed by people and can take a few hours.",
   "page.home.faq.plans.q": "How can I request a plan?",
-  "page.home.faq.signIn.a": "Anyone can register an account and start on the Free plan. Contact us for more information and deployment options.",
+  "page.home.faq.signIn.a": "Anyone can register an account and start on the Free plan. You can request other plans in the console. Contact us for more information and deployment options.",
   "page.home.faq.signIn.q": "Who can sign in?",
   "page.home.faq.what.a": "Mesh Things is a data platform for Meshtastic networks. It ingests telemetry over MQTT, stores it and processes it. It can receive data from an external MQTT broker, or from mqtt.sensical.es, and forward data in real time. It offers a REST API and S3 storage for advanced data solutions.",
   "page.home.faq.what.q": "What is Mesh Things?",

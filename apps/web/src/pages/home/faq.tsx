@@ -50,7 +50,7 @@ const messages = defineMessages({
   signInAnswer: {
     id: "page.home.faq.signIn.a",
     defaultMessage:
-      "Anyone can register an account and start on the Free plan. Contact us for more information and deployment options.",
+      "Anyone can register an account and start on the Free plan. You can request other plans in the console. Contact us for more information and deployment options.",
   },
 });
 
