@@ -3,17 +3,19 @@ import { Link } from "@tanstack/react-router";
 import { DocsPage } from "fumadocs-ui/layouts/spacious/page";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { LANDING_SLUG } from "@/lib/paths";
 
 export function DocumentationNotFound(): ReactElement {
   const { formatMessage } = useIntl();
+  const title = formatMessage({ id: "notFound.docsPage.title", defaultMessage: "Page not found" });
+  usePageTitle(title);
+
   return (
     <DocsPage toc={[]}>
       <section className="oa-squircle oa-arrive flex flex-col items-start gap-3 bg-background-secondary-default p-6 shadow-card sm:p-10">
         <p className="font-mono text-caption-1-regular text-text-tertiary">404</p>
-        <h1 className="text-title-2-medium text-text-primary">
-          {formatMessage({ id: "notFound.docsPage.title", defaultMessage: "Page not found" })}
-        </h1>
+        <h1 className="text-title-2-medium text-text-primary">{title}</h1>
         <p className="max-w-prose text-body-regular text-text-secondary">
           {formatMessage({
             id: "notFound.docsPage.description",

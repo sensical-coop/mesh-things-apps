@@ -7,6 +7,7 @@ import defaultMdxComponents from "fumadocs-ui/mdx";
 import { use } from "react";
 import { DocsDiagram } from "@/components/diagram";
 import { DocumentationNotFound } from "@/components/not-found";
+import { usePageTitle } from "@/hooks/use-page-title";
 import { docsClient, docsSource } from "@/lib/source";
 
 function docsPage(splat: string, locale: Locale) {
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/_docs/$")({
 function DocumentationPage() {
   const [locale] = useLocale();
   const { path, title, description } = Route.useLoaderData()[locale];
+  usePageTitle(title);
   const page = docsClient.getPage(path);
   if (!page) {
     throw notFound();
