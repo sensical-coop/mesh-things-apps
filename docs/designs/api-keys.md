@@ -48,7 +48,7 @@ Terms used below:
 ## Decisions Confirmed at Approval
 
 - **Nothing of the key is shown after its creation**: the table identifies a key by its name and draws a row of dots where the key would be. No part of the key is stored besides its hash, so the published privacy texts stay as they are.
-- **Sign-up key**: `POST /owners` keeps returning a permanent key, because scripts and examples use it. Consequence: an account created in the browser has a "Sign-up key" row the owner was never shown. It can be revoked.
+- **No sign-up key** (changed on 2027-01-01): `POST /owners` does not issue a key. It used to return a permanent one before the address was verified, and the console never showed it. Consequence: the first key is created from the profile, once the address is verified.
 
 ## Critical User Journeys (CUJs)
 
@@ -123,7 +123,7 @@ All three routes belong to the registry API, need a verified owner, and only tou
 - `expires_in` is one of `24h`, `7d`, `30d`, `never`. It is required, so a permanent key needs an explicit `never`.
 - `POST /owners/me/rotate-key` is removed. Creating a new key and revoking the old one replaces it, without an interruption.
 - Creating and revoking answer 403 to a temporary key (see Security).
-- `POST /owners` still answers with `api_key`, now stored as a permanent key named "Sign-up key".
+- `POST /owners` no longer answers with `api_key` and issues no key.
 
 ### Authentication
 

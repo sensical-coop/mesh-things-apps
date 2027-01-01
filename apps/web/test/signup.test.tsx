@@ -1,4 +1,4 @@
-import type { OwnerWithApiKey, Terms } from "@mtt/contracts";
+import type { OwnerRead, Terms } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -58,10 +58,7 @@ test("the submit stays disabled until every term statement is accepted", async (
 test("posts the typed account with the accepted terms version and lands on verify-pending", async () => {
   const api = mockApi(() => {
     api.startSession(ownerProfile({ is_active: false, email_verified_at: null }));
-    const created: OwnerWithApiKey = {
-      ...ownerProfile({ is_active: false, email_verified_at: null }),
-      api_key: "mtt_secret",
-    };
+    const created: OwnerRead = ownerProfile({ is_active: false, email_verified_at: null });
     return HttpResponse.json(created, { status: 201 });
   });
   const { router } = renderApp("/signup");
@@ -157,7 +154,7 @@ test("out-of-date terms reset the acceptance so they must be accepted again", as
 test("an instance without terms shows none and signs up without a terms version", async () => {
   const api = mockApi(() => {
     api.startSession(ownerProfile({ is_active: false, email_verified_at: null }));
-    return HttpResponse.json({ ...ownerProfile({ is_active: false }), api_key: "k" }, { status: 201 });
+    return HttpResponse.json(ownerProfile({ is_active: false }), { status: 201 });
   });
   server.use(http.get(`${API}/terms`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })));
   const { router } = renderApp("/signup");
