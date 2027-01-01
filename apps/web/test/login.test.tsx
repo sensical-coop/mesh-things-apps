@@ -48,9 +48,13 @@ test("shows the typed password and hides it again without sending the form", asy
   const user = userEvent.setup();
   renderApp("/login");
   const password = await screen.findByLabelText<HTMLInputElement>("Password");
+  // With both fields filled, only the button's type keeps it from sending the form.
+  await user.type(screen.getByLabelText("Email"), "olu@example.test");
   await user.type(password, "correct-horse");
 
-  await user.click(screen.getByRole("button", { name: "Show password" }));
+  const toggle = screen.getByRole<HTMLButtonElement>("button", { name: "Show password" });
+  expect(toggle.type).toBe("button");
+  await user.click(toggle);
   expect([password.type, password.value]).toEqual(["text", "correct-horse"]);
 
   await user.click(screen.getByRole("button", { name: "Hide password" }));

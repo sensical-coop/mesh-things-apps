@@ -4,7 +4,7 @@ import { NewTabLink } from "@/components/new-tab-link";
 import { LANDING_SECTIONS } from "@/lib/site";
 import { routes } from "@/router";
 
-/** The landing's links, in the header or in the phone's menu, which closes with `onFollow`. */
+/** The landing's links, in the header or in the phone's menu, which `onFollow` closes when one leads to a section. */
 export function LandingNav({ className, onFollow }: { className: string; onFollow?: () => void }): ReactElement {
   const { formatMessage } = useIntl();
   return (
@@ -18,7 +18,7 @@ export function LandingNav({ className, onFollow }: { className: string; onFollo
       <a href={`#${LANDING_SECTIONS.faq}`} onClick={onFollow} className="landing-link">
         {formatMessage({ id: "page.home.header.faq", defaultMessage: "FAQ" })}
       </a>
-      <NewTabLink href={routes.docs} onClick={onFollow} className="landing-link">
+      <NewTabLink href={routes.docs} className="landing-link">
         {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
       </NewTabLink>
     </nav>
