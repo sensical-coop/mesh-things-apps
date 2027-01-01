@@ -124,4 +124,4 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | The root workspace files (`package.json`, `bun.lock`, `turbo.json`)                   | `web` and `docs`                                       |
 | `docker/Caddyfile`                                                                    | nothing: `docker compose up -d --force-recreate caddy` |
 | `SITE_ADDRESS` in `.env`                                                              | nothing: `docker compose up -d caddy`                  |
-| `VITE_API_URL` or `VITE_CSRF_COOKIE_NAME` in `.env`                                   | nothing: `docker compose up -d web`                    |
+| `VITE_API_URL`, `VITE_CSRF_COOKIE_NAME` or `VITE_BRAND_LOGO` in `.env`                | nothing: `docker compose up -d web`                    |

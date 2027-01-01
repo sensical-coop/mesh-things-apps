@@ -1,7 +1,7 @@
 import type { ZodType } from "zod";
 
 /** What the web's server put in the page, so that one image works against any API. */
-function readMeta(name: string): string | undefined {
+export function readMeta(name: string): string | undefined {
   return document.querySelector<HTMLMetaElement>(`meta[name="${name}"]`)?.content;
 }
 
