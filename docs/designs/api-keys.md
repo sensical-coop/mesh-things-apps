@@ -48,7 +48,7 @@ Terms used below:
 ## Decisions Confirmed at Approval
 
 - **Nothing of the key is shown after its creation**: the table identifies a key by its name and draws a row of dots where the key would be. No part of the key is stored besides its hash, so the published privacy texts stay as they are.
-- **Sign-up key**: `POST /owners` keeps returning a permanent key, because scripts and examples use it. Consequence: an account created in the browser has a "Sign-up key" row the owner was never shown. It can be revoked.
+- **No sign-up key** (changed on 2027-01-01): `POST /owners` does not issue a key. It used to return a permanent one before the address was verified, and the console never showed it. Consequence: the first key is created from the profile, once the address is verified.
 
 ## Critical User Journeys (CUJs)
 
@@ -123,7 +123,7 @@ All three routes belong to the registry API, need a verified owner, and only tou
 - `expires_in` is one of `24h`, `7d`, `30d`, `never`. It is required, so a permanent key needs an explicit `never`.
 - `POST /owners/me/rotate-key` is removed. Creating a new key and revoking the old one replaces it, without an interruption.
 - Creating and revoking answer 403 to a temporary key (see Security).
-- `POST /owners` still answers with `api_key`, now stored as a permanent key named "Sign-up key".
+- `POST /owners` no longer answers with `api_key` and issues no key.
 
 ### Authentication
 
@@ -247,8 +247,8 @@ Backend, branch `feat/api-keys` from `origin/develop`:
 1. `server/api/registry/models.py` (Modify): add `ApiKey`, with a class method that takes the owner, name and optional lifetime, and returns the row and the full key. Mark `Owner.api_key_hash` as kept for one release.
 2. `server/api/registry/migrations/0024_api_keys.py` (Create): create the table, copy the hashes. The reverse drops the table. The branch `feat/alarm-rules` holds unmerged migrations `0024` and `0025`: whichever merges second renumbers its own.
 3. `server/api/registry/authentication.py` (Modify): the order above. `permissions.py` (Modify): unchanged. `views.py` gains one shared check that refuses a temporary key, with its message.
-4. `server/api/registry/serializers.py` (Modify): add the read, create and created-key serializers. Update the docstring of `OwnerWithApiKeySerializer`.
-5. `server/api/registry/views.py` and `urls.py` (Modify): add the list/create and delete views; remove `OwnerRotateKeyView`; create the sign-up key as a row, in the same transaction as the owner; use the shared check on the routes listed under Security. For `PUT /owners/me` the check applies only when the email changes, before anything is saved.
+4. `server/api/registry/serializers.py` (Modify): add the read, create and created-key serializers. Remove `OwnerWithApiKeySerializer`.
+5. `server/api/registry/views.py` and `urls.py` (Modify): add the list/create and delete views; remove `OwnerRotateKeyView`; issue no key at sign-up; use the shared check on the routes listed under Security. For `PUT /owners/me` the check applies only when the email changes, before anything is saved.
 6. `server/api/registry/management/commands/provision_read_role.py` (Modify): add `api_keys` to `TABLE_GRANTS`.
 7. `server/api/registry/management/commands/createsuperuser.py` and `seed_from_env.py` (Modify): use `ApiKey`, with the names "Superuser key" and "Seed key".
 8. `server/api/registry/tests/test_api_keys.py` (Create): cases listed below. Existing registry and readings tests that set `api_key_hash` or call `rotate-key` (Modify). `test_provision_read_role.py` and `test_seed_from_env.py` (Modify): one case each, below.
