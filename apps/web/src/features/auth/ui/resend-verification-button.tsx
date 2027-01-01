@@ -49,7 +49,7 @@ export function ResendVerificationButton({ sentAt }: { sentAt: string | null }):
 
   return (
     <div className="flex flex-col gap-2">
-      <Button type="button" size="xs" variant="secondary" disabled={disabled} onClick={() => resend.mutate({})}>
+      <Button type="button" variant="secondary" className="h-11" disabled={disabled} onClick={() => resend.mutate({})}>
         {label}
       </Button>
       {error ? <StatusCopy>{error}</StatusCopy> : null}

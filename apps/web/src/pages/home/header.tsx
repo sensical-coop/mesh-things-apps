@@ -4,10 +4,10 @@ import { ThemeToggleButton } from "@mtt/features/theme/ui/theme-toggle-button";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
-import { NewTabLink } from "@/components/new-tab-link";
-import { LANDING_SECTIONS } from "@/lib/site";
 import { useScrolled } from "@/lib/use-scrolled";
 import { routes } from "@/router";
+import { LandingMobileMenu } from "./mobile-menu";
+import { LandingNav } from "./nav";
 
 export function LandingHeader(): ReactElement {
   const { formatMessage } = useIntl();
@@ -20,28 +20,21 @@ export function LandingHeader(): ReactElement {
             <MeshThingsLogo className="w-full" />
           </Link>
           <div className="flex shrink-0 items-center gap-2 whitespace-nowrap sm:gap-4">
-            <nav
-              aria-label={formatMessage({ id: "page.home.header.navLabel", defaultMessage: "Main" })}
-              className="mr-3 hidden gap-7 lg:flex"
+            <LandingNav className="mr-3 hidden gap-7 lg:flex" />
+            <div className="hidden items-center gap-4 lg:flex">
+              <LanguageSwitcher textClass="landing-control" />
+              <ThemeToggleButton iconClass="landing-control" />
+              <Link to={routes.login} className="landing-link">
+                {formatMessage({ id: "page.home.header.signIn", defaultMessage: "Sign in" })}
+              </Link>
+            </div>
+            <Link
+              to={routes.signup}
+              className="landing-button landing-button-coral landing-button-small hidden sm:block"
             >
-              <a href={`#${LANDING_SECTIONS.readings}`} className="landing-link">
-                {formatMessage({ id: "page.home.header.features", defaultMessage: "Features" })}
-              </a>
-              <a href={`#${LANDING_SECTIONS.plans}`} className="landing-link">
-                {formatMessage({ id: "page.home.header.plans", defaultMessage: "Plans" })}
-              </a>
-              <a href={`#${LANDING_SECTIONS.faq}`} className="landing-link">
-                {formatMessage({ id: "page.home.header.faq", defaultMessage: "FAQ" })}
-              </a>
-              <NewTabLink href={routes.docs} className="landing-link">
-                {formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}
-              </NewTabLink>
-            </nav>
-            <LanguageSwitcher textClass="landing-control" />
-            <ThemeToggleButton iconClass="landing-control" />
-            <Link to={routes.login} className="landing-button landing-button-coral landing-button-small">
-              {formatMessage({ id: "page.home.header.signIn", defaultMessage: "Sign in" })}
+              {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
             </Link>
+            <LandingMobileMenu />
           </div>
         </div>
       </div>

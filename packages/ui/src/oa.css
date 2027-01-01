@@ -3,7 +3,9 @@
  * Neutrals are --ink mixed at fixed percentages. Never pick a second grey.
  */
 
-:root {
+/* `.theme-inverse` takes the other theme's tokens from this file. `dark:` variants and BoardUI's own tokens don't flip. */
+:root,
+.theme-inverse {
   --ink: #1b1c1f;
   --oa-stage: #f6f6f6;
   --table-row: 40px;
@@ -116,7 +118,8 @@
 }
 
 /* The one dark theme: landing, console and docs. Cool greys, all on hue 260. */
-.dark {
+.dark,
+:root:not(.dark) .theme-inverse {
   --ink: oklch(95.5% 0.006 260deg); /* #eef0f4 */
   --oa-stage: oklch(23.8% 0.014 260deg); /* #1b1f26 */
   --oa-secondary: oklch(33.5% 0.016 260deg); /* #32373f */

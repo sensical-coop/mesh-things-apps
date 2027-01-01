@@ -1,10 +1,10 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import { AuthCard } from "@/components/auth-card";
+import { AuthInput } from "@/components/auth-input";
 import { AuthLink } from "@/components/auth-link";
 import { FormField } from "@/components/form/form-field";
 import { StatusCopy } from "@/components/status-copy";
@@ -58,7 +58,7 @@ export function ForgotPasswordForm(): ReactElement {
             id="forgot-password-email"
             label={formatMessage({ id: "page.forgotPassword.form.email", defaultMessage: "Email" })}
           >
-            <Input id="forgot-password-email" name="email" type="email" required autoComplete="username" />
+            <AuthInput id="forgot-password-email" name="email" type="email" required autoComplete="username" />
           </FormField>
         </FieldGroup>
         {requestReset.error ? (
@@ -70,13 +70,13 @@ export function ForgotPasswordForm(): ReactElement {
               })}
           </StatusCopy>
         ) : null}
-        <Button type="submit" size="xs" disabled={requestReset.isPending} className="mt-1">
+        <Button type="submit" disabled={requestReset.isPending} className="mt-1 h-11">
           {requestReset.isPending
             ? formatMessage({ id: "page.forgotPassword.form.sending", defaultMessage: "Sending" })
             : formatMessage({ id: "page.forgotPassword.form.submit", defaultMessage: "Send reset link" })}
         </Button>
       </form>
-      <p className="text-caption-1-regular text-text-tertiary">
+      <p className="text-body-regular text-text-secondary">
         <FormattedMessage
           id="page.forgotPassword.form.backToSignIn"
           defaultMessage="Remembered your password? <link>Sign in</link>."

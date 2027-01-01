@@ -5,8 +5,9 @@ import type { MessageDescriptor } from "react-intl";
 import { StructuredData } from "@/components/structured-data";
 import { LANDING_SECTIONS } from "@/lib/site";
 import { contactLink } from "./contact-link";
+import { emphasis } from "./emphasis";
 import { repositoryLinks } from "./repository-links";
-import { LandingSplitSection } from "./split-section";
+import { LandingSection } from "./section";
 
 const messages = defineMessages({
   whatQuestion: { id: "page.home.faq.what.q", defaultMessage: "What is Mesh Things?" },
@@ -49,7 +50,7 @@ const messages = defineMessages({
   signInAnswer: {
     id: "page.home.faq.signIn.a",
     defaultMessage:
-      "Anyone can register an account and start on the Free plan. Contact us for more information and deployment options.",
+      "Anyone can register an account and start on the Free plan. You can request other plans in the console. Contact us for more information and deployment options.",
   },
 });
 
@@ -63,17 +64,18 @@ const faqs: ReadonlyArray<{ question: MessageDescriptor; answer: MessageDescript
   { question: messages.signInQuestion, answer: messages.signInAnswer },
 ];
 
-const links = { ...repositoryLinks, ...contactLink };
+const richText = { ...repositoryLinks, ...contactLink, ...emphasis };
 
 const plain = (chunks: Array<string>) => chunks.join("");
-const withoutLinks = { platform: plain, apps: plain, contact: plain };
+const plainText = { platform: plain, apps: plain, contact: plain, em: plain };
 
 export function LandingFaq(): ReactElement {
   const { formatMessage } = useIntl();
   return (
-    <LandingSplitSection
+    <LandingSection
       id={LANDING_SECTIONS.faq}
-      className="landing-section-end"
+      split
+      band="stage"
       heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
       <StructuredData
@@ -82,24 +84,24 @@ export function LandingFaq(): ReactElement {
           mainEntity: faqs.map(({ question, answer }) => ({
             "@type": "Question",
             name: formatMessage(question),
-            acceptedAnswer: { "@type": "Answer", text: formatMessage(answer, withoutLinks) },
+            acceptedAnswer: { "@type": "Answer", text: formatMessage(answer, plainText) },
           })),
         }}
       />
       {faqs.map(({ question, answer }) => (
-        <details key={question.id} className="landing-faq group border-t">
-          <summary className="landing-question">
+        <details key={question.id} className="landing-faq group border-t first-of-type:border-t-0">
+          <summary className="landing-h3 landing-question">
             <FormattedMessage {...question} />
-            <RiAddLine aria-hidden className="size-7 shrink-0 group-open:hidden" />
-            <RiSubtractLine aria-hidden className="hidden size-7 shrink-0 group-open:block" />
+            <RiAddLine aria-hidden className="size-6 shrink-0 group-open:hidden" />
+            <RiSubtractLine aria-hidden className="hidden size-6 shrink-0 group-open:block" />
           </summary>
           <div className="overflow-hidden">
             <p className="landing-text pr-12 pb-7 text-text-secondary">
-              <FormattedMessage {...answer} values={links} />
+              <FormattedMessage {...answer} values={richText} />
             </p>
           </div>
         </details>
       ))}
-    </LandingSplitSection>
+    </LandingSection>
   );
 }

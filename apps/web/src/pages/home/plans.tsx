@@ -5,6 +5,7 @@ import { StructuredData } from "@/components/structured-data";
 import { APP_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 import { contactLink } from "./contact-link";
+import { emphasis } from "./emphasis";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -26,42 +27,39 @@ const messages = defineMessages({
 });
 
 // `devices` is the API's limit per plan (its `registry` plans); change it there first.
-// `price` is in euros per month, without VAT. `monthsFree` is what paying yearly saves; 0 shows no offer.
-const MONTHS_FREE = 2;
+// `price` is in euros per month, without VAT.
 const plans = [
-  { name: messages.free, devices: 5, price: 0, monthsFree: 0, text: messages.freeText },
-  { name: messages.medium, devices: 50, price: 25, monthsFree: MONTHS_FREE, text: messages.mediumText },
-  { name: messages.large, devices: 250, price: 149, monthsFree: MONTHS_FREE, text: messages.largeText },
+  { name: messages.free, devices: 5, price: 0, text: messages.freeText },
+  { name: messages.medium, devices: 50, price: 25, text: messages.mediumText },
+  { name: messages.large, devices: 250, price: 149, text: messages.largeText },
 ];
+
+/** What paying yearly saves. */
+const MONTHS_FREE = 2;
 
 /** In euros per month, without VAT. */
 const connectorsPrice = 49;
 
-/** For the English words a translation keeps. */
-const emphasis = { em: (chunks: ReactNode) => <em lang="en">{chunks}</em> };
+/** Sets a plan's number of devices as its largest text. */
+const figure = { figure: (chunks: ReactNode) => <span className="landing-plan-figure">{chunks}</span> };
 
 export function LandingPlans(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const euros = (amount: number) =>
-    formatNumber(amount, {
-      style: "currency",
-      currency: "EUR",
-      minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-      maximumFractionDigits: 2,
-    });
+    formatNumber(amount, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
   return (
     <LandingSection
       id={LANDING_SECTIONS.plans}
-      className="landing-section-end"
+      band="stage"
+      wideLead
       heading={<FormattedMessage id="page.home.plans.heading" defaultMessage="There is a plan for your network." />}
       lead={
         <FormattedMessage
           id="page.home.plans.lead"
-          defaultMessage="Mesh Things is available as a hosted solution under these plans. We keep our plans at minimum cost to cover for development time and infrastructure. Consider supporting our work with the plans below. Being an open source solution, self-hosted will always be available for free."
+          defaultMessage="Mesh Things is available as a hosted solution. We keep prices to the minimum that covers development and infrastructure, and your plan supports our work. It's open source, so self-hosting is always free."
           values={emphasis}
         />
       }
-      wideLead
     >
       <StructuredData
         data={{
@@ -78,15 +76,15 @@ export function LandingPlans(): ReactElement {
           }),
           license: "https://www.gnu.org/licenses/agpl-3.0.html",
           publisher: { "@type": "Organization", name: "Sensical SCCL", url: SITE },
-          offers: plans.map(({ name, price, text }) => ({
+          offers: plans.map((plan) => ({
             "@type": "Offer",
-            name: formatMessage(name),
-            description: formatMessage(text),
-            price,
+            name: formatMessage(plan.name),
+            description: formatMessage(plan.text),
+            price: plan.price,
             priceCurrency: "EUR",
             priceSpecification: {
               "@type": "UnitPriceSpecification",
-              price,
+              price: plan.price,
               priceCurrency: "EUR",
               unitCode: "MON",
               valueAddedTaxIncluded: false,
@@ -94,115 +92,136 @@ export function LandingPlans(): ReactElement {
           })),
         }}
       />
-      <ul className="landing-columns gap-4" style={{ "--column": "230px" }}>
-        {plans.map(({ name, devices, price, monthsFree, text }) => (
-          <li
-            key={name.id}
-            className="landing-plate landing-plate-padding row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0"
+      <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {plans.map((plan) => (
+          <PlanCard
+            key={plan.name.id}
+            name={formatMessage(plan.name)}
+            price={euros(plan.price)}
+            unit={formatMessage({ id: "page.home.plans.perMonth", defaultMessage: "per month" })}
+            offer={
+              plan.price > 0
+                ? formatMessage(
+                    {
+                      id: "page.home.plans.yearly",
+                      defaultMessage: "{price} per year, {months, plural, one {# month free} other {# months free}}",
+                    },
+                    { price: euros(plan.price * (12 - MONTHS_FREE)), months: MONTHS_FREE },
+                  )
+                : undefined
+            }
+            devices={
+              <FormattedMessage
+                id="page.home.plans.devices"
+                defaultMessage="{devices, plural, one {<figure>#</figure> device} other {<figure>#</figure> devices}}"
+                values={{ ...figure, devices: plan.devices }}
+              />
+            }
+            text={formatMessage(plan.text)}
           >
-            <div>
-              <h3 className="landing-h3">{formatMessage(name)}</h3>
-              <p className="landing-figure-large mt-6 lg:mt-10">{formatNumber(devices)}</p>
-              <p className="landing-note mt-3.5 text-text-secondary">
-                {formatMessage({ id: "page.home.plans.activeDevices", defaultMessage: "devices" })}
-              </p>
-              <p className="landing-text mt-6 mb-7">{formatMessage(text)}</p>
-            </div>
-            <div className="border-t pt-5">
-              <p className="flex items-baseline gap-2">
-                <span className="landing-h3">{euros(price)}</span>
-                <span className="landing-note text-text-secondary">
-                  {formatMessage({ id: "page.home.plans.perMonth", defaultMessage: "per month" })}
-                </span>
-              </p>
-              {price > 0 ? (
-                <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                  <p className="flex items-baseline gap-2">
-                    <span className="landing-label">{euros(price * (12 - monthsFree))}</span>
-                    <span className="landing-note text-text-secondary">
-                      {formatMessage({ id: "page.home.plans.perYear", defaultMessage: "per year" })}
-                    </span>
-                  </p>
-                  {monthsFree > 0 ? (
-                    <p className="flex items-center gap-2">
-                      <span className="sr-only">
-                        {formatMessage({
-                          id: "page.home.plans.twelveMonths",
-                          defaultMessage: "Twelve months at the monthly price",
-                        })}
-                      </span>
-                      <s className="landing-note text-text-secondary">{euros(price * 12)}</s>
-                      <span className="landing-discount">
-                        {formatMessage(
-                          {
-                            id: "page.home.plans.monthsFree",
-                            defaultMessage: "{months, plural, one {# month free} other {# months free}}",
-                          },
-                          { months: monthsFree },
-                        )}
-                      </span>
-                    </p>
-                  ) : null}
-                </div>
-              ) : null}
-            </div>
-          </li>
-        ))}
-      </ul>
-      <div className="landing-inverse landing-plate landing-plate-padding mt-6 flex flex-wrap items-center justify-between gap-x-10 gap-y-6 text-text-primary">
-        <div>
-          <h3 className="landing-h3">
-            {formatMessage({ id: "page.home.plans.connectors.name", defaultMessage: "Need your data somewhere else?" })}
-          </h3>
-          <p className="landing-text mt-4">
-            {formatMessage(
-              {
-                id: "page.home.plans.connectors.text",
-                defaultMessage:
-                  "Operators on the Medium and Large plans can add real-time data connectors for {price} a month.",
-              },
-              { price: euros(connectorsPrice) },
+            {plan.price > 0 ? (
+              <Link to={routes.signup} className="landing-button landing-button-quiet mt-7 text-center">
+                {formatMessage({ id: "page.home.hero.getStarted", defaultMessage: "Get started" })}
+              </Link>
+            ) : (
+              <Link to={routes.signup} className="landing-button landing-button-coral mt-7 text-center">
+                {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
+              </Link>
             )}
-          </p>
-        </div>
-        <a href={`#${LANDING_SECTIONS.contact}`} className="landing-button landing-button-outline">
-          {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
-        </a>
-      </div>
-      <p className="landing-note mt-4 text-text-secondary">
-        {formatMessage({ id: "page.home.plans.vat", defaultMessage: "* VAT not included." })}
-      </p>
-      <div className="landing-columns mt-4 gap-4" style={{ "--column": "440px" }}>
-        <div className="landing-plate landing-plate-padding min-w-0">
-          <h3 className="landing-h3">
-            {formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}
-          </h3>
-          <p className="landing-text mt-4">
+          </PlanCard>
+        ))}
+        <PlanCard
+          name={formatMessage({ id: "page.home.plans.custom.name", defaultMessage: "Custom" })}
+          price={formatMessage({ id: "page.home.plans.custom.price", defaultMessage: "Let’s talk" })}
+          devices={
+            <FormattedMessage
+              id="page.home.plans.custom.devices"
+              defaultMessage="<figure>{devices, number}+</figure> devices"
+              values={{ ...figure, devices: Math.max(...plans.map((plan) => plan.devices)) }}
+            />
+          }
+          text={
             <FormattedMessage
               id="page.home.plans.custom.text"
               defaultMessage="If your network is larger than that, <contact>contact us</contact>!"
               values={contactLink}
             />
+          }
+        >
+          <a href={`#${LANDING_SECTIONS.contact}`} className="landing-button landing-button-quiet mt-7 text-center">
+            {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
+          </a>
+        </PlanCard>
+        <li className="landing-plate landing-plate-padding xl:col-span-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+            <h3 className="landing-h3">
+              {formatMessage({
+                id: "page.home.plans.connectors.name",
+                defaultMessage: "Need your data somewhere else?",
+              })}
+            </h3>
+            <a href={`#${LANDING_SECTIONS.contact}`} className="landing-inline-link">
+              {formatMessage({ id: "page.home.contact.action", defaultMessage: "Contact us" })}
+            </a>
+          </div>
+          <p className="landing-text mt-3 text-text-secondary">
+            <FormattedMessage
+              id="page.home.plans.connectors.text"
+              defaultMessage="Operators on the Medium and Large plans can add real-time data connectors for {price} a month."
+              values={{ price: euros(connectorsPrice) }}
+            />
           </p>
-        </div>
-        <div className="landing-plate landing-plate-padding min-w-0">
+        </li>
+        <li className="landing-plate landing-plate-padding xl:col-span-2">
           <h3 className="landing-h3">
             {formatMessage({ id: "page.home.plans.educators.name", defaultMessage: "Education and research" })}
           </h3>
-          <p className="landing-text mt-4">
+          <p className="landing-text mt-3 text-text-secondary">
             <FormattedMessage
               id="page.home.plans.educators.text"
               defaultMessage="We offer discounts for education and research. <contact>Contact us</contact> and tell us about your project."
               values={contactLink}
             />
           </p>
-        </div>
-      </div>
-      <div className="mt-9 text-center lg:mt-14">
-        <Link to={routes.signup} className="landing-button landing-button-large">
-          {formatMessage({ id: "page.home.plans.start", defaultMessage: "Start for free" })}
-        </Link>
-      </div>
+        </li>
+      </ul>
+      <p className="landing-note mt-4 text-text-secondary">
+        {formatMessage({ id: "page.home.plans.vat", defaultMessage: "* VAT not included." })}
+      </p>
     </LandingSection>
+  );
+}
+
+type PlanCardProps = {
+  name: string;
+  price: string;
+  unit?: string;
+  /** What paying yearly costs. */
+  offer?: string;
+  /** What sets the plans apart. */
+  devices: ReactNode;
+  text: ReactNode;
+  /** The button. */
+  children: ReactNode;
+};
+
+/** Its three rows line up with the other cards'. */
+function PlanCard({ name, price, unit, offer, devices, text, children }: PlanCardProps): ReactElement {
+  return (
+    <li className="landing-plate landing-plate-padding row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0">
+      <div>
+        <h3 className="landing-h3">{name}</h3>
+        <p className="landing-text mt-5 font-medium">{devices}</p>
+        <p className="landing-text mt-4 text-text-secondary">{text}</p>
+      </div>
+      <div className="mt-7">
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <span className="landing-h3">{price}</span>
+          {unit ? <span className="landing-note text-text-secondary">{unit}</span> : null}
+        </p>
+        {offer ? <p className="landing-note mt-1 text-text-secondary">{offer}</p> : null}
+      </div>
+      {children}
+    </li>
   );
 }
