@@ -81,11 +81,23 @@ docker compose ps <services>   # healthy
 Then a short check in the browser, if the change is visible there.
 ````
 
+## Versions
+
+The web and the docs share one version, `version` in the root `package.json`, which follows [Semantic Versioning](https://semver.org). Every release raises it. Do it in a pull request into `develop`, before you open the one into `main`, whose checks fail if that version is already released.
+
+| Raise | When                                                                                                               | From 1.4.2 |
+| ----- | ------------------------------------------------------------------------------------------------------------------ | ---------- |
+| Major | Something people rely on goes away or changes: a URL, a feature, or a variable whoever runs the apps has to change | 2.0.0      |
+| Minor | There is something new, and what was there still works                                                             | 1.5.0      |
+| Patch | Only fixes                                                                                                         | 1.4.3      |
+
+After a release is deployed to production, each image gets four tags: `1.4.2`, which never changes, and `1.4`, `1` and `latest`, which move to the newest release. The commit gets the git tag `v1.4.2` and a GitHub release that lists its pull requests. `develop` is what staging runs.
+
 ## Deploying
 
 ### Staging
 
-A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `latest`. It then starts the workflow of [infra](https://github.com/sensical-coop/infra), a private repo, and waits for it. Ansible runs both images at `latest` there and checks that both apps answer. If it fails, so does this workflow; the reason is in the log of infra.
+A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `develop`. It then starts the workflow of [infra](https://github.com/sensical-coop/infra), a private repo, and waits for it. Ansible runs both images at `develop` there and checks that both apps answer. If it fails, so does this workflow; the reason is in the log of infra.
 
 Staging does not go back by itself. To run an earlier commit, set `VERSION` to it in infra. The Compose file and the variables of staging are there too, so a change made on the server is lost.
 
@@ -94,6 +106,8 @@ Staging does not go back by itself. To run an earlier commit, set `VERSION` to i
 A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images, scans them, checks that they serve, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
 
 Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, `scripts/deploy-apps.sh` deploys both images on the server. The script moves the checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
+
+Once both apps answer, the workflow gives the images their version and creates the release on GitHub (see [Versions](#versions)).
 
 The server runs its own copy of the script, so a change to it does not deploy itself. The top of the script says how to install it. To deploy an earlier commit, run `~/bin/deploy-apps production <full commit SHA>` on the server. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-production-web.lock …`), so that a deploy does not move the checkout halfway.
 
