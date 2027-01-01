@@ -1,5 +1,5 @@
-# Runs web and docs from published images instead of building them, as staging and production
-# do. Enable it with COMPOSE_FILE in .env; WEB_IMAGE and DOCS_IMAGE name the images, and
+# Runs web and docs from published images instead of building them, as production does. Enable
+# it with COMPOSE_FILE in .env; WEB_IMAGE and DOCS_IMAGE name the images, and
 # scripts/deploy-apps.sh sets them.
 services:
   web:
