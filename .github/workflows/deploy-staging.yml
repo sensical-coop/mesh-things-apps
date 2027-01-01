@@ -30,7 +30,7 @@ jobs:
       - uses: ./.github/actions/publish-images
         with:
           branch: develop
-          moving-tag: latest
+          moving-tag: develop
           token: ${{ github.token }}
 
   deploy:
@@ -51,7 +51,7 @@ jobs:
           permission-actions: write
 
       - name: Deploy
-        # infra runs Ansible, which gets `latest` and checks both apps answer. Its log is private.
+        # infra runs Ansible, which gets `develop` and checks both apps answer. Its log is private.
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
