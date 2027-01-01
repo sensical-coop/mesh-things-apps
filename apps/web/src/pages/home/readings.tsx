@@ -21,7 +21,7 @@ const SLOTS = Array.from({ length: 48 }, (_, slot) => ({ slot, received: slot !=
 const RECEIVED = SLOTS.filter(({ received }) => received).length;
 
 export function LandingReadings(): ReactElement {
-  const { formatMessage, formatNumber, formatRelativeTime } = useIntl();
+  const { formatMessage, formatNumber } = useIntl();
   const temperature = TEMPERATURES.at(-1) ?? 0;
   return (
     <LandingSection
@@ -43,13 +43,10 @@ export function LandingReadings(): ReactElement {
           flag={formatMessage({ id: "page.home.readings.co2.flag", defaultMessage: "Alarm" })}
           value={formatNumber(CO2.at(-1) ?? 0)}
           unit="ppm"
-          text={formatMessage(
-            {
-              id: "page.home.readings.co2.text",
-              defaultMessage: "Over the limit of {limit} ppm you set. The alarm reaches you by email.",
-            },
-            { limit: formatNumber(CO2_LIMIT) },
-          )}
+          text={formatMessage({
+            id: "page.home.readings.co2.text",
+            defaultMessage: "Define alarms for readings above a certain threshold.",
+          })}
         >
           <div className="relative min-h-55 flex-1">
             <PixelCanvas
@@ -78,10 +75,6 @@ export function LandingReadings(): ReactElement {
               )}
             </p>
           </div>
-          <p className="landing-note mt-3 flex justify-between text-text-secondary">
-            <span>{formatRelativeTime(-24, "hour")}</span>
-            <span>{formatRelativeTime(0, "second", { numeric: "auto" })}</span>
-          </p>
         </Reading>
         <Reading
           name={formatMessage({ id: "page.home.readings.temperature", defaultMessage: "Temperature" })}
@@ -90,9 +83,9 @@ export function LandingReadings(): ReactElement {
           text={formatMessage(
             {
               id: "page.home.readings.temperature.text",
-              defaultMessage: "The sensor reads {raw} °C. You correct it remotely.",
+              defaultMessage: "Sensor reading: {raw} °C. Correction: {correction} °C.",
             },
-            { raw: formatNumber(temperature + OFFSET) },
+            { raw: formatNumber(temperature + OFFSET), correction: formatNumber(-OFFSET) },
           )}
         >
           <CalibrationChart />
@@ -108,13 +101,13 @@ export function LandingReadings(): ReactElement {
           </p>
         </Reading>
         <Reading
-          name={formatMessage({ id: "page.home.readings.received.name", defaultMessage: "Readings received" })}
+          name={formatMessage({ id: "page.home.readings.received.name", defaultMessage: "Data completeness" })}
           value={formatNumber(Math.round((RECEIVED / SLOTS.length) * 100))}
           unit="%"
           text={formatMessage(
             {
               id: "page.home.readings.received.text",
-              defaultMessage: "{received} of the {expected} expected in 24 hours. One hour is missing.",
+              defaultMessage: "{received} of the {expected} expected in 24 hours.",
             },
             { received: RECEIVED, expected: SLOTS.length },
           )}

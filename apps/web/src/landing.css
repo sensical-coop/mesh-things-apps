@@ -1,7 +1,8 @@
 /*
  * The landing page's look: the app's themes (oa.css) in ink, white and coral. A band changes the background only
- * where the page changes subject: the opposite theme (`.theme-inverse`) for the readings, the stage for the plans and
- * coral for contact. Coral marks the way to sign up and what a reading flags; the monospace is for what a device sends.
+ * where the page changes subject: the opposite theme (`.theme-inverse`) for the readings and the
+ * comparison, the stage for the plans and the questions, and coral for contact.
+ * Coral marks the way to sign up and what a reading flags; the monospace is for what a device sends.
  */
 
 /* A plate has to stand out from the page: on light it is the grey stage, on dark the lighter surface. */
@@ -102,6 +103,12 @@
     line-height: 1.12;
     letter-spacing: -0.03em;
     text-wrap: balance;
+  }
+
+  .landing-coral .landing-h2 {
+    font-size: clamp(2.5rem, 5.4vw, 5rem);
+    line-height: 1.06;
+    letter-spacing: -0.04em;
   }
 
   .landing-h3 {

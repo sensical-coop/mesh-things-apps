@@ -23,7 +23,7 @@ export function LandingPrinciples(): ReactElement {
       lead={
         <FormattedMessage
           id="page.home.principles.lead"
-          defaultMessage="Mesh things respects your privacy and it's open for anyone to use."
+          defaultMessage="Mesh Things respects your privacy and it's open for anyone to use."
         />
       }
     >
@@ -41,6 +41,17 @@ export function LandingPrinciples(): ReactElement {
                 values={privacyLink}
               />
             ),
+          },
+          {
+            title: formatMessage({
+              id: "page.home.principles.connectors.title",
+              defaultMessage: "Connect your own systems",
+            }),
+            text: formatMessage({
+              id: "page.home.principles.connectors.text",
+              defaultMessage:
+                "Bring data in from your own MQTT broker, and forward it privately to the systems you choose.",
+            }),
           },
           {
             title: formatMessage({ id: "page.home.principles.code.title", defaultMessage: "Open source" }),

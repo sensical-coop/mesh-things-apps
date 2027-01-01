@@ -5,6 +5,7 @@ import type { MessageDescriptor } from "react-intl";
 import { StructuredData } from "@/components/structured-data";
 import { LANDING_SECTIONS } from "@/lib/site";
 import { contactLink } from "./contact-link";
+import { emphasis } from "./emphasis";
 import { repositoryLinks } from "./repository-links";
 import { LandingSection } from "./section";
 
@@ -63,10 +64,10 @@ const faqs: ReadonlyArray<{ question: MessageDescriptor; answer: MessageDescript
   { question: messages.signInQuestion, answer: messages.signInAnswer },
 ];
 
-const links = { ...repositoryLinks, ...contactLink };
+const richText = { ...repositoryLinks, ...contactLink, ...emphasis };
 
 const plain = (chunks: Array<string>) => chunks.join("");
-const withoutLinks = { platform: plain, apps: plain, contact: plain };
+const plainText = { platform: plain, apps: plain, contact: plain, em: plain };
 
 export function LandingFaq(): ReactElement {
   const { formatMessage } = useIntl();
@@ -74,6 +75,7 @@ export function LandingFaq(): ReactElement {
     <LandingSection
       id={LANDING_SECTIONS.faq}
       split
+      band="stage"
       heading={<FormattedMessage id="page.home.faq.heading" defaultMessage="Frequently asked questions" />}
     >
       <StructuredData
@@ -82,7 +84,7 @@ export function LandingFaq(): ReactElement {
           mainEntity: faqs.map(({ question, answer }) => ({
             "@type": "Question",
             name: formatMessage(question),
-            acceptedAnswer: { "@type": "Answer", text: formatMessage(answer, withoutLinks) },
+            acceptedAnswer: { "@type": "Answer", text: formatMessage(answer, plainText) },
           })),
         }}
       />
@@ -95,7 +97,7 @@ export function LandingFaq(): ReactElement {
           </summary>
           <div className="overflow-hidden">
             <p className="landing-text pr-12 pb-7 text-text-secondary">
-              <FormattedMessage {...answer} values={links} />
+              <FormattedMessage {...answer} values={richText} />
             </p>
           </div>
         </details>

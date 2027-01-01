@@ -5,6 +5,7 @@ import { StructuredData } from "@/components/structured-data";
 import { APP_URL, LANDING_SECTIONS, SITE } from "@/lib/site";
 import { routes } from "@/router";
 import { contactLink } from "./contact-link";
+import { emphasis } from "./emphasis";
 import { LandingSection } from "./section";
 
 const messages = defineMessages({
@@ -42,9 +43,6 @@ const connectorsPrice = 49;
 /** Sets a plan's number of devices as its largest text. */
 const figure = { figure: (chunks: ReactNode) => <span className="landing-plan-figure">{chunks}</span> };
 
-/** For the English words a translation keeps. */
-const emphasis = { em: (chunks: ReactNode) => <em lang="en">{chunks}</em> };
-
 export function LandingPlans(): ReactElement {
   const { formatMessage, formatNumber } = useIntl();
   const euros = (amount: number) =>
@@ -53,11 +51,12 @@ export function LandingPlans(): ReactElement {
     <LandingSection
       id={LANDING_SECTIONS.plans}
       band="stage"
+      wideLead
       heading={<FormattedMessage id="page.home.plans.heading" defaultMessage="There is a plan for your network." />}
       lead={
         <FormattedMessage
           id="page.home.plans.lead"
-          defaultMessage="Mesh Things is available as a hosted solution under these plans. We keep our plans at minimum cost to cover for development time and infrastructure. Consider supporting our work with the plans below. Being an open source solution, self-hosted will always be available for free."
+          defaultMessage="Mesh Things is available as a hosted solution. We keep prices to the minimum that covers development and infrastructure, and your plan supports our work. It's open source, so self-hosting is always free."
           values={emphasis}
         />
       }

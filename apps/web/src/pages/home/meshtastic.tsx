@@ -53,6 +53,7 @@ export function LandingMeshtastic(): ReactElement {
   return (
     <LandingSection
       split
+      band="inverse"
       heading={
         <FormattedMessage
           id="page.home.meshtastic.heading"
@@ -62,7 +63,7 @@ export function LandingMeshtastic(): ReactElement {
       lead={
         <FormattedMessage
           id="page.home.readings.keepUp.text"
-          defaultMessage="Meshtastic changes fast, and Mesh Things follows it for you. Let us take care of it."
+          defaultMessage="Mesh networks offer incredible features and their popularity is on the rise. Meshtastic firmware is powerful, but it changes fast. Mesh Things follows the firmware development so that you don't have to worry about it. Let us take care of it."
         />
       }
     >

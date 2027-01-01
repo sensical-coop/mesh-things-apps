@@ -70,6 +70,17 @@ it("describes the page to search engines, and only while it is open", async () =
   expect(document.querySelector('link[rel="canonical"]')).toBeNull();
 });
 
+it.each(["en", "es"] as const)("has a value for every tag in its texts (%s)", async (locale) => {
+  // react-intl reports a text it can't format, and shows the English one instead.
+  const report = vi.spyOn(console, "error").mockImplementation(() => {});
+  await loadMessages(locale);
+  act(() => setLocale(locale));
+  renderApp("/");
+  await screen.findByRole("heading", { level: 1 });
+
+  expect(report.mock.calls.map(([error]) => String(error)).filter((text) => text.includes("FORMAT_ERROR"))).toEqual([]);
+});
+
 it("gives llms.txt the same prices as the plans", async () => {
   const { container } = renderApp("/");
   await screen.findByRole("heading", { level: 1 });
