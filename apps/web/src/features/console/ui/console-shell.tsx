@@ -9,6 +9,7 @@ import { useIntl } from "react-intl";
 import { PageNotice } from "@/components/page-notice";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonText } from "@/components/skeleton-text";
+import { SkipLink } from "@/components/skip-link";
 import { useSession } from "@/features/auth/queries";
 import { TermsBanner } from "@/features/mesh/ui/terms-banner";
 import { PlanBanner } from "@/features/plan/ui/plan-banner";
@@ -67,12 +68,7 @@ export function ConsoleShell(): ReactElement {
       data-console-shell
       className="flex min-h-svh min-w-0 bg-background-full md:h-svh md:overflow-hidden md:bg-rail md:pt-safe-top md:pb-safe-bottom"
     >
-      <a
-        href="#main-content"
-        className="sr-only z-toast rounded-full bg-background-primary-default px-3 py-1.5 text-body-medium text-text-primary focus:not-sr-only focus:fixed focus:inset-s-3 focus:top-3"
-      >
-        {formatMessage({ id: "console.nav.skipToContent", defaultMessage: "Skip to content" })}
-      </a>
+      <SkipLink />
       {me.isPending || sound === "off" ? null : <ConsoleAlerts setNews={setNews} />}
       <NewsContext value={news}>
         <div className="hidden md:block">

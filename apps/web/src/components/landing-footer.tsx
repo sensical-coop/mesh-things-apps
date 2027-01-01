@@ -80,7 +80,7 @@ export function LandingFooter(): ReactElement {
           </div>
         </nav>
       </div>
-      <p className="landing-legal mt-10 text-text-secondary">
+      <p className="mt-10 text-body-regular text-text-secondary">
         <FormattedMessage
           id="page.home.footer.trademarks"
           defaultMessage="Meshtastic® is a registered trademark of Meshtastic LLC. Meshtastic software components are released under various licenses, see <github>GitHub</github> for details. No warranty is provided - use at your own risk. This site is not affiliated with or endorsed by the Meshtastic project. LoRa® and LoRaWAN® are trademarks of their respective owners."

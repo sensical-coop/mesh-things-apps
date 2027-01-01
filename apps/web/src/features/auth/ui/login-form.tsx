@@ -1,12 +1,12 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import type { IntlShape } from "react-intl";
 import { AuthCard } from "@/components/auth-card";
+import { AuthInput } from "@/components/auth-input";
 import { AuthLink } from "@/components/auth-link";
 import { FormField } from "@/components/form/form-field";
 import { StatusCopy } from "@/components/status-copy";
@@ -69,28 +69,34 @@ export function LoginForm(): ReactElement {
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
         <FieldGroup>
           <FormField id="login-email" label={formatMessage({ id: "page.login.form.email", defaultMessage: "Email" })}>
-            <Input id="login-email" name="email" type="email" required autoComplete="username" />
+            <AuthInput id="login-email" name="email" type="email" required autoComplete="username" />
           </FormField>
-          <FormField
-            id="login-password"
-            label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
-          >
-            <Input id="login-password" name="password" type="password" required autoComplete="current-password" />
-          </FormField>
+          {/* Last in the tab order, so Tab goes from the email to the password. */}
+          <div className="relative">
+            <FormField
+              id="login-password"
+              label={formatMessage({ id: "page.login.form.password", defaultMessage: "Password" })}
+            >
+              <AuthInput id="login-password" name="password" type="password" required autoComplete="current-password" />
+            </FormField>
+            <AuthLink
+              to={routes.forgotPassword}
+              className="absolute inset-e-0 top-0 text-body-medium text-text-secondary"
+            >
+              {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
+            </AuthLink>
+          </div>
         </FieldGroup>
-        <AuthLink to={routes.forgotPassword} className="self-end text-caption-1-regular text-text-secondary">
-          {formatMessage({ id: "page.login.form.forgotPassword", defaultMessage: "Forgot password?" })}
-        </AuthLink>
         {login.error ? (
           <StatusCopy>{loginErrorMessage(readApiError(login.error).status, formatMessage)}</StatusCopy>
         ) : null}
-        <Button type="submit" size="xs" disabled={login.isPending} className="mt-1">
+        <Button type="submit" disabled={login.isPending} className="mt-1 h-11">
           {login.isPending
             ? formatMessage({ id: "page.login.form.signingIn", defaultMessage: "Signing in" })
             : formatMessage({ id: "page.login.form.signIn", defaultMessage: "Sign in" })}
         </Button>
       </form>
-      <p className="text-caption-1-regular text-text-tertiary">
+      <p className="text-body-regular text-text-secondary">
         <FormattedMessage
           id="page.login.form.noAccount"
           defaultMessage="Don't have an account? <link>Sign up</link>."

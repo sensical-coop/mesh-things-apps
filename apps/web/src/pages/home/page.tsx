@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { LandingFooter } from "@/components/landing-footer";
+import { SkipLink } from "@/components/skip-link";
 import { usePageMeta } from "@/lib/use-page-meta";
 import { useSectionHash } from "@/lib/use-section-hash";
 import { routes } from "@/router";
@@ -10,6 +11,7 @@ import { LandingFeatures } from "./features";
 import { LandingHeader } from "./header";
 import { LandingHero } from "./hero";
 import { LandingMeshtastic } from "./meshtastic";
+import { LandingOutputs } from "./outputs";
 import { LandingPlans } from "./plans";
 import { LandingPrinciples } from "./principles";
 import { LandingReadings } from "./readings";
@@ -31,11 +33,14 @@ export function LandingPage(): ReactElement {
   });
   return (
     <div className="landing min-h-svh overflow-x-clip">
+      <SkipLink />
       <LandingHeader />
-      <main>
+      <main id="main-content" tabIndex={-1} className="outline-hidden">
         <LandingHero />
-        <LandingReadings />
+        {/* The journey of a reading: the mesh, what Mesh Things does with it, and where it goes. */}
         <LandingFeatures />
+        <LandingReadings />
+        <LandingOutputs />
         <LandingMeshtastic />
         <LandingPlans />
         <LandingPrinciples />
