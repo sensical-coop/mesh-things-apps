@@ -91,8 +91,12 @@ export default defineConfig({
     },
     dedupe: ["react", "react-dom", "@tanstack/react-router"],
   },
-  // scripts/check-bundle.ts reads it to measure what a cold visit downloads.
-  build: { manifest: true },
+  build: {
+    // scripts/check-bundle.ts reads it to measure what a cold visit downloads.
+    manifest: true,
+    // Inlined, a small font subset (Cyrillic, Vietnamese) reaches every visitor in the CSS instead of who needs it.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   // MapLibre starts its worker as a module worker, from the app's own bundle.
   worker: { format: "es" },
   // ponytail: SPA + Nitro node_server, not TanStack Start. Start if we need SSR/server fns.

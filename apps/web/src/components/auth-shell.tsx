@@ -1,13 +1,17 @@
 import type { ReactElement, ReactNode } from "react";
 import { AuthHeader } from "@/components/auth-header";
-import { ShaderBackdrop } from "@/components/auth-shader-backdrop";
+import { PixelCanvas } from "@/components/pixel-canvas";
+import { drawMorningBars } from "@/components/pixels";
 
+/** The landing's page around one form, with its bars below. */
 export function AuthShell({ children }: { children: ReactNode }): ReactElement {
   return (
-    <main className="relative isolate flex min-h-svh items-center justify-center overflow-hidden bg-background-secondary-default px-4 py-16 sm:px-6 sm:py-24">
-      <ShaderBackdrop />
+    <div className="landing relative flex min-h-svh flex-col">
       <AuthHeader />
-      <div className="relative w-full max-w-md">{children}</div>
-    </main>
+      <main className="landing-wrap landing-form flex w-full grow justify-center sm:items-center">
+        <div className="w-full max-w-md lg:me-auto">{children}</div>
+      </main>
+      <PixelCanvas draw={drawMorningBars} animated className="landing-bars pointer-events-none w-full" />
+    </div>
   );
 }

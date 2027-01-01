@@ -53,7 +53,7 @@ function declarations(source, selectors) {
     } else if (text[i] === "}") {
       if (depth === 1) {
         body += text.slice(start, i);
-        if (selectors.includes(selector)) {
+        if (selector.split(",").some((part) => selectors.includes(part.trim()))) {
           out.push(body);
         }
       }

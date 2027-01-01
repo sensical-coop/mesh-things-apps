@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import type { ReactElement, ReactNode } from "react";
-import { FormattedMessage } from "react-intl";
+import { FormattedMessage, useIntl } from "react-intl";
 import { routes } from "@/router";
+import { LandingPoints } from "./points";
 import { repositoryLinks } from "./repository-links";
 import { LandingSection } from "./section";
-
-const plateClass = "landing-plate landing-plate-padding min-w-0";
 
 const privacyLink = {
   privacy: (chunks: ReactNode) => (
@@ -16,55 +15,63 @@ const privacyLink = {
 };
 
 export function LandingPrinciples(): ReactElement {
+  const { formatMessage } = useIntl();
   return (
     <LandingSection
-      band
+      split
       heading={<FormattedMessage id="page.home.principles.heading" defaultMessage="Your data, your rules" />}
       lead={
         <FormattedMessage
           id="page.home.principles.lead"
-          defaultMessage="Mesh things respects your privacy and it's open for anyone to use."
+          defaultMessage="Mesh Things respects your privacy and it's open for anyone to use."
         />
       }
-      wideLead
     >
-      <div className="grid gap-4">
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.privacy.title" defaultMessage="Your data is always yours" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.privacy.text"
-              defaultMessage="GDPR friendly, no hidden cookies or analytics. Check our <privacy>Privacy Policy</privacy> for more details. Erase your data anytime."
-              values={privacyLink}
-            />
-          </p>
-        </div>
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.code.title" defaultMessage="Open source" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.code.text"
-              defaultMessage="Check <platform>the platform</platform> and <apps>the console</apps> source code on GitHub."
-              values={repositoryLinks}
-            />
-          </p>
-        </div>
-        <div className={plateClass}>
-          <h3 className="landing-h3">
-            <FormattedMessage id="page.home.principles.design.title" defaultMessage="Carefully designed" />
-          </h3>
-          <p className="landing-text mt-5">
-            <FormattedMessage
-              id="page.home.principles.design.text"
-              defaultMessage="We've been doing this for quite some time, and we pay great attention to detail."
-            />
-          </p>
-        </div>
-      </div>
+      <LandingPoints
+        points={[
+          {
+            title: formatMessage({
+              id: "page.home.principles.privacy.title",
+              defaultMessage: "Your data is always yours",
+            }),
+            text: (
+              <FormattedMessage
+                id="page.home.principles.privacy.text"
+                defaultMessage="GDPR friendly, no hidden cookies or analytics. Check our <privacy>Privacy Policy</privacy> for more details. Erase your data anytime."
+                values={privacyLink}
+              />
+            ),
+          },
+          {
+            title: formatMessage({
+              id: "page.home.principles.connectors.title",
+              defaultMessage: "Connect your own systems",
+            }),
+            text: formatMessage({
+              id: "page.home.principles.connectors.text",
+              defaultMessage:
+                "Bring data in from your own MQTT broker, and forward it privately to the systems you choose.",
+            }),
+          },
+          {
+            title: formatMessage({ id: "page.home.principles.code.title", defaultMessage: "Open source" }),
+            text: (
+              <FormattedMessage
+                id="page.home.principles.code.text"
+                defaultMessage="Check <platform>the platform</platform> and <apps>the console</apps> source code on GitHub."
+                values={repositoryLinks}
+              />
+            ),
+          },
+          {
+            title: formatMessage({ id: "page.home.principles.design.title", defaultMessage: "Carefully designed" }),
+            text: formatMessage({
+              id: "page.home.principles.design.text",
+              defaultMessage: "We've been doing this for quite some time, and we pay great attention to detail.",
+            }),
+          },
+        ]}
+      />
     </LandingSection>
   );
 }

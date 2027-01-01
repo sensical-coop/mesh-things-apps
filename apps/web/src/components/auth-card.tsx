@@ -1,4 +1,3 @@
-import { Frame, FramePanel } from "@mtt/ui/vendor/reui/frame";
 import type { ReactElement, ReactNode } from "react";
 
 export function AuthCard({
@@ -10,20 +9,13 @@ export function AuthCard({
   intro?: ReactNode;
   children?: ReactNode;
 }): ReactElement {
-  const heading = <h1 className="text-title-2-medium text-text-primary">{title}</h1>;
   return (
-    <Frame className="w-full shadow-card" spacing="lg">
-      <FramePanel className="flex flex-col gap-6">
-        {intro ? (
-          <div className="flex flex-col gap-2">
-            {heading}
-            {intro}
-          </div>
-        ) : (
-          heading
-        )}
-        {children}
-      </FramePanel>
-    </Frame>
+    <div className="flex flex-col gap-7 **:data-[slot=field-label]:text-body-medium">
+      <div className="flex flex-col gap-3">
+        <h1 className="landing-h2">{title}</h1>
+        {intro}
+      </div>
+      {children}
+    </div>
   );
 }

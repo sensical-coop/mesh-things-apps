@@ -2,13 +2,13 @@ import { MIN_PASSWORD_LENGTH } from "@mtt/domain/owner/password";
 import { cx } from "@mtt/ui/utils";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { FieldGroup } from "@mtt/ui/vendor/shadcn/field";
-import { Input } from "@mtt/ui/vendor/shadcn/input";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { useRef, useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
 import { FormattedMessage, useIntl } from "react-intl";
 import type { IntlShape } from "react-intl";
 import { AuthCard } from "@/components/auth-card";
+import { AuthInput } from "@/components/auth-input";
 import { AuthLink } from "@/components/auth-link";
 import { FormField } from "@/components/form/form-field";
 import { SkeletonRows } from "@/components/skeleton-rows";
@@ -156,10 +156,10 @@ export function SignupForm(): ReactElement {
       <form className="flex flex-col gap-5" onSubmit={(e) => void onSubmit(e)}>
         <FieldGroup>
           <FormField id="signup-name" label={formatMessage({ id: "page.signup.form.name", defaultMessage: "Name" })}>
-            <Input id="signup-name" name="name" type="text" required autoComplete="name" />
+            <AuthInput id="signup-name" name="name" type="text" required autoComplete="name" />
           </FormField>
           <FormField id="signup-email" label={formatMessage({ id: "page.signup.form.email", defaultMessage: "Email" })}>
-            <Input
+            <AuthInput
               id="signup-email"
               name="email"
               type="email"
@@ -172,7 +172,7 @@ export function SignupForm(): ReactElement {
             id="signup-password"
             label={formatMessage({ id: "page.signup.form.password", defaultMessage: "Password" })}
           >
-            <Input
+            <AuthInput
               id="signup-password"
               name="password"
               type="password"
@@ -187,7 +187,7 @@ export function SignupForm(): ReactElement {
             label={formatMessage({ id: "page.signup.form.confirmPassword", defaultMessage: "Confirm password" })}
             error={passwordMismatch ? mismatchMessage : undefined}
           >
-            <Input
+            <AuthInput
               id="signup-confirm-password"
               name="confirm_password"
               type="password"
@@ -270,13 +270,13 @@ export function SignupForm(): ReactElement {
           </div>
         )}
         {error ? <StatusCopy>{error}</StatusCopy> : null}
-        <Button type="submit" size="xs" disabled={signup.isPending || !termsAccepted} className="mt-1">
+        <Button type="submit" disabled={signup.isPending || !termsAccepted} className="mt-1 h-11">
           {signup.isPending
             ? formatMessage({ id: "page.signup.form.creating", defaultMessage: "Creating account" })
             : formatMessage({ id: "page.signup.form.submit", defaultMessage: "Create account" })}
         </Button>
       </form>
-      <p className="text-caption-1-regular text-text-tertiary">
+      <p className="text-body-regular text-text-secondary">
         <FormattedMessage
           id="page.signup.form.haveAccount"
           defaultMessage="Already have an account? <link>Sign in</link>."

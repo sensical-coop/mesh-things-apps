@@ -52,42 +52,47 @@ export function LandingMeshtastic(): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <LandingSection
-      band
+      split
+      band="inverse"
       heading={
         <FormattedMessage
           id="page.home.meshtastic.heading"
           defaultMessage="LoRa mesh networks can do way more than most people think."
         />
       }
+      lead={
+        <FormattedMessage
+          id="page.home.readings.keepUp.text"
+          defaultMessage="Mesh networks offer incredible features and their popularity is on the rise. Meshtastic firmware is powerful, but it changes fast. Mesh Things follows the firmware development so that you don't have to worry about it. Let us take care of it."
+        />
+      }
     >
-      <div className="landing-plate overflow-hidden">
-        <table
-          aria-label={formatMessage({
-            id: "page.home.meshtastic.tableLabel",
-            defaultMessage: "Meshtastic compared with LoRaWAN",
-          })}
-          className="landing-compare w-full"
-        >
-          <thead>
-            <tr>
-              <td />
-              <th scope="col">{"Meshtastic"}</th>
-              <th scope="col">{"LoRaWAN"}</th>
+      <table
+        aria-label={formatMessage({
+          id: "page.home.meshtastic.tableLabel",
+          defaultMessage: "Meshtastic compared with LoRaWAN",
+        })}
+        className="landing-compare w-full"
+      >
+        <thead>
+          <tr>
+            <td />
+            <th scope="col">{"Meshtastic"}</th>
+            <th scope="col">{"LoRaWAN"}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ name, meshtastic, lorawan }) => (
+            <tr key={name.id}>
+              <th scope="row" className="text-text-secondary">
+                {formatMessage(name)}
+              </th>
+              <td>{formatMessage(meshtastic)}</td>
+              <td className="text-text-secondary">{formatMessage(lorawan)}</td>
             </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ name, meshtastic, lorawan }) => (
-              <tr key={name.id}>
-                <th scope="row" className="text-text-secondary">
-                  {formatMessage(name)}
-                </th>
-                <td>{formatMessage(meshtastic)}</td>
-                <td className="text-text-secondary">{formatMessage(lorawan)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+          ))}
+        </tbody>
+      </table>
     </LandingSection>
   );
 }
