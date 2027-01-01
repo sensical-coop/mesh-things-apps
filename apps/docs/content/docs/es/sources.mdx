@@ -3,13 +3,13 @@ title: Fuentes
 description: Leer los paquetes de otro broker MQTT.
 ---
 
-Una fuente es una conexión con otro broker MQTT. Mesh Things se suscribe a los topics que elijas en él, y recibe los paquetes como si tus pasarelas los hubieran enviado aquí.
+Una fuente es una conexión con otro broker MQTT. Mesh Things se suscribe a los topics que elijas en él, y recibe los paquetes como si tus gateways los hubieran enviado aquí.
 
-Usa una fuente cuando tus pasarelas ya publican en un broker, como el de tu comunidad, y no quieres cambiar sus ajustes.
+Usa una fuente cuando tus gateways ya publican en un broker, como el de tu comunidad, y no quieres cambiar sus ajustes.
 
 ```mermaid
 flowchart LR
-  gateways["Tus pasarelas"] --> remote["Otro broker"]
+  gateways["Tus gateways"] --> remote["Otro broker"]
   remote --> source["Fuente"]
   source --> meshes["Mallas asignadas a la fuente"]
 ```
@@ -49,7 +49,7 @@ También puedes recibir un correo cuando una fuente sigue desconectada, o cuando
 
 **Datos → Fuentes** muestra tus fuentes, si están conectadas y las mallas que las usan. Los operadores pueden ver esta página.
 
-![La lista de fuentes](../assets/screens/en/sources.webp)
+![La lista de fuentes](../assets/screens/es/sources.webp)
 
 ## Para desarrolladores
 

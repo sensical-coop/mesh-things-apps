@@ -1,9 +1,9 @@
 ---
 title: Broker MQTT
-description: Un broker EMQX con TLS, un usuario para las pasarelas y otro para la API. Para los dos niveles.
+description: Un broker EMQX con TLS, un usuario para los gateways y otro para la API. Para los dos niveles.
 ---
 
-El broker recibe los paquetes de tus pasarelas, y la API los lee de él. Si solo necesitas eso, sirve cualquier broker compatible con MQTT 5. Las [fuentes](/sources) y los [destinos](/sinks) necesitan [EMQX](https://www.emqx.com/), porque Mesh Things los gestiona a través de su API.
+El broker recibe los paquetes de tus gateways, y la API los lee de él. Si solo necesitas eso, sirve cualquier broker compatible con MQTT 5. Las [fuentes](/sources) y los [destinos](/sinks) necesitan [EMQX](https://www.emqx.com/), porque Mesh Things los gestiona a través de su API.
 
 En esta página se instala EMQX en un servidor propio, `mqtt.yourdomain.com`, [preparado](/guides/self-hosting/server) como en el paso anterior. Si ya tienes un broker, necesitas un usuario que pueda leer tus topics, como `msh/#`, y puedes continuar con [la API](/guides/self-hosting/api).
 
@@ -14,7 +14,7 @@ En esta página se instala EMQX en un servidor propio, `mqtt.yourdomain.com`, [p
 
 ## Obtener un certificado
 
-Las pasarelas envían el usuario y la contraseña del broker, así que la conexión tiene que estar cifrada. Obtén un certificado de Let's Encrypt:
+Los gateways envían el usuario y la contraseña del broker, así que la conexión tiene que estar cifrada. Obtén un certificado de Let's Encrypt:
 
 ```bash
 sudo apt install -y certbot
@@ -54,7 +54,7 @@ mesh-things,the-password-of-the-api,false
 gateways,the-password-of-the-gateways,false
 ```
 
-Todas las pasarelas usan el usuario `gateways`. Lo que puede hacer cada usuario está en `acl.conf`, en la misma carpeta:
+Todos los gateways usan el usuario `gateways`. Lo que puede hacer cada usuario está en `acl.conf`, en la misma carpeta:
 
 ```erlang
 %% The API reads the packets of the gateways, and the ones of its sources.
@@ -137,7 +137,7 @@ Después abre `https://localhost:18084`, acepta el aviso del certificado, que co
 
 ## Comprobarlo
 
-Desde tu ordenador, con los clientes de Mosquitto instalados, publica como lo haría una pasarela:
+Desde tu ordenador, con los clientes de Mosquitto instalados, publica como lo haría un gateway:
 
 ```bash
 mosquitto_pub -h mqtt.yourdomain.com -p 8883 --capath /etc/ssl/certs \

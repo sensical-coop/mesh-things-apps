@@ -27,7 +27,7 @@ curl "$MESH_THINGS_URL/meshes" \
   }'
 ```
 
-Hazla pública, y deja que registre sus pasarelas por sí sola:
+Hazla pública, y deja que registre sus gateways por sí sola:
 
 ```bash
 curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
@@ -61,19 +61,19 @@ Ejemplos: [`registry_create_mesh.py`](https://github.com/sensical-coop/mesh-thin
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `channel_id`, `psk_b64` | El nombre y la clave del canal de Meshtastic. Solo el propietario y los administradores pueden leer la clave.                       |
 | `source_id`             | La [fuente](/developers/sources) de la que proceden los paquetes, o null para el broker de la instancia.                            |
-| `discover_gateways`     | Registrar las pasarelas cuyos paquetes se pueden leer con la clave de esta malla. Desactivado por defecto.                          |
+| `discover_gateways`     | Registrar los gateways cuyos paquetes se pueden leer con la clave de esta malla. Desactivado por defecto.                           |
 | `protocol`              | La versión de Meshtastic de sus dispositivos. `GET /protocols` las muestra, cada una con su estado.                                 |
 | `protocol_status`       | `current`, `supported`, `deprecated` o `sunset`. Una versión en `sunset` ya no se puede elegir.                                     |
 | `device_count`          | El número de dispositivos. Los bloqueados solo cuentan para el propietario.                                                         |
-| `live_device_count`     | Los dispositivos que se han oído recientemente.                                                                                     |
+| `live_device_count`     | Los dispositivos de los que se ha recibido algo recientemente.                                                                      |
 | `archived_device_count` | Los dispositivos con el archivo activado. Solo para el propietario.                                                                 |
 | `paused_at`             | Indica desde cuándo está pausada la malla porque han caducado sus condiciones. Renuévalas con `POST /meshes/{id}/terms-acceptance`. |
 
-Un cambio en el canal, la clave, la fuente o el protocolo se envía a todas las pasarelas de la malla. Si eso falla, no se cambia nada.
+Un cambio en el canal, la clave, la fuente o el protocolo se envía a todos los gateways de la malla. Si eso falla, no se cambia nada.
 
-## Pasarelas automáticas
+## Gateways automáticos
 
-Una pasarela no se registra automáticamente cuando otra malla tiene la misma fuente, el mismo canal y la misma clave, cuando ya está registrada en otra malla, o cuando la has bloqueado en esta. Se registran como máximo unas 50 pasarelas por minuto.
+Un gateway no se registra automáticamente cuando otra malla tiene la misma fuente, el mismo canal y la misma clave, cuando ya está registrado en otra malla, o cuando lo has bloqueado en esta. Se registran como máximo unos 50 gateways por minuto.
 
 Solo un operador puede activarlo en una malla con una clave vacía o por defecto, porque muchas redes comparten esas claves.
 

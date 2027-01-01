@@ -86,7 +86,7 @@ REGISTRY__GATEWAY_BROKER_USERNAME=gateways
 REGISTRY__GATEWAY_BROKER_PASSWORD=the-password-of-the-gateways
 ```
 
-Los dos últimos son el usuario y la contraseña que reciben los propietarios de una malla [para conectar sus pasarelas](/guides/connect-a-gateway). Déjalos vacíos si tu broker no es para pasarelas.
+Los dos últimos son el usuario y la contraseña que reciben los propietarios de una malla [para conectar sus gateways](/guides/connect-a-gateway). Déjalos vacíos si tu broker no es para gateways.
 
 ### Correo
 
@@ -177,15 +177,15 @@ En el servidor, comprueba que solo son públicos los puertos 80 y 443. Todas las
 docker ps --format '{{.Names}}\t{{.Ports}}'
 ```
 
-No se guarda ninguna lectura hasta que una malla tiene una pasarela. [Instala la consola](/guides/self-hosting/console) para crear la primera.
+No se guarda ninguna lectura hasta que una malla tiene un gateway. [Instala la consola](/guides/self-hosting/console) para crear la primera.
 
 ## Si algo falla
 
-| Síntoma                                         | Qué comprobar                                                                                        |
-| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| El navegador no confía en el certificado        | El registro `A`, el puerto 80 y `docker compose logs caddy`.                                         |
-| `registry_api` no está _healthy_                | `localhost` en `REGISTRY__ALLOWED_HOSTS`.                                                            |
-| `password authentication failed`                | La contraseña del `DSN`. Cambiar `POSTGRES_PASSWORD` después del primer arranque no tiene efecto.    |
-| La consola inicia sesión, pero no muestra datos | `REGISTRY__SECRET_KEY` y `READINGS__SECRET_KEY` no son iguales.                                      |
-| La consola no puede iniciar sesión              | `REGISTRY__COOKIE_DOMAIN` y los `CORS_ORIGINS`.                                                      |
-| No se guarda nada                               | La malla necesita una pasarela permitida. Después, consulta `docker compose logs mqtt_kafka_bridge`. |
+| Síntoma                                         | Qué comprobar                                                                                      |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| El navegador no confía en el certificado        | El registro `A`, el puerto 80 y `docker compose logs caddy`.                                       |
+| `registry_api` no está _healthy_                | `localhost` en `REGISTRY__ALLOWED_HOSTS`.                                                          |
+| `password authentication failed`                | La contraseña del `DSN`. Cambiar `POSTGRES_PASSWORD` después del primer arranque no tiene efecto.  |
+| La consola inicia sesión, pero no muestra datos | `REGISTRY__SECRET_KEY` y `READINGS__SECRET_KEY` no son iguales.                                    |
+| La consola no puede iniciar sesión              | `REGISTRY__COOKIE_DOMAIN` y los `CORS_ORIGINS`.                                                    |
+| No se guarda nada                               | La malla necesita un gateway permitido. Después, consulta `docker compose logs mqtt_kafka_bridge`. |

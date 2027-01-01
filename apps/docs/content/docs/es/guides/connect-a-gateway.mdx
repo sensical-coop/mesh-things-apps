@@ -1,9 +1,9 @@
 ---
-title: Conectar una pasarela
+title: Conectar un gateway
 description: De un nodo Meshtastic a sus primeras lecturas en Mesh Things.
 ---
 
-En esta guía registras una malla y configuras uno de sus nodos como pasarela (_gateway_), para que las lecturas de toda la malla lleguen a Mesh Things.
+En esta guía registras una malla y configuras uno de sus nodos como gateway, para que las lecturas de toda la malla lleguen a Mesh Things.
 
 Necesitas una [cuenta](/accounts) con la dirección de correo verificada, un nodo Meshtastic que pueda conectarse a internet y la aplicación de Meshtastic. Los nombres de los menús pueden cambiar según la versión de la aplicación y del firmware.
 
@@ -17,7 +17,7 @@ Usa un canal privado para los nodos que quieras guardar, con un nombre y una cla
 Todos los nodos de la malla necesitan el mismo canal, con el mismo nombre y la misma clave. Compártelo desde la aplicación con su código QR o su enlace.
 
 <Callout type="warn" title="Evita el canal público">
-  Cualquiera puede leer el canal por defecto `LongFast`, cuya clave es `AQ==`. Sus pasarelas tampoco se registran
+  Cualquiera puede leer el canal por defecto `LongFast`, cuya clave es `AQ==`. Sus gateways tampoco se registran
   automáticamente, porque muchas redes comparten la misma clave.
 </Callout>
 
@@ -25,17 +25,17 @@ Todos los nodos de la malla necesitan el mismo canal, con el mismo nombre y la m
 
 En **Mallas**, selecciona **Crear malla** y copia los valores de la aplicación. Tienen que coincidir exactamente, o los paquetes no se podrán descifrar.
 
-| Campo                           | Valor                                                                                                                       |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Etiqueta                        | Cualquier nombre. Solo lo muestra la consola.                                                                               |
-| ID del canal                    | El nombre del canal, con las mismas mayúsculas. Si está vacío en la aplicación, usa el preajuste de módem, como `LongFast`. |
-| Clave del canal (PSK)           | La clave del canal, en base64.                                                                                              |
-| Fuente                          | **Broker por defecto**.                                                                                                     |
-| Añadir gateways automáticamente | Activado. Si no, tienes que registrar cada pasarela a mano.                                                                 |
+| Campo                           | Valor                                                                                                                    |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Etiqueta                        | Cualquier nombre. Solo lo muestra la consola.                                                                            |
+| ID del canal                    | El nombre del canal, con las mismas mayúsculas. Si está vacío en la aplicación, usa el preset de módem, como `LongFast`. |
+| Clave del canal (PSK)           | La clave del canal, en base64.                                                                                           |
+| Fuente                          | **Broker por defecto**.                                                                                                  |
+| Añadir gateways automáticamente | Activado. Si no, tienes que registrar cada gateway a mano.                                                               |
 
 ## Obtener la dirección del broker
 
-Las pasarelas publican en el broker MQTT de la instancia, con un usuario que solo puede publicar. Pide sus datos a la API con una [clave de API](/accounts#claves-de-api) tuya:
+Los gateways publican en el broker MQTT de la instancia, con un usuario que solo puede publicar. Pide sus datos a la API con una [clave de API](/accounts#claves-de-api) tuya:
 
 ```bash
 export MESH_THINGS_URL=https://api.yourdomain.com
@@ -45,7 +45,7 @@ curl "$MESH_THINGS_URL/owners/me/gateway-broker" \
   -H "Authorization: Bearer $MESH_THINGS_API_KEY"
 ```
 
-La respuesta contiene el servidor, el puerto, el usuario y la contraseña, y si hay que usar TLS. Si es un 404, la instancia no ofrece un broker para pasarelas: pregunta a quien la administra.
+La respuesta contiene el servidor, el puerto, el usuario y la contraseña, y si hay que usar TLS. Si es un 404, la instancia no ofrece un broker para gateways: pregunta a quien la administra.
 
 ## Configurar el nodo
 
@@ -58,7 +58,7 @@ Abre el canal en la aplicación y ajusta:
 
 ### LoRa
 
-Activa **OK to MQTT** en los ajustes de LoRa, en la pasarela y en todos los demás nodos. Sin esta opción, un nodo pide a las pasarelas que no publiquen sus paquetes, y solo recibes las lecturas de la propia pasarela.
+Activa **OK to MQTT** en los ajustes de LoRa, en el gateway y en todos los demás nodos. Sin esta opción, un nodo pide a los gateways que no publiquen sus paquetes, y solo recibes las lecturas de el propio gateway.
 
 ### Conexión a internet
 
@@ -68,7 +68,7 @@ Activa **OK to MQTT** en los ajustes de LoRa, en la pasarela y en todos los dem�
 | Con Ethernet, como un RAK4631 con el módulo RAK13800   | Activa Ethernet en los ajustes de red.                                                                                                               |
 | Sin ninguno de los dos, como T-Echo o Wio Tracker L1   | Activa **MQTT Client Proxy** en el módulo MQTT, y el teléfono conectado al nodo publicará los paquetes por él.                                       |
 
-El teléfono deja de publicar cuando se aleja o cierra la aplicación, así que úsalo solo para hacer pruebas. Para tener una pasarela permanente, añade a la malla un nodo con Wi-Fi.
+El teléfono deja de publicar cuando se aleja o cierra la aplicación, así que úsalo solo para hacer pruebas. Para tener un gateway permanente, añade a la malla un nodo con Wi-Fi.
 
 ### Módulo MQTT
 
@@ -84,18 +84,18 @@ El teléfono deja de publicar cuando se aleja o cierra la aplicación, así que 
 
 ## Comprobar que funciona
 
-La pasarela aparece en la página de tu malla uno o dos minutos después de conectarse. Los demás nodos aparecen a medida que llegan sus paquetes.
+El gateway aparece en la página de tu malla uno o dos minutos después de conectarse. Los demás nodos aparecen a medida que llegan sus paquetes.
 
-![La página de una malla, con su mapa y sus dispositivos](../../assets/screens/en/mesh.webp)
+![La página de una malla, con su mapa y sus dispositivos](../../assets/screens/es/mesh.webp)
 
 Si no aparece nada:
 
 1. Compara el nombre y la clave del canal con los de la malla. Basta un espacio o una mayúscula para que no coincidan.
 2. Comprueba que la aplicación muestra MQTT como conectado. Si no es así, revisa la dirección, el usuario, la contraseña y el TLS.
 3. Comprueba que **Uplink enabled** está activado en ese canal.
-4. Comprueba que ninguna otra malla tiene el mismo canal y la misma clave. En ese caso las pasarelas no se añaden automáticamente: selecciona **Registrar gateway** en la página de la malla e introduce el ID de nodo.
+4. Comprueba que ninguna otra malla tiene el mismo canal y la misma clave. En ese caso los gateways no se añaden automáticamente: selecciona **Registrar gateway** en la página de la malla e introduce el ID de nodo.
 
-Si la pasarela aparece y los demás nodos no, revisa **OK to MQTT** en esos nodos.
+Si el gateway aparece y los demás nodos no, revisa **OK to MQTT** en esos nodos.
 
 ## Añadir un sensor
 

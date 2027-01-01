@@ -1,14 +1,14 @@
 ---
 title: Dispositivos
-description: Pasarelas y nodos, cómo se registran y sus ajustes.
+description: Gateways y nodos, cómo se registran y sus ajustes.
 ---
 
 Un dispositivo es una radio Meshtastic. Hay dos tipos:
 
-- Una **pasarela** (_gateway_ en la consola) está conectada a internet, y publica en el broker los paquetes que oye.
-- Un **nodo** es cualquier otra radio de la malla. Sus paquetes llegan a través de las pasarelas.
+- Un **gateway** está conectado a internet, y publica en el broker los paquetes que recibe.
+- Un **nodo** es cualquier otra radio de la malla. Sus paquetes llegan a través de los gateways.
 
-Tú registras las pasarelas, o dejas que la malla las añada automáticamente. Los nodos se registran solos cuando llega su primer paquete.
+Tú registras los gateways, o dejas que la malla los añada automáticamente. Los nodos se registran solos cuando llega su primer paquete.
 
 ## Planes
 
@@ -18,7 +18,7 @@ Cuando no hay sitio para otro dispositivo activo, los nodos nuevos se registran 
 
 ## Configuración
 
-Para registrar una pasarela, abre su malla, selecciona **Registrar gateway** e introduce su ID de nodo, en decimal o en el formato de la aplicación de Meshtastic, como `!7efeee00`. El ID de nodo de una pasarela tiene que ser único en toda la instancia.
+Para registrar un gateway, abre su malla, selecciona **Registrar gateway** e introduce su ID de nodo, en decimal o en el formato de la aplicación de Meshtastic, como `!7efeee00`. El ID de nodo de un gateway tiene que ser único en toda la instancia.
 
 Los ajustes de un dispositivo están en su página, en el engranaje:
 
@@ -40,7 +40,7 @@ Los paquetes de un dispositivo bloqueado se descartan, y quien consulta una mall
 
 Mesh Things descifra los paquetes de un dispositivo con la [versión del protocolo de su malla](/meshes#versión-del-protocolo). La página del dispositivo te indica cuándo su firmware no coincide y qué hacer: actualizar el firmware o cambiar la versión de la malla.
 
-Las pasarelas que tienen activados los informes de mapa muestran también su versión de firmware, su región y su preajuste de módem.
+Los gateways que tienen activados los informes de mapa muestran también su versión de firmware, su región y su preset de módem.
 
 ## Canales
 
@@ -52,11 +52,11 @@ En el menú de un canal puedes configurar sus [alarmas](/alarms) y si el disposi
 
 **Dispositivos** muestra todos los dispositivos que puedes ver. Puedes buscar por nombre o por ID de nodo, filtrar por malla, tipo, sensor o plantilla, y ordenar las columnas.
 
-![La lista de dispositivos, con sus filtros](../assets/screens/en/devices.webp)
+![La lista de dispositivos, con sus filtros](../assets/screens/es/devices.webp)
 
 Selecciona un dispositivo para ver sus últimas lecturas, su salud y sus gráficas. La pestaña **Procesado** contiene sus plantillas, y **Red** muestra sus paquetes y sus enlaces.
 
-![La página de un dispositivo](../assets/screens/en/device.webp)
+![La página de un dispositivo](../assets/screens/es/device.webp)
 
 ## Para desarrolladores
 

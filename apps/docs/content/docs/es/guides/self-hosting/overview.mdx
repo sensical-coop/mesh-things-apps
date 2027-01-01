@@ -5,20 +5,20 @@ description: Lo que necesita una instancia de Mesh Things, y el orden de los pas
 
 Mesh Things es software libre, y puedes ejecutarlo en un servidor propio. El código está en dos repositorios: [la API y su procesado](https://github.com/sensical-coop/mesh-things), y [la consola y esta documentación](https://github.com/sensical-coop/mesh-things-apps). Los dos funcionan con Docker Compose.
 
-Si solo quieres guardar las lecturas de tu malla, no necesitas nada de esto. [Crea una cuenta](/accounts) en una instancia que ya exista y [conecta tu pasarela](/guides/connect-a-gateway).
+Si solo quieres guardar las lecturas de tu malla, no necesitas nada de esto. [Crea una cuenta](/accounts) en una instancia que ya exista y [conecta tu gateway](/guides/connect-a-gateway).
 
 ## Partes de una instancia
 
 ```mermaid
 flowchart LR
-  gateways["Pasarelas"] -->|"MQTT, puerto 8883"| broker["Broker MQTT"]
+  gateways["Gateways"] -->|"MQTT, puerto 8883"| broker["Broker MQTT"]
   broker --> api["Servidor de la API"]
   api --> console["Consola"]
   browser["Tu navegador"] -->|HTTPS| console
   browser -->|HTTPS| api
 ```
 
-- El **broker** recibe los paquetes de las pasarelas. Puedes usar uno que ya tengas.
+- El **broker** recibe los paquetes de los gateways. Puedes usar uno que ya tengas.
 - El **servidor de la API** descifra los paquetes, guarda las lecturas y responde a la consola y a tus scripts.
 - La **consola** es un conjunto de páginas estáticas. Puede compartir servidor con la API.
 

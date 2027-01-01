@@ -52,7 +52,7 @@ docker compose exec registry_api python manage.py sync_sinks --install-authz
 docker compose exec registry_api python manage.py sync_sinks --check
 ```
 
-Los receptores se conectan a la misma dirección que las pasarelas. Si les das otra, como un puerto aparte con límites más bajos, indícala en `REGISTRY__SINKS_BROKER`.
+Los receptores se conectan a la misma dirección que los gateways. Si les das otra, como un puerto aparte con límites más bajos, indícala en `REGISTRY__SINKS_BROKER`.
 
 ## Archivo y descargas CSV
 
@@ -92,7 +92,7 @@ En el nivel lite, deja vacíos todos los `BUCKET`.
 
 ## Enviar una malla a otra instancia
 
-Para los dos niveles. Una instancia pequeña, como una en la red de tu oficina, puede enviar una copia de sus paquetes a otra más grande. Las pasarelas publican en un broker [Mosquitto](https://mosquitto.org/) local, y Mosquitto los reenvía:
+Para los dos niveles. Una instancia pequeña, como una en la red de tu oficina, puede enviar una copia de sus paquetes a otra más grande. Los gateways publican en un broker [Mosquitto](https://mosquitto.org/) local, y Mosquitto los reenvía:
 
 ```text
 connection other-instance
@@ -105,4 +105,4 @@ cleansession false
 topic msh/EU_868/2/e/MyChannel/# out 1
 ```
 
-El usuario necesita permiso para publicar los paquetes de otras pasarelas, así que pide uno a quien administra la otra instancia. Registra allí también la malla y sus pasarelas, porque cada instancia tiene sus propias cuentas.
+El usuario necesita permiso para publicar los paquetes de otros gateways, así que pide uno a quien administra la otra instancia. Registra allí también la malla y sus gateways, porque cada instancia tiene sus propias cuentas.

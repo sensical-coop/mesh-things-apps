@@ -42,7 +42,7 @@ Un canal se denomina `measurement.field`. `payload_kind` tiene siempre la forma 
 
 Los puntos de telemetría llevan las etiquetas `mesh_id` y `node_id`, y opcionalmente `channel_id` y `gateway_id`. Todos los puntos llevan además `packet_id` y `timestamp_quality` (`rx_time` o `payload`). Los puntos de alarma se etiquetan con `detector`, `mesh_id`, `node_id`, un `channel` opcional, `source` (`stream` o `batch`) y `rule_id`, la alarma que los generó, que los puntos más antiguos no tienen.
 
-Una lectura lleva la hora del reloj de su dispositivo. Cuando esa hora se adelanta más de diez minutos a su llegada, se usa en su lugar la hora a la que la oyó la pasarela, o la de llegada.
+Una lectura lleva la hora del reloj de su dispositivo. Cuando esa hora se adelanta más de diez minutos a su llegada, se usa en su lugar la hora a la que la recibió el gateway, o la de llegada.
 
 Los mensajes de texto y los paquetes de enrutamiento no se almacenan.
 

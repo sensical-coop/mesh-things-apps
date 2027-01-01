@@ -9,9 +9,9 @@ Una malla es una red Meshtastic física.
 
 ```mermaid
 flowchart TD
-  mesh["Malla con canal y PSK"] --> gateway["Pasarela"]
+  mesh["Malla con canal y PSK"] --> gateway["Gateway"]
   mesh --> node["Nodo"]
-  gateway --> key["Búsqueda de la clave por número de pasarela"]
+  gateway --> key["Búsqueda de la clave por número de gateway"]
   node --> channel["Canal de medida"]
   channel --> reading["Lectura en InfluxDB"]
 ```
@@ -28,11 +28,11 @@ Una malla es **pública** cuando cualquier propietario verificado, así como un 
 
 El tráfico se recibe en el broker propio de la instancia o a través de una [fuente](/sources): un broker y un topic remotos que importa un operador.
 
-## Pasarela y nodo
+## Gateway y nodo
 
-Un **dispositivo** es una radio Meshtastic, registrada como pasarela o como nodo.
+Un **dispositivo** es una radio Meshtastic, registrada como gateway o como nodo.
 
-- Una **pasarela** publica paquetes en MQTT. El servicio de descifrado identifica la clave de la malla por el número de nodo de la pasarela, por lo que el número de nodo de una pasarela permitida debe ser único en toda la instancia.
+- Un **gateway** publica paquetes en MQTT. El servicio de descifrado identifica la clave de la malla por el número de nodo del gateway, por lo que el número de nodo de un gateway permitido debe ser único en toda la instancia.
 - Un **nodo** es cualquier otra radio de la malla. El mismo número de nodo puede existir en dos mallas, por ejemplo cuando dos fuentes reciben la misma radio.
 
 El número de nodo es el identificador de Meshtastic. La consola lo muestra en el formato hexadecimal que utilizan los clientes de Meshtastic. El identificador de registro, un UUID, es el que utiliza la API para el registro del dispositivo.

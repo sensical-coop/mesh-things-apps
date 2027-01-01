@@ -3,11 +3,11 @@ title: Dispositivos
 description: Registrar, consultar y modificar dispositivos con la API.
 ---
 
-Consulta [Dispositivos](/devices) para ver la diferencia entre pasarelas y nodos, y qué hace cada ajuste.
+Consulta [Dispositivos](/devices) para ver la diferencia entre gateways y nodos, y qué hace cada ajuste.
 
 ## Peticiones REST
 
-Registra una pasarela. Los nodos que oye se registran a medida que llegan sus paquetes. `node_id` es el número de nodo en decimal:
+Registra un gateway. Los nodos que recibe se registran a medida que llegan sus paquetes. `node_id` es el número de nodo en decimal:
 
 ```bash
 curl "$MESH_THINGS_URL/devices" \
@@ -15,7 +15,7 @@ curl "$MESH_THINGS_URL/devices" \
   --json '{"node_id": 2130636288, "mesh_id": "'$MESH_ID'", "is_gateway": true, "label": "Town hall"}'
 ```
 
-Obtén la lista de tus dispositivos, con los que se han oído más recientemente primero:
+Obtén la lista de tus dispositivos, con los de actividad más reciente primero:
 
 ```bash
 curl "$MESH_THINGS_URL/devices?mesh_id=$MESH_ID&ordering=-last_seen&limit=50" \
@@ -79,7 +79,7 @@ Sin `limit`, o con uno que no sea un número positivo, la respuesta es la lista 
 
 - Los dispositivos con el mismo valor de orden vienen siempre en el mismo orden. Si se añaden o se eliminan dispositivos entre dos peticiones, una página puede repetir u omitir alguno.
 - `name` ordena por el nombre que muestra la consola: el del dispositivo, o su etiqueta.
-- `last_seen` usa la fecha de descubrimiento si el dispositivo no se ha oído desde entonces.
+- `last_seen` usa la fecha de descubrimiento si no se ha recibido nada del dispositivo desde entonces.
 - Los dispositivos sin valor van al final en los dos sentidos.
 - `archive_enabled` solo encuentra dispositivos de tus propias mallas, salvo que seas administrador.
 - Un valor que no es válido devuelve 400 con el nombre del parámetro. Los parámetros desconocidos se ignoran.
@@ -90,7 +90,7 @@ Sin `limit`, o con uno que no sea un número positivo, la respuesta es la lista 
 
 | Campo                                                  | Contenido                                                                                                          |
 | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `is_gateway`                                           | El dispositivo publica paquetes por MQTT. El número de nodo de una pasarela permitida es único en la instancia.    |
+| `is_gateway`                                           | El dispositivo publica paquetes por MQTT. El número de nodo de un gateway permitido es único en la instancia.      |
 | `is_allowed`                                           | Falso cuando está bloqueado. Solo el propietario ve los dispositivos bloqueados.                                   |
 | `nodeinfo_overridden`, `location_overridden`           | Se activan cuando cambias su nombre o su ubicación. Sus paquetes ya no modifican esos valores.                     |
 | `last_seen`, `discovered_at`                           | El último paquete recibido, y cuándo se registró automáticamente.                                                  |
@@ -102,6 +102,6 @@ Sin `limit`, o con uno que no sea un número positivo, la respuesta es la lista 
 | `admin_keys_b64`                                       | Hasta tres claves de administración de Meshtastic. Solo para el propietario.                                       |
 | `archive_enabled`                                      | Guardar sus lecturas en el [archivo](/developers/archive).                                                         |
 
-## Pasar una pasarela a otra malla
+## Pasar un gateway a otra malla
 
-Una pasarela permitida solo puede estar en una malla, y registrarla en otra devuelve 409. Bloquéala en la primera con `is_allowed: false`, y después regístrala en la otra.
+Un gateway permitido solo puede estar en una malla, y registrarlo en otra devuelve 409. Bloquéalo en la primera con `is_allowed: false`, y después regístralo en la otra.

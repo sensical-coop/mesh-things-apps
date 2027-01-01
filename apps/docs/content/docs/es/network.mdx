@@ -3,9 +3,9 @@ title: Red de la malla
 description: Tráfico, enlaces de radio y traceroutes de una malla.
 ---
 
-Además de las lecturas de los sensores, Mesh Things guarda cómo funciona la red de radio: qué dispositivos se oyen entre sí, el camino que siguen los mensajes y cuántos paquetes recibe cada pasarela.
+Además de las lecturas de los sensores, Mesh Things guarda cómo funciona la red de radio: qué dispositivos se reciben entre sí, el camino que siguen los mensajes y cuántos paquetes recibe cada gateway.
 
-Úsalo para averiguar por qué no llega un nodo, si una pasarela nueva añade cobertura o qué dispositivo ocupa el canal.
+Úsalo para averiguar por qué no llega un nodo, si un gateway nuevo añade cobertura o qué dispositivo ocupa el canal.
 
 ## Planes
 
@@ -13,11 +13,11 @@ Todos los planes incluyen las páginas de la red.
 
 ## Configuración
 
-El tráfico y los enlaces directos no necesitan configuración. Se obtienen de todos los paquetes que reciben tus pasarelas.
+El tráfico y los enlaces directos no necesitan configuración. Se obtienen de todos los paquetes que reciben tus gateways.
 
 Para ver más enlaces y rutas, usa estas funciones de la aplicación de Meshtastic:
 
-- **Neighbor Info** hace que un nodo informe de los nodos que oye.
+- **Neighbor Info** hace que un nodo informe de los nodos que recibe.
 - Los **traceroutes** aparecen cuando alguien ejecuta uno en la malla.
 
 La distancia de un enlace aparece cuando los dos extremos tienen [ubicación](/devices#configuración).
@@ -26,29 +26,29 @@ La distancia de un enlace aparece cuando los dos extremos tienen [ubicación](/d
 
 ### Tráfico
 
-La pestaña **Tráfico** de una malla cuenta los paquetes que ha recibido en la última hora, día, semana o mes: por tipo, por pasarela y a lo largo del tiempo. Los paquetes se cuentan tanto si llevan lecturas como si no.
+La pestaña **Tráfico** de una malla cuenta los paquetes que ha recibido en la última hora, día, semana o mes: por tipo, por gateway y a lo largo del tiempo. Los paquetes se cuentan tanto si llevan lecturas como si no.
 
-![El tráfico de una malla](../assets/screens/en/mesh-traffic.webp)
+![El tráfico de una malla](../assets/screens/es/mesh-traffic.webp)
 
-Las horas sin ningún paquete se muestran como silenciosas. La página te indica si en ese momento el servidor recibía paquetes de otras mallas. Si los recibía, la causa está en las pasarelas de tu malla o en su conexión.
+Las horas sin ningún paquete se muestran como silenciosas. La página te indica si en ese momento el servidor recibía paquetes de otras mallas. Si los recibía, la causa está en los gateways de tu malla o en su conexión.
 
 ### Topología
 
-La pestaña **Topología** muestra qué dispositivos se oyen entre sí. Cada enlace tiene una dirección: un dispositivo transmite y el otro mide la calidad de la señal (SNR, en dB).
+La pestaña **Topología** muestra qué dispositivos se reciben entre sí. Cada enlace tiene una dirección: un dispositivo transmite y el otro mide la calidad de la señal (SNR, en dB).
 
-![Los enlaces entre los dispositivos de una malla](../assets/screens/en/mesh-topology.webp)
+![Los enlaces entre los dispositivos de una malla](../assets/screens/es/mesh-topology.webp)
 
-| Enlace        | De dónde procede                                         |
-| ------------- | -------------------------------------------------------- |
-| Directo       | Una pasarela recibió el paquete directamente del emisor. |
-| Traceroute    | El enlace forma parte del camino de un traceroute.       |
-| Neighbor Info | Un nodo informó de que oye a otro.                       |
+| Enlace        | De dónde procede                                       |
+| ------------- | ------------------------------------------------------ |
+| Directo       | Un gateway recibió el paquete directamente del emisor. |
+| Traceroute    | El enlace forma parte del camino de un traceroute.     |
+| Neighbor Info | Un nodo informó de que recibe a otro.                  |
 
 La lista de traceroutes muestra el camino en cada dirección y si el mensaje llegó. Los enlaces y los traceroutes se conservan durante 30 días.
 
 ### Un dispositivo
 
-La pestaña **Red** de un dispositivo muestra los paquetes que ha enviado y las pasarelas que lo han oído.
+La pestaña **Red** de un dispositivo muestra los paquetes que ha enviado y los gateways que lo han recibido.
 
 ## Para desarrolladores
 
