@@ -48,7 +48,7 @@ export function TraceroutePanel({
           {formatMessage(
             {
               id: "page.meshes.detail.network.traceroutes.partialRoute",
-              defaultMessage: "Drawn through {shown} of {total} nodes; the rest have no position.",
+              defaultMessage: "Only the {shown} of {total} nodes on this route that have a position are shown.",
             },
             route,
           )}

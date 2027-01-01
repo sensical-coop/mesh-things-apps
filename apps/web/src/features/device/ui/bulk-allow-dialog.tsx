@@ -17,13 +17,10 @@ export function BulkAllowDialog({ allow, devices, onFinished, onClose }: BulkAll
   const count = devices.length;
   const gateways = devices.filter((device) => device.is_gateway).length;
   const consequence = allow
-    ? formatMessage({
-        id: "feature.device.bulkAllow.allowDescription",
-        defaultMessage: "Their readings are stored again from now on.",
-      })
+    ? ""
     : formatMessage({
         id: "feature.device.bulkAllow.blockDescription",
-        defaultMessage: "Their readings stop being stored. What they send while blocked is lost.",
+        defaultMessage: "Their readings are no longer stored, and anything the node sends while blocked is lost.",
       });
   const gatewayWarning =
     !allow && gateways > 0
@@ -31,7 +28,7 @@ export function BulkAllowDialog({ allow, devices, onFinished, onClose }: BulkAll
           {
             id: "feature.device.bulkAllow.gateways",
             defaultMessage:
-              "{count, plural, one {# is a gateway: the traffic it relays stops too.} other {# are gateways: the traffic they relay stops too.}}",
+              "{count, plural, one {# of them is a gateway, so the data it relays for other devices stops too.} other {# of them are gateways, so the data they relay for other devices stops too.}}",
           },
           { count: gateways },
         )
@@ -56,7 +53,7 @@ export function BulkAllowDialog({ allow, devices, onFinished, onClose }: BulkAll
               { count },
             )
       }
-      description={`${consequence} ${gatewayWarning}`.trim()}
+      description={`${consequence} ${gatewayWarning}`.trim() || undefined}
       confirmLabel={
         allow
           ? formatMessage({ id: "feature.device.bulkAllow.allow", defaultMessage: "Allow" })

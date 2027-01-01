@@ -62,10 +62,6 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
         { id: "feature.export.device.title", defaultMessage: "Download {device} as CSV" },
         { device: title },
       )}
-      description={formatMessage({
-        id: "feature.export.device.description",
-        defaultMessage: "This device's readings in a zip, with a CSV per measurement and day.",
-      })}
       onClose={onClose}
     >
       <div className="flex flex-col gap-6">
@@ -116,7 +112,7 @@ export function DeviceCsvDialog({ device, onClose }: DeviceCsvDialogProps): Reac
                   {isActive(latest.status)
                     ? formatMessage({
                         id: "feature.export.device.preparing",
-                        defaultMessage: "You can close this; we'll email you when it's ready.",
+                        defaultMessage: "You can close this window. We'll email you when the file is ready.",
                       })
                     : latest.status === ExportStatus.Ready
                       ? formatMessage(

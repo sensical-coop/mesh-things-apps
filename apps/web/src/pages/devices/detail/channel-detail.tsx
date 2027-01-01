@@ -167,7 +167,7 @@ export function ChannelDetail({
           <StatusCopy>
             {formatMessage({
               id: "page.devices.detail.dashboard.history.seriesError",
-              defaultMessage: "This series did not load.",
+              defaultMessage: "We couldn't load this series.",
             })}
           </StatusCopy>
         ) : points.length ? (

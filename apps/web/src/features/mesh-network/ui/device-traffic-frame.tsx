@@ -21,19 +21,13 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
 
   if (!data || data.packets === 0) {
     return (
-      <PanelFrame
-        title={formatMessage({ id: "page.devices.detail.traffic.title", defaultMessage: "Traffic" })}
-        description={formatMessage({
-          id: "page.devices.detail.traffic.loading",
-          defaultMessage: "Packets sent in this range.",
-        })}
-      >
+      <PanelFrame title={formatMessage({ id: "page.devices.detail.traffic.title", defaultMessage: "Traffic" })}>
         {traffic.isPending ? <SkeletonRows rows={2} /> : null}
         {traffic.error ? (
           <StatusCopy>
             {formatMessage({
               id: "page.devices.detail.traffic.error",
-              defaultMessage: "Traffic didn't load. Try again in a moment.",
+              defaultMessage: "We couldn't load the traffic. Try again in a moment.",
             })}
           </StatusCopy>
         ) : null}
@@ -57,27 +51,14 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
   // Packets are kept by the hour: a one-hour range is a single bucket, nothing to draw a line through.
   const stacked = stackedPackets(data, TOP_SERIES);
   const drawn = stacked.rows.length > 1;
-  const description = [
-    formatMessage(
-      {
-        id: "page.devices.detail.traffic.description",
-        defaultMessage:
-          "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the gateways.",
-      },
-      { packets: data.packets, receptions: data.receptions },
-    ),
-    drawn
-      ? formatMessage(
-          {
-            id: "page.devices.detail.traffic.partial",
-            defaultMessage: "The dashed end ({window}) is still being counted.",
-          },
-          { window: data.window },
-        )
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const description = formatMessage(
+    {
+      id: "page.devices.detail.traffic.description",
+      defaultMessage:
+        "{packets, plural, one {# packet} other {# packets}} sent, heard {receptions, plural, one {# time} other {# times}} by the gateways.",
+    },
+    { packets: data.packets, receptions: data.receptions },
+  );
   return (
     <div
       className="grid gap-3 transition-opacity aria-busy:opacity-60 @4xl/page:grid-cols-3"
@@ -91,22 +72,16 @@ export function DeviceTrafficFrame({ device }: { device: DeviceRead }): ReactEle
             {data.range === "1h"
               ? formatMessage({
                   id: "page.devices.detail.traffic.single",
-                  defaultMessage: "Packets are counted by the hour. Pick 24 hours or more to see a trend.",
+                  defaultMessage: "Packets are counted per hour. Choose 24 hours or more to see a trend.",
                 })
               : formatMessage({
                   id: "page.meshes.detail.network.trafficChart.few",
-                  defaultMessage: "Too few points in this range to draw a chart.",
+                  defaultMessage: "Not enough points in this range to draw a chart.",
                 })}
           </StatusCopy>
         )}
       </PanelFrame>
-      <PanelFrame
-        title={typesTitle}
-        description={formatMessage({
-          id: "page.devices.detail.traffic.typesHint",
-          defaultMessage: "Share of its packets, by Meshtastic port.",
-        })}
-      >
+      <PanelFrame title={typesTitle}>
         <ShareDonut
           label={typesTitle}
           unit={formatMessage({ id: "page.meshes.detail.network.nodes.unit", defaultMessage: "packets" })}

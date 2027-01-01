@@ -66,7 +66,7 @@ export function PostprocessingDialog({
       setMessages([
         formatMessage({
           id: "feature.postprocessing.dialog.publishFailed",
-          defaultMessage: "The stream tier couldn't be found. Try again.",
+          defaultMessage: "The processing service could not be reached. Try again.",
         }),
       ]);
       return;
@@ -157,11 +157,11 @@ export function PostprocessingDialog({
           ? formatMessage({
               id: "feature.postprocessing.dialog.editDescription",
               defaultMessage:
-                "Keeps the inputs both versions share, and the calibrations of steps with the same name and algorithm.",
+                "Inputs that still exist stay linked. Steps with the same name and algorithm keep their calibrations.",
             })
           : formatMessage({
               id: "feature.postprocessing.dialog.attachDescription",
-              defaultMessage: 'Its outputs become channels of this device. Once attached, press "Start".',
+              defaultMessage: 'Press "Start" after attaching it.',
             })
       }
       onClose={onClose}
@@ -251,7 +251,10 @@ export function PostprocessingDialog({
                       ]),
                   {
                     value: UNBOUND,
-                    label: formatMessage({ id: "feature.postprocessing.dialog.slotNone", defaultMessage: "Not bound" }),
+                    label: formatMessage({
+                      id: "feature.postprocessing.dialog.slotNone",
+                      defaultMessage: "Not linked",
+                    }),
                   },
                   ...channels.map((row) => ({ value: row.id, label: channelLabel(row, measurementName) })),
                 ]}
@@ -268,7 +271,7 @@ export function PostprocessingDialog({
               hint={formatMessage(
                 {
                   id: "feature.postprocessing.dialog.prefixHint",
-                  defaultMessage: "Needed to attach a blueprint twice. Output: {channels}.",
+                  defaultMessage: "Needed only if you attach the same blueprint twice. Output: {channels}.",
                 },
                 { channels: outputFields.map((field) => `${DERIVED_PREFIX}${prefix}${field}`).join(", ") },
               )}
@@ -293,7 +296,7 @@ export function PostprocessingDialog({
               hint={formatMessage({
                 id: "feature.postprocessing.dialog.toleranceHint",
                 defaultMessage:
-                  "Maximum time between two inputs to combine them. Blank: half the device's reading interval, or 30s.",
+                  "Maximum time between two inputs to combine them. If blank, half the device's reading interval, or 30 s.",
               })}
               error={fieldErrors.tolerance_seconds}
             >
@@ -311,7 +314,8 @@ export function PostprocessingDialog({
           <StatusCopy>
             {formatMessage({
               id: "feature.postprocessing.dialog.noBlueprints",
-              defaultMessage: "No blueprint can run here yet. Create one on the Blueprints page, or use a public one.",
+              defaultMessage:
+                "There are no blueprints to attach yet. Create one on the Blueprints page, or use a public one.",
             })}
           </StatusCopy>
         ) : null}

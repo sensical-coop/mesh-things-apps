@@ -90,7 +90,7 @@ test("a member asks for a plan for some months from the header", async () => {
   const months = dialog.getByLabelText("Months");
   await user.clear(months);
   await user.type(months, "6");
-  await user.type(dialog.getByLabelText("What do you need the plan for?"), "Three sites in town");
+  await user.type(dialog.getByLabelText("Reason for your request"), "Three sites in town");
   await user.click(dialog.getByRole("button", { name: "Request plan" }));
 
   await expect.poll(() => sent.created).toEqual([{ plan: "medium", months: 6, reason: "Three sites in town" }]);
@@ -106,7 +106,7 @@ test("a request without valid months is not sent and says so", async () => {
   const months = await screen.findByLabelText("Months");
   await user.clear(months);
   await user.type(months, "40");
-  await user.type(screen.getByLabelText("What do you need the plan for?"), "Three sites in town");
+  await user.type(screen.getByLabelText("Reason for your request"), "Three sites in town");
   await user.click(screen.getByRole("button", { name: "Request plan" }));
 
   await expect.poll(() => months.getAttribute("aria-invalid")).toBe("true");
@@ -290,7 +290,7 @@ test("a plan that did not load says so and is asked for again", async () => {
   server.use(http.get(`${API}/owners/me/plan`, () => HttpResponse.json({ detail: "Down" }, { status: 500 })));
   renderApp(PLANS_PAGE);
 
-  expect(await screen.findByText("Your plan didn't load.")).toBeTruthy();
+  expect(await screen.findByText("We couldn't load your plan.")).toBeTruthy();
   serveMember(null);
   await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("heading", { name: "Free plan" })).toBeTruthy();
@@ -349,7 +349,7 @@ test("a pending request waits on a superuser, with nothing to start", async () =
   serveMember(planRequest());
   renderApp("/console/profile?tab=plan");
 
-  expect(await screen.findByText(/A superuser will review it/)).toBeTruthy();
+  expect(await screen.findByText(/An administrator will review it/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: /^Start/ })).toBeNull();
 });
 
@@ -376,7 +376,7 @@ test("an owner whose plan ended is told so, why they are over the limit, and wha
   expect(screen.getByText("3 of 1")).toBeTruthy();
   expect(screen.getAllByText(/over the limit$/).map((mark) => mark.textContent)).toEqual(["2 over the limit"]);
   expect(screen.getByText("2 of 5")).toBeTruthy();
-  expect(screen.getByText(/What you have keeps working/)).toBeTruthy();
+  expect(screen.getByText(/Everything keeps working/)).toBeTruthy();
   expect(screen.getByText("Readings are deleted on Jan 10, 2027")).toBeTruthy();
   expect(screen.getByText(/from before July 14, 2026/)).toBeTruthy();
   // They can ask for a plan again.
@@ -445,7 +445,7 @@ test("a superuser withdraws an approval only while its plan has not started", as
   await user.click(screen.getByRole("button", { name: "Withdraw approval" }));
 
   const dialog = await screen.findByRole("dialog");
-  expect(dialog.textContent).toContain("can no longer start the Medium plan");
+  expect(dialog.textContent).toContain("will no longer be able to start the Medium plan");
   await user.type(within(dialog).getByLabelText("Note to the requester"), "The price changed");
   await user.click(within(dialog).getByRole("button", { name: "Withdraw approval" }));
 

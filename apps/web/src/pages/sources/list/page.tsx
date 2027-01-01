@@ -202,7 +202,10 @@ export function SourcesPage(): ReactElement {
         <DataTable
           id="sources"
           query={sources}
-          loadError={formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
+          loadError={formatMessage({
+            id: "page.sources.list.panel.error",
+            defaultMessage: "We couldn't load the sources.",
+          })}
           data={sources.data && rows}
           columns={columns}
           getRowId={(row) => row.id}

@@ -93,7 +93,7 @@ export function GatewaysTable({
       getRowId={(row) => String(row.node_id)}
       empty={formatMessage({
         id: "page.meshes.detail.network.gateways.none",
-        defaultMessage: "No gateway heard packets in this range.",
+        defaultMessage: "We couldn't find any gateways receiving packets in this range.",
       })}
     />
   );

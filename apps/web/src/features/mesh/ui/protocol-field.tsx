@@ -37,7 +37,7 @@ export function ProtocolField({
     current: formatMessage({ id: "feature.mesh.protocolStatus.current", defaultMessage: "Current" }),
     supported: formatMessage({ id: "feature.mesh.protocolStatus.supported", defaultMessage: "Supported" }),
     deprecated: formatMessage({ id: "feature.mesh.protocolStatus.deprecated", defaultMessage: "Deprecated" }),
-    sunset: formatMessage({ id: "feature.mesh.protocolStatus.sunset", defaultMessage: "Past its sunset" }),
+    sunset: formatMessage({ id: "feature.mesh.protocolStatus.sunset", defaultMessage: "Support ended" }),
   };
   const items = (protocols ?? [])
     .filter((protocol) => isChoosableProtocol(protocol, current))
@@ -50,10 +50,6 @@ export function ProtocolField({
     <FormField
       id={id}
       label={formatMessage({ id: "feature.mesh.protocolField.label", defaultMessage: "Meshtastic protocol" })}
-      hint={formatMessage({
-        id: "feature.mesh.protocolField.hint",
-        defaultMessage: "The firmware version of its devices.",
-      })}
       error={error}
     >
       {protocols ? (
@@ -61,7 +57,10 @@ export function ProtocolField({
       ) : failed ? (
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-body-regular text-text-error-primary" role="alert">
-            {formatMessage({ id: "feature.mesh.protocolField.failed", defaultMessage: "Couldn't load the protocols." })}
+            {formatMessage({
+              id: "feature.mesh.protocolField.failed",
+              defaultMessage: "We couldn't load the protocols.",
+            })}
           </p>
           {onRetry ? (
             <Button type="button" size="xs" variant="secondary" leadingIcon={RiRefreshLine} onClick={onRetry}>

@@ -325,7 +325,7 @@ test.each([
   { role: "Member", owner: ownerProfile(), sources: false, asks: true },
   { role: "Operator", owner: operatorProfile(), sources: true, asks: false },
   { role: "Staff", owner: staffProfile(), sources: false, asks: false },
-  { role: "Superuser", owner: superuserProfile(), sources: true, asks: false },
+  { role: "Administrator", owner: superuserProfile(), sources: true, asks: false },
 ])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));

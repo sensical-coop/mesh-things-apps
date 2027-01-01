@@ -35,7 +35,7 @@ export function BusiestNodesPanel({
           ? formatMessage(
               {
                 id: "page.meshes.detail.network.nodes.description",
-                defaultMessage: "Packets sent, by node: {share} of the mesh's total.",
+                defaultMessage: "{share} of the mesh's packets",
               },
               { share: formatRatio(shown / packets) },
             )
@@ -53,7 +53,7 @@ export function BusiestNodesPanel({
         <p className="text-body-2-regular text-text-tertiary">
           {formatMessage({
             id: "page.meshes.detail.network.nodes.none",
-            defaultMessage: "No node sent packets in this range.",
+            defaultMessage: "We couldn't find any nodes sending packets in this range.",
           })}
         </p>
       )}

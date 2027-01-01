@@ -37,7 +37,7 @@ export function FleetKpis({ fleets }: { fleets: Array<Fleet> }): ReactElement {
         hint={formatMessage(
           {
             id: "page.overview.kpi.meshesHint",
-            defaultMessage: "{live, number} with devices live",
+            defaultMessage: "{live, number} with live devices",
           },
           { live: new Set(all.filter((device) => device.state === "live").map((device) => device.meshId)).size },
         )}

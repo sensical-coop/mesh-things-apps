@@ -40,7 +40,7 @@ export function PlanPanel(): ReactElement | null {
         </FrameHeader>
         <FramePanel>
           <LoadError query={planQuery}>
-            {formatMessage({ id: "feature.plan.panel.planError", defaultMessage: "Your plan didn't load." })}
+            {formatMessage({ id: "feature.plan.panel.planError", defaultMessage: "We couldn't load your plan." })}
           </LoadError>
         </FramePanel>
       </Frame>
@@ -73,7 +73,7 @@ export function PlanPanel(): ReactElement | null {
             {formatMessage(
               {
                 id: "feature.plan.panel.readingsDeletion",
-                defaultMessage: "Those from before {until}, unless you start a plan that keeps them first.",
+                defaultMessage: "Readings from before {until}, unless you start a plan that keeps them first.",
               },
               { until: formatDate(deletion.data_until, { dateStyle: "long" }) },
             )}
@@ -118,7 +118,7 @@ export function PlanPanel(): ReactElement | null {
                 {formatMessage({
                   id: "feature.plan.panel.overLimit",
                   defaultMessage:
-                    "What you have keeps working, but you can't add more until you're back within the limit or start a higher plan.",
+                    "You are over the limits of your plan. Everything keeps working, but you can't add more until you are within the limits or start a higher plan.",
                 })}
               </StatusCopy>
             ) : null}
@@ -134,7 +134,10 @@ export function PlanPanel(): ReactElement | null {
               </div>
             ) : null}
             <LoadError query={mine}>
-              {formatMessage({ id: "feature.plan.plans.requestError", defaultMessage: "Your request didn't load." })}
+              {formatMessage({
+                id: "feature.plan.plans.requestError",
+                defaultMessage: "We couldn't load your request.",
+              })}
             </LoadError>
           </div>
         </FramePanel>
@@ -147,14 +150,13 @@ export function PlanPanel(): ReactElement | null {
           <FrameDescription>
             {formatMessage({
               id: "feature.plan.panel.billing",
-              defaultMessage:
-                "A superuser reviews each request. Billing, if the plan has a price, is arranged with the cooperative.",
+              defaultMessage: "An administrator will review each request and arrange plan payments.",
             })}
           </FrameDescription>
         </FrameHeader>
         <FramePanel className={plans.data ? "p-0" : undefined}>
           <LoadError query={plans}>
-            {formatMessage({ id: "feature.plan.plans.loadError", defaultMessage: "The plans didn't load." })}
+            {formatMessage({ id: "feature.plan.plans.loadError", defaultMessage: "We couldn't load the plans." })}
           </LoadError>
           {plans.isPending ? <SkeletonBlock className="h-72" /> : null}
           {plans.data ? (

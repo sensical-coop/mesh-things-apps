@@ -174,7 +174,10 @@ export function DevicesPage(): ReactElement {
         <DataTable
           id="devices"
           query={devices}
-          loadError={formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+          loadError={formatMessage({
+            id: "page.devices.list.inventory.error",
+            defaultMessage: "We couldn't load your devices.",
+          })}
           data={loading ? undefined : rows}
           columns={columns}
           getRowId={(row) => row.uuid}
@@ -184,7 +187,7 @@ export function DevicesPage(): ReactElement {
             filters.applied.length
               ? formatMessage({
                   id: "page.devices.list.empty.filtered",
-                  defaultMessage: "No devices match these filters.",
+                  defaultMessage: "There are no devices that match these filters.",
                 })
               : formatMessage({
                   id: "page.devices.list.empty.default",

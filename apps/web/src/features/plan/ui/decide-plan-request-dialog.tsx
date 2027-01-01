@@ -77,7 +77,7 @@ export function DecidePlanRequestDialog({ deciding, onClose }: DecidePlanRequest
               hint={formatMessage(
                 {
                   id: "feature.plan.decide.monthsHint",
-                  defaultMessage: "Asked for: {months}. Change it to approve more or fewer, from {min} to {max}.",
+                  defaultMessage: "Months requested: {months}. You can approve from {min} to {max}.",
                 },
                 { months: request.months, min: PLAN_MONTHS_MIN, max: PLAN_MONTHS_MAX },
               )}
@@ -100,7 +100,7 @@ export function DecidePlanRequestDialog({ deciding, onClose }: DecidePlanRequest
               approving
                 ? formatMessage({
                     id: "feature.plan.decide.noteHint",
-                    defaultMessage: "Optional. Included in the email, and kept on the plan once started.",
+                    defaultMessage: "Optional. It is included in the email and saved with the plan.",
                   })
                 : formatMessage({
                     id: "feature.plan.decide.rejectNoteHint",
@@ -147,7 +147,7 @@ function useDecisionCopy({ request, decision }: PlanRequestDeciding): DecisionCo
   const requester = { name: request.owner_name, email: request.owner_email, plan: request.plan_name };
   const decided = formatMessage({
     id: "feature.plan.decide.conflict",
-    defaultMessage: "Someone already decided this request. Close and refresh the list.",
+    defaultMessage: "This request has already been decided. Close this dialog and refresh the list.",
   });
   if (decision === OperatorRequestDecision.Approve) {
     return {
@@ -156,7 +156,7 @@ function useDecisionCopy({ request, decision }: PlanRequestDeciding): DecisionCo
         {
           id: "feature.plan.decide.approveDescription",
           defaultMessage:
-            "{name} ({email}) can then start the {plan} plan. The months count from when they start it, and they're emailed your note.",
+            "{name} ({email}) will receive an email with your note, and can then start the {plan} plan. The months count from the day they start it.",
         },
         requester,
       ),
@@ -171,14 +171,15 @@ function useDecisionCopy({ request, decision }: PlanRequestDeciding): DecisionCo
         {
           id: "feature.plan.decide.withdrawDescription",
           defaultMessage:
-            "{name} ({email}) can no longer start the {plan} plan and is emailed your note. They can ask again later.",
+            "{name} ({email}) will no longer be able to start the {plan} plan, and will receive an email with your note. They can send a new request later.",
         },
         requester,
       ),
       submit: formatMessage({ id: "feature.plan.decide.withdraw", defaultMessage: "Withdraw approval" }),
       conflict: formatMessage({
         id: "feature.plan.decide.withdrawConflict",
-        defaultMessage: "The plan was started, or its approval withdrawn, in the meantime. Close and refresh the list.",
+        defaultMessage:
+          "This plan has already been started, or its approval withdrawn. Close this dialog and refresh the list.",
       }),
     };
   }
@@ -187,7 +188,8 @@ function useDecisionCopy({ request, decision }: PlanRequestDeciding): DecisionCo
     description: formatMessage(
       {
         id: "feature.plan.decide.rejectDescription",
-        defaultMessage: "{name} ({email}) keeps their plan and is emailed your note. They can ask again later.",
+        defaultMessage:
+          "{name} ({email}) will keep their current plan and receive an email with your note. They can send a new request later.",
       },
       requester,
     ),

@@ -19,19 +19,13 @@ export function MeshTrafficTab({ meshId, devices }: { meshId: string; devices: A
 
   return (
     <div className="flex flex-col gap-8">
-      <StatsRangeBar
-        title={formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })}
-        description={formatMessage({
-          id: "page.meshes.detail.network.scope",
-          defaultMessage: "Everything this mesh's gateways heard, even what couldn't be decrypted.",
-        })}
-      />
+      <StatsRangeBar title={formatMessage({ id: "page.meshes.detail.tabs.traffic", defaultMessage: "Traffic" })} />
       {stats.isPending ? <KpiSkeleton className="@md/page:grid-cols-2 @min-[57rem]/page:grid-cols-4" /> : null}
       {stats.error ? (
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.network.error",
-            defaultMessage: "Network figures didn't load. Try again in a moment.",
+            defaultMessage: "We couldn't load the network figures. Try again in a moment.",
           })}
         </StatusCopy>
       ) : null}

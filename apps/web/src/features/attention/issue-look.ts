@@ -27,7 +27,7 @@ type KindLook = {
 export const ISSUE_KINDS: Record<IssueKind, KindLook> = {
   noneLive: {
     icon: RiWifiOffLine,
-    label: { id: "page.overview.issue.noneLive", defaultMessage: "No device live" },
+    label: { id: "page.overview.issue.noneLive", defaultMessage: "No live devices" },
     neverHeard: true,
   },
   gatewaysDown: { ...MESH_PROBLEM_LOOK.gatewaysDown, neverHeard: true },
@@ -49,7 +49,7 @@ export const ISSUE_KINDS: Record<IssueKind, KindLook> = {
   },
   deletionSoon: {
     icon: RiDeleteBinLine,
-    label: { id: "page.overview.issue.deletionSoon", defaultMessage: "Readings deleted soon" },
+    label: { id: "page.overview.issue.deletionSoon", defaultMessage: "Readings to be deleted soon" },
   },
   wentQuiet: MESH_PROBLEM_LOOK.wentQuiet,
   mismatched: MESH_PROBLEM_LOOK.mismatched,

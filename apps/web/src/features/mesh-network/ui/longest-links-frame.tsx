@@ -27,13 +27,7 @@ export function LongestLinksFrame({
     }));
 
   return (
-    <PanelFrame
-      title={title}
-      description={formatMessage({
-        id: "page.meshes.detail.network.longest.description",
-        defaultMessage: "In a straight line, between nodes that heard each other directly.",
-      })}
-    >
+    <PanelFrame title={title}>
       {rows.length ? (
         <RankedBars
           label={title}
@@ -48,7 +42,7 @@ export function LongestLinksFrame({
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.network.links.noPositions",
-            defaultMessage: "Links are drawn once both of their nodes have a position.",
+            defaultMessage: "A link is shown when both nodes have a position.",
           })}
         </StatusCopy>
       )}

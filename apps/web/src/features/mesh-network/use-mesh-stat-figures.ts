@@ -44,7 +44,7 @@ export function useMeshStatFigures(summary: MeshStatsResponse["summary"] | undef
         (summary.channel_utilization_peak == null
           ? formatMessage({
               id: "page.meshes.detail.network.kpi.utilizationNone",
-              defaultMessage: "No node reports device metrics",
+              defaultMessage: "There aren't any nodes reporting device metrics",
             })
           : formatMessage(
               { id: "page.meshes.detail.network.kpi.utilizationPeak", defaultMessage: "Peak {value}" },

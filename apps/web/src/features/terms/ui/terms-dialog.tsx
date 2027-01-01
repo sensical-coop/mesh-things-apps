@@ -75,7 +75,7 @@ export function TermsDialog({
           <ErrorCopy>
             {formatMessage({
               id: "feature.terms.dialog.loadError",
-              defaultMessage: "The terms didn't load and they can't be accepted yet. Try again.",
+              defaultMessage: "We couldn't load the terms. Try again.",
             })}
           </ErrorCopy>
         ) : null}

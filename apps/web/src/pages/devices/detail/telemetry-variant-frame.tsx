@@ -56,36 +56,28 @@ export function TelemetryVariantFrame({
   const silenceInterval = readingInterval(device, tv);
   const dash = formatMessage({ id: "common.format.emDash", defaultMessage: "—" });
 
-  const meta = (): string => {
-    if (!variant || !tv) {
-      return formatMessage({
-        id: "page.devices.detail.variants.computedMeta",
-        defaultMessage: "derived by the blueprints attached below",
-      });
-    }
-    const interval =
-      device?.reading_interval_seconds != null
+  const meta = !tv
+    ? undefined
+    : device?.reading_interval_seconds != null
+      ? formatMessage(
+          {
+            id: "page.devices.detail.variants.deviceInterval",
+            defaultMessage: "Reading interval: {reading}. Publish interval: {publish}",
+          },
+          {
+            reading: formatSecondsAsHms(device.reading_interval_seconds),
+            publish: formatSecondsAsHms(device.publish_interval_seconds),
+          },
+        )
+      : tv.default_reading_interval_seconds
         ? formatMessage(
             {
-              id: "page.devices.detail.variants.deviceInterval",
-              defaultMessage: "reads every {reading}, publishes every {publish}",
+              id: "page.devices.detail.variants.defaultInterval",
+              defaultMessage: "Default reading interval: {interval}",
             },
-            {
-              reading: formatSecondsAsHms(device.reading_interval_seconds),
-              publish: formatSecondsAsHms(device.publish_interval_seconds),
-            },
+            { interval: formatSecondsAsHms(tv.default_reading_interval_seconds) },
           )
-        : tv.default_reading_interval_seconds
-          ? formatMessage(
-              {
-                id: "page.devices.detail.variants.defaultInterval",
-                defaultMessage: "reads every {interval} by default",
-              },
-              { interval: formatSecondsAsHms(tv.default_reading_interval_seconds) },
-            )
-          : null;
-    return [tv.description, interval].filter(Boolean).join(" · ");
-  };
+        : undefined;
 
   const columns = [
     col.accessor((row) => measurementName(row.measurement_type.channel, row.measurement_type.display_name), {
@@ -185,7 +177,7 @@ export function TelemetryVariantFrame({
       title={
         tv ? variantTitle(tv) : formatMessage({ id: "page.devices.detail.computedGroup", defaultMessage: "Computed" })
       }
-      description={meta()}
+      description={meta}
     >
       <DataTable
         id="telemetry-variants"

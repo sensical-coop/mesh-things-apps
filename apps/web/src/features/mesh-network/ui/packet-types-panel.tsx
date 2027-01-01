@@ -17,13 +17,7 @@ export function PacketTypesPanel({
   const title = formatMessage({ id: "page.meshes.detail.network.types.title", defaultMessage: "Packet types" });
 
   return (
-    <PanelFrame
-      title={title}
-      description={formatMessage({
-        id: "page.meshes.detail.network.types.description",
-        defaultMessage: "Share of receptions, by Meshtastic port.",
-      })}
-    >
+    <PanelFrame title={title}>
       <ShareDonut
         label={title}
         unit={formatMessage({ id: "page.meshes.detail.network.types.unit", defaultMessage: "receptions" })}

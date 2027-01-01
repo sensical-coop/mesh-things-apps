@@ -171,7 +171,7 @@ export function PostprocessingItem({
                   name={
                     row
                       ? measurementName(row.measurement_type.channel, row.measurement_type.display_name)
-                      : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not bound" })
+                      : formatMessage({ id: "feature.postprocessing.item.unbound", defaultMessage: "not linked" })
                   }
                   detail={row ? `${slot} ← ${row.measurement_type.channel}` : slot}
                   missing={!row}
@@ -214,7 +214,7 @@ export function PostprocessingItem({
           {formatMessage(
             {
               id: "feature.postprocessing.item.newerVersion",
-              defaultMessage: "Version {number} is available. Move to it from Settings.",
+              defaultMessage: "Version {number} is available. Change to it in Settings.",
             },
             { number: latestVersion },
           )}

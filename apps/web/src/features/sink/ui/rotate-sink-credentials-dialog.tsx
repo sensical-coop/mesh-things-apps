@@ -43,7 +43,7 @@ export function RotateSinkCredentialsDialog({
           ? readApiError(rotate.error).status === 502
             ? formatMessage({
                 id: "feature.sink.rotate.brokerFailed",
-                defaultMessage: "The broker could not be told, so the old password still works. Try again.",
+                defaultMessage: "The broker could not be updated, and the old password still works. Try again.",
               })
             : formatMessage({
                 id: "feature.sink.rotate.error",

@@ -1,4 +1,4 @@
-import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
+import { EXPORT_FILE_HOURS, daysInRange, rangeProblem } from "@mtt/domain/export/Export";
 import {
   RiFileTextLine,
   RiFolderLine,
@@ -42,7 +42,7 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
       icon: RiMailLine,
       text: formatMessage({
         id: "feature.export.contents.email",
-        defaultMessage: "We email you when it's ready, so you can leave this page.",
+        defaultMessage: "We'll email you when it's ready.",
       }),
     },
     {
@@ -50,16 +50,16 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
       text: formatMessage(
         {
           id: "feature.export.contents.kept",
-          defaultMessage: "Kept for {hours} hours. You can request it again for {days} days.",
+          defaultMessage: "The file is kept for {hours} hours.",
         },
-        { hours: EXPORT_FILE_HOURS, days: EXPORT_HISTORY_DAYS },
+        { hours: EXPORT_FILE_HOURS },
       ),
     },
     {
       icon: RiStackLine,
       text: formatMessage({
         id: "feature.export.contents.oneAtATime",
-        defaultMessage: "One download is prepared at a time.",
+        defaultMessage: "Downloads are prepared one at a time.",
       }),
     },
   ];
@@ -70,7 +70,7 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
       className="flex min-w-0 flex-col gap-4 self-start rounded-xl border border-separator-border bg-background-primary-default p-4"
     >
       <h3 id="csv-contents-title" className="text-body-medium text-text-primary">
-        {formatMessage({ id: "feature.export.contents.title", defaultMessage: "What you'll get" })}
+        {formatMessage({ id: "feature.export.contents.title", defaultMessage: "File contents" })}
       </h3>
       <ul>
         <Entry
@@ -102,8 +102,7 @@ export function CsvContents({ range }: { range: ExportRange }): ReactElement {
       <p className="text-caption-1-regular text-text-secondary">
         {formatMessage({
           id: "feature.export.contents.description",
-          defaultMessage:
-            "A folder per day (UTC), with a CSV per kind of measurement. channels.csv gives each column's name and unit.",
+          defaultMessage: "channels.csv shows the name and unit of each column.",
         })}
       </p>
       <ul className="flex flex-col gap-2 border-t border-separator-border pt-4 text-caption-1-regular text-text-secondary">

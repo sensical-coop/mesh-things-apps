@@ -1,5 +1,5 @@
 import type { Export } from "@mtt/contracts";
-import { EXPORT_HISTORY_DAYS, isActive } from "@mtt/domain/export/Export";
+import { isActive } from "@mtt/domain/export/Export";
 import { useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -63,11 +63,9 @@ export function CsvDownloadsPage(): ReactElement {
   return (
     <>
       <div className={pageHeadingClass}>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-            {formatMessage(CONSOLE_PAGES.csvDownloads.title)}
-          </h1>
-        </div>
+        <h1 className="min-w-0 text-title-2-semibold text-text-primary">
+          {formatMessage(CONSOLE_PAGES.csvDownloads.title)}
+        </h1>
       </div>
       <div className="flex flex-col gap-6">
         <div ref={formRef} className="scroll-mt-20">
@@ -76,13 +74,13 @@ export function CsvDownloadsPage(): ReactElement {
           >
             {meshes.isPending ? <SkeletonFields /> : null}
             <LoadError query={meshes}>
-              {formatMessage({ id: "page.csvDownloads.meshesError", defaultMessage: "Meshes didn't load." })}
+              {formatMessage({ id: "page.csvDownloads.meshesError", defaultMessage: "We couldn't load your meshes." })}
             </LoadError>
             {meshes.data && own.length === 0 ? (
               <StatusCopy>
                 {formatMessage({
                   id: "page.csvDownloads.noMeshes",
-                  defaultMessage: "You can download readings from your own meshes. You have none yet.",
+                  defaultMessage: "You can download the readings of your own meshes, but you have none yet.",
                 })}
               </StatusCopy>
             ) : null}
@@ -103,21 +101,15 @@ export function CsvDownloadsPage(): ReactElement {
           </PanelFrame>
         </div>
         <PanelFrame
-          title={
-            <h2>{formatMessage({ id: "feature.export.history.title", defaultMessage: "History of downloads" })}</h2>
-          }
-          description={formatMessage(
-            {
-              id: "page.csvDownloads.history.description",
-              defaultMessage: "The last {days} days. Expired files can be requested again.",
-            },
-            { days: EXPORT_HISTORY_DAYS },
-          )}
+          title={<h2>{formatMessage({ id: "feature.export.history.title", defaultMessage: "Downloads history" })}</h2>}
         >
           <div className="flex flex-col gap-4">
             {exports.isPending ? <SkeletonRows rows={3} /> : null}
             <LoadError query={exports}>
-              {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
+              {formatMessage({
+                id: "page.csvDownloads.list.error",
+                defaultMessage: "We couldn't load your downloads.",
+              })}
             </LoadError>
             {exports.data && rows.length === 0 ? (
               <StatusCopy>

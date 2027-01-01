@@ -54,10 +54,6 @@ export function ArchiveSettingsDialog({ device, onClose }: ArchiveSettingsDialog
         { id: "feature.archive.settingsDialog.title", defaultMessage: "S3 storage for {device}" },
         { device: deviceTitle(device) },
       )}
-      description={formatMessage({
-        id: "feature.archive.settingsDialog.description",
-        defaultMessage: "Stores this device's readings in S3 as hourly Parquet files.",
-      })}
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
@@ -71,7 +67,7 @@ export function ArchiveSettingsDialog({ device, onClose }: ArchiveSettingsDialog
             })}
             hint={formatMessage({
               id: "feature.archive.settingsDialog.enableHint",
-              defaultMessage: "Applies from now on. Turning it off keeps what's already stored.",
+              defaultMessage: "Turning it off keeps the data already stored.",
             })}
             defaultChecked={device.archive_enabled === true}
           />

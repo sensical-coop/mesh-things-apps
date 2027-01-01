@@ -136,7 +136,7 @@ test("says so when the user owns no mesh", async () => {
   serveConsole({ me: ownerProfile(), meshes: [mesh({ owner_id: STRANGER_ID })] });
   renderApp("/console/csv-downloads");
 
-  expect(await screen.findByText(/You have none yet/)).toBeTruthy();
+  expect(await screen.findByText(/you have none yet/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Prepare CSV" })).toBeNull();
 });
 
@@ -218,7 +218,7 @@ test("a quick range sets both days, is the pressed one, and the contents follow 
   renderApp("/console/csv-downloads");
   const user = userEvent.setup();
   await submit();
-  const contents = within(screen.getByRole("region", { name: "What you'll get" }));
+  const contents = within(screen.getByRole("region", { name: "File contents" }));
   expect(screen.getByRole("button", { name: "Last 7 days" }).getAttribute("aria-pressed")).toBe("true");
   expect(contents.getByText("5 more days")).toBeTruthy();
 
@@ -237,7 +237,7 @@ test("the contents of a single day show one folder, and those of an invalid rang
   serve();
   renderApp("/console/csv-downloads");
   await submit();
-  const contents = within(screen.getByRole("region", { name: "What you'll get" }));
+  const contents = within(screen.getByRole("region", { name: "File contents" }));
 
   setDay("First day", "2026-06-15");
   expect(contents.getAllByText("2026-06-15/")).toHaveLength(1);

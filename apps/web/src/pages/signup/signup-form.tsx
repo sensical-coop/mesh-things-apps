@@ -251,8 +251,7 @@ export function SignupForm(): ReactElement {
                   <StatusCopy>
                     {formatMessage({
                       id: "page.signup.form.termsLoadError",
-                      defaultMessage:
-                        "The terms didn't load, and the account can't be created yet. Reload the page to try again.",
+                      defaultMessage: "We couldn't load the terms. Reload the page to create your account.",
                     })}
                   </StatusCopy>
                 ) : null}

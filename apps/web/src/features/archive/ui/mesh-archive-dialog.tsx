@@ -66,14 +66,14 @@ export function MeshArchiveDialog({ mesh, state: listState, onClose }: MeshArchi
         <p className="text-caption-1-regular text-text-secondary">
           {formatMessage({
             id: "feature.archive.meshDialog.hint",
-            defaultMessage: "Applies from now on. Turning it off keeps what's already stored.",
+            defaultMessage: "Turning it off keeps the data already stored.",
           })}
         </p>
         {devices.data ? null : (
           <LoadError query={devices}>
             {formatMessage({
               id: "feature.archive.meshDialog.devicesFailed",
-              defaultMessage: "Couldn't load the mesh's devices.",
+              defaultMessage: "We couldn't load the devices of this mesh.",
             })}
           </LoadError>
         )}

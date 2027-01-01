@@ -38,13 +38,10 @@ export function GatewaysFrame({
           view === "receptions"
             ? formatMessage({
                 id: "page.meshes.detail.network.gateways.description",
-                defaultMessage: "Direct means no hops. SNR and RSSI are averages.",
-              })
-            : formatMessage({
-                id: "page.meshes.detail.network.overlap.hint",
                 defaultMessage:
-                  "Packets both gateways heard, as a share of each one's, and how much stronger A heard them than B.",
+                  "Direct receptions are packets heard at 0 hops. SNR and RSSI are averages of the packets heard by radio.",
               })
+            : undefined
         }
         action={
           <TabsList className="bg-background-tertiary-default p-1">
@@ -55,7 +52,10 @@ export function GatewaysFrame({
               })}
             </TabsTrigger>
             <TabsTrigger value="overlap" className="px-3 py-1">
-              {formatMessage({ id: "page.meshes.detail.network.overlap.title", defaultMessage: "Overlap" })}
+              {formatMessage({
+                id: "page.meshes.detail.network.overlap.title",
+                defaultMessage: "Packets received by two gateways",
+              })}
             </TabsTrigger>
           </TabsList>
         }

@@ -31,8 +31,7 @@ export function RestartSourceDialog({ source, onClose, onRestarted }: RestartSou
       description={formatMessage(
         {
           id: "feature.source.restartDialog.description",
-          defaultMessage:
-            "Reconnects {source}. Use it if it shows connected but its meshes receive nothing. A few seconds of messages may be lost.",
+          defaultMessage: "Reconnects {source}. A few seconds of messages may be lost.",
         },
         { source: sourceTitle(source) },
       )}

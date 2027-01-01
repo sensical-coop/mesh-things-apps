@@ -58,10 +58,6 @@ export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onCl
         id: "page.meshes.detail.registerGatewayDialog.title",
         defaultMessage: "Register gateway",
       })}
-      description={formatMessage({
-        id: "page.meshes.detail.registerGatewayDialog.description",
-        defaultMessage: "Traffic from a registered gateway is decoded.",
-      })}
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>

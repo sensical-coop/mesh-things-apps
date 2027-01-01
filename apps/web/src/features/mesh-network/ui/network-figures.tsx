@@ -7,7 +7,6 @@ import { PanelFrame } from "@/components/panel-frame";
 import { SeriesPlot } from "@/components/series/series-plot";
 import { StatsSection } from "@/components/stats-section";
 import { StatusCopy } from "@/components/status-copy";
-import { useFormatters } from "@/hooks/use-formatters";
 import { parseWindowMs } from "@/lib/time";
 import { activitySilences, CHANNEL_UTILIZATION, fillHops, silentHours, statsTimeRange } from "../model";
 import { useMeshStatFigures } from "../use-mesh-stat-figures";
@@ -30,7 +29,6 @@ export function NetworkFigures({
   newNodes: number;
 }): ReactElement {
   const { formatMessage } = useIntl();
-  const { formatWhen } = useFormatters();
   const { summary } = stats;
   const figures = useMeshStatFigures(summary);
   const utilization = stats.airtime.find((row) => row.channel === CHANNEL_UTILIZATION);
@@ -42,7 +40,7 @@ export function NetworkFigures({
           {
             id: "page.meshes.detail.network.silence.meshSummary",
             defaultMessage:
-              "{hours, plural, one {# hour} other {# hours}} with nothing from this mesh while others kept arriving: check its gateways and their connection.",
+              "{hours, plural, one {We didn't receive packets from this mesh for # hour, while data from other meshes was arriving. Check the gateways and their connection.} other {We didn't receive packets from this mesh for # hours, while data from other meshes was arriving. Check the gateways and their connection.}}",
           },
           { hours: silent.mesh },
         )
@@ -52,7 +50,7 @@ export function NetworkFigures({
           {
             id: "page.meshes.detail.network.silence.unknownSummary",
             defaultMessage:
-              "{hours, plural, one {# hour} other {# hours}} with nothing from any mesh: this one or the server was down.",
+              "{hours, plural, one {We didn't receive packets from any mesh for # hour. Either this mesh or the server was down.} other {We didn't receive packets from any mesh for # hours. Either this mesh or the server was down.}}",
           },
           { hours: silent.unknown },
         )
@@ -60,19 +58,19 @@ export function NetworkFigures({
   ]
     .filter(Boolean)
     .join(" ");
-  const hourly = formatMessage(
-    { id: "page.meshes.detail.network.hourlyNote", defaultMessage: "Counted per hour, from {start}." },
-    { start: formatWhen(stats.hourly_start) },
-  );
 
+  const direct = formatMessage({
+    id: "page.meshes.detail.network.hops.direct",
+    defaultMessage: "0 (direct reception)",
+  });
   const hopColumns: Array<HistogramColumn> = fillHops(stats.hops).map((row) => ({
     key: String(row.hops),
-    tick: row.hops == null ? "?" : String(row.hops),
+    tick: row.hops == null ? "?" : row.hops === 0 ? direct : String(row.hops),
     label:
       row.hops == null
         ? formatMessage({ id: "page.meshes.detail.network.hops.unknown", defaultMessage: "Not reported" })
         : row.hops === 0
-          ? formatMessage({ id: "page.meshes.detail.network.hops.direct", defaultMessage: "Direct" })
+          ? direct
           : formatMessage(
               {
                 id: "page.meshes.detail.network.hops.count",
@@ -87,7 +85,7 @@ export function NetworkFigures({
       <StatusCopy>
         {formatMessage({
           id: "page.meshes.detail.network.empty",
-          defaultMessage: "No packets heard on this mesh in this range.",
+          defaultMessage: "There were no packets received on this mesh in this range.",
         })}{" "}
         {silenceSummary}
       </StatusCopy>
@@ -116,7 +114,7 @@ export function NetworkFigures({
           {...figures.perPacket}
           hint={formatMessage({
             id: "page.meshes.detail.network.kpi.perPacketHint",
-            defaultMessage: "Gateways that heard each packet",
+            defaultMessage: "Number of gateways that received each packet",
           })}
         />
         <Kpi
@@ -153,13 +151,6 @@ export function NetworkFigures({
           <TrafficTypesChart stats={stats} />
           <PanelFrame
             title={formatMessage({ id: "page.meshes.detail.network.activityChart", defaultMessage: "Active nodes" })}
-            description={formatMessage(
-              {
-                id: "page.meshes.detail.network.activityChartHint",
-                defaultMessage: "Nodes that sent a packet, per {window}.",
-              },
-              { window: stats.activity_window },
-            )}
           >
             <SeriesPlot
               points={stats.activity.nodes}
@@ -181,10 +172,6 @@ export function NetworkFigures({
                 id: "page.meshes.detail.network.utilizationChart",
                 defaultMessage: "Channel utilization (%)",
               })}
-              description={formatMessage({
-                id: "page.meshes.detail.network.utilizationChartHint",
-                defaultMessage: "Mean of the nodes that report it.",
-              })}
             >
               <SeriesPlot
                 points={utilization.points}
@@ -202,25 +189,21 @@ export function NetworkFigures({
       <StatsSection
         title={formatMessage({
           id: "page.meshes.detail.network.section.transmitters",
-          defaultMessage: "Who transmits",
+          defaultMessage: "Packets sent",
         })}
-        description={hourly}
       >
         <div className="grid gap-3 @4xl/page:grid-cols-2">
           <PacketTypesPanel traffic={stats.traffic} receptions={summary.receptions} />
           <BusiestNodesPanel nodes={stats.nodes} packets={summary.packets} byUuid={byUuid} />
         </div>
       </StatsSection>
-      <StatsSection
-        title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}
-        description={hourly}
-      >
+      <StatsSection title={formatMessage({ id: "page.meshes.detail.network.section.radio", defaultMessage: "Radio" })}>
         <div className="grid gap-3 @4xl/page:grid-cols-2">
           <HistogramPanel
             title={formatMessage({ id: "page.meshes.detail.network.hops.title", defaultMessage: "Hops" })}
             hint={formatMessage({
               id: "page.meshes.detail.network.hops.description",
-              defaultMessage: "Hops to reach a gateway; 0 is direct.",
+              defaultMessage: "Number of hops before a gateway received each packet.",
             })}
             valueLabel={formatMessage({ id: "page.meshes.detail.network.hops.value", defaultMessage: "Packets" })}
             columns={hopColumns}

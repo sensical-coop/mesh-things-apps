@@ -93,7 +93,7 @@ export function MeshDevicesTab({
               query={devices}
               loadError={formatMessage({
                 id: "page.devices.list.inventory.error",
-                defaultMessage: "Devices didn't load.",
+                defaultMessage: "We couldn't load your devices.",
               })}
               data={devices.data && byRadio[radio]}
               columns={columns}
@@ -102,7 +102,7 @@ export function MeshDevicesTab({
               selection={bulkAllow.selection}
               empty={formatMessage({
                 id: "page.meshes.detail.devices.noMatch",
-                defaultMessage: "No devices on this mesh match these filters.",
+                defaultMessage: "There are no devices on this mesh that match these filters.",
               })}
             />
           ) : null}

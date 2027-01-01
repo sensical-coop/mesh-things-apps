@@ -75,7 +75,6 @@ export function DeviceDashboardTab({
                 </>
               ) : undefined
             }
-            description={own?.description ?? undefined}
           >
             <div
               className="oa-arrive grid gap-3 @md/page:grid-cols-2 @3xl/page:grid-cols-3 @5xl/page:grid-cols-4"

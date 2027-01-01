@@ -65,20 +65,23 @@ export function GatewayPairsTable({
       ),
     }),
     col.accessor("common_packets", {
-      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.common", defaultMessage: "Both heard" }),
+      header: formatMessage({
+        id: "page.meshes.detail.network.overlap.columns.common",
+        defaultMessage: "Heard by both",
+      }),
       size: 170,
       meta: { icon: RiStackLine, align: "end" },
       cell: (info) => <span className="tabular-nums">{formatNumber(info.getValue())}</span>,
     }),
     col.accessor((row) => shareOf(row, row.gateway_a), {
       id: "share_a",
-      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.shareA", defaultMessage: "Of A's" }),
+      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.shareA", defaultMessage: "Share of A" }),
       meta: { icon: RiPercentLine, align: "end" },
       cell: (info) => percent(info.getValue()),
     }),
     col.accessor((row) => shareOf(row, row.gateway_b), {
       id: "share_b",
-      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.shareB", defaultMessage: "Of B's" }),
+      header: formatMessage({ id: "page.meshes.detail.network.overlap.columns.shareB", defaultMessage: "Share of B" }),
       meta: { icon: RiPercentLine, align: "end" },
       cell: (info) => percent(info.getValue()),
     }),
@@ -107,7 +110,7 @@ export function GatewayPairsTable({
       getRowId={(row) => `${row.gateway_a}-${row.gateway_b}`}
       empty={formatMessage({
         id: "page.meshes.detail.network.overlap.none",
-        defaultMessage: "No packet was heard by more than one gateway in this range.",
+        defaultMessage: "No packet was received by more than one gateway in this range.",
       })}
     />
   );

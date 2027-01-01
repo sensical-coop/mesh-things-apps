@@ -3,9 +3,8 @@ import { RangeProblem, ExportStatus } from "./status.ts";
 
 /** Mirrors READINGS__EXPORT_MAX_DAYS on a default instance. */
 export const EXPORT_MAX_DAYS = 366;
-/** How long a ready export's file is kept, and how long exports stay listed. */
+/** How long a ready export's file is kept. */
 export const EXPORT_FILE_HOURS = 24;
-export const EXPORT_HISTORY_DAYS = 30;
 
 /** Days from `start` to `stop`, both included. */
 export function daysInRange(start: string, stop: string): number {

@@ -107,7 +107,7 @@ export function NoMeshes(): ReactElement {
       <StatusCopy className="mt-2 max-w-sm text-pretty">
         {formatMessage({
           id: "page.overview.none",
-          defaultMessage: "Create one, or open a public one, from the list of meshes.",
+          defaultMessage: "Open the list of meshes to create one or open a public one.",
         })}
       </StatusCopy>
       <RouterButtonLink to={routes.meshes} size="xs" className="mt-6">

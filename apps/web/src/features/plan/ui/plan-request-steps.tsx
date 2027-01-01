@@ -56,7 +56,7 @@ export function PlanRequestSteps({
         detail: pending
           ? formatMessage({
               id: "feature.plan.panel.pending",
-              defaultMessage: "A superuser will review it. You'll get an email with the decision.",
+              defaultMessage: "An administrator will review it. You will receive an email shortly.",
             })
           : decidedOn,
       },
@@ -68,7 +68,7 @@ export function PlanRequestSteps({
           : formatMessage({ id: "feature.plan.status.readyToStart", defaultMessage: "Ready to start" }),
         detail: formatMessage({
           id: "feature.plan.steps.startDetail",
-          defaultMessage: "When you choose. The months count from then, and it can't be paused.",
+          defaultMessage: "The months count from the day you start it, and it can't be paused.",
         }),
         action: pending ? undefined : startAction,
       },

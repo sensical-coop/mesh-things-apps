@@ -67,14 +67,16 @@ export function DecideOperatorRequestDialog({ deciding, onClose }: DecideOperato
           ? formatMessage(
               {
                 id: "feature.operatorRequest.decide.approveDescription",
-                defaultMessage: "{name} ({email}) becomes an operator and can add sources. They're emailed your note.",
+                defaultMessage:
+                  "{name} ({email}) will become an operator and can add sources. They will receive an email with your note.",
               },
               { name: request.owner_name, email: request.owner_email },
             )
           : formatMessage(
               {
                 id: "feature.operatorRequest.decide.rejectDescription",
-                defaultMessage: "{name} ({email}) stays a member and is emailed your note. They can ask again later.",
+                defaultMessage:
+                  "{name} ({email}) will remain a member and receive an email with your note. They can send a new request later.",
               },
               { name: request.owner_name, email: request.owner_email },
             )

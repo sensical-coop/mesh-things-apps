@@ -28,7 +28,7 @@ export function MeshFleetMap({ points, now }: { points: Array<FleetPoint>; now: 
           {filter}
           <FullScreenDialog
             iconOnly
-            title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Fleet" })}
+            title={formatMessage({ id: "page.meshes.detail.fleet.title", defaultMessage: "Devices" })}
           >
             <FleetMap fitKey={shown} now={now} points={byRadio[shown]} controls={filter} className="size-full" />
           </FullScreenDialog>

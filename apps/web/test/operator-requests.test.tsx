@@ -127,7 +127,7 @@ test("a member who never asked must give a reason before the request is sent", a
   await user.type(screen.getByLabelText(/Explain why you want to be an operator/), "   ");
   await user.click(screen.getByRole("button", { name: "Request operator role" }));
 
-  expect(await screen.findByText("Say why you need the operator role.")).toBeTruthy();
+  expect(await screen.findByText("Enter a reason for your request.")).toBeTruthy();
   expect(sent).toEqual([]);
 });
 
@@ -146,7 +146,7 @@ test("a member with a pending request cannot send another", async () => {
   serveMember(pending);
   renderApp("/console/profile?tab=access");
 
-  expect(await screen.findByText(/A superuser will review it/)).toBeTruthy();
+  expect(await screen.findByText(/An administrator will review it/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Request operator role" })).toBeNull();
 });
 

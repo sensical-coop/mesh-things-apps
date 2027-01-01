@@ -46,10 +46,6 @@ export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
           {isOperator(me) ? (
             <SettingRow
               title={formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}
-              description={formatMessage({
-                id: "feature.operatorRequest.panel.operatorDescription",
-                defaultMessage: "As an operator you can add sources, forward data and store it in S3.",
-              })}
             >
               <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
                 {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}

@@ -1,5 +1,5 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiKey2Line } from "@remixicon/react";
 import { useState } from "react";
 import type { ReactElement } from "react";
@@ -44,7 +44,8 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       }),
       hint: formatMessage({
         id: "feature.archive.query.modes.queryHint",
-        defaultMessage: "Reads every hour without downloading it. Also works in pandas, pyarrow or any S3 client.",
+        defaultMessage:
+          "Reads all the hours without downloading them. Also works with pandas, pyarrow or any S3 client.",
       }),
       command: duckdbCommand(credentials, path),
       commandLabel: formatMessage({ id: "feature.archive.query.modes.queryLabel", defaultMessage: "DuckDB command" }),
@@ -54,7 +55,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       hint: formatMessage(
         {
           id: "feature.archive.query.modes.fileHint",
-          defaultMessage: "Merges every hour into {file}, with dt and hour as columns.",
+          defaultMessage: "Merges all the hours into {file}.",
         },
         { file: `${name}.parquet` },
       ),
@@ -72,8 +73,7 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
       hint: formatMessage(
         {
           id: "feature.archive.query.modes.mirrorHint",
-          defaultMessage:
-            "Copies the dt=…/hour=… folders into {folder}. Run it again to fetch only new or rewritten hours.",
+          defaultMessage: "Copies the folders into {folder}. Run it again to get only new hours.",
         },
         { folder: name },
       ),
@@ -107,12 +107,6 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
     <Frame className="shadow-card">
       <FrameHeader>
         <FrameTitle>{formatMessage({ id: "feature.archive.connect.title", defaultMessage: "Query" })}</FrameTitle>
-        <FrameDescription>
-          {formatMessage({
-            id: "feature.archive.connect.description",
-            defaultMessage: "Choose how to use the archive, then issue credentials to fill in the command.",
-          })}
-        </FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-5">
         <div className="flex flex-col gap-3 @lg:flex-row @lg:items-center @lg:justify-between">
@@ -145,13 +139,13 @@ export function ArchiveConnectFrame({ access, prefix, meshTitle }: ArchiveConnec
                 {
                   id: "feature.archive.connect.expires",
                   defaultMessage:
-                    "Valid until {when}, even if you lose access. Copy the command now: the secret isn't shown again.",
+                    "Valid until {when}, even if you lose access before then. Copy the command now. The secret won't be shown again.",
                 },
                 { when: formatWhen(credentials.expires_at) },
               )
             : formatMessage({
                 id: "feature.archive.connect.hint",
-                defaultMessage: "They last about an hour and can't be revoked. Don't share them.",
+                defaultMessage: "Credentials last about an hour and can't be revoked. Do not share them.",
               })}
         </p>
         {error ? <StatusCopy>{error}</StatusCopy> : null}

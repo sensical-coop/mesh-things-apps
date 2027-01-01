@@ -81,7 +81,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
         key="sunset"
         title={formatMessage({
           id: "feature.mesh.protocolNotice.sunsetTitle",
-          defaultMessage: "Protocol past its sunset",
+          defaultMessage: "Protocol support ended",
         })}
         action={mismatched > 0 ? undefined : action}
       >
@@ -89,7 +89,7 @@ export function MeshProtocolNotice({ mesh, mismatched, onChange }: MeshProtocolN
           {
             id: "feature.mesh.protocolNotice.sunset",
             defaultMessage:
-              "Meshtastic {version} is retired. Its packets are still decoded, but move to a newer protocol once the devices are updated.",
+              "Support for Meshtastic {version} has ended. Its packets are still decoded, but move this mesh to a newer protocol once its devices are updated.",
           },
           { version: mesh.protocol },
         )}

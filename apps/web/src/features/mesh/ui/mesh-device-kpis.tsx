@@ -86,7 +86,7 @@ export function MeshDeviceKpis({ devices, attention, now }: MeshDeviceKpisProps)
           attention &&
           formatMessage({
             id: "page.meshes.detail.attention.blockedHint",
-            defaultMessage: "Their packets are dropped.",
+            defaultMessage: "Their packets are not stored.",
           })
         }
       />

@@ -31,31 +31,12 @@ export function DeviceStatusKpis({ quality, pending }: DeviceStatusKpisProps): R
         icon={RiCheckboxCircleLine}
         label={formatMessage({ id: "page.devices.detail.status.kpi.completeness", defaultMessage: "Completeness" })}
         value={ratios.length ? formatRatio(ratios.reduce((sum, ratio) => sum + ratio, 0) / ratios.length) : blank}
-        hint={
-          ratios.length
-            ? formatMessage(
-                {
-                  id: "page.devices.detail.status.kpi.completenessHint",
-                  defaultMessage: "Average of {count, plural, one {# channel} other {# channels}}, last 24 hours",
-                },
-                { count: ratios.length },
-              )
-            : undefined
-        }
       />
       <Kpi
         className={kpiPlateClass}
         icon={RiStackLine}
         label={formatMessage({ id: "page.devices.detail.status.kpi.points", defaultMessage: "Points" })}
         value={quality ? formatNumber(quality.points_ingested) : blank}
-        hint={
-          quality
-            ? formatMessage({
-                id: "page.devices.detail.status.kpi.pointsHint",
-                defaultMessage: "Ingested in the last 24 hours",
-              })
-            : undefined
-        }
       />
       <Kpi
         className={kpiPlateClass}
@@ -63,17 +44,12 @@ export function DeviceStatusKpis({ quality, pending }: DeviceStatusKpisProps): R
         label={formatMessage({ id: "page.devices.detail.status.kpi.inRange", defaultMessage: "In range" })}
         value={quality?.range_ratio != null ? formatRatio(quality.range_ratio) : blank}
         hint={
-          !quality
-            ? undefined
-            : quality.range_ratio != null
-              ? formatMessage({
-                  id: "page.devices.detail.status.kpi.inRangeHint",
-                  defaultMessage: "Of the hours it reported, without a range alarm",
-                })
-              : formatMessage({
-                  id: "page.devices.detail.status.kpi.inRangeNone",
-                  defaultMessage: "No hours reported yet",
-                })
+          quality && quality.range_ratio == null
+            ? formatMessage({
+                id: "page.devices.detail.status.kpi.inRangeNone",
+                defaultMessage: "No hours reported yet",
+              })
+            : undefined
         }
       />
       <Kpi
@@ -82,14 +58,9 @@ export function DeviceStatusKpis({ quality, pending }: DeviceStatusKpisProps): R
         label={formatMessage({ id: "page.devices.detail.status.kpi.alarms", defaultMessage: "Alarms" })}
         value={quality ? formatNumber(alarms) : blank}
         hint={
-          !quality
-            ? undefined
-            : fired.length
-              ? fired.map(([detector, count]) => `${detectorName(detector)} ${formatNumber(count)}`).join(" · ")
-              : formatMessage({
-                  id: "page.devices.detail.status.kpi.alarmsNone",
-                  defaultMessage: "None in the last 24 hours",
-                })
+          fired.length
+            ? fired.map(([detector, count]) => `${detectorName(detector)} ${formatNumber(count)}`).join(" · ")
+            : undefined
         }
       />
     </div>

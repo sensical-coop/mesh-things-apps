@@ -60,10 +60,13 @@ export function OverviewPage(): ReactElement {
       </h1>
       <div className="flex flex-col gap-8">
         <LoadError query={meshes}>
-          {formatMessage({ id: "page.overview.error", defaultMessage: "Your meshes didn't load." })}
+          {formatMessage({ id: "page.overview.error", defaultMessage: "We couldn't load your meshes." })}
         </LoadError>
         <LoadError query={devices}>
-          {formatMessage({ id: "feature.attention.devicesError", defaultMessage: "Your devices didn't load." })}
+          {formatMessage({
+            id: "feature.attention.devicesError",
+            defaultMessage: "We couldn't load your devices. Try again.",
+          })}
         </LoadError>
         {pending ? (
           <>

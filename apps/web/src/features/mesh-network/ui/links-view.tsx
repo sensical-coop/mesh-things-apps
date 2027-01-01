@@ -84,7 +84,7 @@ export function LinksView({
           {pairs.length
             ? formatMessage({
                 id: "page.meshes.detail.network.links.noPositions",
-                defaultMessage: "Links are drawn once both of their nodes have a position.",
+                defaultMessage: "A link is shown when both nodes have a position.",
               })
             : formatMessage({
                 id: "page.meshes.detail.network.links.none",

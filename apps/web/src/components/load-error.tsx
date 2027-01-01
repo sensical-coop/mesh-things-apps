@@ -23,7 +23,7 @@ export function LoadError({ query, children, className }: LoadErrorProps): React
           ? children
           : formatMessage({
               id: "common.loadError.stale",
-              defaultMessage: "Couldn't refresh. This is the last data received.",
+              defaultMessage: "We couldn't refresh this. You are seeing the last data received.",
             })}
       </p>
       <Button

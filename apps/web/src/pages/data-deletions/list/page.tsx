@@ -68,7 +68,7 @@ export function DataDeletionsPage(): ReactElement {
       terms_lapsed: formatMessage({ id: "page.dataDeletions.reason.termsLapsed", defaultMessage: "Terms lapsed" }),
       plan_retention: formatMessage({
         id: "page.dataDeletions.reason.planRetention",
-        defaultMessage: "Older than the plan keeps",
+        defaultMessage: "Older than the plan allowance",
       }),
     }),
     [formatMessage],
@@ -114,7 +114,7 @@ export function DataDeletionsPage(): ReactElement {
         },
       ),
       col.accessor("reason", {
-        header: formatMessage({ id: "page.dataDeletions.columns.reason", defaultMessage: "Why" }),
+        header: formatMessage({ id: "page.dataDeletions.columns.reason", defaultMessage: "Reason" }),
         size: 180,
         meta: { icon: RiInformationLine },
         cell: (info) => <span className="text-text-primary">{reasonLabels[info.getValue()]}</span>,
@@ -234,7 +234,7 @@ export function DataDeletionsPage(): ReactElement {
       description={formatMessage({
         id: "page.dataDeletions.panel.description",
         defaultMessage:
-          "Readings are deleted on the date shown. To cancel, renew the terms or move the mesh back to its source.",
+          "Readings will be deleted on this date. Renew the terms or move the mesh back to its source to cancel.",
       })}
       toolbar={
         <SegmentedFilter
@@ -249,14 +249,17 @@ export function DataDeletionsPage(): ReactElement {
       <DataTable
         id="data-deletions"
         query={deletions}
-        loadError={formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+        loadError={formatMessage({
+          id: "page.dataDeletions.panel.error",
+          defaultMessage: "We couldn't load the deletions.",
+        })}
         data={deletions.data}
         columns={columns}
         getRowId={(row) => row.id}
         empty={
           status === DataDeletionStatus.Pending
-            ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "Nothing scheduled." })
-            : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions here." })
+            ? formatMessage({ id: "page.dataDeletions.empty.pending", defaultMessage: "No deletions scheduled." })
+            : formatMessage({ id: "page.dataDeletions.empty.other", defaultMessage: "No deletions in this list." })
         }
       />
     </ListFrame>

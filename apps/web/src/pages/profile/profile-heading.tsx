@@ -18,7 +18,7 @@ const ROLES: Record<Role, MessageDescriptor> = defineMessages({
   owner: { id: "page.profile.role.owner", defaultMessage: "Member" },
   operator: { id: "page.profile.role.operator", defaultMessage: "Operator" },
   staff: { id: "page.profile.role.staff", defaultMessage: "Staff" },
-  superuser: { id: "page.profile.role.superuser", defaultMessage: "Superuser" },
+  superuser: { id: "page.profile.role.superuser", defaultMessage: "Administrator" },
 });
 
 // The padding only gives the focus ring room.

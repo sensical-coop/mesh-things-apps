@@ -88,7 +88,7 @@ export function OperatorRequestPage(): ReactElement {
             <StatusCopy>
               {formatMessage({
                 id: "page.operatorRequest.notFound",
-                defaultMessage: "This request doesn't exist or didn't load.",
+                defaultMessage: "We couldn't find this request.",
               })}
             </StatusCopy>
           ) : null}

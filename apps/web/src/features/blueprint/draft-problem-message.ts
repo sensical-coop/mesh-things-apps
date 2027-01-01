@@ -59,7 +59,7 @@ export function draftProblemMessage(problem: VersionProblem, formatMessage: Intl
       return formatMessage(
         {
           id: "feature.blueprint.problem.inputUnset",
-          defaultMessage: "Step “{key}”: choose what feeds “{input}”.",
+          defaultMessage: "Step “{key}”: choose a channel or an output for “{input}”.",
         },
         { key: problem.key, input: problem.input },
       );

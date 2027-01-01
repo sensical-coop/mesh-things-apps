@@ -18,7 +18,7 @@ const OWNER_MESSAGES: Record<Shown, MessageDescriptor> = defineMessages({
   lapsed: {
     id: "feature.mesh.terms.lapsed",
     defaultMessage:
-      "This mesh's terms lapsed, so it stopped storing new data. What it stored will be deleted unless its terms are renewed soon.",
+      "This mesh's terms lapsed, and it no longer stores new data. Renew them soon, or its stored readings will be deleted.",
   },
   expiring: {
     id: "feature.mesh.terms.expiring",
@@ -38,7 +38,7 @@ const READER_MESSAGES: Record<Shown, MessageDescriptor> = defineMessages({
   lapsed: {
     id: "feature.mesh.terms.reader.lapsed",
     defaultMessage:
-      "This mesh's terms lapsed, so it stopped storing new data. What it stored will be deleted unless its owner renews them soon.",
+      "This mesh's terms lapsed, and it no longer stores new data. Its stored readings will be deleted unless its owner renews them soon.",
   },
   expiring: {
     id: "feature.mesh.terms.reader.expiring",

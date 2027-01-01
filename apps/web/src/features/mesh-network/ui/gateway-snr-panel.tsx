@@ -45,26 +45,15 @@ export function GatewaySnrPanel({
       return [key, { label: nodeName(node), colors: { light: [color], dark: [color] } }];
     }),
   );
-  const description = [
-    formatMessage(
-      {
-        id: "page.devices.detail.traffic.snrHint",
-        defaultMessage: "Mean per {window} of the packets heard directly.",
-      },
-      { window: traffic.window },
-    ),
-    omitted
-      ? formatMessage(
-          {
-            id: "page.devices.detail.traffic.snrTop",
-            defaultMessage: "Only the {count} gateways that heard it most.",
-          },
-          { count: series.length },
-        )
-      : null,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const description = omitted
+    ? formatMessage(
+        {
+          id: "page.devices.detail.traffic.snrTop",
+          defaultMessage: "Only the {count} gateways that heard it most.",
+        },
+        { count: series.length },
+      )
+    : undefined;
 
   return (
     <PanelFrame title={title} description={description}>
@@ -73,7 +62,7 @@ export function GatewaySnrPanel({
           {rows.length
             ? formatMessage({
                 id: "page.meshes.detail.network.trafficChart.few",
-                defaultMessage: "Too few points in this range to draw a chart.",
+                defaultMessage: "Not enough points in this range to draw a chart.",
               })
             : formatMessage({
                 id: "page.devices.detail.traffic.snrNone",

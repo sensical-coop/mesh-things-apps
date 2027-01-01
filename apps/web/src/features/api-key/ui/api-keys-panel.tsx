@@ -83,10 +83,6 @@ export function ApiKeysPanel(): ReactElement {
       <ListFrame
         heading="h2"
         title={formatMessage({ id: "feature.apiKey.title", defaultMessage: "API keys" })}
-        description={formatMessage({
-          id: "feature.apiKey.description",
-          defaultMessage: "For scripts and services that use the REST API. Each can have its own key.",
-        })}
         action={
           <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
             {formatMessage({ id: "feature.apiKey.create", defaultMessage: "Create key" })}
@@ -96,7 +92,10 @@ export function ApiKeysPanel(): ReactElement {
         <DataTable
           id="api-keys"
           query={keys}
-          loadError={formatMessage({ id: "feature.apiKey.loadError", defaultMessage: "API keys didn't load." })}
+          loadError={formatMessage({
+            id: "feature.apiKey.loadError",
+            defaultMessage: "We couldn't load your API keys.",
+          })}
           data={keys.data}
           columns={columns}
           getRowId={(row) => row.id}

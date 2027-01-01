@@ -140,13 +140,10 @@ export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactEle
                 id: "feature.mesh.editDialog.public",
                 defaultMessage: "Make this mesh public",
               })}
-              hint={`${formatMessage({
+              hint={formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
                 defaultMessage: "Anyone can see its devices and readings.",
-              })} ${formatMessage({
-                id: "feature.mesh.editDialog.publicNote",
-                defaultMessage: "The channel key stays private, and only the owner can change the mesh.",
-              })}`}
+              })}
               defaultChecked={mesh.is_public ?? false}
             />
           }
@@ -160,7 +157,7 @@ export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactEle
                     ? formatMessage({
                         id: "feature.mesh.editDialog.sourceLeaveHint",
                         defaultMessage:
-                          "Leaving its source deletes the readings stored from there after a grace period: export them first if you need them.",
+                          "If you move this mesh off its current source, the readings stored from it are deleted after a grace period. Export them first if you need them.",
                       })
                     : undefined,
                 }

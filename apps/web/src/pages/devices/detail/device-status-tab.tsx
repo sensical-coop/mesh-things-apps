@@ -92,7 +92,7 @@ export function DeviceStatusTab({
             <StatusCopy>
               {formatMessage({
                 id: "page.devices.detail.quality.error",
-                defaultMessage: "Quality didn't load. Try again shortly.",
+                defaultMessage: "We couldn't load the quality figures. Try again in a moment.",
               })}
             </StatusCopy>
           </div>
@@ -121,7 +121,7 @@ export function DeviceStatusTab({
               <FrameDescription>
                 {formatMessage({
                   id: "page.devices.detail.identity.error",
-                  defaultMessage: "This device is not in the inventory.",
+                  defaultMessage: "We couldn't find this device.",
                 })}
               </FrameDescription>
             ) : null}
@@ -165,14 +165,15 @@ export function DeviceStatusTab({
                           ? [
                               formatMessage({
                                 id: "page.devices.detail.identity.protocolMismatch",
-                                defaultMessage: "Some of its readings don't decode with the mesh's protocol.",
+                                defaultMessage:
+                                  "Some of this device's readings can't be decoded with the mesh protocol.",
                               }),
                               observed && device.data.observed_protocol_at
                                 ? formatMessage(
                                     {
                                       id: "page.devices.detail.identity.protocolObserved",
                                       defaultMessage:
-                                        "{version, select, unsupported {No supported version decodes them} other {They need Meshtastic {version}}}; last seen {when}.",
+                                        "{version, select, unsupported {No supported version can decode them} other {They need Meshtastic {version}}}. Last seen {when}.",
                                     },
                                     { version: observed, when: formatWhen(device.data.observed_protocol_at) },
                                   )

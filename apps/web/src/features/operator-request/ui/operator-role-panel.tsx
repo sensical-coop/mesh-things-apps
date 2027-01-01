@@ -62,7 +62,7 @@ export function OperatorRolePanel(): ReactElement | null {
           ? {
               reason: formatMessage({
                 id: "feature.operatorRequest.panel.reasonRequired",
-                defaultMessage: "Say why you need the operator role.",
+                defaultMessage: "Enter a reason for your request.",
               }),
             }
           : issueErrors(parsed.error.issues),
@@ -87,7 +87,8 @@ export function OperatorRolePanel(): ReactElement | null {
         <FrameDescription>
           {formatMessage({
             id: "feature.operatorRequest.panel.memberDescription",
-            defaultMessage: "Operators can add other MQTT brokers as sources. A superuser reviews each request.",
+            defaultMessage:
+              "Operators can connect other MQTT brokers as sources. An administrator reviews each request.",
           })}
         </FrameDescription>
       </FrameHeader>
@@ -109,7 +110,7 @@ export function OperatorRolePanel(): ReactElement | null {
                   <StatusCopy>
                     {formatMessage({
                       id: "feature.operatorRequest.panel.pending",
-                      defaultMessage: "A superuser will review it. You'll get an email with the decision.",
+                      defaultMessage: "An administrator will review it. You will receive an email shortly.",
                     })}
                   </StatusCopy>
                 ) : null}
@@ -127,7 +128,7 @@ export function OperatorRolePanel(): ReactElement | null {
               <StatusCopy>
                 {formatMessage({
                   id: "feature.operatorRequest.panel.loadError",
-                  defaultMessage: "Your request didn't load. Try again.",
+                  defaultMessage: "We couldn't load your request. Try again.",
                 })}
               </StatusCopy>
             ) : null}
@@ -142,7 +143,7 @@ export function OperatorRolePanel(): ReactElement | null {
                     })}
                     hint={formatMessage({
                       id: "feature.operatorRequest.panel.reasonHint",
-                      defaultMessage: "Which broker and channel, and for which community. Only superusers see it.",
+                      defaultMessage: "The broker and channel you want to connect. Only administrators can see this.",
                     })}
                     error={errors.reason}
                   >

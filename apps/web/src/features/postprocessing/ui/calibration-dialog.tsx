@@ -69,7 +69,7 @@ export function CalibrationDialog({
               formatMessage({
                 id: "feature.postprocessing.calibration.removeRefused",
                 defaultMessage:
-                  "This would leave a running postprocessing uncalibrated. Stop it first, or record a new calibration.",
+                  "This postprocessing is running and needs a calibration. Stop it first, or record a new calibration.",
               }),
             ]
           : errorMessages(error),
@@ -99,10 +99,6 @@ export function CalibrationDialog({
         { id: "feature.postprocessing.calibration.title", defaultMessage: "Calibration of {name}" },
         { name: postprocessing.blueprint_name },
       )}
-      description={formatMessage({
-        id: "feature.postprocessing.calibration.description",
-        defaultMessage: "A new calibration applies from its start date. Earlier readings keep theirs.",
-      })}
       onClose={onClose}
     >
       <div className="flex flex-col gap-6">
@@ -153,7 +149,7 @@ export function CalibrationDialog({
                 })}
                 hint={formatMessage({
                   id: "feature.postprocessing.calibration.validFromHint",
-                  defaultMessage: "Blank: now. Backfill to update stored readings.",
+                  defaultMessage: "Leave blank to use the current time.",
                 })}
               >
                 <Input id="calibration-valid-from" name="valid_from" type="datetime-local" />
@@ -195,7 +191,7 @@ export function CalibrationDialog({
                             {" · "}
                             {formatMessage({
                               id: "feature.postprocessing.calibration.current",
-                              defaultMessage: "in force",
+                              defaultMessage: "active",
                             })}
                           </span>
                         ) : null}

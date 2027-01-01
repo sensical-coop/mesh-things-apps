@@ -245,13 +245,13 @@ test("the mesh storage dialog says when the devices fail to load, and loads them
   const user = userEvent.setup();
 
   await chooseRowAction(user, /^S3 storage/);
-  expect(await screen.findByText("Couldn't load the mesh's devices.")).toBeTruthy();
+  expect(await screen.findByText("We couldn't load the devices of this mesh.")).toBeTruthy();
   expect(screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled).toBe(true);
 
   failing = false;
   await user.click(screen.getByRole("button", { name: "Try again" }));
 
-  await expect.poll(() => screen.queryByText("Couldn't load the mesh's devices.")).toBeNull();
+  await expect.poll(() => screen.queryByText("We couldn't load the devices of this mesh.")).toBeNull();
   await expect
     .poll(() => screen.getByRole<HTMLButtonElement>("button", { name: "Store all 1 device" }).disabled)
     .toBe(false);
@@ -365,7 +365,7 @@ test.each([
   renderApp(`/console/meshes/${theirs.id}`);
 
   // The map loads with the devices, which the notices need as well.
-  expect(await screen.findByText("Register coordinates on a device to plot the mesh.")).toBeTruthy();
+  expect(await screen.findByText("Add coordinates to a device to show it on the map.")).toBeTruthy();
   if (told) {
     expect(await screen.findByRole("region", { name: "Needs attention" })).toBeTruthy();
   } else {
@@ -383,13 +383,13 @@ test("devices that don't load are said to have failed once, with no verdict on t
   server.use(http.get(`${API}/meshes/:id/devices`, () => problem(503)));
   renderApp(`/console/meshes/${own.id}`);
 
-  expect(await screen.findByText("Devices didn't load.")).toBeTruthy();
+  expect(await screen.findByText("We couldn't load your devices.")).toBeTruthy();
   expect(screen.queryByRole("region", { name: "Needs attention" })).toBeNull();
   expect(screen.queryByText(/Register coordinates/)).toBeNull();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Devices" }));
   expect(
-    await within(screen.getByRole("tabpanel", { name: "Devices" })).findByText("Devices didn't load."),
+    await within(screen.getByRole("tabpanel", { name: "Devices" })).findByText("We couldn't load your devices."),
   ).toBeTruthy();
   expect(screen.queryByText("Gateways down")).toBeNull();
 });
@@ -417,7 +417,7 @@ test("the Devices tab counts its devices as the table's filters do", async () =>
   // The gateway never heard; the other went silent today. The blocked one is neither live nor silent.
   expect(await kpi("Silent")).toMatch(/^Silent2.*1 for over a day/);
   expect(await kpi("Gateways down")).toMatch(/^Gateways down1.*of 2 gateways/);
-  expect(await kpi("Blocked")).toMatch(/^Blocked1.*Their packets are dropped\./);
+  expect(await kpi("Blocked")).toMatch(/^Blocked1.*Their packets are not stored\./);
   expect(screen.getByRole("tab", { name: /Live ?2/ })).toBeTruthy();
   expect(screen.getByRole("tab", { name: /Silent ?2/ })).toBeTruthy();
 
@@ -434,7 +434,7 @@ test("a mesh with no devices says so on the overview", async () => {
   serveDetail(own);
   renderApp(`/console/meshes/${own.id}`);
 
-  expect(await screen.findByText("Register a node or gateway to start decoding traffic.")).toBeTruthy();
+  expect(await screen.findByText("Register a node or gateway to start receiving data.")).toBeTruthy();
 });
 
 test("deleting a mesh from its page sends DELETE and returns to the list", async () => {

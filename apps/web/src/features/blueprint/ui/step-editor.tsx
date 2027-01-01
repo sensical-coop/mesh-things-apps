@@ -92,7 +92,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
         label={formatMessage({ id: "feature.blueprint.step.key", defaultMessage: "Step name" })}
         hint={formatMessage({
           id: "feature.blueprint.step.keyHint",
-          defaultMessage: "Calibrations follow this name: keep it the same across versions.",
+          defaultMessage: "Keep the same name in new versions to keep the calibrations.",
         })}
       >
         <Input
@@ -152,7 +152,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
           {formatMessage(
             {
               id: "feature.blueprint.step.calibrationNote",
-              defaultMessage: "Set on each device, as its calibration: {params}.",
+              defaultMessage: "Set in the calibration of each device: {params}.",
             },
             { params: perDevice.map((param) => param.name).join(", ") },
           )}
@@ -172,7 +172,7 @@ export function StepEditor({ draft, index, algorithms, onChange, onMove, onRemov
                 hint={formatMessage(
                   {
                     id: "feature.blueprint.step.outputHint",
-                    defaultMessage: "Stored as derived.{field}. Leave blank to skip.",
+                    defaultMessage: "Leave blank to skip. Stored as derived.{field}.",
                   },
                   { field: step.outputs[output] || "…" },
                 )}

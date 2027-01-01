@@ -87,18 +87,9 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-body-medium text-text-primary">
-            {formatMessage({ id: "feature.blueprint.editor.slots", defaultMessage: "Inputs" })}
-          </h3>
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "feature.blueprint.editor.slotsHint",
-              defaultMessage:
-                "Each input links to a channel of the device; with a default channel, it links by itself. Add inputs from the steps below.",
-            })}
-          </p>
-        </div>
+        <h3 className="text-body-medium text-text-primary">
+          {formatMessage({ id: "feature.blueprint.editor.slots", defaultMessage: "Inputs" })}
+        </h3>
         {draft.slots.length ? (
           <ul className="flex flex-col gap-3">
             {draft.slots.map((row, index) => (
@@ -170,17 +161,9 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
         </div>
       </section>
       <section className="flex flex-col gap-3">
-        <div className="flex flex-col gap-1">
-          <h3 className="text-body-medium text-text-primary">
-            {formatMessage({ id: "feature.blueprint.editor.steps", defaultMessage: "Steps" })}
-          </h3>
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "feature.blueprint.editor.stepsHint",
-              defaultMessage: "Steps run in order and read channels or outputs from earlier steps.",
-            })}
-          </p>
-        </div>
+        <h3 className="text-body-medium text-text-primary">
+          {formatMessage({ id: "feature.blueprint.editor.steps", defaultMessage: "Steps" })}
+        </h3>
         {draft.steps.length ? (
           <ol className="flex flex-col gap-3">
             {draft.steps.map((step, index) => (
@@ -216,7 +199,7 @@ export function VersionEditor({ draft, algorithms, onChange, withNotes = false }
       {withNotes ? (
         <FormField
           id="blueprint-notes"
-          label={formatMessage({ id: "feature.blueprint.editor.notes", defaultMessage: "What changed" })}
+          label={formatMessage({ id: "feature.blueprint.editor.notes", defaultMessage: "Changes" })}
         >
           <Textarea
             id="blueprint-notes"

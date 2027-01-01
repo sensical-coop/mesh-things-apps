@@ -94,7 +94,7 @@ export function CsvRequestForm({
     if (own?.status === ExportStatus.Failed) {
       return formatMessage({
         id: "feature.export.form.failed",
-        defaultMessage: "Your download failed. The history below says why.",
+        defaultMessage: "Your download failed. Check below for more details.",
       });
     }
     return undefined;
@@ -138,7 +138,7 @@ export function CsvRequestForm({
                 <LoadError query={devices}>
                   {formatMessage({
                     id: "feature.export.form.devicesError",
-                    defaultMessage: "The mesh's devices didn't load.",
+                    defaultMessage: "We couldn't load the devices of this mesh.",
                   })}
                 </LoadError>
                 {choices.length ? (

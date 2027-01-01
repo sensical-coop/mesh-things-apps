@@ -44,7 +44,7 @@ export function MeshesMap({ fleets }: { fleets: Array<Fleet> }): ReactElement {
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.fleet.noneToPlot",
-            defaultMessage: "Register coordinates on a device to plot the mesh.",
+            defaultMessage: "Add coordinates to a device to show it on the map.",
           })}
         </StatusCopy>
       )}

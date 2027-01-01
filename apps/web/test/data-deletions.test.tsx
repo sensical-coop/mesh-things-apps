@@ -74,10 +74,10 @@ test("names the mesh while it exists and says 'Deleted mesh' once it is gone", a
 test("the status filter asks the API for that status, and says so when nothing matches", async () => {
   const asked = serve([]);
   renderApp("/console/data-deletions");
-  expect(await screen.findByText("Nothing scheduled.")).toBeTruthy();
+  expect(await screen.findByText("No deletions scheduled.")).toBeTruthy();
 
   await userEvent.setup().click(screen.getByRole("tab", { name: "Cancelled" }));
 
-  expect(await screen.findByText("No deletions here.")).toBeTruthy();
+  expect(await screen.findByText("No deletions in this list.")).toBeTruthy();
   expect(asked).toContain("cancelled");
 });

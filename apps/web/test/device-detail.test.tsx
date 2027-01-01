@@ -205,7 +205,9 @@ test("a device on an older firmware than its mesh is told to update, with no mes
   serve(device({ protocol_mismatch: true, protocol: "2.8", firmware_protocol: "2.7" }));
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText(/This device runs Meshtastic 2\.7, older than its mesh's 2\.8/)).toBeTruthy();
+  expect(
+    await screen.findByText(/This device uses Meshtastic 2\.7, which is older than the 2\.8 version of the mesh/),
+  ).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Change mesh protocol" })).toBeNull();
 });
 
@@ -359,10 +361,10 @@ test("settings warn when the device would publish less often than a silence alar
   const { user, dialog } = await openSettings();
 
   const interval = within(dialog).getByRole("textbox", { name: "Publish interval (s)" });
-  expect(within(dialog).queryByText(/would go off between two normal messages/)).toBeNull();
+  expect(within(dialog).queryByText(/would be raised between two normal messages/)).toBeNull();
   await user.clear(interval);
   await user.type(interval, "1800");
-  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  expect(await within(dialog).findByText(/would be raised between two normal messages/)).toBeTruthy();
 });
 
 test("each dashboard section says beside its title whether it is live, by its own interval", async () => {
@@ -585,7 +587,7 @@ test("the Network tab follows its range picker and leaves out what the device ne
   expect(screen.getByText("No gateway heard this device directly in this range.")).toBeTruthy();
   expect(asked).toEqual(expect.arrayContaining(["traffic 7d", "links 7d"]));
   // No distance and no positions: neither the furthest neighbour nor the location history is drawn.
-  expect(screen.queryByText("Furthest neighbour")).toBeNull();
+  expect(screen.queryByText("Furthest neighbor")).toBeNull();
   expect(screen.queryByText("Location history")).toBeNull();
   expect(screen.getByRole("link", { name: "Open Roof gateway" })).toBeTruthy();
 });
@@ -620,7 +622,7 @@ test("the status KPIs average channel completeness and total the alarms of the l
   );
   renderApp(`/console/devices/${DEVICE_ID}`);
 
-  expect(await screen.findByText("Average of 2 channels, last 24 hours")).toBeTruthy();
+  expect(await within(await screen.findByRole("group", { name: "Completeness" })).findByText("75%")).toBeTruthy();
   expect(screen.getByText("Range 3 · Flat value 1")).toBeTruthy();
   expect(within(screen.getByRole("group", { name: "Alarms" })).getByText("4")).toBeTruthy();
 });

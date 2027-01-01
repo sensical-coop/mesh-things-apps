@@ -54,7 +54,7 @@ export function MeshFormFields({ mesh, form, errors, afterKey, source }: MeshFor
             ? undefined
             : formatMessage({
                 id: "page.meshes.list.createDialog.labelHint",
-                defaultMessage: "Optional. Shown instead of the channel ID.",
+                defaultMessage: "Optional. Displayed instead of the channel ID.",
               })
         }
         error={errors.label}
@@ -87,7 +87,7 @@ export function MeshFormFields({ mesh, form, errors, afterKey, source }: MeshFor
           editing
             ? formatMessage({
                 id: "feature.mesh.editDialog.pskHint",
-                defaultMessage: "In Base64. Leave blank to keep the current key.",
+                defaultMessage: "Leave blank to keep the current key.",
               })
             : formatMessage({ id: "page.meshes.list.createDialog.pskHint", defaultMessage: "In Base64." })
         }
@@ -111,10 +111,6 @@ export function MeshFormFields({ mesh, form, errors, afterKey, source }: MeshFor
             id: "feature.mesh.form.discoverGateways",
             defaultMessage: "Add gateways automatically",
           })}
-          hint={formatMessage({
-            id: "feature.mesh.form.discoverGatewaysHint",
-            defaultMessage: "Turning it off keeps the gateways already discovered.",
-          })}
           defaultChecked={mesh?.discover_gateways ?? false}
           onCheckedChange={form.setDiscover}
         />
@@ -123,7 +119,8 @@ export function MeshFormFields({ mesh, form, errors, afterKey, source }: MeshFor
             <RiErrorWarningLine className="mt-0.5 size-3.5 shrink-0" aria-hidden />
             {formatMessage({
               id: "feature.mesh.discoveryOperatorWarning",
-              defaultMessage: "Only operators can enable automatic discovery with default or blank PSK.",
+              defaultMessage:
+                "Only operators can enable automatic discovery when the channel key is blank or is the default one.",
             })}
           </p>
         ) : null}

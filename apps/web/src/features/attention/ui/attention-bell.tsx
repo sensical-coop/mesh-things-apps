@@ -46,7 +46,7 @@ export function AttentionBell(): ReactElement {
               {
                 id: "feature.attention.bell.label",
                 defaultMessage:
-                  "Notices{count, plural, =0 {} one {: # needs attention} other {: # need attention}}{failed, select, true {. Not everything could be checked} other {}}",
+                  "{count, plural, =0 {{failed, select, true {Notices. Something went wrong} other {Notices}}} one {{failed, select, true {Notices: {count, number} needs attention. Something went wrong} other {Notices: {count, number} needs attention}}} other {{failed, select, true {Notices: {count, number} need attention. Something went wrong} other {Notices: {count, number} need attention}}}}",
               },
               { count: urgent, failed: String(failed) },
             )}
@@ -72,19 +72,28 @@ export function AttentionBell(): ReactElement {
         {failed ? (
           <div className="flex flex-col gap-2 px-2 pb-2">
             <LoadError query={meshes}>
-              {formatMessage({ id: "page.overview.error", defaultMessage: "Your meshes didn't load." })}
+              {formatMessage({ id: "page.overview.error", defaultMessage: "We couldn't load your meshes." })}
             </LoadError>
             <LoadError query={devices}>
-              {formatMessage({ id: "feature.attention.devicesError", defaultMessage: "Your devices didn't load." })}
+              {formatMessage({
+                id: "feature.attention.devicesError",
+                defaultMessage: "We couldn't load your devices. Try again.",
+              })}
             </LoadError>
             <LoadError query={sources}>
-              {formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "Sources didn't load." })}
+              {formatMessage({ id: "page.sources.list.panel.error", defaultMessage: "We couldn't load the sources." })}
             </LoadError>
             <LoadError query={deletions}>
-              {formatMessage({ id: "page.dataDeletions.panel.error", defaultMessage: "Deletions didn't load." })}
+              {formatMessage({
+                id: "page.dataDeletions.panel.error",
+                defaultMessage: "We couldn't load the deletions.",
+              })}
             </LoadError>
             <LoadError query={exports}>
-              {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
+              {formatMessage({
+                id: "page.csvDownloads.list.error",
+                defaultMessage: "We couldn't load your downloads.",
+              })}
             </LoadError>
           </div>
         ) : null}
@@ -130,7 +139,7 @@ export function AttentionBell(): ReactElement {
           <SkeletonBlock className="mx-2 mb-2 h-10" />
         ) : failed ? null : (
           <p className="px-2 pb-2 text-body-regular text-text-secondary">
-            {formatMessage({ id: "feature.attention.bell.none", defaultMessage: "Nothing needs your attention." })}
+            {formatMessage({ id: "feature.attention.bell.none", defaultMessage: "Everything OK." })}
           </p>
         )}
       </PopoverContent>

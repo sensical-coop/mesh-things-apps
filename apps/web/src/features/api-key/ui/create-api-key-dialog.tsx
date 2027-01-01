@@ -57,7 +57,7 @@ export function CreateApiKeyDialog({ onClose }: { onClose: () => void }): ReactE
         )}
         description={formatMessage({
           id: "feature.apiKey.created.description",
-          defaultMessage: "Copy it now: it isn't shown again.",
+          defaultMessage: "Copy it now. It won't be shown again.",
         })}
         onClose={close}
       >
@@ -88,7 +88,7 @@ export function CreateApiKeyDialog({ onClose }: { onClose: () => void }): ReactE
             label={formatMessage({ id: "feature.apiKey.columns.name", defaultMessage: "Name" })}
             hint={formatMessage({
               id: "feature.apiKey.createDialog.nameHint",
-              defaultMessage: "What will use it. Example: Home server.",
+              defaultMessage: "Example: Home server.",
             })}
             error={errors.name}
           >
@@ -141,7 +141,7 @@ export function CreateApiKeyDialog({ onClose }: { onClose: () => void }): ReactE
                     {formatMessage({
                       id: "feature.apiKey.createDialog.riskDescription",
                       defaultMessage:
-                        "If it leaks, anyone can use your account until you notice and revoke it. Choose an expiry whenever you can.",
+                        "Please, keep this safe. A leaked key allows others to use your account unless you revoke it.",
                     })}
                   </AlertDescription>
                 </Alert>

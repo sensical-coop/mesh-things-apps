@@ -29,12 +29,7 @@ export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialo
     <Modal
       title={formatMessage({
         id: "feature.mesh.originDialog.title",
-        defaultMessage: "Where does this mesh's traffic come from?",
-      })}
-      description={formatMessage({
-        id: "feature.mesh.originDialog.description",
-        defaultMessage:
-          "The default broker asks you to accept the mesh terms. A source is covered by the ones you already accepted.",
+        defaultMessage: "Source of this mesh's data",
       })}
       onClose={onClose}
     >
@@ -42,12 +37,12 @@ export function MeshOriginDialog({ sources, onClose, onChoose }: MeshOriginDialo
         <ul className="flex flex-col gap-2">
           <li>
             <button type="button" className={optionClass} onClick={() => onChoose(null)}>
-              <span className="flex flex-col">
+              <span className="flex min-w-0 flex-col">
                 <span className="text-body-medium text-text-primary">{defaultBrokerText(formatMessage)}</span>
                 <span className="text-caption-1-regular text-text-tertiary">
                   {formatMessage({
-                    id: "feature.mesh.originDialog.defaultHint",
-                    defaultMessage: "This instance's own broker.",
+                    id: "feature.mesh.originDialog.description",
+                    defaultMessage: "You need to accept the terms in the next step.",
                   })}
                 </span>
               </span>

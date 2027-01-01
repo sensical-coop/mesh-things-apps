@@ -8,7 +8,6 @@ type IntervalSecondsFieldProps = {
   id: string;
   name: string;
   label: string;
-  hint: string;
   defaultValue: number | null;
   error?: string;
   onChange?: (seconds: number | null) => void;
@@ -18,7 +17,6 @@ export function IntervalSecondsField({
   id,
   name,
   label,
-  hint,
   defaultValue,
   error,
   onChange,
@@ -26,7 +24,7 @@ export function IntervalSecondsField({
   const { formatSecondsAsHms } = useFormatters();
   const [seconds, setSeconds] = useState(defaultValue);
   return (
-    <FormField id={id} label={label} hint={hint} error={error}>
+    <FormField id={id} label={label} error={error}>
       <div className="flex items-center">
         <div className="min-w-0 flex-1">
           <FormNumber

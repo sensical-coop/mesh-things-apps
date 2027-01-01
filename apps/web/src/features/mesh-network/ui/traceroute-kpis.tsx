@@ -53,10 +53,6 @@ export function TracerouteKpis({
         icon={RiRouteLine}
         label={formatMessage({ id: "page.meshes.detail.topology.kpi.typical", defaultMessage: "Typical route" })}
         value={summary?.medianHops != null ? radio.hops(summary.medianHops) : blank}
-        hint={formatMessage({
-          id: "page.meshes.detail.topology.kpi.typicalHint",
-          defaultMessage: "Median of the answered ones",
-        })}
       />
       <Kpi
         className={kpiPlateClass}

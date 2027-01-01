@@ -233,7 +233,7 @@ export const MESH_STATUSES: Record<
     title: defineMessage({
       id: "feature.mesh.status.scheduledForDeletionTitle",
       defaultMessage:
-        "Its terms lapsed, so it stores no data. Its readings will be deleted unless the terms are renewed.",
+        "Its terms lapsed, and it no longer stores data. Renew them soon, or its stored readings will be deleted.",
     }),
   },
   sourcePaused: {
@@ -241,7 +241,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.sourcePaused", defaultMessage: "Source paused" }),
     title: defineMessage({
       id: "feature.mesh.status.sourcePausedTitle",
-      defaultMessage: "Its source's terms lapsed. Nothing arrives until they're renewed.",
+      defaultMessage: "The terms of its source lapsed. Renew the source to receive data again.",
     }),
   },
   sourceDisconnected: {
@@ -249,7 +249,7 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.sourceDisconnected", defaultMessage: "Source disconnected" }),
     title: defineMessage({
       id: "feature.mesh.status.sourceDisconnectedTitle",
-      defaultMessage: "Its source can't reach the remote broker, so no traffic arrives.",
+      defaultMessage: "Its source can't reach the remote broker, so no data is arriving.",
     }),
   },
   termsChanged: {
@@ -273,7 +273,8 @@ export const MESH_STATUSES: Record<
     label: defineMessage({ id: "feature.mesh.status.termsNotAccepted", defaultMessage: "Terms not accepted" }),
     title: defineMessage({
       id: "feature.mesh.status.termsNotAcceptedTitle",
-      defaultMessage: "Still storing data, with no terms on record. The owner can accept them from the mesh page.",
+      defaultMessage:
+        "This mesh is still storing data, but its terms have not been accepted. Accept them from the mesh page.",
     }),
   },
   sourceUnknown: {

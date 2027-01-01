@@ -178,10 +178,6 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
       <ListFrame
         heading="h2"
         title={formatMessage({ id: "page.alarms.list.configured.title", defaultMessage: "Configured alarms" })}
-        description={formatMessage({
-          id: "page.alarms.list.configured.description",
-          defaultMessage: "What is watched on this mesh, and when it alerts.",
-        })}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >
         <DataTable
@@ -189,7 +185,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
           query={rules.isError ? rules : devices}
           loadError={formatMessage({
             id: "page.alarms.list.configured.error",
-            defaultMessage: "The configured alarms didn't load.",
+            defaultMessage: "We couldn't load the configured alarms.",
           })}
           data={rows?.filter(filters.matches)}
           columns={columns}

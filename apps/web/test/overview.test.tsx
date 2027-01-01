@@ -117,11 +117,11 @@ test("lists what is wrong across the caller's own meshes, the healthy ones last"
   // The blocked device counts on neither side, and is no reason to worry.
   expect(await rows()).toEqual([
     ["Broken", "Gateways down", "1 of 2 live"],
-    ["Dead", "No device live", "0 of 1 live"],
+    ["Dead", "No live devices", "0 of 1 live"],
     ["Fine", "All working", "1 of 1 live"],
   ]);
   expect(await notices("Notices: 2 need attention")).toEqual([
-    "No device live | 3 hours ago | Dead",
+    "No live devices | 3 hours ago | Dead",
     "Gateways down | 2 days ago | Broken · Hill gateway",
     "Blocked | Fine · Node 2",
   ]);
@@ -146,7 +146,7 @@ test("a mesh with much wrong shows the worst and counts the rest, which the bell
 
   expect(await rows()).toEqual([["Garden", "Gateways down and 2 more", "2 of 6 live"]]);
   expect(await notices(/^Notices: 3/)).toContain(
-    "Went quiet today | 3 hours ago | Garden · Node 2, Node 3, and 1 more",
+    "Recently offline | 3 hours ago | Garden · Node 2, Node 3, and 1 more",
   );
 });
 
@@ -187,13 +187,13 @@ test("devices that fail to load never read as all being well, not even while the
   server.use(http.get(`${API}/owners/me/devices`, () => answer()));
   const { client } = renderApp("/console");
 
-  expect(await screen.findByText("Your devices didn't load.")).toBeTruthy();
+  expect(await screen.findByText("We couldn't load your devices. Try again.")).toBeTruthy();
   expect(await rows()).toEqual([["Garden", ""]]);
   expect(await screen.findByText(/100% with signal/)).toBeTruthy();
   const unsure = () => {
-    expect(main().getByText("Your devices didn't load.")).toBeTruthy();
+    expect(main().getByText("We couldn't load your devices. Try again.")).toBeTruthy();
     expect(main().queryByText("Live now")).toBeNull();
-    expect(screen.getByRole("button", { name: "Notices. Not everything could be checked" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Notices. Something went wrong" })).toBeTruthy();
   };
   unsure();
 
@@ -208,7 +208,7 @@ test("devices that fail to load never read as all being well, not even while the
 
   release();
   await waitFor(async () => expect(await rows()).toEqual([["Garden", "All working", "1 of 1 live"]]));
-  expect(main().queryByText("Your devices didn't load.")).toBeNull();
+  expect(main().queryByText("We couldn't load your devices. Try again.")).toBeNull();
 });
 
 test("the last 90 days are a bar each, by how much of the day was heard", async () => {
@@ -302,8 +302,8 @@ test("a superuser sees the deletions due within two days and any that is overdue
 
   expect(await notices(/^Notices: 3/)).toEqual([
     "Deletion overdue | 12 days ago | Garden",
-    `Readings deleted soon | tomorrow | ${OTHER_MESH_ID}`,
-    "Readings deleted soon | in 2 days | Garden",
+    `Readings to be deleted soon | tomorrow | ${OTHER_MESH_ID}`,
+    "Readings to be deleted soon | in 2 days | Garden",
   ]);
 });
 
@@ -364,7 +364,7 @@ test("counts the meshes, nodes and gateways, and leaves blocked devices out of t
   renderApp("/console");
 
   await rows();
-  await waitFor(() => expect(figure("Meshes")).toMatch(/3.*2 with devices live$/));
+  await waitFor(() => expect(figure("Meshes")).toMatch(/3.*2 with live devices$/));
   expect(figure("Nodes")).toMatch(/4.*2 live · 1 silent · 1 blocked$/);
   expect(figure("Gateways")).toMatch(/2.*1 live · 1 silent$/);
   expect(figure("Live now")).toMatch(/60%.*3 live · 2 silent$/);
@@ -384,7 +384,7 @@ test("a mesh that sent nothing says so, and one whose figures fail does not", as
 
   await rows();
   expect(await screen.findAllByText("No packets in 90 days")).toHaveLength(1);
-  expect(await screen.findAllByText("The last 90 days didn't load")).toHaveLength(1);
+  expect(await screen.findAllByText("We couldn't load the last 90 days")).toHaveLength(1);
 });
 
 test("the map tab offers the meshes that have a device placed", async () => {
@@ -409,16 +409,16 @@ test("the bell says it could not check everything, and asks again", async () => 
   serve([own({ label: "Garden" })], { [MESH_ID]: [live(1)] });
   server.use(http.get(`${API}/readings/exports`, () => (down ? problem(503) : HttpResponse.json([]))));
   renderApp("/console");
-  await user().click(await screen.findByRole("button", { name: "Notices. Not everything could be checked" }));
+  await user().click(await screen.findByRole("button", { name: "Notices. Something went wrong" }));
   const list = within(await screen.findByRole("dialog", { name: "Notices" }));
-  expect(list.getByText("Your downloads didn't load.")).toBeTruthy();
-  expect(list.queryByText("Nothing needs your attention.")).toBeNull();
+  expect(list.getByText("We couldn't load your downloads.")).toBeTruthy();
+  expect(list.queryByText("Everything OK.")).toBeNull();
 
   down = false;
   await user().click(list.getByRole("button", { name: "Try again" }));
 
-  expect(await list.findByText("Nothing needs your attention.")).toBeTruthy();
-  expect(list.queryByText("Your downloads didn't load.")).toBeNull();
+  expect(await list.findByText("Everything OK.")).toBeTruthy();
+  expect(list.queryByText("We couldn't load your downloads.")).toBeNull();
 });
 
 test("a caller with no mesh of their own is sent to the list", async () => {
@@ -438,7 +438,7 @@ test("devices go silent as time passes, though the API sends the same list again
   vi.setSystemTime(new Date("2026-06-01T13:00:00Z"));
   await client.refetchQueries();
 
-  await waitFor(async () => expect(await rows()).toEqual([["Garden", "No device live", "0 of 1 live"]]));
+  await waitFor(async () => expect(await rows()).toEqual([["Garden", "No live devices", "0 of 1 live"]]));
 });
 
 test("a notice opens the mesh with its devices filtered, from any page", async () => {

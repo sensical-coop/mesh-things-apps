@@ -44,7 +44,7 @@ export function ConsoleShell(): ReactElement {
         {/* No link back: every console page needs the session that didn't load. */}
         <PageNotice
           mark={<RiCloudOffLine aria-hidden className="size-6" />}
-          title={formatMessage({ id: "console.unreachable.title", defaultMessage: "The console couldn't load" })}
+          title={formatMessage({ id: "console.unreachable.title", defaultMessage: "We couldn't load the console" })}
           description={formatMessage({
             id: "console.unreachable.description",
             defaultMessage: "Check your connection and try again. The server may be restarting.",
