@@ -10,7 +10,7 @@ Before your first pull request can be merged, you sign the [Contributor License 
 
 Each pull request has its own branch, created from `develop` with `git switch -c` in this checkout, and opened against `develop`. Do not use worktrees or a second checkout. Name the branch after the issue it addresses: `feat/<issue>-<slug>`, or `fix/` and `chore/` when those fit better. Do not reuse a branch for another pull request.
 
-`develop` is the default branch. Every merge into it deploys the web app to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
+`develop` is the default branch. Every merge into it deploys the web and docs apps to staging (see [Deploying](#deploying)). Once a change is checked on staging, a pull request from `develop` into `main` releases it; `main` accepts pull requests from `develop` only.
 
 ## Commits
 
@@ -54,7 +54,7 @@ A draft pull request, or an issue labeled `draft` (its title starts with `[Draft
 
 ### Deploy comment
 
-Production `.env` is not in the repository, and deploys are run by hand, so every pull request gets a comment with what the operator needs. Post it when you open the pull request, and update it if the pull request changes.
+Production `.env` is not in the repository, so every pull request gets a comment with what the operator needs. Post it when you open the pull request, and update it if the pull request changes.
 
 ````markdown
 ### .env
@@ -85,19 +85,19 @@ Then a short check in the browser, if the change is visible there.
 
 ### Staging
 
-A merge into `develop` runs the Deploy staging workflow. It builds the web image with the `staging` environment's variables, scans it with Trivy, publishes it to `ghcr.io/sensical-coop/mesh-things-apps-web` tagged with the commit, and deploys it with `scripts/deploy-staging-web.sh` on the server. The script moves the staging checkout to that commit, runs the image, checks that the site answers, and goes back to the previous image if it does not.
+A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `latest`. It then deploys them with `scripts/deploy-apps.sh` on the server. The script moves the staging checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
 
-To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-staging-web <full commit SHA>`. Commits from before CI deploys cannot be deployed this way. If a deploy fails its site check, the script goes back to the last release that passed it. The first CI deploy has no such release yet. If it fails, go back to building on the server: remove `docker-compose.image.yml` from `COMPOSE_FILE` in `.env`, then run `git checkout main && docker compose build web && docker compose up -d web`.
+To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-apps staging <full commit SHA>`. Commits from before the docs image was published cannot be deployed this way.
 
-The docs app is still built on the server, in the checkout, which sits at the deployed commit. Take the deploy lock, so a web deploy does not move the checkout halfway:
-
-```
-flock ~/.deploy-staging-web.lock sh -c 'docker compose build docs && docker compose up -d docs'
-```
+The server runs its own copy of the script, so a change to it does not deploy itself. On staging, [infra](https://github.com/sensical-coop/infra) installs it and writes `.env`, so a change made on the server is lost. On production, the top of the script says how to install it. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-staging-web.lock …`, or `~/.deploy-production-web.lock` on production), so that a deploy does not move the checkout halfway.
 
 ### Production
 
-The server builds its own images. Run the commands from the deploy comment in the repository checkout.
+A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images, scans them, checks that they serve, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
+
+Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, the script deploys both images as it does on staging.
+
+To build on the server instead, take `docker-compose.image.yml` out of `COMPOSE_FILE` in `.env` and run `docker compose up -d --build` with the services in the table below. Put it back before the next deploy, which refuses to run without it.
 
 The Caddyfile is mounted into the container, so a plain `up -d` does not pick up an edit to it. Recreating the container does.
 
@@ -110,6 +110,4 @@ The Caddyfile is mounted into the container, so a plain `up -d` does not pick up
 | The root workspace files (`package.json`, `bun.lock`, `turbo.json`)                   | `web` and `docs`                                       |
 | `docker/Caddyfile`                                                                    | nothing: `docker compose up -d --force-recreate caddy` |
 | `SITE_ADDRESS` in `.env`                                                              | nothing: `docker compose up -d caddy`                  |
-
-> **Note**
-> `VITE_API_URL` and `VITE_WEB_URL` are compiled into the bundles when the image is built. After changing one in `.env`, rebuild the image that uses it. Restarting the container has no effect.
+| `VITE_API_URL` or `VITE_CSRF_COOKIE_NAME` in `.env`                                   | nothing: `docker compose up -d web`                    |

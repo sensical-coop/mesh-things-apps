@@ -14,11 +14,13 @@ sequenceDiagram
   participant API
   User->>Console: Alta
   Console->>API: POST /owners
-  API-->>User: Clave de API, mostrada una vez
-  API->>User: Correo de verificación
-  User->>Console: Inicio de sesión
-  Console->>API: POST /owners/login
   API-->>Console: Cookie de sesión
+  API->>User: Correo de verificación
+  User->>Console: Abre el enlace de verificación
+  Console->>API: GET /owners/verify-email
+  User->>Console: Crea una clave de API en Perfil
+  Console->>API: POST /owners/me/api-keys
+  API-->>User: Clave de API, mostrada una vez
 ```
 
 <Callout type="warn" title="Una clave de API se muestra una sola vez">
@@ -28,7 +30,7 @@ sequenceDiagram
 
 ## Alta
 
-`POST /owners` crea la cuenta y devuelve una clave de API una sola vez. Esa clave no caduca. El formulario de alta de la consola está disponible en `/signup`.
+`POST /owners` crea la cuenta e inicia la sesión con una cookie. No devuelve una clave de API: la primera clave se crea desde **Perfil** una vez verificada la dirección de correo. El formulario de alta de la consola está disponible en `/signup`.
 
 Cuando la instancia exige la aceptación de condiciones, el alta solicita también la aceptación de las condiciones de uso y de la política de privacidad. Las condiciones de la cuenta no caducan; la aceptación solo se solicita de nuevo cuando cambia el texto. En las instancias que no exigen aceptación, este paso se omite, `GET /terms` devuelve 404 y la consola oculta las casillas correspondientes.
 

@@ -1,0 +1,76 @@
+name: Publish images
+description: Builds the web and docs images, scans them, checks they serve and publishes them to GHCR. Run it after checkout.
+
+inputs:
+  branch:
+    description: The branch these images are built from.
+    required: true
+  moving-tag:
+    description: The tag the images also get while their commit is the branch's last one.
+    required: true
+  tag-prefix:
+    description: Goes before the commit in the tag.
+    default: ""
+  token:
+    description: A token that may write packages.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Build
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+      run: |
+        build() {
+          docker build -f docker/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            -t "ghcr.io/sensical-coop/mesh-things-apps-$1:$TAG" --build-arg "APP=$1" .
+        }
+        build web
+        build docs
+
+    - uses: ./.github/actions/install-trivy
+
+    - name: Scan
+      # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+      run: |
+        for app in web docs; do
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "ghcr.io/sensical-coop/mesh-things-apps-$app:$TAG"
+        done
+
+    - name: Check they serve
+      # Before publishing either: a server may run the moving tag as soon as it exists.
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+      run: |
+        for app in web docs; do
+          scripts/check-image.sh "$app" "ghcr.io/sensical-coop/mesh-things-apps-$app:$TAG"
+        done
+
+    - name: Publish
+      shell: bash
+      env:
+        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
+        BRANCH: ${{ inputs.branch }}
+        MOVING_TAG: ${{ inputs.moving-tag }}
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        # An old run repeated, or one from another branch, publishes its commit but never moves the tag.
+        tip=$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" "refs/heads/$BRANCH" | cut -f1)
+        echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        for app in web docs; do
+          name="ghcr.io/sensical-coop/mesh-things-apps-$app"
+          docker push "$name:$TAG"
+          if [ "$GITHUB_SHA" = "$tip" ]; then
+            docker tag "$name:$TAG" "$name:$MOVING_TAG"
+            docker push "$name:$MOVING_TAG"
+          fi
+        done
+        docker logout ghcr.io

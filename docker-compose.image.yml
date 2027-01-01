@@ -1,6 +1,13 @@
-# Runs web from a published image instead of building it, as staging does. Enable it with
-# COMPOSE_FILE in .env; WEB_IMAGE names the image, and scripts/deploy-staging-web.sh sets it.
+# Runs web and docs from published images instead of building them, as staging and production
+# do. Enable it with COMPOSE_FILE in .env; WEB_IMAGE and DOCS_IMAGE name the images, and
+# scripts/deploy-apps.sh sets them.
 services:
   web:
     build: !reset null
     image: ${WEB_IMAGE:?set WEB_IMAGE to the web image to run}
+    environment:
+      # Required here: without it the app would call http://localhost in every visitor's browser.
+      VITE_API_URL: ${VITE_API_URL:?set VITE_API_URL to the address of the API}
+  docs:
+    build: !reset null
+    image: ${DOCS_IMAGE:?set DOCS_IMAGE to the docs image to run}

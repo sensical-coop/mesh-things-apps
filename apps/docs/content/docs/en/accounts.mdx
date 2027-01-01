@@ -14,11 +14,13 @@ sequenceDiagram
   participant API
   User->>Console: Sign up
   Console->>API: POST /owners
-  API-->>User: API key, displayed once
-  API->>User: Verification email
-  User->>Console: Sign in
-  Console->>API: POST /owners/login
   API-->>Console: Session cookie
+  API->>User: Verification email
+  User->>Console: Open the verification link
+  Console->>API: GET /owners/verify-email
+  User->>Console: Create an API key in Profile
+  Console->>API: POST /owners/me/api-keys
+  API-->>User: API key, displayed once
 ```
 
 <Callout type="warn" title="An API key is displayed once">
@@ -28,7 +30,7 @@ sequenceDiagram
 
 ## Registration
 
-`POST /owners` creates the account and returns an API key once. That key does not expire. The console registration form is available at `/signup`.
+`POST /owners` creates the account and signs it in with a session cookie. It does not return an API key: the first key is created from **Profile** once the email address is verified. The console registration form is available at `/signup`.
 
 When the instance requires acceptance of terms, registration also asks for acceptance of the terms of use and the privacy policy. Account terms do not expire; acceptance is requested again only when the text changes. On instances that do not require acceptance, this step is omitted, `GET /terms` returns 404, and the console hides the corresponding checkboxes.
 

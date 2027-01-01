@@ -13,7 +13,6 @@ import { DocumentationHeader } from "@/components/header";
 import { useDocsTranslations } from "@/hooks/use-docs-translations";
 import { DOCS_BASE } from "@/lib/paths";
 import { docsI18n, docsSource } from "@/lib/source";
-import { webAppUrl } from "@/lib/web-app-url";
 
 const loadPageTrees = createServerFn({ method: "GET" }).handler(async () => ({
   en: await docsSource.serializePageTree(docsSource.getPageTree("en")),
@@ -107,7 +106,7 @@ function DocumentationLayout() {
           tree={pageTrees[locale]}
           nav={{
             title: (props) => (
-              <a href={webAppUrl} {...props} className={cx("inline-flex items-center gap-2", props.className)}>
+              <a {...props} className={cx("inline-flex items-center gap-2", props.className)}>
                 <MeshThingsIcon base={import.meta.env.BASE_URL} className="h-6" />
                 <span>{formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}</span>
               </a>

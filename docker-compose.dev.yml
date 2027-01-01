@@ -10,7 +10,8 @@ services:
     working_dir: /app/apps/web
     # Host uid/gid, so files the container writes (Vite's cache) stay yours.
     user: "${UID:-1000}:${GID:-1000}"
-    environment:
+    # Not merged with the base file's: its VITE_* would win over the mounted apps/web/.env.
+    environment: !override
       HOME: /tmp
       DOCS_DEV_URL: http://docs:5175
     volumes:
@@ -19,7 +20,7 @@ services:
     # different store and reinstall node_modules from scratch. After changing
     # dependencies, run `bun install` on the host and `docker compose restart web`.
     # Same port inside and out, so Vite's HMR websocket finds its way back without extra
-    # config. VITE_* come from the mounted apps/web/.env.
+    # config.
     command: ["node_modules/.bin/vite", "--host", "0.0.0.0", "--port", "5174", "--strictPort"]
     ports: !override
       - "127.0.0.1:5174:5174"
@@ -35,7 +36,6 @@ services:
     user: "${UID:-1000}:${GID:-1000}"
     environment:
       HOME: /tmp
-      VITE_WEB_URL: http://localhost:5174
     volumes:
       - .:/app
     command: ["node_modules/.bin/vite", "--host", "0.0.0.0"]
