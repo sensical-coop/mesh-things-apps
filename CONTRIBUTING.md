@@ -85,17 +85,17 @@ Then a short check in the browser, if the change is visible there.
 
 ### Staging
 
-A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `latest`. It then deploys them with `scripts/deploy-apps.sh` on the server. The script moves the staging checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
+A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `latest`. It then starts the workflow of [infra](https://github.com/sensical-coop/infra), a private repo, and waits for it. Ansible runs both images at `latest` there and checks that both apps answer. If it fails, so does this workflow; the reason is in the log of infra.
 
-To deploy an earlier commit again, run the workflow by hand from that commit, or on the server run `~/bin/deploy-apps staging <full commit SHA>`. Commits from before the docs image was published cannot be deployed this way.
-
-The server runs its own copy of the script, so a change to it does not deploy itself. On staging, [infra](https://github.com/sensical-coop/infra) installs it and writes `.env`, so a change made on the server is lost. On production, the top of the script says how to install it. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-staging-web.lock …`, or `~/.deploy-production-web.lock` on production), so that a deploy does not move the checkout halfway.
+Staging does not go back by itself. To run an earlier commit, set `VERSION` to it in infra. The Compose file and the variables of staging are there too, so a change made on the server is lost.
 
 ### Production
 
 A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images, scans them, checks that they serve, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
 
-Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, the script deploys both images as it does on staging.
+Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, `scripts/deploy-apps.sh` deploys both images on the server. The script moves the checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
+
+The server runs its own copy of the script, so a change to it does not deploy itself. The top of the script says how to install it. To deploy an earlier commit, run `~/bin/deploy-apps production <full commit SHA>` on the server. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-production-web.lock …`), so that a deploy does not move the checkout halfway.
 
 To build on the server instead, take `docker-compose.image.yml` out of `COMPOSE_FILE` in `.env` and run `docker compose up -d --build` with the services in the table below. Put it back before the next deploy, which refuses to run without it.
 
