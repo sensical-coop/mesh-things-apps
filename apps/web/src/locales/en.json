@@ -280,7 +280,7 @@
   "feature.mesh.editDialog.saving": "Saving",
   "feature.mesh.editDialog.save": "Save mesh",
   "feature.mesh.editDialog.public": "Make this mesh public",
-  "feature.mesh.editDialog.publicHint": "Anyone can see its devices and readings.",
+  "feature.mesh.editDialog.publicHint": "Anyone can see its devices and readings. The channel key stays private.",
   "page.meshes.list.panel.error": "We couldn't load your meshes.",
   "page.meshes.list.empty.filtered": "There are no meshes that match these filters.",
   "page.meshes.list.empty.default": "No meshes yet. Create one to start receiving data.",

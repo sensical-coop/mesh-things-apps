@@ -280,7 +280,7 @@
   "feature.mesh.editDialog.saving": "Guardando",
   "feature.mesh.editDialog.save": "Guardar malla",
   "feature.mesh.editDialog.public": "Hacer pública esta malla",
-  "feature.mesh.editDialog.publicHint": "Cualquiera puede ver sus dispositivos y lecturas.",
+  "feature.mesh.editDialog.publicHint": "Cualquiera puede ver sus dispositivos y lecturas. La clave del canal sigue siendo privada.",
   "page.meshes.list.panel.error": "No hemos podido cargar tus mallas.",
   "page.meshes.list.empty.filtered": "No hay mallas que coincidan con estos filtros.",
   "page.meshes.list.empty.default": "Todavía no hay mallas. Crea una para empezar a recibir datos.",

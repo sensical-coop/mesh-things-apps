@@ -142,7 +142,7 @@ export function EditMeshDialog({ mesh, onClose }: EditMeshDialogProps): ReactEle
               })}
               hint={formatMessage({
                 id: "feature.mesh.editDialog.publicHint",
-                defaultMessage: "Anyone can see its devices and readings.",
+                defaultMessage: "Anyone can see its devices and readings. The channel key stays private.",
               })}
               defaultChecked={mesh.is_public ?? false}
             />
