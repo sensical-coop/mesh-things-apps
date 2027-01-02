@@ -77,14 +77,15 @@
     page-enter var(--page-time) cubic-bezier(0.2, 0, 0, 1) both;
 }
 
-/* On md+ the card scrolls, so it is the page. */
+/* On md+ what scrolls in the card is the page. */
 @media (width >= 48rem) {
   :root:active-view-transition-type(page) [data-page] {
     view-transition-name: page;
   }
 
   :root:active-view-transition-type(page)::view-transition-image-pair(page) {
-    border-radius: calc(var(--radius-xl) - 1px);
+    /* The footer fills the bottom corners of the card. */
+    border-radius: calc(var(--radius-xl) - 1px) calc(var(--radius-xl) - 1px) 0 0;
   }
 }
 
