@@ -100,7 +100,7 @@ test("decided requests offer no approve or reject", async () => {
   expect(asked).toContain("all");
 });
 
-// The member's side: the profile's "Operator role" panel.
+// The member's side, in the profile. The Account section offers the role where no plan limits anyone.
 function serveMember(mine: OperatorRequest | null, post?: () => Response) {
   serveConsole({ me: ownerProfile() });
   server.use(
@@ -116,16 +116,21 @@ function serveMember(mine: OperatorRequest | null, post?: () => Response) {
 }
 const pending = operatorRequest();
 
+async function openRequest(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: "Request operator role" }));
+  return within(await screen.findByRole("dialog", { name: "Request operator role" }));
+}
+
 test("a member who never asked must give a reason before the request is sent", async () => {
   const sent = serveMember(null);
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
   const user = userEvent.setup();
 
-  await user.click(await screen.findByRole("button", { name: "Request operator role" }));
+  const dialog = await openRequest(user);
 
   // The textarea is `required`, so the form can't submit blank; whitespace passes that check.
-  await user.type(screen.getByLabelText(/Explain why you want to be an operator/), "   ");
-  await user.click(screen.getByRole("button", { name: "Request operator role" }));
+  await user.type(dialog.getByLabelText(/Explain why you want to be an operator/), "   ");
+  await user.click(dialog.getByRole("button", { name: "Request operator role" }));
 
   expect(await screen.findByText("Enter a reason for your request.")).toBeTruthy();
   expect(sent).toEqual([]);
@@ -133,18 +138,20 @@ test("a member who never asked must give a reason before the request is sent", a
 
 test("a member's request sends the trimmed reason", async () => {
   const sent = serveMember(null);
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
   const user = userEvent.setup();
 
-  await user.type(await screen.findByLabelText(/Explain why you want to be an operator/), "  Our town broker  ");
-  await user.click(screen.getByRole("button", { name: "Request operator role" }));
+  const dialog = await openRequest(user);
+  await user.type(dialog.getByLabelText(/Explain why you want to be an operator/), "  Our town broker  ");
+  await user.click(dialog.getByRole("button", { name: "Request operator role" }));
 
   await expect.poll(() => sent).toEqual([{ reason: "Our town broker" }]);
+  await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
 });
 
 test("a member with a pending request cannot send another", async () => {
   serveMember(pending);
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
 
   expect(await screen.findByText(/An administrator will review it/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Request operator role" })).toBeNull();
@@ -152,7 +159,7 @@ test("a member with a pending request cannot send another", async () => {
 
 test("a rejected member sees the note and may ask again", async () => {
   serveMember({ ...pending, status: "rejected", decision_note: "Need more detail" });
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
 
   expect(await screen.findByText("Note: Need more detail")).toBeTruthy();
   expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
@@ -160,11 +167,12 @@ test("a rejected member sees the note and may ask again", async () => {
 
 test("too many requests in a day is explained", async () => {
   serveMember(null, () => HttpResponse.json({ detail: "Throttled" }, { status: 429 }));
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
   const user = userEvent.setup();
 
-  await user.type(await screen.findByLabelText(/Explain why you want to be an operator/), "Because");
-  await user.click(screen.getByRole("button", { name: "Request operator role" }));
+  const dialog = await openRequest(user);
+  await user.type(dialog.getByLabelText(/Explain why you want to be an operator/), "Because");
+  await user.click(dialog.getByRole("button", { name: "Request operator role" }));
 
   expect(await screen.findByText("Too many requests today. Try again tomorrow.")).toBeTruthy();
 });

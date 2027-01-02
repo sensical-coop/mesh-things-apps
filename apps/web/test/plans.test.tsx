@@ -1,4 +1,4 @@
-import type { OwnerPlan, PlanRequest, PlanRequestAdmin, PlanRequestCreate, PlanRequestDecision } from "@mtt/contracts";
+import type { PlanRequest, PlanRequestAdmin, PlanRequestCreate, PlanRequestDecision } from "@mtt/contracts";
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -6,6 +6,7 @@ import { expect, test } from "vitest";
 import { planEndFrom, suggestedPlan } from "@/features/plan/model";
 import { STRANGER_ID } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
+import { FREE, ownerPlan } from "./plan-fixture.ts";
 import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
@@ -21,17 +22,6 @@ const MEDIUM = {
   yearly_price: "250.00",
   operator_monthly_price: "49.00",
 };
-const FREE = {
-  code: "free",
-  name: "Free",
-  max_meshes: 1,
-  max_active_devices: 5,
-  max_sources: 0,
-  max_sinks: 0,
-  monthly_price: "0.00",
-  yearly_price: "0.00",
-  operator_monthly_price: null,
-};
 const CUSTOM = {
   code: "custom",
   name: "Custom",
@@ -39,24 +29,6 @@ const CUSTOM = {
   yearly_price: null,
   operator_monthly_price: null,
 };
-
-function ownerPlan(overrides: Partial<OwnerPlan> = {}): OwnerPlan {
-  return {
-    plan: FREE,
-    limits: { meshes: 1, active_devices: 5, sources: 0, sinks: 0 },
-    usage: { meshes: 1, active_devices: 2, sources: 0, sinks: 0 },
-    limits_enabled: true,
-    unlimited: false,
-    granted: false,
-    granted_at: null,
-    ends_at: null,
-    ended_plan: null,
-    readings_deletion: null,
-    note: "",
-    limit_hits: [],
-    ...overrides,
-  };
-}
 
 function planRequest(overrides: Partial<PlanRequestAdmin> = {}): PlanRequestAdmin {
   return {
@@ -149,14 +121,14 @@ test("the plan they are on is shown but not offered again while it has no end", 
   expect(screen.getByRole("heading", { level: 3, name: "Free" }).closest("li")?.textContent).toContain("Your plan");
 });
 
-test("the plans show their prices, and lead a member to the operator request", async () => {
+test("the plans show their prices, and offer a member the operator role", async () => {
   serveMember(null);
   server.use(
     http.get(`${API}/plans`, () =>
       HttpResponse.json([FREE, MEDIUM, { ...LARGE, monthly_price: "149.50", operator_monthly_price: "59.00" }, CUSTOM]),
     ),
   );
-  const { router } = renderApp(PLANS_PAGE);
+  renderApp(PLANS_PAGE);
 
   const card = async (name: string) =>
     (await screen.findByRole("heading", { level: 3, name })).closest("li")?.textContent;
@@ -168,8 +140,8 @@ test("the plans show their prices, and lead a member to the operator request", a
     screen.getByText("Operators on the Medium or Large plan can add real-time data connectors from €49 a month."),
   ).toBeTruthy();
 
-  await userEvent.setup().click(screen.getByRole("link", { name: "Request operator role" }));
-  await expect.poll(() => router.state.location.searchStr).toContain("tab=access");
+  await userEvent.setup().click(await screen.findByRole("button", { name: "Request operator role" }));
+  expect(await screen.findByRole("dialog", { name: "Request operator role" })).toBeTruthy();
 });
 
 test("a plan with an end can be renewed", async () => {
@@ -267,7 +239,7 @@ test("while a request waits, its plan shows the status and none can be asked for
   expect(await screen.findByText(/^Your request for Medium/)).toBeTruthy();
   const medium = await screen.findByRole("heading", { level: 3, name: "Medium" });
   expect(medium.closest("li")?.textContent).toContain("Pending");
-  expect(screen.queryByRole("button", { name: /^(Request|Renew)/ })).toBeNull();
+  expect(screen.queryByRole("button", { name: /^(Request|Renew) (Free|Medium)/ })).toBeNull();
 });
 
 test("an approved request is started only after confirming it cannot be paused", async () => {

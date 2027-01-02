@@ -11,11 +11,11 @@ import { LoadError } from "@/components/load-error";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { OperatorBox } from "@/features/operator-request/ui/operator-box";
 import { PLAN_LIMITS, PlanRequestStage, isOverLimit, planRequestStage } from "@/features/plan/model";
 import { useMyPlanQuery, useMyPlanRequestQuery } from "@/features/plan/queries";
 import { planRepository } from "@/features/plan/repository";
 import { MyPlanRequest } from "@/features/plan/ui/my-plan-request";
-import { OperatorBox } from "@/features/plan/ui/operator-box";
 import { PlanCards } from "@/features/plan/ui/plan-cards";
 import { PlanUsage } from "@/features/plan/ui/plan-usage";
 import { RequestPlanDialog } from "@/features/plan/ui/request-plan-dialog";
@@ -166,7 +166,7 @@ export function PlanPanel(): ReactElement | null {
           ) : null}
         </FramePanel>
       </Frame>
-      <OperatorBox plans={plans.data ?? []} />
+      <OperatorBox plans={plans.data} />
       <DialogPresence>
         {requested ? (
           <RequestPlanDialog
