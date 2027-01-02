@@ -2,7 +2,7 @@ import type { ArchiveManifest } from "@mtt/contracts";
 import { EXPORT_MAX_DAYS, rangeProblem } from "@mtt/domain/export/Export";
 import { ExportFormat } from "@mtt/domain/export/status";
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
-import { Frame, FrameDescription, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
+import { Frame, FrameHeader, FramePanel, FrameTitle } from "@mtt/ui/vendor/reui/frame";
 import { RiFolderZipLine } from "@remixicon/react";
 import { useState } from "react";
 import type { FormEvent, ReactElement, ReactNode } from "react";
@@ -59,12 +59,6 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
         <FrameTitle>
           {formatMessage({ id: "feature.archive.exports.title", defaultMessage: "New download" })}
         </FrameTitle>
-        <FrameDescription>
-          {formatMessage({
-            id: "feature.archive.exports.description",
-            defaultMessage: "A folder per day, with one Parquet file per hour.",
-          })}
-        </FrameDescription>
       </FrameHeader>
       <FramePanel className="flex flex-col gap-6">
         {picker}
@@ -72,7 +66,8 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
           <StatusCopy>
             {formatMessage({
               id: "feature.archive.exports.nothing",
-              defaultMessage: "Nothing to export yet. Files appear once a stored device reports.",
+              defaultMessage:
+                "No data available yet. Files appear when a device with storage turned on sends readings.",
             })}
           </StatusCopy>
         ) : (
@@ -100,15 +95,10 @@ export function ArchiveExportsFrame({ meshId, manifest, requested, picker }: Arc
             </div>
           </form>
         )}
-        <ExportHistoryHeading
-          description={formatMessage({
-            id: "feature.archive.exports.history",
-            defaultMessage: "Expired downloads can be requested again.",
-          })}
-        />
+        <ExportHistoryHeading />
         {exports.isPending ? <SkeletonRows rows={2} /> : null}
         <LoadError query={exports}>
-          {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "Your downloads didn't load." })}
+          {formatMessage({ id: "page.csvDownloads.list.error", defaultMessage: "We couldn't load your downloads." })}
         </LoadError>
         {exports.data && rows.length === 0 ? (
           <StatusCopy>

@@ -89,7 +89,7 @@ export function DeleteSourceDialog({
               {
                 id: "feature.source.deleteDialog.attached",
                 defaultMessage:
-                  "{count, plural, one {This mesh uses the source. Move it to the default broker, or delete it, first.} other {These # meshes use the source. Move them to the default broker, or delete them, first.}}",
+                  "{count, plural, one {This mesh uses the source. Set it back to the default broker, or delete it, before you delete the source.} other {These # meshes use the source. Set them back to the default broker, or delete them, before you delete the source.}}",
               },
               { count: attachedMeshes.length },
             )}

@@ -67,7 +67,8 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
   const description = editing
     ? formatMessage({
         id: "feature.device.location.editHint",
-        defaultMessage: "Click the map or drag the pin. Saving overrides the position the node reports.",
+        defaultMessage:
+          "Click the map or drag the pin. Saving this position will replace the one reported by the node.",
       })
     : null;
   const badge = device && saved ? <DeviceLocationSourceLabel overridden={device.location_overridden} /> : null;
@@ -84,7 +85,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
               <HintTooltip
                 hint={formatMessage({
                   id: "feature.device.location.manualHint",
-                  defaultMessage: "Set by hand. The node's reported position is ignored.",
+                  defaultMessage: "Set manually.",
                 })}
               >
                 {badge}
@@ -159,7 +160,7 @@ export function DeviceLocationFrame({ device, pending, canEdit }: DeviceLocation
                 ? `${draft.lat}, ${draft.lng}`
                 : formatMessage({
                     id: "feature.device.location.noDraft",
-                    defaultMessage: "No new position picked yet.",
+                    defaultMessage: "No new position chosen yet.",
                   })}
             </p>
             {update.error ? (

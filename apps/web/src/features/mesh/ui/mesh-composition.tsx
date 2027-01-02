@@ -66,7 +66,7 @@ export function MeshComposition({ devices }: { devices: Array<DeviceRead> | unde
               <StatusCopy>
                 {formatMessage({
                   id: "page.meshes.detail.composition.none",
-                  defaultMessage: "No device has reported it yet.",
+                  defaultMessage: "No data yet.",
                 })}
               </StatusCopy>
             )}

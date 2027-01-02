@@ -36,12 +36,11 @@ export function SinkCredentialsDialog({ credentials, rotated, onClose }: SinkCre
         rotated
           ? formatMessage({
               id: "feature.sink.credentials.rotatedDescription",
-              defaultMessage:
-                "The old password stopped working and its consumers were disconnected. Copy the new one now: it isn't shown again.",
+              defaultMessage: "The old password no longer works. Copy the new one now. It won't be shown again.",
             })
           : formatMessage({
               id: "feature.sink.credentials.description",
-              defaultMessage: "For the service that consumes the sink. Copy the password now: it isn't shown again.",
+              defaultMessage: "Copy the password now. It won't be shown again.",
             })
       }
       onClose={onClose}
@@ -54,13 +53,6 @@ export function SinkCredentialsDialog({ credentials, rotated, onClose }: SinkCre
         <div className="flex min-w-0 flex-col gap-2">
           <p className="text-body-medium text-text-primary">
             {formatMessage({ id: "feature.sink.credentials.tryIt", defaultMessage: "Try it from a terminal" })}
-          </p>
-          <p className="text-caption-1-regular text-text-tertiary">
-            {formatMessage({
-              id: "feature.sink.credentials.tryItHint",
-              defaultMessage:
-                "Prints every message, over TLS. The client id and -c make the broker queue messages while it's offline.",
-            })}
           </p>
           <CodeBlock
             code={consumerCommand(credentials)}

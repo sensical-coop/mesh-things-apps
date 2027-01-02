@@ -24,21 +24,12 @@ export function TrafficTypesChart({ stats }: { stats: MeshStatsResponse }): Reac
   });
 
   return (
-    <PanelFrame
-      title={title}
-      description={formatMessage(
-        {
-          id: "page.meshes.detail.network.trafficChart.hint",
-          defaultMessage: "Per {window}, by packet type.",
-        },
-        { window: stats.window },
-      )}
-    >
+    <PanelFrame title={title}>
       {rows.length < 2 ? (
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.network.trafficChart.few",
-            defaultMessage: "Too few points in this range to draw a chart.",
+            defaultMessage: "Not enough points in this range to draw a chart.",
           })}
         </StatusCopy>
       ) : (

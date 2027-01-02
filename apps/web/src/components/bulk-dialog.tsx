@@ -15,7 +15,7 @@ type Failure<T> = { item: T; status: number | undefined; reason: string | undefi
 
 export type BulkDialogProps<T> = {
   title: string;
-  description: string;
+  description?: string;
   confirmLabel: string;
   /** What it acts on, copied when the dialog opened: the live rows can change while it runs. */
   items: ReadonlyArray<T>;

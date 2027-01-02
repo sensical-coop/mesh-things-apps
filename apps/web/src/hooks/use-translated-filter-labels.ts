@@ -10,10 +10,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
       addFilter: formatMessage({ id: "common.filters.addFilter", defaultMessage: "Add filter" }),
       advancedFilter: formatMessage({ id: "common.filters.advancedFilter", defaultMessage: "Advanced filter" }),
       builderEmpty: formatMessage({ id: "common.filters.builderEmpty", defaultMessage: "No filters yet" }),
-      builderEmptyHint: formatMessage({
-        id: "common.filters.builderEmptyHint",
-        defaultMessage: "Add a filter to narrow down what you see.",
-      }),
+      builderEmptyHint: "",
       addCondition: formatMessage({ id: "common.filters.addFilter", defaultMessage: "Add filter" }),
       addConditionGroup: formatMessage({ id: "common.filters.addConditionGroup", defaultMessage: "Add group" }),
       addToGroup: formatMessage({
@@ -59,7 +56,7 @@ export function useTranslatedFilterLabels(): Partial<FilterLabels> {
       loading: formatMessage({ id: "common.filters.loading", defaultMessage: "Loading..." }),
       loadingMore: formatMessage({ id: "common.filters.loadingMore", defaultMessage: "Loading more..." }),
       loadMore: formatMessage({ id: "common.filters.loadMore", defaultMessage: "Load more" }),
-      error: formatMessage({ id: "common.filters.error", defaultMessage: "Could not load" }),
+      error: formatMessage({ id: "common.filters.error", defaultMessage: "We couldn't load this" }),
       retry: formatMessage({ id: "common.filters.retry", defaultMessage: "Retry" }),
       where: formatMessage({ id: "common.filters.where", defaultMessage: "Where" }),
       and: formatMessage({ id: "common.filters.and", defaultMessage: "And" }),

@@ -97,10 +97,6 @@ export function CreateMeshDialog({ start, onClose }: CreateMeshDialogProps): Rea
               ? {
                   items: meshSourceItems(sources.data ?? [], formatMessage),
                   defaultValue: sourceSelectValue(start.sourceId),
-                  hint: formatMessage({
-                    id: "page.meshes.list.createDialog.sourceHint",
-                    defaultMessage: "Keep the default broker unless the mesh comes from another one.",
-                  }),
                 }
               : null
           }

@@ -33,7 +33,7 @@ export function StartPlanDialog({ request, current, onClose }: StartPlanDialogPr
         {
           id: "feature.plan.start.description",
           defaultMessage:
-            "Your account moves to the plan now, for {months, plural, one {# month} other {# months}}, until {endsOn}. A started plan can't be paused, and your account returns to Free when it ends.",
+            "{months, plural, one {Your account moves to this plan now, for # month, until {endsOn}. The plan can't be paused. If the plan is not renewed, the account will return to Free once the plan ends.} other {Your account moves to this plan now, for # months, until {endsOn}. The plan can't be paused. If the plan is not renewed, the account will return to Free once the plan ends.}}",
         },
         { months: request.months, endsOn },
       )}
@@ -60,7 +60,7 @@ export function StartPlanDialog({ request, current, onClose }: StartPlanDialogPr
         ) : null}
         <div className={dialogActionsClass}>
           <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-            {formatMessage({ id: "feature.plan.start.cancel", defaultMessage: "Not yet" })}
+            {formatMessage({ id: "feature.plan.start.cancel", defaultMessage: "Cancel" })}
           </Button>
           <Button type="button" size="xs" disabled={start.isPending} onClick={() => start.mutate()}>
             {start.isPending

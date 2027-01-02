@@ -54,7 +54,7 @@ export function MeshStatus({ fleet, issues }: { fleet: Fleet; issues: Array<Issu
       ) : (
         <p className={noteClass}>
           {formatMessage(
-            { id: "page.overview.uptimeError", defaultMessage: "The last {days} days didn't load" },
+            { id: "page.overview.uptimeError", defaultMessage: "We couldn't load the last {days} days" },
             { days: UPTIME_DAYS },
           )}
         </p>
@@ -78,7 +78,7 @@ export function MeshStatus({ fleet, issues }: { fleet: Fleet; issues: Array<Issu
           ) : (
             formatMessage({
               id: "page.meshes.detail.devices.empty",
-              defaultMessage: "No devices on this mesh yet.",
+              defaultMessage: "There are no devices on this mesh yet.",
             })
           )}
         </p>

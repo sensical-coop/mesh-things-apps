@@ -55,7 +55,7 @@ const COPY = defineMessages({
   },
   failedEdit: {
     id: "feature.sink.dialog.brokerFailedEdit",
-    defaultMessage: "The broker could not be updated, so the sink was left as it was. {detail}",
+    defaultMessage: "The broker could not be updated, so the sink was not changed. {detail}",
   },
   forbidden: { id: "feature.sink.dialog.forbidden", defaultMessage: "Only operators can manage sinks." },
   notFound: {
@@ -105,13 +105,9 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
     });
   }
 
-  const streamCopy: Record<StreamsEnum, { label: string; hint?: string }> = {
+  const streamCopy: Record<StreamsEnum, { label: string }> = {
     decoded: {
       label: formatMessage({ id: "feature.sink.dialog.stream.decoded", defaultMessage: "Decoded readings" }),
-      hint: formatMessage({
-        id: "feature.sink.dialog.stream.decodedHint",
-        defaultMessage: "Every decoded packet: telemetry, positions and node info.",
-      }),
     },
     derived: {
       label: formatMessage({ id: "feature.sink.dialog.stream.derived", defaultMessage: "Derived readings" }),
@@ -177,17 +173,6 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
             )
           : formatMessage({ id: "feature.sink.dialog.createTitle", defaultMessage: "Create sink" })
       }
-      description={
-        editing
-          ? formatMessage({
-              id: "feature.sink.dialog.editDescription",
-              defaultMessage: "Changes apply straight away. The credentials stay the same.",
-            })
-          : formatMessage({
-              id: "feature.sink.dialog.createDescription",
-              defaultMessage: "Each sink has its own credentials.",
-            })
-      }
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
@@ -213,7 +198,6 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
                   checked={streams.has(stream)}
                   onCheckedChange={(checked) => setStreams((current) => toggleIn(current, stream, checked))}
                   label={streamCopy[stream].label}
-                  hint={streamCopy[stream].hint}
                 />
               ))}
               {form.errors.streams ? <ErrorCopy>{form.errors.streams}</ErrorCopy> : null}
@@ -223,13 +207,6 @@ export function SinkDialog(props: SinkDialogProps): ReactElement {
               <legend className="mb-2 text-caption-1-medium text-text-secondary">
                 {formatMessage({ id: "feature.sink.dialog.sendFrom", defaultMessage: "Send from" })}
               </legend>
-              <p className="text-caption-1-regular text-text-tertiary">
-                {formatMessage({
-                  id: "feature.sink.dialog.sendFromHint",
-                  defaultMessage:
-                    "A mesh sends all its nodes, including ones that join later. You can also select single devices.",
-                })}
-              </p>
               {meshes.isPending ? null : eligibleMeshes.length === 0 ? (
                 <StatusCopy>
                   {formatMessage({

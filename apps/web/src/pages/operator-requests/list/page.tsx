@@ -119,10 +119,6 @@ export function OperatorRequestsPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage(CONSOLE_PAGES.operatorRequests.title)}
-        description={formatMessage({
-          id: "page.operatorRequests.panel.description",
-          defaultMessage: "Operators can add other brokers as sources. Approving takes effect at once.",
-        })}
         toolbar={
           <SegmentedFilter
             label={formatMessage({ id: "page.operatorRequests.filter.label", defaultMessage: "Status" })}
@@ -138,15 +134,15 @@ export function OperatorRequestsPage(): ReactElement {
           query={requests}
           loadError={formatMessage({
             id: "page.operatorRequests.panel.error",
-            defaultMessage: "Requests didn't load.",
+            defaultMessage: "We couldn't load the requests.",
           })}
           data={requests.data}
           columns={columns}
           getRowId={(row) => row.id}
           empty={
             status === OperatorRequestStatus.Pending
-              ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No requests waiting." })
-              : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests here." })
+              ? formatMessage({ id: "page.operatorRequests.empty.pending", defaultMessage: "No pending requests." })
+              : formatMessage({ id: "page.operatorRequests.empty.other", defaultMessage: "No requests in this list." })
           }
         />
       </ListFrame>

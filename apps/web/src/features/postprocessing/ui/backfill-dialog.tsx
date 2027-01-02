@@ -85,7 +85,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
       description={formatMessage({
         id: "feature.postprocessing.backfill.description",
         defaultMessage:
-          "Recalculates and replaces stored outputs with each period's calibration. Up to 90 days per request, without raising alarms.",
+          "Replaces the stored outputs, for up to 90 days per request. Recomputed values do not raise alarms.",
       })}
       onClose={onClose}
     >
@@ -105,7 +105,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
                   label={formatMessage({ id: "feature.postprocessing.backfill.stop", defaultMessage: "Until" })}
                   hint={formatMessage({
                     id: "feature.postprocessing.backfill.stopHint",
-                    defaultMessage: "Blank: now.",
+                    defaultMessage: "Leave blank to use the current time.",
                   })}
                 >
                   <Input id="backfill-stop" name="stop" type="datetime-local" />
@@ -116,7 +116,7 @@ export function BackfillDialog({ deviceUuid, postprocessing, canEdit, onClose }:
                 name="include_dependants"
                 label={formatMessage({
                   id: "feature.postprocessing.backfill.dependants",
-                  defaultMessage: "Also recompute metrics that use the outputs of this one.",
+                  defaultMessage: "Also recompute the channels that use these outputs.",
                 })}
               />
             </FieldGroup>

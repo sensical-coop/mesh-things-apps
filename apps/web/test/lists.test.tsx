@@ -98,7 +98,7 @@ test("filters go to the API, and one its field doesn't offer is dropped", async 
   const asked = servePages(() => []);
   renderApp("/console/devices?is_gateway=is_not:true&label=starts_with:x");
 
-  expect(await screen.findByText(/No devices match/)).toBeTruthy();
+  expect(await screen.findByText(/no devices that match/)).toBeTruthy();
   expect(asked).toEqual([{ limit: "25", offset: "0", is_gateway: "false" }]);
   expect(screen.queryByText(/starts/)).toBeNull();
 });
@@ -130,7 +130,7 @@ test("a list that failed says so and loads on Try again", async () => {
   serve((request) => (down ? problem(503) : devicesPage([node(1)], request)));
   renderApp("/console/devices");
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Devices didn't load.");
+  expect((await screen.findByRole("alert")).textContent).toBe("We couldn't load your devices.");
   expect(screen.queryByRole("grid")).toBeNull();
   down = false;
   await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
@@ -148,7 +148,9 @@ test("a refresh that fails keeps the rows on screen", async () => {
   down = true;
   await client.refetchQueries({ type: "active" });
 
-  expect((await screen.findByRole("alert")).textContent).toBe("Couldn't refresh. This is the last data received.");
+  expect((await screen.findByRole("alert")).textContent).toBe(
+    "We couldn't refresh this. You are seeing the last data received.",
+  );
   expect(screen.getByText("Node 1")).toBeTruthy();
 });
 

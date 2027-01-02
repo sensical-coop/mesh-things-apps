@@ -33,7 +33,7 @@ export function useRequestExport(): RequestExportState {
     } else if (refusal.status === 404 && refusal.detail === "Not found") {
       error = formatMessage({
         id: "feature.export.error.unavailable",
-        defaultMessage: "This instance doesn't offer downloads. Ask the administrator to set up object storage.",
+        defaultMessage: "Downloads are not available on this instance. Ask the administrator to set up object storage.",
       });
     } else {
       error =
@@ -41,7 +41,7 @@ export function useRequestExport(): RequestExportState {
         refusal.detail ??
         formatMessage({
           id: "feature.export.error.generic",
-          defaultMessage: "The download couldn't be requested. Try again.",
+          defaultMessage: "We couldn't request the download. Try again.",
         });
     }
   }

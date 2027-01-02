@@ -21,7 +21,7 @@ export function RelaysList({
   const { formatMessage } = useIntl();
   const title = formatMessage({
     id: "page.meshes.detail.network.relays.title",
-    defaultMessage: "Relays into gateways",
+    defaultMessage: "Last relay before a gateway",
   });
   const heardDirectly = formatMessage({
     id: "page.meshes.detail.network.relays.heardDirectly",
@@ -48,8 +48,7 @@ export function RelaysList({
       <p className="text-caption-1-regular text-pretty text-text-tertiary">
         {formatMessage({
           id: "page.meshes.detail.network.relays.caption",
-          defaultMessage:
-            "Last node to pass a packet to a gateway. Only its last byte is known, so several may match; one the gateway also hears directly is the likeliest.",
+          defaultMessage: "Packets deliver only the last byte of the relay's ID. More than one node may match.",
         })}
       </p>
       {sorted.length ? (
@@ -94,7 +93,7 @@ export function RelaysList({
                     <span className="text-caption-1-regular text-text-tertiary">
                       {formatMessage({
                         id: "page.meshes.detail.network.relays.candidates",
-                        defaultMessage: "Could be",
+                        defaultMessage: "Possible nodes",
                       })}
                     </span>
                     {candidates.map((node) => candidateName(node, confirmed.has(node)))}
@@ -103,7 +102,7 @@ export function RelaysList({
                   <span className="text-caption-1-regular text-text-tertiary">
                     {formatMessage({
                       id: "page.meshes.detail.network.relays.unregistered",
-                      defaultMessage: "No registered node",
+                      defaultMessage: "No matching node registered",
                     })}
                   </span>
                 )}

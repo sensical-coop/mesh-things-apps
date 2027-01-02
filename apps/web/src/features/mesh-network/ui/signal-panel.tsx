@@ -29,11 +29,11 @@ export function SignalPanel({ signal }: { signal: MeshStatsResponse["signal"] })
         measure === "snr"
           ? formatMessage({
               id: "page.meshes.detail.network.snr.description",
-              defaultMessage: "Radio receptions, every 2.5 dB.",
+              defaultMessage: "Receptions over the air (every 2.5 dB).",
             })
           : formatMessage({
               id: "page.meshes.detail.network.rssi.description",
-              defaultMessage: "Radio receptions, every 10 dBm.",
+              defaultMessage: "Receptions over the air (every 10 dBm).",
             })
       }
       action={

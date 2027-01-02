@@ -48,28 +48,19 @@ export function ArchivePage(): ReactElement {
   return (
     <>
       <div className={pageHeadingClass}>
-        <div className="flex min-w-0 flex-col gap-1">
-          <h1 className="min-w-0 text-title-2-semibold text-text-primary">
-            {formatMessage(CONSOLE_PAGES.archive.title)}
-          </h1>
-          <p className="max-w-2xl text-body-regular text-text-secondary">
-            {formatMessage({
-              id: "page.archive.description",
-              defaultMessage: "Long-term storage (S3) for devices of your choice.",
-            })}
-          </p>
-        </div>
+        <h1 className="min-w-0 text-title-2-semibold text-text-primary">
+          {formatMessage(CONSOLE_PAGES.archive.title)}
+        </h1>
       </div>
       <div className="flex flex-col gap-6">
         <LoadError query={meshes}>
-          {formatMessage({ id: "page.archive.error", defaultMessage: "Meshes didn't load." })}
+          {formatMessage({ id: "page.archive.error", defaultMessage: "We couldn't load your meshes." })}
         </LoadError>
         {noArchive ? (
           <StatusCopy>
             {formatMessage({
               id: "page.archive.unavailable",
-              defaultMessage:
-                "This instance has no archive. Ask the administrator to enable the full profile with object storage.",
+              defaultMessage: "The archive is not available on this instance. Ask the administrator to enable it.",
             })}
           </StatusCopy>
         ) : (

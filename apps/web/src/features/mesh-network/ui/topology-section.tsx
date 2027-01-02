@@ -54,7 +54,6 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
   const drawn = pairs.filter((pair) => positions.has(pair.a) && positions.has(pair.b)).length;
   const area = hullAreaKm2([...positions.values()]);
 
-  const caption = "text-caption-1-regular text-pretty text-text-tertiary";
   const sidePanel = (fullScreen: boolean) => (
     <TopologySidePanel
       value={panel}
@@ -64,38 +63,22 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
         traceroutes: {
           label: formatMessage({ id: "page.meshes.detail.network.traceroutes.title", defaultMessage: "Traceroutes" }),
           content: (
-            <div className="flex flex-col gap-3">
-              <p className={caption}>
-                {formatMessage({
-                  id: "page.meshes.detail.network.traceroutes.description",
-                  defaultMessage: "Select one to draw its route.",
-                })}
-              </p>
-              <TraceroutePanel
-                traceroutes={traceroutes}
-                limit={traceLimit}
-                onMore={() => setTraceLimit((n) => n + TRACEROUTE_PAGE)}
-                selected={selected}
-                onSelect={pickTrace}
-                route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
-                nodeName={nodeName}
-                snrLimit={limit}
-              />
-            </div>
+            <TraceroutePanel
+              traceroutes={traceroutes}
+              limit={traceLimit}
+              onMore={() => setTraceLimit((n) => n + TRACEROUTE_PAGE)}
+              selected={selected}
+              onSelect={pickTrace}
+              route={chosen && route && !graph ? { shown: route.length, total: chosen.towards.length } : null}
+              nodeName={nodeName}
+              snrLimit={limit}
+            />
           ),
         },
         longest: {
           label: formatMessage({ id: "page.meshes.detail.network.links.tab", defaultMessage: "Links" }),
           content: pairs.length ? (
-            <div className="flex flex-col gap-3">
-              <p className={caption}>
-                {formatMessage({
-                  id: "page.meshes.detail.network.links.select",
-                  defaultMessage: "Longest first. Select one to draw it.",
-                })}
-              </p>
-              <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} limit={limit} />
-            </div>
+            <LinkList pairs={pairs} selected={selectedLink} onSelect={pickLink} nodeName={nodeName} limit={limit} />
           ) : (
             <StatusCopy>
               {formatMessage({
@@ -140,7 +123,7 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
         title={formatMessage({ id: "page.meshes.detail.tabs.topology", defaultMessage: "Topology" })}
         description={formatMessage({
           id: "page.meshes.detail.topology.scope",
-          defaultMessage: "Links and relays in this range; traceroutes from the last 30 days.",
+          defaultMessage: "Traceroutes are from the last 30 days.",
         })}
       />
       <div className="flex flex-col gap-6 transition-opacity aria-busy:opacity-60" aria-busy={links.isPlaceholderData}>
@@ -153,17 +136,6 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
         <TracerouteKpis traceroutes={traceroutes.data} pending={traceroutes.isPending} nodeName={nodeName} />
         <PanelFrame
           title={linksTitle}
-          description={
-            graph
-              ? formatMessage({
-                  id: "page.meshes.detail.network.links.graphDescription",
-                  defaultMessage: "Who hears whom. Thicker lines have a better SNR.",
-                })
-              : formatMessage({
-                  id: "page.meshes.detail.network.links.mapDescription",
-                  defaultMessage: "Who hears whom. Thicker lines bundle more links.",
-                })
-          }
           action={
             pairs.length ? (
               <>
@@ -197,12 +169,12 @@ export function TopologySection({ meshId, devices }: { meshId: string; devices: 
                 {sidePanel(false)}
               </div>
               {hidden > 0 && positions.size > 0 && !graph ? (
-                <p className={caption}>
+                <p className="text-caption-1-regular text-pretty text-text-tertiary">
                   {formatMessage(
                     {
                       id: "page.meshes.detail.network.links.hidden",
                       defaultMessage:
-                        "{hidden,plural,one{# link isn't drawn: one of its nodes has no position.} other{# links aren't drawn: one of their nodes has no position.}}",
+                        "{hidden, plural, one {# link is not shown because one of its nodes has no position.} other {# links are not shown because one of their nodes has no position.}}",
                     },
                     { hidden },
                   )}

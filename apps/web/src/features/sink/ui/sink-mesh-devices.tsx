@@ -66,7 +66,7 @@ export function SinkMeshDevices({
             <p className="text-caption-1-regular text-text-tertiary">
               {formatMessage({
                 id: "feature.sink.dialog.devicesError",
-                defaultMessage: "Devices didn't load. Collapse and expand the mesh to try again.",
+                defaultMessage: "We couldn't load the devices. Collapse and expand the mesh to try again.",
               })}
             </p>
           ) : null}

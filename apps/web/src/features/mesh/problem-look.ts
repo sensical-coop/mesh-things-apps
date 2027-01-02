@@ -29,34 +29,34 @@ export const MESH_PROBLEM_LOOK: Record<
     label: defineMessage({ id: "page.meshes.detail.attention.gatewaysDown", defaultMessage: "Gateways down" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.gatewaysDownHint",
-      defaultMessage: "What only they hear doesn't reach the mesh.",
+      defaultMessage: "Packets that are only received by these gateways don't appear here.",
     }),
   },
   wentQuiet: {
     icon: RiVolumeMuteLine,
     variant: "warning",
-    label: defineMessage({ id: "page.meshes.detail.attention.wentQuiet", defaultMessage: "Went quiet today" }),
+    label: defineMessage({ id: "page.meshes.detail.attention.wentQuiet", defaultMessage: "Recently offline" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.wentQuietHint",
-      defaultMessage: "Battery, range or switched off.",
+      defaultMessage: "The devices may be out of battery, out of range or switched off.",
     }),
   },
   mismatched: {
     icon: RiGitBranchLine,
     variant: "warning",
-    label: defineMessage({ id: "page.meshes.detail.attention.mismatched", defaultMessage: "Other protocol" }),
+    label: defineMessage({ id: "page.meshes.detail.attention.mismatched", defaultMessage: "Different protocol" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.mismatchedHint",
-      defaultMessage: "Some of their readings are lost or misread.",
+      defaultMessage: "Some readings may be lost or misread.",
     }),
   },
   offPreset: {
     icon: RiSoundModuleLine,
     variant: "warning",
-    label: defineMessage({ id: "page.meshes.detail.attention.offPreset", defaultMessage: "Other modem preset" }),
+    label: defineMessage({ id: "page.meshes.detail.attention.offPreset", defaultMessage: "Different modem preset" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.offPresetHint",
-      defaultMessage: "The rest, on {preset}, can't hear them.",
+      defaultMessage: "These devices can't communicate with the rest, which use {preset}.",
     }),
   },
   blocked: {
@@ -65,7 +65,7 @@ export const MESH_PROBLEM_LOOK: Record<
     label: defineMessage({ id: "page.meshes.detail.attention.blocked", defaultMessage: "Blocked" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.blockedHint",
-      defaultMessage: "Their packets are dropped.",
+      defaultMessage: "Their packets are not stored.",
     }),
   },
   longSilent: {
@@ -74,7 +74,7 @@ export const MESH_PROBLEM_LOOK: Record<
     label: defineMessage({ id: "page.meshes.detail.attention.longSilent", defaultMessage: "Silent for over a day" }),
     hint: defineMessage({
       id: "page.meshes.detail.attention.longSilentHint",
-      defaultMessage: "On a public mesh, mostly nodes passing through.",
+      defaultMessage: "On a public mesh, these are often nodes that are only passing through.",
     }),
   },
 };

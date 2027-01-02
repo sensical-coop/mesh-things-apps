@@ -123,7 +123,10 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
           })}
           value={formatRatio(Math.min(1, delivered / owed))}
           hint={formatMessage(
-            { id: "page.devices.detail.network.kpi.deliveryHint", defaultMessage: "{got} of {owed} expected per hour" },
+            {
+              id: "page.devices.detail.network.kpi.deliveryHint",
+              defaultMessage: "{got} of the {owed} expected per hour",
+            },
             {
               got: radio.decimal(delivered),
               owed: radio.decimal(owed),
@@ -134,7 +137,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
       <Kpi
         className={kpiPlateClass}
         icon={RiShareLine}
-        label={formatMessage({ id: "page.devices.detail.network.kpi.neighbours", defaultMessage: "Neighbours" })}
+        label={formatMessage({ id: "page.devices.detail.network.kpi.neighbours", defaultMessage: "Neighbors" })}
         value={links.data ? formatNumber(neighbours.length) : noLinks}
         hint={reach.length ? reach.join(" · ") : undefined}
       />
@@ -161,7 +164,7 @@ export function DeviceNetworkKpis({ device }: { device: DeviceRead }): ReactElem
           icon={RiRulerLine}
           label={formatMessage({
             id: "page.devices.detail.network.kpi.furthest",
-            defaultMessage: "Furthest neighbour",
+            defaultMessage: "Furthest neighbor",
           })}
           value={radio.km(furthest.distanceKm)}
           hint={nodeName(furthest.node)}

@@ -16,7 +16,7 @@ export function RouteError({ error, reset }: ErrorComponentProps): ReactElement 
   return (
     <PageNotice
       mark={<RiErrorWarningLine aria-hidden className="size-6" />}
-      title={formatMessage({ id: "routeError.title", defaultMessage: "This page couldn't be shown" })}
+      title={formatMessage({ id: "routeError.title", defaultMessage: "We couldn't show this page" })}
       description={formatMessage({
         id: "routeError.description",
         defaultMessage: "Try again, or go back to your meshes.",

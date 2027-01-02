@@ -153,7 +153,7 @@ test("a step whose input is no longer declared is listed as unset", async () => 
   await user.click(within(dialog).getByRole("button", { name: "Remove input" }));
   await user.click(within(dialog).getByRole("button", { name: "Create blueprint" }));
 
-  expect(await within(dialog).findByText("Step “scale”: choose what feeds “value”.")).toBeTruthy();
+  expect(await within(dialog).findByText("Step “scale”: choose a channel or an output for “value”.")).toBeTruthy();
   expect(sent).toEqual([]);
 });
 
@@ -243,7 +243,7 @@ test("saving is unavailable while the algorithm catalog has not loaded", async (
   serve({ algorithms: () => HttpResponse.json({ detail: "Down." }, { status: 500 }) });
   const { dialog } = await openNewBlueprint();
 
-  expect(await within(dialog).findByText(/The algorithms didn't load/)).toBeTruthy();
+  expect(await within(dialog).findByText(/We couldn't load the algorithms/)).toBeTruthy();
   expect((within(dialog).getByRole("button", { name: "Create blueprint" }) as HTMLButtonElement).disabled).toBe(true);
 });
 
@@ -258,7 +258,7 @@ test("a new version starts from the latest one and sends its notes", async () =>
   const factor = await within(dialog).findByLabelText("factor");
   await user.clear(factor);
   await user.type(factor, "3");
-  await user.type(within(dialog).getByLabelText("What changed"), " Tripled ");
+  await user.type(within(dialog).getByLabelText("Changes"), " Tripled ");
   await user.click(within(dialog).getByRole("button", { name: "Save version" }));
 
   await expect.poll(() => sent.length).toBe(1);

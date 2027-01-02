@@ -84,12 +84,9 @@ export function NotificationsPanel({ me }: { me: OwnerRead }): ReactElement {
                 ? formatMessage({
                     id: "page.profile.statusAlerts.hint",
                     defaultMessage:
-                      "Sent once when a source of yours disconnects, a sink in use has nobody connected, or a device runs a newer protocol than its mesh.",
+                      "One email when a source disconnects, a sink in use has no consumers, or a device runs a newer protocol than its mesh.",
                   })
-                : formatMessage({
-                    id: "page.profile.statusAlerts.protocolHint",
-                    defaultMessage: "Sent once when a device runs a newer protocol than its mesh.",
-                  })
+                : undefined
             }
           />
           {operator ? (
@@ -103,8 +100,7 @@ export function NotificationsPanel({ me }: { me: OwnerRead }): ReactElement {
               })}
               hint={formatMessage({
                 id: "page.profile.sourceRateAlerts.hint",
-                defaultMessage:
-                  "Sent once when a source of yours sends more messages than normal. Administrators always get it.",
+                defaultMessage: "One email when a source sends more messages than usual.",
               })}
             />
           ) : null}

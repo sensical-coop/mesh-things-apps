@@ -160,12 +160,9 @@ export function SinksPage(): ReactElement {
           unavailable
             ? formatMessage({
                 id: "page.sinks.list.panel.unavailable",
-                defaultMessage: "This instance has no broker for sinks.",
+                defaultMessage: "Sinks are not available on this instance.",
               })
-            : formatMessage({
-                id: "page.sinks.list.panel.description",
-                defaultMessage: "Each sink has its own credentials and topics.",
-              })
+            : undefined
         }
         action={
           unavailable ? undefined : (
@@ -191,7 +188,7 @@ export function SinksPage(): ReactElement {
           loadError={
             unavailable
               ? undefined
-              : formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "Sinks didn't load." })
+              : formatMessage({ id: "page.sinks.list.panel.error", defaultMessage: "We couldn't load the sinks." })
           }
           data={sinks.data}
           columns={columns}

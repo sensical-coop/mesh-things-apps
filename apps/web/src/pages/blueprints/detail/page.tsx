@@ -81,7 +81,7 @@ export function BlueprintPage(): ReactElement {
         <StatusCopy>
           {formatMessage({
             id: "page.blueprint.notFound",
-            defaultMessage: "This blueprint doesn't exist, or it isn't yours and isn't public.",
+            defaultMessage: "This blueprint doesn't exist, or you don't have access to it.",
           })}
         </StatusCopy>
       ) : null}

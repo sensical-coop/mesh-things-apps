@@ -173,7 +173,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
 
   const withUnit = (label: string) => (unit ? `${label} (${unit})` : label);
   const deviceLabel = formatMessage({ id: "feature.alarm.newDialog.device", defaultMessage: "Device" });
-  const watchLabel = formatMessage({ id: "feature.alarm.newDialog.watch", defaultMessage: "What to watch" });
+  const watchLabel = formatMessage({ id: "feature.alarm.newDialog.watch", defaultMessage: "Channel or device" });
   const whenLabel = formatMessage({ id: "feature.alarm.ruleDialog.when", defaultMessage: "Alert when" });
 
   return (
@@ -182,14 +182,6 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
         rule
           ? formatMessage({ id: "feature.alarm.ruleDialog.editTitle", defaultMessage: "Edit alarm" })
           : formatMessage({ id: "feature.alarm.newDialog.title", defaultMessage: "New alarm" })
-      }
-      description={
-        rule
-          ? undefined
-          : formatMessage({
-              id: "feature.alarm.newDialog.description",
-              defaultMessage: "Watch a channel, or a whole device for silence.",
-            })
       }
       onClose={onClose}
     >
@@ -203,18 +195,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
             </dl>
           ) : (
             <>
-              <FormField
-                id="alarm-device"
-                label={deviceLabel}
-                hint={
-                  allowed.length < devices.length
-                    ? formatMessage({
-                        id: "feature.alarm.newDialog.blockedHint",
-                        defaultMessage: "Blocked devices aren't listed.",
-                      })
-                    : undefined
-                }
-              >
+              <FormField id="alarm-device" label={deviceLabel}>
                 <FormSelect
                   id="alarm-device"
                   name="device"
@@ -244,7 +225,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                       value: WHOLE_DEVICE,
                       label: formatMessage({
                         id: "feature.alarm.newDialog.wholeDevice",
-                        defaultMessage: "The whole device, for silence",
+                        defaultMessage: "Whole device (absence alarm)",
                       }),
                     },
                   ]}
@@ -263,7 +244,7 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
               <LoadError query={measurements}>
                 {formatMessage({
                   id: "feature.alarm.newDialog.channelsError",
-                  defaultMessage: "Its channels didn't load.",
+                  defaultMessage: "We couldn't load its channels.",
                 })}
               </LoadError>
               {device && siblings ? (
@@ -325,11 +306,6 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
                   <FormNumber id="alarm-min" name="valid_min" step="any" defaultValue={rule?.valid_min ?? undefined} />
                 </FormField>
               </div>
-              {fieldErrors.valid_max ? null : (
-                <p className="text-caption-1-regular text-text-tertiary">
-                  {formatMessage({ id: "feature.alarm.ruleDialog.limitsHint", defaultMessage: "Fill in one or both." })}
-                </p>
-              )}
             </div>
           ) : null}
           {timed ? (
@@ -379,10 +355,6 @@ export function AlarmRuleDialog({ devices, rule, channel = "", onClose }: AlarmR
               <FormField
                 id="alarm-name"
                 label={formatMessage({ id: "feature.alarm.ruleDialog.name", defaultMessage: "Name (optional)" })}
-                hint={formatMessage({
-                  id: "feature.alarm.ruleDialog.nameHint",
-                  defaultMessage: "Shown in the history and in emails.",
-                })}
                 error={fieldErrors.name}
               >
                 <Input id="alarm-name" name="name" maxLength={80} autoComplete="off" defaultValue={rule?.name} />

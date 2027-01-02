@@ -106,12 +106,10 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
         blueprint
           ? formatMessage({
               id: "feature.blueprint.dialog.versionDescription",
-              defaultMessage: "Can't be edited once saved. Devices stay on their version until you move them.",
+              defaultMessage:
+                "A saved version can't be edited. Devices keep their current version until you change it.",
             })
-          : formatMessage({
-              id: "feature.blueprint.dialog.createDescription",
-              defaultMessage: "Then attach it to devices from their page.",
-            })
+          : undefined
       }
       onClose={onClose}
     >
@@ -121,7 +119,7 @@ export function BlueprintDialog({ blueprint, onClose, onSaved }: BlueprintDialog
           <ErrorCopy>
             {formatMessage({
               id: "feature.blueprint.dialog.algorithmsFailed",
-              defaultMessage: "The algorithms didn't load. Close this dialog and try again.",
+              defaultMessage: "We couldn't load the algorithms. Close this dialog and try again.",
             })}
           </ErrorCopy>
         ) : (

@@ -81,10 +81,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
         { id: "feature.device.settingsDialog.title", defaultMessage: "Edit {name}" },
         { name: deviceTitle(device) },
       )}
-      description={formatMessage({
-        id: "feature.device.settingsDialog.description",
-        defaultMessage: "Blueprints are attached from the Postprocessing panel.",
-      })}
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit}>
@@ -95,7 +91,7 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
             label={formatMessage({ id: "feature.device.settingsDialog.allowed", defaultMessage: "Allowed" })}
             hint={formatMessage({
               id: "feature.device.settingsDialog.allowedHint",
-              defaultMessage: "Only allowed devices are stored. Turn it off before moving the device to another mesh.",
+              defaultMessage: "Only allowed devices are stored. Block a device before moving it to another mesh.",
             })}
             defaultChecked={device.is_allowed}
           />
@@ -116,10 +112,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
                 id: "feature.device.settingsDialog.readingInterval",
                 defaultMessage: "Reading interval (s)",
               })}
-              hint={formatMessage({
-                id: "feature.device.settingsDialog.readingIntervalHint",
-                defaultMessage: "Used to spot gaps in a channel's history.",
-              })}
               defaultValue={device.reading_interval_seconds}
               error={fieldErrors.reading_interval_seconds}
             />
@@ -129,10 +121,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
               label={formatMessage({
                 id: "feature.device.settingsDialog.publishInterval",
                 defaultMessage: "Publish interval (s)",
-              })}
-              hint={formatMessage({
-                id: "feature.device.settingsDialog.publishIntervalHint",
-                defaultMessage: "How often it sends its readings.",
               })}
               defaultValue={device.publish_interval_seconds}
               error={fieldErrors.publish_interval_seconds}
@@ -148,7 +136,7 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
               label={formatMessage({ id: "feature.device.settingsDialog.latitude", defaultMessage: "Latitude" })}
               hint={formatMessage({
                 id: "feature.device.settingsDialog.latitudeHint",
-                defaultMessage: "-90 to 90. Leave both blank to use the node's position.",
+                defaultMessage: "Leave latitude and longitude blank to use the position that the node reports.",
               })}
               error={fieldErrors.latitude}
             >
@@ -164,10 +152,6 @@ export function DeviceSettingsDialog({ device, onClose }: { device: DeviceRead; 
             <FormField
               id="device-lon"
               label={formatMessage({ id: "feature.device.settingsDialog.longitude", defaultMessage: "Longitude" })}
-              hint={formatMessage({
-                id: "feature.device.settingsDialog.longitudeHint",
-                defaultMessage: "-180 to 180.",
-              })}
               error={fieldErrors.longitude}
             >
               <Input

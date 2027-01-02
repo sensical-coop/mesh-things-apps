@@ -44,12 +44,12 @@ export function MeshOverviewTab({
         <StatusCopy>
           {formatMessage({
             id: "page.meshes.detail.error",
-            defaultMessage: "This mesh is not in the inventory, or the API is unreachable.",
+            defaultMessage: "We couldn't load this mesh. Try again in a moment.",
           })}
         </StatusCopy>
       ) : null}
       <LoadError query={devices}>
-        {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "Devices didn't load." })}
+        {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "We couldn't load your devices." })}
       </LoadError>
       {devices.data?.length === 0 ? <MeshNoDevices canEdit={canEdit} /> : null}
       {hasDevices && canEdit ? <MeshAttentionPanel attention={attention} onShow={onShow} /> : null}
@@ -68,7 +68,7 @@ export function MeshOverviewTab({
                 <StatusCopy>
                   {formatMessage({
                     id: "page.meshes.detail.fleet.noneToPlot",
-                    defaultMessage: "Register coordinates on a device to plot the mesh.",
+                    defaultMessage: "Add coordinates to a device to show it on the map.",
                   })}
                 </StatusCopy>
               )}
@@ -78,11 +78,7 @@ export function MeshOverviewTab({
       </StatsSection>
       {hasDevices ? (
         <StatsSection
-          title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Fleet makeup" })}
-          description={formatMessage({
-            id: "page.meshes.detail.composition.description",
-            defaultMessage: "As each device last reported it.",
-          })}
+          title={formatMessage({ id: "page.meshes.detail.composition.title", defaultMessage: "Hardware and firmware" })}
         >
           <MeshComposition devices={devices.data} />
         </StatsSection>

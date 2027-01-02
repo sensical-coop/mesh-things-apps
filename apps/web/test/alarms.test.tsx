@@ -114,7 +114,7 @@ test("the days picked on the calendar are the ones listed, and none is asked for
 
   const before = asked.length;
   await user.click(within(calendar).getByRole("gridcell", { name: /Apr 20, 2026: 7 alarms$/ }));
-  expect(await screen.findByText(/Older days only keep the count/)).toBeTruthy();
+  expect(await screen.findByText(/only the daily count is stored/)).toBeTruthy();
   expect(asked).toHaveLength(before);
 
   await user.click(screen.getByRole("button", { name: "Show last 30 days" }));
@@ -279,7 +279,7 @@ async function openNewAlarm(watched: string) {
   await screen.findByRole("row", { name: /Roof sensor/ });
   await user.click(screen.getByRole("button", { name: "New alarm" }));
   const dialog = await screen.findByRole("dialog", { name: "New alarm" });
-  const watch = within(dialog).getByRole("combobox", { name: "What to watch" });
+  const watch = within(dialog).getByRole("combobox", { name: "Channel or device" });
   await waitFor(() => expect(watch.hasAttribute("disabled")).toBe(false));
   await user.click(watch);
   await user.click(await screen.findByRole("option", { name: watched }));
@@ -318,13 +318,13 @@ test("a new alarm needs one limit, not both", async () => {
 test("a new silence alarm suggests three missed messages, and warns of a wait shorter than one", async () => {
   serveAlarms({ devices: [{ ...ROOF, publish_interval_seconds: 900 }] });
   const created = recordCreated();
-  const { user, dialog } = await openNewAlarm("The whole device, for silence");
+  const { user, dialog } = await openNewAlarm("Whole device (absence alarm)");
 
   const wait = await within(dialog).findByRole("textbox", { name: "For at least" });
   expect((wait as HTMLInputElement).value).toBe("45");
   await user.clear(wait);
   await user.type(wait, "5");
-  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  expect(await within(dialog).findByText(/would be raised between two normal messages/)).toBeTruthy();
   await user.clear(wait);
   await user.type(wait, "0.5");
   await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
@@ -343,13 +343,13 @@ test("a new alarm waits the time shown, even if the device's settings change mea
   const devices = [{ ...ROOF, publish_interval_seconds: 900 }];
   serveAlarms({ devices });
   const created = recordCreated();
-  const { user, dialog, client } = await openNewAlarm("The whole device, for silence");
+  const { user, dialog, client } = await openNewAlarm("Whole device (absence alarm)");
   const wait = await within(dialog).findByRole("textbox", { name: "For at least" });
 
   // 45 minutes is too short for hourly messages, so the warning shows that the change arrived.
   devices[0] = { ...ROOF, publish_interval_seconds: 3600 };
   await client.refetchQueries({ type: "active" });
-  expect(await within(dialog).findByText(/would go off between two normal messages/)).toBeTruthy();
+  expect(await within(dialog).findByText(/would be raised between two normal messages/)).toBeTruthy();
   expect((wait as HTMLInputElement).value).toBe("45");
   await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
   await waitFor(() => expect(created).toEqual([expect.objectContaining({ duration_seconds: 2700 })]));
@@ -394,7 +394,7 @@ test("what a new alarm watches can't change while it is being saved", async () =
   await user.click(within(dialog).getByRole("button", { name: "Create alarm" }));
 
   await within(dialog).findByRole("button", { name: "Saving" });
-  for (const name of ["Device", "What to watch", "Alert when"]) {
+  for (const name of ["Device", "Channel or device", "Alert when"]) {
     expect(within(dialog).getByRole("combobox", { name }).hasAttribute("disabled")).toBe(true);
   }
   answer();

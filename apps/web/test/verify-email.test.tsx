@@ -81,7 +81,7 @@ test("a failed resend explains itself", async () => {
 
   await userEvent.setup().click(await screen.findByRole("button", { name: "Resend email" }));
 
-  expect(await screen.findByText("We couldn't resend the email. Check back in a moment.")).toBeTruthy();
+  expect(await screen.findByText("We couldn't resend the email. Try again in a moment.")).toBeTruthy();
 });
 
 test("signing out from verify-pending ends the session and opens the login page", async () => {

@@ -121,18 +121,6 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
             )
           : formatMessage({ id: "feature.source.createDialog.title", defaultMessage: "Add source" })
       }
-      description={
-        editing
-          ? formatMessage({
-              id: "feature.source.dialog.editDescription",
-              defaultMessage: "Saving reconfigures the bridge. Its meshes keep using it.",
-            })
-          : formatMessage({
-              id: "feature.source.createDialog.description",
-              defaultMessage:
-                "Brings in a topic from another MQTT broker. Only you can see it and attach meshes to it.",
-            })
-      }
       onClose={onClose}
     >
       <form className="flex flex-col gap-5" onSubmit={onSubmit} noValidate>
@@ -185,14 +173,12 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
               label={formatMessage({ id: "feature.source.createDialog.password", defaultMessage: "Password" })}
               hint={
                 !editing
-                  ? formatMessage({
-                      id: "feature.source.createDialog.passwordHint",
-                      defaultMessage: "It isn't shown again.",
-                    })
+                  ? undefined
                   : keepPassword
                     ? formatMessage({
                         id: "feature.source.dialog.passwordKeptHint",
-                        defaultMessage: "The current password stays. Untick below to change or remove it.",
+                        defaultMessage:
+                          "The current password is kept. Clear the checkbox below to change or remove it.",
                       })
                     : formatMessage({
                         id: "feature.source.dialog.passwordEditHint",
@@ -215,7 +201,10 @@ export function SourceDialog({ source, termsAcceptance, onClose, onSaved }: Sour
               id="source-keep-password"
               checked={keepPassword}
               onCheckedChange={setKeepPassword}
-              label={formatMessage({ id: "feature.source.dialog.keepPassword", defaultMessage: "Keep password as is" })}
+              label={formatMessage({
+                id: "feature.source.dialog.keepPassword",
+                defaultMessage: "Keep the current password",
+              })}
             />
           ) : null}
           <FormField

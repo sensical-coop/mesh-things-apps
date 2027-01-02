@@ -90,7 +90,7 @@ test("an instance without a broker says so and offers no way to create sinks", a
   server.use(http.get(`${API}/sinks`, () => HttpResponse.json({ detail: "Not found." }, { status: 404 })));
   renderApp("/console/sinks");
 
-  expect(await screen.findByText(/This instance has no broker for sinks/)).toBeTruthy();
+  expect(await screen.findByText(/Sinks are not available/)).toBeTruthy();
   expect(screen.queryByRole("button", { name: "Create sink" })).toBeNull();
 });
 

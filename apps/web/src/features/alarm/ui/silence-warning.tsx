@@ -15,7 +15,7 @@ export function SilenceWarning({ silenceSeconds, publishSeconds }: SilenceWarnin
     <p role="status" className="text-caption-1-regular text-status-yellow-text">
       <FormattedMessage
         id="feature.alarm.silenceWarning"
-        defaultMessage="This device publishes every {publish}, so an alarm after {silence} of silence would go off between two normal messages."
+        defaultMessage="This device publishes every {publish}. An alarm after {silence} of silence would be raised between two normal messages."
         values={{ publish: formatSecondsAsHms(publishSeconds), silence: formatSecondsAsHms(silenceSeconds) }}
       />
     </p>

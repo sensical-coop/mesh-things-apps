@@ -2,7 +2,7 @@
 export const APP_URL = "https://things.sensical.es";
 export const SITE = "https://sensical.es";
 export const CONTACT_EMAIL = "info@sensical.es";
-export const COPYRIGHT = "© 2026 Sensical SCCL";
+export const COPYRIGHT = "© 2027 Sensical SCCL";
 export const API_REPOSITORY = "https://github.com/sensical-coop/mesh-things";
 export const APPS_REPOSITORY = "https://github.com/sensical-coop/mesh-things-apps";
 

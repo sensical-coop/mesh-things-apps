@@ -66,20 +66,14 @@ export function ArchiveFilesFrame({
     <Frame className="shadow-card">
       <FrameHeader>
         <FrameTitle>{formatMessage({ id: "feature.archive.files.title", defaultMessage: "Files" })}</FrameTitle>
-        <FrameDescription>
-          {manifest
-            ? formatMessage(
-                {
-                  id: "feature.archive.files.description",
-                  defaultMessage: "Stored under {prefix}.",
-                },
-                { prefix: manifest.prefix },
-              )
-            : formatMessage({
-                id: "feature.archive.files.descriptionLoading",
-                defaultMessage: "One Parquet file per hour of readings.",
-              })}
-        </FrameDescription>
+        {manifest ? (
+          <FrameDescription>
+            {formatMessage(
+              { id: "feature.archive.files.description", defaultMessage: "Stored under {prefix}." },
+              { prefix: manifest.prefix },
+            )}
+          </FrameDescription>
+        ) : null}
       </FrameHeader>
       <FramePanel className="flex flex-col gap-6">
         {pending ? <KpiSkeleton className="@md:grid-cols-2 @min-[49rem]:grid-cols-4" tileClassName="px-4" /> : null}
@@ -87,7 +81,7 @@ export function ArchiveFilesFrame({
           <StatusCopy>
             {formatMessage({
               id: "feature.archive.files.error",
-              defaultMessage: "The file list didn't load. The archive storage may be unreachable; try again shortly.",
+              defaultMessage: "We couldn't load the file list. Try again in a moment.",
             })}
           </StatusCopy>
         ) : null}
@@ -212,7 +206,8 @@ export function ArchiveFilesFrame({
               <StatusCopy>
                 {formatMessage({
                   id: "feature.archive.files.empty",
-                  defaultMessage: "Nothing archived yet. Files appear once a stored device reports.",
+                  defaultMessage:
+                    "Nothing archived yet. Files appear when a device with storage turned on sends readings.",
                 })}
               </StatusCopy>
             )}

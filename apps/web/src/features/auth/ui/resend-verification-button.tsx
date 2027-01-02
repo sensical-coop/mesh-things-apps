@@ -29,7 +29,7 @@ export function ResendVerificationButton({ sentAt }: { sentAt: string | null }):
       setError(
         formatMessage({
           id: "page.verifyPending.resend.error",
-          defaultMessage: "We couldn't resend the email. Check back in a moment.",
+          defaultMessage: "We couldn't resend the email. Try again in a moment.",
         }),
       );
     },

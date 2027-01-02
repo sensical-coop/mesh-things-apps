@@ -153,7 +153,7 @@ export function PlanRequestsPage(): ReactElement {
         description={formatMessage({
           id: "page.planRequests.panel.description",
           defaultMessage:
-            "Approving doesn't change the plan yet: the requester starts it when they're ready, and the months count from then.",
+            "Approving a request does not change the plan yet. The requester starts it when they're ready, and the months count from that day.",
         })}
         toolbar={
           <SegmentedFilter
@@ -168,14 +168,17 @@ export function PlanRequestsPage(): ReactElement {
         <DataTable
           id="plan-requests"
           query={requests}
-          loadError={formatMessage({ id: "page.planRequests.panel.error", defaultMessage: "Requests didn't load." })}
+          loadError={formatMessage({
+            id: "page.planRequests.panel.error",
+            defaultMessage: "We couldn't load the requests.",
+          })}
           data={requests.data}
           columns={columns}
           getRowId={(row) => row.id}
           empty={
             status === OperatorRequestStatus.Pending
-              ? formatMessage({ id: "page.planRequests.empty.pending", defaultMessage: "No requests waiting." })
-              : formatMessage({ id: "page.planRequests.empty.other", defaultMessage: "No requests here." })
+              ? formatMessage({ id: "page.planRequests.empty.pending", defaultMessage: "No pending requests." })
+              : formatMessage({ id: "page.planRequests.empty.other", defaultMessage: "No requests in this list." })
           }
         />
       </ListFrame>

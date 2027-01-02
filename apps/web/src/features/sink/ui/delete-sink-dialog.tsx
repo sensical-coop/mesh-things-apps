@@ -44,7 +44,7 @@ export function DeleteSinkDialog({ sink, onClose, onEdit }: DeleteSinkDialogProp
           <StatusCopy>
             {formatMessage({
               id: "feature.sink.deleteDialog.attached",
-              defaultMessage: "The sink still sends meshes or devices. Edit it, untick them all, then delete it.",
+              defaultMessage: "This sink still sends meshes or devices. Edit it to clear them all, then delete it.",
             })}
           </StatusCopy>
         ) : null}

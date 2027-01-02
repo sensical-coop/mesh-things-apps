@@ -20,7 +20,7 @@ export function DeleteAlarmDialog({ rule, label, onClose }: DeleteAlarmDialogPro
       description={formatMessage(
         {
           id: "feature.alarm.deleteDialog.description",
-          defaultMessage: "{alarm}. The alarms it already raised stay in the history.",
+          defaultMessage: "{alarm}. The alarms already raised are stored in the history.",
         },
         { alarm: label },
       )}

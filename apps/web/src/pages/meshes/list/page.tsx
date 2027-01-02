@@ -273,7 +273,10 @@ export function MeshesPage(): ReactElement {
         <DataTable
           id="meshes"
           query={meshes}
-          loadError={formatMessage({ id: "page.meshes.list.panel.error", defaultMessage: "Meshes didn't load." })}
+          loadError={formatMessage({
+            id: "page.meshes.list.panel.error",
+            defaultMessage: "We couldn't load your meshes.",
+          })}
           data={meshes.data && shownRows}
           columns={columns}
           getRowId={(row) => row.id}
@@ -281,11 +284,11 @@ export function MeshesPage(): ReactElement {
             filters.active
               ? formatMessage({
                   id: "page.meshes.list.empty.filtered",
-                  defaultMessage: "No meshes match these filters.",
+                  defaultMessage: "There are no meshes that match these filters.",
                 })
               : formatMessage({
                   id: "page.meshes.list.empty.default",
-                  defaultMessage: "No meshes yet. Create one so gateways have a channel to join.",
+                  defaultMessage: "No meshes yet. Create one to start receiving data.",
                 })
           }
         />

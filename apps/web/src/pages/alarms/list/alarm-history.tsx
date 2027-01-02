@@ -194,7 +194,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     }),
     col.display({
       id: "detail",
-      header: formatMessage({ id: "page.alarms.list.columns.detail", defaultMessage: "What happened" }),
+      header: formatMessage({ id: "page.alarms.list.columns.detail", defaultMessage: "Details" }),
       meta: { icon: RiInformationLine },
       cell: ({ row: { original } }) => {
         const text = detailText(original);
@@ -217,7 +217,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     range === null
       ? formatMessage({
           id: "page.alarms.list.empty.notKept",
-          defaultMessage: "Alarms are kept for 30 days. Older days only keep the count.",
+          defaultMessage: "Each alarm is stored for 30 days. For older dates, only the daily count is stored.",
         })
       : filters.active && rows.length
         ? formatMessage(
@@ -228,7 +228,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
             { count: rows.length },
           )
         : span
-          ? formatMessage({ id: "page.alarms.list.empty.days", defaultMessage: "No alarms on the days picked." })
+          ? formatMessage({ id: "page.alarms.list.empty.days", defaultMessage: "No alarms on the selected days." })
           : formatMessage({ id: "page.alarms.list.empty.recent", defaultMessage: "No alarms in the last 30 days." });
 
   return (
@@ -237,12 +237,15 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
         title={formatMessage({ id: "page.alarms.list.calendar.title", defaultMessage: "Alarms per day" })}
         description={formatMessage({
           id: "page.alarms.list.calendar.description",
-          defaultMessage: "Pick a day, or two for a range. Days are in UTC.",
+          defaultMessage: "Dates are in UTC.",
         })}
       >
         {days.isPending ? <SkeletonBlock className="h-52" /> : null}
         <LoadError query={days}>
-          {formatMessage({ id: "page.alarms.list.calendar.error", defaultMessage: "The daily counts didn't load." })}
+          {formatMessage({
+            id: "page.alarms.list.calendar.error",
+            defaultMessage: "We couldn't load the daily counts.",
+          })}
         </LoadError>
         {days.data ? (
           <HeatCalendar
@@ -276,7 +279,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
         description={
           span
             ? formatMessage(
-                { id: "page.alarms.list.events.days", defaultMessage: "{days} in UTC, with times in your time zone" },
+                { id: "page.alarms.list.events.days", defaultMessage: "{days} (UTC). Times are in your time zone." },
                 { days: formatDays(span.start, span.stop, locale) },
               )
             : formatMessage({ id: "page.alarms.list.events.recent", defaultMessage: "Last 30 days" })
@@ -307,7 +310,10 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
         <DataTable
           id="alarm-events"
           query={range ? events : undefined}
-          loadError={formatMessage({ id: "page.alarms.list.events.error", defaultMessage: "The alarms didn't load." })}
+          loadError={formatMessage({
+            id: "page.alarms.list.events.error",
+            defaultMessage: "We couldn't load the alarms.",
+          })}
           data={events.data || range === null ? shown : undefined}
           columns={columns}
           getRowId={(row) => row.id}
@@ -320,7 +326,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
               {formatMessage(
                 {
                   id: "page.alarms.list.events.loaded",
-                  defaultMessage: "The {count, number} most recent are loaded, and there are older ones.",
+                  defaultMessage: "Showing the {count, number} most recent alarms.",
                 },
                 { count: rows.length },
               )}

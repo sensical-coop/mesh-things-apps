@@ -73,13 +73,13 @@ export function AlarmsPage(): ReactElement {
       </div>
       {meshesLoading ? <SkeletonRows rows={3} /> : null}
       <LoadError query={meshes}>
-        {formatMessage({ id: "page.alarms.list.meshesError", defaultMessage: "Meshes didn't load." })}
+        {formatMessage({ id: "page.alarms.list.meshesError", defaultMessage: "We couldn't load your meshes." })}
       </LoadError>
       {!meshesLoading && meshes.data && !current ? (
         <StatusCopy>
           {formatMessage({
             id: "page.alarms.list.noMeshes",
-            defaultMessage: "No meshes yet. Alarms are set on the devices of your own meshes.",
+            defaultMessage: "You have no meshes yet. Create a mesh to set up an alarm.",
           })}
         </StatusCopy>
       ) : null}

@@ -55,7 +55,7 @@ export function SeriesPlot({
       <StatusCopy>
         {formatMessage({
           id: "component.seriesPlot.few",
-          defaultMessage: "Need at least two numeric points to draw this channel.",
+          defaultMessage: "At least two numeric readings are needed to show this chart.",
         })}
       </StatusCopy>
     );

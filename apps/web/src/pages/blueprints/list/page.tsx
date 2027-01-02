@@ -105,10 +105,6 @@ export function BlueprintsPage(): ReactElement {
     <>
       <ListFrame
         title={formatMessage(CONSOLE_PAGES.blueprints.title)}
-        description={formatMessage({
-          id: "page.blueprints.list.panel.description",
-          defaultMessage: "Attach one from a device's page.",
-        })}
         action={
           <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={() => setCreating(true)}>
             {formatMessage({ id: "page.blueprints.list.newBlueprint", defaultMessage: "New blueprint" })}
@@ -120,7 +116,7 @@ export function BlueprintsPage(): ReactElement {
           query={blueprints}
           loadError={formatMessage({
             id: "page.blueprints.list.panel.error",
-            defaultMessage: "Blueprints didn't load.",
+            defaultMessage: "We couldn't load the blueprints.",
           })}
           data={blueprints.data}
           columns={columns}

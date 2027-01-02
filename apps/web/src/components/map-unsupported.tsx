@@ -7,7 +7,7 @@ export function MapUnsupported(): ReactElement {
   return (
     <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 p-4 text-center">
       <p className="text-body-medium text-text-primary">
-        {formatMessage({ id: "components.mapUnsupported.title", defaultMessage: "This map couldn't start." })}
+        {formatMessage({ id: "components.mapUnsupported.title", defaultMessage: "We couldn't show this map." })}
       </p>
       <p className="text-caption-1-regular text-text-tertiary">
         {formatMessage({

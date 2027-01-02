@@ -24,7 +24,7 @@ export function StartRefusedDialog({
     <Modal
       title={formatMessage({
         id: "feature.postprocessing.startRefused.title",
-        defaultMessage: "Couldn't start this processing",
+        defaultMessage: "This blueprint can't start yet",
       })}
       description={formatMessage(
         {

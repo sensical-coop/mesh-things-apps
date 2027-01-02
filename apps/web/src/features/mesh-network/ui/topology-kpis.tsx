@@ -59,10 +59,6 @@ export function TopologyKpis({
               )
             : blank
         }
-        hint={formatMessage({
-          id: "page.meshes.detail.topology.kpi.areaHint",
-          defaultMessage: "Spanned by the placed nodes",
-        })}
       />
     </div>
   );

@@ -65,7 +65,7 @@ export function RequestPlanDialog({ plan, current, sentFocusRef, onClose }: Requ
       )}
       description={formatMessage({
         id: "feature.plan.request.description",
-        defaultMessage: "A superuser reviews it and you get an email with the decision. Nothing changes until then.",
+        defaultMessage: "An administrator will review it. You will receive an email shortly.",
       })}
       finalFocus={create.isSuccess ? sentFocusRef : undefined}
       onClose={onClose}
@@ -90,7 +90,7 @@ export function RequestPlanDialog({ plan, current, sentFocusRef, onClose }: Requ
                 : formatMessage(
                     {
                       id: "feature.plan.panel.monthsHint",
-                      defaultMessage: "From {min} to {max}. They count from when you start the plan, not from now.",
+                      defaultMessage: "From {min} to {max}. The months count from the day you start the plan.",
                     },
                     { min: PLAN_MONTHS_MIN, max: PLAN_MONTHS_MAX },
                   )
@@ -111,19 +111,18 @@ export function RequestPlanDialog({ plan, current, sentFocusRef, onClose }: Requ
             id="plan-request-reason"
             label={formatMessage({
               id: "feature.plan.panel.reason",
-              defaultMessage: "What do you need the plan for?",
+              defaultMessage: "Reason for your request",
             })}
             hint={
               plan.code === CUSTOM
                 ? formatMessage({
                     id: "feature.plan.request.customHint",
                     defaultMessage:
-                      "Say how many meshes, devices, sources and sinks you need. Only superusers see it. Billing is arranged with the cooperative.",
+                      "The number of meshes, devices, sources and sinks you need. Only administrators can see this.",
                   })
                 : formatMessage({
                     id: "feature.plan.panel.reasonHint",
-                    defaultMessage:
-                      "Only superusers see it. Billing, if the plan has a price, is arranged with the cooperative.",
+                    defaultMessage: "Only administrators can see this.",
                   })
             }
             error={errors.reason}

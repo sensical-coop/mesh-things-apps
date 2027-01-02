@@ -55,10 +55,6 @@ export function PostprocessingsPanel({
     <>
       <PanelFrame
         title={formatMessage({ id: "feature.postprocessing.panel.title", defaultMessage: "Postprocessing" })}
-        description={formatMessage({
-          id: "feature.postprocessing.panel.description",
-          defaultMessage: "New channels computed from this device's readings.",
-        })}
         action={
           canEdit ? (
             <Button
@@ -78,7 +74,7 @@ export function PostprocessingsPanel({
           <StatusCopy>
             {formatMessage({
               id: "feature.postprocessing.panel.error",
-              defaultMessage: "Postprocessing didn't load. Try again in a moment.",
+              defaultMessage: "We couldn't load the attached blueprints. Try again in a moment.",
             })}
           </StatusCopy>
         ) : null}
@@ -86,7 +82,7 @@ export function PostprocessingsPanel({
           <StatusCopy>
             {formatMessage({
               id: "feature.postprocessing.panel.empty",
-              defaultMessage: "No blueprint attached. Attach one to compute channels such as a dew point.",
+              defaultMessage: "No blueprint attached. Attach one to calculate channels such as a dew point.",
             })}
           </StatusCopy>
         ) : null}

@@ -57,7 +57,8 @@ export function MeshOverviewKpis({
             ? formatMessage(
                 {
                   id: "page.meshes.detail.overview.activeHint",
-                  defaultMessage: "of {total, number} registered, {fresh, plural, =0 {none new} other {# new}}",
+                  defaultMessage:
+                    "{fresh, plural, =0 {of {total, number} registered, no new ones} other {of {total, number} registered, # new}}",
                 },
                 { total: list.length, fresh: newDevices(list, RANGE_MS["24h"], Date.parse(data.generated_at)) },
               )

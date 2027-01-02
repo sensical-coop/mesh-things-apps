@@ -195,7 +195,15 @@ export function DeviceDetailPage(): ReactElement {
       >
         <PageTab value="overview" className="mt-6 flex flex-col gap-6">
           <StatsSection
-            title={formatMessage({ id: "page.devices.detail.health.title", defaultMessage: "Device health" })}
+            title={formatMessage({
+              id: "page.devices.detail.health.title",
+              defaultMessage: "Device health",
+            })}
+            badge={
+              <span className="text-body-2-regular text-text-secondary">
+                {formatMessage({ id: "page.devices.detail.health.window", defaultMessage: "Last 24 hours" })}
+              </span>
+            }
           >
             <DeviceStatusKpis quality={quality.data} pending={quality.isPending} />
           </StatsSection>
@@ -222,13 +230,7 @@ export function DeviceDetailPage(): ReactElement {
         <PageTab value="network" className="mt-6 flex flex-col gap-6">
           {device.data ? (
             <>
-              <StatsRangeBar
-                title={tabLabels.network}
-                description={formatMessage({
-                  id: "page.devices.detail.network.scope",
-                  defaultMessage: "What it sent, who hears it and where it was.",
-                })}
-              />
+              <StatsRangeBar title={tabLabels.network} />
               <DeviceNetworkKpis device={device.data} />
               <DeviceLinksFrame
                 device={device.data}

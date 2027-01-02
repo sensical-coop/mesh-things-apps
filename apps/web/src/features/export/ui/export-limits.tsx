@@ -1,4 +1,4 @@
-import { EXPORT_FILE_HOURS, EXPORT_HISTORY_DAYS, EXPORT_MAX_DAYS } from "@mtt/domain/export/Export";
+import { EXPORT_FILE_HOURS, EXPORT_MAX_DAYS } from "@mtt/domain/export/Export";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 
@@ -19,10 +19,9 @@ export function ExportLimits(): ReactElement {
     formatMessage(
       {
         id: "feature.export.limits.kept",
-        defaultMessage:
-          "We'll email you when it's ready. The file lasts {hours} hours, and you can request it again for {days} days.",
+        defaultMessage: "We'll email you when it's ready. The file is kept for {hours} hours.",
       },
-      { hours: EXPORT_FILE_HOURS, days: EXPORT_HISTORY_DAYS },
+      { hours: EXPORT_FILE_HOURS },
     ),
   ];
   return (
