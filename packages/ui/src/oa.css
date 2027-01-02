@@ -301,8 +301,17 @@
   --table-row: 48px;
 }
 
-/* The keyboard moves by cell. The margins clear the sticky breadcrumbs and the bulk bar. */
-.oa-cards :is(th, td) {
+/* The header stays while the rows scroll, over the row links and the pinned column. Cards have no header row. */
+@container table (width >= 36rem) {
+  .oa-cards thead {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+  }
+}
+
+/* The keyboard moves by cell. The margins clear the header and the bulk bar. */
+.oa-cards td {
   scroll-margin-block: 64px 80px;
 }
 

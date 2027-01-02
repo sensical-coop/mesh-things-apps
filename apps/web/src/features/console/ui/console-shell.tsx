@@ -92,7 +92,7 @@ export function ConsoleShell(): ReactElement {
         <div
           id="console-scroll"
           data-page
-          className="flex min-h-0 min-w-0 flex-1 flex-col [--page-gutter:--spacing(4)] md:overflow-y-auto md:[--page-gutter:--spacing(6)]"
+          className="flex min-h-0 min-w-0 flex-1 scroll-pt-14 flex-col [--page-gutter:--spacing(4)] md:overflow-y-auto md:[--page-gutter:--spacing(6)]"
         >
           {/* `page` container: the rail takes 64 or 256 px, so pages lay out by this column's width, not the window's. */}
           <div className="@container/page mx-auto flex w-full max-w-360 flex-1 flex-col px-(--page-gutter)">

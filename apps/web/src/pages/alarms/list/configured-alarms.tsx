@@ -177,6 +177,7 @@ export function ConfiguredAlarms({ devices, rules }: ConfiguredAlarmsProps): Rea
       ) : null}
       <ListFrame
         heading="h2"
+        fill
         title={formatMessage({ id: "page.alarms.list.configured.title", defaultMessage: "Configured alarms" })}
         toolbar={<SmartFilterToolbar filters={filters} />}
       >

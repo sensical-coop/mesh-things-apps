@@ -168,6 +168,39 @@
   --oa-muted-foreground: oklch(54% 0.008 286.1deg); /* #6E6E73: 5.1:1 on white */
 }
 
+/*
+ * A page whose main table fills it (`ListFrame`'s `fill`): every box down to the table takes the height left, and
+ * the rows scroll inside, so the pagination and the footer stay in view. In a window too short for the minimum
+ * the page scrolls. Up to five rows keep their own height. Nothing of this below md, where the window scrolls, nor in
+ * a page so narrow that the rows are cards (`.oa-cards`).
+ */
+@media (width >= 48rem) {
+  @container page (width >= 37rem) {
+    [data-page] :has([data-fill]),
+    [data-fill] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    [data-page] :has([data-fill]) {
+      flex: 1 0 auto;
+    }
+
+    [data-page] main:has([data-fill]) {
+      padding-bottom: 1.5rem;
+    }
+
+    [data-fill]:has(tbody > tr:nth-child(6)) {
+      flex: 1 1 0;
+      min-height: 24rem;
+    }
+
+    [data-fill] > * {
+      min-height: 0;
+    }
+  }
+}
+
 /* The drawing on an empty home (pages/overview/no-meshes.tsx). Plays once, under 5 s; without motion it is just there. */
 .mesh-link {
   stroke-dasharray: 1;

@@ -140,7 +140,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     col.accessor((row) => row.alarm.time, {
       id: "time",
       header: formatMessage({ id: "page.alarms.list.columns.time", defaultMessage: "Time" }),
-      size: 200,
+      size: 170,
       meta: { icon: RiTimeLine },
       cell: ({ row: { original } }) => (
         <time
@@ -175,7 +175,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
     }),
     col.accessor("ruleName", {
       header: formatMessage({ id: "page.alarms.list.columns.name", defaultMessage: "Name" }),
-      size: 180,
+      size: 150,
       meta: { icon: RiText },
       cell: ({ getValue }) => getValue() || dash,
     }),
@@ -240,7 +240,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
           defaultMessage: "Dates are in UTC.",
         })}
       >
-        {days.isPending ? <SkeletonBlock className="h-52" /> : null}
+        {days.isPending ? <SkeletonBlock className="h-36" /> : null}
         <LoadError query={days}>
           {formatMessage({
             id: "page.alarms.list.calendar.error",
@@ -275,6 +275,7 @@ export function AlarmHistory({ meshId, devices, rules }: AlarmHistoryProps): Rea
       </StatsSection>
       <ListFrame
         heading="h2"
+        fill
         title={formatMessage({ id: "page.alarms.list.events.title", defaultMessage: "Alarm events" })}
         description={
           span
