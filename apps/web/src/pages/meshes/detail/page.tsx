@@ -1,6 +1,6 @@
 import { RiArrowUpDownLine, RiDashboardLine, RiRouterLine, RiShareLine } from "@remixicon/react";
 import { notFound, useNavigate, useParams } from "@tanstack/react-router";
-import { parseAsStringLiteral, useQueryState } from "nuqs";
+import { parseAsBoolean, parseAsStringLiteral, useQueryState } from "nuqs";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -17,6 +17,7 @@ import { MESH_DEVICES_ANCHOR, MESH_TABS, problemFilter } from "@/features/mesh/d
 import { canEditMesh, meshAttention, meshTitle } from "@/features/mesh/model";
 import type { MeshProblem } from "@/features/mesh/model";
 import { useMeshDevicesQuery, useMeshQuery } from "@/features/mesh/queries";
+import { ConnectGatewayDialog } from "@/features/mesh/ui/connect-gateway-dialog";
 import { DeleteMeshDialog } from "@/features/mesh/ui/delete-mesh-dialog";
 import { EditMeshDialog } from "@/features/mesh/ui/edit-mesh-dialog";
 import { isNotFoundError } from "@/lib/not-found";
@@ -65,6 +66,10 @@ export function MeshDetailPage(): ReactElement {
   const [editOpen, setEditOpen] = useState(false);
   // Someone else's public mesh is read-only: every write affordance hangs off this.
   const canEdit = mesh.data != null && canEditMesh(mesh.data, me);
+  // A new mesh opens with `?connect=true`. Gateways of a mesh on a source connect to that source's broker.
+  const [connecting, setConnecting] = useQueryState("connect", parseAsBoolean.withDefault(false));
+  const canConnect = canEdit && mesh.data?.source_id === null;
+  const connect = canConnect ? () => void setConnecting(true) : undefined;
   const attention = useMemo(() => devices.data && meshAttention(devices.data, now), [devices.data, now]);
   const view = useMeshDeviceView(devices.data, attention, now);
   const hasDevices = devices.isPending || !!devices.data?.length;
@@ -102,6 +107,7 @@ export function MeshDetailPage(): ReactElement {
         title={title}
         canEdit={canEdit}
         onRegister={() => setRegisterOpen(true)}
+        onConnect={connect}
         onEdit={() => setEditOpen(true)}
         onDelete={() => setDeleteOpen(true)}
       />
@@ -119,6 +125,7 @@ export function MeshDetailPage(): ReactElement {
             attention={attention}
             now={now}
             canEdit={canEdit}
+            onConnect={connect}
             onShow={showInTable}
           />
         </PageTab>
@@ -130,6 +137,7 @@ export function MeshDetailPage(): ReactElement {
             attention={attention}
             now={now}
             canEdit={canEdit}
+            onConnect={connect}
             ownerId={mesh.data?.owner_id}
           />
         </PageTab>
@@ -160,7 +168,25 @@ export function MeshDetailPage(): ReactElement {
       </PageTabs>
       <DialogPresence>
         {registerOpen && mesh.data && canEdit ? (
-          <RegisterDeviceDialog meshId={mesh.data.id} onClose={() => setRegisterOpen(false)} />
+          <RegisterDeviceDialog
+            meshId={mesh.data.id}
+            onClose={() => setRegisterOpen(false)}
+            onRegistered={() => {
+              setRegisterOpen(false);
+              connect?.();
+            }}
+          />
+        ) : null}
+      </DialogPresence>
+      <DialogPresence>
+        {connecting && mesh.data && canConnect ? (
+          <ConnectGatewayDialog
+            mesh={mesh.data}
+            listed={
+              Boolean(mesh.data.discover_gateways) || !devices.data || devices.data.some((device) => device.is_gateway)
+            }
+            onClose={() => void setConnecting(null)}
+          />
         ) : null}
       </DialogPresence>
       <DialogPresence>

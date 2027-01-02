@@ -1,6 +1,6 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
-import { RiAddLine, RiDeleteBinLine, RiSettings3Line } from "@remixicon/react";
+import { RiAddLine, RiDeleteBinLine, RiRouterLine, RiSettings3Line } from "@remixicon/react";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -31,6 +31,7 @@ export function MeshDetailHeader({
   title,
   canEdit,
   onRegister,
+  onConnect,
   onEdit,
   onDelete,
 }: {
@@ -39,6 +40,8 @@ export function MeshDetailHeader({
   title: string | undefined;
   canEdit: boolean;
   onRegister: () => void;
+  /** Absent when the mesh's gateways don't use our broker. */
+  onConnect: (() => void) | undefined;
   onEdit: () => void;
   onDelete: () => void;
 }): ReactElement {
@@ -74,6 +77,12 @@ export function MeshDetailHeader({
                     {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
                   </Button>
                   <RowMenu name={title ?? ""}>
+                    {onConnect ? (
+                      <DropdownMenuItem onClick={onConnect}>
+                        <RiRouterLine aria-hidden />
+                        {formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect gateway" })}
+                      </DropdownMenuItem>
+                    ) : null}
                     <DropdownMenuItem onClick={onEdit}>
                       <RiSettings3Line aria-hidden />
                       {formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}

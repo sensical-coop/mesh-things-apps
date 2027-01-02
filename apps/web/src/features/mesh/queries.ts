@@ -35,3 +35,13 @@ export function useDevicesOfMeshes(meshIds: ReadonlyArray<string>): Array<Device
   const results = useQueries({ queries: meshIds.map((meshId) => meshRepository.devices(meshId)) });
   return results.flatMap((result) => result.data ?? []);
 }
+
+/** The broker login of a mesh's gateways: a 404 until someone creates it. */
+export function useGatewayBrokerQuery(meshId: string) {
+  return useQuery(meshRepository.gatewayBroker(meshId));
+}
+
+/** The broker login every gateway shares, on an instance that gives none to each mesh. */
+export function useSharedGatewayBrokerQuery(enabled: boolean) {
+  return useQuery({ ...meshRepository.sharedGatewayBroker(), enabled });
+}

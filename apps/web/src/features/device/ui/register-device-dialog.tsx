@@ -14,12 +14,20 @@ import { NodeIdField } from "@/features/device/ui/node-id-field";
 import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onClose: () => void }): ReactElement {
+export function RegisterDeviceDialog({
+  meshId,
+  onClose,
+  onRegistered,
+}: {
+  meshId: string;
+  onClose: () => void;
+  onRegistered: () => void;
+}): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...deviceRepository.create(),
-    onSuccess: onClose,
+    onSuccess: onRegistered,
     onError: (error) => setErrors(readApiError(error).fields),
   });
 

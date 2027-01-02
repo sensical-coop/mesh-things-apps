@@ -31,6 +31,7 @@ export function MeshDevicesTab({
   attention,
   now,
   canEdit,
+  onConnect,
   ownerId,
 }: {
   devices: ReturnType<typeof useMeshDevicesQuery>;
@@ -39,6 +40,7 @@ export function MeshDevicesTab({
   attention: MeshAttention | undefined;
   now: number;
   canEdit: boolean;
+  onConnect: (() => void) | undefined;
   /** Who owns the mesh; unknown while it loads. */
   ownerId: string | undefined;
 }): ReactElement {
@@ -108,7 +110,7 @@ export function MeshDevicesTab({
           ) : null}
           {devices.data && devices.data.length === 0 ? (
             <div className="p-4">
-              <MeshNoDevices canEdit={canEdit} />
+              <MeshNoDevices canEdit={canEdit} onConnect={onConnect} />
             </div>
           ) : null}
         </ListFrame>
