@@ -644,7 +644,8 @@ function buildCellSeries(ctx: OptionBuildContext): CustomSeriesOption {
   const emptyFill = withAlpha(tokens.foreground, EMPTY_CELL_OPACITY);
   const hoverRing = withAlpha(tokens.foreground, HOVER_RING_OPACITY);
   const selectedRing = withAlpha(tokens.foreground, SELECTED_RING_OPACITY);
-  const hasSelection = selectedDate !== null;
+  // A date outside the range shown dims nothing.
+  const hasSelection = grid.cells.some((item) => item.date === selectedDate);
 
   const renderItem = (params: RenderItemParams, api: RenderItemApi): RenderItemReturn => {
     const item = grid.cells[params.dataIndex];
