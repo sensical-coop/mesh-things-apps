@@ -1747,7 +1747,7 @@
   "page.devices.detail.links.grade": "{grade, select, good {Buena} fair {Regular} other {Débil}}",
   "page.devices.detail.links.noData": "Sin datos",
   "page.devices.detail.links.open": "Abrir {name}",
-  "page.devices.detail.links.none": "No se ha recibido ningún enlace de radio de este dispositivo en este periodo.",
+  "page.devices.detail.links.none": "No se ha detectado ningún enlace de radio de este dispositivo en este periodo.",
   "page.devices.detail.links.snrValue": "{snr} dB",
   "page.devices.detail.links.source.direct": "Recepción directa",
   "page.devices.detail.links.source.neighborinfo": "Informe de vecinos",
