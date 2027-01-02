@@ -73,16 +73,19 @@ export function MeshDetailHeader({
               {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
               {canEdit ? (
                 <>
-                  <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={onRegister}>
-                    {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
-                  </Button>
+                  {onConnect ? (
+                    <Button type="button" size="xs" leadingIcon={RiRouterLine} onClick={onConnect}>
+                      {formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect a gateway" })}
+                    </Button>
+                  ) : null}
                   <RowMenu name={title ?? ""}>
-                    {onConnect ? (
-                      <DropdownMenuItem onClick={onConnect}>
-                        <RiRouterLine aria-hidden />
-                        {formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect gateway" })}
-                      </DropdownMenuItem>
-                    ) : null}
+                    <DropdownMenuItem onClick={onRegister}>
+                      <RiAddLine aria-hidden />
+                      {formatMessage({
+                        id: "page.meshes.detail.registerGateway",
+                        defaultMessage: "Add gateway manually",
+                      })}
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={onEdit}>
                       <RiSettings3Line aria-hidden />
                       {formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}

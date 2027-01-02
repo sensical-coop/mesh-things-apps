@@ -69,8 +69,8 @@ function DialogContent({
   return (
     <DialogPortal>
       <DialogOverlay ref={backdrop} />
-      {/* --rs-kb: the on-screen keyboard's height on iOS, which dvh and `bottom: 0` ignore. */}
-      <div className="rs-safe pointer-events-none fixed inset-x-0 top-0 bottom-(--rs-kb,0px) z-modal flex items-end justify-center [--rs-pad:--spacing(4)] sm:items-center">
+      {/* At the bottom only on a phone, within reach of the thumb. --rs-kb: the on-screen keyboard's height on iOS, which dvh and `bottom: 0` ignore. */}
+      <div className="rs-safe pointer-events-none fixed inset-x-0 top-0 bottom-(--rs-kb,0px) z-modal flex items-center justify-center [--rs-pad:--spacing(4)] max-sm:pointer-coarse:items-end">
         <DialogPrimitive.Popup
           ref={popup}
           render={(surface, { open }) => <DialogSurface {...surface} open={open} popup={popup} backdrop={backdrop} />}

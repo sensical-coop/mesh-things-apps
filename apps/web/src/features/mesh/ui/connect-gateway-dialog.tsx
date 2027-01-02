@@ -6,24 +6,24 @@ import { useIntl } from "react-intl";
 import { Modal } from "@/components/modal";
 import { NewTabLink } from "@/components/new-tab-link";
 import { GatewayLogin } from "@/features/mesh/ui/gateway-login";
-import { dialogActionsClass } from "@/lib/dialog-actions";
+import { dialogActionsClass, formActionsClass } from "@/lib/dialog-actions";
 import { inlineLinkClass } from "@/lib/link-class";
 import { strong } from "@/lib/rich-text";
 import { routes } from "@/router";
 
 export type ConnectGatewayDialogProps = {
   mesh: Mesh;
-  /** Whether the mesh has a gateway on its list, or adds it by itself when it connects. */
-  listed: boolean;
+  /** Opens the form that adds a gateway by its node ID. */
+  onAddManually: () => void;
   onClose: () => void;
 };
 
 /** What to set on a node for it to send the mesh's packets to our broker. The guide explains the reasons. */
-export function ConnectGatewayDialog({ mesh, listed, onClose }: ConnectGatewayDialogProps): ReactElement {
+export function ConnectGatewayDialog({ mesh, onAddManually, onClose }: ConnectGatewayDialogProps): ReactElement {
   const { formatMessage } = useIntl();
   return (
     <Modal
-      title={formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect gateway" })}
+      title={formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect a gateway" })}
       description={formatMessage({
         id: "feature.mesh.connectGateway.description",
         defaultMessage: "Enter these settings in the Meshtastic app, on the node that will be the gateway.",
@@ -67,15 +67,14 @@ export function ConnectGatewayDialog({ mesh, listed, onClose }: ConnectGatewayDi
         </Step>
       </ol>
       <p className="text-body-regular text-text-secondary">
-        {listed
+        {mesh.discover_gateways
           ? formatMessage({
               id: "feature.mesh.connectGateway.result",
-              defaultMessage: "Its data arrives one or two minutes after it connects.",
+              defaultMessage: "Data from the gateway will be discovered automatically.",
             })
           : formatMessage({
-              id: "feature.mesh.connectGateway.register",
-              defaultMessage:
-                "Then register the gateway with its node ID, as this mesh doesn't add them automatically.",
+              id: "feature.mesh.connectGateway.addManually",
+              defaultMessage: "This mesh doesn't add gateways automatically.",
             })}
       </p>
       <div className={cx(dialogActionsClass, "sm:items-center sm:justify-between")}>
@@ -85,9 +84,16 @@ export function ConnectGatewayDialog({ mesh, listed, onClose }: ConnectGatewayDi
         >
           {formatMessage({ id: "feature.mesh.connectGateway.guide", defaultMessage: "Step-by-step guide" })}
         </NewTabLink>
-        <Button type="button" variant="secondary" size="xs" onClick={onClose}>
-          {formatMessage({ id: "feature.mesh.connectGateway.done", defaultMessage: "Done" })}
-        </Button>
+        <div className={formActionsClass}>
+          <Button type="button" variant="secondary" size="xs" onClick={onClose}>
+            {formatMessage({ id: "feature.mesh.connectGateway.done", defaultMessage: "Done" })}
+          </Button>
+          {mesh.discover_gateways ? null : (
+            <Button type="button" size="xs" onClick={onAddManually}>
+              {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Add gateway manually" })}
+            </Button>
+          )}
+        </div>
       </div>
     </Modal>
   );

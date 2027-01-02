@@ -64,7 +64,7 @@ export function RegisterDeviceDialog({
     <Modal
       title={formatMessage({
         id: "page.meshes.detail.registerGatewayDialog.title",
-        defaultMessage: "Register gateway",
+        defaultMessage: "Add gateway manually",
       })}
       onClose={onClose}
     >
@@ -84,7 +84,7 @@ export function RegisterDeviceDialog({
             {withReason(
               formatMessage({
                 id: "page.meshes.detail.registerGatewayDialog.error",
-                defaultMessage: "Registration failed. Check node ID and try again.",
+                defaultMessage: "The gateway couldn't be added. Check the node ID and try again.",
               }),
               create.error,
             )}
@@ -98,11 +98,11 @@ export function RegisterDeviceDialog({
             {create.isPending
               ? formatMessage({
                   id: "page.meshes.detail.registerGatewayDialog.registering",
-                  defaultMessage: "Registering gateway",
+                  defaultMessage: "Adding gateway",
                 })
               : formatMessage({
-                  id: "page.meshes.detail.registerGatewayDialog.title",
-                  defaultMessage: "Register gateway",
+                  id: "page.meshes.detail.registerGatewayDialog.submit",
+                  defaultMessage: "Add gateway",
                 })}
           </Button>
         </div>

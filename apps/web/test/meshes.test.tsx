@@ -99,7 +99,7 @@ test("creating a mesh sends the typed fields and opens the new mesh, ready to co
       terms_locale: "en",
     },
   ]);
-  expect(await screen.findByRole("dialog", { name: "Connect gateway" })).toBeTruthy();
+  expect(await screen.findByRole("dialog", { name: "Connect a gateway" })).toBeTruthy();
 });
 
 test("a DRF 400 on create shows the field's message and keeps the dialog open", async () => {
@@ -436,7 +436,7 @@ test("a mesh with no devices says so on the overview", async () => {
   serveDetail(own);
   renderApp(`/console/meshes/${own.id}`);
 
-  expect(await screen.findByText("Register a node or gateway to start receiving data.")).toBeTruthy();
+  expect(await screen.findByText("Add a gateway to start receiving data.")).toBeTruthy();
 });
 
 test("deleting a mesh from its page sends DELETE and returns to the list", async () => {

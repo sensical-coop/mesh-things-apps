@@ -24,7 +24,6 @@ export function MeshOverviewTab({
   attention,
   now,
   canEdit,
-  onConnect,
   onShow,
 }: {
   meshId: string;
@@ -34,7 +33,6 @@ export function MeshOverviewTab({
   attention: MeshAttention | undefined;
   now: number;
   canEdit: boolean;
-  onConnect: (() => void) | undefined;
   onShow: (problem: MeshProblem) => void;
 }): ReactElement {
   const { formatMessage } = useIntl();
@@ -53,7 +51,7 @@ export function MeshOverviewTab({
       <LoadError query={devices}>
         {formatMessage({ id: "page.devices.list.inventory.error", defaultMessage: "We couldn't load your devices." })}
       </LoadError>
-      {devices.data?.length === 0 ? <MeshNoDevices canEdit={canEdit} onConnect={onConnect} /> : null}
+      {devices.data?.length === 0 ? <MeshNoDevices canEdit={canEdit} /> : null}
       {hasDevices && canEdit ? <MeshAttentionPanel attention={attention} onShow={onShow} /> : null}
       <StatsSection
         title={formatMessage({ id: "page.meshes.detail.overview.last24h", defaultMessage: "Last 24 hours" })}

@@ -125,7 +125,6 @@ export function MeshDetailPage(): ReactElement {
             attention={attention}
             now={now}
             canEdit={canEdit}
-            onConnect={connect}
             onShow={showInTable}
           />
         </PageTab>
@@ -137,7 +136,6 @@ export function MeshDetailPage(): ReactElement {
             attention={attention}
             now={now}
             canEdit={canEdit}
-            onConnect={connect}
             ownerId={mesh.data?.owner_id}
           />
         </PageTab>
@@ -171,10 +169,7 @@ export function MeshDetailPage(): ReactElement {
           <RegisterDeviceDialog
             meshId={mesh.data.id}
             onClose={() => setRegisterOpen(false)}
-            onRegistered={() => {
-              setRegisterOpen(false);
-              connect?.();
-            }}
+            onRegistered={() => setRegisterOpen(false)}
           />
         ) : null}
       </DialogPresence>
@@ -182,9 +177,10 @@ export function MeshDetailPage(): ReactElement {
         {connecting && mesh.data && canConnect ? (
           <ConnectGatewayDialog
             mesh={mesh.data}
-            listed={
-              Boolean(mesh.data.discover_gateways) || !devices.data || devices.data.some((device) => device.is_gateway)
-            }
+            onAddManually={() => {
+              void setConnecting(null);
+              setRegisterOpen(true);
+            }}
             onClose={() => void setConnecting(null)}
           />
         ) : null}

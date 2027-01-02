@@ -5,7 +5,7 @@ import { http, HttpResponse } from "msw";
 import { expect, test } from "vitest";
 import { device, mesh as meshFixture, meshStats, serveConsole } from "./fixtures-data.ts";
 import { ownerProfile } from "./fixtures.ts";
-import { chooseRowAction, renderApp } from "./render.tsx";
+import { renderApp } from "./render.tsx";
 import { API, problem, record, server } from "./server.ts";
 
 const ME = ownerProfile();
@@ -41,8 +41,8 @@ function serve({
 
 async function openDialog() {
   const user = userEvent.setup();
-  await user.click(await screen.findByRole("button", { name: "Connect gateway" }));
-  return { user, dialog: within(await screen.findByRole("dialog", { name: "Connect gateway" })) };
+  await user.click(await screen.findByRole("button", { name: "Connect a gateway" }));
+  return { user, dialog: within(await screen.findByRole("dialog", { name: "Connect a gateway" })) };
 }
 
 test("a mesh without credentials gets them, with the password hidden until asked for", async () => {
@@ -74,9 +74,7 @@ test("replacing the password asks first, and shows the new one", async () => {
     return HttpResponse.json(replaced, { status: 201 });
   });
   renderApp(`/console/meshes/${OWN.id}`);
-  const user = userEvent.setup();
-  await chooseRowAction(user, "Connect gateway");
-  const dialog = within(await screen.findByRole("dialog", { name: "Connect gateway" }));
+  const { user, dialog } = await openDialog();
 
   await user.click(await dialog.findByRole("button", { name: "Show Password" }));
   await user.click(dialog.getByRole("button", { name: "Replace password" }));
@@ -107,7 +105,24 @@ test("a mesh whose traffic comes from a source offers no connection to our broke
   serve({ own: meshFixture({ source_id: "00000000-0000-4000-8000-000000000009" }) });
   renderApp(`/console/meshes/${OWN.id}?connect=true`);
 
-  expect(await screen.findByText("Register a node or gateway to start receiving data.")).toBeTruthy();
-  expect(screen.queryByRole("button", { name: "Connect gateway" })).toBeNull();
+  expect(await screen.findByText("Add a gateway to start receiving data.")).toBeTruthy();
+  expect(screen.queryByRole("button", { name: "Connect a gateway" })).toBeNull();
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+test("the last step adds the gateway by hand only when the mesh doesn't discover them", async () => {
+  const last = "Data from the gateway will be discovered automatically.";
+  serve({ broker: BROKER, devices: [device({ is_gateway: true })] });
+  const { unmount } = renderApp(`/console/meshes/${OWN.id}`);
+  const discovering = await openDialog();
+  expect(discovering.dialog.getByText(last)).toBeTruthy();
+  expect(discovering.dialog.queryByRole("button", { name: "Add gateway manually" })).toBeNull();
+  unmount();
+
+  serve({ own: { ...OWN, discover_gateways: false }, broker: BROKER, devices: [device({ is_gateway: true })] });
+  renderApp(`/console/meshes/${OWN.id}`);
+  const { user, dialog } = await openDialog();
+  expect(dialog.queryByText(last)).toBeNull();
+  await user.click(dialog.getByRole("button", { name: "Add gateway manually" }));
+  expect(await screen.findByRole("dialog", { name: "Add gateway manually" })).toBeTruthy();
 });
