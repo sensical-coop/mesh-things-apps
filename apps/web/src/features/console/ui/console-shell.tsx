@@ -87,7 +87,7 @@ export function ConsoleShell(): ReactElement {
           </SheetContent>
         </Sheet>
       </NewsContext>
-      {/* The card scrolls on md+; one column sets the width of breadcrumb, page and footer alike. */}
+      {/* On md+ the page scrolls inside the card, between the breadcrumb and the footer, which stay. */}
       <div className="flex min-w-0 flex-1 flex-col bg-background-full md:my-2 md:ms-1 md:me-2 md:overflow-hidden md:rounded-xl md:border md:border-separator-border">
         <div
           id="console-scroll"
@@ -101,7 +101,7 @@ export function ConsoleShell(): ReactElement {
               id="main-content"
               tabIndex={-1}
               aria-busy={me.isPending}
-              className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24"
+              className="min-w-0 pt-2 pb-16 outline-hidden sm:pb-24 md:pb-8"
             >
               {me.isPending ? (
                 <div className="flex flex-col gap-6" aria-hidden>
@@ -118,9 +118,9 @@ export function ConsoleShell(): ReactElement {
                 </BreadcrumbLabelContext>
               )}
             </main>
-            {me.isPending ? null : <Footer />}
           </div>
         </div>
+        <Footer />
       </div>
     </div>
   );

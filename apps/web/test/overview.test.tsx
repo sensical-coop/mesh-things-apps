@@ -472,3 +472,24 @@ test("only the page itself is current in the navigation, never the home it sits 
   expect(within(trail).getByText("Devices")).toBeTruthy();
   expect(within(trail).queryByText("Home")).toBeNull();
 });
+
+test("the footer stays outside what scrolls and links to the service's pages", async () => {
+  serve([own()]);
+  renderApp("/console");
+
+  const footer = await screen.findByRole("contentinfo");
+  expect(document.querySelector("#console-scroll")?.contains(footer)).toBe(false);
+  const links = within(footer)
+    .getAllByRole("link")
+    .map((link) => [link.getAttribute("aria-label") ?? link.textContent, link.getAttribute("href")]);
+  expect(links).toEqual([
+    ["Mesh Things × Sensical", "https://sensical.es"],
+    ["Status", "https://status.sensical.es"],
+    ["Docs", "/docs"],
+    ["OpenAPI", `${API}/docs`],
+    ["GitHub", "https://github.com/sensical-coop/mesh-things"],
+    ["Contact", "/#contact"],
+    ["Terms", "/terms"],
+  ]);
+  await screen.findByRole("heading", { level: 1 });
+});

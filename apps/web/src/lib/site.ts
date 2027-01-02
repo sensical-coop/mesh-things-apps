@@ -1,6 +1,7 @@
 /** The hosted service, whose pages search engines should list. */
 export const APP_URL = "https://things.sensical.es";
 export const SITE = "https://sensical.es";
+export const STATUS_URL = "https://status.sensical.es";
 export const CONTACT_EMAIL = "info@sensical.es";
 export const COPYRIGHT = "© 2027 Sensical SCCL";
 export const API_REPOSITORY = "https://github.com/sensical-coop/mesh-things";
