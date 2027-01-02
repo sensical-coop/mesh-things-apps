@@ -20,7 +20,7 @@
   "devDependencies": {
     "@mtt/tsconfig": "workspace:^",
     "@types/node": "catalog:",
-    "orval": "8.54.0"
+    "orval": "8.57.0"
   },
   "peerDependencies": {
     "react": "^19.0.0"
