@@ -62,6 +62,17 @@ jobs:
       - name: Bundle budget
         run: bun run --filter web check-bundle
 
+      - name: Compose files are valid
+        env:
+          VITE_API_URL: https://api.example.com
+          SITE_ADDRESS: app.example.com
+          WEB_IMAGE: web
+          DOCS_IMAGE: docs
+        run: |
+          for overlay in edge behind-caddy; do
+            docker compose -f docker-compose.yml -f docker-compose.image.yml -f "docker-compose.$overlay.yml" config --quiet
+          done
+
       - name: Built servers boot and serve
         run: scripts/smoke-servers.sh
 

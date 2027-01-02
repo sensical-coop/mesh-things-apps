@@ -99,7 +99,7 @@ After a release is deployed to production, each image gets four tags: `1.4.2`, w
 
 A merge into `develop` runs the Deploy staging workflow. It builds the web and docs images, scans them with Trivy, starts each one to check that it serves, and publishes them to `ghcr.io/sensical-coop/mesh-things-apps-web` and `ghcr.io/sensical-coop/mesh-things-apps-docs`, tagged with the commit and `develop`. It then starts the workflow of [infra](https://github.com/sensical-coop/infra), a private repo, and waits for it. Ansible runs both images at `develop` there and checks that both apps answer. If it fails, so does this workflow; the reason is in the log of infra.
 
-Staging does not go back by itself. To run an earlier commit, set `VERSION` to it in infra. The Compose file and the variables of staging are there too, so a change made on the server is lost.
+Staging does not go back by itself. To run an earlier commit, set the `version` of `mesh-things-web` to it in infra. The server takes the Compose files and `docker/Caddyfile` from the commit of the images. Its variables are in infra, so a change made on the server is lost.
 
 ### Production
 
