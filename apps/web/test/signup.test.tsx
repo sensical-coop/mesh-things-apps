@@ -1,4 +1,4 @@
-import type { OwnerWithApiKey, Terms } from "@mtt/contracts";
+import type { Terms } from "@mtt/contracts";
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
@@ -58,11 +58,7 @@ test("the submit stays disabled until every term statement is accepted", async (
 test("posts the typed account with the accepted terms version and lands on verify-pending", async () => {
   const api = mockApi(() => {
     api.startSession(ownerProfile({ is_active: false, email_verified_at: null }));
-    const created: OwnerWithApiKey = {
-      ...ownerProfile({ is_active: false, email_verified_at: null }),
-      api_key: "mtt_secret",
-    };
-    return HttpResponse.json(created, { status: 201 });
+    return HttpResponse.json(ownerProfile({ is_active: false, email_verified_at: null }), { status: 201 });
   });
   const { router } = renderApp("/signup");
   const user = userEvent.setup();
