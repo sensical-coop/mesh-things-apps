@@ -54,32 +54,17 @@ A draft pull request, or an issue labeled `draft` (its title starts with `[Draft
 
 ### Deploy comment
 
-Production `.env` is not in the repository, so every pull request gets a comment with what the operator needs. Post it when you open the pull request, and update it if the pull request changes.
+The Compose file and the variables of staging and production are in [infra](https://github.com/sensical-coop/infra), a private repo, so every pull request gets a comment with what its deploy needs. Post it when you open the pull request, and update it if the pull request changes.
 
-````markdown
-### .env
+```markdown
+### Variables
 
-Variables to add, change or remove, or "Nothing to add, change or remove."
+Variables to add, change or remove in infra, or "Nothing to add, change or remove."
 
-### Commands
+### Check
 
-One sentence on which images change and why, then the exact commands:
-
+What to look at in the browser once it is deployed, if the change is visible there.
 ```
-cd ~/meshtastic-things-apps
-git pull
-docker compose build <services>
-docker compose up -d <services>
-```
-
-Check:
-
-```
-docker compose ps <services>   # healthy
-```
-
-Then a short check in the browser, if the change is visible there.
-````
 
 ## Versions
 
@@ -91,7 +76,7 @@ The web and the docs share one version, `version` in the root `package.json`, wh
 | Minor | There is something new, and what was there still works                                                             | 1.5.0      |
 | Patch | Only fixes                                                                                                         | 1.4.3      |
 
-After a release is deployed to production, each image gets four tags: `1.4.2`, which never changes, and `1.4`, `1` and `latest`, which move to the newest release. The commit gets the git tag `v1.4.2` and a GitHub release that lists its pull requests. `develop` is what staging runs.
+A release gives each image four tags: `1.4.2`, which never changes, and `1.4`, `1` and `latest`, which move to the newest release. The commit gets the git tag `v1.4.2` and a GitHub release that lists its pull requests. `develop` is what staging runs.
 
 ## Deploying
 
@@ -103,15 +88,21 @@ Staging does not go back by itself. To run an earlier commit, set `VERSION` to i
 
 ### Production
 
-A release is a merge of `develop` into `main`. It runs the Deploy production workflow, which builds both images, scans them, checks that they serve, and publishes them tagged `production-<commit>`. It then waits for an approval, in the workflow run on the Actions tab.
+A release is a merge of `develop` into `main`. It runs the Release workflow, which builds both images, scans them, checks that they serve, publishes them with their version (see [Versions](#versions)) and creates the release on GitHub. It deploys nothing.
 
-Before you approve it, deploy the API's release if the apps need it, and go through the deploy comments of every pull request in the release. Once it is approved, `scripts/deploy-apps.sh` deploys both images on the server. The script moves the checkout to that commit, runs both images, checks that both apps answer, and goes back to the previous images if they do not.
+If the workflow fails, use **Re-run failed jobs**, which keeps the images it already built. The release is done when it exists on GitHub.
 
-Once both apps answer, the workflow gives the images their version and creates the release on GitHub (see [Versions](#versions)).
+To deploy it:
 
-The server runs its own copy of the script, so a change to it does not deploy itself. The top of the script says how to install it. To deploy an earlier commit, run `~/bin/deploy-apps production <full commit SHA>` on the server. Before running Compose by hand, take the deploy lock (`flock ~/.deploy-production-web.lock …`), so that a deploy does not move the checkout halfway.
+1. Deploy the API's release first, if the apps need it.
+2. Open a pull request in infra with the `VERSION` and the two digests from the release's notes, plus the variables from the deploy comments of its pull requests.
+3. Merge it. Ansible runs both images in production and checks that both apps answer.
 
-To build on the server instead, take `docker-compose.image.yml` out of `COMPOSE_FILE` in `.env` and run `docker compose up -d --build` with the services in the table below. Put it back before the next deploy, which refuses to run without it.
+To go back, revert that pull request.
+
+### With Docker Compose
+
+Whoever runs the apps from a checkout of this repo applies a change with `docker compose up -d --build` and the services in this table.
 
 The Caddyfile is mounted into the container, so a plain `up -d` does not pick up an edit to it. Recreating the container does.
 

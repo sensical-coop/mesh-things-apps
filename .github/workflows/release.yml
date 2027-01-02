@@ -1,0 +1,81 @@
+name: Release
+
+# Every merge into main, a release, builds the web and docs images, scans them and publishes them
+# with their version and `latest`, and creates the release on GitHub. It deploys nothing: production
+# changes with a pull request in sensical-coop/infra.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  images:
+    name: Build and publish
+    # A release is a commit of main, so a run started by hand on another branch stops here.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the version in package.json
+        run: scripts/release-version.sh
+
+      - uses: ./.github/actions/publish-images
+        with:
+          branch: main
+          moving-tag: main
+          token: ${{ github.token }}
+
+  release:
+    name: Version and release
+    needs: images
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # creates the git tag and the release
+      packages: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tag the images and create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(scripts/release-version.sh)
+          # A repeated run builds new images, but a released version keeps the ones it had.
+          if gh release view "v$version" > /dev/null 2>&1; then
+            echo "v$version is already released"
+            exit 0
+          fi
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          # A tag can be pushed again and a digest cannot, so production asks for both.
+          notes="To deploy it, set in infra:"$'\n\n```yaml\n'"VERSION: \"$version\""
+          for app in web docs; do
+            name="ghcr.io/sensical-coop/mesh-things-apps-$app"
+            docker pull --quiet "$name:$GITHUB_SHA"
+            for tag in "$version" "${version%.*}" "${version%%.*}" latest; do
+              docker tag "$name:$GITHUB_SHA" "$name:$tag"
+              docker push --quiet "$name:$tag"
+            done
+            digest=$(docker buildx imagetools inspect "$name:$version" --format '{{.Manifest.Digest}}')
+            notes+=$'\n'"${app^^}_DIGEST: \"@$digest\""
+          done
+          notes+=$'\n```'
+          docker logout ghcr.io
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes "$notes" --generate-notes
