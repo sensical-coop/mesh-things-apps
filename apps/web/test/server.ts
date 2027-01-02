@@ -3,6 +3,7 @@ import { FetchInterceptor } from "@mswjs/interceptors/fetch/web";
 import type { OwnerRead } from "@mtt/contracts";
 import { http, HttpResponse } from "msw";
 import { defineNetwork, InterceptorSource } from "msw/experimental";
+import { ownerPlan } from "./plan-fixture.ts";
 
 /** `VITE_API_URL` in .env.test: every handler path goes under it. */
 export const API = "http://api.test";
@@ -35,7 +36,7 @@ export const server = defineNetwork({
     http.get(`${API}/meshes/terms`, ({ request }) => termsDocument("mesh-2026-09", request)),
     http.get(`${API}/meshes`, () => HttpResponse.json([])),
     http.get(`${API}/plan-requests`, () => HttpResponse.json([])),
-    http.get(`${API}/owners/me/plan`, () => HttpResponse.json({ limits_enabled: false })),
+    http.get(`${API}/owners/me/plan`, () => HttpResponse.json(ownerPlan({ limits_enabled: false }))),
     http.get(`${API}/owners/me/devices`, () => HttpResponse.json({ devices: [] })),
     http.get(`${API}/readings/exports`, () => HttpResponse.json([])),
     http.get(`${API}/sources`, () => HttpResponse.json([])),

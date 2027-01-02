@@ -322,22 +322,21 @@ test("a failed deletion keeps the account and the owner in the console", async (
 });
 
 test.each([
-  { role: "Member", owner: ownerProfile(), sources: false, asks: true },
-  { role: "Operator", owner: operatorProfile(), sources: true, asks: false },
-  { role: "Staff", owner: staffProfile(), sources: false, asks: false },
-  { role: "Administrator", owner: superuserProfile(), sources: true, asks: false },
-])("a $role sees that role and what it opens", async ({ role, owner, sources, asks }) => {
+  { role: "Member", owner: ownerProfile(), asks: true },
+  { role: "Operator", owner: operatorProfile(), asks: false },
+  { role: "Staff", owner: staffProfile(), asks: false },
+  { role: "Administrator", owner: superuserProfile(), asks: false },
+])("a $role sees that role, and only a member is offered another", async ({ role, owner, asks }) => {
   serveSession(owner);
   server.use(http.get(`${API}/owners/me/operator-request`, () => problem(404, "Not found.")));
-  renderApp("/console/profile?tab=access");
+  renderApp("/console/profile");
 
   const heading = await screen.findByRole("heading", { level: 1, name: owner.name });
   expect(within(heading.parentElement!).getByText(role)).toBeTruthy();
   if (asks) {
     expect(await screen.findByRole("button", { name: "Request operator role" })).toBeTruthy();
   }
-  expect(screen.queryByRole("link", { name: "Open sources" }) !== null).toBe(sources);
-  expect(screen.queryByRole("heading", { level: 2, name: "Operator role" }) !== null).toBe(asks);
+  expect(screen.queryByRole("heading", { level: 3, name: "Operator role" }) !== null).toBe(asks);
 });
 
 test.each([

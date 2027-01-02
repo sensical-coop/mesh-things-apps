@@ -15,6 +15,7 @@ import {
   requestablePlans,
   suggestedPlan,
 } from "../model";
+import { PlanPrice } from "./plan-price";
 import { PlanRequestStatusLabel } from "./plan-request-status-label";
 
 /** What each plan is for, in the reader's language. A plan the catalog adds later shows its own description. */
@@ -46,8 +47,8 @@ const INCLUDES: Record<(typeof INCLUDED_KINDS)[number], MessageDescriptor> = def
 });
 
 /**
- * Every plan side by side: what it is for, the devices it allows, a request for it and the rest it
- * includes, marking what falls short of what the account uses. Side by side the rows line up across
+ * Every plan side by side: what it is for, its price, the devices it allows, a request for it and the
+ * rest it includes, marking what falls short of what the account uses. Side by side the rows line up across
  * plans; in a narrow panel the plans stack.
  */
 export function PlanCards({
@@ -69,7 +70,7 @@ export function PlanCards({
 
   return (
     <div className="@container">
-      <ul className="grid divide-y divide-separator-border @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-rows-[repeat(4,auto)] @2xl:divide-x @2xl:divide-y-0">
+      <ul className="grid divide-y divide-separator-border @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:grid-rows-[repeat(5,auto)] @2xl:divide-x @2xl:divide-y-0">
         {plans.map((plan) => {
           const isCurrent = plan.code === current.plan.code;
           const purpose = PURPOSES[plan.code];
@@ -80,7 +81,7 @@ export function PlanCards({
             <li
               key={plan.code}
               className={cx(
-                "flex min-w-0 flex-col gap-4 px-4 py-5 @2xl:row-span-4 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-5",
+                "flex min-w-0 flex-col gap-4 px-4 py-5 @2xl:row-span-5 @2xl:grid @2xl:grid-rows-subgrid @2xl:gap-5",
                 isCurrent && "bg-background-primary-default",
               )}
             >
@@ -95,10 +96,11 @@ export function PlanCards({
                   </p>
                 ) : null}
               </div>
+              <PlanPrice plan={plan} />
               <p className="flex flex-wrap items-baseline gap-x-2 @2xl:flex-col">
                 <span
                   className={cx(
-                    "text-title-1-medium tabular-nums",
+                    "text-title-3-semibold tabular-nums",
                     shortOf.has("active_devices") ? "text-status-orange-text" : "text-text-primary",
                   )}
                 >

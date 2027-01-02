@@ -13,7 +13,7 @@ import { DeleteAccountDialog } from "@/features/auth/ui/delete-account-dialog";
 import { NotificationsPanel } from "@/features/auth/ui/notifications-panel";
 import { ProfileForm } from "@/features/auth/ui/profile-form";
 import { useMe } from "@/features/auth/use-me";
-import { OperatorRolePanel } from "@/features/operator-request/ui/operator-role-panel";
+import { OperatorBox } from "@/features/operator-request/ui/operator-box";
 import { useMyPlanQuery } from "@/features/plan/queries";
 import { PlanPanel } from "@/features/plan/ui/plan-panel";
 import { AccountTermsPanel } from "@/features/terms/ui/account-terms-panel";
@@ -59,6 +59,8 @@ export function ProfilePage(): ReactElement | null {
                   </FramePanel>
                   <AccountTermsPanel />
                 </Frame>
+                {/* The Plan section has it, where there is one. */}
+                {hasPlan || plan.isLoading ? null : <OperatorBox />}
                 <Frame variant="danger" className="shadow-card">
                   <FrameHeader>
                     <FrameTitle className="text-text-error-primary">
@@ -87,12 +89,7 @@ export function ProfilePage(): ReactElement | null {
               </>
             ) : null}
             {section === "plan" ? <PlanPanel /> : null}
-            {section === "access" ? (
-              <>
-                <AccessPanel me={me} />
-                <OperatorRolePanel />
-              </>
-            ) : null}
+            {section === "access" ? <AccessPanel me={me} /> : null}
             {section === "notifications" ? <NotificationsPanel me={me} /> : null}
             {section === "api-keys" ? <ApiKeysPanel /> : null}
           </div>

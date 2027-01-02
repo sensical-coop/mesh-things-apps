@@ -11,6 +11,7 @@ import { LoadError } from "@/components/load-error";
 import { SkeletonBlock } from "@/components/skeleton-block";
 import { SkeletonRows } from "@/components/skeleton-rows";
 import { StatusCopy } from "@/components/status-copy";
+import { OperatorBox } from "@/features/operator-request/ui/operator-box";
 import { PLAN_LIMITS, PlanRequestStage, isOverLimit, planRequestStage } from "@/features/plan/model";
 import { useMyPlanQuery, useMyPlanRequestQuery } from "@/features/plan/queries";
 import { planRepository } from "@/features/plan/repository";
@@ -150,7 +151,8 @@ export function PlanPanel(): ReactElement | null {
           <FrameDescription>
             {formatMessage({
               id: "feature.plan.panel.billing",
-              defaultMessage: "An administrator will review each request and arrange plan payments.",
+              defaultMessage:
+                "An administrator will review each request and arrange plan payments. Prices do not include VAT.",
             })}
           </FrameDescription>
         </FrameHeader>
@@ -164,6 +166,7 @@ export function PlanPanel(): ReactElement | null {
           ) : null}
         </FramePanel>
       </Frame>
+      <OperatorBox plans={plans.data} />
       <DialogPresence>
         {requested ? (
           <RequestPlanDialog

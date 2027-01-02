@@ -5,15 +5,12 @@ import { useState } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
 import { DialogPresence } from "@/components/dialog-presence";
-import { RouterButtonLink } from "@/components/router-button-link";
 import { SettingRow } from "@/components/setting-row";
-import { isOperator } from "@/features/auth/principal";
 import { ChangePasswordDialog } from "@/features/auth/ui/change-password-dialog";
 import { useFormatters } from "@/hooks/use-formatters";
 import { settingRowsClass } from "@/lib/setting-rows";
-import { routes } from "@/router";
 
-/** How the owner gets in (the password) and what the operator role opens. Members ask for the role further down. */
+/** How the owner gets in: the password and when they last signed in. */
 export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
   const { formatMessage } = useIntl();
   const { formatWhen } = useFormatters();
@@ -43,15 +40,6 @@ export function AccessPanel({ me }: { me: OwnerRead }): ReactElement {
               {formatMessage({ id: "page.profile.changePassword", defaultMessage: "Change password" })}
             </Button>
           </SettingRow>
-          {isOperator(me) ? (
-            <SettingRow
-              title={formatMessage({ id: "feature.operatorRequest.panel.title", defaultMessage: "Operator role" })}
-            >
-              <RouterButtonLink to={routes.sources} size="xs" variant="secondary">
-                {formatMessage({ id: "feature.operatorRequest.panel.openSources", defaultMessage: "Open sources" })}
-              </RouterButtonLink>
-            </SettingRow>
-          ) : null}
         </div>
       </FramePanel>
       <DialogPresence>{changing ? <ChangePasswordDialog onClose={() => setChanging(false)} /> : null}</DialogPresence>

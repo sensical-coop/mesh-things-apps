@@ -29,6 +29,11 @@ export function fallsShort(plan: PlanLimits, usage: OwnerPlan["usage"], kind: Pl
   return limit != null && usage[kind] > limit;
 }
 
+/** The whole months a year paid at once saves over paying each month. */
+export function monthsFree({ monthly_price: monthly, yearly_price: yearly }: Plan): number {
+  return Number(monthly) > 0 && yearly != null ? Math.max(0, Math.floor(12 - Number(yearly) / Number(monthly))) : 0;
+}
+
 /** When something was last refused for a limit that is still full; `undefined` when nothing was. */
 export function lastRefusedAt(
   { limits, usage, limit_hits }: Pick<OwnerPlan, "limits" | "usage" | "limit_hits">,
