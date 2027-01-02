@@ -80,7 +80,7 @@ export function ConnectGatewayDialog({ mesh, listed, onClose }: ConnectGatewayDi
       </p>
       <div className={cx(dialogActionsClass, "sm:items-center sm:justify-between")}>
         <NewTabLink
-          href={`${routes.docs}/guides/connect-a-gateway`}
+          href={`${routes.docs}/guides/field-deployment/connect-a-gateway`}
           className={cx(inlineLinkClass, "self-center text-body-medium text-text-secondary")}
         >
           {formatMessage({ id: "feature.mesh.connectGateway.guide", defaultMessage: "Step-by-step guide" })}
