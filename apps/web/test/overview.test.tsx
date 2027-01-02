@@ -489,6 +489,7 @@ test("the footer stays outside what scrolls and links to the service's pages", a
     ["OpenAPI", `${API}/docs`],
     ["GitHub", "https://github.com/sensical-coop/mesh-things"],
     ["Contact", "/#contact"],
+    ["Terms", "/terms"],
   ]);
   await screen.findByRole("heading", { level: 1 });
 });

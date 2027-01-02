@@ -701,6 +701,8 @@
   "console.nav.skipToContent": "Saltar al contenido",
   "console.nav.terms": "Términos y condiciones",
   "console.footer.contact": "Contacto",
+  "console.footer.service": "Servicio",
+  "console.footer.developers": "Desarrolladores",
   "console.footer.status": "Estado",
   "console.footer.openapi": "OpenAPI",
   "page.home.contact.action": "Contáctanos",

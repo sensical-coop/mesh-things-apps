@@ -15,6 +15,9 @@
 @source "../../../packages/ui/src";
 @source "../../../packages/features/src";
 
+/* A desktop-width window too low for a tall footer: a phone on its side, a split screen. */
+@custom-variant short (@media (width >= 48rem) and (height < 40rem));
+
 /* Not inline: utilities read the variables, so the console scope below can swap the family. */
 @theme {
   --font-heading: "Inter Tight Variable", "Inter Tight", system-ui, sans-serif;
