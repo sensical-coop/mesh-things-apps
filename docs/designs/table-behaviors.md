@@ -36,7 +36,6 @@ Terms used below:
 
 ## Non-Goals
 
-- Sticky header. The table's wrapper scrolls horizontally while the page scrolls vertically, so a header cannot stick without a new scroll model.
 - Virtualization, inline cell editing, expandable rows, column reordering or hiding, multi-column sort.
 - Bulk delete, and archive from the selection bar. Deletions cannot be undone. The mesh-wide archive switch (`mesh-archive-dialog.tsx`) stays as it is.
 - Copying a cell with a shortcut, and fitting a column to its content.
@@ -168,7 +167,7 @@ New hook `packages/ui/src/hooks/use-column-sizes.ts`. It holds TanStack's `colum
 - State is keyed by `getRowId`, so it survives polls, sorting and paging. A selected row that a filter hides stays selected but is neither counted nor passed to `actions` until it is visible again: `actions` receives the intersection of the selection and the current `data`.
 - The header checkbox selects the selectable rows of the current page, 25 at most, and shows the mixed state when only some are selected. A larger set is built page by page, so nobody acts on rows they never saw.
 - Shift-click selects the range from the last toggled row on the current page.
-- The bar is sticky at the bottom of the table, a sibling of the horizontal scroller, and is rendered only while something is selected. It holds the count, the actions and a clear button. The count is announced. When the bar disappears and focus was in it, or a dialog it opened closes with nowhere to return focus, focus moves to the table's current cell.
+- The bar sits under the rows, a sibling of the scroller, and is rendered only while something is selected. It is sticky at the bottom where the page scrolls instead of the table. It holds the count, the actions and a clear button. The count is announced. When the bar disappears and focus was in it, or a dialog it opened closes with nowhere to return focus, focus moves to the table's current cell.
 - A sticky bar needs its ancestors not to be scroll containers, so `FramePanel` (`packages/ui/src/vendor/reui/frame.tsx`) changes from `overflow-hidden` to `overflow-clip`.
 - The house `Checkbox` (`packages/ui/src/vendor/shadcn/checkbox.tsx`) gains an indeterminate mark.
 
@@ -196,7 +195,7 @@ New hook `packages/ui/src/hooks/use-table-grid.ts`, instead of the runtime's `gr
 
 - The table has `role="grid"`. One cell is the tab stop; every other cell and every control inside cells is out of the Tab order.
 - A cell with exactly one control, not counting `aria-hidden` ones, passes focus to that control, so sort buttons, checkboxes and links keep their native keys. In a cell with several, Enter goes to the first, Tab moves among them, and Escape returns to the cell.
-- Arrows move one cell, Home and End go to the row's ends, with Ctrl or Cmd to the table's corners, and Page Up and Page Down move 10 rows. Focus uses the browser's own scrolling, with a scroll margin that clears the sticky breadcrumbs above and the bulk bar below.
+- Arrows move one cell, Home and End go to the row's ends, with Ctrl or Cmd to the table's corners, and Page Up and Page Down move 10 rows. Focus uses the browser's own scrolling, with a scroll margin on the body cells that clears the sticky header above and the bulk bar below.
 - Focus is shown by an inset outline on the cell, or by the control's own ring.
 - It attaches native listeners to the table. A dialog opened from a cell is a portal, and React would bubble its keys to the table. A key that moves the cell stops there: a menu button would open on the same arrow.
 - The hook remembers the element, not its position. React keeps a row's element when rows reorder, so the tab stop travels with its row. After each commit the hook restores the invariant: if the remembered cell is gone, the tab stop becomes the first body cell, and if that cell held focus, focus goes to the same column of the nearest remaining row.
@@ -207,21 +206,22 @@ New hook `packages/ui/src/hooks/use-table-grid.ts`, instead of the runtime's `gr
 
 It applies to every `DataTable`. Two aspects differ between them: selection, and `remote`, which only the device list uses.
 
-| Aspect            | Behavior                                                           |
-| ----------------- | ------------------------------------------------------------------ |
-| Rows              | All loaded, 25 rendered per page; with `remote`, one page loaded   |
-| Row height        | 32, 40 or 48 px, more when the content needs it                    |
-| Scroll            | Page vertically, wrapper horizontally with an edge fade            |
-| Row actions       | `meta.pinned`: the last column stays in view while the rest scroll |
-| Sorting           | Ascending, descending, original; blanks last                       |
-| Widths            | Declared; the last column takes the slack                          |
-| Resizing          | 64 to 640 px; pointer, double click, Shift+arrows                  |
-| Selection         | `devices`, `mesh-devices` and `sources`                            |
-| Keyboard          | Arrows, Home, End, Page keys, Enter, Escape                        |
-| Long text         | Ellipsis plus a tooltip when cut                                   |
-| Refresh           | Keeps sort, page, selection, widths and focus                      |
-| Loading and empty | Unchanged                                                          |
-| Card layout       | Sorting only; native Tab order                                     |
+| Aspect            | Behavior                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------- |
+| Rows              | All loaded, 25 rendered per page; with `remote`, one page loaded                                        |
+| Row height        | 32, 40 or 48 px, more when the content needs it                                                         |
+| Scroll            | Rows inside the table's wrapper, both ways, under a sticky header; cards scroll with the page           |
+| Height            | `ListFrame` with `fill` (every list page): down to the page footer, at least 24rem. Others: up to 32rem |
+| Row actions       | `meta.pinned`: the last column stays in view while the rest scroll                                      |
+| Sorting           | Ascending, descending, original; blanks last                                                            |
+| Widths            | Declared; the last column takes the slack                                                               |
+| Resizing          | 64 to 640 px; pointer, double click, Shift+arrows                                                       |
+| Selection         | `devices`, `mesh-devices` and `sources`                                                                 |
+| Keyboard          | Arrows, Home, End, Page keys, Enter, Escape                                                             |
+| Long text         | Ellipsis plus a tooltip when cut                                                                        |
+| Refresh           | Keeps sort, page, selection, widths and focus                                                           |
+| Loading and empty | Unchanged                                                                                               |
+| Card layout       | Sorting only; native Tab order                                                                          |
 
 ## Alternatives Considered
 

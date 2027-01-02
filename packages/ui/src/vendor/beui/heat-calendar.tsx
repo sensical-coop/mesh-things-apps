@@ -12,9 +12,8 @@ import { cn } from "@mtt/ui/utils";
 
 /** How much of the hue each level takes. The first is a day with nothing. */
 const STEPS = [0, 24, 46, 70, 94] as const;
-/** The least a cell takes. With the gap, 24 px between centres: what a finger needs. */
-const CELL = 20;
-const GAP = 4;
+/** A cell and the gap to the next. With a finger, 24 px between centres: what it needs. */
+const SIZES = { fine: { cell: 10, gap: 3 }, coarse: { cell: 20, gap: 4 } } as const;
 const DAYS = [0, 1, 2, 3, 4, 5, 6] as const;
 const MAX_WEEKS = 53;
 /** How far a cell rises when it is the one under the pointer, its neighbour, or two away. */
@@ -83,6 +82,7 @@ export function HeatCalendar({
   const id = useId();
   const gridRef = useRef<HTMLDivElement>(null);
   const [weeks, setWeeks] = useState(MAX_WEEKS);
+  const [{ cell, gap }, setSize] = useState<{ cell: number; gap: number }>(SIZES.fine);
   const [hovered, setHovered] = useState<number | null>(null);
   const [focused, setFocused] = useState<number | null>(null);
   const [tabStop, setTabStop] = useState<number | null>(null);
@@ -94,7 +94,10 @@ export function HeatCalendar({
     if (!grid) return;
     const measure = () => {
       const width = grid.clientWidth;
-      if (width) setWeeks(Math.max(1, Math.min(MAX_WEEKS, Math.floor((width + GAP) / (CELL + GAP)))));
+      if (!width) return;
+      const size = window.matchMedia("(pointer: coarse)").matches ? SIZES.coarse : SIZES.fine;
+      setSize(size);
+      setWeeks(Math.max(1, Math.min(MAX_WEEKS, Math.floor((width + size.gap) / (size.cell + size.gap)))));
     };
     measure();
     const observer = new ResizeObserver(measure);
@@ -195,9 +198,9 @@ export function HeatCalendar({
         aria-multiselectable
         className="relative grid w-full outline-none"
         style={{
-          gridTemplateColumns: `repeat(${weeks}, minmax(0, 1fr))`,
-          gridTemplateRows: `${CELL}px repeat(7, auto)`,
-          gap: GAP,
+          gridTemplateColumns: `repeat(${weeks}, ${cell}px)`,
+          gridTemplateRows: `16px repeat(7, ${cell}px)`,
+          gap,
         }}
         onPointerLeave={() => setHovered(null)}
         onKeyDown={onKeyDown}
@@ -253,8 +256,8 @@ export function HeatCalendar({
                     aria-selected={picked !== null && day >= picked.lo && day <= picked.hi}
                     aria-disabled={!known}
                     aria-label={`${formats.day.format(day * DAY_MS)}: ${known ? labels.count(count) : labels.noRecord}`}
-                    className="absolute -inset-0.5 block rounded-md transition-opacity duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                    style={{ opacity: lit ? 1 : 0.25 }}
+                    className="absolute block rounded-sm transition-opacity duration-200 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    style={{ inset: -gap / 2, opacity: lit ? 1 : 0.25 }}
                     onPointerEnter={(event) => {
                       if (event.pointerType === "mouse") {
                         setHovered(day);
@@ -273,10 +276,11 @@ export function HeatCalendar({
                   >
                     <span
                       className={cn(
-                        "pointer-events-none absolute inset-0.5 block rounded-sm transition-[scale,box-shadow] duration-200 ease-out motion-reduce:scale-100!",
+                        "pointer-events-none absolute block rounded-swatch transition-[scale,box-shadow] duration-200 ease-out motion-reduce:scale-100!",
                         !known && "border border-dashed border-separator-border",
                       )}
                       style={{
+                        inset: gap / 2,
                         background: known ? fillOf(step) : undefined,
                         scale: LIFT[away] ?? 1,
                         boxShadow: isEnd
@@ -319,7 +323,10 @@ export function HeatCalendar({
           </TooltipPrimitive.Portal>
         </TooltipPrimitive.Root>
       )}
-      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption-1-regular text-text-secondary">
+      <div
+        className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-caption-1-regular text-text-secondary"
+        style={{ maxWidth: weeks * (cell + gap) - gap }}
+      >
         <span className="tabular-nums">{formats.range.formatRange(start * DAY_MS, end * DAY_MS)}</span>
         <span className="flex items-center" onPointerLeave={() => setLevel(null)}>
           <span className="me-1">{labels.less}</span>

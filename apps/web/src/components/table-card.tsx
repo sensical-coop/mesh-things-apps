@@ -6,7 +6,7 @@ export function TableCard({ children, className }: { children: ReactNode; classN
   return (
     <div
       className={cx(
-        "@container/table overflow-x-auto rounded-xl border border-separator-border bg-background-primary-default",
+        "@container/table overflow-auto rounded-xl border border-separator-border bg-background-primary-default md:@min-[39rem]/page:max-h-128",
         className,
       )}
     >

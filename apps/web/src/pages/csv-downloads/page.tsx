@@ -68,7 +68,7 @@ export function CsvDownloadsPage(): ReactElement {
         </h1>
       </div>
       <div className="flex flex-col gap-6">
-        <div ref={formRef} className="scroll-mt-20">
+        <div ref={formRef} className="scroll-mt-6">
           <PanelFrame
             title={<h2>{formatMessage({ id: "page.csvDownloads.new.title", defaultMessage: "New download" })}</h2>}
           >

@@ -10,6 +10,11 @@ export type ListFrameProps = {
   action?: ReactNode;
   /** Filters, on a strip above the table: `SmartFilterToolbar` at the start, `SegmentedFilter` at the end. */
   toolbar?: ReactNode;
+  /**
+   * On md+ the frame ends where the page does and a long table scrolls inside it (`data-fill` in styles.css).
+   * For the table a page or tab is about: on by default with `h1`, off for one section among others.
+   */
+  fill?: boolean;
   children: ReactNode;
 };
 
@@ -20,9 +25,10 @@ export function ListFrame({
   description,
   action,
   toolbar,
+  fill = Heading === "h1",
   children,
 }: ListFrameProps): ReactElement {
-  return (
+  const frame = (
     <PanelFrame
       className="w-full"
       title={
@@ -42,4 +48,5 @@ export function ListFrame({
       {children}
     </PanelFrame>
   );
+  return fill ? <div data-fill>{frame}</div> : frame;
 }

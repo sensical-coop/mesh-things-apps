@@ -305,6 +305,12 @@ export function DataTable<T>({
   }, [fits, rows, fitted]);
   const { pageIndex, pageSize } = pagination;
   const pageCount = Math.max(1, table.getPageCount());
+  // Another page starts at its first row.
+  useLayoutEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = 0;
+    }
+  }, [scrollRef, pageIndex]);
 
   return (
     <div className="@container/table flex min-h-0 flex-col">
@@ -314,7 +320,10 @@ export function DataTable<T>({
       <span role="status" className="sr-only">
         {barShown ? labels.selected(selected.length) : ""}
       </span>
-      <div ref={scrollRef} className="overflow-x-auto">
+      <div
+        ref={scrollRef}
+        className="min-h-0 overflow-auto md:@xl/table:max-h-128 md:@xl/table:in-data-fill:max-h-none"
+      >
         <table
           ref={tableRef}
           role={layout.cards ? undefined : "grid"}
