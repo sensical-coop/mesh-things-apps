@@ -1,0 +1,93 @@
+---
+title: Planificar un despliegue
+description: Nodos, ubicación, alimentación y cableado para recoger datos en campo con Meshtastic.
+---
+
+La mayoría de los problemas en campo vienen de unas pocas decisiones que se toman antes de salir: qué nodo retransmite los paquetes de los demás, dónde está la conexión a internet y cuánto duran las baterías. Esta guía las repasa en orden.
+
+Cuando tengas un plan, elige los [ajustes de radio](/guides/field-deployment/radio) y sigue la [guía paso a paso](/guides/field-deployment/step-by-step) para configurar los nodos.
+
+Estas guías están escritas para el firmware 2.8.4 de Meshtastic.
+
+## Tipos de nodo
+
+| Nodo                     | Rol      | Ahorro de energía | Alimentación   | Uso                                                        |
+| ------------------------ | -------- | ----------------- | -------------- | ---------------------------------------------------------- |
+| Gateway                  | `CLIENT` | Desactivado       | Red eléctrica  | Publica en el broker los paquetes de toda la malla.        |
+| Repetidor                | `CLIENT` | Desactivado       | Red o solar    | Cubre la distancia entre los sensores y el gateway.        |
+| Sensor siempre encendido | `SENSOR` | Desactivado       | Red o solar    | Mide y retransmite los paquetes de otros nodos.            |
+| Sensor que duerme        | `SENSOR` | Activado          | Batería, solar | Mide, envía y duerme hasta la próxima vez. No retransmite. |
+
+Usa `ROUTER` solo para un nodo en un lugar alto y con visión directa de los demás. Repite todos los paquetes, aunque otro nodo ya lo haya hecho, así que un router mal situado empeora la malla.
+
+## Dos capas
+
+Organiza la malla en dos capas:
+
+1. Unos pocos nodos siempre encendidos: el gateway y los repetidores que necesite.
+2. Los sensores que duermen, cada uno al alcance directo de un nodo de la primera capa.
+
+Un nodo dormido no recibe a los demás, así que dos sensores que duermen no pueden retransmitir el uno para el otro. Tampoco recibe la administración remota: para cambiar sus ajustes tienes que ir hasta él.
+
+Procura que haya pocos saltos. Cada salto vuelve a enviar el paquete, lo que ocupa el canal y es otra ocasión de perderlo. El límite por defecto, 3 saltos, es suficiente para la mayoría de los sitios.
+
+## Gateways
+
+Un gateway siempre encendido es suficiente para un sitio. Un segundo gateway en otro lugar añade cobertura y mantiene la llegada de datos cuando falla el primero. Mesh Things guarda cada paquete una sola vez, aunque lo publiquen varios gateways.
+
+Coloca el gateway donde mejor funcione la radio y lleva hasta allí la conexión a internet, y no al revés. Un teléfono no sirve como gateway de un despliegue: deja de publicar en cuanto se va.
+
+## Ubicación
+
+- La altura importa más que la potencia. Subir unos metros, o salir de una caja metálica, puede cambiar un enlace por completo.
+- Mantén la antena en vertical, lejos del metal y de la batería, y usa una hecha para la banda de tu región.
+- No enciendas nunca un nodo sin su antena, porque la radio se puede dañar.
+- La vegetación, las paredes y el suelo mojado absorben la señal. Un enlace que funciona justo en invierno puede fallar cuando los árboles tienen hojas.
+- Deja margen. Prueba cada enlace antes de irte, como explica la [guía paso a paso](/guides/field-deployment/step-by-step#7-instalarlo-en-su-sitio).
+
+## Alimentación
+
+Estos son los consumos que hemos medido a 5 V, con los nodos siempre encendidos:
+
+| Placa                     | Configuración     | Corriente | Energía al día |
+| ------------------------- | ----------------- | --------- | -------------- |
+| Wio Tracker L1 (nRF52840) | GPS desactivado   | 22 mA     | 2,8 Wh         |
+| Wio Tracker L1 (nRF52840) | GPS activado      | 28 mA     | 3,4 Wh         |
+| XIAO ESP32-S3             | Wi-Fi desactivado | 56 mA     | 7 Wh           |
+| XIAO ESP32-S3             | Wi-Fi activado    | 91 mA     | 11 Wh          |
+
+Usa placas con un nRF52 para los nodos con batería o panel solar, y placas con un ESP32 para los gateways conectados a la red eléctrica, donde necesitas el Wi-Fi.
+
+Para calcular una batería o un panel:
+
+- **Días de batería** = capacidad (mAh) × 3,7 × 0,8 ÷ consumo al día (mWh).
+- **Vatios del panel** = consumo al día (Wh) ÷ (horas de sol pleno × 0,6).
+
+Usa las horas de sol del peor mes y calcula la batería para al menos tres días sin sol. Por ejemplo, un repetidor que consume 2,8 Wh al día dura unos dos días con una batería de 2000 mAh. Con tres horas de sol en invierno necesita un panel de al menos 1,6 W, y una batería de unos 2800 mAh para tres días.
+
+El consumo de un sensor que duerme depende del sensor y de cada cuánto se despierta. Mide el tuyo durante un día antes de elegir la batería.
+
+## Sensores y cableado
+
+- Usa sensores que Meshtastic reconozca. La lista está en [su documentación](https://meshtastic.org/docs/configuration/module/telemetry/).
+- Usa cables I2C cortos. Con cables largos se pierden lecturas, o el sensor desaparece.
+- Los sensores con ventilador, como la familia SEN5X o el PMSA003I, necesitan un pico de corriente al arrancar. Añade un condensador de 220 a 470 µF entre 5 V y GND, junto al sensor.
+- Pon a la sombra los sensores de temperatura y humedad, deja que les llegue el aire y aléjalos del calor de la placa.
+- Protege la electrónica del agua y orienta los cables hacia abajo, para que las gotas no entren en la caja.
+
+## Límites conocidos del firmware
+
+Tenlos en cuenta para los sensores que duermen, con el firmware 2.8.4:
+
+| Límite                                                                                                  | Solución                                                                                |
+| ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Si activas a la vez las métricas ambientales y las de calidad del aire, solo se envían las ambientales. | Usa un solo tipo de métricas en cada nodo que duerme, o desactiva el ahorro de energía. |
+| Si el nodo no encuentra el sensor al arrancar, no duerme nunca y la batería se agota.                   | Comprueba que llegan las lecturas antes de irte.                                        |
+| Los SEN54 y SEN55 indican siempre 0 en VOC y NOx, y el ventilador no se para.                           | Desactiva el ahorro de energía, y usa la red eléctrica o un panel más grande.           |
+
+<Callout type="warn" title="Funciones que todavía no se han publicado">
+  Tomar lecturas más a menudo de lo que se envían, varias lecturas en un solo paquete y sensores que publican
+  directamente en el broker son funciones que siguen en revisión en el firmware de Meshtastic. Mesh Things todavía no
+  lee esos paquetes, así que no uses versiones de prueba con estas funciones en un despliegue: sus lecturas se
+  perderían.
+</Callout>

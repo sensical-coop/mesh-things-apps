@@ -1,4 +1,4 @@
 {
   "title": "Guides",
-  "pages": ["connect-a-gateway", "calibrate-a-sensor", "download-your-data", "self-hosting"]
+  "pages": ["connect-a-gateway", "field-deployment", "calibrate-a-sensor", "download-your-data", "self-hosting"]
 }

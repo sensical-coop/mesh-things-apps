@@ -65,7 +65,7 @@ Turn on **OK to MQTT** in the LoRa settings, on the gateway and on every other n
 | Node                                                        | Connection                                                                                                                                       |
 | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
 | With Wi-Fi (ESP32), such as Heltec V3, T-Beam or Station G2 | Turn on Wi-Fi in the network settings, with a 2.4 GHz network. Many nodes turn Bluetooth off afterwards, and you reach them by their IP address. |
-| With Ethernet, such as a RAK4631 with the RAK13800 module   | Turn on Ethernet in the network settings.                                                                                                        |
+| With Ethernet, such as a RAK4631 with the RAK13800 module   | Turn on Ethernet in the network settings. These boards do not support TLS: use port 1883 if the broker offers it.                                |
 | With neither, such as T-Echo or Wio Tracker L1              | Turn on **MQTT Client Proxy** in the MQTT module, and the phone connected to the node publishes the packets for it.                              |
 
 The phone stops publishing when it moves away or closes the app, so use it only for tests. For a permanent gateway, add a node with Wi-Fi to the mesh.
@@ -105,5 +105,7 @@ Meshtastic recognises many I2C sensors by itself, such as BME280, BME680, SHT31,
 2. In the app, open the telemetry module and turn on the environment metrics, with an interval such as 300 seconds.
 
 The readings appear in the page of the device, in channels such as `environment_metrics.temperature`.
+
+To install more nodes outdoors, continue with [Plan a deployment](/guides/field-deployment/plan).
 
 Next, you can add an [alarm](/alarms) for when the device stops transmitting, or [calibrate the sensor](/guides/calibrate-a-sensor).

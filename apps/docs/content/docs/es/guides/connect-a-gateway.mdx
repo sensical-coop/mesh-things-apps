@@ -58,14 +58,14 @@ Abre el canal en la aplicación y ajusta:
 
 ### LoRa
 
-Activa **OK to MQTT** en los ajustes de LoRa, en el gateway y en todos los demás nodos. Sin esta opción, un nodo pide a los gateways que no publiquen sus paquetes, y solo recibes las lecturas de el propio gateway.
+Activa **OK to MQTT** en los ajustes de LoRa, en el gateway y en todos los demás nodos. Sin esta opción, un nodo pide a los gateways que no publiquen sus paquetes, y solo recibes las lecturas del propio gateway.
 
 ### Conexión a internet
 
 | Nodo                                                   | Conexión                                                                                                                                             |
 | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Con Wi-Fi (ESP32), como Heltec V3, T-Beam o Station G2 | Activa el Wi-Fi en los ajustes de red, con una red de 2,4 GHz. Muchos nodos desactivan entonces el Bluetooth, y accedes a ellos por su dirección IP. |
-| Con Ethernet, como un RAK4631 con el módulo RAK13800   | Activa Ethernet en los ajustes de red.                                                                                                               |
+| Con Ethernet, como un RAK4631 con el módulo RAK13800   | Activa Ethernet en los ajustes de red. Estas placas no son compatibles con TLS: usa el puerto 1883 si el broker lo ofrece.                           |
 | Sin ninguno de los dos, como T-Echo o Wio Tracker L1   | Activa **MQTT Client Proxy** en el módulo MQTT, y el teléfono conectado al nodo publicará los paquetes por él.                                       |
 
 El teléfono deja de publicar cuando se aleja o cierra la aplicación, así que úsalo solo para hacer pruebas. Para tener un gateway permanente, añade a la malla un nodo con Wi-Fi.
@@ -105,5 +105,7 @@ Meshtastic reconoce por sí solo muchos sensores I2C, como BME280, BME680, SHT31
 2. En la aplicación, abre el módulo de telemetría y activa las métricas ambientales, con un intervalo como 300 segundos.
 
 Las lecturas aparecen en la página del dispositivo, en canales como `environment_metrics.temperature`.
+
+Para instalar más nodos al aire libre, continúa con [Planificar un despliegue](/guides/field-deployment/plan).
 
 Después puedes añadir una [alarma](/alarms) para cuando el dispositivo deje de emitir, o [calibrar el sensor](/guides/calibrate-a-sensor).

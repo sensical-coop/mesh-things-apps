@@ -1,0 +1,71 @@
+---
+title: Ajustes de radio
+description: Región, preset de módem, canal e intervalos para una malla que recoge datos.
+---
+
+Todos los nodos de una malla necesitan la misma región, el mismo preset de módem y el mismo canal. Cambiarlos más adelante obliga a visitar cada nodo, así que decídelos antes de instalar nada.
+
+## Región
+
+Elige la región en la que están los nodos. Determina las frecuencias, la potencia y el tiempo que puede transmitir un nodo. En la mayor parte de Europa es `EU_868`: hasta 27 dBm, y cada nodo puede transmitir el 10 % del tiempo.
+
+La [lista de regiones por país](https://meshtastic.org/docs/configuration/region-by-country/) está en la documentación de Meshtastic.
+
+## Preset de módem
+
+El preset decide entre alcance y velocidad. Un preset más lento llega más lejos, pero cada paquete tarda más en enviarse, y solo puede transmitir un nodo a la vez.
+
+| Preset          | Tiempo para enviar una lectura | Margen de alcance frente a LongFast | Sensores cada 5 minutos |
+| --------------- | ------------------------------ | ----------------------------------- | ----------------------- |
+| `SHORT_FAST`    | 0,05 s                         | −10 dB                              | 500                     |
+| `SHORT_SLOW`    | 0,09 s                         | −7,5 dB                             | 275                     |
+| `MEDIUM_FAST`   | 0,16 s                         | −5 dB                               | 155                     |
+| `MEDIUM_SLOW`   | 0,30 s                         | −2,5 dB                             | 80                      |
+| `LONG_FAST`     | 0,56 s                         | 0 dB                                | 45                      |
+| `LONG_MODERATE` | 1,8 s                          | +3 dB                               | 14                      |
+| `LONG_SLOW`     | 3,3 s                          | +5,5 dB                             | 8                       |
+
+Las cifras están calculadas para un paquete con temperatura, humedad y presión. La última columna es el número de sensores que llenan el 25 % del canal cuando cada paquete se envía tres veces: una el sensor y dos los repetidores. Es un máximo, porque los nodos también envían su nombre, su batería y su posición, y los paquetes colisionan. Cuenta con la mitad. En campo abierto entre las antenas, 6 dB menos equivalen más o menos a la mitad de la distancia.
+
+Elige el preset según el tamaño del sitio:
+
+- **`LONG_FAST`**, el que viene por defecto: pocos nodos, distancias largas, o una zona en la que los nodos de otras personas puedan retransmitir tus paquetes.
+- **`MEDIUM_FAST`**: un buen comienzo para un sitio propio con un gateway bien situado, y para más de unos 20 nodos.
+- **`SHORT_FAST`**: muchos nodos cercanos, como en un edificio o un invernadero.
+- **`LONG_MODERATE` y `LONG_SLOW`**: evítalos. Un repetidor más da mejor resultado que un preset más lento.
+
+Los presets Turbo no están permitidos en `EU_868`.
+
+## Canal
+
+Usa un canal privado como canal primario de todos los nodos, con un nombre y una clave de 256 bits propios. La telemetría se envía siempre por el canal primario.
+
+- En el canal público por defecto, el firmware envía la telemetría cada 30 minutos como mucho, y cualquiera puede leerla.
+- En las regiones con varias ranuras de frecuencia, como `US`, el nombre del canal también elige la frecuencia. Un canal privado separa entonces tu malla de la pública, con menos tráfico y sin sus repetidores.
+
+Activa **OK to MQTT** en los ajustes de LoRa de todos los nodos. Está desactivado por defecto, y sin esta opción los gateways no publican los paquetes de ese nodo.
+
+## Intervalos
+
+| Despliegue                                | Intervalo inicial |
+| ----------------------------------------- | ----------------- |
+| Sensores con red eléctrica, malla pequeña | 5 minutos         |
+| Sensores con panel solar o batería        | 15 a 30 minutos   |
+| Cambios lentos, como la humedad del suelo | 1 hora            |
+| Batería y estado del nodo                 | 1 hora o más      |
+
+Envía datos solo con la frecuencia que necesites. Con el doble de intervalo hay la mitad de tráfico, y un sensor que duerme dura mucho más.
+
+- El rol `SENSOR` pone el intervalo ambiental en 5 minutos. Los demás roles empiezan con 1 hora.
+- Cuando el canal está ocupado más del 25 % del tiempo, los nodos esperan antes de enviar su telemetría. Con el rol `SENSOR` el límite es el 40 %. En ese caso aparecen huecos en las lecturas.
+- En `EU_868`, un nodo también retiene su telemetría cuando ha transmitido durante el 5 % de la última hora, que es la mitad de lo que permite la región. Afecta antes a los repetidores.
+
+Con la malla en marcha, mira el canal `device_metrics.channel_utilization` del gateway y la pestaña **Tráfico** de la [malla](/network). Si el uso del canal se mantiene por encima del 25 %, alarga los intervalos, reduce el número de saltos o cambia a un preset más rápido.
+
+## Posición
+
+Los nodos no envían su posición si no eliges una precisión para ella en el canal. Si los sensores no se mueven, déjala desactivada y escribe la ubicación en los [ajustes del dispositivo](/devices#configuración) en Mesh Things. Así hay menos tráfico y el GPS puede estar apagado.
+
+## Hora
+
+Un nodo toma la hora de su GPS, del teléfono que tiene conectado o de internet. Una lectura sin hora se guarda con la hora a la que se ha recibido, que suele ser unos segundos después.
