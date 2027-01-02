@@ -10,8 +10,35 @@ import { renderApp } from "./render.tsx";
 import { API, server } from "./server.ts";
 
 const REQUEST_ID = "50000000-0000-4000-8000-000000000001";
-const MEDIUM = { code: "medium", name: "Medium", max_meshes: 3, max_active_devices: 50, max_sources: 1, max_sinks: 2 };
-const FREE = { code: "free", name: "Free", max_meshes: 1, max_active_devices: 5, max_sources: 0, max_sinks: 0 };
+const MEDIUM = {
+  code: "medium",
+  name: "Medium",
+  max_meshes: 3,
+  max_active_devices: 50,
+  max_sources: 1,
+  max_sinks: 2,
+  monthly_price: "25.00",
+  yearly_price: "250.00",
+  operator_monthly_price: "49.00",
+};
+const FREE = {
+  code: "free",
+  name: "Free",
+  max_meshes: 1,
+  max_active_devices: 5,
+  max_sources: 0,
+  max_sinks: 0,
+  monthly_price: "0.00",
+  yearly_price: "0.00",
+  operator_monthly_price: null,
+};
+const CUSTOM = {
+  code: "custom",
+  name: "Custom",
+  monthly_price: null,
+  yearly_price: null,
+  operator_monthly_price: null,
+};
 
 function ownerPlan(overrides: Partial<OwnerPlan> = {}): OwnerPlan {
   return {
@@ -120,6 +147,29 @@ test("the plan they are on is shown but not offered again while it has no end", 
   expect(await screen.findByRole("button", { name: "Request Medium" })).toBeTruthy();
   expect(screen.queryByRole("button", { name: /Free$/ })).toBeNull();
   expect(screen.getByRole("heading", { level: 3, name: "Free" }).closest("li")?.textContent).toContain("Your plan");
+});
+
+test("the plans show their prices, and lead a member to the operator request", async () => {
+  serveMember(null);
+  server.use(
+    http.get(`${API}/plans`, () =>
+      HttpResponse.json([FREE, MEDIUM, { ...LARGE, monthly_price: "149.50", operator_monthly_price: "59.00" }, CUSTOM]),
+    ),
+  );
+  const { router } = renderApp(PLANS_PAGE);
+
+  const card = async (name: string) =>
+    (await screen.findByRole("heading", { level: 3, name })).closest("li")?.textContent;
+  expect(await card("Free")).not.toContain("per year");
+  expect(await card("Medium")).toContain("€25 per month€250 per year, 2 months free");
+  expect(await card("Large")).toContain("€149.50 per month");
+  expect(await card("Custom")).not.toContain("per month");
+  expect(
+    screen.getByText("Operators on the Medium or Large plan can add real-time data connectors from €49 a month."),
+  ).toBeTruthy();
+
+  await userEvent.setup().click(screen.getByRole("link", { name: "Request operator role" }));
+  await expect.poll(() => router.state.location.searchStr).toContain("tab=access");
 });
 
 test("a plan with an end can be renewed", async () => {

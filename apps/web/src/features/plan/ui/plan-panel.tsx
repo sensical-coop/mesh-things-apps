@@ -15,6 +15,7 @@ import { PLAN_LIMITS, PlanRequestStage, isOverLimit, planRequestStage } from "@/
 import { useMyPlanQuery, useMyPlanRequestQuery } from "@/features/plan/queries";
 import { planRepository } from "@/features/plan/repository";
 import { MyPlanRequest } from "@/features/plan/ui/my-plan-request";
+import { OperatorBox } from "@/features/plan/ui/operator-box";
 import { PlanCards } from "@/features/plan/ui/plan-cards";
 import { PlanUsage } from "@/features/plan/ui/plan-usage";
 import { RequestPlanDialog } from "@/features/plan/ui/request-plan-dialog";
@@ -150,7 +151,8 @@ export function PlanPanel(): ReactElement | null {
           <FrameDescription>
             {formatMessage({
               id: "feature.plan.panel.billing",
-              defaultMessage: "An administrator will review each request and arrange plan payments.",
+              defaultMessage:
+                "An administrator will review each request and arrange plan payments. Prices do not include VAT.",
             })}
           </FrameDescription>
         </FrameHeader>
@@ -164,6 +166,7 @@ export function PlanPanel(): ReactElement | null {
           ) : null}
         </FramePanel>
       </Frame>
+      <OperatorBox plans={plans.data ?? []} />
       <DialogPresence>
         {requested ? (
           <RequestPlanDialog
