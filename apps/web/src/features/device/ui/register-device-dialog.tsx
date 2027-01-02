@@ -14,12 +14,20 @@ import { NodeIdField } from "@/features/device/ui/node-id-field";
 import { withReason, issueErrors, readApiError } from "@/lib/api-errors";
 import { dialogActionsClass } from "@/lib/dialog-actions";
 
-export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onClose: () => void }): ReactElement {
+export function RegisterDeviceDialog({
+  meshId,
+  onClose,
+  onRegistered,
+}: {
+  meshId: string;
+  onClose: () => void;
+  onRegistered: () => void;
+}): ReactElement {
   const { formatMessage } = useIntl();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const create = useMutation({
     ...deviceRepository.create(),
-    onSuccess: onClose,
+    onSuccess: onRegistered,
     onError: (error) => setErrors(readApiError(error).fields),
   });
 
@@ -56,7 +64,7 @@ export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onCl
     <Modal
       title={formatMessage({
         id: "page.meshes.detail.registerGatewayDialog.title",
-        defaultMessage: "Register gateway",
+        defaultMessage: "Add gateway manually",
       })}
       onClose={onClose}
     >
@@ -76,7 +84,7 @@ export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onCl
             {withReason(
               formatMessage({
                 id: "page.meshes.detail.registerGatewayDialog.error",
-                defaultMessage: "Registration failed. Check node ID and try again.",
+                defaultMessage: "The gateway couldn't be added. Check the node ID and try again.",
               }),
               create.error,
             )}
@@ -90,11 +98,11 @@ export function RegisterDeviceDialog({ meshId, onClose }: { meshId: string; onCl
             {create.isPending
               ? formatMessage({
                   id: "page.meshes.detail.registerGatewayDialog.registering",
-                  defaultMessage: "Registering gateway",
+                  defaultMessage: "Adding gateway",
                 })
               : formatMessage({
-                  id: "page.meshes.detail.registerGatewayDialog.title",
-                  defaultMessage: "Register gateway",
+                  id: "page.meshes.detail.registerGatewayDialog.submit",
+                  defaultMessage: "Add gateway",
                 })}
           </Button>
         </div>

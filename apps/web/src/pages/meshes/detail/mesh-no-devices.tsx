@@ -9,7 +9,7 @@ export function MeshNoDevices({ canEdit }: { canEdit: boolean }): ReactElement {
       {canEdit
         ? formatMessage({
             id: "page.meshes.detail.devices.registerHint",
-            defaultMessage: "Register a node or gateway to start receiving data.",
+            defaultMessage: "Add a gateway to start receiving data.",
           })
         : formatMessage({
             id: "page.meshes.detail.devices.empty",

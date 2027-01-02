@@ -2,10 +2,14 @@ import {
   getMeshesCreateMutationOptions,
   getMeshesDestroyMutationOptions,
   getMeshesDevicesListQueryOptions,
+  getMeshesGatewayBrokerCreateMutationOptions,
+  getMeshesGatewayBrokerRetrieveQueryKey,
+  getMeshesGatewayBrokerRetrieveQueryOptions,
   getMeshesListQueryOptions,
   getMeshesRetrieveQueryOptions,
   getMeshesUpdateMutationOptions,
   getOwnersMeDevicesRetrieveQueryOptions,
+  getOwnersMeGatewayBrokerRetrieveQueryOptions,
   getProtocolsListQueryOptions,
 } from "@mtt/contracts/api";
 
@@ -18,4 +22,8 @@ export const meshRepository = {
   devices: getMeshesDevicesListQueryOptions,
   ownDevices: () => getOwnersMeDevicesRetrieveQueryOptions({ owned: true }),
   protocols: getProtocolsListQueryOptions,
+  gatewayBroker: getMeshesGatewayBrokerRetrieveQueryOptions,
+  gatewayBrokerKey: getMeshesGatewayBrokerRetrieveQueryKey,
+  createGatewayBroker: getMeshesGatewayBrokerCreateMutationOptions,
+  sharedGatewayBroker: getOwnersMeGatewayBrokerRetrieveQueryOptions,
 };

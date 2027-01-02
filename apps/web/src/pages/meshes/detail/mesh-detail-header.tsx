@@ -1,6 +1,6 @@
 import { Button } from "@mtt/ui/vendor/boardui/base/buttons/button";
 import { DropdownMenuItem } from "@mtt/ui/vendor/shadcn/dropdown-menu";
-import { RiAddLine, RiDeleteBinLine, RiSettings3Line } from "@remixicon/react";
+import { RiAddLine, RiDeleteBinLine, RiRouterLine, RiSettings3Line } from "@remixicon/react";
 import { useMemo } from "react";
 import type { ReactElement } from "react";
 import { useIntl } from "react-intl";
@@ -31,6 +31,7 @@ export function MeshDetailHeader({
   title,
   canEdit,
   onRegister,
+  onConnect,
   onEdit,
   onDelete,
 }: {
@@ -39,6 +40,8 @@ export function MeshDetailHeader({
   title: string | undefined;
   canEdit: boolean;
   onRegister: () => void;
+  /** Absent when the mesh's gateways don't use our broker. */
+  onConnect: (() => void) | undefined;
   onEdit: () => void;
   onDelete: () => void;
 }): ReactElement {
@@ -70,10 +73,19 @@ export function MeshDetailHeader({
               {mesh.data?.psk_b64 ? <MeshKeyButton psk={mesh.data.psk_b64} /> : null}
               {canEdit ? (
                 <>
-                  <Button type="button" size="xs" leadingIcon={RiAddLine} onClick={onRegister}>
-                    {formatMessage({ id: "page.meshes.detail.registerGateway", defaultMessage: "Register gateway" })}
-                  </Button>
+                  {onConnect ? (
+                    <Button type="button" size="xs" leadingIcon={RiRouterLine} onClick={onConnect}>
+                      {formatMessage({ id: "feature.mesh.connectGateway.title", defaultMessage: "Connect a gateway" })}
+                    </Button>
+                  ) : null}
                   <RowMenu name={title ?? ""}>
+                    <DropdownMenuItem onClick={onRegister}>
+                      <RiAddLine aria-hidden />
+                      {formatMessage({
+                        id: "page.meshes.detail.registerGateway",
+                        defaultMessage: "Add gateway manually",
+                      })}
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={onEdit}>
                       <RiSettings3Line aria-hidden />
                       {formatMessage({ id: "page.meshes.list.edit", defaultMessage: "Edit mesh" })}

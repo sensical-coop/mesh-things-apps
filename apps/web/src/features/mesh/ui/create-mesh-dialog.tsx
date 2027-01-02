@@ -42,7 +42,11 @@ export function CreateMeshDialog({ start, onClose }: CreateMeshDialogProps): Rea
     ...meshRepository.create(),
     onSuccess: (mesh) => {
       onClose();
-      void navigate({ to: routes.mesh, params: { meshId: mesh.id } });
+      void navigate({
+        to: routes.mesh,
+        params: { meshId: mesh.id },
+        search: mesh.source_id === null ? { connect: true } : {},
+      });
     },
     onError: (error) => setErrors(readApiError(error).fields),
   });

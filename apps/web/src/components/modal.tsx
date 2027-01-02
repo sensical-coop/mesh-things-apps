@@ -41,16 +41,19 @@ export function Modal({
       <DialogContent
         showCloseButton={false}
         finalFocus={finalFocus}
-        // The title and `dialogActionsClass` stay in place while the rest scrolls; focused fields stop clear of them.
+        // The content scrolls inside, so that the round corners also clip its scrollbar.
         className={cx(
-          "scroll-pt-16 scroll-pb-32 gap-0 p-0 sm:scroll-pb-20",
+          "flex flex-col gap-0 overflow-hidden p-0",
           size === "wide" && "max-w-2xl",
           size === "large" && "max-h-[calc(90dvh-var(--rs-kb,0px))] max-w-4xl",
         )}
       >
-        <DialogTitle className="sticky top-0 z-10 bg-background-primary-default px-5 pt-5 pb-1">{title}</DialogTitle>
-        {description ? <DialogDescription className="px-5 pb-1">{description}</DialogDescription> : null}
-        <div className="grid min-w-0 grid-cols-1 gap-4 px-5 pt-3 pb-5">{children}</div>
+        <DialogTitle className="px-5 pt-5 pb-1">{title}</DialogTitle>
+        {/* `dialogActionsClass` stays in place while the rest scrolls; focused fields stop clear of it. */}
+        <div className="min-h-0 scroll-pt-4 scroll-pb-32 scrollbar-thin overflow-y-auto sm:scroll-pb-20">
+          {description ? <DialogDescription className="px-5 pb-1">{description}</DialogDescription> : null}
+          <div className="grid min-w-0 grid-cols-1 gap-4 px-5 pt-3 pb-5">{children}</div>
+        </div>
       </DialogContent>
     </Dialog>
   );
