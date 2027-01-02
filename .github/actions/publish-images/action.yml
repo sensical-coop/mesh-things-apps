@@ -8,9 +8,6 @@ inputs:
   moving-tag:
     description: The tag the images also get while their commit is the branch's last one.
     required: true
-  tag-prefix:
-    description: Goes before the commit in the tag.
-    default: ""
   token:
     description: A token that may write packages.
     required: true
@@ -20,14 +17,12 @@ runs:
   steps:
     - name: Build
       shell: bash
-      env:
-        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
       run: |
         build() {
           docker build -f docker/Dockerfile \
             --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            -t "ghcr.io/sensical-coop/mesh-things-apps-$1:$TAG" --build-arg "APP=$1" .
+            -t "ghcr.io/sensical-coop/mesh-things-apps-$1:$GITHUB_SHA" --build-arg "APP=$1" .
         }
         build web
         build docs
@@ -37,27 +32,22 @@ runs:
     - name: Scan
       # Reports only while the ignore list settles; HIGH and CRITICAL findings with a fix will then block.
       shell: bash
-      env:
-        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
       run: |
         for app in web docs; do
-          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "ghcr.io/sensical-coop/mesh-things-apps-$app:$TAG"
+          trivy image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 0 "ghcr.io/sensical-coop/mesh-things-apps-$app:$GITHUB_SHA"
         done
 
     - name: Check they serve
       # Before publishing either: a server may run the moving tag as soon as it exists.
       shell: bash
-      env:
-        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
       run: |
         for app in web docs; do
-          scripts/check-image.sh "$app" "ghcr.io/sensical-coop/mesh-things-apps-$app:$TAG"
+          scripts/check-image.sh "$app" "ghcr.io/sensical-coop/mesh-things-apps-$app:$GITHUB_SHA"
         done
 
     - name: Publish
       shell: bash
       env:
-        TAG: ${{ inputs.tag-prefix }}${{ github.sha }}
         BRANCH: ${{ inputs.branch }}
         MOVING_TAG: ${{ inputs.moving-tag }}
         GH_TOKEN: ${{ inputs.token }}
@@ -67,9 +57,9 @@ runs:
         echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         for app in web docs; do
           name="ghcr.io/sensical-coop/mesh-things-apps-$app"
-          docker push "$name:$TAG"
+          docker push "$name:$GITHUB_SHA"
           if [ "$GITHUB_SHA" = "$tip" ]; then
-            docker tag "$name:$TAG" "$name:$MOVING_TAG"
+            docker tag "$name:$GITHUB_SHA" "$name:$MOVING_TAG"
             docker push "$name:$MOVING_TAG"
           fi
         done
