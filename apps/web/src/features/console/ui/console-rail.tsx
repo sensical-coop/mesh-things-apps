@@ -2,7 +2,9 @@ import { cx } from "@mtt/ui/utils";
 import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { routes } from "@/router";
+import { BRAND_NAME } from "../brand";
 import { useConsoleNav } from "../use-console-nav";
+import { ConsoleBrand } from "./console-brand";
 import { ConsoleNav } from "./console-nav";
 import { ConsolePrefs } from "./console-prefs";
 import { SidebarLabel } from "./sidebar-label";
@@ -31,12 +33,12 @@ export function ConsoleRail({ collapsed, onNavigate, className }: ConsoleRailPro
         to={routes.console}
         activeOptions={{ exact: true }}
         onClick={onNavigate}
-        aria-label="Mesh Things"
+        aria-label={BRAND_NAME}
         className="-mx-1 flex items-center gap-2 rounded-2lg p-1 outline-hidden group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:gap-0 focus-visible:ring-2 focus-visible:ring-border-focus-ring"
       >
         <img src="/brand/mesh-things-icon.svg" alt="" width={32} height={32} className="size-8 shrink-0 rounded-sm" />
         <SidebarLabel>
-          <span className="text-body-medium whitespace-nowrap text-text-primary">Mesh Things</span>
+          <ConsoleBrand />
         </SidebarLabel>
       </Link>
 

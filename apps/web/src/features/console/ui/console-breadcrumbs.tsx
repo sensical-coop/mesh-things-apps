@@ -1,4 +1,3 @@
-import { MeshThingsWordmark } from "@mtt/features/brand/ui/mesh-things-wordmark";
 import { RiSideBarLine } from "@remixicon/react";
 import { useRouterState } from "@tanstack/react-router";
 import type { ReactElement } from "react";
@@ -6,10 +5,12 @@ import { useIntl } from "react-intl";
 import { AttentionBell } from "@/features/attention/ui/attention-bell";
 import { HeaderPlan } from "@/features/plan/ui/header-plan";
 import { routes } from "@/router";
+import { BRAND_NAME } from "../brand";
 import { CONSOLE_PAGES } from "../pages";
 import type { BreadcrumbRecord, Crumb } from "../use-breadcrumb-label";
 import { isOnPage, useConsoleNav } from "../use-console-nav";
 import { BreadcrumbTrail } from "./breadcrumb-trail";
+import { ConsoleBrand } from "./console-brand";
 import { ConsoleProfileMenu } from "./console-profile-menu";
 
 export type ConsoleBreadcrumbsProps = {
@@ -51,10 +52,7 @@ export function ConsoleBreadcrumbs({ record, pending, onOpenNav }: ConsoleBreadc
       >
         <RiSideBarLine aria-hidden className="size-5" />
       </button>
-      <BreadcrumbTrail
-        crumbs={[{ to: routes.console, label: "Mesh Things" }, ...crumbs]}
-        rootMark={<MeshThingsWordmark className="h-4 translate-y-px" />}
-      />
+      <BreadcrumbTrail crumbs={[{ to: routes.console, label: BRAND_NAME }, ...crumbs]} rootMark={<ConsoleBrand />} />
       <div className="flex shrink-0 items-center">
         <HeaderPlan />
         {pending ? null : (
