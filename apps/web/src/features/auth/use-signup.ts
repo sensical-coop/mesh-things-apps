@@ -9,8 +9,7 @@ export function useSignup() {
   const navigate = useNavigate();
   return useMutation({
     ...authRepository.signup(),
-    // Signup signs the new owner in with a session cookie; the api_key in the
-    // response is for scripts and is not kept.
+    // Signup signs the new owner in with a session cookie.
     onSuccess: async () => {
       await refreshMe();
       await navigate({ to: routes.verifyPending });
