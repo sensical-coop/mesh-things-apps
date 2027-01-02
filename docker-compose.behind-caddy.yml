@@ -1,0 +1,14 @@
+# For a server where another Caddy owns ports 80 and 443 and the certificates, such as the `caddy`
+# stack of our `infra` repo. This one keeps the routes in docker/Caddyfile, and the other passes the
+# domain to mesh-things-apps-caddy:80, through the network `caddy_net`, which it creates.
+services:
+  caddy:
+    container_name: mesh-things-apps-caddy
+    ports: !reset []
+    environment:
+      SITE_ADDRESS: ":80"
+    networks: [default, caddy_net]
+
+networks:
+  caddy_net:
+    external: true
