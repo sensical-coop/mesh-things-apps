@@ -1,51 +1,55 @@
 ---
-title: Red
-description: Enlaces de radio, traceroutes y estadísticas de tráfico de una malla.
+title: Red de la malla
+description: Tráfico, enlaces de radio y traceroutes de una malla.
 ---
 
-Además de los valores de los sensores, el servicio de descifrado registra la estructura de la red de radio: qué nodos reciben a cuáles, el camino de cada traceroute y el volumen de tráfico que gestiona cada pasarela.
+Además de las lecturas de los sensores, Mesh Things guarda cómo funciona la red de radio: qué dispositivos se reciben entre sí, el camino que siguen los mensajes y cuántos paquetes recibe cada gateway.
 
-Un mismo paquete puede contribuir a tres registros distintos. Cada uno responde a una pregunta diferente, y no son intercambiables.
+Úsalo para averiguar por qué no llega un nodo, si un gateway nuevo añade cobertura o qué dispositivo ocupa el canal.
 
-```mermaid
-flowchart TD
-  packet["Paquete recibido por una pasarela"] --> link["Enlace de radio dirigido con SNR"]
-  packet --> trace["Camino de traceroute"]
-  packet --> count["Recuento de tráfico por pasarela"]
-  link --> linksApi["GET /meshes/{id}/links"]
-  trace --> traceApi["GET /meshes/{id}/traceroutes"]
-  count --> statsApi["Estadísticas de tráfico"]
-```
+## Planes
 
-<Callout type="info" title="El tráfico es independiente de los datos de sensores">
-  Las estadísticas de tráfico cuentan paquetes. Un nodo puede generar un tráfico considerable en la malla sin informar
-  de ningún canal de sensor.
-</Callout>
+Todos los planes incluyen las páginas de la red.
 
-## Enlaces de radio
+## Configuración
 
-`GET /meshes/{id}/links` devuelve saltos dirigidos: `from_node` transmitió el paquete y `to_node` midió su SNR. Un enlace se registra por separado para cada método por el que se observó:
+El tráfico y los enlaces directos no necesitan configuración. Se obtienen de todos los paquetes que reciben tus gateways.
 
-| Método         | Significado                                 |
-| -------------- | ------------------------------------------- |
-| `traceroute`   | Un salto incluido en un traceroute          |
-| `neighborinfo` | Un informe de vecinos                       |
-| `direct`       | Un paquete recibido directamente del emisor |
+Para ver más enlaces y rutas, usa estas funciones de la aplicación de Meshtastic:
 
-Cada enlace indica el número de muestras, el SNR medio (`snr_mean`), el último SNR y los instantes de la primera y la última observación. `from_device` y `to_device` identifican el dispositivo registrado en cada extremo, con su `uuid`, `name`, `label`, `short_name` y su posición, de modo que un cliente puede nombrar y situar un enlace sin cargar los dispositivos de la malla. Cada uno es nulo cuando el nodo no está registrado en la malla, o es un registro rechazado y no eres el propietario de la malla ni un superusuario. `distance_km` es la distancia entre los dos extremos cuando ambos tienen posición. El SNR se expresa en dB y es nulo cuando el paquete no incluía la medición. Los valores de SNR que exceden el camino conocido de un traceroute se ignoran en lugar de rechazar el paquete.
+- **Neighbor Info** hace que un nodo informe de los nodos que recibe.
+- Los **traceroutes** aparecen cuando alguien ejecuta uno en la malla.
 
-## Traceroutes
+La distancia de un enlace aparece cuando los dos extremos tienen [ubicación](/devices#configuración).
 
-`GET /meshes/{id}/traceroutes` devuelve los paquetes de traceroute. Cada traceroute se almacena una sola vez, independientemente del número de pasarelas que lo recibieran. `from_node` envió el paquete y `to_node` era su destino. En una respuesta (`request_id` informado), estos dos campos aparecen invertidos respecto al sentido del traceroute original. `origin` inició el traceroute y `target` es el nodo al que se envió. `towards` enumera los nodos desde el origen hacia el destino, y `back` los del camino de vuelta, con sus valores de SNR en `snr_towards` y `snr_back`. `complete` indica si la ruta llegó al destino. `gateway_ids` enumera las pasarelas que recibieron esta copia del paquete.
+## En la consola
 
-## Tráfico
+### Tráfico
 
-Se contabiliza cada paquete recibido por una pasarela registrada.
+La pestaña **Tráfico** de una malla cuenta los paquetes que ha recibido en la última hora, día, semana o mes: por tipo, por gateway y a lo largo del tiempo. Los paquetes se cuentan tanto si llevan lecturas como si no.
 
-- `GET /readings/meshes/{id}/stats` devuelve las estadísticas de la malla: solapamiento entre pasarelas, retransmisiones y actividad. La actividad es 0 donde no se contó nada. `silences` enumera las horas completas en las que ninguna pasarela de la malla entregó un paquete. `server_receiving` es verdadero si el servidor oyó otras mallas en esas horas, lo que apunta a las pasarelas de esta malla, a su conexión o a que la malla estaba en pausa; si es falso, falló la malla o el servidor.
-- `GET /readings/meshes/{id}/uptime` devuelve, para cada uno de los últimos 90 días UTC, cuántas horas oyó algo al menos una pasarela (`hours_heard`) de las horas que cuentan (`hours`). Los días anteriores a la primera hora con señal no aparecen, así que una malla con menos historial devuelve menos.
-- `GET /readings/devices/{uuid}/traffic`, y el endpoint equivalente por número de nodo, devuelven lo que transmitió un único nodo durante `range` (`1h`, `24h`, `7d` o `30d`): el total y una serie por cada tipo de paquete, para poder apilar un gráfico por tipo. `gateways` enumera las pasarelas que oyeron el nodo por radio, de más a menos paquetes, con cuántos de sus paquetes oyó cada una, cuántos de ellos sin saltos intermedios y el SNR medio de esas recepciones directas. Las recepciones reenviadas por MQTT no se cuentan.
+![El tráfico de una malla](../assets/screens/es/mesh-traffic.webp)
 
-Las cifras horarias empiezan en la hora en punto anterior al inicio de `range`, o en ese mismo inicio si cae en punto, así que pueden abarcar hasta una hora más que el propio intervalo: a las 10:59, `range=1h` cuenta desde las 09:00.
+Las horas sin ningún paquete se muestran como silenciosas. La página te indica si en ese momento el servidor recibía paquetes de otras mallas. Si los recibía, la causa está en los gateways de tu malla o en su conexión.
 
-Estas estadísticas describen la actividad de radio, no el catálogo de sensores.
+### Topología
+
+La pestaña **Topología** muestra qué dispositivos se reciben entre sí. Cada enlace tiene una dirección: un dispositivo transmite y el otro mide la calidad de la señal (SNR, en dB).
+
+![Los enlaces entre los dispositivos de una malla](../assets/screens/es/mesh-topology.webp)
+
+| Enlace        | De dónde procede                                       |
+| ------------- | ------------------------------------------------------ |
+| Directo       | Un gateway recibió el paquete directamente del emisor. |
+| Traceroute    | El enlace forma parte del camino de un traceroute.     |
+| Neighbor Info | Un nodo informó de que recibe a otro.                  |
+
+La lista de traceroutes muestra el camino en cada dirección y si el mensaje llegó. Los enlaces y los traceroutes se conservan durante 30 días.
+
+### Un dispositivo
+
+La pestaña **Red** de un dispositivo muestra los paquetes que ha enviado y los gateways que lo han recibido.
+
+## Para desarrolladores
+
+Consulta [Red de la malla en la documentación para desarrolladores](/developers/network) para leer enlaces, traceroutes y tráfico con la API.

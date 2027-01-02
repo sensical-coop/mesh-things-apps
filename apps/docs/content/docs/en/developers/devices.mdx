@@ -1,0 +1,107 @@
+---
+title: Devices
+description: Registering, listing and changing devices through the API.
+---
+
+See [Devices](/devices) for the difference between gateways and nodes, and for what each setting does.
+
+## REST requests
+
+Register a gateway. The nodes behind it are registered as their packets arrive. `node_id` is the node number in decimal:
+
+```bash
+curl "$MESH_THINGS_URL/devices" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"node_id": 2130636288, "mesh_id": "'$MESH_ID'", "is_gateway": true, "label": "Town hall"}'
+```
+
+List your devices, the ones heard most recently first:
+
+```bash
+curl "$MESH_THINGS_URL/devices?mesh_id=$MESH_ID&ordering=-last_seen&limit=50" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Set how often it takes a reading, and how often it sends them:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"reading_interval_seconds": 300, "publish_interval_seconds": 900}'
+```
+
+Block a device:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_allowed": false}'
+```
+
+| Request                                  | Use                                               |
+| ---------------------------------------- | ------------------------------------------------- |
+| `GET /devices/{uuid}`                    | One device.                                       |
+| `DELETE /devices/{uuid}`                 | Delete its registration.                          |
+| `GET /devices/{uuid}/measurements`       | The channels it reports, measured and calculated. |
+| `GET /devices/{uuid}/telemetry-variants` | The types of telemetry it reports.                |
+| `GET /meshes/{id}/devices`               | Every device of a mesh, without pages, for a map. |
+| `GET /owners/me/devices?owned=true`      | Every device of your meshes, in one request.      |
+
+## Python package
+
+```python
+gateway = api.devices.create(
+    body={"node_id": 2130636288, "mesh_id": mesh_id, "is_gateway": True, "label": "Town hall"}
+)
+
+# Every page of the list, one device at a time
+for device in api.all_devices(is_gateway=True, search="hill", ordering="-last_seen"):
+    print(device["node_id"], device["name"], device["last_seen"])
+```
+
+Examples: [`registry_create_gateway.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_gateway.py), [`registry_list_devices.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_list_devices.py), [`registry_device_role.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_role.py), [`registry_device_protocols.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_protocols.py) and [`registry_add_admin_key.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_add_admin_key.py).
+
+## Filters of the device list
+
+The query parameters of `GET /devices` follow the conventions of [django-filter](https://django-filter.readthedocs.io/) and [Django REST framework](https://www.django-rest-framework.org/api-guide/pagination/#limitoffsetpagination).
+
+| Parameter                                                                | Use                                                                                                              |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `mesh_id`                                                                | Devices on one mesh.                                                                                             |
+| `mesh_id__in`, `mesh_id__not_in`                                         | Devices on any, or none, of several meshes, comma-separated.                                                     |
+| `is_gateway`, `is_allowed`, `archive_enabled`, `has_postprocessing`      | `true` or `false`.                                                                                               |
+| `search`                                                                 | Text in the name, label or short name, ignoring case, or a node number as decimal or `!hex`.                     |
+| `telemetry_variant`, `telemetry_variant__all`, `telemetry_variant__none` | Devices that reported any, all or none of these telemetry variants, comma-separated ids.                         |
+| `ordering`                                                               | `name`, `last_seen`, `node_id` or `created_at`, several comma-separated, `-` for descending. Defaults to `name`. |
+| `limit`, `offset`                                                        | One page of up to 500 devices.                                                                                   |
+
+Without `limit`, or with one that is not a positive number, the response is the whole list. With it, the response is one page: `results`, the total `count` after the filters, and `next` and `previous` links.
+
+- Devices with the same sort value always come in the same order. If devices are added or removed between two requests, a page can repeat or skip one.
+- `name` sorts by the name the console shows: the name of the device, or its label.
+- `last_seen` uses the date of discovery for a device that has not been heard since.
+- Devices without a value come last in both directions.
+- `archive_enabled` only matches devices on your own meshes, unless you are an administrator.
+- A value that is not valid returns 400 with the name of the parameter. Unknown parameters are ignored.
+
+`GET /meshes/{id}/devices` accepts the three `telemetry_variant` filters.
+
+## Fields
+
+| Field                                                  | Content                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `is_gateway`                                           | The device publishes packets to MQTT. An allowed gateway has a unique node number in the instance.           |
+| `is_allowed`                                           | False when it is blocked. Only the owner sees blocked devices.                                               |
+| `nodeinfo_overridden`, `location_overridden`           | Set once you edit its name or location. Its packets no longer change those values.                           |
+| `last_seen`, `discovered_at`                           | The last packet received, and when it was registered automatically.                                          |
+| `protocol`                                             | The Meshtastic version its packets are read with, always the one of its mesh.                                |
+| `firmware_version`, `region`, `modem_preset`           | Sent by devices with their own MQTT connection and map reports turned on.                                    |
+| `firmware_protocol`                                    | The version that firmware uses, or `unsupported` when it is newer than every supported one.                  |
+| `protocol_mismatch`, `observed_protocol`               | Some readings are lost or misread with the version of the mesh, and the version that would read all of them. |
+| `reading_interval_seconds`, `publish_interval_seconds` | How often it takes a reading, and how often it sends them.                                                   |
+| `admin_keys_b64`                                       | Up to three Meshtastic administration keys. Only for the owner.                                              |
+| `archive_enabled`                                      | Store its readings in the [archive](/developers/archive).                                                    |
+
+## Move a gateway to another mesh
+
+An allowed gateway can only be on one mesh, and registering it on a second one returns 409. Block it on the first mesh with `is_allowed: false`, and then register it on the other.

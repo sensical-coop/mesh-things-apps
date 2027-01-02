@@ -1,0 +1,120 @@
+---
+title: Alarmas y calidad
+description: Gestionar alarmas, y leer su historial y las cifras de calidad, con la API.
+---
+
+Consulta [Alarmas](/alarms) para ver los tipos de alarma y los correos, y [Calidad](/quality) para saber qué significan las cifras.
+
+## Peticiones REST
+
+Añade una alarma a un canal, para valores por encima de 40:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "channel": "environment_metrics.temperature",
+    "detector": "range",
+    "name": "Too hot",
+    "severity": "warning",
+    "valid_max": 40
+  }'
+```
+
+Añade una alarma crítica para cuando el dispositivo no envíe nada durante dos horas:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"detector": "absence", "severity": "critical", "duration_seconds": 7200}'
+```
+
+Páusala:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules/$RULE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_enabled": false}'
+```
+
+Obtén las alarmas de una malla durante la última semana, sin las repeticiones:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/alarms?start=-7d&repeats=false" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Obtén las cifras de calidad de un dispositivo en el último día:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/quality?start=-24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Petición                                 | Uso                                                              |
+| ---------------------------------------- | ---------------------------------------------------------------- |
+| `GET /detectors`                         | Los tipos de alarma, y los ajustes que necesita cada uno.        |
+| `GET /meshes/{id}/alarm-rules`           | Todas las alarmas configuradas en los dispositivos de una malla. |
+| `GET /readings/devices/{uuid}/alarms`    | Las alarmas que han saltado en un dispositivo.                   |
+| `GET /readings/meshes/{id}/alarms/daily` | El número de alarmas por día durante el último año, en UTC.      |
+
+## Paquete de Python
+
+```python
+api.devices.alarm_rules_create(
+    device_uuid,
+    body={
+        "channel": "environment_metrics.temperature",
+        "detector": "range",
+        "name": "Too hot",
+        "valid_max": 40,
+    },
+)
+
+history = api.readings.meshes_alarms_get(mesh_id, start="-7d", repeats=False)
+for alarm in history["alarms"]:
+    print(alarm["time"], alarm["severity"], alarm["message"])
+```
+
+Ejemplos: [`registry_alarm_rules.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_alarm_rules.py) añade y muestra alarmas, [`list_alarms.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/list_alarms.py) y [`mesh_alarms.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_alarms.py) leen su historial, y [`get_device_health.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_device_health.py) lee la calidad de un dispositivo.
+
+## Detectores
+
+| Detector       | En la consola                 | Vigila         | La alarma salta cuando                                                                                   |
+| -------------- | ----------------------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
+| `range`        | Pase de un límite             | Un canal       | Tres lecturas seguidas están por debajo de `valid_min` o por encima de `valid_max`. Basta con un límite. |
+| `flat_value`   | No cambie de valor            | Un canal       | El valor es el mismo durante `duration_seconds`, en al menos tres lecturas.                              |
+| `completeness` | Falten lecturas               | Un canal       | Llegan muy pocas lecturas, o hay una brecha larga. El dispositivo necesita un intervalo de lectura.      |
+| `absence`      | El dispositivo deje de emitir | El dispositivo | El dispositivo no envía nada durante `duration_seconds`. Se comprueba cada minuto.                       |
+
+En los dispositivos que toman una lectura cada 30 minutos o más, `range` necesita solo dos lecturas seguidas. Una duración va de un minuto a 30 días.
+
+Mientras se cumple la condición, la alarma salta de nuevo una vez por hora como máximo, con `repeat` en true.
+
+En un `PUT`, un campo que no envías conserva su valor, y `null` quita un límite. El canal y el detector no se pueden cambiar: elimina la alarma y crea otra. Un canal puede tener 10 alarmas, y el dispositivo en conjunto otras 10.
+
+## Historial
+
+Las alarmas que han saltado se conservan 30 días, y los recuentos diarios un año. Cada una tiene su `detector`, su `severity`, el `rule_id` que la originó, el valor en `value` y un `message` listo para mostrar, en inglés.
+
+Una respuesta tiene hasta `limit` alarmas, 100 por defecto y 500 como máximo, con las más recientes primero. Para obtener la página siguiente, envía `next_before` como `before`. También puedes filtrar por `channel` y `detector`.
+
+## Correos
+
+- La primera alarma de un dispositivo se envía por correo de inmediato. Los avisos posteriores de ese dispositivo esperan `alarm_email_cooldown_seconds`, un ajuste de la [cuenta](/developers/accounts), y van juntos en un resumen. Con 0, se envía cada uno.
+- Una alarma crítica se envía de inmediato la primera vez que salta en ese periodo. Sus repeticiones van en el resumen. El asunto empieza por "Critical:".
+- Una alarma de silencio no espera. Se envía una vez cada 24 horas como máximo, salvo que el dispositivo haya vuelto entre medias.
+- Cuando un dispositivo silencioso vuelve a emitir, otro correo lo indica, tres veces al día como máximo por dispositivo.
+- Una cuenta recibe 20 correos de alarmas en 24 horas como máximo. A partir de 15, solo se envían las alarmas críticas. El resto llega en un resumen.
+
+## Calidad
+
+La respuesta tiene el número de lecturas en `points_ingested`, la parte de ellas que está dentro de los límites de tus alarmas en `range_ratio`, y una lista de `channels` con:
+
+| Campo                  | Contenido                                                  |
+| ---------------------- | ---------------------------------------------------------- |
+| `completeness_ratio`   | Las lecturas recibidas respecto a las esperadas, de 0 a 1. |
+| `observed`, `expected` | Los dos números de esa proporción.                         |
+| `largest_gap_seconds`  | El tiempo más largo sin una lectura.                       |
+
+Más allá de 30 días, las cifras se calculan a partir de recuentos diarios, así que el intervalo se redondea a días enteros.

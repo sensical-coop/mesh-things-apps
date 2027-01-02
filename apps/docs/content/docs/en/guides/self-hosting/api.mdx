@@ -1,0 +1,191 @@
+---
+title: API
+description: Settings, first start and first account of the API. For both tiers.
+---
+
+This page installs the API and everything it needs on `api.yourdomain.com`, a server [prepared](/guides/self-hosting/server) as in the first step.
+
+## Point the domain to the server
+
+Add an `A` record for `api.yourdomain.com` with the address of the server, and wait until it answers:
+
+```bash
+dig +short api.yourdomain.com
+```
+
+Do this before you start the API. It asks for its certificate when it starts, and Let's Encrypt limits how many times you can try each week.
+
+## Get the code
+
+```bash
+git clone --branch main https://github.com/sensical-coop/mesh-things.git
+cd mesh-things
+cp env.example .env && chmod 600 .env
+```
+
+## Settings
+
+Open `.env` and **delete the `COMPOSE_FILE` line**. It is for development, and it would publish the databases to the internet.
+
+Then change these values. The file explains the rest.
+
+### Tier and address
+
+```bash
+COMPOSE_PROFILES=lite        # or full
+CADDY_SITE_ADDRESS=api.yourdomain.com
+GATEWAY__PUBLIC_URL=https://api.yourdomain.com
+REGISTRY__PUBLIC_BASE_URL=https://api.yourdomain.com
+REGISTRY__PUBLIC_FRONTEND_URL=https://app.yourdomain.com
+REGISTRY__COOKIE_DOMAIN=.yourdomain.com
+
+REGISTRY__ALLOWED_HOSTS=localhost,127.0.0.1,api.yourdomain.com
+READINGS__ALLOWED_HOSTS=localhost,127.0.0.1,api.yourdomain.com
+REGISTRY__CORS_ORIGINS=https://app.yourdomain.com
+READINGS__CORS_ORIGINS=https://app.yourdomain.com
+REGISTRY__BEHIND_TLS=true
+READINGS__BEHIND_TLS=true
+```
+
+`CADDY_SITE_ADDRESS` goes without `https://`, and the `CORS_ORIGINS` with it and without a slash at the end. Keep `localhost` in the allowed hosts, because the containers use it to check themselves.
+
+### Secrets
+
+Generate one key, and use **the same one** for both values. With two different keys, the console cannot read your data:
+
+```bash
+python3 -c "import secrets; print(secrets.token_urlsafe(50))"
+```
+
+```bash
+REGISTRY__SECRET_KEY=the-key
+READINGS__SECRET_KEY=the-key
+```
+
+Choose two passwords for the database. Each one is in two places, and both have to match:
+
+```bash
+POSTGRES_PASSWORD=first-password
+REGISTRY__DB_DSN=postgresql://meshtastic:first-password@postgres:5432/meshtastic_keys
+
+READINGS__DB_PASSWORD=second-password
+READINGS__DB_DSN=postgresql://readings_ro:second-password@postgres:5432/meshtastic_keys
+```
+
+### Broker
+
+```bash
+MQTT_BRIDGE__BROKER=mqtt.yourdomain.com
+MQTT_BRIDGE__PORT=8883
+MQTT_BRIDGE__SSL=true
+MQTT_BRIDGE__USER=mesh-things
+MQTT_BRIDGE__PASS=the-password-of-the-api
+MQTT_BRIDGE__TOPIC=msh/#
+
+REGISTRY__GATEWAY_BROKER_USERNAME=gateways
+REGISTRY__GATEWAY_BROKER_PASSWORD=the-password-of-the-gateways
+```
+
+The last two are the login that the owners of a mesh receive [to connect their gateways](/guides/connect-a-gateway). Leave them blank if your broker is not for gateways.
+
+### Email
+
+```bash
+REGISTRY__EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+REGISTRY__EMAIL_HOST=smtp.yourprovider.com
+REGISTRY__EMAIL_PORT=587
+REGISTRY__EMAIL_HOST_USER=your-user
+REGISTRY__EMAIL_HOST_PASSWORD=your-password
+REGISTRY__EMAIL_USE_TLS=true
+REGISTRY__DEFAULT_FROM_EMAIL=noreply@yourdomain.com
+```
+
+### Accounts
+
+On an instance for yourself or your organisation, turn off the terms. Plans are off unless you turn them on:
+
+```bash
+REGISTRY__TERMS_ENFORCED=false
+REGISTRY__PLAN_LIMITS_ENABLED=
+```
+
+With `REGISTRY__PLAN_LIMITS_ENABLED=true`, every account is limited by its [plan](/accounts#plans), and you approve the requests in the console.
+
+## First start
+
+Start the databases first, and create the storage for the readings:
+
+```bash
+docker compose up -d kafka postgres redis influxdb
+
+docker compose exec influxdb influx setup \
+  --org yourorg --bucket telemetry \
+  --username admin --password "a-long-password" \
+  --retention 0 --force
+
+docker compose exec influxdb influx auth list
+```
+
+Copy the token of the last command to `.env`, with the same organisation:
+
+```bash
+INFLUX__TOKEN=the-token
+INFLUX__ORG=yourorg
+INFLUX__BUCKET=telemetry
+```
+
+Build and start everything. The first time takes several minutes:
+
+```bash
+docker compose build
+docker compose up -d
+docker compose ps -a
+```
+
+Every service should be running, except `influx_init` and `kafka-topics-init`, which finish with `Exited (0)`.
+
+## First account
+
+Create the administrator. It asks for a password, and displays an API key once:
+
+```bash
+docker compose exec registry_api python manage.py createsuperuser \
+  --email you@yourdomain.com --name "Your Name"
+```
+
+Keep the key in a safe place. On the full tier, add it to `.env` for the daily quality checks, and start them:
+
+```bash
+QUALITY_WORKER__REGISTRY_API_KEY=the-key
+```
+
+```bash
+docker compose up -d quality_worker quality_worker_beat
+```
+
+## Check it
+
+From your computer:
+
+```bash
+curl https://api.yourdomain.com/health
+```
+
+On the server, check that only ports 80 and 443 are public. Every other line has to start with `127.0.0.1`:
+
+```bash
+docker ps --format '{{.Names}}\t{{.Ports}}'
+```
+
+No readings are stored until a mesh has a gateway. [Install the console](/guides/self-hosting/console) to create the first one.
+
+## If something fails
+
+| Symptom                                     | Check                                                                                        |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| The browser does not trust the certificate  | The `A` record, port 80, and `docker compose logs caddy`.                                    |
+| `registry_api` is not healthy               | `localhost` in `REGISTRY__ALLOWED_HOSTS`.                                                    |
+| `password authentication failed`            | The password in the `DSN`. Changing `POSTGRES_PASSWORD` after the first start has no effect. |
+| The console signs in and then shows no data | `REGISTRY__SECRET_KEY` and `READINGS__SECRET_KEY` are not the same.                          |
+| The console cannot sign in                  | `REGISTRY__COOKIE_DOMAIN` and the `CORS_ORIGINS`.                                            |
+| Nothing is stored                           | The mesh needs an allowed gateway. Then see `docker compose logs mqtt_kafka_bridge`.         |

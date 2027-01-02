@@ -1,0 +1,71 @@
+---
+title: Radio settings
+description: Region, modem preset, channel and intervals for a mesh that collects data.
+---
+
+Every node of a mesh needs the same region, the same modem preset and the same channel. Changing them later means visiting each node, so decide them before you install anything.
+
+## Region
+
+Choose the region where the nodes are. It sets the frequencies, the power and the time that a node is allowed to transmit. In most of Europe it is `EU_868`: up to 27 dBm, and each node can transmit 10% of the time.
+
+The [list of regions by country](https://meshtastic.org/docs/configuration/region-by-country/) is in the documentation of Meshtastic.
+
+## Modem preset
+
+The preset decides between range and speed. A slower preset reaches further, but each packet takes longer, and only one node can transmit at a time.
+
+| Preset          | Time to send a reading | Range margin against LongFast | Sensors every 5 minutes |
+| --------------- | ---------------------- | ----------------------------- | ----------------------- |
+| `SHORT_FAST`    | 0.05 s                 | −10 dB                        | 500                     |
+| `SHORT_SLOW`    | 0.09 s                 | −7.5 dB                       | 275                     |
+| `MEDIUM_FAST`   | 0.16 s                 | −5 dB                         | 155                     |
+| `MEDIUM_SLOW`   | 0.30 s                 | −2.5 dB                       | 80                      |
+| `LONG_FAST`     | 0.56 s                 | 0 dB                          | 45                      |
+| `LONG_MODERATE` | 1.8 s                  | +3 dB                         | 14                      |
+| `LONG_SLOW`     | 3.3 s                  | +5.5 dB                       | 8                       |
+
+The figures are calculated for a packet with temperature, humidity and pressure. The last column is the number of sensors that fill 25% of the channel when each packet is sent three times: once by the sensor and twice by relays. It is a ceiling, since nodes also send their name, battery and position, and packets collide. Plan for half of it. With open ground between the antennas, 6 dB less is about half the distance.
+
+Choose the preset by the size of the site:
+
+- **`LONG_FAST`**, the default one: few nodes, long distances, or an area where the nodes of other people can relay for you.
+- **`MEDIUM_FAST`**: a good start for a site of your own with a gateway in a good place, and for more than about 20 nodes.
+- **`SHORT_FAST`**: many nodes close together, such as a building or a greenhouse.
+- **`LONG_MODERATE` and `LONG_SLOW`**: avoid them. An additional relay gives a better result than a slower preset.
+
+The Turbo presets are not allowed in `EU_868`.
+
+## Channel
+
+Use a private channel as the primary channel of every node, with a name and a 256-bit key of its own. Telemetry is always sent on the primary channel.
+
+- On the default public channel the firmware sends telemetry every 30 minutes at most, and anyone can read it.
+- In regions with several frequency slots, such as `US`, the name of the channel also selects the frequency. A private channel then moves your mesh away from the public one, with less traffic and without its relays.
+
+In the LoRa settings of every node, turn on **OK to MQTT**. It is off by default, and without it the gateways do not publish the packets of that node.
+
+## Intervals
+
+| Deployment                          | Interval to start with |
+| ----------------------------------- | ---------------------- |
+| Sensors on mains power, small mesh  | 5 minutes              |
+| Sensors on solar power or batteries | 15 to 30 minutes       |
+| Slow changes, such as soil moisture | 1 hour                 |
+| Battery and status of the node      | 1 hour or more         |
+
+Send only as often as you need. Twice the interval gives half the traffic, and a sleeping sensor lasts much longer.
+
+- The `SENSOR` role sets the environment interval to 5 minutes. Other roles start with 1 hour.
+- When the channel is more than 25% busy, nodes wait before they send telemetry. The limit is 40% for the `SENSOR` role. You then see gaps in the readings.
+- In `EU_868` a node also holds its telemetry when it has transmitted for 5% of the last hour, which is half of what the region allows. It affects relays first.
+
+Once the mesh is running, look at the channel `device_metrics.channel_utilization` of the gateway, and at the **Traffic** tab of the [mesh](/network). If the use of the channel stays above 25%, use longer intervals, lower the number of hops, or move to a faster preset.
+
+## Position
+
+Nodes do not send their position unless you choose a precision for it in the channel. For sensors that do not move, leave it off and write the location in the [settings of the device](/devices#configuration) in Mesh Things. It saves traffic, and the GPS can stay off.
+
+## Time
+
+A node takes the time from its GPS, from the phone that is connected to it, or from the internet. A reading without a time is stored with the time at which it was received, which is normally a few seconds later.

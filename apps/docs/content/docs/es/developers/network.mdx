@@ -1,0 +1,84 @@
+---
+title: Red de la malla
+description: Enlaces de radio, traceroutes y estadísticas de tráfico con la API.
+---
+
+Consulta [Red de la malla](/network) para ver la misma información en la consola.
+
+## Peticiones REST
+
+Obtén los enlaces recibidos durante el último día, y los últimos traceroutes de un nodo:
+
+```bash
+curl "$MESH_THINGS_URL/meshes/$MESH_ID/links?since=24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl "$MESH_THINGS_URL/meshes/$MESH_ID/traceroutes?node_id=!7efeee00" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Obtén el tráfico de una malla, y el de un dispositivo:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/stats?range=7d" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/traffic?range=24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Obtén las horas con tráfico de cada uno de los últimos 90 días:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/uptime" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Paquete de Python
+
+```python
+for link in api.meshes.links_list(mesh_id, since="24h"):
+    print(link["from_node"], "→", link["to_node"], link["snr_mean"])
+
+# Every page of the traceroutes of a node
+for route in api.traceroutes(mesh_id, node_id="!7efeee00"):
+    print(route["heard_at"], route["towards"], route["complete"])
+
+stats = api.readings.meshes_stats_get(mesh_id, range="7d")
+```
+
+Ejemplos: [`registry_mesh_topology.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_mesh_topology.py), [`mesh_stats.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_stats.py) y [`mesh_uptime.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_uptime.py).
+
+## Enlaces
+
+Un enlace va en una dirección: `from_node` envió el paquete, y `to_node` midió su señal. `since` es `24h`, `7d` (por defecto) o `30d`.
+
+| Campo                      | Contenido                                                                                                            |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `source`                   | `traceroute`, `neighborinfo` (un informe de vecinos) o `direct` (recibido directamente del emisor).                  |
+| `samples`                  | Cuántas veces se ha recibido.                                                                                        |
+| `snr_mean`, `last_snr`     | La relación señal-ruido en dB, o null si el paquete no la incluía.                                                   |
+| `from_device`, `to_device` | El dispositivo registrado en cada extremo, con su nombre y su posición. Null si no está registrado o está bloqueado. |
+| `distance_km`              | La distancia, cuando los dos extremos tienen posición.                                                               |
+
+## Traceroutes
+
+Cada traceroute aparece una vez, aunque lo hayan recibido varios gateways. Recibes 50 por defecto y 500 como máximo. Para la página siguiente, envía el `heard_at` del último como `before`.
+
+| Campo                     | Contenido                                                |
+| ------------------------- | -------------------------------------------------------- |
+| `origin`, `target`        | El nodo que lo inició, y el nodo al que iba dirigido.    |
+| `towards`, `back`         | Los nodos del camino de ida, y los del camino de vuelta. |
+| `snr_towards`, `snr_back` | La señal en cada salto.                                  |
+| `complete`                | Verdadero cuando llegó al nodo de destino.               |
+| `gateway_ids`             | Los gateways que lo recibieron.                          |
+
+`from_node` y `to_node` son los del propio paquete. En una respuesta están invertidos, así que usa `origin` y `target`.
+
+## Tráfico
+
+Se cuentan todos los paquetes que recibe un gateway registrado, tengan o no lecturas. `range` es `1h`, `24h` (por defecto), `7d` o `30d`, y las cifras por horas empiezan en una hora en punto, así que pueden abarcar hasta una hora más.
+
+- Las estadísticas de una malla incluyen sus nodos, gateways, señal, repetidores y actividad. `silences` contiene las horas sin ningún paquete. En ellas, `server_receiving` es verdadero si el servidor recibía paquetes de otras mallas, lo que indica un problema en la tuya.
+- El _uptime_ da, para cada día, las horas con al menos un paquete en `hours_heard`, respecto a `hours`.
+- El tráfico de un dispositivo contiene los paquetes que ha enviado, por tipo, y los gateways que lo han recibido en `gateways`, con su señal.

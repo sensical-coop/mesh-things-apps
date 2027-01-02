@@ -1,60 +1,67 @@
 ---
 title: Plantillas
-description: Definiciones que calculan canales nuevos, con un histórico de calibración por dispositivo.
+description: Calcular canales nuevos a partir de las lecturas de un dispositivo, con una calibración para cada uno.
 ---
 
-Una plantilla es una lista ordenada de algoritmos con nombre, obtenidos de `GET /algorithms`. Los propietarios editan las plantillas en **Automatización → Plantillas** (`/console/blueprints`). Cada propietario puede consultar sus propias plantillas y todas las plantillas públicas.
+Una plantilla es una receta que calcula canales nuevos a partir de las lecturas de un dispositivo. Por ejemplo, una plantilla puede calcular el punto de rocío a partir de la temperatura y la humedad, y otra puede convertir la tensión de un sensor de gas en una concentración.
 
-Las plantillas y su asignación a dispositivos se versionan de forma independiente, de modo que editar una plantilla no altera los dispositivos que ya la están ejecutando.
+Escribes una plantilla una vez y la vinculas a todos los dispositivos que necesites. Cada dispositivo conserva su propia calibración. Los canales nuevos se guardan junto a los originales, que no cambian nunca, y puedes verlos en las gráficas, descargarlos y añadirles alarmas.
 
 ```mermaid
-flowchart TD
-  blueprint["Plantilla"] --> version["Versión inmutable"]
-  version --> assignment["Asignación a un dispositivo"]
-  assignment --> inputs["Entradas vinculadas a canales del dispositivo"]
-  inputs --> calibration["Calibración con fecha de validez"]
-  calibration --> live["Canales derivados"]
-  calibration --> backfill["Recálculo sobre el histórico"]
+flowchart LR
+  inputs["Canales del dispositivo"] --> steps["Pasos de la plantilla"]
+  calibration["Calibración del dispositivo"] --> steps
+  steps --> derived["Canales nuevos"]
 ```
 
-<Callout type="info" title="La calibración pertenece al dispositivo">
-  La plantilla indica el algoritmo. El dispositivo almacena los valores de calibración junto con `valid_from`, de modo
-  que el reprocesamiento de datos históricos aplica la calibración vigente en cada momento.
-</Callout>
+## Planes
 
-## Versionado
+Todos los planes incluyen plantillas, sin límite en el número de ellas.
 
-Los cambios en el nombre, la descripción o la marca de plantilla pública modifican la plantilla directamente. Los cambios en los pasos crean una **nueva versión**, copiada de la más reciente. Los dispositivos se asignan a una versión concreta, por lo que la fórmula aplicada a un dispositivo en ejecución nunca cambia sin una actualización explícita.
+## Configuración
 
-Cada paso tiene:
+### Crear una plantilla
 
-- una clave y una posición, ambas únicas dentro de la versión
-- `function_name`, que debe existir en el catálogo de algoritmos
-- `inputs`: cada entrada del algoritmo es `slot:<name>` o `step:<key>.<output>`
-- `params` para la configuración. Los parámetros marcados como calibración no se establecen aquí.
-- `outputs`: cada salida del algoritmo se convierte en el nombre de un campo derivado
+1. Abre **Automatización → Plantillas** y selecciona **Nueva plantilla**.
+2. Añade las **entradas**: las magnitudes que necesita la plantilla, como la temperatura. Puedes asignar a cada una un canal por defecto.
+3. Añade los **pasos**. Cada paso ejecuta un algoritmo sobre una entrada, o sobre el resultado de un paso anterior. Rellena su configuración y pon nombre a sus salidas.
+4. Márcala como pública si quieres que cualquiera pueda vincularla a sus dispositivos.
 
-Al renombrar una entrada o un paso, se actualizan todas las referencias a ellos. La consola valida las mismas reglas que la API antes de enviar el formulario.
+Si cambias los pasos más adelante, la consola crea una **versión nueva**. Los dispositivos siguen con la versión que tenían hasta que la cambias en sus ajustes, así que la fórmula de un dispositivo en marcha nunca cambia por sí sola.
 
-## Asignación a un dispositivo
+### Vincularla a un dispositivo
 
-En la página del dispositivo, un postprocesado asigna una versión de plantilla al dispositivo:
+1. En la página del dispositivo, abre **Procesado** y selecciona **Vincular plantilla**.
+2. Elige qué canal del dispositivo va en cada entrada.
+3. Si un paso necesita una calibración, selecciona **Registrar calibración**.
+4. Selecciona **Poner en marcha**.
 
-- cada entrada se vincula a un canal del dispositivo
-- `output_prefix` se antepone a cada campo derivado, de modo que la misma plantilla puede ejecutarse más de una vez en un dispositivo
-- `tolerance_seconds` es la diferencia temporal máxima entre muestras que se consideran simultáneas. Un valor nulo aplica la mitad del intervalo de lectura del dispositivo.
-- `is_enabled` inicia y detiene el postprocesado
+Los canales nuevos aparecen en la página del dispositivo en cuanto llegan las siguientes lecturas. Si falta algo, la plantilla muestra **Falta configurar** y lo que tienes que completar.
 
-Los canales derivados aparecen como mediciones cuyo campo `produced_by` hace referencia al postprocesado. El tipo de catálogo de un canal derivado se elimina cuando se elimina el último canal que lo utiliza, de modo que una unidad obsoleta no puede bloquear una asignación posterior.
+Hay dos ajustes más para cuando los necesites. El **prefijo de salida** se antepone al nombre de los canales nuevos, para que puedas vincular la misma plantilla dos veces a un dispositivo. La **tolerancia de unión** es el tiempo permitido entre las lecturas de dos entradas para usarlas juntas. Es la mitad del intervalo de lectura del dispositivo, salvo que la cambies.
 
-## Calibración
+### Calibrar
 
-La calibración se almacena en el dispositivo, no en la plantilla. Los registros `StepCalibration` solo admiten inserciones y contienen la clave del paso, el nombre del algoritmo, los parámetros y `valid_from`. El reprocesamiento de datos históricos aplica la calibración vigente en el momento de cada muestra. Una calibración solo se aplica mientras el paso utiliza el mismo algoritmo.
+La calibración pertenece al dispositivo, y tiene la fecha desde la que se aplica. Cuando vuelvas a calibrar un sensor, registra los valores nuevos con su fecha. Las lecturas anteriores a esa fecha conservan la calibración previa, y el historial de calibraciones queda en la página del dispositivo.
 
-Si una función de calibración falla con una lectura, el error se registra y el valor en bruto se transmite sin cambios.
+Consulta [Calibrar un sensor](/guides/calibrate-a-sensor) para ver un ejemplo completo.
 
-## Recálculo
+### Aplicarla a lecturas anteriores
 
-Un recálculo (`POST` sobre el postprocesado) vuelve a ejecutar la plantilla sobre un intervalo de tiempo almacenado. `include_dependants` vuelve a ejecutar también, en orden, los postprocesados que leen las salidas de este. El estado pasa por `pending`, `running`, `done` y `failed`, y el registro almacena el número de puntos publicados.
+Una plantilla calcula las lecturas que llegan desde el momento en que la pones en marcha. Usa **Recalcular histórico** para aplicarla a las lecturas ya guardadas, hasta 90 días cada vez. También puedes recalcular los canales de otras plantillas que usan sus resultados.
 
-Un recálculo carga los canales necesarios en el intervalo seleccionado, los alinea con el intervalo de lectura, ejecuta los pasos en orden y escribe los resultados en la medición `derived`, etiquetados con la plantilla. Los algoritmos puntuales también pueden ejecutarse sobre cada muestra entrante; los algoritmos por ventana solo se ejecutan como trabajos programados.
+El recálculo sustituye los valores calculados antes para ese periodo, y nunca activa alarmas.
+
+## En la consola
+
+**Automatización → Plantillas** muestra tus plantillas y las públicas. Selecciona una para ver sus entradas, sus pasos y sus versiones.
+
+![La página de una plantilla](../assets/screens/es/blueprint.webp)
+
+La pestaña **Procesado** de un dispositivo muestra las plantillas vinculadas a él, su estado y su calibración.
+
+![Una plantilla vinculada a un dispositivo](../assets/screens/es/device-blueprints.webp)
+
+## Para desarrolladores
+
+Consulta [Plantillas en la documentación para desarrolladores](/developers/blueprints) para ver la lista de algoritmos, y para crear y vincular plantillas con la API.

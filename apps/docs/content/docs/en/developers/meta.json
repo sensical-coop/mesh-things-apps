@@ -1,0 +1,16 @@
+{
+  "title": "Developers",
+  "pages": [
+    "index",
+    "accounts",
+    "meshes",
+    "devices",
+    "readings",
+    "alarms",
+    "blueprints",
+    "sources",
+    "sinks",
+    "archive",
+    "network"
+  ]
+}

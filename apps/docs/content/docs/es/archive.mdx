@@ -1,48 +1,46 @@
 ---
 title: Archivo
-description: Archivo Parquet por horas para cada dispositivo, con opciones de descarga y consulta.
+description: Almacenamiento de las lecturas a largo plazo, en ficheros Parquet.
 ---
 
-El archivo es una copia a largo plazo de los eventos descifrados, almacenada como ficheros Parquet en almacenamiento de objetos compatible con S3. Está desactivado salvo que un dispositivo lo active. Los gráficos de la consola siguen leyendo de InfluxDB.
+El archivo es una segunda copia de las lecturas de tus dispositivos, guardada en ficheros [Parquet](https://parquet.apache.org/) en un almacenamiento compatible con S3. Parquet es un formato compacto que las herramientas de análisis de datos leen directamente.
 
-El archivo y los gráficos son independientes. Al desactivar el archivo en un dispositivo, se deja de crear ficheros nuevos y se conservan los ya escritos.
+Úsalo para trabajar con meses o años de lecturas a la vez. Las gráficas de la consola no dependen de él: las lecturas se guardan siempre también para las gráficas.
 
-```mermaid
-flowchart TD
-  decoded["Eventos descifrados"] --> enabled{"archive_enabled"}
-  enabled -->|Activado en una malla de operador| hourly["Un fichero Parquet por hora UTC"]
-  enabled -->|Desactivado| influx["Solo InfluxDB"]
-  hourly --> download["Descarga por hora"]
-  hourly --> export["Exportación de un rango en ZIP"]
-  hourly --> query["Consulta con credenciales temporales"]
-```
+## Planes
 
-<Callout type="info" title="Disponibilidad">
-  El archivo solo está disponible en las instancias configuradas con almacenamiento de objetos. En el resto de
-  instancias, la lista del archivo devuelve 404 y la consola indica que la función no está disponible.
+El archivo requiere el [rol de operador](/accounts#roles), y no tiene límites propios. En Free, el archivo conserva 180 días de lecturas, como el resto.
+
+No todas las instancias tienen archivo. La consola te indica cuándo no está disponible.
+
+## Configuración
+
+El archivo está desactivado en todos los dispositivos hasta que lo activas:
+
+1. Abre la página del dispositivo.
+2. Abre el menú de cualquiera de sus canales y selecciona **Almacenamiento S3**.
+3. Activa **Guardar las lecturas de este dispositivo en el archivo**.
+
+Las lecturas se archivan desde ese momento. Si lo desactivas, no se escriben más ficheros, y los anteriores se conservan. El ajuste es para todo el dispositivo, no solo para ese canal.
+
+Hay un fichero por malla y hora, en UTC. Un fichero nuevo puede tardar unos minutos en aparecer después de que termine la hora.
+
+## En la consola
+
+**Datos → Archivo** muestra tus mallas, con el número de ficheros y su tamaño. Selecciona una malla para ver qué dispositivos se guardan, y sus ficheros por día.
+
+![El archivo de una malla](../assets/screens/es/archive.webp)
+
+Hay tres maneras de obtener los ficheros:
+
+- **Descargar una hora** desde la lista de ficheros.
+- **Exportar como ZIP** un intervalo de hasta 366 días. El fichero se prepara en segundo plano, como las [descargas CSV](/readings#descargas-csv), y un correo te avisa cuando está listo.
+- **Consultar** los ficheros sin descargarlos. Selecciona **Emitir credenciales** para tener acceso durante una hora aproximadamente, y copia uno de los comandos para [DuckDB](https://duckdb.org/) o para la línea de comandos de AWS.
+
+<Callout type="warn" title="Las credenciales se muestran una sola vez">
+  No se pueden revocar antes de que caduquen, así que trátalas como una contraseña. Emite otras cuando las necesites.
 </Callout>
 
-## Requisitos
+## Para desarrolladores
 
-`archive_enabled` solo se acepta cuando el propietario de la malla es operador y la instancia dispone de archivo. El propietario y los superusuarios pueden consultar el ajuste; el staff y los lectores públicos no.
-
-La consola denomina este ajuste **Almacenamiento S3**, en el inventario de dispositivos, en las tablas de variantes y en el menú de últimos valores. **Archivo** designa la página, no la retirada de un dispositivo. Al desactivar el ajuste, se deja de crear ficheros nuevos y se conservan los existentes. El dispositivo registra quién modificó el ajuste y cuándo, y un histórico de solo inserción conserva todos los cambios.
-
-## Ficheros
-
-El archivo contiene un objeto por malla y hora UTC:
-
-`{prefix}/mesh_id={uuid}/dt={YYYY-MM-DD}/hour={HH}/data.parquet`
-
-**Datos → Archivo** (`/console/archive`) muestra las mallas del usuario con su número de dispositivos, número de ficheros, tamaño total y última hora archivada. Un superusuario ve también las mallas de otros usuarios que contienen datos archivados. La página de detalle de una malla muestra qué dispositivos están incluidos y, a continuación, los ficheros: una fila por día UTC, del más reciente al más antiguo, que se despliega en una descarga por hora.
-
-Cada descarga horaria redirige al objeto. Un día completo, o un rango más largo, se exporta como un trabajo con `format: parquet`: un fichero ZIP con una carpeta por día que contiene `YYYY-MM-DD/YYYY-MM-DD_HH.parquet`. Se aplican los mismos límites que a las exportaciones CSV: un rango máximo de 366 días, una exportación cada vez y un enlace válido durante 24 horas. Véase [Lecturas](/readings).
-
-## Consultas directas
-
-La página del archivo puede emitir credenciales temporales, que se muestran una sola vez y no pueden revocarse antes de su caducidad. Con esas credenciales, la página ofrece:
-
-- una sentencia `COPY` de DuckDB que combina los ficheros en un único fichero Parquet, o
-- un comando `aws s3 sync` que copia las carpetas horarias sin modificarlas
-
-Cuando la instancia no admite credenciales temporales, el endpoint de credenciales devuelve 404 y la página ofrece en su lugar las descargas por fichero. La sentencia de DuckDB utiliza direccionamiento por ruta y configura `USE_SSL` según el endpoint.
+Consulta [Archivo en la documentación para desarrolladores](/developers/archive) para ver cómo se organizan los ficheros, y para abrirlos desde Python.

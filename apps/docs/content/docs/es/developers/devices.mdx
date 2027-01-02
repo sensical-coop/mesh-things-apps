@@ -1,0 +1,107 @@
+---
+title: Dispositivos
+description: Registrar, consultar y modificar dispositivos con la API.
+---
+
+Consulta [Dispositivos](/devices) para ver la diferencia entre gateways y nodos, y qué hace cada ajuste.
+
+## Peticiones REST
+
+Registra un gateway. Los nodos que recibe se registran a medida que llegan sus paquetes. `node_id` es el número de nodo en decimal:
+
+```bash
+curl "$MESH_THINGS_URL/devices" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"node_id": 2130636288, "mesh_id": "'$MESH_ID'", "is_gateway": true, "label": "Town hall"}'
+```
+
+Obtén la lista de tus dispositivos, con los de actividad más reciente primero:
+
+```bash
+curl "$MESH_THINGS_URL/devices?mesh_id=$MESH_ID&ordering=-last_seen&limit=50" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Indica cada cuánto toma una lectura, y cada cuánto las envía:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"reading_interval_seconds": 300, "publish_interval_seconds": 900}'
+```
+
+Bloquea un dispositivo:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_allowed": false}'
+```
+
+| Petición                                 | Uso                                                             |
+| ---------------------------------------- | --------------------------------------------------------------- |
+| `GET /devices/{uuid}`                    | Un dispositivo.                                                 |
+| `DELETE /devices/{uuid}`                 | Eliminar su registro.                                           |
+| `GET /devices/{uuid}/measurements`       | Los canales que envía, medidos y calculados.                    |
+| `GET /devices/{uuid}/telemetry-variants` | Los tipos de telemetría que envía.                              |
+| `GET /meshes/{id}/devices`               | Todos los dispositivos de una malla, sin páginas, para un mapa. |
+| `GET /owners/me/devices?owned=true`      | Todos los dispositivos de tus mallas, en una sola petición.     |
+
+## Paquete de Python
+
+```python
+gateway = api.devices.create(
+    body={"node_id": 2130636288, "mesh_id": mesh_id, "is_gateway": True, "label": "Town hall"}
+)
+
+# Every page of the list, one device at a time
+for device in api.all_devices(is_gateway=True, search="hill", ordering="-last_seen"):
+    print(device["node_id"], device["name"], device["last_seen"])
+```
+
+Ejemplos: [`registry_create_gateway.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_gateway.py), [`registry_list_devices.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_list_devices.py), [`registry_device_role.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_role.py), [`registry_device_protocols.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_protocols.py) y [`registry_add_admin_key.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_add_admin_key.py).
+
+## Filtros de la lista de dispositivos
+
+Los parámetros de `GET /devices` siguen las convenciones de [django-filter](https://django-filter.readthedocs.io/) y de [Django REST framework](https://www.django-rest-framework.org/api-guide/pagination/#limitoffsetpagination).
+
+| Parámetro                                                                | Uso                                                                                                                                |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `mesh_id`                                                                | Dispositivos de una malla.                                                                                                         |
+| `mesh_id__in`, `mesh_id__not_in`                                         | Dispositivos de alguna de varias mallas, o de ninguna de ellas, separadas por comas.                                               |
+| `is_gateway`, `is_allowed`, `archive_enabled`, `has_postprocessing`      | `true` o `false`.                                                                                                                  |
+| `search`                                                                 | Texto del nombre, la etiqueta o el nombre corto, sin distinguir mayúsculas, o un número de nodo en decimal o como `!hex`.          |
+| `telemetry_variant`, `telemetry_variant__all`, `telemetry_variant__none` | Dispositivos que han enviado alguno, todos o ninguno de estos tipos de telemetría, con sus identificadores separados por comas.    |
+| `ordering`                                                               | `name`, `last_seen`, `node_id` o `created_at`, varios separados por comas, con `-` para el orden descendente. Por defecto, `name`. |
+| `limit`, `offset`                                                        | Una página de hasta 500 dispositivos.                                                                                              |
+
+Sin `limit`, o con uno que no sea un número positivo, la respuesta es la lista entera. Con él, la respuesta es una página: `results`, el total `count` después de los filtros, y los enlaces `next` y `previous`.
+
+- Los dispositivos con el mismo valor de orden vienen siempre en el mismo orden. Si se añaden o se eliminan dispositivos entre dos peticiones, una página puede repetir u omitir alguno.
+- `name` ordena por el nombre que muestra la consola: el del dispositivo, o su etiqueta.
+- `last_seen` usa la fecha de descubrimiento si no se ha recibido nada del dispositivo desde entonces.
+- Los dispositivos sin valor van al final en los dos sentidos.
+- `archive_enabled` solo encuentra dispositivos de tus propias mallas, salvo que seas administrador.
+- Un valor que no es válido devuelve 400 con el nombre del parámetro. Los parámetros desconocidos se ignoran.
+
+`GET /meshes/{id}/devices` acepta los tres filtros `telemetry_variant`.
+
+## Campos
+
+| Campo                                                  | Contenido                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `is_gateway`                                           | El dispositivo publica paquetes por MQTT. El número de nodo de un gateway permitido es único en la instancia.      |
+| `is_allowed`                                           | Falso cuando está bloqueado. Solo el propietario ve los dispositivos bloqueados.                                   |
+| `nodeinfo_overridden`, `location_overridden`           | Se activan cuando cambias su nombre o su ubicación. Sus paquetes ya no modifican esos valores.                     |
+| `last_seen`, `discovered_at`                           | El último paquete recibido, y cuándo se registró automáticamente.                                                  |
+| `protocol`                                             | La versión de Meshtastic con la que se leen sus paquetes, que es siempre la de su malla.                           |
+| `firmware_version`, `region`, `modem_preset`           | Los envían los dispositivos con conexión MQTT propia y los informes de mapa activados.                             |
+| `firmware_protocol`                                    | La versión que usa ese firmware, o `unsupported` si es más reciente que todas las compatibles.                     |
+| `protocol_mismatch`, `observed_protocol`               | Si se pierden o se interpretan mal algunas lecturas con la versión de la malla, y la versión que las leería todas. |
+| `reading_interval_seconds`, `publish_interval_seconds` | Cada cuánto toma una lectura, y cada cuánto las envía.                                                             |
+| `admin_keys_b64`                                       | Hasta tres claves de administración de Meshtastic. Solo para el propietario.                                       |
+| `archive_enabled`                                      | Guardar sus lecturas en el [archivo](/developers/archive).                                                         |
+
+## Pasar un gateway a otra malla
+
+Un gateway permitido solo puede estar en una malla, y registrarlo en otra devuelve 409. Bloquéalo en la primera con `is_allowed: false`, y después regístralo en la otra.

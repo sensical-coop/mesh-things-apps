@@ -1,0 +1,120 @@
+---
+title: Alarms and quality
+description: Managing alarms, and reading their history and the quality figures, through the API.
+---
+
+See [Alarms](/alarms) for the types of alarm and the emails, and [Quality](/quality) for what the figures mean.
+
+## REST requests
+
+Add an alarm on a channel, for values above 40:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "channel": "environment_metrics.temperature",
+    "detector": "range",
+    "name": "Too hot",
+    "severity": "warning",
+    "valid_max": 40
+  }'
+```
+
+Add a critical alarm for when the device sends nothing for two hours:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"detector": "absence", "severity": "critical", "duration_seconds": 7200}'
+```
+
+Pause it:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID/alarm-rules/$RULE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_enabled": false}'
+```
+
+Get the alarms of a mesh during the last week, without the repeats:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/alarms?start=-7d&repeats=false" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Get the quality figures of a device for the last day:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/quality?start=-24h" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Request                                  | Use                                                        |
+| ---------------------------------------- | ---------------------------------------------------------- |
+| `GET /detectors`                         | The types of alarm, and the settings each one needs.       |
+| `GET /meshes/{id}/alarm-rules`           | Every alarm configured on the devices of a mesh.           |
+| `GET /readings/devices/{uuid}/alarms`    | The alarms raised by one device.                           |
+| `GET /readings/meshes/{id}/alarms/daily` | The number of alarms per day during the last year, in UTC. |
+
+## Python package
+
+```python
+api.devices.alarm_rules_create(
+    device_uuid,
+    body={
+        "channel": "environment_metrics.temperature",
+        "detector": "range",
+        "name": "Too hot",
+        "valid_max": 40,
+    },
+)
+
+history = api.readings.meshes_alarms_get(mesh_id, start="-7d", repeats=False)
+for alarm in history["alarms"]:
+    print(alarm["time"], alarm["severity"], alarm["message"])
+```
+
+Examples: [`registry_alarm_rules.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_alarm_rules.py) adds and lists alarms, [`list_alarms.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/list_alarms.py) and [`mesh_alarms.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/mesh_alarms.py) read their history, and [`get_device_health.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_device_health.py) reads the quality of a device.
+
+## Detectors
+
+| Detector       | In the console             | Watches    | Raises an alarm when                                                                     |
+| -------------- | -------------------------- | ---------- | ---------------------------------------------------------------------------------------- |
+| `range`        | It goes past a limit       | A channel  | Three readings in a row are below `valid_min` or above `valid_max`. One limit is enough. |
+| `flat_value`   | It stays at the same value | A channel  | The value stays the same for `duration_seconds`, over at least three readings.           |
+| `completeness` | Readings are missing       | A channel  | Too few readings arrive, or a gap is long. The device needs a reading interval.          |
+| `absence`      | The device goes silent     | The device | The device sends nothing for `duration_seconds`. It is checked every minute.             |
+
+For devices that take a reading every 30 minutes or less often, `range` needs only two readings in a row. A duration goes from one minute to 30 days.
+
+While the condition holds, the alarm is raised again once an hour at most, with `repeat` set to true.
+
+In a `PUT`, a field you leave out keeps its value, and `null` removes a limit. The channel and the detector cannot be changed: delete the alarm and create another one. A channel can have 10 alarms, and the device as a whole another 10.
+
+## History
+
+The alarms raised are kept for 30 days, and the daily counts for a year. Each one has its `detector`, its `severity`, the `rule_id` that raised it, the `value`, and a `message` ready to display.
+
+A response has up to `limit` alarms, 100 by default and 500 at most, newest first. To get the next page, send `next_before` as `before`. You can also filter by `channel` and `detector`.
+
+## Emails
+
+- The first alarm of a device is emailed immediately. Later warnings of that device wait for `alarm_email_cooldown_seconds`, a setting of the [account](/developers/accounts), and go together in a summary. With 0, each one is emailed.
+- A critical alarm is emailed immediately the first time it is raised in that period. Its repeats go in the summary. The subject starts with "Critical:".
+- A silence alarm does not wait. It is emailed once in 24 hours at most, unless the device came back in between.
+- When a silent device sends again, another email says so, three times a day at most for each device.
+- An account gets 20 alarm emails in 24 hours at most. After 15, only critical alarms are emailed. The rest arrive in a summary.
+
+## Quality
+
+The response has the number of readings in `points_ingested`, the share of them within the limits of your alarms in `range_ratio`, and a list of `channels` with:
+
+| Field                  | Content                                             |
+| ---------------------- | --------------------------------------------------- |
+| `completeness_ratio`   | The readings received of the ones expected, 0 to 1. |
+| `observed`, `expected` | The two numbers behind that ratio.                  |
+| `largest_gap_seconds`  | The longest time without a reading.                 |
+
+Beyond 30 days, the figures are calculated from daily counts, so the range is rounded to whole days.

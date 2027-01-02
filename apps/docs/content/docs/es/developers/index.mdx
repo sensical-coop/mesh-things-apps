@@ -1,0 +1,94 @@
+---
+title: Introducción
+description: Primeras peticiones a la API, por HTTP y desde Python.
+---
+
+Todo lo que hay en la consola está disponible también a través de una API HTTP, que acepta y devuelve JSON. Puedes usarla con cualquier cliente HTTP, o con el paquete de Python, que tiene un método para cada operación.
+
+Las páginas de esta sección siguen a las de la documentación general: los mismos elementos, con sus peticiones y un ejemplo en Python. La referencia completa, con todos los campos, está en `/docs`, en la dirección de tu API, por ejemplo `https://api.yourdomain.com/docs`. Su documento OpenAPI está en `/schema`. Los nombres de los campos y la referencia están en inglés.
+
+## Antes de empezar
+
+Necesitas la dirección de la API y una clave de API. Crea la clave en la consola, en **Perfil → Claves de API**. Para leer una malla pública no hace falta.
+
+Los ejemplos toman las dos de tu entorno:
+
+```bash
+export MESH_THINGS_URL=https://api.yourdomain.com
+export MESH_THINGS_API_KEY=your-api-key
+```
+
+## Peticiones REST
+
+Envía la clave en la cabecera `Authorization`:
+
+```bash
+curl "$MESH_THINGS_URL/meshes?owned=true" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Para crear o cambiar algo, envía los campos en JSON:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"label": "Rooftop mesh"}'
+```
+
+`--json` necesita curl 7.82 o posterior. Con una versión anterior, usa `-H "Content-Type: application/json" -d '…'`. En un `PUT`, los campos que no envías conservan su valor.
+
+## Paquete de Python
+
+El paquete `mesh-things` necesita Python 3.10 o posterior:
+
+```bash
+pip install mesh-things
+pip install "mesh-things[pandas,archive]"   # DataFrames and the Parquet archive
+```
+
+```python
+from mesh_things.client import MeshThings
+
+api = MeshThings()  # reads MESH_THINGS_URL and MESH_THINGS_API_KEY
+
+for mesh in api.meshes.list(owned=True):
+    print(mesh["id"], mesh["label"])
+```
+
+Los métodos se agrupan como la API. `GET /meshes/{mesh_id}/traceroutes` es `api.meshes.traceroutes_list(mesh_id)`, y `PUT /devices/{device_uuid}` es `api.devices.update(device_uuid, body={…})`. `help()` muestra los parámetros de cualquier método. `AsyncMeshThings` tiene los mismos métodos para `asyncio`.
+
+Cada página de esta sección enlaza un script que puedes ejecutar tal cual. Todos ellos, con sus instrucciones, están en [los ejemplos del paquete](https://github.com/sensical-coop/mesh-things/tree/main/server/mesh_things/examples). [`get_started.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_started.py) es un buen comienzo: muestra tu cuenta, tus mallas, sus dispositivos y sus últimas lecturas.
+
+## Convenciones
+
+- Los **identificadores** son UUID. Un dispositivo tiene también su número de nodo de Meshtastic, que algunas direcciones aceptan en decimal o como `!7efeee00`.
+- Las **horas** están en UTC. Los intervalos aceptan una duración como `-24h`, una fecha como `2026-09-01` o una marca de tiempo como `2026-09-01T13:45:00Z`.
+- Los **canales** se llaman `medición.campo`, como `environment_metrics.temperature`.
+- Las **versiones del protocolo** de Meshtastic no cambian los nombres ni las unidades de las lecturas.
+
+## Errores
+
+| Estado | Significado                                                                       | Excepción en Python |
+| ------ | --------------------------------------------------------------------------------- | ------------------- |
+| 400    | Falta un campo o no es válido. El cuerpo contiene los mensajes de cada campo.     | `ValidationFailed`  |
+| 401    | Falta la clave, ha caducado o no es válida.                                       | `Unauthorized`      |
+| 403    | No tienes acceso, o no queda sitio en tu [plan](/accounts#al-alcanzar-un-límite). | `Forbidden`         |
+| 404    | No existe, no puedes verlo o la instancia no tiene esa función.                   | `NotFound`          |
+| 409    | El cambio entra en conflicto con algo que ya existe.                              | `Conflict`          |
+| 429    | Demasiadas peticiones. `Retry-After` indica cuántos segundos hay que esperar.     | `Throttled`         |
+| 502    | El broker MQTT no aceptó el cambio, y no se ha guardado nada.                     | `ServerError`       |
+
+Las peticiones de lectura de datos están limitadas para cada cuenta. Los administradores no tienen límite.
+
+## Condiciones
+
+Algunas instancias te piden que aceptes unas condiciones al crear una cuenta, una malla, una fuente o un destino. Consulta las actuales, y envía su `version` como `terms_version` cuando crees el elemento. Donde no hay condiciones, su petición devuelve 404 y el campo no hace falta.
+
+| Para crear | Condiciones en       |
+| ---------- | -------------------- |
+| Cuenta     | `GET /terms`         |
+| Malla      | `GET /meshes/terms`  |
+| Fuente     | `GET /sources/terms` |
+| Destino    | `GET /sinks/terms`   |
+
+En Python, `api.get_terms("meshes")` devuelve las condiciones, o nada si no las hay, y `terms_fields(terms)` devuelve los campos que hay que añadir al cuerpo.

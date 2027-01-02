@@ -1,0 +1,74 @@
+---
+title: Alarms
+description: How to watch a channel or a device, and how you are told when something is wrong.
+---
+
+An alarm watches one channel of a device, or the device as a whole, and tells you when something is wrong. You can use alarms to notice that a greenhouse is too warm, that a sensor is stuck, or that a node has stopped sending.
+
+No alarms are set by default. You can add them to the devices of your own meshes, and each channel can have up to 10.
+
+## Plans
+
+Every plan includes alarms, and there is no limit to the number of devices you can watch.
+
+## Add an alarm
+
+1. Open **Automation → Alarms** and choose a mesh.
+2. Select **New alarm**, then choose the device and what to watch.
+3. Choose when to alert, and fill in the limits or the duration.
+4. Choose a severity and, if you want, a name. The name appears in the history and in the emails.
+
+You can also start from the bell next to a channel, on the page of its device.
+
+## Types of alarm
+
+| Alert when                 | Watches    | Useful for                                                    |
+| -------------------------- | ---------- | ------------------------------------------------------------- |
+| It goes past a limit       | A channel  | Values that are too high or too low. One limit is enough.     |
+| It stays at the same value | A channel  | Sensors that are stuck or disconnected.                       |
+| Readings are missing       | A channel  | Gaps in the data. The device needs a reading interval for it. |
+| The device goes silent     | The device | Empty batteries, broken nodes, or nodes out of range.         |
+
+A single reading past a limit does not raise an alarm. Several in a row are needed, so that one wrong value does not send you an email.
+
+<Callout type="info" title="Choose a long enough silence">
+  Set the duration of a silence alarm to several times the publish interval of the device. Otherwise, the alarm may go
+  off between two normal messages.
+</Callout>
+
+## Severity
+
+- **Warning** is for the values you want to know about, but that can wait.
+- **Critical** is for the values that need your attention now.
+
+A channel can have both. For example, you can set a warning above 40 °C and a critical alarm above 60 °C.
+
+## Emails
+
+Alarm emails go to the owner of the mesh. The first alarm of a device is sent immediately. If more warnings follow on the same device, they are grouped and sent together in a summary, so that you do not receive an email for each one. Critical and silence alarms do not wait for the summary.
+
+The summary is sent after one hour, unless the instance uses another value. You can change this time in your **Profile**. While an alarm remains active, you also receive a daily reminder, and when a silent device starts sending again, another email tells you so.
+
+You receive at most 20 alarm emails in 24 hours, and the last five are kept for critical alarms. The console always shows every alarm, whether it was emailed or not.
+
+## History
+
+The **History** tab has a calendar with the number of alarms per day during the last year. Choose a day or a range to see its alarms. The details of each alarm are kept for 30 days, and only the daily count remains after that.
+
+![The history of the alarms of a mesh](../assets/screens/en/alarms.webp)
+
+## Pause, edit or delete an alarm
+
+The **Configured** tab lists the alarms of the mesh. Use the menu of an alarm to edit, pause or delete it. Pausing is useful during maintenance, since the alarm keeps its settings until you resume it.
+
+You cannot change what an alarm watches after creating it. To watch something else, create a new alarm. Deleting an alarm does not remove what it already raised from the history.
+
+![The alarms configured in a mesh](../assets/screens/en/alarms-configured.webp)
+
+## Sounds
+
+The speaker button at the bottom of the menu turns on the sounds of the console, at low or high volume. A bell plays for each new alarm, and two short taps when a device goes silent. Sounds are off by default, and they need the console open, so they do not replace the emails.
+
+## For developers
+
+See [Alarms and quality in the developer documentation](/developers/alarms) for managing alarms and reading their history through the API, and for the exact rules of each type.

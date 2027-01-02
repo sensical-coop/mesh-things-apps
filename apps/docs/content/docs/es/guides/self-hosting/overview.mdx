@@ -1,0 +1,68 @@
+---
+title: Introducción
+description: Lo que necesita una instancia de Mesh Things, y el orden de los pasos para instalarla.
+---
+
+Mesh Things es software libre, y puedes ejecutarlo en un servidor propio. El código está en dos repositorios: [la API y su procesado](https://github.com/sensical-coop/mesh-things), y [la consola y esta documentación](https://github.com/sensical-coop/mesh-things-apps). Los dos funcionan con Docker Compose.
+
+Si solo quieres guardar las lecturas de tu malla, no necesitas nada de esto. [Crea una cuenta](/accounts) en una instancia que ya exista y [conecta tu gateway](/guides/connect-a-gateway).
+
+## Partes de una instancia
+
+```mermaid
+flowchart LR
+  gateways["Gateways"] -->|"MQTT, puerto 8883"| broker["Broker MQTT"]
+  broker --> api["Servidor de la API"]
+  api --> console["Consola"]
+  browser["Tu navegador"] -->|HTTPS| console
+  browser -->|HTTPS| api
+```
+
+- El **broker** recibe los paquetes de los gateways. Puedes usar uno que ya tengas.
+- El **servidor de la API** descifra los paquetes, guarda las lecturas y responde a la consola y a tus scripts.
+- La **consola** es un conjunto de páginas estáticas. Puede compartir servidor con la API.
+
+## Elegir un nivel
+
+La API funciona en uno de dos niveles. Puedes pasar de uno a otro más adelante.
+
+|                                                                   | Lite                    | Full                                    |
+| ----------------------------------------------------------------- | ----------------------- | --------------------------------------- |
+| Mallas, dispositivos, gráficas, alarmas y plantillas              | Sí                      | Sí                                      |
+| [Fuentes](/sources)                                               | Sí                      | Sí                                      |
+| [Destinos](/sinks)                                                | Opcional                | Sí                                      |
+| [Completitud diaria](/quality)                                    | Opcional                | Sí                                      |
+| [Descargas CSV](/readings#descargas-csv) y el [archivo](/archive) | No                      | Sí, con un bucket S3                    |
+| Servidor                                                          | 2 CPU y 4 GB de memoria | 4 CPU, 8 GB de memoria y 80 GB de disco |
+
+Empieza con lite si usas Mesh Things para una malla o unas pocas, por ejemplo en un servidor pequeño en casa o en una oficina.
+
+## Antes de empezar
+
+Necesitas:
+
+- un servidor con Debian 12, o con Ubuntu 22.04 o posterior, y acceso por SSH;
+- un nombre de dominio, y permiso para añadirle registros;
+- una cuenta SMTP que pueda enviar correo desde ese dominio, para la verificación y las alarmas;
+- para el nivel full, un bucket en un almacenamiento compatible con S3.
+
+Esta guía usa tres nombres. Sustituye `yourdomain.com` por tu dominio:
+
+| Nombre                | Apunta a                  |
+| --------------------- | ------------------------- |
+| `api.yourdomain.com`  | El servidor de la API     |
+| `app.yourdomain.com`  | El servidor de la consola |
+| `mqtt.yourdomain.com` | El servidor del broker    |
+
+La API y la consola tienen que estar en el mismo dominio, porque comparten la sesión del navegador.
+
+## Pasos
+
+1. [Prepara el servidor](/guides/self-hosting/server), con su cortafuegos y Docker.
+2. [Instala el broker](/guides/self-hosting/broker), o consigue un usuario para el que ya tienes.
+3. [Instala la API](/guides/self-hosting/api).
+4. [Instala la consola](/guides/self-hosting/console).
+5. Activa las [opciones](/guides/self-hosting/options) que necesites: fuentes, destinos y el archivo.
+6. Configura las copias de seguridad y las actualizaciones, en [Operación](/guides/self-hosting/operations).
+
+La API y la consola pueden compartir servidor. El broker es más fácil de gestionar por separado, y basta con un servidor pequeño de 1 CPU y 2 GB de memoria.

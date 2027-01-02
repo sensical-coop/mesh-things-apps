@@ -1,15 +1,19 @@
 ---
 title: Overview
-description: Scope of the platform, intended users, and the processing path from radio packet to stored reading.
+description: Scope of the platform and main components.
 ---
 
-Mesh Things manages a [Meshtastic](https://meshtastic.org/) LoRa mesh as a fleet of registered devices. Gateways publish protobuf packets to an MQTT broker. The platform decrypts those packets with the mesh key, stores the resulting readings, and provides access to them through an HTTP API and the console.
+![Illustration of a mesh network](../assets/mesh-grid.svg)
 
-{/* Images live in content/docs/assets and are referenced with a path relative to this file. Vite bundles them at build time; both languages share the same file. */}
+Mesh Things is a system for ingesting mesh network sensor data from projects like [Meshtastic](https://meshtastic.org/), allowing anyone to store, visualise, process and download it. It provides a complete, yet modular, data solution, that can be adapted to various use cases.
 
-![Illustration of a mesh network: radio nodes linked to each other, three gateways highlighted, and the route of a packet towards one of them.](../assets/mesh-grid.svg)
+The platform manages the ingestion of compatible [protobuf](../concepts#protobuf) packets coming from registered meshes, decrypts them with their [PSK](../concepts#psk), and performs [user-configurable data processing](../blueprints), [alarms](../alarms) and [quality checks](../quality). Access is provided through an HTTP API, the console and a long-term [S3 data storage](../archive) for advanced data access.
 
-The message bus carries the raw packets, PostgreSQL holds the device registry, and InfluxDB holds the measurements.
+<Callout type="info" title="Multiple firmwares">
+  Mesh Things is compatible with multiple protobuf versions as they are released in the official repository.
+</Callout>
+
+An overview of the system architecture is shown below:
 
 ```mermaid
 flowchart TD
@@ -33,7 +37,7 @@ flowchart TD
 ## Packet processing
 
 1. **Ingestion.** Traffic from the MQTT broker is copied into the platform as raw packets. The broker can be the instance's own broker or a remote broker registered as a [source](/sources).
-2. **Decoding.** The decoder decrypts each packet with the mesh pre-shared key and converts it to structured data. Packets from unknown gateways or rejected nodes are discarded.
+2. **Decoding.** The decoder decrypts each packet with the mesh pre-shared key and converts it to structured data. Packets from unknown gateways or blocked nodes are discarded.
 3. **Cataloguing.** Each packet updates the registry: devices, telemetry variants, and measurement channels are created or refreshed in PostgreSQL.
 4. **Storage.** Decoded readings are written to InfluxDB. Devices that opt in are also archived as hourly Parquet files.
 5. **Processing.** Detectors evaluate incoming readings, and scheduled jobs apply blueprints and completeness checks to stored history.
@@ -47,7 +51,7 @@ flowchart TD
 | Telemetry, positions, node information, derived channels, quality metrics, alarms | InfluxDB                                 |
 | Archived decoded events, for devices that opt in                                  | S3-compatible object storage, as Parquet |
 
-The HTTP contract is published as an OpenAPI document at `/schema` on the API host, with an interactive Swagger UI. That reference is maintained separately from this guide.
+The HTTP contract is published as an OpenAPI document at `/schema` on the API host, with an interactive Swagger UI. The [developer documentation](/developers) explains how to use it, from HTTP or from Python.
 
 ## Related pages
 
@@ -59,5 +63,11 @@ The HTTP contract is published as an OpenAPI document at `/schema` on the API ho
     href="/architecture"
     description="Platform components and the flow of data between them."
   />
+  <Card
+    title="Guides"
+    href="/guides/connect-a-gateway"
+    description="Connect a gateway, calibrate a sensor, or host your own instance."
+  />
+  <Card title="Developers" href="/developers" description="The HTTP API and the Python package." />
   <Card title="Data stores" href="/data" description="Contents of PostgreSQL, InfluxDB, and the Parquet archive." />
 </Cards>

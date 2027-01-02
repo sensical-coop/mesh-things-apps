@@ -1,51 +1,55 @@
 ---
-title: Network
-description: Radio links, traceroutes, and traffic statistics for a mesh.
+title: Mesh network
+description: Traffic, radio links, and traceroutes of a mesh.
 ---
 
-In addition to sensor values, the decoder records the structure of the radio network: which nodes receive which, the path taken by each traceroute, and the volume of traffic handled by each gateway.
+Besides the readings of the sensors, Mesh Things stores how the radio network works: which devices hear each other, the path that messages take, and how many packets each gateway receives.
 
-A single packet can contribute to three different records. Each one answers a different question, and they are not interchangeable.
+Use it to find out why a node does not arrive, whether a new gateway adds coverage, or which device fills the channel.
 
-```mermaid
-flowchart TD
-  packet["Packet received by a gateway"] --> link["Directed radio link with SNR"]
-  packet --> trace["Traceroute path"]
-  packet --> count["Traffic count per gateway"]
-  link --> linksApi["GET /meshes/{id}/links"]
-  trace --> traceApi["GET /meshes/{id}/traceroutes"]
-  count --> statsApi["Traffic statistics"]
-```
+## Plans
 
-<Callout type="info" title="Traffic is independent of sensor data">
-  Traffic statistics count packets. A node can generate substantial traffic on the mesh without reporting any sensor
-  channel.
-</Callout>
+Every plan includes the network pages.
 
-## Radio links
+## Configuration
 
-`GET /meshes/{id}/links` returns directed hops: `from_node` transmitted the packet, and `to_node` measured its SNR. A link is recorded separately for each method by which it was observed:
+Traffic and direct links need no configuration. They are taken from every packet that your gateways receive.
 
-| Method         | Meaning                                    |
-| -------------- | ------------------------------------------ |
-| `traceroute`   | A hop listed in a traceroute               |
-| `neighborinfo` | A neighbour report                         |
-| `direct`       | A packet received directly from the sender |
+To see more links and routes, turn these on in the Meshtastic app:
 
-Each link gives the number of samples, the mean SNR (`snr_mean`), the latest SNR, and the first and last observation times. `from_device` and `to_device` name the registered device at each end, with its `uuid`, `name`, `label`, `short_name` and position, so a client can label and place a link without loading the mesh's devices. Each is null when the node is not registered on the mesh, or is a rejected registration and you are neither the mesh's owner nor a superuser. `distance_km` is the distance between the two ends when both have a position. SNR is expressed in dB and is null when the packet did not include a measurement. SNR values beyond the known path of a traceroute are ignored rather than rejecting the packet.
+- **Neighbor Info** makes a node report the nodes it hears.
+- **Traceroutes** appear when someone runs one in the mesh.
 
-## Traceroutes
+The distance of a link appears when both ends have a [location](/devices#configuration).
 
-`GET /meshes/{id}/traceroutes` returns traceroute packets. Each traceroute is stored once, regardless of how many gateways received it. `from_node` sent the packet and `to_node` was its destination. On a reply (`request_id` set), these two fields are reversed relative to the direction of the original traceroute. `origin` started the traceroute and `target` is the node it was sent to. `towards` lists the nodes from the origin towards the target, and `back` the nodes on the way back, with their SNR values in `snr_towards` and `snr_back`. `complete` tells you whether the route reached the target. `gateway_ids` lists the gateways that received this copy of the packet.
+## In the console
 
-## Traffic
+### Traffic
 
-Every packet received by a registered gateway is counted.
+The **Traffic** tab of a mesh counts the packets it received in the last hour, day, week or month: by type, by gateway, and by time. Packets are counted whether or not they carry readings.
 
-- `GET /readings/meshes/{id}/stats` returns mesh-level statistics: gateway overlap, relays, and activity. Activity is 0 where nothing was counted. `silences` lists the whole hours in which no gateway of the mesh delivered a packet. `server_receiving` is true when the server heard other meshes in those hours, which points to this mesh's gateways, their connection, or the mesh being paused; when false, either the mesh or the server was down.
-- `GET /readings/meshes/{id}/uptime` returns, for each of the last 90 UTC days, how many hours at least one gateway heard something (`hours_heard`) out of the hours that count (`hours`). Days before the first hour heard are left out, so a mesh with less history returns fewer.
-- `GET /readings/devices/{uuid}/traffic`, and the equivalent endpoint addressed by node number, return what a single node transmitted over `range` (`1h`, `24h`, `7d` or `30d`): the total, and a series for each kind of packet, so a chart can be stacked by kind. `gateways` lists the gateways that heard the node over the air, most packets first, with how many of its packets each heard, how many of those with no hop in between, and the mean SNR of those direct receptions. Receptions forwarded through MQTT are not counted.
+![The traffic of a mesh](../assets/screens/en/mesh-traffic.webp)
 
-Hourly figures start at the whole hour on or before the start of `range`, so they can cover up to an hour more than the range itself: at 10:59, `range=1h` counts from 09:00.
+Hours without any packet are shown as silent. The page tells you whether the server was receiving packets of other meshes at that time. If it was, the cause is in the gateways of your mesh or in their connection.
 
-These statistics describe radio activity, not the sensor catalogue.
+### Topology
+
+The **Topology** tab shows which devices hear each other. Each link has a direction: one device transmits, and the other measures the quality of the signal (SNR, in dB).
+
+![The links between the devices of a mesh](../assets/screens/en/mesh-topology.webp)
+
+| Link          | Where it comes from                                     |
+| ------------- | ------------------------------------------------------- |
+| Direct        | A gateway received the packet straight from the sender. |
+| Traceroute    | The link is part of the path of a traceroute.           |
+| Neighbor Info | A node reported that it hears another one.              |
+
+The list of traceroutes shows the path in each direction and whether the message arrived. Links and traceroutes are kept for 30 days.
+
+### One device
+
+The **Network** tab of a device shows the packets it sent, and the gateways that heard it.
+
+## For developers
+
+See [Mesh network in the developer documentation](/developers/network) for reading links, traceroutes and traffic through the API.

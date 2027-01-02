@@ -1,0 +1,76 @@
+---
+title: Fuentes
+description: Conectar brokers MQTT remotos con la API.
+---
+
+Consulta [Fuentes](/sources) para ver qué son. Estas peticiones requieren el rol de operador, y devuelven 403 sin él.
+
+## Peticiones REST
+
+Obtén las condiciones, y crea una fuente con su versión:
+
+```bash
+curl "$MESH_THINGS_URL/sources/terms" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl "$MESH_THINGS_URL/sources" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "label": "Partner network",
+    "server": "mqtt.example.org:8883",
+    "username": "reader",
+    "password": "the-password",
+    "topic": "msh/EU_868/2/e/#",
+    "terms_version": "the-version-of-the-terms"
+  }'
+```
+
+Úsala en una malla:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"source_id": "'$SOURCE_ID'"}'
+```
+
+Conéctala de nuevo después de un problema con el broker remoto:
+
+```bash
+curl -X POST "$MESH_THINGS_URL/sources/$SOURCE_ID/restart" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Paquete de Python
+
+```python
+from mesh_things.client import terms_fields
+
+source = api.sources.create(
+    body={
+        "label": "Partner network",
+        "server": "mqtt.example.org:8883",
+        "topic": "msh/EU_868/2/e/#",
+        **terms_fields(api.get_terms("sources")),
+    }
+)
+api.meshes.update(mesh_id, body={"source_id": source["id"]})
+```
+
+Ejemplos: [`registry_create_source.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_source.py) y [`registry_attach_mesh_to_source.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_attach_mesh_to_source.py).
+
+## Campos
+
+| Campo                  | Contenido                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `server`               | El broker remoto, como `host:port`.                                                                                     |
+| `topic`                | El filtro de topic que se lee. No se aceptan `$share` ni `$SYS`.                                                        |
+| `ssl`                  | Conectar con TLS. Activado por defecto.                                                                                 |
+| `username`, `password` | El acceso, si el broker lo necesita. Un `password` vacío elimina la contraseña guardada, y si no lo envías se conserva. |
+| `qos`                  | 0 o 1. Por defecto, 1.                                                                                                  |
+| `status`               | El estado de la conexión, `paused` mientras las condiciones están caducadas, o `unknown` cuando no se puede leer.       |
+| `paused_at`            | Indica cuándo caducaron las condiciones. Renuévalas con `POST /sources/{id}/terms-acceptance`.                          |
+
+## Respuestas previsibles
+
+- **502**: no se pudo crear la conexión. Una fuente nueva no se guarda, y una que ya existe conserva sus ajustes anteriores.
+- **409** al eliminar: una malla sigue usando la fuente. Pasa antes la malla a otra.
+- **409** al reiniciar: la fuente está pausada. Renueva antes sus condiciones.

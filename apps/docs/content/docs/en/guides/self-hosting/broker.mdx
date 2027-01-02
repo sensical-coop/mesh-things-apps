@@ -1,0 +1,148 @@
+---
+title: MQTT broker
+description: An EMQX broker with TLS, a login for the gateways and one for the API. For both tiers.
+---
+
+The broker receives the packets of your gateways, and the API reads them from it. Any broker that supports MQTT 5 works if you only need that. [Sources](/sources) and [sinks](/sinks) need [EMQX](https://www.emqx.com/), since Mesh Things manages them through its API.
+
+This page installs EMQX on its own server, `mqtt.yourdomain.com`, [prepared](/guides/self-hosting/server) as in the previous step. If you already have a broker, you need a login that can read your topics, such as `msh/#`, and you can continue with [the API](/guides/self-hosting/api).
+
+<Callout type="info" title="Licence of EMQX">
+  The recent versions of EMQX are free to use on a single server, with conditions for commercial services. Read its
+  licence before you offer your instance to others.
+</Callout>
+
+## Get a certificate
+
+The gateways send the login of the broker, so the connection has to be encrypted. Get a certificate from Let's Encrypt:
+
+```bash
+sudo apt install -y certbot
+sudo certbot certonly --standalone -d mqtt.yourdomain.com
+```
+
+EMQX cannot read the folder of certbot, so copy the certificate every time it is renewed. Create `/etc/letsencrypt/renewal-hooks/deploy/emqx.sh`:
+
+```bash
+#!/bin/sh
+set -e
+certs=/home/deploy/broker/certs
+mkdir -p "$certs"
+cp -L /etc/letsencrypt/live/mqtt.yourdomain.com/fullchain.pem \
+      /etc/letsencrypt/live/mqtt.yourdomain.com/privkey.pem "$certs/"
+chown -R 1000:1000 "$certs"
+chmod 600 "$certs/privkey.pem"
+docker restart emqx || true
+```
+
+Make it executable, and run it once now:
+
+```bash
+sudo chmod +x /etc/letsencrypt/renewal-hooks/deploy/emqx.sh
+sudo /etc/letsencrypt/renewal-hooks/deploy/emqx.sh
+```
+
+It says that there is no `emqx` container yet, which is expected.
+
+## Create the logins
+
+In `/home/deploy/broker`, create `users.csv` with two users. Choose long passwords, without commas:
+
+```text
+user_id,password,is_superuser
+mesh-things,the-password-of-the-api,false
+gateways,the-password-of-the-gateways,false
+```
+
+Every gateway uses the `gateways` login. What each login can do is in `acl.conf`, in the same folder:
+
+```erlang
+%% The API reads the packets of the gateways, and the ones of its sources.
+{allow, {user, "mesh-things"}, subscribe, ["msh/#", "mt-sources/#"]}.
+
+%% Gateways publish under their own ID, and never read.
+{deny, {user, "gateways"}, publish, ["msh/2/e/PKI/#", "msh/+/2/e/PKI/#", "msh/+/+/2/e/PKI/#"]}.
+{allow, {user, "gateways"}, publish, ["msh/2/e/+/${clientid}", "msh/+/2/e/+/${clientid}", "msh/+/+/2/e/+/${clientid}"]}.
+{allow, {user, "gateways"}, publish, ["msh/2/map/", "msh/+/2/map/", "msh/+/+/2/map/"]}.
+
+{deny, all}.
+```
+
+The first rule that matches decides, and the last one refuses everything else. The `PKI` topics carry direct messages between people, which Mesh Things does not need.
+
+## Start EMQX
+
+Create `compose.yml` in the same folder:
+
+```yaml
+services:
+  emqx:
+    image: emqx/emqx:5.10.5
+    container_name: emqx
+    restart: unless-stopped
+    environment:
+      # A fixed name keeps the users when the container is created again.
+      EMQX_NODE__NAME: emqx@127.0.0.1
+      EMQX_TELEMETRY__ENABLE: "false"
+      # Only MQTT over TLS.
+      EMQX_LISTENERS__TCP__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WS__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__WSS__DEFAULT__ENABLE: "false"
+      EMQX_LISTENERS__SSL__DEFAULT__BIND: "8883"
+      EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__KEYFILE: /opt/emqx/etc/certs/privkey.pem
+      EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CERTFILE: /opt/emqx/etc/certs/fullchain.pem
+      EMQX_LISTENERS__SSL__DEFAULT__SSL_OPTIONS__CACERTFILE: /opt/emqx/etc/certs/fullchain.pem
+      EMQX_DASHBOARD__DEFAULT_PASSWORD: ${EMQX_DASHBOARD_PASSWORD:?}
+      EMQX_DASHBOARD__LISTENERS__HTTP__BIND: "0"
+      EMQX_DASHBOARD__LISTENERS__HTTPS__BIND: "18084"
+      EMQX_DASHBOARD__LISTENERS__HTTPS__SSL_OPTIONS__KEYFILE: /opt/emqx/etc/certs/privkey.pem
+      EMQX_DASHBOARD__LISTENERS__HTTPS__SSL_OPTIONS__CERTFILE: /opt/emqx/etc/certs/fullchain.pem
+      EMQX_DASHBOARD__LISTENERS__HTTPS__SSL_OPTIONS__CACERTFILE: /opt/emqx/etc/certs/fullchain.pem
+      EMQX_AUTHENTICATION__1__MECHANISM: password_based
+      EMQX_AUTHENTICATION__1__BACKEND: built_in_database
+      EMQX_AUTHENTICATION__1__USER_ID_TYPE: username
+      EMQX_AUTHENTICATION__1__BOOTSTRAP_FILE: /opt/emqx/etc/users.csv
+      EMQX_AUTHENTICATION__1__BOOTSTRAP_TYPE: plain
+    ports:
+      - "8883:8883"
+      - "127.0.0.1:18084:18084"
+    volumes:
+      - ./acl.conf:/opt/emqx/etc/acl.conf:ro
+      - ./users.csv:/opt/emqx/etc/users.csv:ro
+      - ./certs:/opt/emqx/etc/certs:ro
+      - emqx_data:/opt/emqx/data
+
+volumes:
+  emqx_data:
+```
+
+Choose the password of its dashboard and start it:
+
+```bash
+echo "EMQX_DASHBOARD_PASSWORD=$(openssl rand -hex 16)" > .env
+chmod 600 .env
+docker compose up -d
+docker compose logs -f
+```
+
+It is ready when the log says `is running now`.
+
+The users of `users.csv` are only read the first time. To add one or to change a password afterwards, use the dashboard. It is not public, so open it through SSH:
+
+```bash
+ssh -L 18084:127.0.0.1:18084 deploy@mqtt.yourdomain.com
+```
+
+Then open `https://localhost:18084`, accept the warning of the certificate, which is for another name, and sign in as `admin`.
+
+## Check it
+
+From your computer, with the Mosquitto clients installed, publish as a gateway would:
+
+```bash
+mosquitto_pub -h mqtt.yourdomain.com -p 8883 --capath /etc/ssl/certs \
+  -V 5 -q 1 -d -u gateways -P the-password-of-the-gateways \
+  -i '!aabbccdd' -t 'msh/EU_868/2/e/MyChannel/!aabbccdd' -m test
+```
+
+The answer says `RC:0`. With another ID at the end of the topic, or without a login, it says `Not authorized`.

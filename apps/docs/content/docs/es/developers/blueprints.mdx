@@ -1,0 +1,116 @@
+---
+title: Plantillas
+description: Crear plantillas, vincularlas a dispositivos y calibrarlas con la API.
+---
+
+Consulta [Plantillas](/blueprints) para ver cómo funcionan. En la API, una plantilla (_blueprint_) vinculada a un dispositivo es un _postprocessing_.
+
+## Peticiones REST
+
+Consulta los algoritmos que puedes usar, con sus entradas, salidas y parámetros:
+
+```bash
+curl "$MESH_THINGS_URL/algorithms" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Crea una plantilla. Esta calcula el punto de rocío, y después lo corrige con la temperatura:
+
+```bash
+curl "$MESH_THINGS_URL/postprocessing-blueprints" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "name": "Dew point",
+    "inputs": [
+      {"slot": "temperature", "default_channel": "environment_metrics.temperature"},
+      {"slot": "humidity", "default_channel": "environment_metrics.relative_humidity"}
+    ],
+    "steps": [
+      {
+        "key": "dew",
+        "order": 0,
+        "function_name": "dew_point",
+        "inputs": {"temperature": "slot:temperature", "relative_humidity": "slot:humidity"},
+        "outputs": {"dew_point": "dew_point"}
+      },
+      {
+        "key": "corrected",
+        "order": 1,
+        "function_name": "linear_temperature_correction",
+        "inputs": {"value": "step:dew.dew_point", "temperature": "slot:temperature"},
+        "params": {"reference_temperature": 20.0},
+        "outputs": {"corrected": "dew_point_corrected"}
+      }
+    ]
+  }'
+```
+
+Vincúlala a un dispositivo, registra la calibración y ponla en marcha:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"blueprint_id": "'$BLUEPRINT_ID'"}'
+
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID/calibrations" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"step_key": "corrected", "params": {"coefficient": 0.002}, "valid_from": "2026-09-01T00:00:00Z"}'
+
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_enabled": true}'
+```
+
+Aplícala a las lecturas ya guardadas:
+
+```bash
+curl "$MESH_THINGS_URL/devices/$DEVICE_ID/postprocessings/$POSTPROCESSING_ID/backfills" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"start": "2026-09-01T00:00:00Z"}'
+```
+
+## Paquete de Python
+
+```python
+attached = api.devices.postprocessings_create(device_uuid, body={"blueprint_id": blueprint_id})
+
+api.devices.postprocessings_calibrations_create(
+    device_uuid, attached["id"], body={"step_key": "corrected", "params": {"coefficient": 0.002}}
+)
+api.devices.postprocessings_update(device_uuid, attached["id"], body={"is_enabled": True})
+```
+
+Ejemplos: [`registry_manage_blueprint.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_manage_blueprint.py) crea una plantilla y sus versiones, y [`registry_device_postprocessing.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_postprocessing.py) vincula, calibra, pone en marcha y recalcula una.
+
+## Pasos
+
+| Campo           | Contenido                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------ |
+| `key`, `order`  | Un nombre y una posición, únicos en la versión.                                                              |
+| `function_name` | Un algoritmo de `GET /algorithms`.                                                                           |
+| `inputs`        | Para cada entrada del algoritmo, `slot:<name>` para una entrada de la plantilla, o `step:<key>.<output>`.    |
+| `params`        | La configuración. Los parámetros marcados como calibración no se indican aquí, sino en cada dispositivo.     |
+| `outputs`       | Para cada salida del algoritmo, el nombre del canal nuevo. Se guarda en `derived`, como `derived.dew_point`. |
+
+## Versiones
+
+Un cambio en el nombre, la descripción o `is_public` se aplica a la propia plantilla. Un cambio en las entradas o en los pasos es una versión nueva: envíalos a `POST /postprocessing-blueprints/{id}/versions`. Una versión no cambia nunca una vez creada. Para pasar un dispositivo a otra, envía su número como `blueprint_version`.
+
+## En un dispositivo
+
+| Campo               | Contenido                                                                                                |
+| ------------------- | -------------------------------------------------------------------------------------------------------- |
+| `input_bindings`    | El canal de cada entrada, por su identificador de medición. Las que no envías usan el canal por defecto. |
+| `output_prefix`     | Se antepone al nombre de cada canal nuevo.                                                               |
+| `tolerance_seconds` | El tiempo permitido entre las lecturas de dos entradas. Con null, es la mitad del intervalo de lectura.  |
+| `is_enabled`        | La pone en marcha y la detiene. Está desactivado al vincularla.                                          |
+| `problems`          | Lo que falta antes de poder ponerla en marcha, como una calibración.                                     |
+
+Los canales nuevos existen desde que vinculas la plantilla, así que puedes añadirles alarmas antes de la primera lectura. En `GET /devices/{uuid}/measurements`, su `produced_by` indica qué _postprocessing_ los calcula. No puedes eliminar uno mientras otro use sus canales.
+
+## Calibraciones
+
+Una calibración se aplica desde su `valid_from`, que es el momento actual si no lo envías, hasta la siguiente. Cada paso tiene la suya. Si sustituyes el algoritmo de un paso, sus calibraciones anteriores dejan de aplicarse.
+
+## Recálculo
+
+Un recálculo (_backfill_) abarca hasta 90 días, desde `start` hasta `stop`, que es el momento actual si no lo envías. Con `include_dependants`, después se recalculan los que usan sus canales. Consulta su `status` con un `GET` en la misma dirección: `pending`, `running`, `done` o `failed`.

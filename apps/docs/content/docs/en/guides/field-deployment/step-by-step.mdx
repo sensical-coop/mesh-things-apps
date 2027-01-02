@@ -1,0 +1,177 @@
+---
+title: Deployment step by step
+description: From a box of nodes to readings in Mesh Things, with one gateway and one sensor.
+---
+
+In this guide you prepare a gateway and a sensor on the table, check that the readings arrive, and install them. To add more sensors, repeat the steps of the first one.
+
+Every step has the name of the setting in the Meshtastic app and the command for a node connected by USB. You only need one of them.
+
+## Before you start
+
+You need:
+
+- An [account](/accounts) in Mesh Things with a verified email address, and an [API key](/accounts#api-keys).
+- A node with Wi-Fi for the gateway, such as a Heltec V3 or a Station G2, and a 2.4 GHz network.
+- A node for the sensor, and a sensor that Meshtastic recognises.
+- The Meshtastic app, or the [command line tool](https://meshtastic.org/docs/software/python/cli/installation/).
+
+Choose the region and the preset with [Radio settings](/guides/field-deployment/radio). The examples use `EU_868` and `MEDIUM_FAST`.
+
+## 1. Install the firmware
+
+Connect each node by USB and install the same version on all of them with the [web flasher](https://flasher.meshtastic.org). Connect the antenna first.
+
+Give each node a name that tells you where it is going to be:
+
+```bash
+meshtastic --set-owner "Greenhouse north" --set-owner-short "GN01"
+```
+
+## 2. Set up the radio and the channel
+
+Start with the gateway.
+
+| Setting in the app              | Value                                    |
+| ------------------------------- | ---------------------------------------- |
+| LoRa, Region                    | `EU_868`                                 |
+| LoRa, Modem preset              | `MEDIUM_FAST`                            |
+| LoRa, OK to MQTT                | On                                       |
+| Channels, primary channel, Name | A short name of yours, such as `MyField` |
+| Channels, primary channel, Key  | A new key of 256 bits                    |
+| Channels, Uplink enabled        | On                                       |
+| Channels, Downlink enabled      | Off                                      |
+
+```bash
+meshtastic --set lora.region EU_868
+meshtastic --set lora.modem_preset MEDIUM_FAST --set lora.config_ok_to_mqtt true
+meshtastic --ch-index 0 --ch-set name MyField --ch-set psk random \
+  --ch-set uplink_enabled true --ch-set downlink_enabled false
+meshtastic --info
+```
+
+The node restarts after some of the commands, so wait until it is ready before the next one. The last command shows the key of the channel, in base64, and the link to share it with the other nodes. Keep both in a safe place: anyone who has them can read your mesh.
+
+## 3. Create the mesh
+
+In Mesh Things, open **Meshes** and select **Create mesh**. Copy the name of the channel and the key, choose the protocol version 2.8, and leave **Add gateways automatically** on.
+
+[Connect a gateway](/guides/connect-a-gateway#create-the-mesh) explains each field.
+
+## 4. Connect the gateway
+
+Gateways publish to an MQTT broker. In the instance of Sensical it is `mqtt.sensical.es`, and other instances have one of their own. The username and the password are not public: [ask the API for them](/guides/connect-a-gateway#get-the-address-of-the-broker) with your API key.
+
+| Setting in the app          | Value                   |
+| --------------------------- | ----------------------- |
+| Device, Role                | `CLIENT`                |
+| Network, Wi-Fi              | On, with your network   |
+| MQTT, Enabled               | On                      |
+| MQTT, Address               | `mqtt.sensical.es:8883` |
+| MQTT, Username and password | The ones from the API   |
+| MQTT, TLS enabled           | On                      |
+| MQTT, Encryption enabled    | On                      |
+| MQTT, JSON enabled          | Off                     |
+| MQTT, Root topic            | `msh/EU_868`            |
+| MQTT, Proxy to client       | Off                     |
+
+```bash
+meshtastic --set mqtt.address mqtt.sensical.es:8883 \
+  --set mqtt.username "$BROKER_USERNAME" --set mqtt.password "$BROKER_PASSWORD" \
+  --set mqtt.tls_enabled true --set mqtt.encryption_enabled true \
+  --set mqtt.json_enabled false --set mqtt.root msh/EU_868 \
+  --set mqtt.proxy_to_client_enabled false --set mqtt.enabled true
+meshtastic --set network.wifi_ssid "My network" --set network.wifi_psk "$WIFI_PASSWORD" \
+  --set network.wifi_enabled true
+```
+
+Replace the address and the login even if the fields already have a value: by default they point to the public broker of Meshtastic.
+
+<Callout type="info" title="Gateways with Ethernet">
+  Boards with an nRF52 and Ethernet, such as the RAK4631 with the RAK13800 module, do not support TLS. Use
+  `mqtt.sensical.es:1883` with TLS off. The packets are still encrypted with the key of the channel, but the login is
+  not, so connect them only to a network you trust.
+</Callout>
+
+The gateway appears in the page of the mesh in one or two minutes. If it does not, see [Check that it works](/guides/connect-a-gateway#check-that-it-works).
+
+## 5. Set up the sensor
+
+Turn the node off, connect the sensor, and turn it on again. Then scan the QR code of the channel in the app, or use the link from step 2:
+
+```bash
+meshtastic --ch-set-url "https://meshtastic.org/e/#..."
+```
+
+The link also carries the LoRa settings. Check that the region, the preset and **OK to MQTT** are the same as on the gateway.
+
+Set the role first, because it changes the intervals:
+
+```bash
+meshtastic --set device.role SENSOR
+```
+
+Then the telemetry. Since the version 2.8 each type of metrics is off until you turn it on:
+
+| Setting in the app                      | Value                                            |
+| --------------------------------------- | ------------------------------------------------ |
+| Telemetry, Environment metrics          | On, for temperature, humidity, pressure or light |
+| Telemetry, Environment metrics interval | `900` seconds                                    |
+| Telemetry, Air quality metrics          | On only for particle or CO₂ sensors              |
+| Telemetry, Device metrics               | On, to receive the battery level                 |
+| Telemetry, Device metrics interval      | `3600` seconds                                   |
+
+```bash
+meshtastic --set telemetry.environment_measurement_enabled true \
+  --set telemetry.environment_update_interval 900 \
+  --set telemetry.device_telemetry_enabled true \
+  --set telemetry.device_update_interval 3600
+```
+
+For an air quality sensor, use `telemetry.air_quality_enabled` and `telemetry.air_quality_interval`.
+
+## 6. Check the readings
+
+The sensor appears in the page of the mesh with its first packet. Open it and check that:
+
+- It has the channels you expect, such as `environment_metrics.temperature`.
+- The values make sense. Breathe on a humidity sensor, or compare it with another instrument.
+- A new reading arrives at every interval.
+
+Then, if the node runs on a battery, turn on **Power saving** in the power settings. Leave it for the end, as from then on the node sleeps between readings and you can only connect to it while it is awake.
+
+```bash
+meshtastic --set power.is_power_saving true
+```
+
+Leave everything running on the table for a day, with the battery it is going to use. Most faults appear then, when they are still easy to fix.
+
+## 7. Install it on site
+
+1. Install the gateway first, and wait until Mesh Things receives its packets.
+2. Take a node that is always on to the place of each sensor and check that the gateway hears it. In the app, **Traceroute** shows the path and the signal of each hop. With the command line, use `meshtastic --traceroute '!7efeee00'` with the ID of the gateway.
+3. If there is no direct link, move the node higher, or add a relay with the same channel and the `CLIENT` role.
+4. Install the sensor, and do not leave until a new reading appears in Mesh Things.
+5. Write down the name of the node, the place, the height and the date, and take a photo.
+
+## 8. Finish in Mesh Things
+
+In the [settings](/devices#configuration) of each sensor:
+
+- Set the **Reading interval** and the **Publish interval** to the interval of the sensor, 900 seconds in this example. The [completeness](/quality) of the data depends on them.
+- Write the location.
+
+Add an [alarm](/alarms) for silence, so that you know when a sensor stops transmitting, and another one for a low battery. Every active device counts towards your [plan](/accounts#plans), gateways and relays included.
+
+## Checklist
+
+Before you leave the site:
+
+- Every node has the same firmware, region, preset and channel.
+- **OK to MQTT** is on in every node.
+- The gateway is on mains power, and comes back by itself after a power cut.
+- Each sleeping sensor is within direct range of a node that is always on.
+- Every sensor has sent at least two readings from its final place.
+- The antennas are tight and vertical, and the boxes are closed.
+- The intervals, the location and the alarms are set in Mesh Things.
+- You have a copy of the channel key and of the notes of the site.

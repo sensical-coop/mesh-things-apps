@@ -1,0 +1,89 @@
+---
+title: Readings
+description: Latest values, series over time, and CSV exports through the API.
+---
+
+See [Readings](/readings) for the charts and the downloads in the console.
+
+## REST requests
+
+Get the latest value of every channel of a device:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID/latest" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Get a channel over the last week, as the mean of every hour:
+
+```bash
+curl "$MESH_THINGS_URL/readings/devices/$DEVICE_ID?channel=environment_metrics.temperature&start=-7d&window=1h&agg=mean" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Ask for a CSV export of a mesh, and then follow its state until it is `ready`:
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"format": "csv", "start": "2026-10-01", "stop": "2026-10-07"}'
+
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports/$EXPORT_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Data                     | Request                                |
+| ------------------------ | -------------------------------------- |
+| Series of a device       | `GET /readings/devices/{uuid}`         |
+| Latest value per channel | `GET /readings/devices/{uuid}/latest`  |
+| Quality                  | `GET /readings/devices/{uuid}/quality` |
+| Packets sent by a device | `GET /readings/devices/{uuid}/traffic` |
+| Exports of a mesh        | `GET /readings/meshes/{id}/exports`    |
+| All your exports         | `GET /readings/exports`                |
+
+The first four also work with the mesh and the node number, as in `GET /readings/meshes/{id}/nodes/{node}/latest`. That way you can also read nodes that are not registered.
+
+## Python package
+
+```python
+temperature = api.readings.devices_get(
+    device_uuid, channel="environment_metrics.temperature", start="-7d", window="1h", agg="mean"
+)
+
+export = api.readings.meshes_exports_create(
+    mesh_id, body={"format": "csv", "start": "2026-10-01", "stop": "2026-10-07"}
+)
+export = api.wait_for_export(mesh_id, export["id"], timeout=600)
+api.download(export["url"], "readings.zip")
+```
+
+With the `pandas` extra, `mesh_things.pandas.to_dataframe` turns any of these responses into a DataFrame, and `read_export` does the same with a downloaded file.
+
+Examples: [`get_latest_readings.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_latest_readings.py), [`readings.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/readings.py) and [`export_download.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/export_download.py).
+
+## Parameters of a series
+
+| Parameter       | Use                                                                                                  |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| `channel`       | One channel, such as `environment_metrics.temperature`.                                              |
+| `payload_kind`  | Every channel of a type, such as `telemetry:environment_metrics`. Needed when there is no `channel`. |
+| `start`, `stop` | The range. Defaults to the last hour.                                                                |
+| `window`        | The size of each group, such as `6h`. Without it, you get every reading.                             |
+| `agg`           | `mean`, `max`, `min`, `last`, `first`, `sum` or `count`, for each window. Defaults to `mean`.        |
+
+Text values are left out when you use `window`. `latest` looks back 30 days, unless you send another `lookback`.
+
+`GET /measurements` lists every channel that exists, with its unit. Filter it with `kind` (`telemetry`, `device` or `computed`), `payload_kind` or `field_name`. The channels calculated by blueprints are in `computed:derived`, and the quality figures in `computed:quality`.
+
+## Exports
+
+A CSV export is a ZIP with a file per measurement and day, and a `channels.csv` with the units. Use `node_ids` to include only some devices.
+
+| State               | Meaning                                                                           |
+| ------------------- | --------------------------------------------------------------------------------- |
+| `queued`, `running` | In preparation, with the number of days done.                                     |
+| `ready`             | Download it from `url` until `expires_at`, 24 hours later. The link needs no key. |
+| `failed`            | With the reason in the response.                                                  |
+| `expired`           | The file was deleted. Ask for it again.                                           |
+
+Only the owner of the mesh and administrators can export it. `start` and `stop` are both included, up to 366 days. You can have one export in preparation, and asking for a different one returns 429.

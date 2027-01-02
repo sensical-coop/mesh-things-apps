@@ -1,0 +1,72 @@
+---
+title: Archive
+description: Turning on the archive, and reading its Parquet files through the API.
+---
+
+See [Archive](/archive) for what it keeps. These requests need the operator role. On an instance without an archive, they return 404.
+
+## REST requests
+
+Store the readings of a device in the archive:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"archive_enabled": true}'
+```
+
+List the files of a mesh, and download one hour. The second request redirects to the file, so `-L` is needed:
+
+```bash
+curl "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID?start=2026-10-01&stop=2026-10-07" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl -L -o hour.parquet \
+  "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID/partitions/2026-10-01/13" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Export several days as a ZIP, which then works like any [other export](/developers/readings#exports):
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"format": "parquet", "start": "2026-10-01", "stop": "2026-10-07"}'
+```
+
+Get temporary credentials to read the files directly:
+
+```bash
+curl -X POST "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID/credentials" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Python package
+
+With the `archive` extra, you can open the files of a mesh as one table. The package gets the credentials for you:
+
+```python
+from mesh_things.archive import open_dataset
+
+frame = open_dataset(api, mesh_id).to_table().to_pandas()
+```
+
+To download a single hour, use `api.download_partition(mesh_id, "2026-10-01", 13, "hour.parquet")`.
+
+Examples: [`registry_device_archive.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_archive.py) turns the archive on and off, [`archive_download.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_download.py) downloads files, and [`archive_pandas.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_pandas.py) and [`archive_duckdb.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_duckdb.py) query them.
+
+## Files
+
+There is one file for each mesh and hour, in UTC:
+
+```text
+{prefix}/mesh_id={mesh id}/dt=2026-10-01/hour=13/data.parquet
+```
+
+Each row is one decoded packet, with its content in `payload_json`. Only the devices with the archive on are included. In an export, the files are in one folder per day, as `2026-10-01/2026-10-01_13.parquet`.
+
+## Credentials
+
+The response has `access_key_id`, `secret_access_key`, `session_token` and `expires_at`, and where the files are: `endpoint`, `region`, `bucket`, `prefix` and `s3_path`. The credentials can only read the files of that mesh. They cannot be revoked before they expire, so keep them private.
+
+An instance whose storage does not support temporary credentials returns 404. In that case, download the files.

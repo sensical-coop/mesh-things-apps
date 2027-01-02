@@ -1,74 +1,75 @@
 ---
 title: Mallas
-description: Registro de una red, origen de su tráfico y acceso de lectura.
+description: Registrar una red Meshtastic, compartirla y eliminarla.
 ---
 
-Una malla se registra con `POST /meshes`, indicando un identificador de canal, una PSK y una etiqueta opcional. La clave se distribuye a los servicios de descifrado, de modo que los paquetes se descifran sin consultar la API para cada uno de ellos.
+Una malla es una red Meshtastic: un canal de radio, su clave y los dispositivos que los usan. Cuando la registras, Mesh Things puede descifrar los paquetes que publican sus gateways y guardar sus lecturas.
 
-El origen del tráfico determina qué condiciones se aplican y qué ocurre cuando esas condiciones caducan.
+Solo tú y los administradores podéis ver la clave del canal. Quien consulta una malla pública no la ve nunca.
 
-```mermaid
-flowchart TD
-  create["Registro de la malla"] --> origin{"Origen del tráfico"}
-  origin -->|Broker de la instancia| own["Broker por defecto"]
-  origin -->|Broker remoto| source["Fuente de un operador"]
-  own --> meshTerms["Condiciones de malla aceptadas por el propietario"]
-  source --> sourceTerms["Condiciones de fuente ya aceptadas"]
-  meshTerms --> lapsedMesh["Al caducar, se dan de baja las pasarelas"]
-  sourceTerms --> lapsedSource["Al caducar, se retira el puente"]
-```
+## Planes
 
-<Callout type="warn" title="El acceso público es de solo lectura">
-  `is_public` permite a otros propietarios y a los clientes de la API sin autenticar leer los dispositivos y el
-  histórico. No les permite modificar la malla, consultar la PSK ni consultar los nodos rechazados.
-</Callout>
+Todos los planes incluyen mallas: 1 en Free, 3 en Medium y 10 en Large. Para asignar una malla a una [fuente](/sources) hace falta el rol de operador. Consulta [Cuentas](/accounts#planes).
 
-La consola muestra las mallas del propietario en `/console/meshes`. La página de detalle de una malla muestra sus pasarelas y nodos en conjunto.
+## Configuración
 
-## Control de acceso
+Selecciona **Crear malla** en **Mallas** y rellena:
 
-| Acción                                             | Permitida para                                                                                                                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Leer dispositivos y lecturas                       | El propietario, un superusuario y cualquier cliente cuando `is_public` está activado. Los clientes de la API sin autenticar solo pueden leer mallas públicas. |
-| Consultar la PSK                                   | El propietario y un superusuario. El staff y los lectores públicos no pueden consultarla.                                                                     |
-| Consultar los nodos rechazados                     | El propietario y un superusuario.                                                                                                                             |
-| Editar o eliminar la malla, registrar dispositivos | El propietario y un superusuario.                                                                                                                             |
+| Campo                           | Uso                                                                                                                                                 |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Etiqueta                        | El nombre que ves en la consola.                                                                                                                    |
+| ID del canal                    | El nombre del canal, exactamente como en la aplicación de Meshtastic. Si el canal no tiene nombre, usa el de su preset de módem, como `LongFast`.   |
+| Clave del canal (PSK)           | La clave del canal, en base64.                                                                                                                      |
+| Protocolo de Meshtastic         | La versión que usan tus dispositivos, 2.7 o 2.8.                                                                                                    |
+| Fuente                          | Por dónde llegan los paquetes. Usa el broker por defecto, salvo que seas operador y tengas una [fuente](/sources) propia.                           |
+| Añadir gateways automáticamente | Registra todos los gateways cuyos paquetes se pueden descifrar con este canal y esta clave. Si lo dejas desactivado, registras cada gateway a mano. |
+| Hacer pública esta malla        | Permite que cualquiera vea sus dispositivos y sus lecturas.                                                                                         |
 
-## Origen del tráfico
+Puedes cambiar estos campos más adelante con **Editar malla**, en el menú de la malla. Consulta [Conectar un gateway](/guides/connect-a-gateway) para ver todo el proceso, con los ajustes del nodo.
 
-`source` es nulo cuando los paquetes llegan al broker propio de la instancia. Un operador puede asignar la malla a una de sus [fuentes](/sources). Retirar una malla de una fuente, o eliminar la malla, programa la eliminación de sus lecturas almacenadas, alarmas y estadísticas de tráfico tras un periodo de gracia.
+### Gateways
 
-En el broker por defecto se aplican las condiciones de malla, y el propietario actúa como responsable del tratamiento de ese tráfico. En una fuente se aplican las condiciones de la fuente, y el formulario de la malla no vuelve a solicitar su aceptación. Cuando las condiciones caducan:
+Una malla recibe lecturas cuando tiene un gateway. El gateway es el dispositivo que publica los paquetes en el broker, y los demás dispositivos se registran a medida que llegan sus paquetes.
 
-- En el broker por defecto, la malla se pausa y sus pasarelas se dan de baja hasta que el propietario renueva las condiciones.
-- En una fuente, el puente de esa fuente se retira hasta que el operador renueva las condiciones.
+El registro automático añade hasta unos 50 gateways por minuto en toda la instancia, así que una red grande puede tardar unos minutos en aparecer. Usa un canal privado con una clave propia: si dos mallas tienen el mismo canal y la misma clave, sus gateways no se añaden automáticamente y tienes que registrarlos a mano.
 
-La columna de estado de la consola muestra primero los estados más urgentes: eliminación programada, fuente en pausa, fuente desconectada, condiciones modificadas, renovación próxima, condiciones pendientes de aceptación, estado de la fuente desconocido y activa. En las instancias que no exigen la aceptación de condiciones, las mallas se muestran como activas salvo que el propio puente presente un fallo.
+### Versión del protocolo
 
-## Descubrimiento de pasarelas
+Los paquetes se descifran con la versión que eliges. Las lecturas conservan los mismos nombres y unidades en todas las versiones.
 
-`discover_gateways` permite a la plataforma registrar las pasarelas cuyos paquetes se descifran con el canal y la PSK de esta malla, sin que el propietario tenga que añadir cada pasarela manualmente. El descubrimiento está limitado a unas 50 pasarelas por minuto, para que un broker con mucho tráfico no sature el registro. Los nodos que dependen de una pasarela descubierta se registran a medida que se descifran sus paquetes.
+La página de la malla te indica cuándo la versión deja de estar recomendada, y cuándo algunos dispositivos usan una versión que se descifra de otra manera. Algunas lecturas de esos dispositivos se pierden o son incorrectas hasta que actualizas su firmware o cambias la versión de la malla. El cambio se aplica a los paquetes que se reciben desde ese momento. Las lecturas ya guardadas se quedan como están.
 
-Un dispositivo registrado de este modo tiene `discovered_at` informado, y puede rechazarse como cualquier otro dispositivo. Cuando en el [plan](/accounts#planes) del propietario no cabe otro dispositivo activo, se registra como rechazado.
+### Mallas públicas
 
-## Protocolo
+Cualquiera puede ver los dispositivos y las lecturas de una malla pública. Nadie más puede modificarla, ver su clave ni ver sus dispositivos bloqueados.
 
-`protocol` es la versión de Meshtastic que usan los dispositivos de la malla, `2.7` o `2.8`. Los paquetes se decodifican con esa versión, y las lecturas mantienen las mismas unidades y nombres de canal sea cual sea la versión. Una malla nueva se declara con la versión por defecto, `2.8`. `GET /protocols` lista cada versión con su estado: actual, compatible, obsoleta o retirada.
+| Acción                                    | Quién                                                   |
+| ----------------------------------------- | ------------------------------------------------------- |
+| Ver los dispositivos y las lecturas       | Tú y los administradores, o todo el mundo si es pública |
+| Ver la clave del canal                    | Tú y los administradores                                |
+| Ver los dispositivos bloqueados           | Tú y los administradores                                |
+| Modificar la malla o registrar un gateway | Tú y los administradores                                |
 
-La página de la malla muestra la versión junto a su nombre. Te avisa cuando la versión está obsoleta o retirada, y cuando algunos dispositivos de la malla envían paquetes o usan un firmware que su versión decodifica de otra manera. Esos dispositivos tienen `protocol_mismatch` activado, y parte de sus lecturas se pierden o se leen mal hasta que actualices su firmware o cambies el protocolo de la malla. Un dispositivo de otra versión no se marca cuando todas sus lecturas se decodifican igual. Una versión retirada ya no se puede elegir, pero una malla que ya la usa sigue decodificándose.
+### Condiciones
 
-Cambiar el protocolo afecta a los paquetes que llegan después. Las lecturas ya guardadas se quedan como están.
+Algunas instancias te piden que aceptes unas condiciones para los datos de cada malla, y que las renueves de vez en cuando. Recibes un recordatorio, y el botón para renovarlas está en la página de la malla.
 
-## Número de dispositivos
+Si las condiciones de una malla caducan, la malla se pausa y sus gateways dejan de estar registrados hasta que las renuevas. Las mallas de una fuente siguen las condiciones de la fuente.
 
-Cada malla que devuelve la API incluye `device_count`, los dispositivos registrados en ella, de modo que un cliente no necesita cargar la lista de dispositivos para contarlos. Los registros rechazados solo cuentan para el propietario de la malla y los superusuarios. El propietario y los superusuarios también reciben `archived_device_count`, los dispositivos con el archivo activado.
+### Eliminar una malla
 
-## Mallas públicas
+Usa **Eliminar malla** en el menú de la malla. Sus lecturas, alarmas y estadísticas no se eliminan de inmediato: su eliminación se programa tras un periodo de gracia, que se muestra en la consola. Lo mismo ocurre cuando quitas una malla de su fuente, y si la vuelves a asignar a la misma fuente antes de esa fecha, la eliminación se cancela.
 
-Conviene activar `is_public` cuando otros usuarios necesitan acceso de lectura a la flota y a su histórico. Los lectores públicos no pueden modificar la malla, consultar la PSK ni consultar los dispositivos rechazados.
+## En la consola
 
-## Eliminación de una malla
+**Mallas** muestra tus mallas y su estado. Los problemas aparecen primero, como una malla que está a punto de eliminarse o unas condiciones por renovar.
 
-Eliminar una malla no borra sus lecturas en la misma petición. Se programa un trabajo de eliminación de datos con el motivo `mesh_deleted`, que se ejecuta después de `delete_after`. También se programa un trabajo cuando una malla se retira de su fuente (`source_detached`) o cuando caducan las condiciones de la fuente (`terms_lapsed`). Renovar las condiciones, o volver a asignar la malla a la misma fuente, puede cancelar un trabajo pendiente.
+![La lista de mallas](../assets/screens/es/meshes.webp)
 
-Cuando los datos deben borrarse antes, por ejemplo porque lo pide el propietario, un superusuario puede ejecutar una eliminación pendiente con `POST /data-deletions/{id}/run`. Las lecturas se eliminan en aproximadamente un minuto. Pasar a un [plan](/accounts#lecturas-que-conserva-un-plan) que conserva las lecturas menos tiempo también programa una eliminación (`plan_retention`).
+Selecciona una malla para ver sus dispositivos en un mapa y en una lista. Las pestañas **Tráfico** y **Topología** se describen en [Red de la malla](/network).
+
+![La página de una malla, con su mapa y sus dispositivos](../assets/screens/es/mesh.webp)
+
+## Para desarrolladores
+
+Consulta [Mallas en la documentación para desarrolladores](/developers/meshes) para crear y modificar mallas con la API.

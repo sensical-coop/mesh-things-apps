@@ -1,0 +1,108 @@
+---
+title: Options
+description: Sources, sinks, the archive and CSV downloads on your own instance.
+---
+
+These features are off after the installation. Each one says the tier it needs. After changing `.env`, apply it with `docker compose up -d`. A `restart` does not read the file again.
+
+## Sources and sinks
+
+For both tiers, with an EMQX broker. Mesh Things creates the connections and the logins through the API of EMQX, so the server of the API has to reach port 18084 of the broker:
+
+1. In the `compose.yml` of [the broker](/guides/self-hosting/broker), change `127.0.0.1:18084:18084` to `18084:18084`.
+2. In the firewall of your provider, allow port 18084 only from the address of the API server. Docker does not follow `ufw`, so a rule there is not enough.
+3. In the dashboard of EMQX, open **System → API Key** and create one with the administrator role.
+4. In the `.env` of the API:
+
+   ```bash
+   REGISTRY__EMQX_API_URL=https://mqtt.yourdomain.com:18084/api/v5
+   REGISTRY__EMQX_API_KEY=the-key
+   REGISTRY__EMQX_API_SECRET=the-secret
+   ```
+
+`MQTT_BRIDGE__BROKER` has to be the same broker, since the packets of the sources arrive there.
+
+Each account needs the [operator role](/accounts#roles) to use them. Owners request it in their profile, and you approve it in the console.
+
+### Sources
+
+Nothing else is needed. To limit which brokers can be used:
+
+| Setting                                   | Use                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------- |
+| `REGISTRY__SOURCES_ALLOW_PRIVATE_BROKERS` | Set it to `true` to read a broker of your own network.                     |
+| `REGISTRY__SOURCES_BLOCKED_BROKERS`       | Brokers that cannot be used, separated by commas, such as `*.example.org`. |
+| `REGISTRY__SOURCES_BLOCKED_TOPICS`        | Topic filters that cannot be used.                                         |
+
+To compare what the API and the broker have, and to repair the differences:
+
+```bash
+docker compose exec registry_api python manage.py sync_sources --check
+docker compose exec registry_api python manage.py sync_sources
+```
+
+### Sinks
+
+Sinks are part of the full tier. On lite, set `COMPOSE_PROFILES=lite,sinks`.
+
+Once for each broker, let Mesh Things decide which topics each sink can read:
+
+```bash
+docker compose exec registry_api python manage.py sync_sinks --install-authz
+docker compose exec registry_api python manage.py sync_sinks --check
+```
+
+Receivers connect to the same address as the gateways. If you give them another one, such as a separate port with lower limits, set it in `REGISTRY__SINKS_BROKER`.
+
+## Archive and CSV downloads
+
+For the full tier. Both need a bucket in an S3-compatible storage, such as the one of your provider, and three keys with different permissions:
+
+| Settings              | Permissions                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------- |
+| `S3_WRITER__*`        | List, read, write and delete.                                                               |
+| `READINGS__ARCHIVE_*` | List and read only.                                                                         |
+| `READINGS__EXPORT_*`  | Write under `exports/`: `PutObject`, `AbortMultipartUpload` and `ListMultipartUploadParts`. |
+
+```bash
+S3_WRITER__BUCKET=your-bucket
+S3_WRITER__ENDPOINT_URL=https://s3.yourprovider.com
+S3_WRITER__REGION=your-region
+S3_WRITER__ACCESS_KEY=writer-key
+S3_WRITER__SECRET_KEY=writer-secret
+
+READINGS__ARCHIVE_BUCKET=your-bucket
+READINGS__ARCHIVE_ENDPOINT_URL=https://s3.yourprovider.com
+READINGS__ARCHIVE_PUBLIC_ENDPOINT_URL=https://s3.yourprovider.com
+READINGS__ARCHIVE_REGION=your-region
+READINGS__ARCHIVE_ACCESS_KEY=reader-key
+READINGS__ARCHIVE_SECRET_KEY=reader-secret
+
+READINGS__EXPORT_ACCESS_KEY=export-key
+READINGS__EXPORT_SECRET_KEY=export-secret
+```
+
+On AWS, leave the three endpoints blank.
+
+Add a rule to the bucket that deletes the files under `exports/` after one day. Each download is kept there until its link expires.
+
+The temporary credentials of [the archive page](/archive) need a storage with STS, such as AWS. Set `READINGS__ARCHIVE_STS=aws` and the role in `READINGS__ARCHIVE_ROLE_ARN`. Without STS, leave them blank: the list of files and the downloads still work.
+
+On the lite tier, leave every `BUCKET` blank.
+
+## Send a mesh to another instance
+
+For both tiers. A small instance, such as one on the network of your office, can send a copy of its packets to a larger one. Gateways publish to a local [Mosquitto](https://mosquitto.org/) broker, and Mosquitto forwards them:
+
+```text
+connection other-instance
+address mqtt.yourdomain.com:8883
+bridge_protocol_version mqttv311
+bridge_capath /etc/ssl/certs
+remote_username your-user
+remote_password your-password
+cleansession false
+topic msh/EU_868/2/e/MyChannel/# out 1
+```
+
+The login needs permission to publish the packets of other gateways, so ask the administrator of the other instance for one. Register the mesh and its gateways there too, because each instance keeps its own accounts.

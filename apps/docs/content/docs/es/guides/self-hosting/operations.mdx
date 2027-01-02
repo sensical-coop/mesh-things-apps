@@ -1,0 +1,100 @@
+---
+title: Operación
+description: Actualizaciones, copias de seguridad y espacio en disco de tu propia instancia. Para los dos niveles.
+---
+
+## Actualizar
+
+En la carpeta de la API:
+
+```bash
+git pull
+docker compose build
+docker compose up -d
+```
+
+Los cambios de la base de datos se aplican cuando arranca la API. Haz lo mismo en la carpeta de la consola, con `docker compose up -d --build`.
+
+Lee antes las [notas de la versión](https://github.com/sensical-coop/mesh-things/releases), porque una versión puede necesitar ajustes nuevos. Para volver a una versión anterior, usa `git checkout` con su etiqueta y construye de nuevo. Haz una copia de seguridad antes de cada actualización, porque los cambios de la base de datos no se deshacen.
+
+## Copias de seguridad
+
+Las cuentas, las mallas y las lecturas están en Postgres e InfluxDB. Un script guarda los dos, cifrados con [age](https://age-encryption.org/).
+
+1. En tu ordenador, no en el servidor, crea la clave y guárdala en un lugar seguro. Sin ella, nadie puede leer las copias:
+
+   ```bash
+   age-keygen -o mesh-things-backups.key
+   ```
+
+2. En el servidor, instala `age` y añade la clave pública a `.env`:
+
+   ```bash
+   sudo apt install -y age
+   ```
+
+   ```bash
+   BACKUP__AGE_RECIPIENT=age1...
+   ```
+
+3. Pruébalo una vez. Los ficheros van a `~/backups`:
+
+   ```bash
+   ./scripts/backup.sh postgres influx
+   ```
+
+4. Ejecútalo cada noche, con `crontab -e`:
+
+   ```text
+   0 3 * * * BACKUP_DIR=/home/deploy/backups /home/deploy/mesh-things/scripts/backup.sh postgres influx >> /home/deploy/backups/backup.log 2>&1
+   ```
+
+Las copias se conservan 7 días, o los días que indique `RETENTION_DAYS`. Cópialas también en otra máquina, y guarda una copia de tu fichero `.env`, que no forma parte de ellas. El archivo tampoco se incluye, porque ya está en tu almacenamiento S3.
+
+### Restaurar
+
+Descifra el fichero en tu ordenador y cópialo al servidor:
+
+```bash
+age -d -i mesh-things-backups.key registry-2026-10-08.sql.gz.age | gunzip > registry.sql
+```
+
+Cárgalo en una base de datos vacía, en el servidor:
+
+```bash
+set -a && . ./.env && set +a
+docker compose exec -T postgres psql -U "$POSTGRES_USER" "$POSTGRES_DB" < registry.sql
+```
+
+InfluxDB se restaura entero, con `influx restore --full`, en uno vacío. Sus tokens vuelven con él.
+
+Prueba una restauración antes de necesitarla.
+
+## Espacio en disco
+
+Los administradores reciben un correo cuando el disco está lleno en más de un 80 %. Cambia el porcentaje con `REGISTRY__DISK_ALERT_PERCENT`.
+
+Lo que más espacio ocupa suelen ser las imágenes de versiones anteriores:
+
+```bash
+./scripts/disk-usage.sh
+docker image prune -f
+docker builder prune -f
+```
+
+## Registros
+
+```bash
+docker compose ps
+docker compose logs --since 1h registry_api
+```
+
+Si dejan de llegar lecturas, sigue el camino de un paquete: `mqtt_kafka_bridge`, `decode_consumer` e `influxdb_writer`. El primero te indica si el broker acepta el usuario.
+
+## Bases de datos
+
+Las páginas de InfluxDB y de los demás servicios no son públicas. Ábrelas a través de SSH, como en este ejemplo para InfluxDB, en `http://localhost:8086`:
+
+```bash
+ssh -L 8086:127.0.0.1:8086 deploy@api.yourdomain.com
+```

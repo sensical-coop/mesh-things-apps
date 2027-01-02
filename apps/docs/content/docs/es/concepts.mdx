@@ -9,9 +9,9 @@ Una malla es una red Meshtastic física.
 
 ```mermaid
 flowchart TD
-  mesh["Malla con canal y PSK"] --> gateway["Pasarela"]
+  mesh["Malla con canal y PSK"] --> gateway["Gateway"]
   mesh --> node["Nodo"]
-  gateway --> key["Búsqueda de la clave por número de pasarela"]
+  gateway --> key["Búsqueda de la clave por número de gateway"]
   node --> channel["Canal de medida"]
   channel --> reading["Lectura en InfluxDB"]
 ```
@@ -24,20 +24,20 @@ flowchart TD
 
 Una malla tiene un nombre de canal y una clave precompartida (PSK). El servicio de descifrado utiliza este par para convertir los paquetes en lecturas. Una vez almacenada, la PSK es de solo escritura en la API. El propietario puede consultarla en la consola, y la API de lecturas no la expone nunca.
 
-Una malla es **pública** cuando cualquier propietario verificado, así como un cliente de la API sin autenticar, puede leer sus dispositivos y lecturas. El acceso público nunca se extiende a las operaciones de escritura. Solo el propietario o un superusuario pueden modificar la malla, rechazar un nodo o consultar los nodos rechazados.
+Una malla es **pública** cuando cualquier propietario verificado, así como un cliente de la API sin autenticar, puede leer sus dispositivos y lecturas. El acceso público nunca se extiende a las operaciones de escritura. Solo el propietario o un administrador pueden modificar la malla, bloquear un nodo o consultar los nodos bloqueados.
 
 El tráfico se recibe en el broker propio de la instancia o a través de una [fuente](/sources): un broker y un topic remotos que importa un operador.
 
-## Pasarela y nodo
+## Gateway y nodo
 
-Un **dispositivo** es una radio Meshtastic, registrada como pasarela o como nodo.
+Un **dispositivo** es una radio Meshtastic, registrada como gateway o como nodo.
 
-- Una **pasarela** publica paquetes en MQTT. El servicio de descifrado identifica la clave de la malla por el número de nodo de la pasarela, por lo que el número de nodo de una pasarela permitida debe ser único en toda la instancia.
+- Un **gateway** publica paquetes en MQTT. El servicio de descifrado identifica la clave de la malla por el número de nodo del gateway, por lo que el número de nodo de un gateway permitido debe ser único en toda la instancia.
 - Un **nodo** es cualquier otra radio de la malla. El mismo número de nodo puede existir en dos mallas, por ejemplo cuando dos fuentes reciben la misma radio.
 
 El número de nodo es el identificador de Meshtastic. La consola lo muestra en el formato hexadecimal que utilizan los clientes de Meshtastic. El identificador de registro, un UUID, es el que utiliza la API para el registro del dispositivo.
 
-Con `is_allowed = false` se rechaza un dispositivo, y el servicio de descifrado descarta sus paquetes. El rechazo no elimina el dispositivo. El registro se conserva para que el dispositivo pueda volver a permitirse.
+Un dispositivo se puede **bloquear**, y entonces se descartan sus paquetes. El bloqueo no elimina el dispositivo ni sus lecturas, y se puede volver a permitir.
 
 ## Canal
 
@@ -47,6 +47,14 @@ Un canal tiene dos significados.
 - Un **canal de medida** es una única magnitud informada por un único dispositivo, con el nombre `measurement.field`. Por ejemplo, `environment_metrics.temperature` es un canal de medida. Las plantillas, las comprobaciones de calidad y las lecturas almacenadas hacen referencia a los canales por este nombre.
 
 Una **variante de telemetría** es un tipo de mensaje protobuf, como `telemetry:environment_metrics`, o un tipo fijo, como `device:position`. El catálogo indica qué magnitudes puede producir cada variante. Cuando un dispositivo informa por primera vez de una variante, la plataforma crea los canales correspondientes para ese dispositivo.
+
+## PSK
+
+La PSK (clave precompartida, del inglés _Pre-Shared Key_) es un código o contraseña secreta que se usa en los canales de Meshtastic para el cifrado, de modo que solo los dispositivos con la misma PSK pueden comunicarse en ese canal (más información en la [documentación oficial de Meshtastic](https://meshtastic.org/docs/terms/#psk)). En Mesh Things, las PSK son secretos que proporciona el usuario y que se utilizan para descifrar los datos de la malla.
+
+## Protobuf
+
+[Protocol Buffers](https://meshtastic.org/docs/terms/#protobuf), o Protobuf, es un mecanismo extensible para serializar datos estructurados, independiente del lenguaje y de la plataforma. El software de Meshtastic lo utiliza para codificar y transmitir datos entre la aplicación y el dispositivo, y también entre dispositivos. Hay más información sobre los protobufs en la [documentación oficial de Meshtastic](https://meshtastic.org/docs/development/reference/protobufs/).
 
 ## Lectura
 
@@ -59,7 +67,7 @@ Una lectura es una única muestra numérica, almacenada en InfluxDB con el ident
 | Miembro (propietario) | Crear y gestionar mallas y dispositivos propios. Leer mallas públicas. Solicitar el rol de operador.   |
 | Operador              | Todos los permisos de miembro, además de fuentes, destinos y el archivo Parquet en las mallas propias. |
 | Staff                 | Lectura del catálogo. Sin acceso a las PSK y sin permisos de escritura.                                |
-| Superusuario          | Lectura y escritura en todas las mallas, incluidas las claves.                                         |
+| Administrador         | Lectura y escritura en todas las mallas, incluidas las claves.                                         |
 
 Un operador sigue siendo propietario de sus mallas. Los permisos adicionales se refieren a la ingesta compartida y a la publicación de datos para terceros.
 

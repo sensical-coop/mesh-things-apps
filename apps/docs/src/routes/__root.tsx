@@ -15,7 +15,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Docs · Mesh Things" },
+      { title: "Mesh Things Docs" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

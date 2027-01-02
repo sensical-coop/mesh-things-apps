@@ -1,4 +1,4 @@
-import { MeshThingsLogo } from "@mtt/features/brand/ui/mesh-things-logo";
+import { MeshThingsIcon } from "@mtt/features/brand/ui/mesh-things-icon";
 import { useLocale } from "@mtt/features/locale/use-locale";
 import { cx } from "@mtt/ui/utils";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
@@ -107,7 +107,7 @@ function DocumentationLayout() {
           nav={{
             title: (props) => (
               <a {...props} className={cx("inline-flex items-center gap-2", props.className)}>
-                <MeshThingsLogo base={import.meta.env.BASE_URL} className="h-4" />
+                <MeshThingsIcon base={import.meta.env.BASE_URL} className="h-6" />
                 <span>{formatMessage({ id: "common.navigation.docs", defaultMessage: "Docs" })}</span>
               </a>
             ),

@@ -1,0 +1,106 @@
+---
+title: Accounts
+description: API keys, plans and account settings through the API.
+---
+
+These requests are about your own account. See [Accounts](/accounts) for roles and plans.
+
+## REST requests
+
+Get your account, and what your plan allows:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+curl "$MESH_THINGS_URL/owners/me/plan" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Create a key for a script. The key is in this response only:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me/api-keys" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"name": "Weekly report", "expires_in": "30d"}'
+```
+
+Change how long warnings are held before their summary email, in seconds:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/owners/me" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"alarm_email_cooldown_seconds": 3600}'
+```
+
+Request a plan for a year, and start it once it is approved:
+
+```bash
+curl "$MESH_THINGS_URL/owners/me/plan-request" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"plan": "medium", "months": 12, "reason": "Three sites of our community network"}'
+
+curl -X POST "$MESH_THINGS_URL/owners/me/plan-request/start" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+| Request                            | Use                                                         |
+| ---------------------------------- | ----------------------------------------------------------- |
+| `GET /owners/me/api-keys`          | Your keys, with their name and dates. Never the key itself. |
+| `DELETE /owners/me/api-keys/{id}`  | Revoke a key. It stops working immediately.                 |
+| `GET /plans`                       | The plans of the instance and their limits.                 |
+| `GET /owners/me/plan-request`      | The state of your last plan request.                        |
+| `POST /owners/me/operator-request` | Ask for the operator role, with a `reason`.                 |
+| `GET /owners/me/gateway-broker`    | The MQTT broker and login for your gateways.                |
+
+## Python package
+
+```python
+plan = api.owners.me_plan_get()
+if plan["limits_enabled"]:
+    print(plan["limits"], plan["usage"])
+
+key = api.owners.me_api_keys_create(body={"name": "Weekly report", "expires_in": "30d"})
+print(key["api_key"])  # displayed once
+```
+
+Examples: [`registry_api_keys.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_api_keys.py) lists, creates and revokes keys, [`registry_plans.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_plans.py) shows your plan and requests another one, and [`registry_request_operator.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_request_operator.py) requests the operator role.
+
+## API keys
+
+`expires_in` is `24h`, `7d`, `30d` or `never`. An account can have 20 working keys, and creating another one returns 409. An expired key returns 401 with `This API key has expired`.
+
+A key with an expiry date cannot give access that lasts longer than itself. It gets a 403 when it:
+
+- creates or revokes keys;
+- changes the email address or the password;
+- creates a sink, or a new password for one;
+- changes the role of another account.
+
+The archive credentials and the download links that you get with it stop working when the key does. Archive credentials are refused when the key has less than 15 minutes left.
+
+## Sessions
+
+The console does not use a key. It signs in with `POST /owners/login`, and keeps a session cookie that both APIs accept. From a browser, call `GET /owners/csrf-cookie` first, and send the value of that cookie in the `X-CSRFToken` header of every request that changes something.
+
+After several attempts for the same email and address, signing in returns 429 for about a minute, even with the correct password.
+
+## Plan limits
+
+Creating something that does not fit in your plan returns 403 with a body you can recognise:
+
+| Field   | Content                                 |
+| ------- | --------------------------------------- |
+| `code`  | `plan_limit`                            |
+| `limit` | The limit you reached, such as `meshes` |
+| `max`   | The value of that limit                 |
+| `plan`  | The plan you are on                     |
+
+`limits_enabled` is false in `GET /owners/me/plan` when the instance does not apply plans.
+
+## Administrators
+
+| Request                                                 | Use                                                               |
+| ------------------------------------------------------- | ----------------------------------------------------------------- |
+| `GET /plan-requests`, `PUT /plan-requests/{id}`         | Review the requests, and approve or reject them.                  |
+| `PUT /owners/{id}/plan`, `DELETE /owners/{id}/plan`     | Grant or revoke a plan, with limits of its own if you agree them. |
+| `PATCH /plans/{code}`                                   | Change the limits of a plan.                                      |
+| `GET /plan-limit-hits`                                  | The accounts that reached a limit.                                |
+| `GET /operator-requests`, `PUT /operator-requests/{id}` | Review the requests for the operator role.                        |

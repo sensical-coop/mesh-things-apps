@@ -1,0 +1,91 @@
+---
+title: Meshes
+description: Registering and changing meshes through the API.
+---
+
+See [Meshes](/meshes) for what each setting does.
+
+## REST requests
+
+List your meshes. Without `owned`, the list also has the public meshes of other people, and without a key it has only the public ones:
+
+```bash
+curl "$MESH_THINGS_URL/meshes?owned=true" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Register a mesh. `terms_version` is needed only where there are [terms](/developers#terms):
+
+```bash
+curl "$MESH_THINGS_URL/meshes" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{
+    "channel_id": "MyChannel",
+    "psk_b64": "your-channel-key-in-base64",
+    "label": "Valley air quality",
+    "protocol": "2.8",
+    "terms_version": "the-version-of-the-terms"
+  }'
+```
+
+Make it public, and let it register its gateways by itself:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/meshes/$MESH_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"is_public": true, "discover_gateways": true}'
+```
+
+Delete it, with every device registered on it:
+
+```bash
+curl -X DELETE "$MESH_THINGS_URL/meshes/$MESH_ID" -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Python package
+
+```python
+from mesh_things.client import terms_fields
+
+terms = api.get_terms("meshes")
+mesh = api.meshes.create(
+    body={"channel_id": "MyChannel", "psk_b64": "…", "label": "Valley air quality", **terms_fields(terms)}
+)
+api.meshes.update(mesh["id"], body={"is_public": True})
+```
+
+Examples: [`registry_create_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_create_mesh.py), [`registry_update_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_update_mesh.py), [`registry_publish_mesh.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_publish_mesh.py) and [`registry_discover_gateways.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_discover_gateways.py). [`get_public_meshes.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/get_public_meshes.py) reads public meshes without a key.
+
+## Fields
+
+| Field                   | Content                                                                                                       |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `channel_id`, `psk_b64` | The name and the key of the Meshtastic channel. Only the owner and administrators can read the key.           |
+| `source_id`             | The [source](/developers/sources) the packets come from, or null for the broker of the instance.              |
+| `discover_gateways`     | Register the gateways whose packets can be read with the key of this mesh. Off by default.                    |
+| `protocol`              | The Meshtastic version of its devices. `GET /protocols` lists them, each with its state.                      |
+| `protocol_status`       | `current`, `supported`, `deprecated` or `sunset`. A sunset version can no longer be chosen.                   |
+| `device_count`          | The number of devices. Blocked ones count only for the owner.                                                 |
+| `live_device_count`     | The devices heard recently.                                                                                   |
+| `archived_device_count` | The devices with the archive on. Only for the owner.                                                          |
+| `paused_at`             | Set while the mesh is paused because its terms expired. Renew them with `POST /meshes/{id}/terms-acceptance`. |
+
+A change to the channel, the key, the source or the protocol is sent to every gateway of the mesh. If that fails, nothing is changed.
+
+## Automatic gateways
+
+A gateway is not registered automatically when another mesh has the same source, channel and key, when it is already registered on another mesh, or when you blocked it on this one. About 50 gateways are registered per minute at most.
+
+Only an operator can turn this on for a mesh with a default or an empty key, since many networks share those.
+
+## Deleted data
+
+Deleting a mesh schedules the deletion of its readings. `GET /data-deletions` lists the scheduled deletions, with their `reason` and their date in `delete_after`:
+
+| Reason            | When                                                           |
+| ----------------- | -------------------------------------------------------------- |
+| `mesh_deleted`    | The mesh was deleted.                                          |
+| `source_detached` | The mesh was moved off its source.                             |
+| `terms_lapsed`    | Its terms, or the ones of its source, expired.                 |
+| `plan_retention`  | The account moved to a plan that keeps readings for less time. |
+
+Moving the mesh back to its source, or renewing the terms, before that date cancels the deletion. Administrators can run one early with `POST /data-deletions/{id}/run`, which takes about a minute.

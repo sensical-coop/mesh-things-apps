@@ -1,0 +1,92 @@
+---
+title: Plan a deployment
+description: Nodes, placement, power and wiring for collecting data in the field with Meshtastic.
+---
+
+Most problems in the field come from a few decisions taken before leaving: which node relays for the others, where the internet connection is, and how long the batteries last. This guide goes through them in order.
+
+Once you have a plan, choose the [radio settings](/guides/field-deployment/radio), and follow the [step-by-step guide](/guides/field-deployment/step-by-step) to configure the nodes.
+
+These guides were written for the Meshtastic firmware 2.8.4.
+
+## Kinds of node
+
+| Node                     | Role     | Power saving | Power          | Use                                                           |
+| ------------------------ | -------- | ------------ | -------------- | ------------------------------------------------------------- |
+| Gateway                  | `CLIENT` | Off          | Mains          | Publishes the packets of the whole mesh to the broker.        |
+| Relay                    | `CLIENT` | Off          | Mains or solar | Covers the distance between the sensors and the gateway.      |
+| Sensor that is always on | `SENSOR` | Off          | Mains or solar | Measures, and relays for other nodes.                         |
+| Sensor that sleeps       | `SENSOR` | On           | Battery, solar | Measures and sends, and sleeps in between. It does not relay. |
+
+Use `ROUTER` only for a node in a high place with a clear view of the others. It repeats every packet, even when another node has already done it, so a badly placed router makes the mesh worse.
+
+## Two layers
+
+Build the mesh in two layers:
+
+1. A few nodes that are always on: the gateway, and the relays it needs.
+2. The sensors that sleep, each one within direct range of a node of the first layer.
+
+A sleeping node does not hear the others, so two sleeping sensors cannot relay for each other. It does not receive remote administration either: if you need to change its settings, you have to go to it.
+
+Keep the number of hops low. Every hop sends the packet again, which uses the time of the channel and is one more place to lose it. The default limit of 3 hops is enough for most sites.
+
+## Gateways
+
+One gateway that is always on is enough for a site. A second one in another place adds coverage, and keeps the data flowing when the first one fails. Mesh Things stores each packet once, even if several gateways publish it.
+
+Put the gateway where the radio works best, and bring the internet connection to it, rather than the other way round. A phone is not a gateway for a deployment: it stops publishing when it leaves.
+
+## Placement
+
+- Height matters more than power. A few metres higher, or outside of a metal box, often changes a link completely.
+- Keep the antenna vertical, away from metal and from the battery, and use one made for the band of your region.
+- Never turn on a node without its antenna, as it can damage the radio.
+- Vegetation, walls and wet ground absorb the signal. A link that barely works in winter can fail when the trees have leaves.
+- Leave margin. Test each link before you leave the site, as the [step-by-step guide](/guides/field-deployment/step-by-step#7-install-it-on-site) explains.
+
+## Power
+
+These are the figures we have measured at 5 V, with nodes that are always on:
+
+| Board                     | Setup     | Current | Energy per day |
+| ------------------------- | --------- | ------- | -------------- |
+| Wio Tracker L1 (nRF52840) | GPS off   | 22 mA   | 2.8 Wh         |
+| Wio Tracker L1 (nRF52840) | GPS on    | 28 mA   | 3.4 Wh         |
+| XIAO ESP32-S3             | Wi-Fi off | 56 mA   | 7 Wh           |
+| XIAO ESP32-S3             | Wi-Fi on  | 91 mA   | 11 Wh          |
+
+Use boards with an nRF52 for the nodes that run on batteries or solar power, and boards with an ESP32 for gateways on mains power, where you need the Wi-Fi.
+
+To size a battery or a panel:
+
+- **Days of battery** = capacity (mAh) × 3.7 × 0.8 ÷ consumption per day (mWh).
+- **Watts of the panel** = consumption per day (Wh) ÷ (hours of full sun × 0.6).
+
+Take the hours of sun of the worst month, and give the battery at least three days without sun. For example, a relay that uses 2.8 Wh a day lasts about two days on a 2000 mAh battery. With three hours of sun in winter it needs a panel of at least 1.6 W, and a battery of about 2800 mAh for three days.
+
+The consumption of a sleeping sensor depends on the sensor and on how often it wakes. Measure yours for a day before you choose the battery.
+
+## Sensors and wiring
+
+- Use sensors that Meshtastic recognises. The list is in [its documentation](https://meshtastic.org/docs/configuration/module/telemetry/).
+- Keep the I2C wires short. Long wires lose readings, or make the sensor disappear.
+- Sensors with a fan, such as the SEN5X family or the PMSA003I, take a burst of current when they start. Add a capacitor of 220 to 470 µF between 5 V and GND, next to the sensor.
+- Shade temperature and humidity sensors, let the air reach them, and keep them away from the heat of the board.
+- Protect the electronics from water, and point the cables down so that drops do not run into the box.
+
+## Known limits of the firmware
+
+Keep these in mind for sensors that sleep, with the firmware 2.8.4:
+
+| Limit                                                                                                | Solution                                                                  |
+| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| With environment and air quality metrics on at the same time, only the environment metrics are sent. | Use one type of metrics on each sleeping node, or leave power saving off. |
+| If the sensor is not found when the node starts, the node never sleeps and the battery drains.       | Check that the readings arrive before you leave.                          |
+| The SEN54 and SEN55 report VOC and NOx as 0, and the fan stays on.                                   | Leave power saving off, and use mains power or a larger panel.            |
+
+<Callout type="warn" title="Features that are not released yet">
+  Taking readings more often than they are sent, several readings in one packet, and sensors that publish straight to
+  the broker are still under review in the Meshtastic firmware. Mesh Things does not read those packets yet, so do not
+  use test versions with these features in a deployment: their readings would be lost.
+</Callout>

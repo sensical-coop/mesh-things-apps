@@ -2,12 +2,14 @@
   "pages": [
     "overview",
     "concepts",
+    "guides",
     "---Console---",
     "accounts",
     "meshes",
     "devices",
     "readings",
     "quality",
+    "alarms",
     "blueprints",
     "---Data---",
     "sources",
@@ -16,6 +18,7 @@
     "network",
     "---Platform---",
     "architecture",
-    "data"
+    "data",
+    "developers"
   ]
 }

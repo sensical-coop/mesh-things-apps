@@ -1,86 +1,63 @@
 ---
 title: Devices
-description: Gateway and node registration, decoder acceptance rules, and device attributes that can be overridden.
+description: Gateways and nodes, how they are registered, and their settings.
 ---
 
-A device is registered with `POST /devices` from the mesh page, providing the Meshtastic node number, whether the device is a gateway, and an optional label. The decoder also registers devices from packets it can already decrypt, and gateway discovery can register gateways when the mesh allows it.
+A device is a single Meshtastic radio. There are two types:
 
-The decoder applies two checks before storing a packet. A packet that fails either check is discarded.
+- A **gateway** is connected to the internet, and publishes the packets it hears to the broker.
+- A **node** is any other radio of the mesh. Its packets arrive through the gateways.
 
-```mermaid
-flowchart TD
-  packet["Incoming packet"] --> known{"Known gateway?"}
-  known -->|No| dropped["Discarded"]
-  known -->|Yes| allowed{"Allowed node?"}
-  allowed -->|No| rejected["Discarded, device retained"]
-  allowed -->|Yes| stored["Reading stored"]
-```
+You register the gateways, or let the mesh add them automatically. Nodes are registered by themselves when their first packet arrives.
 
-<Callout type="info" title="Rejection is not deletion">
-  `is_allowed = false` makes every decoder discard the node's packets. The device record is retained, so the device can
-  be allowed again. Public readers cannot view rejected devices.
-</Callout>
+## Plans
 
-The inventory at `/console/devices` lists every device the user can access. It can be filtered by mesh, gateway, allowed status, and attached blueprint. Each row opens the device page.
+Every plan includes devices: 5 active devices on Free, 50 on Medium, and 250 on Large. Storing the readings of a device in the archive needs the operator role. See [Accounts](/accounts#plans).
 
-## Gateway or node
+When there is no room for another active device, new nodes are registered as blocked. You can allow them once there is room.
 
-`is_gateway` identifies the MQTT publisher. The decoder uses the gateway's node number to find the PSK, so two allowed gateways cannot share a node number anywhere on the instance. Ordinary nodes need only be unique within their mesh.
+## Configuration
 
-Up to three Meshtastic administration keys (`admin_keys_b64`) can be stored on a device, matching the firmware limit of three `admin_key` entries. Only the mesh owner can view them.
+To register a gateway, open its mesh, select **Register gateway** and enter its node ID, either in decimal or in the format of the Meshtastic app, such as `!7efeee00`. The node ID of a gateway has to be unique on the whole instance.
 
-## Allowed and rejected devices
+The settings of a device are on its page, under the gear:
 
-When `is_allowed = false` is set, the decoder discards the device's packets. The device remains in the registry and can be allowed again. Public readers cannot view rejected devices.
+| Setting                  | Use                                                                                                              |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| Allowed                  | Packets of the device are stored. Turn it off to block the device.                                               |
+| This device is a gateway | Accepts the packets that this device publishes.                                                                  |
+| Reading interval         | How often the sensor takes a reading, in seconds. [Completeness](/quality) and [blueprints](/blueprints) use it. |
+| Publish interval         | How often the device transmits, in seconds. It is used to suggest the duration of a [silence alarm](/alarms).    |
+| Name and location        | Taken from the packets of the device. Once you change one of them, later packets no longer replace it.           |
 
-On an instance that enforces [plans](/accounts#plans), a new node is registered as rejected when the owner's plan has no room for another active device. Allowing it returns 403 until there is room.
+You can leave the intervals empty if you do not know them yet.
 
-## Identity and location
+### Block a device
 
-NodeInfo packets update `name`, `short_name`, `hardware_type`, and `role` until `nodeinfo_overridden` is set. Position packets update latitude and longitude until `location_overridden` is set. Once a flag is set, later packets no longer overwrite the values entered manually.
+Packets of a blocked device are discarded, and people who read a public mesh do not see it. Its earlier readings are kept, and you can allow it again at any time. To block or allow several devices at once, select them in the list.
 
-`last_seen` records the last time the decoder received a packet from the device. `discovered_at` is set when gateway discovery created the device record.
+### Firmware
 
-## Protocol and firmware
+Mesh Things decodes the packets of a device with the [protocol version of its mesh](/meshes#protocol-version). The page of the device tells you when its firmware does not match, and what to do: update the firmware, or change the version of the mesh.
 
-`protocol` is the Meshtastic version the device's packets are decoded with, which is always its mesh's. A device with its own MQTT uplink and map reports turned on also sends `firmware_version`, `region`, and `modem_preset`, and `firmware_protocol` is the version that firmware speaks, or `unsupported` when it is newer than every supported version. Other devices leave those fields empty.
+Gateways that have map reports turned on also show their firmware version, region and modem preset.
 
-`protocol_mismatch` is set when some readings from the device are lost or misread under its mesh's version. That happens in two ways. The device may send fields its mesh's version does not know: `observed_protocol` then names the oldest version that decodes everything it has sent, or `unsupported` when no supported version does. Or its firmware may speak a version, newer or older than the mesh's, that reads some values differently. Firmware on another version that reads every value the same way is not a mismatch. The device page explains which case applies. Update the device's firmware, or move the mesh to the version its devices run. Owners who turn on status alerts get an email when a device runs a newer version than its mesh.
+## Channels
 
-## Intervals
+Each quantity that a device reports is a **channel**, such as `environment_metrics.temperature`. Channels appear when their first reading arrives, and you never need to create them.
 
-`reading_interval_seconds` is the expected sampling interval of the sensor. The completeness check and blueprint alignment use this value. `publish_interval_seconds` is the expected transmission interval of the radio; the console uses it to suggest how long a silence alarm should wait.
+In the menu of a channel, you can set its [alarms](/alarms) and whether the device is stored in the [archive](/archive).
 
-Both values can be left empty when they are not yet known. The telemetry variant in the catalogue can provide a default reading interval until the device has its own.
+## In the console
 
-## Device channels
+**Devices** lists all the devices you can see. You can search by name or node ID, filter by mesh, type, sensor or blueprint, and sort the columns.
 
-The device page lists the telemetry variants (`GET /devices/{id}/telemetry-variants`) and the active channels (`GET /devices/{id}/measurements`). A channel is created when its variant is first received; channels such as `environment_metrics.temperature` are never created manually.
+![The list of devices, with its filters](../assets/screens/en/devices.webp)
 
-Each channel can have several alarms, and so can the device as a whole, for silence. They are listed at `GET /devices/{id}/alarm-rules`. See [Quality and alarms](/quality).
+Select a device to see its latest readings, its health and its charts. The **Processing** tab holds its blueprints, and **Network** shows its packets and links.
 
-## Listing devices through the API
+![The page of a device](../assets/screens/en/device.webp)
 
-`GET /devices` can be filtered, sorted and read a page at a time on the server. Its query parameters follow the conventions of [django-filter](https://django-filter.readthedocs.io/) and [Django REST framework](https://www.django-rest-framework.org/api-guide/pagination/#limitoffsetpagination), so any client that knows them works without anything specific to Mesh Things.
+## For developers
 
-| Parameter                                                                | Use                                                                                                              |
-| ------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
-| `mesh_id`                                                                | Devices on one mesh.                                                                                             |
-| `mesh_id__in`, `mesh_id__not_in`                                         | Devices on any, or none, of several meshes, comma-separated.                                                     |
-| `is_gateway`, `is_allowed`, `archive_enabled`, `has_postprocessing`      | `true` or `false`.                                                                                               |
-| `search`                                                                 | Text in the name, label or short name, ignoring case, or a node number as decimal or `!hex`.                     |
-| `telemetry_variant`, `telemetry_variant__all`, `telemetry_variant__none` | Devices that reported any, all or none of these telemetry variants, comma-separated ids.                         |
-| `ordering`                                                               | `name`, `last_seen`, `node_id` or `created_at`, several comma-separated, `-` for descending. Defaults to `name`. |
-| `limit`, `offset`                                                        | One page of up to 500 devices.                                                                                   |
-
-Without `limit`, the response is the whole list, and so it is when `limit` is not a positive integer. With a valid `limit`, the response is one page: `results`, the total `count` after the filters, and `next` and `previous` links to the neighbouring pages. Devices with the same sort value always come in the same order, so consecutive pages do not repeat a device while the list stays the same. If devices are added or removed between two requests, a page can repeat or skip one.
-
-`name` sorts by the name the console shows: the device's name, else its label. `last_seen` uses when a device was discovered while it has not been heard since. Devices without a value for the sort key come last in either direction. `archive_enabled` only matches devices on your own meshes, unless you are a superuser, because whether another owner's device is archived is not shown. A malformed id or an unknown ordering is refused with the parameter it concerns; parameters the list does not know are ignored.
-
-`GET /meshes/{id}/devices` is not paged: it returns every device of the mesh that you can see, for maps, and takes the three `telemetry_variant` filters.
-
-`GET /owners/me/devices?owned=true` returns the devices on every mesh you own, in one request. Without `owned`, it adds those on public meshes, or every device for a superuser.
-
-## Archive
-
-`archive_enabled` includes the device in the Parquet archive. The API accepts this setting only on a mesh whose owner is an operator, and only when the instance provides an archive. Disabling it stops the creation of new files and retains the files already written. The console labels this setting **S3 storage**. See [Archive](/archive).
+See [Devices in the developer documentation](/developers/devices) for registering devices, and for the filters of the device list.

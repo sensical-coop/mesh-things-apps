@@ -1,60 +1,67 @@
 ---
 title: Blueprints
-description: Definitions that derive new channels, with a calibration history per device.
+description: Deriving new channels from the readings of a device, with a calibration for each device.
 ---
 
-A blueprint is an ordered list of named algorithms from `GET /algorithms`. Owners edit blueprints under **Automation → Blueprints** (`/console/blueprints`). Each owner can view their own blueprints and all public blueprints.
+A blueprint is a recipe that calculates new channels from the readings of a device. For example, one blueprint can calculate the dew point from the temperature and the humidity, and another can convert the voltage of a gas sensor into a concentration.
 
-Blueprints and device assignments are versioned independently, so editing a blueprint does not alter devices that are already running it.
+You write a blueprint once and attach it to as many devices as you need. Each device keeps its own calibration. The new channels are stored next to the original ones, which never change, and you can see them in charts, download them, and add alarms to them.
 
 ```mermaid
-flowchart TD
-  blueprint["Blueprint"] --> version["Immutable version"]
-  version --> assignment["Assignment to a device"]
-  assignment --> inputs["Inputs bound to device channels"]
-  inputs --> calibration["Calibration with a validity date"]
-  calibration --> live["Derived channels"]
-  calibration --> backfill["Backfill over stored history"]
+flowchart LR
+  inputs["Channels of the device"] --> steps["Steps of the blueprint"]
+  calibration["Calibration of the device"] --> steps
+  steps --> derived["New channels"]
 ```
 
-<Callout type="info" title="Calibration belongs to the device">
-  The blueprint names the algorithm. The device stores the calibration values together with `valid_from`, so
-  reprocessing historical data applies the calibration that was in force at the time.
-</Callout>
+## Plans
 
-## Versioning
+Every plan includes blueprints, without a limit on how many you can have.
 
-Changes to the name, the description, or the public flag modify the blueprint in place. Changes to the steps create a **new version**, copied from the latest one. Devices are assigned to a specific version, so the formula applied to a running device never changes without an explicit update.
+## Configuration
 
-Each step has:
+### Create a blueprint
 
-- a key and a position, both unique within the version
-- `function_name`, which must exist in the algorithm catalogue
-- `inputs`: each algorithm input is either `slot:<name>` or `step:<key>.<output>`
-- `params` for configuration. Parameters marked as calibration are not set here.
-- `outputs`: each algorithm output becomes a derived field name
+1. Open **Automation → Blueprints** and select **New blueprint**.
+2. Add the **inputs**: the quantities the blueprint needs, such as temperature. You can give each one a default channel.
+3. Add the **steps**. Each step runs one algorithm on an input, or on the result of an earlier step. Fill in its configuration and name its outputs.
+4. Mark it as public if you want anyone to be able to attach it to their devices.
 
-Renaming a slot or a step updates every reference to it. The console validates the same rules as the API before the form is submitted.
+If you change the steps later, the console creates a **new version**. Devices stay on the version they had until you change it in their settings, so the formula of a device that is running never changes by itself.
 
-## Device assignment
+### Attach it to a device
 
-On the device page, a postprocessing assigns one blueprint version to the device:
+1. On the page of the device, open **Processing** and select **Attach blueprint**.
+2. Choose which channel of the device goes in each input.
+3. If a step needs a calibration, select **Record calibration**.
+4. Select **Start**.
 
-- each input slot is bound to a channel of the device
-- `output_prefix` is prepended to every derived field, so the same blueprint can run more than once on a device
-- `tolerance_seconds` is the maximum time difference between samples that are treated as simultaneous. A null value applies half of the device's reading interval.
-- `is_enabled` starts and stops the postprocessing
+The new channels appear on the page of the device as soon as the next readings arrive. If something is missing, the blueprint shows **Needs setup** and what to complete.
 
-Derived channels appear as measurements whose `produced_by` field refers to the postprocessing. The catalogue type of a derived channel is removed when the last channel that uses it is deleted, so an obsolete unit cannot block a later assignment.
+Two more settings are there for when you need them. The **output prefix** goes before the name of the new channels, so that you can attach the same blueprint twice to one device. The **join tolerance** is the time allowed between the readings of two inputs to use them together. It is half of the reading interval of the device unless you change it.
 
-## Calibration
+### Calibrate
 
-Calibration is stored on the device, not on the blueprint. `StepCalibration` records are append-only and contain a step key, the algorithm name, the parameters, and `valid_from`. Reprocessing historical data applies the calibration in force at the time of each sample. A calibration applies only while the step uses the same algorithm.
+The calibration belongs to the device, and has the date from which it applies. When you recalibrate a sensor, record the new values with their date. Readings from before that date keep the earlier calibration, and the history of calibrations stays on the page of the device.
 
-If a calibration function fails on a reading, the error is logged and the raw value is passed through unchanged.
+See [Calibrate a sensor](/guides/calibrate-a-sensor) for a complete example.
 
-## Backfill
+### Apply it to earlier readings
 
-A backfill (`POST` on the postprocessing) runs the blueprint again over a stored time range. `include_dependants` also reruns, in order, the postprocessings that read this postprocessing's outputs. The status progresses through `pending`, `running`, `done`, and `failed`, and the record stores the number of points published.
+A blueprint calculates the readings that arrive from the moment you start it. Use **Recompute history** to apply it to the readings already stored, up to 90 days at a time. You can also recompute the channels of other blueprints that use its results.
 
-A backfill loads the required channels over the selected range, aligns them to the reading interval, runs the steps in order, and writes the results to the `derived` measurement, tagged with the blueprint. Pointwise algorithms can also run on each incoming sample; windowed algorithms run only as scheduled jobs.
+Recomputing replaces the values calculated earlier for that period, and never raises alarms.
+
+## In the console
+
+**Automation → Blueprints** lists your blueprints and the public ones. Select one to see its inputs, its steps and its versions.
+
+![The page of a blueprint](../assets/screens/en/blueprint.webp)
+
+The **Processing** tab of a device shows the blueprints attached to it, their state, and their calibration.
+
+![A blueprint attached to a device](../assets/screens/en/device-blueprints.webp)
+
+## For developers
+
+See [Blueprints in the developer documentation](/developers/blueprints) for the list of algorithms, and for creating and attaching blueprints through the API.

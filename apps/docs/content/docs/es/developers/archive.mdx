@@ -1,0 +1,72 @@
+---
+title: Archivo
+description: Activar el archivo, y leer sus ficheros Parquet con la API.
+---
+
+Consulta [Archivo](/archive) para ver qué guarda. Estas peticiones requieren el rol de operador. En una instancia sin archivo, devuelven 404.
+
+## Peticiones REST
+
+Guarda las lecturas de un dispositivo en el archivo:
+
+```bash
+curl -X PUT "$MESH_THINGS_URL/devices/$DEVICE_ID" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"archive_enabled": true}'
+```
+
+Obtén la lista de ficheros de una malla, y descarga una hora. La segunda petición redirige al fichero, así que hace falta `-L`:
+
+```bash
+curl "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID?start=2026-10-01&stop=2026-10-07" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+
+curl -L -o hour.parquet \
+  "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID/partitions/2026-10-01/13" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+Exporta varios días como ZIP, que después funciona como cualquier [otra exportación](/developers/readings#exportaciones):
+
+```bash
+curl "$MESH_THINGS_URL/readings/meshes/$MESH_ID/exports" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY" \
+  --json '{"format": "parquet", "start": "2026-10-01", "stop": "2026-10-07"}'
+```
+
+Obtén credenciales temporales para leer los ficheros directamente:
+
+```bash
+curl -X POST "$MESH_THINGS_URL/readings/archive/meshes/$MESH_ID/credentials" \
+  -H "Authorization: Bearer $MESH_THINGS_API_KEY"
+```
+
+## Paquete de Python
+
+Con el extra `archive`, puedes abrir los ficheros de una malla como una sola tabla. El paquete obtiene las credenciales por ti:
+
+```python
+from mesh_things.archive import open_dataset
+
+frame = open_dataset(api, mesh_id).to_table().to_pandas()
+```
+
+Para descargar una sola hora, usa `api.download_partition(mesh_id, "2026-10-01", 13, "hour.parquet")`.
+
+Ejemplos: [`registry_device_archive.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/registry_device_archive.py) activa y desactiva el archivo, [`archive_download.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_download.py) descarga ficheros, y [`archive_pandas.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_pandas.py) y [`archive_duckdb.py`](https://github.com/sensical-coop/mesh-things/blob/main/server/mesh_things/examples/archive_duckdb.py) los consultan.
+
+## Ficheros
+
+Hay un fichero por malla y hora, en UTC:
+
+```text
+{prefix}/mesh_id={mesh id}/dt=2026-10-01/hour=13/data.parquet
+```
+
+Cada fila es un paquete descifrado, con su contenido en `payload_json`. Solo se incluyen los dispositivos con el archivo activado. En una exportación, los ficheros están en una carpeta por día, como `2026-10-01/2026-10-01_13.parquet`.
+
+## Credenciales
+
+La respuesta contiene `access_key_id`, `secret_access_key`, `session_token` y `expires_at`, y dónde están los ficheros: `endpoint`, `region`, `bucket`, `prefix` y `s3_path`. Las credenciales solo pueden leer los ficheros de esa malla. No se pueden revocar antes de que caduquen, así que no las compartas.
+
+Una instancia cuyo almacenamiento no admite credenciales temporales devuelve 404. En ese caso, descarga los ficheros.

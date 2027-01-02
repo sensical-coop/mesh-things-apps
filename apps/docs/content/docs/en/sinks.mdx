@@ -1,51 +1,54 @@
 ---
 title: Sinks
-description: Publication of selected readings to an external subscriber.
+description: Sending readings to another system over MQTT.
 ---
 
-A sink exports data, whereas a source imports it. An operator publishes readings on the instance's MQTT broker, and a consumer designated by the operator subscribes with its own username and password. The broker stores the password as a hash, and the API displays it only once, when it is set or reissued.
+A sink sends the readings of your devices to another system as they arrive, over MQTT. Each sink has its own username and password, which you give to the person or the service that will receive the data.
 
-The operator selects the streams and the devices. The consumer never has access to the mesh key.
+The receiver gets readings that are already decoded. They never have access to the key of your mesh, nor to your account.
 
 ```mermaid
-flowchart TD
-  streams["Decoded, derived, and alarm streams"] --> scope{"Scope"}
-  scope -->|Whole mesh| broker["Instance MQTT broker"]
-  scope -->|Selected devices| broker
-  broker --> consumer["External subscriber"]
-  terms["Sink terms"] -.->|On expiry| paused["Publication paused"]
+flowchart LR
+  meshes["Your meshes or devices"] --> sink["Sink"]
+  sink --> consumer["Another system"]
 ```
 
+## Plans
+
+Sinks need the [operator role](/accounts#roles) and a plan with room for them. Free has none, and Medium and Large have two. On things.sensical.es they are a paid add-on.
+
+Not every instance offers sinks. The console tells you when they are not available.
+
+## Configuration
+
+Open **Data → Sinks** and select **Create sink**. Choose:
+
+- **what to publish**: decoded readings, the readings derived by your [blueprints](/blueprints), alarms, or any combination of them;
+- **where from**: a whole mesh, including the nodes that join it later, or only some of its devices.
+
+When you save it, the console shows the address of the broker, the username, the password, the topics, and a command to try the connection.
+
 <Callout type="warn" title="The password is displayed once">
-  Issuing a new password disconnects the consumers currently connected. Deleting the sink revokes its credentials. A
-  sink cannot be deleted while meshes or devices are attached to it.
+  Copy it before you close the dialog. If you lose it, use **Issue a new password**. Whoever was connected with the
+  earlier password is disconnected.
 </Callout>
 
-Sinks are available only on instances whose broker supports them. On other instances, every sink endpoint returns 404 and the console indicates that the feature is unavailable.
+You can change what a sink publishes at any time, and its username and password stay the same.
 
-Only operators and superusers manage sinks, and an operator can view only the sinks they created. The page is at **Data → Sinks** (`/console/sinks`).
+### Terms
 
-## Published streams
+Some instances ask you to accept terms each time you create a sink, since you decide who receives the data. If they expire, nothing is published until you renew them.
 
-`streams` is a non-empty subset of `decoded`, `derived`, and `alarms`, stored in that order.
+### Delete a sink
 
-The data is published from either:
+Edit the sink to remove its meshes and devices, and then delete it. Its username and password stop working.
 
-- a whole mesh, including nodes added later, or
-- individually selected devices
+## In the console
 
-Selecting the mesh disables the device checkboxes, which are marked as included with the mesh. Clearing the mesh selection restores any devices previously selected, and those devices are the ones stored. On edit, each list sent replaces the current list. Credentials do not change on edit.
+**Data → Sinks** lists your sinks, what each one publishes, and how many receivers are connected. The page is visible to operators.
 
-The user must have edit access to the mesh or device, and the mesh owner must be an operator. A superuser can attach sinks to an operator's meshes.
+![The list of sinks](../assets/screens/en/sinks.webp)
 
-## Credentials
+## For developers
 
-Creating a sink and **Issue a new password** both return the password once, together with the broker address, username, topic filter, and a `mosquitto_sub` command that maintains a persistent session. Issuing a new password disconnects the current consumers. Deleting the sink revokes its credentials.
-
-A sink cannot be deleted while meshes or devices are attached to it. In that case, the API returns 409, and the sink must be edited to remove them first.
-
-## Terms
-
-Each sink creation accepts the current sink terms. The operator is responsible for the data the sink publishes and for the parties who receive the credentials. If the acceptance expires, `paused_at` is set: no data is published and consumer connections are refused until the creator renews the terms.
-
-The list shows whether each sink is publishing or paused, the number of meshes and devices it covers, and the number of consumers currently connected. When the broker does not respond, the number of connections is shown as a dash.
+See [Sinks in the developer documentation](/developers/sinks) for managing sinks through the API, and for the messages a receiver gets.
